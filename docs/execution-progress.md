@@ -105,4 +105,22 @@ Task 7, web shell:
 - Not tested: the web client against the real API over HTTPS. The browser tests use a fake server. That follows in
   Tasks 8 and 10. There was no independent review.
 - npm reports that eslint 9 is no longer supported. The specification pins it, so it stays.
-- Next: Task 8, deployment.
+
+Task 8, deployment:
+
+- `deploy/compose.yaml` runs the gateway, API, worker, migrator, PostgreSQL, SeaweedFS and, for development, Mailpit.
+  `tools/server.sh` writes the settings, generates the secrets outside Git, checks for used ports and containers, and
+  starts, stops and restarts everything.
+- `tools/test-deployment.sh` proves it on empty volumes in a separate installation: cold start, two and more
+  organizations, repeated `create-tenant`, a browser journey over HTTPS with a mailed password reset, a restart with
+  the data kept, a database outage with recovery, rate limits, and logs without private data.
+- Found by these tests and fixed: the health checks answered 500 over plain HTTP; request logs held sign-in codes; the
+  sample sender address had a display name, which the mail sender refused, so no mail left; the redirect to HTTPS lost
+  the port; the content security policy blocked the styles of Astryx.
+- The policy allows inline styles for that reason, because Astryx cannot give its style elements a nonce. Scripts stay
+  limited to files of the site.
+- `tools/verify.sh` passed with the deployment test included: 4 architecture, 26 unit, 139 other integration, 34 LDAP
+  and 80 Vitest tests, 52 Playwright tests, and 58 deployment checks.
+- Not tested: a public certificate, a real mail server with TLS, the hidden password prompt, and Linux as the host.
+  There was no independent review.
+- Next: Task 9, CI, documents and the brand draft.

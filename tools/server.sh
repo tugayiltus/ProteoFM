@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Runs ProteoFM in containers on this machine.
+#
+#   tools/server.sh setup              write settings and generate secrets, once
+#   tools/server.sh build              build the images
+#   tools/server.sh start              set up, build and start; waits until everything is ready
+#   tools/server.sh stop               stop; the data stays
+#   tools/server.sh restart            stop and start without building
+#   tools/server.sh migrator <args>    for example: migrator create-tenant --slug demo ... (asks for the password)
+#   tools/server.sh certificate        print the certificate authority of a "localhost" installation
+#   tools/server.sh compose <args>     any other Docker Compose command, such as "compose logs api"
+#
+# PROTEOFM_STATE chooses another folder for settings and secrets, and with it another installation.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+STATE="${PROTEOFM_STATE:-$PWD/deploy/.secrets}"
+export STATE
+settings="$STATE/settings.env"
+bucket=proteofm
+
+setting() {
+  sed -n "s/^$1=//p" "$settings" | tail -n 1
+}
+
+compose() {
+  if [[ ! -f "$settings" ]]; then
+    echo "No settings in $STATE. Run: tools/server.sh setup" >&2
+    return 1
+  fi
+  # A browser applies this header to every port of the name, so "localhost" would break other projects.
+  local hsts=31536000 certificates=""
+  if [[ "$(setting PROTEOFM_DOMAIN)" == localhost ]]; then hsts=0; fi
+  if compgen -G "$STATE/certificates/*.pem" > /dev/null; then certificates=/certificates; fi
+  HSTS_MAX_AGE="$hsts" DIRECTORY_CERTIFICATES="$certificates" \
+    docker compose --file deploy/compose.yaml --env-file "$settings" "$@"
+}
+
+write_secret() {
+  # The containers read these files as other users. The folder around them is closed to everybody else.
+  if [[ ! -f "$STATE/$1" ]]; then
+    printf '%s\n' "$2" > "$STATE/$1.new"
+    chmod 444 "$STATE/$1.new"
+    mv "$STATE/$1.new" "$STATE/$1"
+  fi
+}
+
+setup() {
+  mkdir -p "$STATE/certificates"
+  chmod 700 "$STATE"
+  if [[ ! -f "$settings" ]]; then
+    (umask 077 && cp deploy/example.env "$settings")
+    echo "Settings: $settings"
+  fi
+
+  # New passwords would not open an existing database.
+  local project
+  project="$(setting COMPOSE_PROJECT_NAME)"
+  if [[ ! -f "$STATE/database_admin" ]] && docker volume inspect "${project}_database" > /dev/null 2>&1; then
+    echo "The database volume ${project}_database exists, but its passwords are not in $STATE." >&2
+    echo "Restore them, or choose another COMPOSE_PROJECT_NAME in $settings." >&2
+    return 1
+  fi
+
+  local role
+  for role in admin owner api worker; do
+    write_secret "database_$role" "$(openssl rand -hex 32)"
+  done
+  local actions="\"Read:$bucket\",\"Write:$bucket\",\"List:$bucket\",\"Tagging:$bucket\""
+  local credentials
+  credentials="{\"accessKey\":\"$(openssl rand -hex 10)\",\"secretKey\":\"$(openssl rand -hex 32)\"}"
+  write_secret storage \
+    "{\"identities\":[{\"name\":\"proteofm\",\"credentials\":[$credentials],\"actions\":[$actions]}]}"
+}
+
+# Another program or project must not lose its ports or containers to this one.
+check_collisions() {
+  if [[ -n "$(compose ps --quiet)" ]]; then return; fi
+  local project port status=0
+  project="$(setting COMPOSE_PROJECT_NAME)"
+  if [[ -n "$(docker ps --all --quiet --filter "label=com.docker.compose.project=$project")" ]]; then
+    echo "Stopped containers of the project $project exist. Check them with: docker ps --all" >&2
+    status=1
+  fi
+  for port in "$(setting PROTEOFM_HTTP_PORT)" "$(setting PROTEOFM_HTTPS_PORT)" "$(setting PROTEOFM_MAIL_PORT)"; do
+    if [[ -n "$port" ]] && nc -z 127.0.0.1 "$port" 2> /dev/null; then
+      echo "Port $port is in use." >&2
+      status=1
+    fi
+  done
+  return "$status"
+}
+
+up() {
+  check_collisions
+  if compgen -G "$STATE/certificates/*.pem" > /dev/null; then
+    docker run --rm --user 0 --network none --volume "$STATE/certificates:/certificates" --entrypoint openssl \
+      proteofm/api rehash /certificates
+  fi
+  compose up --detach --wait --wait-timeout 180
+  if ! echo "s3.bucket.list" | compose exec -T storage weed shell -master 127.0.0.1:9333 2> /dev/null \
+    | grep -q "^ *${bucket}[[:space:]]"; then
+    echo "s3.bucket.create -name $bucket" | compose exec -T storage weed shell -master 127.0.0.1:9333 > /dev/null
+  fi
+  echo "ProteoFM is ready: https://$(setting PROTEOFM_DOMAIN):$(setting PROTEOFM_HTTPS_PORT)"
+}
+
+command="${1:-}"
+shift || true
+case "$command" in
+  setup) setup ;;
+  build) setup && compose build ;;
+  start)
+    setup
+    compose build
+    up
+    ;;
+  stop) compose down ;;
+  restart)
+    compose down
+    up
+    ;;
+  migrator)
+    if [[ "${1:-}" == create-tenant && -t 0 ]]; then
+      # Typed without showing it. In a script, send the password on standard input.
+      read -rsp "Password of the first administrator: " password
+      echo
+      printf '%s\n' "$password" | compose run --rm --no-TTY migrate "$@"
+    else
+      compose run --rm --no-TTY migrate "$@"
+    fi
+    ;;
+  certificate) compose exec -T gateway cat /data/caddy/pki/authorities/local/root.crt ;;
+  compose) compose "$@" ;;
+  *)
+    sed -n '2,13s/^# \{0,1\}//p' "$0" >&2
+    exit 2
+    ;;
+esac

@@ -10,7 +10,9 @@ public static class WorkerHost
     public static IHost Build(string[] args)
     {
         var builder = Host.CreateApplicationBuilder(args);
-        builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration).AddOutboxProcessing().AddHostedService<OutboxWorker>();
+        builder.Services.AddOptions<WorkerOptions>().BindConfiguration(WorkerOptions.Section);
+        builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration).AddOutboxProcessing()
+            .AddHostedService<OutboxWorker>();
         return builder.Build();
     }
 }

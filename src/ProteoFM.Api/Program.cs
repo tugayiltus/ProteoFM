@@ -3,11 +3,14 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using ProteoFM.Api;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Profile;
 using ProteoFM.Modules;
+
+const string ReadyTag = "ready";
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
@@ -17,7 +20,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<OidcSchemes>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblem.AddDefaultCode);
 builder.Services.AddExceptionHandler<RejectionHandler>();
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: [ReadyTag]);
 builder.Services.AddOpenApi(ApiContract.DocumentName, ApiContract.Configure);
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -80,7 +83,12 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<AntiforgeryMiddleware>();
-app.MapHealthChecks("/health/live").AllowAnonymous();
+
+// A process that only waits for the database must not be restarted, so "live" checks nothing else. Probes come over
+// plain HTTP from inside the container, which the antiforgery protection refuses, so these skip the other middleware.
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).ShortCircuit();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) })
+    .ShortCircuit();
 var api = app.MapGroup("/api/v1");
 api.MapAuth();
 api.MapAccountRecovery();

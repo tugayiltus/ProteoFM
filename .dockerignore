@@ -1,0 +1,18 @@
+# Only what the images need. Everything else, secrets included, never reaches the build.
+*
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!analyzers.globalconfig
+!src
+!deploy/Caddyfile
+!web
+**/bin
+**/obj
+web/node_modules
+web/dist
+web/e2e
+web/live
+web/test
+web/playwright-report
+web/test-results

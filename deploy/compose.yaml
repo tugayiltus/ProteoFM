@@ -1,0 +1,189 @@
+# ProteoFM on one machine. Use it through tools/server.sh, which prepares the settings and secrets first.
+
+x-hardened: &hardened
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+x-app: &app
+  <<: *hardened
+  read_only: true
+  tmpfs: [/tmp]
+  # Settings of this installation, such as the mail server and the approved identity providers.
+  env_file: ["${STATE:?Use tools/server.sh}/settings.env"]
+
+x-database: &database
+  Database__Host: database
+  Database__Name: proteofm
+
+services:
+  gateway:
+    <<: *hardened
+    image: proteofm/gateway
+    build: { context: .., dockerfile: deploy/gateway.Dockerfile }
+    read_only: true
+    tmpfs: [/tmp]
+    # Caddy listens on the published numbers, so that its redirects to HTTPS name the right port.
+    ports: ["${PROTEOFM_HTTP_PORT}:${PROTEOFM_HTTP_PORT}", "${PROTEOFM_HTTPS_PORT}:${PROTEOFM_HTTPS_PORT}"]
+    environment:
+      PROTEOFM_DOMAIN: ${PROTEOFM_DOMAIN:?}
+      PROTEOFM_HTTP_PORT: ${PROTEOFM_HTTP_PORT:?}
+      PROTEOFM_HTTPS_PORT: ${PROTEOFM_HTTPS_PORT:?}
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:?}
+      PROVIDER_SIGN_INS_PER_MINUTE: ${PROVIDER_SIGN_INS_PER_MINUTE:-120}
+      PROVIDER_LOGOUTS_PER_MINUTE: ${PROVIDER_LOGOUTS_PER_MINUTE:-600}
+      REQUESTS_PER_MINUTE: ${REQUESTS_PER_MINUTE:-3000}
+    volumes: ["gateway-data:/data", "gateway-config:/config"]
+    networks: [edge]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2020/health"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+
+  api:
+    <<: *app
+    image: proteofm/api
+    build: { context: .., dockerfile: deploy/app.Dockerfile, target: api }
+    environment:
+      <<: *database
+      Database__User: proteofm_api
+      Database__PasswordFile: /run/secrets/database_api
+      DataProtection__KeysPath: /keys
+      Gateway__Network: ${PROTEOFM_EDGE_SUBNET:?}
+      # "localhost" is the health check inside the container.
+      AllowedHosts: ${PROTEOFM_DOMAIN};localhost
+      Federation__TrustedCertificatesPath: ${DIRECTORY_CERTIFICATES:-}
+    secrets: [database_api]
+    volumes: ["keys:/keys", "${STATE}/certificates:/certificates:ro"]
+    networks: [edge, data]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+
+  worker:
+    <<: *app
+    image: proteofm/worker
+    build: { context: .., dockerfile: deploy/app.Dockerfile, target: worker }
+    environment:
+      <<: *database
+      Database__User: proteofm_worker
+      Database__PasswordFile: /run/secrets/database_worker
+      DataProtection__KeysPath: /keys
+      Worker__HeartbeatPath: /tmp/heartbeat
+    secrets: [database_worker]
+    volumes: ["keys:/keys"]
+    networks: [data, mail]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      # A batch of slow mails can take a while. The file is newer than three minutes when the worker is not stuck.
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/heartbeat -mmin -3)\""]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+
+  # Runs before the API and the worker, and for the commands of tools/server.sh migrator.
+  migrate:
+    <<: *app
+    image: proteofm/migrator
+    build: { context: .., dockerfile: deploy/app.Dockerfile, target: migrator }
+    restart: "no"
+    command: [migrate]
+    environment:
+      <<: *database
+      Database__User: proteofm_owner
+      Database__PasswordFile: /run/secrets/database_owner
+    secrets: [database_owner]
+    networks: [data]
+    depends_on:
+      database: { condition: service_healthy }
+
+  database:
+    <<: *hardened
+    image: postgres:17.12-alpine
+    # The start script of the image changes the owner of the data folder and then gives up root.
+    cap_add: [CHOWN, DAC_READ_SEARCH, FOWNER, SETGID, SETUID]
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_admin
+      PROTEOFM_OWNER_PASSWORD_FILE: /run/secrets/database_owner
+      PROTEOFM_API_PASSWORD_FILE: /run/secrets/database_api
+      PROTEOFM_WORKER_PASSWORD_FILE: /run/secrets/database_worker
+    secrets: [database_admin, database_owner, database_api, database_worker]
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./postgres/10-roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    networks: [data]
+    shm_size: 128mb
+    healthcheck:
+      # Over TCP, because the temporary server of the first start listens on the socket only.
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "postgres", "--dbname", "proteofm"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+
+  storage:
+    <<: *hardened
+    image: chrislusf/seaweedfs:4.57
+    cap_add: [CHOWN, SETGID, SETUID]
+    # Everything but the S3 service has no sign-in, so it listens inside the container only.
+    command:
+      - server
+      - -dir=/data
+      - -ip=127.0.0.1
+      - -ip.bind=127.0.0.1
+      - -volume.max=0
+      - -filer
+      - -s3
+      - -s3.ip.bind=0.0.0.0
+      - -s3.port.iceberg=0
+      - -s3.port.lance=0
+      - -s3.config=/run/secrets/storage
+    secrets: [storage]
+    volumes: ["storage:/data"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+
+  # Development and tests only: keeps every message instead of sending it.
+  mail:
+    <<: *hardened
+    profiles: [mail-catcher]
+    image: axllent/mailpit:v1.34.1
+    user: "1000"
+    read_only: true
+    tmpfs: [/tmp]
+    # This machine only. The messages contain links that sign people in.
+    ports: ["127.0.0.1:${PROTEOFM_MAIL_PORT:-8025}:8025"]
+    networks: [mail]
+
+networks:
+  edge:
+    # The API believes the client address only when it comes from this network.
+    ipam: { config: [{ subnet: "${PROTEOFM_EDGE_SUBNET}" }] }
+  data:
+    internal: true
+  mail: {}
+
+volumes:
+  database: {}
+  gateway-config: {}
+  gateway-data: {}
+  keys: {}
+  storage: {}
+
+secrets:
+  database_admin: { file: "${STATE}/database_admin" }
+  database_api: { file: "${STATE}/database_api" }
+  database_owner: { file: "${STATE}/database_owner" }
+  database_worker: { file: "${STATE}/database_worker" }
+  storage: { file: "${STATE}/storage" }

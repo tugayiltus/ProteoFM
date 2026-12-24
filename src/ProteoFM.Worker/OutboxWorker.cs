@@ -1,12 +1,14 @@
 using System.Data.Common;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Worker;
 
 /// <summary>Delivers events as long as the process runs.</summary>
-internal sealed partial class OutboxWorker(OutboxProcessor processor, TimeProvider clock, ILogger<OutboxWorker> logger)
+internal sealed partial class OutboxWorker(
+    OutboxProcessor processor, TimeProvider clock, IOptions<WorkerOptions> options, ILogger<OutboxWorker> logger)
     : BackgroundService
 {
     private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(1);
@@ -19,7 +21,9 @@ internal sealed partial class OutboxWorker(OutboxProcessor processor, TimeProvid
             var delay = IdleDelay;
             try
             {
-                if (await processor.ProcessBatchAsync(stoppingToken) > 0)
+                var count = await processor.ProcessBatchAsync(stoppingToken);
+                await BeatAsync(stoppingToken);
+                if (count > 0)
                 {
                     continue;
                 }
@@ -32,6 +36,14 @@ internal sealed partial class OutboxWorker(OutboxProcessor processor, TimeProvid
             }
 
             await Task.Delay(delay, clock, stoppingToken);
+        }
+    }
+
+    private async Task BeatAsync(CancellationToken cancellationToken)
+    {
+        if (options.Value.HeartbeatPath is { } path)
+        {
+            await File.WriteAllTextAsync(path, clock.GetUtcNow().ToString("O"), cancellationToken);
         }
     }
 

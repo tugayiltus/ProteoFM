@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
@@ -48,6 +49,7 @@ public static class ModuleServices
         services.AddScoped<AccountReader>();
         services.AddScoped<ProfileService>();
         services.AddScoped<DomainVerifier>();
+        services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
         services.AddIdentityCore<User>(LocalAccountPolicy.Configure)
             .AddUserStore<ProtectedUserStore>()
@@ -125,4 +127,13 @@ public static class ModuleServices
             .MigrationsAssembly(migrationsAssembly)
             .MigrationsHistoryTable("schema_migrations", "migrations"))
         .UseSnakeCaseNamingConvention();
+
+    /// <summary>
+    /// The libraries describe every request and statement. Their lines hold addresses with sign-in codes and mail
+    /// links, so only warnings and errors are kept.
+    /// </summary>
+    private static void QuietLibraries(ILoggingBuilder logging) => logging
+        .AddFilter("Microsoft.AspNetCore", LogLevel.Warning)
+        .AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning)
+        .AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
 }

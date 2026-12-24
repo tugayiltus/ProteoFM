@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The merge gate: one build, then every independent check at the same time, and the tests of the pages last.
+# The merge gate: one build, then every independent check at the same time, then the tests of the pages, and
+# a complete installation in containers last.
 # Logs and exit codes stay in artifacts/checks. tools/dashboard.sh shows them.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -53,4 +54,5 @@ run_together \
 # These wait for pages to appear. Next to the containers of the other checks they run into their time limits.
 run_together web "tools/test.sh web"
 run_together browser "tools/test.sh browser"
+run_together deployment "env SKIP_BUILD=0 tools/test-deployment.sh"
 exit "$status"

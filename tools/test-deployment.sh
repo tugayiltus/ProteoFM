@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+# Starts a separate, empty installation (proteofm-test, ports 9080, 9443 and 9025), checks it as a whole and removes it.
+# KEEP=1 leaves it running. SKIP_BUILD=1 uses the images of an earlier build.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+export PROTEOFM_STATE="$PWD/artifacts/deployment-test"
+url=https://localhost:9443
+mailbox=http://127.0.0.1:9025
+work="$PROTEOFM_STATE/work"
+password="$(openssl rand -hex 16)"
+failures=0
+
+server() { tools/server.sh "$@"; }
+compose() { server compose "$@"; }
+database() { compose exec -T database psql --username postgres --dbname proteofm --no-align --tuples-only --command "$1"; }
+call() { curl --silent --show-error --max-time 20 --cacert "$work/authority.crt" "$@"; }
+status() { call --output /dev/null --write-out '%{http_code}' "$@"; }
+
+check() {
+  local name="$1"
+  shift
+  if "$@"; then
+    echo "ok      $name"
+  else
+    echo "FAILED  $name" >&2
+    failures=$((failures + 1))
+  fi
+}
+equals() { [[ "$1" == "$2" ]] || { echo "        expected '$1', got '$2'" >&2; return 1; }; }
+contains() { grep -qiF -- "$1" <<< "$2" || { echo "        '$1' is missing" >&2; return 1; }; }
+lacks() { if grep -qiF -- "$1" <<< "$2"; then echo "        '$1' must not appear" >&2; return 1; fi; }
+eventually() {
+  local expected="$1" i
+  shift
+  for ((i = 0; i < 40; i++)); do
+    if [[ "$("$@" 2> /dev/null)" == "$expected" ]]; then return 0; fi
+    sleep 1
+  done
+  equals "$expected" "$("$@" 2>&1)"
+}
+
+remove() {
+  # Only the project of this test, whose name is written into its own settings below.
+  if [[ -f "$PROTEOFM_STATE/settings.env" ]]; then
+    compose down --volumes --remove-orphans > /dev/null 2>&1
+    rm -rf "$PROTEOFM_STATE"
+  fi
+}
+finish() {
+  local result=$?
+  if [[ "${KEEP:-0}" == 1 ]]; then echo "Still running: $url (PROTEOFM_STATE=$PROTEOFM_STATE)"; else remove; fi
+  exit "$result"
+}
+
+create_tenant() { # <slug> <password>
+  printf '%s\n' "$2" | server migrator create-tenant --slug "$1" --name "Organization $1" --facility-code HQ \
+    --facility-name Head --admin-email "admin@$1.test" --admin-name Ada 2> /dev/null
+}
+
+sign_in() { # <slug> <password> <cookie jar>
+  local token
+  rm -f "$3"
+  token="$(call --cookie-jar "$3" "$url/api/v1/antiforgery" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')"
+  status --cookie "$3" --cookie-jar "$3" --header "X-CSRF-TOKEN: $token" --json \
+    "{\"organization\":\"$1\",\"email\":\"admin@$1.test\",\"password\":\"$2\",\"code\":null,\"recoveryCode\":null}" \
+    "$url/api/v1/auth/local/sign-in"
+}
+
+browser_tests() { # <spec> <project>...
+  local spec="$1" project projects=()
+  shift
+  for project in "$@"; do projects+=("--project=$project"); done
+  PROTEOFM_URL="$url" PROTEOFM_MAILBOX="$mailbox" PROTEOFM_PASSWORD="$password" \
+    PROTEOFM_SESSIONS="$work" \
+    npm --prefix web exec -- playwright test --config web/playwright.live.config.ts "$spec" "${projects[@]}"
+}
+
+remove
+trap finish EXIT
+mkdir -p "$work"
+chmod 700 "$PROTEOFM_STATE"
+sed -e 's/=proteofm-v2$/=proteofm-test/' -e 's/8080/9080/' -e 's/8443/9443/' -e 's/=8025/=9025/' \
+  -e 's/172\.30\.94\./172.30.95./' deploy/example.env > "$PROTEOFM_STATE/settings.env"
+chmod 600 "$PROTEOFM_STATE/settings.env"
+server setup
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=Directory authority" -keyout /dev/null \
+  -out "$PROTEOFM_STATE/certificates/directory.pem" 2> /dev/null
+if [[ "${SKIP_BUILD:-0}" != 1 ]]; then server build > "$work/build.log" 2>&1 || { tail -30 "$work/build.log" >&2; exit 1; }; fi
+
+echo "# Cold start on empty volumes"
+server restart > "$work/start.log" 2>&1 || { tail -30 "$work/start.log" >&2; exit 1; }
+server certificate > "$work/authority.crt"
+check "the web client is served over HTTPS" equals 200 "$(status "$url/")"
+check "HTTP leads to HTTPS" equals "$url/" "$(curl -s -o /dev/null -w '%{redirect_url}' http://localhost:9080/)"
+check "a page address of the client works" equals 200 "$(status "$url/profile")"
+check "an unknown file is not answered with the client" equals 404 "$(status "$url/assets/missing.js")"
+check "trial pages are not published" lacks "trial" "$(compose exec -T gateway sh -c 'ls /srv/assets; cat /srv/assets/index*.js')"
+headers="$(call --head "$url/")"
+for header in "content-security-policy: default-src 'none'; script-src 'self';" "x-content-type-options: nosniff" "frame-ancestors 'none'" \
+  "referrer-policy: strict-origin-when-cross-origin" "permissions-policy: camera=()" "cache-control: no-cache"; do
+  check "header $header" contains "$header" "$headers"
+done
+check "the server does not name its software" lacks "server: " "$headers"
+check "health of the API is not public" lacks Healthy "$(call "$url/health/ready")"
+
+echo "# Isolation"
+check "only the gateway and the test mailbox have ports" equals "gateway mail" "$(docker ps \
+  --filter label=com.docker.compose.project=proteofm-test --format '{{.Label "com.docker.compose.service"}} {{.Ports}}' \
+  | awk '/->/ { print $1 }' | sort | xargs)"
+for service in gateway api worker; do
+  check "$service does not run as root" lacks "uid=0" "$(compose exec -T "$service" id)"
+done
+environment="$(compose ps --all --quiet | xargs docker inspect)"
+for secret in admin owner api worker; do
+  check "password $secret is not in the container settings" \
+    lacks "$(cat "$PROTEOFM_STATE/database_$secret")" "$environment"
+done
+check "storage refuses requests without a key" equals 403 "$(compose exec -T storage \
+  curl -s -o /dev/null -w '%{http_code}' http://storage:8333/proteofm/)"
+check "storage keeps its administration to itself" equals closed \
+  "$(compose exec -T api sh -c 'nc -z -w 2 storage 9333 || nc -z -w 2 storage 8888 || echo closed')"
+read -r key secret < <(python3 -c 'import json,sys; c=json.load(open(sys.argv[1]))["identities"][0]["credentials"][0]; print(c["accessKey"], c["secretKey"])' "$PROTEOFM_STATE/storage")
+s3() { compose exec -T storage curl -s --aws-sigv4 aws:amz:us-east-1:s3 --user "$key:$secret" "$@"; }
+check "storage keeps a file" equals 200 "$(s3 -o /dev/null -w '%{http_code}' -X PUT --data-binary kept \
+  http://storage:8333/proteofm/check.txt)"
+
+check "the API finds the authority of a directory server" contains .0 "$(compose exec -T api ls /certificates)"
+check "the API uses that folder" contains "TrustedCertificatesPath=/certificates" "$(compose exec -T api env)"
+other="$work/other"
+mkdir -p "$other"
+sed 's/^COMPOSE_PROJECT_NAME=.*/COMPOSE_PROJECT_NAME=proteofm-test-other/' "$PROTEOFM_STATE/settings.env" > "$other/settings.env"
+check "another installation does not take used ports" contains "Port 9443 is in use" \
+  "$(PROTEOFM_STATE="$other" tools/server.sh restart 2>&1)"
+
+echo "# First administrator"
+check "an organization is created" contains "north" "$(create_tenant north "$password")"
+check "creating it again changes nothing" contains "already exists" "$(create_tenant north another-long-password)"
+for organization in south chromium webkit; do
+  check "organization $organization is created" contains "$organization" "$(create_tenant "$organization" "$password")"
+done
+check "there are four organizations" equals 4 "$(database 'select count(*) from platform.tenants')"
+check "the repeated password was not taken" equals 401 "$(sign_in north another-long-password "$work/refused")"
+check "the administrator signs in" equals 204 "$(sign_in south "$password" "$work/south")"
+check "the session works" equals 200 "$(status --cookie "$work/south" "$url/api/v1/me")"
+
+echo "# A person in a browser"
+check "mail, password, profile" browser_tests journey chromium webkit
+check "every event is delivered" eventually 0 database \
+  'select count(*) from platform.outbox where processed_at is null'
+
+echo "# Restart"
+server restart >> "$work/start.log" 2>&1
+check "the session of the API survives" equals 200 "$(status --cookie "$work/south" "$url/api/v1/me")"
+check "the session of the browser survives" browser_tests restart chromium webkit
+check "the certificate stays the same" equals "$(cat "$work/authority.crt")" "$(server certificate)"
+check "storage still has the file" equals kept "$(s3 http://storage:8333/proteofm/check.txt)"
+
+echo "# Database outage"
+health() { docker inspect --format '{{.State.Health.Status}}' "$(compose ps --quiet "$1")"; }
+compose stop database > /dev/null 2>&1
+check "a request fails with a clear answer" contains '"code":"server.error"' \
+  "$(call --cookie "$work/south" "$url/api/v1/me")"
+check "the API reports that it is not ready" eventually unhealthy health api
+compose start database > /dev/null 2>&1
+check "the API recovers" eventually healthy health api
+check "the session works again" equals 200 "$(status --cookie "$work/south" "$url/api/v1/me")"
+
+echo "# Limits"
+codes="$(for _ in $(seq 1 130); do printf 'url="%s/api/v1/auth/oidc/%s/callback?code=secret-code"\noutput=/dev/null\n' "$url" \
+  00000000-0000-0000-0000-000000000001; done | call --write-out '%{http_code}\n' --config - | sort | uniq -c)"
+check "a flood of provider sign-ins is stopped" contains " 429" "$codes"
+limited="$(call --include "$url/api/v1/auth/oidc/00000000-0000-0000-0000-000000000001/callback")"
+check "the answer has a code" contains '"code":"rate_limited"' "$limited"
+check "the answer says when to retry" contains "retry-after:" "$limited"
+check "other requests still work" equals 200 "$(status --cookie "$work/south" "$url/api/v1/me")"
+head -c 2000000 /dev/zero > "$work/large"
+check "a huge request is refused" equals 413 "$(status --data-binary "@$work/large" "$url/api/v1/auth/local/sign-in")"
+
+echo "# Logs"
+logs="$(compose logs --no-color 2>&1)"
+for private in "$password" "admin@north.test" "admin@south.test" "admin@webkit.test" "secret-code" "reset-password#"; do
+  check "logs do not hold ${private/$password/the password}" lacks "$private" "$logs"
+done
+check "the outage is in the logs" contains "worker" "$(grep -iE 'error|fail' <<< "$logs")"
+
+if ((failures > 0)); then
+  echo "$failures checks failed." >&2
+  exit 1
+fi
+echo "The deployment works."
