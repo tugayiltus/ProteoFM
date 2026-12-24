@@ -71,6 +71,17 @@ setup() {
   credentials="{\"accessKey\":\"$(openssl rand -hex 10)\",\"secretKey\":\"$(openssl rand -hex 32)\"}"
   write_secret storage \
     "{\"identities\":[{\"name\":\"proteofm\",\"credentials\":[$credentials],\"actions\":[$actions]}]}"
+
+  # The parts of the storage know each other by this certificate. It never leaves the container, so it is its own
+  # authority and lasts ten years.
+  if [[ ! -f "$STATE/storage_certificate" ]]; then
+    local pair
+    pair="$(openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj /CN=proteofm-storage -keyout - 2> /dev/null)"
+    # A key without its certificate is left over from an interrupted setup.
+    rm -f "$STATE/storage_key"
+    write_secret storage_key "$(sed -n '/BEGIN PRIVATE KEY/,/END PRIVATE KEY/p' <<< "$pair")"
+    write_secret storage_certificate "$(sed -n '/BEGIN CERTIFICATE/,/END CERTIFICATE/p' <<< "$pair")"
+  fi
 }
 
 # Another program or project must not lose its ports or containers to this one.

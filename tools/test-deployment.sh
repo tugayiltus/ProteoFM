@@ -108,6 +108,10 @@ echo "# Isolation"
 check "only the gateway and the test mailbox have ports" equals "gateway mail" "$(docker ps \
   --filter label=com.docker.compose.project=proteofm-test --format '{{.Label "com.docker.compose.service"}} {{.Ports}}' \
   | awk '/->/ { print $1 }' | sort | xargs)"
+# Docker replaces the address of an IPv6 client by its own, and all of them would share one limit.
+check "the gateway keeps the address of each client" lacks "[::]" "$(docker ps \
+  --filter label=com.docker.compose.project=proteofm-test --filter label=com.docker.compose.service=gateway \
+  --format '{{.Ports}}')"
 for service in gateway api worker; do
   check "$service does not run as root" lacks "uid=0" "$(compose exec -T "$service" id)"
 done
@@ -120,6 +124,10 @@ check "storage refuses requests without a key" equals 403 "$(compose exec -T sto
   curl -s -o /dev/null -w '%{http_code}' http://storage:8333/proteofm/)"
 check "storage keeps its administration to itself" equals closed \
   "$(compose exec -T api sh -c 'nc -z -w 2 storage 9333 || nc -z -w 2 storage 8888 || echo closed')"
+for address in http://storage:18333/ https://storage:18333/; do
+  check "storage takes no orders over ${address%%:*} without a certificate" equals 000 "$(compose exec -T storage \
+    curl -sk --http2-prior-knowledge -o /dev/null -w '%{http_code}' "$address" || true)"
+done
 read -r key secret < <(python3 -c 'import json,sys; c=json.load(open(sys.argv[1]))["identities"][0]["credentials"][0]; print(c["accessKey"], c["secretKey"])' "$PROTEOFM_STATE/storage")
 s3() { compose exec -T storage curl -s --aws-sigv4 aws:amz:us-east-1:s3 --user "$key:$secret" "$@"; }
 check "storage keeps a file" equals 200 "$(s3 -o /dev/null -w '%{http_code}' -X PUT --data-binary kept \
@@ -170,6 +178,10 @@ echo "# Limits"
 codes="$(for _ in $(seq 1 130); do printf 'url="%s/api/v1/auth/oidc/%s/callback?code=secret-code"\noutput=/dev/null\n' "$url" \
   00000000-0000-0000-0000-000000000001; done | call --write-out '%{http_code}\n' --config - | sort | uniq -c)"
 check "a flood of provider sign-ins is stopped" contains " 429" "$codes"
+for path in API/v1/Auth/OIDC/00000000-0000-0000-0000-000000000001/Callback \
+  api/v1/auth/oidc/00000000-0000-0000-0000-000000000001/callback/; do
+  check "another spelling does not avoid the limit" equals 429 "$(status "$url/$path?code=secret-code")"
+done
 limited="$(call --include "$url/api/v1/auth/oidc/00000000-0000-0000-0000-000000000001/callback")"
 check "the answer has a code" contains '"code":"rate_limited"' "$limited"
 check "the answer says when to retry" contains "retry-after:" "$limited"
@@ -182,6 +194,8 @@ logs="$(compose logs --no-color 2>&1)"
 for private in "$password" "admin@north.test" "admin@south.test" "admin@webkit.test" "secret-code" "reset-password#"; do
   check "logs do not hold ${private/$password/the password}" lacks "$private" "$logs"
 done
+check "the worker reports the state of the outbox" contains "Outbox: " "$logs"
+check "the API reports the time of requests" contains "GET /api/v1/me 200 " "$logs"
 check "the outage is in the logs" contains "worker" "$(grep -iE 'error|fail' <<< "$logs")"
 
 if ((failures > 0)); then

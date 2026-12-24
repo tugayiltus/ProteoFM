@@ -24,7 +24,11 @@ services:
     read_only: true
     tmpfs: [/tmp]
     # Caddy listens on the published numbers, so that its redirects to HTTPS name the right port.
-    ports: ["${PROTEOFM_HTTP_PORT}:${PROTEOFM_HTTP_PORT}", "${PROTEOFM_HTTPS_PORT}:${PROTEOFM_HTTPS_PORT}"]
+    # IPv4 only: the network has no IPv6, so Docker would replace the address of every IPv6 client by its own, and
+    # the limits and the audit would see all of them as one.
+    ports:
+      - "0.0.0.0:${PROTEOFM_HTTP_PORT}:${PROTEOFM_HTTP_PORT}"
+      - "0.0.0.0:${PROTEOFM_HTTPS_PORT}:${PROTEOFM_HTTPS_PORT}"
     environment:
       PROTEOFM_DOMAIN: ${PROTEOFM_DOMAIN:?}
       PROTEOFM_HTTP_PORT: ${PROTEOFM_HTTP_PORT:?}
@@ -132,7 +136,8 @@ services:
     <<: *hardened
     image: chrislusf/seaweedfs:4.57
     cap_add: [CHOWN, SETGID, SETUID]
-    # Everything but the S3 service has no sign-in, so it listens inside the container only.
+    # Everything but the S3 service has no sign-in, so it listens inside the container only. The S3 service also opens
+    # port 18333, which manages its keys and cannot be bound separately. It takes only clients with the certificate.
     command:
       - server
       - -dir=/data
@@ -145,7 +150,19 @@ services:
       - -s3.port.iceberg=0
       - -s3.port.lance=0
       - -s3.config=/run/secrets/storage
-    secrets: [storage]
+    environment:
+      WEED_GRPC_CA: /run/secrets/storage_certificate
+      WEED_GRPC_MASTER_CERT: /run/secrets/storage_certificate
+      WEED_GRPC_MASTER_KEY: /run/secrets/storage_key
+      WEED_GRPC_VOLUME_CERT: /run/secrets/storage_certificate
+      WEED_GRPC_VOLUME_KEY: /run/secrets/storage_key
+      WEED_GRPC_FILER_CERT: /run/secrets/storage_certificate
+      WEED_GRPC_FILER_KEY: /run/secrets/storage_key
+      WEED_GRPC_S3_CERT: /run/secrets/storage_certificate
+      WEED_GRPC_S3_KEY: /run/secrets/storage_key
+      WEED_GRPC_CLIENT_CERT: /run/secrets/storage_certificate
+      WEED_GRPC_CLIENT_KEY: /run/secrets/storage_key
+    secrets: [storage, storage_certificate, storage_key]
     volumes: ["storage:/data"]
     networks: [data]
     healthcheck:
@@ -187,3 +204,5 @@ secrets:
   database_owner: { file: "${STATE}/database_owner" }
   database_worker: { file: "${STATE}/database_worker" }
   storage: { file: "${STATE}/storage" }
+  storage_certificate: { file: "${STATE}/storage_certificate" }
+  storage_key: { file: "${STATE}/storage_key" }
