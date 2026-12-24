@@ -7,7 +7,8 @@ namespace ProteoFM.Api.Auth;
 
 internal sealed record AntiforgeryResponse(string Token);
 
-internal sealed record LocalSignInRequest(string Organization, string Email, string Password);
+internal sealed record LocalSignInRequest(
+    string Organization, string Email, string Password, string? Code, string? RecoveryCode);
 
 internal sealed record SwitchOrganizationRequest(Guid OrganizationId);
 
@@ -37,11 +38,17 @@ internal static class AuthEndpoints
         LocalSignInRequest request, HttpContext http, LocalSignInService signIn, SessionService sessions,
         CancellationToken cancellationToken)
     {
-        var key = await signIn.SignInAsync(
-            request.Organization, request.Email, request.Password, cancellationToken);
-        if (key is null)
+        var (result, key) = await signIn.SignInAsync(
+            request.Organization, request.Email,
+            new Credentials(request.Password, request.Code, request.RecoveryCode), cancellationToken);
+        if (result != CredentialResult.Valid)
         {
-            return ApiProblem.Create(StatusCodes.Status401Unauthorized, "auth.invalid_credentials");
+            return ApiProblem.Create(StatusCodes.Status401Unauthorized, result switch
+            {
+                CredentialResult.MfaRequired => "auth.mfa_required",
+                CredentialResult.MfaInvalid => "auth.mfa_invalid",
+                _ => "auth.invalid_credentials",
+            });
         }
 
         if (http.Features.Get<ActiveSession>() is { } previous)
@@ -49,7 +56,7 @@ internal static class AuthEndpoints
             await sessions.EndAsync(previous, cancellationToken);
         }
 
-        SessionCookie.Write(http.Response, key);
+        SessionCookie.Write(http.Response, key!);
         return TypedResults.NoContent();
     }
 

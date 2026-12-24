@@ -72,6 +72,15 @@ internal static class RowLevelSecurity
         CREATE POLICY session_by_key ON identity.sessions FOR SELECT
             USING (key_hash = decode(nullif(current_setting('app.session_key_hash', true), ''), 'hex'));
 
+        -- A changed password ends the sessions of the person in every organization.
+        CREATE POLICY own_sessions ON identity.sessions FOR SELECT USING (user_id = platform.current_user_id());
+        CREATE POLICY end_own_sessions ON identity.sessions FOR DELETE USING (user_id = platform.current_user_id());
+
+        -- The worker signs mailed links with the security stamp. It reads no other column of an account.
+        CREATE POLICY worker_member_users ON identity.users FOR SELECT TO proteofm_worker
+            USING (EXISTS (SELECT 1 FROM identity.memberships m
+                WHERE m.user_id = users.id AND m.tenant_id = platform.current_tenant_id()));
+
         -- The worker leases events of every tenant, then handles each one inside its own tenant.
         CREATE POLICY worker_lease ON platform.outbox FOR SELECT TO proteofm_worker USING (true);
         CREATE POLICY worker_lease_update ON platform.outbox FOR UPDATE TO proteofm_worker
@@ -89,6 +98,7 @@ internal static class RowLevelSecurity
 
         GRANT SELECT ON platform.tenants, org.facilities, identity.memberships, identity.role_assignments,
             identity.member_profiles TO proteofm_worker;
+        GRANT SELECT (id, security_stamp) ON identity.users TO proteofm_worker;
         GRANT SELECT, INSERT ON platform.audit_events, platform.outbox_deliveries TO proteofm_worker;
         GRANT SELECT, UPDATE (available_at, attempts, lease_id, leased_until, processed_at, dead_lettered_at, last_error)
             ON platform.outbox TO proteofm_worker;

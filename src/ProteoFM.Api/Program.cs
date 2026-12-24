@@ -3,21 +3,16 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using ProteoFM.Api;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Profile;
 using ProteoFM.Modules;
 
-const string ApplicationName = "ProteoFM";
-
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
-var keysPath = builder.Configuration["DataProtection:KeysPath"]
-    ?? throw new InvalidOperationException("DataProtection:KeysPath is required.");
 
-builder.Services.AddProteoModules();
+builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration);
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblem.AddDefaultCode);
 builder.Services.AddExceptionHandler<RejectionHandler>();
 builder.Services.AddHealthChecks();
@@ -37,9 +32,6 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     }
 });
 
-// Replicas and restarts share these keys.
-builder.Services.AddDataProtection().SetApplicationName(ApplicationName)
-    .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
 builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-CSRF-TOKEN";
@@ -83,6 +75,8 @@ app.UseMiddleware<AntiforgeryMiddleware>();
 app.MapHealthChecks("/health/live").AllowAnonymous();
 var api = app.MapGroup("/api/v1");
 api.MapAuth();
+api.MapAccountRecovery();
 api.MapProfile();
+api.MapAccountSecurity();
 
 await app.RunAsync();

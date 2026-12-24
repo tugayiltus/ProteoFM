@@ -6,6 +6,10 @@ namespace ProteoFM.Modules.Identity;
 public static class LocalAccountPolicy
 {
     public const int MinimumPasswordLength = 12;
+
+    /// <summary>How long a mailed link works. The mail texts name this time.</summary>
+    public static readonly TimeSpan LinkLifetime = TimeSpan.FromHours(1);
+
     private const int FailedAttemptsBeforeLockout = 5;
     private const int UniqueCharacters = 5;
     private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);

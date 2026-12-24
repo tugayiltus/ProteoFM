@@ -1,0 +1,35 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace ProteoFM.Modules.Mail;
+
+public enum MailSecurity
+{
+    StartTls,
+    Tls,
+
+    /// <summary>No encryption. For a mail server on the same machine or in a test.</summary>
+    None,
+}
+
+/// <summary>The SMTP server. An installation works without one, but then no mail leaves the outbox.</summary>
+public sealed class MailOptions
+{
+    public const string Section = "Mail";
+    private const int SubmissionPort = 587;
+
+    public string? Host { get; set; }
+
+    [Range(1, 65535)]
+    public int Port { get; set; } = SubmissionPort;
+
+    public MailSecurity Security { get; set; } = MailSecurity.StartTls;
+
+    public string? UserName { get; set; }
+
+    public string? Password { get; set; }
+
+    public string? From { get; set; }
+
+    /// <summary>The address of the web client, which links in messages point to.</summary>
+    public Uri? PublicUrl { get; set; }
+}

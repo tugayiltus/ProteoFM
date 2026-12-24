@@ -25,4 +25,14 @@
   limit, parallel switches of one session started several, and the sign-in limit saw only the gateway address.
   The deployment must set `Gateway:Network`.
 - Open for later tasks: metrics for outbox age and failures, and removal of old idempotency records.
-- Next: Task 5b, SMTP mail from the outbox, password reset, e-mail confirmation, MFA and recovery codes.
+- Task 5b is done: the worker sends mail over SMTP in five languages; password reset, e-mail confirmation,
+  password change, authenticator codes and recovery codes. Tokens of mailed links are created while sending and
+  never stored. Authenticator keys and recovery codes are encrypted. Eleven tests fail when nine protections
+  are removed in a copy. The tests use a real Mailpit server.
+- Not tested: the expiry of a mailed link after one hour (Identity reads the system clock), and SMTP with TLS
+  and credentials against a real provider.
+- The API and the worker must share `DataProtection:KeysPath`. Its keys are not encrypted at rest, so the
+  deployment must protect that directory. Mail needs `Mail:Host`, `Mail:From` and `Mail:PublicUrl`.
+- `Otp.NET` is a test-only dependency: it plays the authenticator app, so the tests do not share code with
+  the product. MailKit and `Otp.NET` need their ADR rows in Task 9.
+- Next: Task 6, federation with LDAP and OIDC.

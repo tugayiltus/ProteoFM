@@ -1,0 +1,72 @@
+{
+  "en": {
+    "passwordReset": {
+      "subject": "Reset your password",
+      "body": "Somebody asked to reset the password of your ProteoFM account. Open this link to choose a new password:\n\n{link}\n\nThe link works once and for one hour. If you did not ask for it, you can ignore this message.\n"
+    },
+    "emailConfirmation": {
+      "subject": "Confirm your e-mail address",
+      "body": "Open this link to confirm the e-mail address of your ProteoFM account:\n\n{link}\n\nThe link works for one hour. If you do not know this account, you can ignore this message.\n"
+    },
+    "securityChanged": {
+      "subject": "Your sign-in settings were changed",
+      "body": "The password or the two-step verification of your ProteoFM account was changed. Other devices were signed out.\n\nIf this was not you, reset your password now and tell your administrator.\n"
+    }
+  },
+  "tr": {
+    "passwordReset": {
+      "subject": "Parolanızı sıfırlayın",
+      "body": "ProteoFM hesabınızın parolasını sıfırlamak için bir istek geldi. Yeni parola seçmek için bu bağlantıyı açın:\n\n{link}\n\nBağlantı bir kez kullanılabilir ve bir saat geçerlidir. Bu isteği siz yapmadıysanız bu iletiyi dikkate almayın.\n"
+    },
+    "emailConfirmation": {
+      "subject": "E-posta adresinizi onaylayın",
+      "body": "ProteoFM hesabınızın e-posta adresini onaylamak için bu bağlantıyı açın:\n\n{link}\n\nBağlantı bir saat geçerlidir. Bu hesabı tanımıyorsanız bu iletiyi dikkate almayın.\n"
+    },
+    "securityChanged": {
+      "subject": "Oturum açma ayarlarınız değişti",
+      "body": "ProteoFM hesabınızın parolası veya iki adımlı doğrulaması değişti. Diğer cihazlardaki oturumlar kapatıldı.\n\nBunu siz yapmadıysanız parolanızı hemen sıfırlayın ve yöneticinize haber verin.\n"
+    }
+  },
+  "de": {
+    "passwordReset": {
+      "subject": "Passwort zurücksetzen",
+      "body": "Für Ihr ProteoFM-Konto wurde das Zurücksetzen des Passworts angefordert. Öffnen Sie diesen Link, um ein neues Passwort zu wählen:\n\n{link}\n\nDer Link funktioniert einmal und ist eine Stunde gültig. Wenn Sie das nicht angefordert haben, können Sie diese Nachricht ignorieren.\n"
+    },
+    "emailConfirmation": {
+      "subject": "E-Mail-Adresse bestätigen",
+      "body": "Öffnen Sie diesen Link, um die E-Mail-Adresse Ihres ProteoFM-Kontos zu bestätigen:\n\n{link}\n\nDer Link ist eine Stunde gültig. Wenn Sie dieses Konto nicht kennen, können Sie diese Nachricht ignorieren.\n"
+    },
+    "securityChanged": {
+      "subject": "Ihre Anmeldeeinstellungen wurden geändert",
+      "body": "Das Passwort oder die Bestätigung in zwei Schritten Ihres ProteoFM-Kontos wurde geändert. Andere Geräte wurden abgemeldet.\n\nWenn Sie das nicht waren, setzen Sie Ihr Passwort sofort zurück und informieren Sie Ihren Administrator.\n"
+    }
+  },
+  "fr": {
+    "passwordReset": {
+      "subject": "Réinitialisez votre mot de passe",
+      "body": "Une demande de réinitialisation du mot de passe de votre compte ProteoFM a été reçue. Ouvrez ce lien pour choisir un nouveau mot de passe :\n\n{link}\n\nLe lien fonctionne une seule fois et reste valable une heure. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.\n"
+    },
+    "emailConfirmation": {
+      "subject": "Confirmez votre adresse e-mail",
+      "body": "Ouvrez ce lien pour confirmer l'adresse e-mail de votre compte ProteoFM :\n\n{link}\n\nLe lien reste valable une heure. Si vous ne connaissez pas ce compte, ignorez ce message.\n"
+    },
+    "securityChanged": {
+      "subject": "Vos paramètres de connexion ont changé",
+      "body": "Le mot de passe ou la validation en deux étapes de votre compte ProteoFM a été modifié. Les autres appareils ont été déconnectés.\n\nSi ce n'était pas vous, réinitialisez votre mot de passe immédiatement et prévenez votre administrateur.\n"
+    }
+  },
+  "es": {
+    "passwordReset": {
+      "subject": "Restablezca su contraseña",
+      "body": "Se ha solicitado restablecer la contraseña de su cuenta de ProteoFM. Abra este enlace para elegir una contraseña nueva:\n\n{link}\n\nEl enlace funciona una sola vez y es válido durante una hora. Si no lo ha solicitado, puede ignorar este mensaje.\n"
+    },
+    "emailConfirmation": {
+      "subject": "Confirme su dirección de correo electrónico",
+      "body": "Abra este enlace para confirmar la dirección de correo electrónico de su cuenta de ProteoFM:\n\n{link}\n\nEl enlace es válido durante una hora. Si no conoce esta cuenta, puede ignorar este mensaje.\n"
+    },
+    "securityChanged": {
+      "subject": "Se ha cambiado su configuración de inicio de sesión",
+      "body": "Se ha cambiado la contraseña o la verificación en dos pasos de su cuenta de ProteoFM. Se ha cerrado la sesión en los demás dispositivos.\n\nSi no ha sido usted, restablezca su contraseña ahora y avise a su administrador.\n"
+    }
+  }
+}

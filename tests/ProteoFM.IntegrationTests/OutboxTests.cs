@@ -153,7 +153,8 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
         Assert.Equal(HttpStatusCode.OK, change.StatusCode);
 
         using var worker = WorkerHost.Build(
-            [.. database.WorkerSettings.Select(setting => $"--{setting.Key}={setting.Value}")]);
+            [.. database.WorkerSettings.Append(new("DataProtection:KeysPath", keys))
+                .Select(setting => $"--{setting.Key}={setting.Value}")]);
         await worker.StartAsync(Token);
         const string Delivered = "SELECT count(*) FROM platform.audit_events delivered JOIN platform.audit_events changed "
             + "ON changed.correlation_id = delivered.correlation_id AND changed.action = 'profile.updated' "

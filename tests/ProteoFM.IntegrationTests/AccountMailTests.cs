@@ -1,0 +1,208 @@
+using System.Net;
+using Microsoft.Extensions.Hosting;
+using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Worker;
+
+namespace ProteoFM.IntegrationTests;
+
+/// <summary>Runs alone, because a worker takes the events of every organization.</summary>
+[Collection(nameof(RunsAlone))]
+public sealed class AccountMailTests(DatabaseFixture database, MailFixture mail) : IClassFixture<MailFixture>, IDisposable
+{
+    private const string NewPassword = "another-long-pass-phrase";
+    private const string Forgot = "/api/v1/auth/password/forgot";
+    private const string Reset = "/api/v1/auth/password/reset";
+    private const string HasRecipient =
+        "EXISTS (SELECT 1 FROM identity.users u WHERE position(u.id::text in payload::text) > 0)";
+
+    private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task MailedLinkSetsANewPasswordOnceAndEndsEverySession()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        var other = await TestOrganization.CreateAsync(database);
+        await other.AddMemberAsync(organization.AdminEmail, Role.Requester);
+        await using var api = new ApiHost(database, keys);
+        using var here = await SignInAsync(api, organization, organization.AdminEmail);
+        using var elsewhere = await SignInAsync(api, other, organization.AdminEmail);
+        using var worker = await StartWorkerAsync();
+        using var browser = api.CreateBrowser();
+
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+        var link = (await mail.WaitAsync(organization.AdminEmail, 1))[0].ReadLink("/reset-password");
+        Assert.Equal(0L, await organization.ExecuteAsync(
+            "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND position($2 in payload::text) > 0",
+            organization.Id, link["token"]));
+        var request = new
+        {
+            organization = link["organization"],
+            userId = link["user"],
+            token = link["token"],
+            newPassword = NewPassword,
+        };
+        using var reset = await browser.PostAsync(Reset, request);
+        using var again = await browser.PostAsync(Reset, request);
+
+        Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, again.StatusCode);
+        Assert.Equal("auth.token_invalid", await BrowserClient.ReadCodeAsync(again));
+        using var hereNow = await here.GetAsync("/api/v1/me");
+        using var elsewhereNow = await elsewhere.GetAsync("/api/v1/me");
+        Assert.Equal(HttpStatusCode.Unauthorized, hereNow.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, elsewhereNow.StatusCode);
+        using var oldPassword = await browser.SignInAsync(
+            organization.Slug, organization.AdminEmail, TestOrganization.Password);
+        using var newPassword = await browser.SignInAsync(organization.Slug, organization.AdminEmail, NewPassword);
+        Assert.Equal(HttpStatusCode.Unauthorized, oldPassword.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, newPassword.StatusCode);
+
+        // The owner of the address learns about a change that somebody else may have made.
+        await mail.WaitAsync(organization.AdminEmail, 2);
+        await worker.StopAsync(Token);
+    }
+
+    [Fact]
+    public async Task LinkOfOnePersonDoesNotResetAnother()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        var member = $"member@{organization.Slug}.test";
+        await organization.AddMemberAsync(member, Role.Requester);
+        await using var api = new ApiHost(database, keys);
+        using var worker = await StartWorkerAsync();
+        using var browser = api.CreateBrowser();
+        await RequestAsync(browser, Forgot, organization, member);
+        var link = (await mail.WaitAsync(member, 1))[0].ReadLink("/reset-password");
+        var admin = await organization.ExecuteAsync(
+            "SELECT id FROM identity.users WHERE email = $1", organization.AdminEmail);
+
+        using var response = await browser.PostAsync(
+            Reset, new { organization = organization.Slug, userId = admin, token = link["token"], newPassword = NewPassword });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("auth.token_invalid", await BrowserClient.ReadCodeAsync(response));
+        await worker.StopAsync(Token);
+    }
+
+    [Fact]
+    public async Task UnknownAddressLooksTheSameAndGetsNoMail()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        var stranger = $"stranger@{organization.Slug}.test";
+        await using var api = new ApiHost(database, keys);
+        using var browser = api.CreateBrowser();
+
+        await RequestAsync(browser, Forgot, organization, stranger);
+
+        // The same work happens as for a member, so timing does not reveal which accounts exist.
+        Assert.Equal(1L, await CountEventsAsync(organization, "processed_at IS NULL"));
+        using var worker = await StartWorkerAsync();
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        while (!1L.Equals(await CountEventsAsync(organization, "processed_at IS NOT NULL")) && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(100, Token);
+        }
+
+        Assert.Equal(1L, await CountEventsAsync(organization, "processed_at IS NOT NULL"));
+        Assert.Empty(await mail.ReadAsync(stranger));
+        await worker.StopAsync(Token);
+    }
+
+    [Fact]
+    public async Task RepeatedRequestsDoNotFloodTheMailbox()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        await using var api = new ApiHost(database, keys);
+        using var browser = api.CreateBrowser();
+
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+
+        // Both requests leave an event, so timing does not tell a member from a stranger. One of them has a recipient.
+        Assert.Equal(2L, await CountEventsAsync(organization, "true"));
+        Assert.Equal(1L, await CountEventsAsync(organization, HasRecipient));
+
+        api.Clock.Advance(TimeSpan.FromMinutes(10));
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+        Assert.Equal(2L, await CountEventsAsync(organization, HasRecipient));
+    }
+
+    [Theory]
+    [InlineData("password_hash = NULL")]
+    [InlineData("email_confirmed = false")]
+    public async Task AccountThatCannotSignInWithAPasswordGetsNoLink(string change)
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        await organization.ExecuteAsync(
+            $"UPDATE identity.users SET {change} WHERE email = $1", organization.AdminEmail);
+        await using var api = new ApiHost(database, keys);
+        using var browser = api.CreateBrowser();
+
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+
+        Assert.Equal(1L, await CountEventsAsync(organization, "true"));
+        Assert.Equal(0L, await CountEventsAsync(organization, HasRecipient));
+    }
+
+    [Fact]
+    public async Task AddressIsConfirmedWithTheMailedLinkInTheLanguageOfThePerson()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        await organization.ExecuteAsync(
+            "UPDATE identity.users SET email_confirmed = false, locale = 'tr' WHERE email = $1", organization.AdminEmail);
+        await using var api = new ApiHost(database, keys);
+        using var worker = await StartWorkerAsync();
+        using var browser = api.CreateBrowser();
+        using var before = await browser.SignInAsync(
+            organization.Slug, organization.AdminEmail, TestOrganization.Password);
+        Assert.Equal(HttpStatusCode.Unauthorized, before.StatusCode);
+
+        await RequestAsync(
+            browser, "/api/v1/auth/email/request-confirmation", organization, organization.AdminEmail);
+        var received = (await mail.WaitAsync(organization.AdminEmail, 1))[0];
+        Assert.Equal("E-posta adresinizi onaylayın", received.Subject);
+        var link = received.ReadLink("/verify-email");
+        using var confirmed = await browser.PostAsync(
+            "/api/v1/auth/email/confirm",
+            new { organization = link["organization"], userId = link["user"], token = link["token"] });
+
+        Assert.Equal(HttpStatusCode.NoContent, confirmed.StatusCode);
+        using var after = await browser.SignInAsync(
+            organization.Slug, organization.AdminEmail, TestOrganization.Password);
+        Assert.Equal(HttpStatusCode.NoContent, after.StatusCode);
+        await worker.StopAsync(Token);
+    }
+
+    public void Dispose() => Directory.Delete(keys, recursive: true);
+
+    private static async Task<BrowserClient> SignInAsync(ApiHost api, TestOrganization organization, string email)
+    {
+        var browser = api.CreateBrowser();
+        using var response = await browser.SignInAsync(organization.Slug, email, TestOrganization.Password);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        return browser;
+    }
+
+    private static async Task RequestAsync(
+        BrowserClient browser, string path, TestOrganization organization, string email)
+    {
+        using var response = await browser.PostAsync(path, new { organization = organization.Slug, email });
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+    }
+
+    private static Task<object?> CountEventsAsync(TestOrganization organization, string condition) =>
+        organization.ExecuteAsync(
+            "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND type = 'password.reset_requested' AND "
+            + condition, organization.Id);
+
+    private async Task<IHost> StartWorkerAsync()
+    {
+        var settings = database.WorkerSettings.Concat(mail.Settings).Append(new("DataProtection:KeysPath", keys));
+        var worker = WorkerHost.Build([.. settings.Select(setting => $"--{setting.Key}={setting.Value}")]);
+        await worker.StartAsync(Token);
+        return worker;
+    }
+}

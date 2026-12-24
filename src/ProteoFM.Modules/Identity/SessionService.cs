@@ -106,6 +106,13 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
         }, cancellationToken);
     }
 
+    /// <summary>Ends the sessions of a person in every organization, inside the running tenant session.</summary>
+    /// <returns>The number of ended sessions.</returns>
+    public Task<int> EndAllOfAsync(Guid userId, Guid? exceptSessionId, CancellationToken cancellationToken) =>
+        context.Sessions.IgnoreQueryFilters()
+            .Where(row => row.UserId == userId && row.Id != exceptSessionId)
+            .ExecuteDeleteAsync(cancellationToken);
+
     /// <summary>Exchanges a local session for one in another organization of the same person.</summary>
     public async Task<(SwitchOutcome Outcome, string? Key)> SwitchAsync(
         ActiveSession active, Guid organizationId, CancellationToken cancellationToken)
