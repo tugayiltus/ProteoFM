@@ -1,0 +1,106 @@
+namespace ProteoFM.Migrator;
+
+/// <summary>Grants and policies of the first schema. Later cards add their own in their own migration.</summary>
+internal static class RowLevelSecurity
+{
+    public const string Initial =
+        """
+        REVOKE ALL ON SCHEMA public FROM PUBLIC;
+        GRANT USAGE ON SCHEMA platform, identity, org TO proteofm_api, proteofm_worker;
+
+        -- A missing, or reset and therefore empty, setting gives NULL. NULL matches no row.
+        CREATE FUNCTION platform.current_tenant_id() RETURNS uuid LANGUAGE sql STABLE PARALLEL SAFE
+            AS $$ SELECT nullif(current_setting('app.tenant_id', true), '')::uuid $$;
+        CREATE FUNCTION platform.current_user_id() RETURNS uuid LANGUAGE sql STABLE PARALLEL SAFE
+            AS $$ SELECT nullif(current_setting('app.user_id', true), '')::uuid $$;
+
+        DO $$
+        DECLARE target regclass;
+        BEGIN
+            FOR target IN SELECT c.oid::regclass FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname IN ('platform', 'identity', 'org') AND c.relkind = 'r'
+            LOOP
+                EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', target);
+                EXECUTE format('ALTER TABLE %s FORCE ROW LEVEL SECURITY', target);
+            END LOOP;
+            FOREACH target IN ARRAY ARRAY['org.facilities', 'identity.role_assignments', 'identity.auth_providers',
+                'identity.auth_provider_domains', 'identity.external_identities', 'platform.audit_events',
+                'platform.idempotency_records', 'platform.outbox', 'platform.outbox_deliveries',
+                'identity.memberships', 'identity.sessions']::regclass[]
+            LOOP
+                EXECUTE format('CREATE POLICY tenant_rows ON %s USING (tenant_id = platform.current_tenant_id()) '
+                    'WITH CHECK (tenant_id = platform.current_tenant_id())', target);
+            END LOOP;
+        END $$;
+
+        CREATE POLICY own_memberships ON identity.memberships FOR SELECT
+            USING (user_id = platform.current_user_id());
+
+        CREATE POLICY current_tenant ON platform.tenants
+            USING (id = platform.current_tenant_id()) WITH CHECK (id = platform.current_tenant_id());
+        CREATE POLICY own_tenants ON platform.tenants FOR SELECT
+            USING (EXISTS (SELECT 1 FROM identity.memberships m
+                WHERE m.tenant_id = tenants.id AND m.user_id = platform.current_user_id() AND m.is_active));
+        -- Before sign-in the caller knows a slug and nothing else.
+        CREATE POLICY tenant_by_slug ON platform.tenants FOR SELECT
+            USING (slug = nullif(current_setting('app.tenant_slug', true), ''));
+        CREATE POLICY owner_tenants ON platform.tenants FOR SELECT TO proteofm_owner USING (true);
+
+        CREATE POLICY visible_users ON identity.users FOR SELECT
+            USING (id = platform.current_user_id() OR EXISTS (SELECT 1 FROM identity.memberships m
+                WHERE m.user_id = users.id AND m.tenant_id = platform.current_tenant_id()));
+        CREATE POLICY changed_users ON identity.users FOR UPDATE
+            USING (id = platform.current_user_id() OR EXISTS (SELECT 1 FROM identity.memberships m
+                WHERE m.user_id = users.id AND m.tenant_id = platform.current_tenant_id()));
+        -- The bootstrap command checks one address, so that it never takes over an existing account.
+        CREATE POLICY owner_user_by_name ON identity.users FOR SELECT TO proteofm_owner
+            USING (normalized_user_name = nullif(current_setting('app.user_name', true), ''));
+        CREATE POLICY new_users ON identity.users FOR INSERT WITH CHECK (true);
+
+        CREATE POLICY visible_user_rows ON identity.user_tokens
+            USING (EXISTS (SELECT 1 FROM identity.users u WHERE u.id = user_id));
+        CREATE POLICY visible_user_rows ON identity.user_claims
+            USING (EXISTS (SELECT 1 FROM identity.users u WHERE u.id = user_id));
+        CREATE POLICY visible_user_rows ON identity.user_logins
+            USING (EXISTS (SELECT 1 FROM identity.users u WHERE u.id = user_id));
+
+        -- A cookie names its session before the tenant is known. The caller must hold the full key hash.
+        CREATE POLICY session_by_key ON identity.sessions FOR SELECT
+            USING (key_hash = decode(nullif(current_setting('app.session_key_hash', true), ''), 'hex'));
+
+        -- The worker leases events of every tenant, then handles each one inside its own tenant.
+        CREATE POLICY worker_lease ON platform.outbox FOR SELECT TO proteofm_worker USING (true);
+        CREATE POLICY worker_lease_update ON platform.outbox FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (true);
+
+        GRANT SELECT, UPDATE ON platform.tenants TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE ON org.facilities, identity.users, identity.memberships TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE, DELETE ON identity.role_assignments, identity.auth_providers,
+            identity.auth_provider_domains, identity.external_identities, identity.sessions,
+            identity.user_tokens, identity.user_claims, identity.user_logins TO proteofm_api;
+        GRANT SELECT, INSERT ON platform.audit_events, platform.idempotency_records, platform.outbox TO proteofm_api;
+        GRANT SELECT ON platform.outbox_deliveries TO proteofm_api;
+
+        GRANT SELECT ON platform.tenants, org.facilities, identity.users, identity.memberships,
+            identity.role_assignments TO proteofm_worker;
+        GRANT SELECT, INSERT ON platform.audit_events, platform.outbox_deliveries TO proteofm_worker;
+        GRANT SELECT, UPDATE ON platform.outbox TO proteofm_worker;
+
+        CREATE FUNCTION identity.keep_emergency_admin() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            -- Two administrators removing each other at once must not both succeed.
+            PERFORM pg_advisory_xact_lock(hashtextextended(OLD.tenant_id::text, 0));
+            IF NOT EXISTS (SELECT 1 FROM identity.memberships m WHERE m.tenant_id = OLD.tenant_id
+                AND m.id <> OLD.id AND m.is_active AND m.is_emergency_admin) THEN
+                RAISE EXCEPTION 'The last emergency administrator cannot be removed.'
+                    USING ERRCODE = 'check_violation', CONSTRAINT = 'ck_memberships_last_emergency_admin';
+            END IF;
+            RETURN CASE TG_OP WHEN 'DELETE' THEN OLD ELSE NEW END;
+        END $$;
+        CREATE TRIGGER keep_emergency_admin_on_update BEFORE UPDATE ON identity.memberships FOR EACH ROW
+            WHEN (OLD.is_active AND OLD.is_emergency_admin AND NOT (NEW.is_active AND NEW.is_emergency_admin))
+            EXECUTE FUNCTION identity.keep_emergency_admin();
+        CREATE TRIGGER keep_emergency_admin_on_delete BEFORE DELETE ON identity.memberships FOR EACH ROW
+            WHEN (OLD.is_active AND OLD.is_emergency_admin) EXECUTE FUNCTION identity.keep_emergency_admin();
+        """;
+}

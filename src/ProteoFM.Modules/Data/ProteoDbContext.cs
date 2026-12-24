@@ -1,0 +1,58 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.Data;
+
+public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, TenantContext tenant)
+    : DbContext(options)
+{
+    public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    public DbSet<Facility> Facilities => Set<Facility>();
+
+    public DbSet<User> Users => Set<User>();
+
+    public DbSet<Membership> Memberships => Set<Membership>();
+
+    public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
+
+    public DbSet<AuthProvider> AuthProviders => Set<AuthProvider>();
+
+    public DbSet<AuthProviderDomain> AuthProviderDomains => Set<AuthProviderDomain>();
+
+    public DbSet<ExternalIdentity> ExternalIdentities => Set<ExternalIdentity>();
+
+    public DbSet<UserSession> Sessions => Set<UserSession>();
+
+    public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+
+    public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
+
+    public DbSet<OutboxDelivery> OutboxDeliveries => Set<OutboxDelivery>();
+
+    private Guid? TenantId => tenant.Current?.TenantId;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ProteoDbContext).Assembly);
+
+        // Database policies are the boundary. These filters keep a mistake from reaching it.
+        modelBuilder.Entity<Facility>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AuditEvent>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<IdempotencyRecord>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<OutboxMessage>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<OutboxDelivery>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Membership>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<UserSession>().HasQueryFilter(row => row.TenantId == TenantId);
+    }
+}

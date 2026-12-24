@@ -1,0 +1,244 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.Data;
+
+internal static class Schemas
+{
+    public const string Platform = "platform";
+    public const string Identity = "identity";
+    public const string Organization = "org";
+}
+
+internal static class Lengths
+{
+    public const int Code = 50;
+    public const int Name = 200;
+    public const int Locale = 10;
+    public const int TimeZone = 64;
+    public const int Key = 200;
+    public const int Domain = 253;
+    public const int Authority = 500;
+    public const int Hash = 32;
+    public const int Error = 1000;
+}
+
+internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
+{
+    public void Configure(EntityTypeBuilder<Tenant> builder)
+    {
+        builder.ToTable("tenants", Schemas.Platform, table =>
+            table.HasCheckConstraint("ck_tenants_slug", "slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'"));
+        builder.Property(row => row.Slug).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.DefaultLocale).HasMaxLength(Lengths.Locale);
+        builder.Property(row => row.TimeZone).HasMaxLength(Lengths.TimeZone);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => row.Slug).IsUnique();
+    }
+}
+
+internal sealed class FacilityConfiguration : IEntityTypeConfiguration<Facility>
+{
+    public void Configure(EntityTypeBuilder<Facility> builder)
+    {
+        builder.ToTable("facilities", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Code).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.TimeZone).HasMaxLength(Lengths.TimeZone);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Code }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class UserConfiguration : IEntityTypeConfiguration<User>,
+    IEntityTypeConfiguration<IdentityUserToken<Guid>>,
+    IEntityTypeConfiguration<IdentityUserClaim<Guid>>,
+    IEntityTypeConfiguration<IdentityUserLogin<Guid>>
+{
+    public void Configure(EntityTypeBuilder<User> builder)
+    {
+        builder.ToTable("users", Schemas.Identity);
+        builder.Property(row => row.UserName).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.NormalizedUserName).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Email).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.NormalizedEmail).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.DisplayName).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Locale).HasMaxLength(Lengths.Locale);
+        builder.Property(row => row.TimeZone).HasMaxLength(Lengths.TimeZone);
+        builder.Property(row => row.ConcurrencyStamp).IsConcurrencyToken();
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => row.NormalizedUserName).IsUnique();
+    }
+
+    public void Configure(EntityTypeBuilder<IdentityUserToken<Guid>> builder)
+    {
+        builder.ToTable("user_tokens", Schemas.Identity);
+        builder.HasKey(row => new { row.UserId, row.LoginProvider, row.Name });
+        builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId);
+    }
+
+    public void Configure(EntityTypeBuilder<IdentityUserClaim<Guid>> builder)
+    {
+        builder.ToTable("user_claims", Schemas.Identity);
+        builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId);
+    }
+
+    public void Configure(EntityTypeBuilder<IdentityUserLogin<Guid>> builder)
+    {
+        builder.ToTable("user_logins", Schemas.Identity);
+        builder.HasKey(row => new { row.LoginProvider, row.ProviderKey });
+        builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId);
+    }
+}
+
+internal sealed class MembershipConfiguration : IEntityTypeConfiguration<Membership>
+{
+    public void Configure(EntityTypeBuilder<Membership> builder)
+    {
+        builder.ToTable("memberships", Schemas.Identity);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.HasAlternateKey(row => new { row.TenantId, row.UserId });
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => row.UserId);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class RoleAssignmentConfiguration : IEntityTypeConfiguration<RoleAssignment>
+{
+    public void Configure(EntityTypeBuilder<RoleAssignment> builder)
+    {
+        builder.ToTable("role_assignments", Schemas.Identity, table => table.HasCheckConstraint(
+            "ck_role_assignments_scope", "(role = 'OrgAdmin') = (facility_id IS NULL)"));
+        builder.Property(row => row.Role).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.HasIndex(row => new { row.TenantId, row.MembershipId, row.FacilityId, row.Role })
+            .IsUnique().AreNullsDistinct(false);
+        builder.HasOne<Membership>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id });
+        builder.HasOne<Facility>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class AuthProviderConfiguration : IEntityTypeConfiguration<AuthProvider>,
+    IEntityTypeConfiguration<AuthProviderDomain>, IEntityTypeConfiguration<ExternalIdentity>
+{
+    public void Configure(EntityTypeBuilder<AuthProvider> builder)
+    {
+        builder.ToTable("auth_providers", Schemas.Identity, table => table.HasCheckConstraint(
+            "ck_auth_providers_tested", "NOT is_enabled OR (tested_revision IS NOT NULL AND tested_revision = revision)"));
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.AuthorityKey).HasMaxLength(Lengths.Authority);
+        builder.Property(row => row.Settings).HasColumnType("jsonb");
+        builder.Property(row => row.Revision).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.AuthorityKey }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    public void Configure(EntityTypeBuilder<AuthProviderDomain> builder)
+    {
+        builder.ToTable("auth_provider_domains", Schemas.Identity);
+        builder.HasKey(row => new { row.TenantId, row.Domain, row.ProviderId });
+        builder.Property(row => row.Domain).HasMaxLength(Lengths.Domain);
+        builder.HasIndex(row => new { row.TenantId, row.Domain }).IsUnique().HasFilter("is_default");
+        builder.HasOne<AuthProvider>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.ProviderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id });
+    }
+
+    public void Configure(EntityTypeBuilder<ExternalIdentity> builder)
+    {
+        builder.ToTable("external_identities", Schemas.Identity);
+        builder.Property(row => row.AuthorityKey).HasMaxLength(Lengths.Authority);
+        builder.Property(row => row.SubjectId).HasMaxLength(Lengths.Authority);
+        builder.HasIndex(row => new { row.TenantId, row.AuthorityKey, row.SubjectId }).IsUnique();
+        builder.HasOne<AuthProvider>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.ProviderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.UserId })
+            .HasPrincipalKey(row => new { row.TenantId, row.UserId });
+    }
+}
+
+internal sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSession>
+{
+    public void Configure(EntityTypeBuilder<UserSession> builder)
+    {
+        builder.ToTable("sessions", Schemas.Identity);
+        builder.Property(row => row.KeyHash).HasMaxLength(Lengths.Hash);
+        builder.HasIndex(row => row.KeyHash).IsUnique();
+        builder.HasIndex(row => row.ExpiresAt);
+        builder.HasOne<Membership>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.UserId })
+            .HasPrincipalKey(row => new { row.TenantId, row.UserId });
+        builder.HasOne<AuthProvider>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.ProviderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id });
+    }
+}
+
+internal sealed class PlatformConfiguration : IEntityTypeConfiguration<AuditEvent>,
+    IEntityTypeConfiguration<IdempotencyRecord>, IEntityTypeConfiguration<OutboxMessage>,
+    IEntityTypeConfiguration<OutboxDelivery>
+{
+    public void Configure(EntityTypeBuilder<AuditEvent> builder)
+    {
+        builder.ToTable("audit_events", Schemas.Platform);
+        builder.Property(row => row.Action).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.SubjectType).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.CorrelationId).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.Details).HasColumnType("jsonb");
+        builder.HasIndex(row => new { row.TenantId, row.OccurredAt, row.Id });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    public void Configure(EntityTypeBuilder<IdempotencyRecord> builder)
+    {
+        builder.ToTable("idempotency_records", Schemas.Platform);
+        builder.HasKey(row => new { row.TenantId, row.UserId, row.Operation, row.Key });
+        builder.Property(row => row.Operation).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.Key).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.RequestHash).HasMaxLength(Lengths.Hash);
+        builder.Property(row => row.Location).HasMaxLength(Lengths.Authority);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    public void Configure(EntityTypeBuilder<OutboxMessage> builder)
+    {
+        builder.ToTable("outbox", Schemas.Platform);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Type).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.DeduplicationKey).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.CorrelationId).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.Payload).HasColumnType("jsonb");
+        builder.Property(row => row.LastError).HasMaxLength(Lengths.Error);
+        builder.HasIndex(row => new { row.TenantId, row.Type, row.DeduplicationKey }).IsUnique();
+        builder.HasIndex(row => row.AvailableAt).HasFilter("processed_at IS NULL AND dead_lettered_at IS NULL");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    public void Configure(EntityTypeBuilder<OutboxDelivery> builder)
+    {
+        builder.ToTable("outbox_deliveries", Schemas.Platform);
+        builder.HasKey(row => new { row.TenantId, row.MessageId, row.Consumer });
+        builder.Property(row => row.Consumer).HasMaxLength(Lengths.Key);
+        builder.HasOne<OutboxMessage>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.MessageId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id });
+    }
+}

@@ -1,16 +1,28 @@
 #!/usr/bin/env bash
+# Usage: tools/test.sh unit|integration
+# SKIP_BUILD=1 tests the output of an earlier build. tools/verify.sh uses it to build only once.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 configuration="${CONFIGURATION:-Release}"
 
+build() {
+  if [[ "${SKIP_BUILD:-0}" != 1 ]]; then
+    dotnet build ProteoFM.slnx --configuration "$configuration"
+  fi
+}
+
+run_project() {
+  dotnet test --project "tests/$1" --configuration "$configuration" --no-build
+}
+
 case "${1:-}" in
   unit)
-    dotnet build ProteoFM.slnx --configuration "$configuration"
+    build
     # Separate processes on built output: run together, fail if either fails.
-    dotnet test --project tests/ProteoFM.UnitTests --configuration "$configuration" --no-build &
+    run_project ProteoFM.UnitTests &
     unit=$!
-    dotnet test --project tests/ProteoFM.ArchitectureTests --configuration "$configuration" --no-build &
+    run_project ProteoFM.ArchitectureTests &
     architecture=$!
     status=0
     wait "$unit" || status=1
@@ -24,7 +36,8 @@ case "${1:-}" in
       export DOCKER_HOST
     fi
     export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE="${TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE:-/var/run/docker.sock}"
-    dotnet test --project tests/ProteoFM.IntegrationTests --configuration "$configuration"
+    build
+    run_project ProteoFM.IntegrationTests
     ;;
   *)
     echo "Usage: tools/test.sh unit|integration" >&2

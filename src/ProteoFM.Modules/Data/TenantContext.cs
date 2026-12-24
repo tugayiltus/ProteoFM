@@ -1,0 +1,16 @@
+namespace ProteoFM.Modules.Data;
+
+/// <summary>A record that belongs to exactly one tenant.</summary>
+public interface ITenantOwned
+{
+    Guid TenantId { get; }
+}
+
+/// <summary>The tenant and person a unit of work acts for.</summary>
+public sealed record TenantScope(Guid TenantId, Guid? UserId);
+
+/// <summary>Holds the scope of the running unit of work. Empty means no access.</summary>
+public sealed class TenantContext
+{
+    public TenantScope? Current { get; internal set; }
+}

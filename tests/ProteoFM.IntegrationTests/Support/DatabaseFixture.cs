@@ -1,0 +1,90 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using ProteoFM.Migrator;
+using ProteoFM.Modules.Data;
+using Testcontainers.PostgreSql;
+
+[assembly: AssemblyFixture(typeof(ProteoFM.IntegrationTests.Support.DatabaseFixture))]
+
+namespace ProteoFM.IntegrationTests.Support;
+
+/// <summary>One empty PostgreSQL server, prepared by the same role script and migrations as an installation.</summary>
+public sealed class DatabaseFixture : IAsyncLifetime
+{
+    private const string Image = "postgres:17.12-alpine";
+    private const string DatabaseName = "proteofm";
+    private const string RoleScript = "10-roles.sh";
+    private const int PostgresPort = 5432;
+
+    private readonly string ownerPassword = RandomPassword();
+    private readonly string apiPassword = RandomPassword();
+    private readonly string workerPassword = RandomPassword();
+    private readonly PostgreSqlContainer container;
+
+    public DatabaseFixture()
+    {
+        container = new PostgreSqlBuilder(Image)
+            .WithEnvironment("PROTEOFM_OWNER_PASSWORD", ownerPassword)
+            .WithEnvironment("PROTEOFM_API_PASSWORD", apiPassword)
+            .WithEnvironment("PROTEOFM_WORKER_PASSWORD", workerPassword)
+            .WithResourceMapping(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, RoleScript)),
+                new FileInfo($"/docker-entrypoint-initdb.d/{RoleScript}"))
+            .Build();
+    }
+
+    public string OwnerConnection => ConnectionFor("proteofm_owner", ownerPassword);
+
+    public string ApiConnection => ConnectionFor("proteofm_api", apiPassword);
+
+    public string WorkerConnection => ConnectionFor("proteofm_worker", workerPassword);
+
+    public string SuperuserConnection =>
+        ConnectionFor(PostgreSqlBuilder.DefaultUsername, PostgreSqlBuilder.DefaultPassword);
+
+    public Dictionary<string, string?> OwnerSettings => SettingsFor("proteofm_owner", ownerPassword);
+
+    public Dictionary<string, string?> ApiSettings => SettingsFor("proteofm_api", apiPassword);
+
+    public Dictionary<string, string?> WorkerSettings => SettingsFor("proteofm_worker", workerPassword);
+
+    public async ValueTask InitializeAsync()
+    {
+        await container.StartAsync();
+        await using var context = CreateOwnerContext();
+        await context.Database.MigrateAsync();
+    }
+
+    public async ValueTask DisposeAsync() => await container.DisposeAsync();
+
+    public ProteoDbContext CreateOwnerContext() =>
+        new(ProteoDbContextFactory.CreateOptions(OwnerConnection), new TenantContext());
+
+    public static async Task<NpgsqlConnection> OpenAsync(string connectionString)
+    {
+        var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        return connection;
+    }
+
+    private static string RandomPassword() => Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+
+    private Dictionary<string, string?> SettingsFor(string role, string password) => new()
+    {
+        ["Database:Host"] = container.Hostname,
+        ["Database:Port"] = container.GetMappedPublicPort(PostgresPort).ToString(CultureInfo.InvariantCulture),
+        ["Database:Name"] = DatabaseName,
+        ["Database:User"] = role,
+        ["Database:Password"] = password,
+    };
+
+    private string ConnectionFor(string role, string password) => new NpgsqlConnectionStringBuilder
+    {
+        Host = container.Hostname,
+        Port = container.GetMappedPublicPort(PostgresPort),
+        Database = DatabaseName,
+        Username = role,
+        Password = password,
+    }.ConnectionString;
+}

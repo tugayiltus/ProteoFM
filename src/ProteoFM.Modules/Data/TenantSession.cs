@@ -1,0 +1,44 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace ProteoFM.Modules.Data;
+
+/// <summary>The only way to reach tenant data: one transaction, one tenant, one person.</summary>
+public interface ITenantSession
+{
+    Task<T> ExecuteAsync<T>(
+        TenantScope scope, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken);
+}
+
+public sealed class TenantSession(ProteoDbContext context, TenantContext current) : ITenantSession
+{
+    public async Task<T> ExecuteAsync<T>(
+        TenantScope scope, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(work);
+        if (current.Current is not null)
+        {
+            throw new InvalidOperationException("A tenant session is already open in this scope.");
+        }
+
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        var tenantId = scope.TenantId.ToString();
+        var userId = scope.UserId?.ToString() ?? string.Empty;
+
+        // The third argument keeps both values inside this transaction, so a pooled connection forgets them.
+        await context.Database.ExecuteSqlAsync(
+            $"SELECT set_config('app.tenant_id', {tenantId}, true), set_config('app.user_id', {userId}, true)",
+            cancellationToken);
+        current.Current = scope;
+        try
+        {
+            var result = await work(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return result;
+        }
+        finally
+        {
+            current.Current = null;
+        }
+    }
+}
