@@ -1,0 +1,69 @@
+using ProteoFM.Modules.Identity;
+
+namespace ProteoFM.UnitTests;
+
+public sealed class AccessRulesTests
+{
+    private const string AllRoles = "OrgAdmin FacilityAdmin Planner Technician Requester";
+    private static readonly Guid SiteA = Guid.NewGuid();
+    private static readonly Guid SiteB = Guid.NewGuid();
+
+    // The initial role matrix of the specification, section 03.
+    public static TheoryData<Permission, string> Matrix => new()
+    {
+        { Permission.ManageMembers, "OrgAdmin" },
+        { Permission.ManageOrgSettings, "OrgAdmin" },
+        { Permission.ViewMembers, "OrgAdmin FacilityAdmin" },
+        { Permission.AssignRoles, "OrgAdmin FacilityAdmin" },
+        { Permission.ViewTeams, "OrgAdmin FacilityAdmin Planner" },
+        { Permission.ManageTeams, "OrgAdmin FacilityAdmin" },
+        { Permission.ManageCategories, "OrgAdmin" },
+        { Permission.ImportData, "OrgAdmin" },
+        { Permission.ViewLocations, "OrgAdmin FacilityAdmin Planner Technician" },
+        { Permission.ManageLocations, "OrgAdmin FacilityAdmin" },
+        { Permission.ViewAssets, "OrgAdmin FacilityAdmin Planner Technician" },
+        { Permission.ManageAssets, "OrgAdmin FacilityAdmin Planner" },
+        { Permission.ManageLabels, "OrgAdmin FacilityAdmin Planner" },
+        { Permission.ViewAssetNames, AllRoles },
+        { Permission.CreateRequests, AllRoles },
+        { Permission.ViewWorkOrders, "OrgAdmin FacilityAdmin Planner Technician" },
+        { Permission.ManageWorkOrders, "OrgAdmin FacilityAdmin Planner" },
+        { Permission.ManageSla, "OrgAdmin" },
+        { Permission.ViewReports, "OrgAdmin FacilityAdmin Planner" },
+    };
+
+    [Fact]
+    public void MatrixCoversEveryPermission() =>
+        Assert.Equal(Enum.GetValues<Permission>().Order(), Matrix.Select(row => row.Data.Item1).Order());
+
+    [Theory]
+    [MemberData(nameof(Matrix))]
+    public void RoleHasExactlyTheSpecifiedPermission(Permission permission, string allowedRoles)
+    {
+        var allowed = allowedRoles.Split(' ').Select(Enum.Parse<Role>).ToHashSet();
+        foreach (var role in Enum.GetValues<Role>())
+        {
+            var isOrganizationWide = role == Role.OrgAdmin;
+            Grant[] grants = [new(role, isOrganizationWide ? null : SiteA)];
+
+            Assert.Equal(allowed.Contains(role), AccessRules.IsAllowed(grants, permission, SiteA));
+            Assert.Equal(isOrganizationWide, AccessRules.IsAllowed(grants, permission, SiteB));
+            Assert.Equal(isOrganizationWide, AccessRules.IsAllowed(grants, permission, null));
+        }
+    }
+
+    [Fact]
+    public void RolesAtDifferentSitesAreNotCombined()
+    {
+        Grant[] grants = [new(Role.Planner, SiteA), new(Role.Requester, SiteB)];
+
+        Assert.True(AccessRules.IsAllowed(grants, Permission.ManageAssets, SiteA));
+        Assert.False(AccessRules.IsAllowed(grants, Permission.ManageAssets, SiteB));
+        Assert.True(AccessRules.IsAllowed(grants, Permission.CreateRequests, SiteB));
+    }
+
+    [Fact]
+    public void NoGrantMeansNoAccess() =>
+        Assert.All(Enum.GetValues<Permission>(), permission =>
+            Assert.False(AccessRules.IsAllowed([], permission, SiteA)));
+}

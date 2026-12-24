@@ -12,7 +12,7 @@ using ProteoFM.Modules.Data;
 namespace ProteoFM.Migrator.Migrations
 {
     [DbContext(typeof(ProteoDbContext))]
-    [Migration("20261224121107_InitialSchema")]
+    [Migration("20261224122612_InitialSchema")]
     partial class InitialSchema
     {
         /// <inheritdoc />
@@ -269,6 +269,44 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("external_identities", "identity");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Identity.MemberProfile", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("display_name");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Locale")
+                        .HasColumnType("text")
+                        .HasColumnName("locale");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasColumnType("text")
+                        .HasColumnName("normalized_user_name");
+
+                    b.Property<string>("TimeZone")
+                        .HasColumnType("text")
+                        .HasColumnName("time_zone");
+
+                    b.HasKey("TenantId", "UserId");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("member_profiles", "identity");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Identity.Membership", b =>
                 {
                     b.Property<Guid>("Id")
@@ -498,11 +536,6 @@ namespace ProteoFM.Migrator.Migrations
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
-
-                    b.Property<byte[]>("Ticket")
-                        .IsRequired()
-                        .HasColumnType("bytea")
-                        .HasColumnName("ticket");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")

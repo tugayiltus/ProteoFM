@@ -1,0 +1,4 @@
+is_global = true
+
+# The specification names the access enum "Permission". The suffix rule expects a legacy .NET base class.
+dotnet_code_quality.CA1711.allowed_suffixes = Permission

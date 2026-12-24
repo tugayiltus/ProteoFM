@@ -112,6 +112,15 @@ internal sealed class MembershipConfiguration : IEntityTypeConfiguration<Members
     }
 }
 
+internal sealed class MemberProfileConfiguration : IEntityTypeConfiguration<MemberProfile>
+{
+    public void Configure(EntityTypeBuilder<MemberProfile> builder)
+    {
+        builder.ToView("member_profiles", Schemas.Identity);
+        builder.HasKey(row => new { row.TenantId, row.UserId });
+    }
+}
+
 internal sealed class RoleAssignmentConfiguration : IEntityTypeConfiguration<RoleAssignment>
 {
     public void Configure(EntityTypeBuilder<RoleAssignment> builder)

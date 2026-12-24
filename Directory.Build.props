@@ -9,4 +9,7 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <Authors>Tugay İLTUŞ</Authors>
   </PropertyGroup>
+  <ItemGroup>
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)analyzers.globalconfig" />
+  </ItemGroup>
 </Project>

@@ -46,23 +46,27 @@ internal static class RowLevelSecurity
             USING (slug = nullif(current_setting('app.tenant_slug', true), ''));
         CREATE POLICY owner_tenants ON platform.tenants FOR SELECT TO proteofm_owner USING (true);
 
-        CREATE POLICY visible_users ON identity.users FOR SELECT
-            USING (id = platform.current_user_id() OR EXISTS (SELECT 1 FROM identity.memberships m
-                WHERE m.user_id = users.id AND m.tenant_id = platform.current_tenant_id()));
-        CREATE POLICY changed_users ON identity.users FOR UPDATE
-            USING (id = platform.current_user_id() OR EXISTS (SELECT 1 FROM identity.memberships m
-                WHERE m.user_id = users.id AND m.tenant_id = platform.current_tenant_id()));
+        -- A person can belong to several organizations. Only the person reaches the account itself.
+        CREATE POLICY own_user ON identity.users
+            USING (id = platform.current_user_id()) WITH CHECK (id = platform.current_user_id());
+        CREATE POLICY own_user_rows ON identity.user_tokens
+            USING (user_id = platform.current_user_id()) WITH CHECK (user_id = platform.current_user_id());
+        CREATE POLICY own_user_rows ON identity.user_claims
+            USING (user_id = platform.current_user_id()) WITH CHECK (user_id = platform.current_user_id());
+        CREATE POLICY own_user_rows ON identity.user_logins
+            USING (user_id = platform.current_user_id()) WITH CHECK (user_id = platform.current_user_id());
+
         -- The bootstrap command checks one address, so that it never takes over an existing account.
         CREATE POLICY owner_user_by_name ON identity.users FOR SELECT TO proteofm_owner
             USING (normalized_user_name = nullif(current_setting('app.user_name', true), ''));
-        CREATE POLICY new_users ON identity.users FOR INSERT WITH CHECK (true);
-
-        CREATE POLICY visible_user_rows ON identity.user_tokens
-            USING (EXISTS (SELECT 1 FROM identity.users u WHERE u.id = user_id));
-        CREATE POLICY visible_user_rows ON identity.user_claims
-            USING (EXISTS (SELECT 1 FROM identity.users u WHERE u.id = user_id));
-        CREATE POLICY visible_user_rows ON identity.user_logins
-            USING (EXISTS (SELECT 1 FROM identity.users u WHERE u.id = user_id));
+        -- The view below runs as the owner and shows members without credentials.
+        CREATE POLICY owner_member_users ON identity.users FOR SELECT TO proteofm_owner
+            USING (EXISTS (SELECT 1 FROM identity.memberships m
+                WHERE m.user_id = users.id AND m.tenant_id = platform.current_tenant_id()));
+        CREATE VIEW identity.member_profiles WITH (security_barrier) AS
+            SELECT m.tenant_id, u.id AS user_id, u.display_name, u.email, u.normalized_user_name, u.locale, u.time_zone
+            FROM identity.users u JOIN identity.memberships m ON m.user_id = u.id
+            WHERE m.tenant_id = platform.current_tenant_id();
 
         -- A cookie names its session before the tenant is known. The caller must hold the full key hash.
         CREATE POLICY session_by_key ON identity.sessions FOR SELECT
@@ -73,16 +77,18 @@ internal static class RowLevelSecurity
         CREATE POLICY worker_lease_update ON platform.outbox FOR UPDATE TO proteofm_worker
             USING (true) WITH CHECK (true);
 
-        GRANT SELECT, UPDATE ON platform.tenants TO proteofm_api;
-        GRANT SELECT, INSERT, UPDATE ON org.facilities, identity.users, identity.memberships TO proteofm_api;
+        -- Creating accounts and memberships needs an invitation. The card that adds invitations grants it.
+        GRANT SELECT, UPDATE ON platform.tenants, identity.users TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE ON org.facilities TO proteofm_api;
+        GRANT SELECT, UPDATE (is_active, is_emergency_admin, version) ON identity.memberships TO proteofm_api;
         GRANT SELECT, INSERT, UPDATE, DELETE ON identity.role_assignments, identity.auth_providers,
             identity.auth_provider_domains, identity.external_identities, identity.sessions,
             identity.user_tokens, identity.user_claims, identity.user_logins TO proteofm_api;
         GRANT SELECT, INSERT ON platform.audit_events, platform.idempotency_records, platform.outbox TO proteofm_api;
-        GRANT SELECT ON platform.outbox_deliveries TO proteofm_api;
+        GRANT SELECT ON platform.outbox_deliveries, identity.member_profiles TO proteofm_api;
 
-        GRANT SELECT ON platform.tenants, org.facilities, identity.users, identity.memberships,
-            identity.role_assignments TO proteofm_worker;
+        GRANT SELECT ON platform.tenants, org.facilities, identity.memberships, identity.role_assignments,
+            identity.member_profiles TO proteofm_worker;
         GRANT SELECT, INSERT ON platform.audit_events, platform.outbox_deliveries TO proteofm_worker;
         GRANT SELECT, UPDATE ON platform.outbox TO proteofm_worker;
 

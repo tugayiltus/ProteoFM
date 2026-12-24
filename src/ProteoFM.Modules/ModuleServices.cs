@@ -25,6 +25,9 @@ public static class ModuleServices
         services.AddScoped<ITenantSession, TenantSession>();
         services.AddScoped<TenantBootstrapper>();
         services.AddScoped<SessionTerminator>();
+        services.AddScoped<SessionService>();
+        services.AddScoped<LocalSignInService>();
+        services.AddScoped<AccountReader>();
         services.AddIdentityCore<User>(LocalAccountPolicy.Configure).AddEntityFrameworkStores<ProteoDbContext>();
         return services;
     }

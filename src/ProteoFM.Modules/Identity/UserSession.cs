@@ -2,7 +2,7 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Identity;
 
-/// <summary>A server-side sign-in ticket. The browser holds only the random key, stored here as a hash.</summary>
+/// <summary>A server-side session. The browser holds only the random key, stored here as a hash.</summary>
 public sealed class UserSession : ITenantOwned
 {
     public required Guid Id { get; init; }
@@ -14,8 +14,6 @@ public sealed class UserSession : ITenantOwned
     public Guid? ProviderId { get; init; }
 
     public required byte[] KeyHash { get; init; }
-
-    public required byte[] Ticket { get; set; }
 
     public required DateTimeOffset CreatedAt { get; init; }
 

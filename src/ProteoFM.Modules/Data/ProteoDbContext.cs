@@ -15,6 +15,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
+
     public DbSet<Membership> Memberships => Set<Membership>();
 
     public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
@@ -52,6 +54,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<IdempotencyRecord>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<OutboxMessage>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<OutboxDelivery>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MemberProfile>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Membership>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<UserSession>().HasQueryFilter(row => row.TenantId == TenantId);
     }

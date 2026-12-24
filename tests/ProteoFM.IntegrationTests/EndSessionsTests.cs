@@ -70,8 +70,8 @@ public sealed class EndSessionsTests(DatabaseFixture database)
         await using var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
         await using var command = new NpgsqlCommand(
             "INSERT INTO identity.sessions "
-            + "(id, tenant_id, user_id, key_hash, ticket, created_at, last_seen_at, expires_at) "
-            + "SELECT gen_random_uuid(), m.tenant_id, m.user_id, $2, $2, now(), now(), now() + interval '1 hour' "
+            + "(id, tenant_id, user_id, key_hash, created_at, last_seen_at, expires_at) "
+            + "SELECT gen_random_uuid(), m.tenant_id, m.user_id, $2, now(), now(), now() + interval '1 hour' "
             + "FROM identity.memberships m JOIN platform.tenants t ON t.id = m.tenant_id WHERE t.slug = $1",
             connection);
         command.Parameters.AddWithValue(slug);

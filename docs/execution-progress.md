@@ -13,4 +13,9 @@
   commands `migrate`, `create-tenant` and `end-sessions`. `tools/verify.sh` passes.
 - Four isolation tests fail when the tenant policy is replaced by `USING (true)`.
 - New migrations go through `tools/add-migration.sh`.
-- Next: Task 4, local identity and permissions.
+- Task 4 is done: local sign-in, server-side sessions, organization switch and the 19 x 5 role matrix.
+  Eight tests fail when six protections are removed in a copy.
+- A security review found that a shared organization could reach another person's account row. Accounts
+  are now visible only to their owner; organizations read `identity.member_profiles`.
+- Password reset, e-mail confirmation and MFA wait for the outbox and SMTP (Task 5).
+- Next: Task 5, profile write, idempotency, outbox and worker.

@@ -7,6 +7,23 @@ public interface ITenantSession
 {
     Task<T> ExecuteAsync<T>(
         TenantScope scope, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken);
+
+    /// <summary>Reads the one row a caller can name before the tenant is known.</summary>
+    Task<T> LookUpAsync<T>(LookupKey key, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken);
+}
+
+/// <summary>What a caller knows before sign-in. A database policy opens exactly the matching row.</summary>
+public sealed class LookupKey
+{
+    private LookupKey(string setting, string value) => (Setting, Value) = (setting, value);
+
+    internal string Setting { get; }
+
+    internal string Value { get; }
+
+    public static LookupKey OrganizationSlug(string slug) => new("app.tenant_slug", slug);
+
+    public static LookupKey SessionKeyHash(byte[] hash) => new("app.session_key_hash", Convert.ToHexString(hash));
 }
 
 public sealed class TenantSession(ProteoDbContext context, TenantContext current) : ITenantSession
@@ -40,5 +57,17 @@ public sealed class TenantSession(ProteoDbContext context, TenantContext current
         {
             current.Current = null;
         }
+    }
+
+    public async Task<T> LookUpAsync<T>(
+        LookupKey key, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(work);
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+        await context.Database.ExecuteSqlAsync($"SELECT set_config({key.Setting}, {key.Value}, true)", cancellationToken);
+        var result = await work(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
     }
 }
