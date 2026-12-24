@@ -87,4 +87,22 @@
   the session started in another, so an identity that changed its owner between the two got a session without the
   second factor. Both now happen in one transaction with the identity row locked, and a changed owner ends the attempt.
   The new test failed before the fix. After it: 34 LDAP, 133 other integration, 26 unit and 4 architecture tests passed.
-- Next: Task 7, the web shell.
+
+Task 7, web shell:
+
+- `web/` holds the React client on Astryx 0.7.28: sign-in, organization choice, profile, account security, identity
+  provider administration, and the development-only pages `/trial/table` and `/trial/form`. Five locales.
+- `tools/api-types.sh` generates `web/src/api/schema.d.ts` from the API. `ApiContractTests` guards the contract.
+- `tools/build.sh` refuses a production build that contains the trial pages.
+- Found by the tests and fixed: correcting one field of a refused form moved the focus to the next wrong field; public
+  pages had no real `h1` and painted no background in dark mode; the table announced its first row as row 0.
+- The first complete gate failed in two places. The browser test helper passed an `any` to a typed parameter, which the
+  quick check had missed because it did not lint `e2e/`. One Vitest test did not find its text while the container
+  tests ran beside it, so `tools/verify.sh` now runs the page tests after the other checks. Processor load is the
+  likely cause, not a proven one.
+- After that `tools/verify.sh` passed: 4 architecture, 26 unit, 134 other integration, 34 LDAP and 80 Vitest tests, and
+  52 Playwright tests in Chromium and WebKit with axe, 360 px and 200% text.
+- Not tested: the web client against the real API over HTTPS. The browser tests use a fake server. That follows in
+  Tasks 8 and 10. There was no independent review.
+- npm reports that eslint 9 is no longer supported. The specification pins it, so it stays.
+- Next: Task 8, deployment.

@@ -1,0 +1,56 @@
+/** What a request gets back: a body for status 200, or a complete response. Undefined means "no content". */
+export type Reply = object | undefined;
+export type Handler = (body: unknown, path: string) => Reply;
+export interface Call { route: string; body: unknown; headers: Headers }
+
+const API = '/api/v1';
+
+export const problem = (status: number, code: string, more: object = {}, headers: Record<string, string> = {}) =>
+  Response.json({ status, code, ...more }, { status, headers });
+
+/** Answers like the server, for unit tests and for browser tests. A call without a handler is an error. */
+export class FakeApi {
+  readonly calls: Call[] = [];
+  private tokens = 0;
+  private readonly routes = new Map<string, Handler>();
+
+  constructor(routes: Record<string, Handler | Reply> = {}) {
+    this.on({
+      'GET /antiforgery': () => ({ token: `token-${++this.tokens}` }),
+      'GET /me': () => problem(401, 'auth.required'),
+      ...routes,
+    });
+  }
+
+  on(routes: Record<string, Handler | Reply>) {
+    for (const [route, answer] of Object.entries(routes)) {
+      this.routes.set(route, typeof answer === 'function' ? answer as Handler : () => answer);
+    }
+    return this;
+  }
+
+  /** The bodies that a route has received. */
+  sent(route: string) {
+    return this.calls.filter((call) => call.route === route).map((call) => call.body);
+  }
+
+  handle = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const request = new Request(input, init);
+    const path = new URL(request.url).pathname.replace(API, '');
+    const route = `${request.method} ${path}`;
+    const text = await request.text();
+    const body: unknown = text === '' ? undefined : JSON.parse(text);
+    this.calls.push({ route, body, headers: request.headers });
+    const handler = this.routes.get(route);
+    if (!handler) {
+      throw new Error(`The test has no answer for ${route}`);
+    }
+
+    const answer = handler(body, path);
+    if (answer instanceof Response) {
+      return answer.clone();
+    }
+
+    return answer === undefined ? new Response(null, { status: 204 }) : Response.json(answer);
+  };
+}

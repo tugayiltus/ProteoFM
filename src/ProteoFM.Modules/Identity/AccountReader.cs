@@ -10,9 +10,13 @@ public sealed record AccountOrganization(Guid Id, string Slug, string Name, stri
 /// <summary>A permission and where it applies. No list means the whole organization.</summary>
 public sealed record PermissionScope(Permission Permission, IReadOnlyList<Guid>? FacilityIds);
 
+/// <summary>The identity provider that the person signed in with.</summary>
+public sealed record AccountProvider(Guid Id, AuthProviderKind Kind, string Name);
+
+/// <param name="Provider">Nothing after a sign-in with a local password.</param>
 public sealed record Account(
     AccountUser User, AccountOrganization Organization, IReadOnlyList<AccountOrganization> Organizations,
-    IReadOnlyList<PermissionScope> Permissions);
+    IReadOnlyList<PermissionScope> Permissions, AccountProvider? Provider);
 
 /// <summary>Reads the signed-in person with their organizations and permissions.</summary>
 public sealed class AccountReader(ProteoDbContext context, ITenantSession session)
@@ -38,8 +42,12 @@ public sealed class AccountReader(ProteoDbContext context, ITenantSession sessio
                     member.Id == row.MembershipId && member.UserId == active.UserId && member.IsActive))
                 .Select(row => new Grant(row.Role, row.FacilityId))
                 .ToListAsync(token);
+            var provider = await context.AuthProviders.Where(row => row.Id == active.ProviderId)
+                .Select(row => new AccountProvider(row.Id, row.Kind, row.Name))
+                .SingleOrDefaultAsync(token);
             return new Account(
-                user, organizations.Single(row => row.Id == active.TenantId), organizations, Summarize(grants));
+                user, organizations.Single(row => row.Id == active.TenantId), organizations, Summarize(grants),
+                provider);
         }, cancellationToken);
     }
 

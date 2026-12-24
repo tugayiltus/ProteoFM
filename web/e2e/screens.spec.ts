@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test';
+import { LDAP, OIDC } from '../test/connections';
+import { problem } from '../test/fakeApi';
+import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+
+const NARROW = { width: 360, height: 740 };
+const LOCALES = ['en', 'tr', 'de', 'fr', 'es'];
+const PUBLIC = ['/sign-in', '/forgot-password', '/reset-password', '/verify-email'];
+const PRIVATE = [
+  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/admin/authentication',
+  `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
+  '/admin/authentication?connection=new', '/trial/form', '/trial/table', '/no-such-page',
+];
+
+const visitor = () => server().on({ 'GET /me': problem(401, 'auth.required') });
+
+for (const path of [...PUBLIC, ...PRIVATE]) {
+  const api = () => (PUBLIC.includes(path) ? visitor() : server());
+
+  test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
+    await open(page, path, api());
+    await expectAccessible(page);
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expectAccessible(page);
+
+    await page.setViewportSize(NARROW);
+    await expectNoSidewaysScroll(page);
+    await expectAccessible(page);
+
+    // The same as 200% text in the settings of the browser.
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    await expectNoSidewaysScroll(page);
+  });
+}
+
+for (const locale of LOCALES) {
+  test(`the longest pages fit on a narrow screen in ${locale}`, async ({ page }) => {
+    await page.setViewportSize(NARROW);
+    await open(page, `/admin/authentication?connection=${LDAP.id}`, server(locale));
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expectNoSidewaysScroll(page);
+    await page.goto('/profile/security');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  });
+}

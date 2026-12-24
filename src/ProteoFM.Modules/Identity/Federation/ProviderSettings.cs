@@ -39,7 +39,7 @@ public sealed record ProviderSettings(int? SessionMinutes, OidcSettings? Oidc, L
 /// <param name="ClientId">The identifier of ProteoFM at the provider.</param>
 public sealed record OidcSettings(string Issuer, string ClientId)
 {
-    public string AuthorityKey => $"oidc:{Issuer}";
+    internal string AuthorityKey => $"oidc:{Issuer}";
 }
 
 public enum LdapSecurity

@@ -1,0 +1,62 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, type Page } from '@playwright/test';
+import { LDAP, OIDC } from '../test/connections';
+import { FakeApi } from '../test/fakeApi';
+import { administrator, NORTH, SOUTH } from '../test/people';
+
+const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
+
+/** An organization with data on every page. */
+export function server(locale = 'en') {
+  const person = administrator({ organizations: [NORTH, SOUTH] });
+  const api = new FakeApi({
+    'GET /me': { ...person, user: { ...person.user, locale } },
+    'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
+    'GET /profile/security': { hasPassword: true, emailVerified: false, mfaEnabled: true, recoveryCodesLeft: 4 },
+    'GET /profile/identities': () => [],
+    'POST /auth/providers/discover': { providers: [] },
+    [`GET ${PROVIDERS}`]: () => [OIDC, LDAP],
+    [`GET /orgs/${NORTH.id}/link-requests`]: () => [{
+      id: '0199b3a0-0000-7000-8000-0000000000e1', providerId: OIDC.id, providerName: OIDC.name, subjectId: 's-1',
+      email: 'c.demir@north.test', displayName: 'Can Demir', expiresAt: '2026-12-31T08:00:00Z',
+    }],
+  });
+  for (const { id } of [OIDC, LDAP]) {
+    api.on({
+      [`GET ${PROVIDERS}/${id}/events`]: () => [
+        { id: '1', action: 'provider.test_passed', actorUserId: null, occurredAt: '2026-12-24T09:00:00Z' },
+      ],
+      [`GET ${PROVIDERS}/${id}/identities`]: () => [{
+        id: '0199b3a0-0000-7000-8000-0000000000d1', userId: person.user.id, displayName: 'Can Demir', email: 'can.demir@north.test',
+        subjectId: 'e7a1', createdAt: '2026-12-20T08:00:00Z',
+      }],
+    });
+  }
+  return api;
+}
+
+/** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
+export async function open(page: Page, path: string, api: FakeApi) {
+  await page.route('**/api/v1/**', async (route) => {
+    const request = route.request();
+    const body = request.postData();
+    const answer = await api.handle(request.url(), {
+      method: request.method(), headers: request.headers(), ...(body !== null && { body }),
+    });
+    await route.fulfill({ status: answer.status, headers: Object.fromEntries(answer.headers), body: await answer.text() });
+  });
+  await page.goto(path);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('status', { name: /./ })).toHaveCount(0);
+}
+
+export async function expectAccessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+  expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ html, failureSummary }) => ({ html, failureSummary })) }))).toEqual([]);
+}
+
+/** The page itself must not scroll sideways. A wide table scrolls in its own frame. */
+export async function expectNoSidewaysScroll(page: Page) {
+  const excess = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(excess).toBeLessThanOrEqual(0);
+}

@@ -18,8 +18,14 @@ builder.Services.AddSingleton<OidcSchemes>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblem.AddDefaultCode);
 builder.Services.AddExceptionHandler<RejectionHandler>();
 builder.Services.AddHealthChecks();
+builder.Services.AddOpenApi(ApiContract.DocumentName, ApiContract.Configure);
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+
+    // Without this, the contract describes every number as "integer or string".
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
 
 // Only the gateway may name the client's address and protocol. Anybody else could forge them.
 var gatewayNetwork = builder.Configuration["Gateway:Network"];

@@ -1,0 +1,39 @@
+import type { RouteObject } from 'react-router';
+import { BrokenPage, NotFoundPage } from './shell/ErrorPages';
+import { SignedIn } from './shell/SignedIn';
+
+const page = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default });
+
+/** Pages to try components with. The production build leaves them out. `npm run e2e` builds with the mode `trial`. */
+const trialRoutes: RouteObject[] = import.meta.env.DEV || import.meta.env.MODE === 'trial'
+  ? [
+    { path: '/trial/form', lazy: page(() => import('./trial/FormPage')) },
+    { path: '/trial/table', lazy: page(() => import('./trial/TablePage')) },
+  ]
+  : [];
+
+export const routes: RouteObject[] = [
+  {
+    ErrorBoundary: BrokenPage,
+    HydrateFallback: () => null,
+    children: [
+      { path: '/sign-in', lazy: page(() => import('./features/auth/SignInPage')) },
+      { path: '/forgot-password', lazy: page(() => import('./features/auth/ForgotPasswordPage')) },
+      { path: '/reset-password', lazy: page(() => import('./features/auth/ResetPasswordPage')) },
+      { path: '/verify-email', lazy: page(() => import('./features/auth/VerifyEmailPage')) },
+      {
+        element: <SignedIn />,
+        children: [
+          { path: '/', lazy: page(() => import('./features/home/HomePage')) },
+          { path: '/menu', lazy: page(() => import('./features/home/MenuPage')) },
+          { path: '/organizations/select', lazy: page(() => import('./features/auth/OrganizationsPage')) },
+          { path: '/profile', lazy: page(() => import('./features/profile/ProfilePage')) },
+          { path: '/admin/authentication', lazy: page(() => import('./features/admin/AuthenticationPage')) },
+          { path: '/profile/security', lazy: page(() => import('./features/profile/SecurityPage')) },
+          ...trialRoutes,
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+    ],
+  },
+];

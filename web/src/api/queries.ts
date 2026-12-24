@@ -1,0 +1,33 @@
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import { ApiError } from './client';
+
+export const accountKey = ['account'] as const;
+
+const SESSION_ENDED = new Set(['auth.required', 'auth.access_revoked']);
+const FIRST_SERVER_ERROR = 500;
+const RETRY_DELAY_MS = 500;
+
+export const isSessionEnd = (error: unknown) => error instanceof ApiError && SESSION_ENDED.has(error.code);
+
+const isPassing = (error: unknown) =>
+  error instanceof ApiError && (error.code === 'network' || error.status >= FIRST_SERVER_ERROR);
+
+/** A request that finds no session signs the person out of the whole app. */
+export function createQueryClient(): QueryClient {
+  const onError = (error: unknown) => {
+    if (isSessionEnd(error)) {
+      client.setQueryData(accountKey, null);
+    }
+  };
+  const client = new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
+    defaultOptions: {
+      queries: { retry: (count, error) => count < 1 && isPassing(error), retryDelay: RETRY_DELAY_MS },
+    },
+  });
+  return client;
+}
+
+/** Somebody else has changed the same thing since it was read. */
+export const isConflict = (error: unknown) => error instanceof ApiError && error.code === 'version.conflict';

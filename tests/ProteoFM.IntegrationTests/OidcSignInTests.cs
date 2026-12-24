@@ -341,6 +341,21 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task AccountNamesTheProviderOfTheSession()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+
+        var provider = (await browser.GetJsonAsync(Me)).GetProperty("provider");
+
+        Assert.Equal(await FindProviderAsync(admin), provider.GetProperty("id").GetGuid());
+        Assert.Equal("Oidc", provider.GetProperty("kind").GetString());
+        Assert.Equal(JsonValueKind.Null, (await admin.Browser.GetJsonAsync(Me)).GetProperty("provider").ValueKind);
+    }
+
+    [Fact]
     public async Task IssuerEndsTheSessionThroughTheBackChannel()
     {
         await using var api = CreateApi();

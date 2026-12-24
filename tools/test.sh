@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: tools/test.sh unit|integration|ldap
+# Usage: tools/test.sh unit|integration|ldap|web|browser|only <TestClass>...
 # SKIP_BUILD=1 tests the output of an earlier build. tools/verify.sh uses it to build only once.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -29,6 +29,15 @@ run_ldap_in_container() {
     -trait Category=Ldap "$@"
 }
 
+use_docker() {
+  # Testcontainers reads DOCKER_HOST; colima does not use the default socket path.
+  if [[ -z "${DOCKER_HOST:-}" ]]; then
+    DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
+    export DOCKER_HOST
+  fi
+  export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE="${TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE:-/var/run/docker.sock}"
+}
+
 case "${1:-}" in
   unit)
     build
@@ -43,12 +52,7 @@ case "${1:-}" in
     exit "$status"
     ;;
   integration)
-    # Testcontainers reads DOCKER_HOST; colima does not use the default socket path.
-    if [[ -z "${DOCKER_HOST:-}" ]]; then
-      DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
-      export DOCKER_HOST
-    fi
-    export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE="${TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE:-/var/run/docker.sock}"
+    use_docker
     build
     if [[ "$(uname)" == Linux ]]; then
       run_project ProteoFM.IntegrationTests
@@ -63,12 +67,26 @@ case "${1:-}" in
       exit "$status"
     fi
     ;;
+  web)
+    npm --prefix web test
+    ;;
+  browser)
+    # Chromium and WebKit against a build with the trial pages. Needs: npx --prefix web playwright install chromium webkit
+    npm --prefix web run e2e
+    ;;
+  only)
+    use_docker
+    build
+    filters=()
+    for class in "${@:2}"; do filters+=(--filter-class "ProteoFM.IntegrationTests.$class"); done
+    run_project ProteoFM.IntegrationTests "${filters[@]}"
+    ;;
   ldap)
     build
     run_ldap_in_container "${@:2}"
     ;;
   *)
-    echo "Usage: tools/test.sh unit|integration|ldap" >&2
+    echo "Usage: tools/test.sh unit|integration|ldap|web|browser|only <TestClass>..." >&2
     exit 2
     ;;
 esac

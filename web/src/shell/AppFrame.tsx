@@ -1,0 +1,67 @@
+import { AppShell } from '@astryxdesign/core/AppShell';
+import { Button } from '@astryxdesign/core/Button';
+import { Icon } from '@astryxdesign/core/Icon';
+import { NavIcon } from '@astryxdesign/core/NavIcon';
+import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
+import { VStack } from '@astryxdesign/core/Stack';
+import { ArrowRightStartOnRectangleIcon, BuildingOffice2Icon } from '@heroicons/react/24/outline';
+import { useMutation } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
+import { useSession, type Account } from '../api/session';
+import { ProblemBanner } from './ProblemBanner';
+import { navigationFor } from './navigation';
+
+/** The side navigation around every page of a signed-in person. */
+export function AppFrame({ account, children }: { account: Account; children: ReactNode }) {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const { signOut } = useSession();
+  const leaving = useMutation({ mutationFn: () => signOut(account) });
+  return (
+    <AppShell
+      contentPadding={0}
+      sideNav={
+        <SideNav
+          aria-label={t('nav.main')}
+          header={
+            <SideNavHeading
+              heading={account.organization.name}
+              headingHref="/"
+              icon={<NavIcon icon={<Icon icon={BuildingOffice2Icon} size="sm" />} />}
+            />
+          }
+          footer={
+            <VStack gap={2}>
+              <ProblemBanner error={leaving.error} />
+              <Button
+                label={t('common.signOut')}
+                variant="ghost"
+                icon={<Icon icon={ArrowRightStartOnRectangleIcon} size="sm" />}
+                isLoading={leaving.isPending}
+                onClick={() => leaving.mutate()}
+              />
+            </VStack>
+          }
+        >
+          {navigationFor(account).map((group) => (
+            <SideNavSection key={group.title} title={t(`nav.${group.title}`)} isHeaderHidden={group.title === 'main'}>
+              {group.items.map((item) => (
+                <SideNavItem
+                  key={item.href}
+                  label={t(`nav.${item.text}`)}
+                  icon={item.icon}
+                  href={item.href}
+                  isSelected={pathname === item.href}
+                />
+              ))}
+            </SideNavSection>
+          ))}
+        </SideNav>
+      }
+    >
+      {children}
+    </AppShell>
+  );
+}

@@ -1,0 +1,105 @@
+import { useMutation } from '@tanstack/react-query';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ApiError } from '../api/client';
+import en from '../i18n/locales/en.json';
+
+type FieldError = keyof typeof en.fieldError;
+type Errors<K extends string> = Partial<Record<K, FieldError>>;
+
+interface Options<K extends string> {
+  initial: Record<K, string>;
+  /** The fields that must not be empty. A function where that depends on the other values. */
+  required?: readonly NoInfer<K>[] | ((values: Record<K, string>) => readonly NoInfer<K>[]);
+  /** The names that the server uses, where they differ from those of the form. */
+  serverNames?: Partial<Record<K, string>>;
+  submit: (values: Record<K, string>) => Promise<unknown>;
+}
+
+const isFieldError = (code: string | undefined): code is FieldError => code !== undefined && code in en.fieldError;
+
+/** The values of a form with the errors of the browser and of the server beside the fields. */
+export function useForm<K extends string>({ initial, required = [], serverNames = {}, submit }: Options<K>) {
+  const { t } = useTranslation();
+  const form = useRef<HTMLFormElement>(null);
+  const [values, setValues] = useState(initial);
+  const [errors, setErrors] = useState<Errors<K>>({});
+  const [refusals, setRefusals] = useState(0);
+  const mutation = useMutation({ mutationFn: submit });
+  const names = Object.keys(initial) as K[];
+  const mandatory: readonly K[] = typeof required === 'function' ? required(values) : required;
+
+  // Only a refused form moves the focus. A person who corrects one field must not be taken to the next one.
+  useEffect(() => {
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [refusals]);
+
+  const refuse = (found: Errors<K>) => {
+    setErrors(found);
+    setRefusals((count) => count + 1);
+  };
+
+  const fromServer = (error: ApiError): Errors<K> => Object.fromEntries(names.flatMap((name) => {
+    const code = error.fields[serverNames[name] ?? name]?.[0];
+    return code === undefined ? [] : [[name, isFieldError(code) ? code : 'invalid']];
+  })) as Errors<K>;
+
+  const send = async () => {
+    if (mutation.isPending) {
+      return;
+    }
+
+    const empty = mandatory.filter((name) => values[name].trim() === '');
+    mutation.reset();
+    if (empty.length > 0) {
+      refuse(Object.fromEntries(empty.map((name) => [name, 'required'])) as Errors<K>);
+      return;
+    }
+
+    setErrors({});
+
+    try {
+      await mutation.mutateAsync(values);
+    } catch (error) {
+      // The banner shows every error. Those of single fields are shown there as well.
+      if (error instanceof ApiError) {
+        refuse(fromServer(error));
+      }
+    }
+  };
+
+  const set = (name: K, value: string) => {
+    setValues((current) => ({ ...current, [name]: value }));
+    setErrors(({ [name]: _solved, ...others }) => others as Errors<K>);
+  };
+
+  return {
+    values,
+    set,
+    error: mutation.error,
+    isPending: mutation.isPending,
+    isDone: mutation.isSuccess,
+    formProps: {
+      ref: form,
+      noValidate: true,
+      onSubmit: (event: SyntheticEvent) => {
+        event.preventDefault();
+        void send();
+      },
+    },
+    clear: () => setValues(initial),
+    /** The properties of an input for one value. */
+    field: (name: K) => {
+      const error: FieldError | undefined = errors[name];
+      return {
+        htmlName: name as string,
+        value: values[name],
+        onChange: (value: string) => set(name, value),
+        isRequired: mandatory.includes(name),
+        ...(error && { status: { type: 'error' as const, message: t(`fieldError.${error}`) } }),
+      };
+    },
+  };
+}
+
+export type Form<K extends string> = ReturnType<typeof useForm<K>>;
