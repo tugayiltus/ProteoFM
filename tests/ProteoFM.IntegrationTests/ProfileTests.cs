@@ -65,6 +65,22 @@ public sealed class ProfileTests(DatabaseFixture database) : IDisposable
         Assert.Equal("not_supported", errors.GetProperty("timeZone")[0].GetString());
     }
 
+    [Theory]
+    [InlineData("Europe/../Europe/Istanbul")]
+    [InlineData("./Europe/Istanbul")]
+    [InlineData("Europe//Istanbul")]
+    [InlineData("Europe/Istanbul\n")]
+    public async Task TimeZoneIsNeverUsedAsAFilePath(string timeZone)
+    {
+        await using var api = new ApiHost(database, keys);
+        using var browser = await SignInAsync(api, await TestOrganization.CreateAsync(database));
+
+        using var response = await browser.PutAsync(
+            Profile, new { displayName = "Name", locale = "tr", timeZone, version = 1 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Fact]
     public async Task RepeatedRequestPointsToTheFirstResult()
     {

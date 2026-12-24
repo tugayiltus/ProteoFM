@@ -1,6 +1,7 @@
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
-using Microsoft.EntityFrameworkCore;
 
 namespace ProteoFM.Modules.Identity;
 
@@ -10,7 +11,7 @@ public sealed record Profile(string DisplayName, string? Email, string? Locale, 
 public sealed record ProfileChange(string? DisplayName, string? Locale, string? TimeZone, int Version);
 
 /// <summary>Lets people read and change their own profile.</summary>
-public sealed class ProfileService(
+public sealed partial class ProfileService(
     ProteoDbContext context, ITenantSession session, IdempotencyGuard idempotency, EventRecorder events)
 {
     public const string UpdatedEvent = "profile.updated";
@@ -62,6 +63,9 @@ public sealed class ProfileService(
         }, cancellationToken);
     }
 
+    [GeneratedRegex(@"\A(?=.{1,64}\z)[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+){0,2}\z")]
+    private static partial Regex TimeZoneName();
+
     private static string Validate(ProfileChange change)
     {
         var errors = new Dictionary<string, string[]>();
@@ -80,9 +84,10 @@ public sealed class ProfileService(
             errors["locale"] = [NotSupported];
         }
 
-        // Browsers know IANA names only.
+        // The lookup turns the name into a file path, so its form is checked first. Browsers know IANA names only.
         if (change.TimeZone is not null
-            && !(TimeZoneInfo.TryFindSystemTimeZoneById(change.TimeZone, out var zone) && zone.HasIanaId))
+            && !(TimeZoneName().IsMatch(change.TimeZone)
+                && TimeZoneInfo.TryFindSystemTimeZoneById(change.TimeZone, out var zone) && zone.HasIanaId))
         {
             errors["timeZone"] = [NotSupported];
         }
