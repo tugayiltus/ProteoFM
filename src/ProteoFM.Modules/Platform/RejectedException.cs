@@ -19,6 +19,16 @@ public sealed class RejectedException(RejectionKind kind, string code) : Excepti
     /// <summary>Error codes by field name.</summary>
     public IReadOnlyDictionary<string, string[]>? Errors { get; init; }
 
+    /// <summary>Refuses the input when at least one field has an error.</summary>
+    public static void ThrowIfAny(IReadOnlyDictionary<string, string[]> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        if (errors.Count > 0)
+        {
+            throw new RejectedException(RejectionKind.Invalid, "validation.failed") { Errors = errors };
+        }
+    }
+
     /// <summary>Where the result of the first request is.</summary>
     public string? Location { get; init; }
 }

@@ -1,7 +1,7 @@
 import {
-  Bars3Icon, BuildingOffice2Icon, HomeIcon, KeyIcon, ShieldCheckIcon, UserCircleIcon,
+  Bars3Icon, BuildingOffice2Icon, HomeIcon, KeyIcon, MapPinIcon, ShieldCheckIcon, UserCircleIcon,
 } from '@heroicons/react/24/outline';
-import { isAllowed, type Account } from '../api/session';
+import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import type en from '../i18n/locales/en.json';
 
 export interface NavigationItem { href: string; text: keyof typeof en.nav; icon: typeof HomeIcon }
@@ -19,6 +19,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
       ],
     },
   ];
+  if (isAllowedSomewhere(account, 'ViewLocations')) {
+    groups[0]?.items.push({ href: '/locations', text: 'locations', icon: MapPinIcon });
+  }
+
   if (account.organizations.length > 1) {
     groups[1]?.items.push({ href: '/organizations/select', text: 'organizations', icon: BuildingOffice2Icon });
   }

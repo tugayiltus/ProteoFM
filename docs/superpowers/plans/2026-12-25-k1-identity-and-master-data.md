@@ -92,12 +92,12 @@ API-009, API-013 to API-029, API-122 to API-172.
 **Interfaces:** `Location(Id, TenantId, FacilityId, ParentId?, Kind, Code, Name, IsActive, Version)`;
 `LocationReader.PathAsync(ids)` returns the names from the facility down, for lists of assets. API-015 to API-022.
 
-- [ ] Failing tests: cycle gives `location.cycle`; wrong parent kind gives `location.parent_kind`; parent of another
+- [x] Failing tests: cycle gives `location.cycle`; wrong parent kind gives `location.parent_kind`; parent of another
   organization gives 404; two parallel moves cannot build a cycle; duplicate code in one facility gives
   `location.code_taken`; inactive parent gives `location.inactive`; the impact lists counts of active locations and
   assets below; a facility administrator sees and changes only the own facility; only the whole organization scope
   creates a facility.
-- [ ] Implement server, screens `/locations` (tree) and `/locations/:id`, check, review, commit.
+- [x] Implement server, screens `/locations` (tree) and `/locations/:id`, check, review, commit.
 
 ### Task 3: Members and roles
 

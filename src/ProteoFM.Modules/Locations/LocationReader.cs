@@ -1,0 +1,144 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.Locations;
+
+public sealed record LocationItem(
+    Guid Id, Guid FacilityId, Guid? ParentId, LocationKind Kind, string Code, string Name, string? TimeZone,
+    bool IsActive, int Version);
+
+public sealed record LocationStep(Guid Id, string Name);
+
+/// <summary>One location. The path leads from the facility down to the location itself.</summary>
+public sealed record LocationDetails(
+    Guid Id, Guid FacilityId, Guid? ParentId, LocationKind Kind, string Code, string Name, string? TimeZone,
+    bool IsActive, int Version, IReadOnlyList<LocationStep> Path);
+
+public sealed record LocationFilter(string? Search, Guid? FacilityId, LocationKind? Kind, bool? Active);
+
+/// <summary>What else becomes inactive.</summary>
+public sealed record DeactivationImpact(int ActiveLocations);
+
+/// <summary>Reads the locations of the facilities that the person may see.</summary>
+public sealed class LocationReader(ProteoDbContext context, OrganizationAccess access)
+{
+    public Task<Page<LocationItem>> ListAsync(
+        ActiveSession active, LocationFilter filter, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteAsync(active, Permission.ViewLocations, async (scope, token) =>
+        {
+            var rows = Apply(filter, Within(scope));
+            var items = await rows.OrderBy(row => row.Name).ThenBy(row => row.Code).ThenBy(row => row.Id)
+                .Skip(page.Offset).Take(page.Size).Select(row => ToItem(row)).ToListAsync(token);
+            return new Page<LocationItem>(items, await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    /// <summary>All locations as a flat list. The parents tell the shape of the tree.</summary>
+    public Task<IReadOnlyList<LocationItem>> ReadTreeAsync(
+        ActiveSession active, CancellationToken cancellationToken) =>
+        access.ExecuteAsync<IReadOnlyList<LocationItem>>(
+            active, Permission.ViewLocations,
+            async (scope, token) => await Within(scope).OrderBy(row => row.Name).ThenBy(row => row.Code)
+                .ThenBy(row => row.Id).Select(row => ToItem(row)).ToListAsync(token),
+            cancellationToken);
+
+    public Task<LocationDetails> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
+        access.ExecuteAsync(
+            active, Permission.ViewLocations,
+            async (scope, token) => await DescribeAsync(await FindAsync(scope, id, token), token), cancellationToken);
+
+    public Task<DeactivationImpact> ReadImpactAsync(
+        ActiveSession active, Guid id, CancellationToken cancellationToken) =>
+        access.ExecuteAsync(active, Permission.ManageLocations, async (scope, token) =>
+        {
+            var node = await FindAsync(scope, id, token);
+            var below = await Below(node, token);
+            return new DeactivationImpact(await below.CountAsync(row => row.IsActive, token));
+        }, cancellationToken);
+
+    /// <summary>The names from the facility down to each of the locations.</summary>
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyList<LocationStep>>> PathAsync(
+        IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        var start = ids.ToArray();
+        var steps = await context.Database.SqlQuery<PathRow>(
+            $"""
+            WITH RECURSIVE up AS (
+                SELECT id AS location_id, id, parent_id, name, 0 AS height
+                FROM org.location_nodes WHERE id = ANY ({start})
+                UNION ALL
+                SELECT up.location_id, node.id, node.parent_id, node.name, up.height + 1
+                FROM org.location_nodes node JOIN up ON node.id = up.parent_id)
+            SELECT location_id, id, name, height FROM up
+            """).ToListAsync(cancellationToken);
+        return steps.GroupBy(step => step.LocationId).ToDictionary(
+            group => group.Key,
+            IReadOnlyList<LocationStep> (group) =>
+                [.. group.OrderByDescending(step => step.Height).Select(step => new LocationStep(step.Id, step.Name))]);
+    }
+
+    internal async Task<LocationNode> FindAsync(AccessScope scope, Guid id, CancellationToken cancellationToken) =>
+        await Within(scope).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
+        ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
+
+    internal async Task<LocationDetails> DescribeAsync(LocationNode node, CancellationToken cancellationToken)
+    {
+        var paths = await PathAsync([node.Id], cancellationToken);
+        return new LocationDetails(
+            node.Id, node.FacilityId, node.ParentId, node.Kind, node.Code, node.Name, node.TimeZone, node.IsActive,
+            node.Version, paths[node.Id]);
+    }
+
+    /// <summary>Everything below a location, without the location itself.</summary>
+    internal async Task<IQueryable<Location>> Below(LocationNode node, CancellationToken cancellationToken)
+    {
+        var facility = context.Locations.Where(row => row.FacilityId == node.FacilityId);
+        if (node.Kind == LocationKind.Facility)
+        {
+            return facility;
+        }
+
+        var ids = await context.Database.SqlQuery<Guid>(
+            $"""
+            WITH RECURSIVE below AS (
+                SELECT id FROM org.locations WHERE facility_id = {node.FacilityId} AND parent_id = {node.Id}
+                UNION ALL
+                SELECT child.id FROM org.locations child JOIN below ON child.parent_id = below.id
+                WHERE child.facility_id = {node.FacilityId})
+            SELECT id FROM below
+            """).ToListAsync(cancellationToken);
+        return facility.Where(row => ids.Contains(row.Id));
+    }
+
+    private static IQueryable<LocationNode> Apply(LocationFilter filter, IQueryable<LocationNode> rows)
+    {
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var pattern = SearchPattern.Containing(filter.Search);
+            rows = rows.Where(row =>
+                EF.Functions.ILike(row.Name, pattern, SearchPattern.Escape)
+                || EF.Functions.ILike(row.Code, pattern, SearchPattern.Escape));
+        }
+
+        return rows.Where(row =>
+            (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
+            && (filter.Kind == null || row.Kind == filter.Kind)
+            && (filter.Active == null || row.IsActive == filter.Active));
+    }
+
+    private static LocationItem ToItem(LocationNode row) => new(
+        row.Id, row.FacilityId, row.ParentId, row.Kind, row.Code, row.Name, row.TimeZone, row.IsActive, row.Version);
+
+    private IQueryable<LocationNode> Within(AccessScope scope)
+    {
+        var rows = context.LocationNodes.AsNoTracking();
+        return scope.FacilityIds is { } facilities ? rows.Where(row => facilities.Contains(row.FacilityId)) : rows;
+    }
+
+    private sealed record PathRow(Guid LocationId, Guid Id, string Name, int Height);
+}

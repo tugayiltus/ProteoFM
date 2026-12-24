@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 
@@ -12,6 +13,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<Tenant> Tenants => Set<Tenant>();
 
     public DbSet<Facility> Facilities => Set<Facility>();
+
+    public DbSet<Location> Locations => Set<Location>();
+
+    public DbSet<LocationNode> LocationNodes => Set<LocationNode>();
 
     public DbSet<User> Users => Set<User>();
 
@@ -57,6 +62,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
         // Database policies are the boundary. These filters keep a mistake from reaching it.
         modelBuilder.Entity<Facility>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Location>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<LocationNode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);

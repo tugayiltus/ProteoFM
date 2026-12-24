@@ -1,0 +1,212 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
+import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { BUILDING, details, FLOOR, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations';
+import { openApp } from '../../../test/openApp';
+import { account, NORTH } from '../../../test/people';
+import type { Permission } from '../../api/session';
+
+const ROOT = `/orgs/${NORTH.id}/locations`;
+const BUILDING_ROUTE = `${ROOT}/${BUILDING.id}`;
+
+function person(facilityIds: string[] | null, permissions: Permission[] = ['ViewLocations', 'ManageLocations']) {
+  return account({ permissions: permissions.map((permission) => ({ permission, facilityIds })) });
+}
+
+function locations(more: Record<string, Handler | Reply> = {}, who = person(null)) {
+  return new FakeApi({
+    'GET /me': who,
+    [`GET ${ROOT}/tree`]: () => TREE,
+    ...Object.fromEntries<Handler>(TREE.flatMap((item) => [
+      [`GET ${ROOT}/${item.id}`, () => details(item)],
+      [`GET ${ROOT}/${item.id}/deactivation-impact`, () => ({ activeLocations: 2 })],
+    ])),
+    ...more,
+  });
+}
+
+const at = (item: { id: string }) => `/locations/${item.id}`;
+const nameField = () => screen.findByRole('textbox', { name: /^Name/ });
+
+test('the tree shows every location with its code, and the search keeps the way to a hit', async () => {
+  const app = await openApp('/locations', locations());
+  const tree = await screen.findByRole('table', { name: 'Locations' });
+  expect(within(tree).getByRole('link', { name: /Main site/ })).toHaveAttribute('href', at(SITE));
+  expect(within(tree).getByRole('link', { name: /West site/ })).toBeInTheDocument();
+  expect(within(tree).getByRole('cell', { name: 'B1' })).toBeInTheDocument();
+  expect(within(tree).queryByRole('link', { name: /Second floor/ })).toBeNull();
+
+  await app.user.type(screen.getByRole('searchbox', { name: 'Search by name or code' }), 'r204');
+  const found = await screen.findByRole('link', { name: /Cold room/ });
+  expect(found).toHaveAttribute('href', at(ROOM));
+  expect(screen.getByRole('link', { name: /Laboratory/ })).toBeInTheDocument();
+  expect(screen.getByText('Inactive')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /West site/ })).toBeNull();
+  await waitFor(() => expect(app.address()).toBe('/locations?search=r204'));
+  expect(screen.getByRole('searchbox')).toHaveFocus();
+});
+
+test('a search without a hit says so', async () => {
+  await openApp('/locations?search=nothing', locations());
+  expect(await screen.findByText('No location matches this search.')).toBeInTheDocument();
+});
+
+test('only a person with rights in the whole organization can add a site', async () => {
+  const everywhere = await openApp('/locations', locations());
+  expect(await screen.findByRole('link', { name: 'Add a site' })).toHaveAttribute('href', '/locations/new');
+  everywhere.unmount();
+
+  await openApp('/locations', locations({}, person([SITE.id])));
+  await screen.findByRole('table', { name: 'Locations' });
+  expect(screen.queryByRole('link', { name: 'Add a site' })).toBeNull();
+});
+
+test('the navigation shows the locations to a person who may see them in one site', async () => {
+  const seeing = await openApp('/menu', locations({}, person([SITE.id], ['ViewLocations'])));
+  expect((await screen.findAllByRole('link', { name: 'Locations' }))[0]).toHaveAttribute('href', '/locations');
+  seeing.unmount();
+
+  await openApp('/menu', new FakeApi({ 'GET /me': account() }));
+  await screen.findAllByRole('link', { name: 'Profile' });
+  expect(screen.queryByRole('link', { name: 'Locations' })).toBeNull();
+});
+
+test('a floor is added below a building', async () => {
+  const server = locations({ [`POST ${ROOT}`]: () => details(FLOOR) });
+  const app = await openApp(`/locations/new?parent=${BUILDING.id}`, server);
+  await app.user.type(await nameField(), ' Second floor ');
+  await app.user.type(screen.getByRole('textbox', { name: /^Code/ }), 'B1-2');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+
+  await waitFor(() => expect(app.address()).toBe(at(FLOOR)));
+  expect(server.sent(`POST ${ROOT}`)).toEqual([
+    { kind: 'Floor', parentId: BUILDING.id, code: 'B1-2', name: 'Second floor', timeZone: null },
+  ]);
+});
+
+test('a code that is already in use is explained', async () => {
+  const server = locations({ [`POST ${ROOT}`]: problem(409, 'location.code_taken') });
+  const app = await openApp('/locations/new', server);
+  await app.user.type(await nameField(), 'East site');
+  await app.user.type(screen.getByRole('textbox', { name: /^Code/ }), 'MAIN');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await expectAlert('This code is already in use.');
+  expect(server.sent(`POST ${ROOT}`)).toEqual([
+    { kind: 'Facility', parentId: null, code: 'MAIN', name: 'East site', timeZone: NORTH.timeZone },
+  ]);
+});
+
+test('a change is saved with the version that was read', async () => {
+  const server = locations({ [`PUT ${BUILDING_ROUTE}`]: () => ({ ...details(BUILDING), name: 'Research', version: 2 }) });
+  const app = await openApp(at(BUILDING), server);
+  const name = await nameField();
+  await app.user.clear(name);
+  await app.user.type(name, 'Research');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+
+  await waitFor(() => expect(server.sent(`PUT ${BUILDING_ROUTE}`)).toEqual([
+    { parentId: SITE.id, code: 'B1', name: 'Research', timeZone: null, version: 1 },
+  ]));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
+});
+
+test('a location can only move to a place where it fits', async () => {
+  const app = await openApp(at(FLOOR), locations());
+  await app.user.click(await screen.findByRole('button', { name: /^Located in/ }));
+  const choices = (await screen.findAllByRole('option', { hidden: true })).map((option) => option.textContent);
+  expect(choices).toEqual(['Main site', 'Main site / Laboratory']);
+});
+
+test('leaving with unsaved changes asks first', async () => {
+  const app = await openApp(at(BUILDING), locations());
+  await app.user.type(await nameField(), ' 2');
+  await app.user.click(screen.getByRole('link', { name: 'All locations' }));
+
+  const question = await screen.findByRole('alertdialog', { name: 'Leave without saving?' });
+  expect(app.address()).toBe(at(BUILDING));
+  await app.user.click(within(question).getByRole('button', { name: 'Cancel' }));
+  expect(await nameField()).toHaveValue('Laboratory 2');
+
+  await app.user.click(screen.getByRole('link', { name: 'All locations' }));
+  await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Leave' }));
+  await waitFor(() => expect(app.address()).toBe('/locations'));
+});
+
+test('the effect of deactivating is shown before it happens', async () => {
+  const server = locations({ [`POST ${BUILDING_ROUTE}/deactivate`]: () => ({ ...details(BUILDING), isActive: false, version: 2 }) });
+  const app = await openApp(at(BUILDING), server);
+  await app.user.click(await screen.findByRole('button', { name: 'Deactivate' }));
+  const question = await screen.findByRole('alertdialog');
+  expect(question).toHaveTextContent('2 active locations below it are deactivated as well.');
+  expect(server.sent(`POST ${BUILDING_ROUTE}/deactivate`)).toEqual([]);
+  await app.user.click(within(question).getByRole('button', { name: 'Deactivate' }));
+  await waitFor(() => expect(server.sent(`POST ${BUILDING_ROUTE}/deactivate`)).toEqual([{ version: 1 }]));
+});
+
+test('text that is not saved survives a new state and is saved with the new version', async () => {
+  let building = details(BUILDING);
+  const server = locations({
+    [`GET ${BUILDING_ROUTE}`]: () => building,
+    [`POST ${BUILDING_ROUTE}/deactivate`]: () => { building = { ...building, isActive: false, version: 2 }; return building; },
+    [`PUT ${BUILDING_ROUTE}`]: () => building,
+  });
+  const { user } = await openApp(at(BUILDING), server);
+  await user.type(await nameField(), ' 2');
+  await user.click(screen.getByRole('button', { name: 'Deactivate' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Deactivate' }));
+  await screen.findByRole('button', { name: 'Activate' });
+  expect(await nameField()).toHaveValue('Laboratory 2');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(`PUT ${BUILDING_ROUTE}`)).toEqual([expect.objectContaining({ name: 'Laboratory 2', version: 2 })]));
+});
+
+test('a change by another person is not overwritten', async () => {
+  let building = details(BUILDING);
+  const server = locations({
+    [`GET ${BUILDING_ROUTE}`]: () => building,
+    [`POST ${BUILDING_ROUTE}/deactivate`]: problem(409, 'version.conflict'),
+    [`PUT ${BUILDING_ROUTE}`]: problem(409, 'version.conflict'),
+  });
+  const { user } = await openApp(at(BUILDING), server);
+  await user.type(await nameField(), ' 2');
+  building = { ...building, name: 'Workshop', version: 2 };
+  await user.click(screen.getByRole('button', { name: 'Deactivate' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Deactivate' }));
+  await screen.findByRole('heading', { level: 1, name: 'Workshop' });
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(`PUT ${BUILDING_ROUTE}`)).toEqual([expect.objectContaining({ name: 'Laboratory 2', version: 1 })]));
+});
+
+test('an inactive location is activated again', async () => {
+  const route = `POST ${ROOT}/${ROOM.id}/activate`;
+  const server = locations({ [route]: problem(409, 'location.inactive') });
+  const app = await openApp(at(ROOM), server);
+  await app.user.click(await screen.findByRole('button', { name: 'Activate' }));
+  await expectAlert('The location above is inactive. Activate it first.');
+  expect(server.sent(route)).toEqual([{ version: 1 }]);
+  expect(screen.queryByRole('link', { name: 'Add a location below' })).toBeNull();
+});
+
+test('a person who may only see locations gets no inputs', async () => {
+  await openApp(at(BUILDING), locations({}, person([SITE.id], ['ViewLocations'])));
+  expect(await screen.findByRole('link', { name: 'Main site' })).toHaveAttribute('href', at(SITE));
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.queryByRole('button', { name: /Save|Deactivate/ })).toBeNull();
+});
+
+test('rights in one site give no inputs in another', async () => {
+  const who = account({
+    permissions: [{ permission: 'ViewLocations', facilityIds: null }, { permission: 'ManageLocations', facilityIds: [SITE.id] }],
+  });
+  await openApp(at(OTHER_SITE), locations({}, who));
+  await screen.findByRole('heading', { name: 'West site' });
+  expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+});
+
+test('an unknown location is explained', async () => {
+  const missing = `${ROOT}/${NORTH.id}`;
+  await openApp(`/locations/${NORTH.id}`, locations({ [`GET ${missing}`]: problem(404, 'not_found') }));
+  await expectAlert('This item does not exist any more.');
+});

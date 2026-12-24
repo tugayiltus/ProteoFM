@@ -171,3 +171,15 @@ Task 1, facility scope and organization access:
   foreign organization fail.
 - Passed: unit tests, 148 integration tests, lint. The contract and the client types are regenerated.
 - Not run for this task: LDAP, web, browser and deployment tests.
+
+Task 2, locations:
+
+- Server: API-015 to API-022, migration `Locations`, the view `org.location_nodes` with the rights of the caller. Writes
+  in one site wait for each other. Web: `/locations` and `/locations/:id`, a question before unsaved text is lost.
+- The impact counts active locations. The count of assets follows with Task 8.
+- Seen failing first: all location tests. Without the site lock, two parallel moves build a cycle. Without the scope, a
+  site administrator reaches another site. Without the leave guard, the web test fails.
+- Found on the way: the search field lost the focus after the first letter; names broke into single letters at 360 px;
+  a deactivation deleted text that was not saved. Each now has a test.
+- The Astryx `TreeList` was replaced by a table with tree rows, because axe reports a name mismatch for nested items.
+- Open: the form of a sign-in connection still restarts when another person saves a newer revision.

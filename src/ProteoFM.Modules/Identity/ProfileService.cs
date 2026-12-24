@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
@@ -11,7 +10,7 @@ public sealed record Profile(string DisplayName, string? Email, string? Locale, 
 public sealed record ProfileChange(string? DisplayName, string? Locale, string? TimeZone, int Version);
 
 /// <summary>Lets people read and change their own profile.</summary>
-public sealed partial class ProfileService(
+public sealed class ProfileService(
     ProteoDbContext context, ITenantSession session, IdempotencyGuard idempotency, EventRecorder events)
 {
     public const string UpdatedEvent = "profile.updated";
@@ -70,9 +69,6 @@ public sealed partial class ProfileService(
         }, cancellationToken);
     }
 
-    [GeneratedRegex(@"\A(?=.{1,64}\z)[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+){0,2}\z")]
-    private static partial Regex TimeZoneName();
-
     private static string Validate(ProfileChange change)
     {
         var errors = new Dictionary<string, string[]>();
@@ -91,17 +87,13 @@ public sealed partial class ProfileService(
             errors["locale"] = [NotSupported];
         }
 
-        // The lookup turns the name into a file path, so its form is checked first. Browsers know IANA names only.
-        if (change.TimeZone is not null
-            && !(TimeZoneName().IsMatch(change.TimeZone)
-                && TimeZoneInfo.TryFindSystemTimeZoneById(change.TimeZone, out var zone) && zone.HasIanaId))
+        if (change.TimeZone is not null && !TimeZoneNames.IsSupported(change.TimeZone))
         {
             errors["timeZone"] = [NotSupported];
         }
 
-        return errors.Count == 0
-            ? name
-            : throw new RejectedException(RejectionKind.Invalid, "validation.failed") { Errors = errors };
+        RejectedException.ThrowIfAny(errors);
+        return name;
     }
 }
 

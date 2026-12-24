@@ -23,6 +23,8 @@ erDiagram
   identity_users ||--o{ identity_user_logins : ""
   identity_users ||--o{ identity_user_tokens : ""
   platform_tenants ||--o{ org_facilities : ""
+  org_facilities ||--o{ org_locations : ""
+  org_locations ||--o{ org_locations : ""
   platform_tenants ||--o{ platform_audit_events : ""
   platform_tenants ||--o{ platform_idempotency_records : ""
   platform_tenants ||--o{ platform_outbox : ""
@@ -258,8 +260,32 @@ API: read, add, change. Worker: read.
 | `time_zone` | character varying(64) | no | An IANA name, for example `Europe/Berlin`. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `is_active` | boolean | no | An inactive site keeps its history but takes no new entries. |
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.locations
+
+Buildings, floors and areas of a site.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no | Never changes. It is part of the parent key, so a parent in another site is impossible. |
+| `parent_id` | uuid | yes | Empty when the location is directly below the site. |
+| `kind` | character varying(50) | no |  |
+| `code` | character varying(50) | no | Unique in the site. |
+| `name` | character varying(200) | no |  |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, parent_id` refers to `org.locations`.
 
 ## platform.audit_events
 

@@ -28,6 +28,17 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
 
     public BrowserClient CreateBrowser() => new(Server.CreateHandler());
 
+    /// <summary>A browser in which the person has signed in. Nothing given means the administrator.</summary>
+    public async Task<BrowserClient> SignInAsync(TestOrganization organization, string? email = null)
+    {
+        ArgumentNullException.ThrowIfNull(organization);
+        var browser = CreateBrowser();
+        using var response = await browser.SignInAsync(
+            organization.Slug, email ?? organization.AdminEmail, TestOrganization.Password);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        return browser;
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);

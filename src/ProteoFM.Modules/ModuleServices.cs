@@ -9,6 +9,7 @@ using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
@@ -99,6 +100,8 @@ public static class ModuleServices
             .AddSingleton<DirectoryLoginLimit>()
             .AddScoped<OrganizationAccess>()
             .AddScoped<OrganizationReader>()
+            .AddScoped<LocationReader>()
+            .AddScoped<LocationService>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
             .AddScoped<FederatedSignIn>()

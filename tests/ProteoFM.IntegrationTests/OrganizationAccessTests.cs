@@ -16,7 +16,7 @@ public sealed class OrganizationAccessTests(DatabaseFixture database) : IDisposa
         var organization = await TestOrganization.CreateAsync(database);
         var email = $"planner@{organization.Slug}.test";
         await organization.AddMemberAsync(email, Role.Planner);
-        using var browser = await SignInAsync(api, organization, email);
+        using var browser = await api.SignInAsync(organization, email);
 
         var read = await browser.GetJsonAsync($"/api/v1/orgs/{organization.Id}");
         var access = await browser.GetJsonAsync($"/api/v1/orgs/{organization.Id}/access");
@@ -35,7 +35,7 @@ public sealed class OrganizationAccessTests(DatabaseFixture database) : IDisposa
     {
         await using var api = new ApiHost(database, keys);
         var organization = await TestOrganization.CreateAsync(database);
-        using var browser = await SignInAsync(api, organization, organization.AdminEmail);
+        using var browser = await api.SignInAsync(organization);
 
         var access = await browser.GetJsonAsync($"/api/v1/orgs/{organization.Id}/access");
 
@@ -52,7 +52,7 @@ public sealed class OrganizationAccessTests(DatabaseFixture database) : IDisposa
         await using var api = new ApiHost(database, keys);
         var organization = await TestOrganization.CreateAsync(database);
         var foreign = await TestOrganization.CreateAsync(database);
-        using var browser = await SignInAsync(api, organization, organization.AdminEmail);
+        using var browser = await api.SignInAsync(organization);
 
         foreach (var id in new[] { foreign.Id, Guid.NewGuid() })
         {
@@ -63,12 +63,4 @@ public sealed class OrganizationAccessTests(DatabaseFixture database) : IDisposa
     }
 
     public void Dispose() => Directory.Delete(keys, recursive: true);
-
-    private static async Task<BrowserClient> SignInAsync(ApiHost api, TestOrganization organization, string email)
-    {
-        var browser = api.CreateBrowser();
-        using var response = await browser.SignInAsync(organization.Slug, email, TestOrganization.Password);
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        return browser;
-    }
 }

@@ -133,4 +133,24 @@ internal static class RowLevelSecurity
         CREATE POLICY provider_by_id ON identity.auth_providers FOR SELECT TO proteofm_api
             USING (id = nullif(current_setting('app.provider_id', true), '')::uuid);
         """;
+
+    public const string Locations =
+        """
+        ALTER TABLE org.locations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.locations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.locations
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE ON org.locations TO proteofm_api;
+
+        -- The view reads with the rights of the caller, so the policies of both tables hold.
+        CREATE VIEW org.location_nodes WITH (security_invoker) AS
+            SELECT tenant_id, id, id AS facility_id, NULL::uuid AS parent_id, 'Facility' AS kind, code, name,
+                time_zone, is_active, version
+            FROM org.facilities
+            UNION ALL
+            SELECT tenant_id, id, facility_id, coalesce(parent_id, facility_id), kind, code, name,
+                NULL, is_active, version
+            FROM org.locations;
+        GRANT SELECT ON org.location_nodes TO proteofm_api;
+        """;
 }

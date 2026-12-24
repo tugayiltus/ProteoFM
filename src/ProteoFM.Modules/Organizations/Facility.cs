@@ -15,6 +15,8 @@ public sealed class Facility : ITenantOwned
 
     public string TimeZone { get; set; } = "UTC";
 
+    public bool IsActive { get; set; } = true;
+
     public required DateTimeOffset CreatedAt { get; init; }
 
     public int Version { get; set; } = 1;

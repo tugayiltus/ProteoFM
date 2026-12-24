@@ -120,6 +120,20 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         Assert.Equal(string.Empty, await command.ExecuteScalarAsync(Token));
     }
 
+    [Fact]
+    public async Task LocationViewKeepsTheRightsOfTheCaller()
+    {
+        var own = await CreateTenantAsync();
+        await CreateTenantAsync();
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await using var read = new NpgsqlCommand("SELECT count(*) FROM org.location_nodes", connection);
+
+        Assert.Equal(0L, await read.ExecuteScalarAsync(Token));
+        await SelectTenantAsync(connection, own);
+        Assert.Equal(1L, await read.ExecuteScalarAsync(Token));
+    }
+
     private static async Task SelectTenantAsync(NpgsqlConnection connection, Guid tenantId)
     {
         await using var command = new NpgsqlCommand("SELECT set_config('app.tenant_id', $1, true)", connection);

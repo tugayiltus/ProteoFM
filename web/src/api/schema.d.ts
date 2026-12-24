@@ -660,6 +660,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListLocations"];
+        put?: never;
+        post: operations["CreateLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetLocationTree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetLocation"];
+        put: operations["UpdateLocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/deactivation-impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetLocationDeactivationImpact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -727,6 +823,10 @@ export interface components {
             password: string;
             code: null | string;
             recoveryCode: null | string;
+        };
+        DeactivationImpact: {
+            /** Format: int32 */
+            activeLocations: number;
         };
         DirectorySignInRequest: {
             login: string;
@@ -798,6 +898,53 @@ export interface components {
             code: null | string;
             recoveryCode: null | string;
         };
+        LocationChange: {
+            /** Format: uuid */
+            parentId: null | string;
+            code: string;
+            name: string;
+            timeZone: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        LocationDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            parentId: null | string;
+            kind: components["schemas"]["LocationKind"];
+            code: string;
+            name: string;
+            timeZone: null | string;
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+            path: components["schemas"]["LocationStep"][];
+        };
+        LocationItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            parentId: null | string;
+            kind: components["schemas"]["LocationKind"];
+            code: string;
+            name: string;
+            timeZone: null | string;
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        LocationKind: "Facility" | "Building" | "Floor" | "Area";
+        LocationStep: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         MemberIdentity: {
             /** Format: uuid */
             id: string;
@@ -813,6 +960,14 @@ export interface components {
             key: string;
             uri: string;
         };
+        NewLocation: {
+            kind: components["schemas"]["LocationKind"];
+            /** Format: uuid */
+            parentId: null | string;
+            code: string;
+            name: string;
+            timeZone: null | string;
+        };
         NewProvider: {
             kind: components["schemas"]["AuthProviderKind"];
             name: string;
@@ -822,6 +977,11 @@ export interface components {
         OidcSettings: {
             issuer: string;
             clientId: string;
+        };
+        PageOfLocationItem: {
+            items: components["schemas"]["LocationItem"][];
+            /** Format: int32 */
+            total: number;
         };
         /** @enum {unknown} */
         Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports";
@@ -924,6 +1084,10 @@ export interface components {
         };
         UpstreamLogoutResponse: {
             logoutUrl: null | string;
+        };
+        VersionBody: {
+            /** Format: int32 */
+            version: number;
         };
     };
     responses: never;
@@ -1949,6 +2113,210 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionScope"][];
+                };
+            };
+        };
+    };
+    ListLocations: {
+        parameters: {
+            query?: {
+                search?: string;
+                facilityId?: string;
+                kind?: components["schemas"]["LocationKind"];
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfLocationItem"];
+                };
+            };
+        };
+    };
+    CreateLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewLocation"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationDetails"];
+                };
+            };
+        };
+    };
+    GetLocationTree: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationItem"][];
+                };
+            };
+        };
+    };
+    GetLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationDetails"];
+                };
+            };
+        };
+    };
+    UpdateLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationDetails"];
+                };
+            };
+        };
+    };
+    DeactivateLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationDetails"];
+                };
+            };
+        };
+    };
+    ActivateLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationDetails"];
+                };
+            };
+        };
+    };
+    GetLocationDeactivationImpact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeactivationImpact"];
                 };
             };
         };

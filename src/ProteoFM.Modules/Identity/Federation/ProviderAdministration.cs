@@ -50,7 +50,7 @@ public sealed class ProviderAdministration(
         ArgumentNullException.ThrowIfNull(request);
         return RunAsync(active, async token =>
         {
-            Require(ProviderValidation.Check(request.Kind, request.Name, request.Settings, destinations));
+            RejectedException.ThrowIfAny(ProviderValidation.Check(request.Kind, request.Name, request.Settings, destinations));
             var id = Guid.CreateVersion7();
             context.Add(new AuthProvider
             {
@@ -78,7 +78,7 @@ public sealed class ProviderAdministration(
         return RunAsync(active, async token =>
         {
             var provider = await FindAsync(id, token);
-            Require(ProviderValidation.Check(provider.Kind, change.Name, change.Settings, destinations));
+            RejectedException.ThrowIfAny(ProviderValidation.Check(provider.Kind, change.Name, change.Settings, destinations));
             if (provider.Revision != change.Revision)
             {
                 throw new RejectedException(RejectionKind.Conflict, "version.conflict");
@@ -225,18 +225,10 @@ public sealed class ProviderAdministration(
 
     private static RejectedException NotFound() => new(RejectionKind.NotFound, "not_found");
 
-    private static void Require(Dictionary<string, string[]> errors)
-    {
-        if (errors.Count > 0)
-        {
-            throw new RejectedException(RejectionKind.Invalid, "validation.failed") { Errors = errors };
-        }
-    }
-
     private static string RequireDomain(string domain)
     {
         var name = EmailDomain.Normalize(domain);
-        Require(name is null ? new Dictionary<string, string[]> { ["domain"] = ["invalid"] } : []);
+        RejectedException.ThrowIfAny(name is null ? new Dictionary<string, string[]> { ["domain"] = ["invalid"] } : []);
         return name!;
     }
 

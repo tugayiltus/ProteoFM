@@ -1,20 +1,27 @@
 import { Heading } from '@astryxdesign/core/Heading';
 import { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router';
+import { NavigationType, useLocation, useNavigationType } from 'react-router';
 import { PRODUCT_NAME } from './brand';
 
 /** The key that the router gives to the address with which the app was opened. */
 const FIRST_PAGE = 'default';
 
-/** The title of a page. After a move inside the app it takes the focus, so that a screen reader reads it. */
+/**
+ * The title of a page. After a move inside the app it takes the focus, so that a screen reader reads it.
+ * A filter only rewrites the address of the open page. The person is still typing then, and the focus stays.
+ */
 export function PageHeading({ title }: { title: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const { key } = useLocation();
+  const { key, pathname } = useLocation();
+  const isRewritten = useNavigationType() === NavigationType.Replace;
+  const shown = useRef('');
   useEffect(() => {
-    if (key !== FIRST_PAGE) {
+    const isSamePage = isRewritten && shown.current === pathname;
+    shown.current = pathname;
+    if (key !== FIRST_PAGE && !isSamePage) {
       heading.current?.focus();
     }
-  }, [key]);
+  }, [key, pathname, isRewritten]);
   return (
     <>
       <title>{`${title} · ${PRODUCT_NAME}`}</title>

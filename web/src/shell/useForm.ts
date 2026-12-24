@@ -79,6 +79,8 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
     error: mutation.error,
     isPending: mutation.isPending,
     isDone: mutation.isSuccess,
+    /** Whether something would be lost by leaving. While the form is being saved nothing is. */
+    isUnsaved: !mutation.isPending && names.some((name) => values[name] !== initial[name]),
     formProps: {
       ref: form,
       noValidate: true,

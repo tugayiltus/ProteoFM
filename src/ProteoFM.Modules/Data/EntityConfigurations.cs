@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 
@@ -51,9 +52,45 @@ internal sealed class FacilityConfiguration : IEntityTypeConfiguration<Facility>
         builder.Property(row => row.Code).HasMaxLength(Lengths.Code);
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.TimeZone).HasMaxLength(Lengths.TimeZone);
+        builder.Property(row => row.IsActive).HasDefaultValue(true).HasSentinel(true);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Code }).IsUnique();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class LocationConfiguration : IEntityTypeConfiguration<Location>
+{
+    public void Configure(EntityTypeBuilder<Location> builder)
+    {
+        builder.ToTable("locations", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_locations_kind", "kind IN ('Building', 'Floor', 'Area')");
+            table.HasCheckConstraint("ck_locations_parent", "parent_id <> id");
+        });
+
+        // The facility is part of the key, so a parent in another facility is impossible.
+        builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Code).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Code }).IsUnique();
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.ParentId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class LocationNodeConfiguration : IEntityTypeConfiguration<LocationNode>
+{
+    public void Configure(EntityTypeBuilder<LocationNode> builder)
+    {
+        builder.ToView("location_nodes", Schemas.Organization);
+        builder.HasKey(row => row.Id);
+        builder.Property(row => row.Kind).HasConversion<string>();
     }
 }
 

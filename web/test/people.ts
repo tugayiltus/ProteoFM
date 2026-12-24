@@ -17,6 +17,10 @@ export function account(more: Partial<Account> = {}): Account {
   };
 }
 
+/** The rights that the pages of an administrator ask for, in every site. */
+export const WHOLE_ORGANIZATION: Account['permissions'] = (['ManageOrgSettings', 'ViewLocations', 'ManageLocations'] as const)
+  .map((permission) => ({ permission, facilityIds: null }));
+
 export const administrator = (more: Partial<Account> = {}) =>
   account({ permissions: [{ permission: 'ManageOrgSettings', facilityIds: null }], ...more });
 

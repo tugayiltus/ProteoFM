@@ -28,6 +28,14 @@ export const useAccount = () => useQuery({ queryKey: accountKey, queryFn: readAc
 export const isAllowed = (account: Account, permission: Permission) =>
   account.permissions.some((scope) => scope.permission === permission && scope.facilityIds === null);
 
+/** Whether the person has the permission in this site. */
+export const isAllowedIn = (account: Account, permission: Permission, facilityId: string) =>
+  account.permissions.some((scope) => scope.permission === permission && (scope.facilityIds?.includes(facilityId) ?? true));
+
+/** Whether the person has the permission in at least one site. */
+export const isAllowedSomewhere = (account: Account, permission: Permission) =>
+  account.permissions.some((scope) => scope.permission === permission);
+
 /** What to do after the server has started or ended a session. Nothing of the earlier person stays in memory. */
 export function useSession() {
   const client = useQueryClient();

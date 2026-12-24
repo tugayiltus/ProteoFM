@@ -122,6 +122,30 @@ add, prefer and remove a mail domain, disconnect a member, connect or refuse a w
 sessions, removing and disconnecting ask first. Each action writes an audit event, which the history of the
 connection shows.
 
+## `/locations` Locations
+
+- **For:** everyone who may see locations in at least one site. The navigation shows the entry only to them.
+- **Shows:** a table whose rows open and close: site, building, floor, area, with code and kind. The sites are open at
+  the start. An inactive location carries a badge.
+- **Search:** by name or code. A hit keeps the locations above it. The search stands in the address (`?search=`), so it
+  can be shared, and the focus stays in the field.
+- **Actions:** **Add a site** needs the right to manage locations in the whole organization.
+- **Narrow screen:** the names stay readable, the kind is reached by scrolling the table.
+- **Tests:** `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
+
+## `/locations/:id` One location, `/locations/new` New location
+
+- **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
+  offered.
+- **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
+  location are offered, never the location itself or something below it.
+- **State:** **Deactivate** first tells how many active locations below become inactive too. **Activate** changes only
+  this location and needs an active one above. A whole site is switched only with rights in the whole organization.
+- **Unsaved text:** leaving the page asks first. A new state keeps the text. When another person changed the location
+  meanwhile, saving is refused instead of overwriting.
+- **Without the right to change:** the values stand as text.
+- **Tests:** `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
+
 ## Not found, not allowed, broken
 
 - **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each

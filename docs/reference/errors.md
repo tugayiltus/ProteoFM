@@ -25,6 +25,11 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
 | `idempotency.mismatch` | 422 | This request was already sent with other content. Load the page again. | The key was used for other content. |
 | `idempotency.replayed` | 409 | This request was already carried out. | The header `Location` has the address of the first result. |
+| `location.code_taken` | 409 | This code is already in use. | A code is unique in its site, the code of a site in the organization. |
+| `location.cycle` | 409 | A location cannot be below itself. | The new parent is the location or something below it. |
+| `location.facility_fixed` | 400 | A location cannot move to another site. |  |
+| `location.inactive` | 409 | The location above is inactive. Activate it first. |  |
+| `location.parent_kind` | 400 | This kind of location does not fit there. | A building belongs to a site, a floor to a site or building, an area to any location. |
 | `member.not_found` | 400 | No member has this email address. |  |
 | `mfa.already_enabled` | 409 | Two-step sign-in is already on. |  |
 | `mfa.not_enabled` | 409 | Two-step sign-in is off. |  |

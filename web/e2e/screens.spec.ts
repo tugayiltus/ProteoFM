@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
+import { BUILDING, FLOOR, ROOM } from '../test/locations';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const NARROW = { width: 360, height: 740 };
@@ -9,7 +10,8 @@ const PUBLIC = ['/sign-in', '/forgot-password', '/reset-password', '/verify-emai
 const PRIVATE = [
   '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/admin/authentication',
   `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
-  '/admin/authentication?connection=new', '/trial/form', '/trial/table', '/no-such-page',
+  '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
+  `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/trial/form', '/trial/table', '/no-such-page',
 ];
 
 const visitor = () => server().on({ 'GET /me': problem(401, 'auth.required') });

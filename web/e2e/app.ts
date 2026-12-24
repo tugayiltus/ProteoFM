@@ -2,13 +2,16 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { LDAP, OIDC } from '../test/connections';
 import { FakeApi } from '../test/fakeApi';
-import { administrator, NORTH, SOUTH } from '../test/people';
+import { details, TREE } from '../test/locations';
+import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
+const LOCATIONS = `/orgs/${NORTH.id}/locations`;
+
 /** An organization with data on every page. */
 export function server(locale = 'en') {
-  const person = administrator({ organizations: [NORTH, SOUTH] });
+  const person = administrator({ organizations: [NORTH, SOUTH], permissions: WHOLE_ORGANIZATION });
   const api = new FakeApi({
     'GET /me': { ...person, user: { ...person.user, locale } },
     'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
@@ -16,6 +19,7 @@ export function server(locale = 'en') {
     'GET /profile/identities': () => [],
     'POST /auth/providers/discover': { providers: [] },
     [`GET ${PROVIDERS}`]: () => [OIDC, LDAP],
+    [`GET ${LOCATIONS}/tree`]: () => TREE,
     [`GET /orgs/${NORTH.id}/link-requests`]: () => [{
       id: '0199b3a0-0000-7000-8000-0000000000e1', providerId: OIDC.id, providerName: OIDC.name, subjectId: 's-1',
       email: 'c.demir@north.test', displayName: 'Can Demir', expiresAt: '2026-12-31T08:00:00Z',
@@ -30,6 +34,12 @@ export function server(locale = 'en') {
         id: '0199b3a0-0000-7000-8000-0000000000d1', userId: person.user.id, displayName: 'Can Demir', email: 'can.demir@north.test',
         subjectId: 'e7a1', createdAt: '2026-12-20T08:00:00Z',
       }],
+    });
+  }
+  for (const item of TREE) {
+    api.on({
+      [`GET ${LOCATIONS}/${item.id}`]: () => details(item),
+      [`GET ${LOCATIONS}/${item.id}/deactivation-impact`]: () => ({ activeLocations: 2 }),
     });
   }
   return api;
