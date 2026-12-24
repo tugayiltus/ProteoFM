@@ -37,39 +37,13 @@ public sealed class AccountReader(ProteoDbContext context, ITenantSession sessio
                 .OrderBy(row => row.Name).ThenBy(row => row.Id)
                 .Select(row => new AccountOrganization(row.Id, row.Slug, row.Name, row.DefaultLocale, row.TimeZone))
                 .ToListAsync(token);
-            var grants = await context.RoleAssignments
-                .Where(row => context.Memberships.Any(member =>
-                    member.Id == row.MembershipId && member.UserId == active.UserId && member.IsActive))
-                .Select(row => new Grant(row.Role, row.FacilityId))
-                .ToListAsync(token);
+            var grants = await context.ReadGrantsAsync(active.UserId, token);
             var provider = await context.AuthProviders.Where(row => row.Id == active.ProviderId)
                 .Select(row => new AccountProvider(row.Id, row.Kind, row.Name))
                 .SingleOrDefaultAsync(token);
             return new Account(
-                user, organizations.Single(row => row.Id == active.TenantId), organizations, Summarize(grants),
+                user, organizations.Single(row => row.Id == active.TenantId), organizations, AccessRules.Summarize(grants),
                 provider);
         }, cancellationToken);
-    }
-
-    private static List<PermissionScope> Summarize(List<Grant> grants)
-    {
-        var facilities = grants.Select(grant => grant.FacilityId).OfType<Guid>().Distinct().Order().ToList();
-        var permissions = new List<PermissionScope>();
-        foreach (var permission in Enum.GetValues<Permission>())
-        {
-            if (AccessRules.IsAllowed(grants, permission, null))
-            {
-                permissions.Add(new PermissionScope(permission, null));
-                continue;
-            }
-
-            var allowed = facilities.Where(id => AccessRules.IsAllowed(grants, permission, id)).ToList();
-            if (allowed.Count > 0)
-            {
-                permissions.Add(new PermissionScope(permission, allowed));
-            }
-        }
-
-        return permissions;
     }
 }

@@ -157,3 +157,17 @@ Task 10, F0-T, on 2026-12-25 with commit `679c8bf`, macOS on Apple silicon:
 - Not proven: CI on GitHub and Linux as the host. The brand is a draft.
 
 F0 is complete. Next: K1, plan `docs/superpowers/plans/2026-12-25-k1-identity-and-master-data.md`.
+
+## K1: identity and master data
+
+Started on 2026-12-25 from `3e48528`.
+
+Task 1, facility scope and organization access:
+
+- `AccessRules.ScopeOf` tells where a permission applies. `OrganizationAccess` hands that scope to the work, or asks for
+  the whole organization. `/me` and the new `GET /orgs/{orgId}/access` use the same summary.
+- New: `GET /orgs/{orgId}` and `GET /orgs/{orgId}/access`. All organization routes share one filter.
+- Seen failing first: the scope tests did not compile, the access tests got 404. Without the filter, the two tests for a
+  foreign organization fail.
+- Passed: unit tests, 148 integration tests, lint. The contract and the client types are regenerated.
+- Not run for this task: LDAP, web, browser and deployment tests.

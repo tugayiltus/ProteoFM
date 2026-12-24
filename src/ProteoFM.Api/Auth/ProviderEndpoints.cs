@@ -20,14 +20,13 @@ internal sealed record ApproveLinkRequest(string Email);
 /// <summary>Administration of an organization's identity providers and of the identities linked through them.</summary>
 internal static class ProviderEndpoints
 {
-    public static void MapProviders(this IEndpointRouteBuilder routes)
+    public static void MapProviders(this IEndpointRouteBuilder routes, IEndpointRouteBuilder organization)
     {
         routes.MapPost("/auth/providers/discover", DiscoverAsync).WithName("DiscoverAuthProviders").AllowAnonymous()
             .RequireRateLimiting(SignInRateLimit.PolicyName);
         routes.MapGet("/profile/identities", ListOwnAsync).WithName("ListMyIdentities");
         routes.MapDelete("/profile/identities/{identityId:guid}", UnlinkOwnAsync).WithName("UnlinkIdentity");
 
-        var organization = routes.MapGroup("/orgs/{orgId:guid}").AddEndpointFilter<OrganizationFilter>();
         var providers = organization.MapGroup("/auth-providers");
         providers.MapGet("", ListAsync).WithName("ListAuthProviders");
         providers.MapPost("", CreateAsync).WithName("CreateAuthProvider");

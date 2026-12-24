@@ -78,10 +78,10 @@ API-009, API-013 to API-029, API-122 to API-172.
 - `GET /orgs/{orgId}` (API-013), `GET /orgs/{orgId}/access` (API-014): permissions, each with `wholeOrganization` and
   `facilityIds`.
 
-- [ ] Failing tests: a planner at A and technician at B has `ManageAssets` at A only; a requester has no
+- [x] Failing tests: a planner at A and technician at B has `ManageAssets` at A only; a requester has no
   `ViewAssets` scope; an inactive membership gets 403 on the next request; another organization's id gives the same
   answer as an unknown one.
-- [ ] Implement, regenerate the types, run `tools/test.sh unit` and the new class, review, commit.
+- [x] Implement, regenerate the types, run `tools/test.sh unit` and the new class, review, commit.
 
 ### Task 2: Locations
 

@@ -59,4 +59,27 @@ public static class AccessRules
     public static bool IsAllowed(IEnumerable<Grant> grants, Permission permission, Guid? facilityId) =>
         grants.Any(grant => RolePermissions[grant.Role].Contains(permission)
             && (grant.FacilityId is null || grant.FacilityId == facilityId));
+
+    /// <summary>Tells where the grants give a permission, or null when they give it nowhere.</summary>
+    public static AccessScope? ScopeOf(IEnumerable<Grant> grants, Permission permission)
+    {
+        var matching = grants.Where(grant => RolePermissions[grant.Role].Contains(permission))
+            .Select(grant => grant.FacilityId).ToList();
+        if (matching.Count == 0)
+        {
+            return null;
+        }
+
+        return new AccessScope(
+            matching.Contains(null) ? null : [.. matching.OfType<Guid>().Distinct().Order()]);
+    }
+
+    /// <summary>Lists every permission that the grants give, with its scope.</summary>
+    public static IReadOnlyList<PermissionScope> Summarize(IReadOnlyCollection<Grant> grants) =>
+    [
+        .. from permission in Enum.GetValues<Permission>()
+           let scope = ScopeOf(grants, permission)
+           where scope is not null
+           select new PermissionScope(permission, scope.FacilityIds),
+    ];
 }

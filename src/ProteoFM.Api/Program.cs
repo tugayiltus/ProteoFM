@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using ProteoFM.Api;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Organizations;
 using ProteoFM.Api.Profile;
 using ProteoFM.Modules;
 
@@ -97,6 +98,8 @@ api.MapProfile();
 api.MapAccountSecurity();
 api.MapOidc();
 api.MapLdap();
-api.MapProviders();
+var organization = api.MapGroup("/orgs/{orgId:guid}").AddEndpointFilter<OrganizationFilter>();
+api.MapProviders(organization);
+organization.MapOrganization();
 
 await app.RunAsync();

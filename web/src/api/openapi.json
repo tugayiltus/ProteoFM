@@ -1371,6 +1371,71 @@
           }
         }
       }
+    },
+    "/api/v1/orgs/{orgId}": {
+      "get": {
+        "tags": [
+          "OrganizationEndpoints"
+        ],
+        "operationId": "GetOrganization",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOrganization"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/access": {
+      "get": {
+        "tags": [
+          "OrganizationEndpoints"
+        ],
+        "operationId": "GetOrganizationAccess",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PermissionScope"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2474,6 +2539,9 @@
     },
     {
       "name": "AccountSecurityEndpoints"
+    },
+    {
+      "name": "OrganizationEndpoints"
     }
   ]
 }

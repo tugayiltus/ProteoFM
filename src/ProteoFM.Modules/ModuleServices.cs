@@ -98,6 +98,7 @@ public static class ModuleServices
             .AddSingleton<LdapDirectory>()
             .AddSingleton<DirectoryLoginLimit>()
             .AddScoped<OrganizationAccess>()
+            .AddScoped<OrganizationReader>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
             .AddScoped<FederatedSignIn>()
