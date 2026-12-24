@@ -20,6 +20,9 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
     /// <summary>The OpenID Connect issuers this instance can reach. Their hosts are approved destinations.</summary>
     public IReadOnlyList<OidcIssuer> Issuers { get; init; } = [];
 
+    /// <summary>Further settings of this instance.</summary>
+    public IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
+
     /// <summary>The address of the direct network peer of every request.</summary>
     public string PeerAddress { get; set; } = GatewayAddress;
 
@@ -30,6 +33,11 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
         ArgumentNullException.ThrowIfNull(builder);
         builder.UseEnvironment("Production");
         foreach (var (key, value) in database.ApiSettings)
+        {
+            builder.UseSetting(key, value);
+        }
+
+        foreach (var (key, value) in Settings)
         {
             builder.UseSetting(key, value);
         }

@@ -9,6 +9,12 @@ public sealed class FederationOptions
 
     /// <summary>Entries such as <c>login.example.com</c> or <c>ldap.example.com:636</c>. An empty list allows nothing.</summary>
     public IReadOnlyList<string> ApprovedHosts { get; init; } = [];
+
+    /// <summary>
+    /// A folder with the certificate authorities of the LDAP servers, prepared with <c>openssl rehash</c>. Null
+    /// uses the authorities that the system trusts.
+    /// </summary>
+    public string? TrustedCertificatesPath { get; init; }
 }
 
 /// <summary>

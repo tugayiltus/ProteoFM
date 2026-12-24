@@ -20,7 +20,10 @@ public sealed record ProviderView(
 
 /// <param name="Passed">Whether the provider can be enabled.</param>
 /// <param name="Code">Names the problem. It never contains anything the provider answered.</param>
-public sealed record ProviderTestResult(bool Passed, string? Code);
+/// <param name="Sample">What a sign-in of the sample person would bring, if the directory knows the person.</param>
+public sealed record ProviderTestResult(bool Passed, string? Code, ProviderSample? Sample = null);
+
+public sealed record ProviderSample(string SubjectId, string? Email, string? DisplayName);
 
 public sealed record ProviderEvent(
     Guid Id, string Action, Guid? ActorUserId, DateTimeOffset OccurredAt);
@@ -28,7 +31,7 @@ public sealed record ProviderEvent(
 /// <summary>Lets organization administrators run their identity providers without a restart.</summary>
 public sealed class ProviderAdministration(
     ProteoDbContext context, OrganizationAccess access, ApprovedDestinations destinations, ProviderSecrets secrets,
-    OidcMetadata oidc, EventRecorder events, TimeProvider clock)
+    OidcMetadata oidc, LdapDirectory ldap, EventRecorder events, TimeProvider clock)
 {
     private const string Subject = "auth_provider";
     private const string Duplicate = "provider.duplicate";
@@ -55,7 +58,7 @@ public sealed class ProviderAdministration(
                 TenantId = active.TenantId,
                 Kind = request.Kind,
                 Name = request.Name.Trim(),
-                AuthorityKey = request.Settings.Oidc!.AuthorityKey,
+                AuthorityKey = request.Settings.InitialAuthorityKey(id),
                 Settings = request.Settings.ToJson(),
                 ProtectedSecret = Protect(active.TenantId, id, request.Secret),
                 CreatedAt = clock.GetUtcNow(),
@@ -82,14 +85,14 @@ public sealed class ProviderAdministration(
             }
 
             // A secret must never reach a target that it was not entered for.
-            var keepsTarget = ProviderSettings.Parse(provider.Settings).Oidc == change.Settings.Oidc;
+            var keepsTarget = ProviderSettings.Parse(provider.Settings).SecretTarget == change.Settings.SecretTarget;
             if (!string.IsNullOrEmpty(change.Secret) || !keepsTarget)
             {
                 provider.ProtectedSecret = Protect(active.TenantId, id, change.Secret);
             }
 
             provider.Name = change.Name.Trim();
-            provider.AuthorityKey = change.Settings.Oidc!.AuthorityKey;
+            provider.AuthorityKey = change.Settings.InitialAuthorityKey(id);
             provider.Settings = change.Settings.ToJson();
             provider.IsEnabled = false;
             provider.TestedRevision = null;
@@ -102,34 +105,38 @@ public sealed class ProviderAdministration(
 
     /// <summary>Tries the stored configuration. A pass counts for exactly the revision that was tried.</summary>
     public async Task<ProviderTestResult> TestAsync(
-        ActiveSession active, Guid id, Uri callback, CancellationToken cancellationToken)
+        ActiveSession active, Guid id, Uri callback, string? sampleLogin, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         var provider = await RunAsync(
             active, async token => FederatedProvider.From(await FindAsync(id, token)), cancellationToken);
 
         // No transaction stays open while another server answers.
-        var code = provider.ProtectedSecret is { } secret
-            ? await oidc.TestAsync(
-                provider.Settings.Oidc!, secrets.Unprotect(active.TenantId, id, secret), callback, cancellationToken)
-            : "secret_missing";
+        var (code, authorityKey, sample) = provider.ProtectedSecret is { } secret
+            ? await TryAsync(
+                provider, secrets.Unprotect(active.TenantId, id, secret), callback, sampleLogin, cancellationToken)
+            : ("secret_missing", null, null);
         return await RunAsync(active, async token =>
         {
-            var tested = code is null ? provider.Revision : (int?)null;
-            var updated = await context.AuthProviders
-                .Where(row => row.Id == id && row.Revision == provider.Revision)
-                .ExecuteUpdateAsync(
-                    row => row.SetProperty(item => item.TestedRevision, item => tested ?? item.TestedRevision), token);
-            if (updated == 0)
+            var row = await context.AuthProviders
+                .FromSql($"SELECT * FROM identity.auth_providers WHERE id = {id} FOR UPDATE")
+                .SingleOrDefaultAsync(token);
+            if (row?.Revision != provider.Revision)
             {
                 throw new RejectedException(RejectionKind.Conflict, "version.conflict");
+            }
+
+            if (code is null)
+            {
+                row.TestedRevision = provider.Revision;
+                row.AuthorityKey = authorityKey!;
             }
 
             events.Audit(
                 code is null ? "provider.test_passed" : "provider.test_failed", Subject, id, active.UserId,
                 new { provider.Revision, code });
-            await context.SaveChangesAsync(token);
-            return new ProviderTestResult(code is null, code);
+            await context.SaveOrRejectAsync(Duplicate, token);
+            return new ProviderTestResult(code is null, code, sample);
         }, cancellationToken);
     }
 
@@ -257,6 +264,22 @@ public sealed class ProviderAdministration(
 
             return true;
         }, cancellationToken);
+    }
+
+    private async Task<(string? Code, string? AuthorityKey, ProviderSample? Sample)> TryAsync(
+        FederatedProvider provider, string secret, Uri callback, string? sampleLogin,
+        CancellationToken cancellationToken)
+    {
+        if (provider.Settings.Ldap is null)
+        {
+            return (await oidc.TestAsync(provider.Settings.Oidc!, secret, callback, cancellationToken),
+                provider.AuthorityKey, null);
+        }
+
+        var result = await ldap.TestAsync(provider, secret, sampleLogin, cancellationToken);
+        return (result.Code, result.AuthorityKey, result.Sample is { IsUsable: true } person
+            ? new ProviderSample(person.SubjectId, person.Email, person.DisplayName)
+            : null);
     }
 
     private byte[]? Protect(Guid tenantId, Guid id, string? secret) =>

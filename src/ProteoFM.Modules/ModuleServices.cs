@@ -93,10 +93,13 @@ public static class ModuleServices
             .AddSingleton<ApprovedDestinations>()
             .AddSingleton<ProviderSecrets>()
             .AddSingleton<OidcMetadata>()
+            .AddSingleton<LdapDirectory>()
+            .AddSingleton<DirectoryLoginLimit>()
             .AddScoped<OrganizationAccess>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
             .AddScoped<FederatedSignIn>()
+            .AddScoped<DirectorySignIn>()
             .AddScoped<IdentityLinks>();
     }
 

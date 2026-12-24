@@ -58,4 +58,22 @@
 - `Microsoft.Bcl.Cryptography` is pinned to 10.0.16, because the OpenID Connect package brings 10.0.2, which has
   CVE-2026-128145.
 - `tools/dashboard.sh` shows the progress from `artifacts/dashboard/status.json`, which is kept by hand.
-- Next: Task 6b, sign-in with LDAP.
+- Task 6b, sign-in with LDAP: LDAPS and StartTLS, a private certificate authority from
+  `Federation:TrustedCertificatesPath`, a read-only search account, failover only before a person's password is
+  sent, a mapping preview in the provider test, and linking of the own directory account.
+- 27 LDAP tests run against three OpenLDAP servers. The LDAP client of macOS cannot use a private certificate
+  authority, so `tools/test.sh integration` runs them in a Linux container there. `tools/test.sh ldap` runs only
+  these.
+- `tools/verify.sh` passed: 4 architecture, 26 unit, 132 other integration and 27 LDAP tests.
+- The review of the own change found two problems, fixed with a failing test first: other spellings of a login
+  (such as wide letters) got their own attempt limit, and a malformed search account was reported as `tls_failed`.
+- Twelve LDAP protections were removed one by one in a throwaway copy. Nine were caught at once. Three (StartTLS,
+  asking for the secret again after a new target, linking across organizations) had no test, got one, and are
+  caught now.
+- Not tested: a live Active Directory, so `ObjectGuid` as the subject attribute has never run. Refusing LDAP
+  referrals and the rule that no second server gets a password also have no test of their own.
+- The attempt limit of a directory login counts per API instance. Five sign-ins of one person within five minutes
+  use it up, correct ones included.
+- Still open from section 05: nothing protects the last local emergency administrator from removal yet. No
+  endpoint removes members or changes roles so far; the one that does must add the protection.
+- Next: Task 7, the web shell.

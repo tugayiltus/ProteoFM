@@ -172,7 +172,8 @@ public sealed class FederatedSignIn(
     private Task<bool> IsCurrentAsync(FederatedProvider provider, CancellationToken cancellationToken) =>
         context.AuthProviders
             .FromSql($"SELECT * FROM identity.auth_providers WHERE id = {provider.Id} FOR SHARE")
-            .AnyAsync(row => row.IsEnabled && row.Revision == provider.Revision, cancellationToken);
+            .AnyAsync(row => row.IsEnabled && row.Revision == provider.Revision
+                && row.AuthorityKey == provider.AuthorityKey, cancellationToken);
 
     private async Task RequestLinkAsync(
         FederatedProvider provider, ProvenIdentity identity, CancellationToken cancellationToken)

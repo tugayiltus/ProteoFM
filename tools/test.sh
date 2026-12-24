@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: tools/test.sh unit|integration
+# Usage: tools/test.sh unit|integration|ldap
 # SKIP_BUILD=1 tests the output of an earlier build. tools/verify.sh uses it to build only once.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -13,7 +13,20 @@ build() {
 }
 
 run_project() {
-  dotnet test --project "tests/$1" --configuration "$configuration" --no-build
+  dotnet test --project "tests/$1" --configuration "$configuration" --no-build "${@:2}"
+}
+
+# The LDAP client of macOS cannot use a private certificate authority, so these tests run in a Linux container.
+# It gets the repository read-only and the Docker socket, because the tests start their own containers.
+run_ldap_in_container() {
+  local image=proteofm-ldap-tests root="$PWD"
+  DOCKER_CLI_HINTS=false docker build --quiet --tag "$image" --file tests/ProteoFM.IntegrationTests/ldap.Dockerfile \
+    tests/ProteoFM.IntegrationTests/Support
+  docker run --rm --network host \
+    --volume "$root:$root:ro" --volume /var/run/docker.sock:/var/run/docker.sock \
+    --env TESTCONTAINERS_HOST_OVERRIDE=localhost --workdir "$root" "$image" \
+    dotnet "tests/ProteoFM.IntegrationTests/bin/$configuration/net10.0/ProteoFM.IntegrationTests.dll" \
+    -trait Category=Ldap "$@"
 }
 
 case "${1:-}" in
@@ -37,10 +50,25 @@ case "${1:-}" in
     fi
     export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE="${TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE:-/var/run/docker.sock}"
     build
-    run_project ProteoFM.IntegrationTests
+    if [[ "$(uname)" == Linux ]]; then
+      run_project ProteoFM.IntegrationTests
+    else
+      run_project ProteoFM.IntegrationTests --filter-not-trait Category=Ldap &
+      others=$!
+      run_ldap_in_container &
+      ldap=$!
+      status=0
+      wait "$others" || status=1
+      wait "$ldap" || status=1
+      exit "$status"
+    fi
+    ;;
+  ldap)
+    build
+    run_ldap_in_container "${@:2}"
     ;;
   *)
-    echo "Usage: tools/test.sh unit|integration" >&2
+    echo "Usage: tools/test.sh unit|integration|ldap" >&2
     exit 2
     ;;
 esac

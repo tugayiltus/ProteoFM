@@ -8,6 +8,9 @@ internal sealed record DiscoverProvidersRequest(string Organization, string? Ema
 
 internal sealed record DiscoverProvidersResponse(IReadOnlyList<ProviderChoice> Providers);
 
+/// <param name="SampleLogin">A login of the directory, to show what a sign-in would bring. LDAP only.</param>
+internal sealed record TestProviderRequest(string? SampleLogin);
+
 internal sealed record SetDomainRequest(bool IsDefault);
 
 internal sealed record EndedSessionsResponse(int Ended);
@@ -84,10 +87,12 @@ internal static class ProviderEndpoints
         TypedResults.Ok(await providers.UpdateAsync(http.GetSession(), id, change, cancellationToken));
 
     private static async Task<Ok<ProviderTestResult>> TestAsync(
-        Guid id, HttpContext http, ProviderAdministration providers, CancellationToken cancellationToken) =>
+        Guid id, TestProviderRequest? request, HttpContext http, ProviderAdministration providers,
+        CancellationToken cancellationToken) =>
         TypedResults.Ok(await providers.TestAsync(
             http.GetSession(), id,
-            new Uri($"{http.Request.Scheme}://{http.Request.Host}{OidcSchemes.CallbackPath(id)}"), cancellationToken));
+            new Uri($"{http.Request.Scheme}://{http.Request.Host}{OidcSchemes.CallbackPath(id)}"),
+            request?.SampleLogin, cancellationToken));
 
     private static async Task<NoContent> EnableAsync(
         Guid id, HttpContext http, ProviderAdministration providers, CancellationToken cancellationToken)

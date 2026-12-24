@@ -81,6 +81,7 @@ api.MapAccountRecovery();
 api.MapProfile();
 api.MapAccountSecurity();
 api.MapOidc();
+api.MapLdap();
 api.MapProviders();
 
 await app.RunAsync();
