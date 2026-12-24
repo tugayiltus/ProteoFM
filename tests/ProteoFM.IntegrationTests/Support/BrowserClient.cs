@@ -15,6 +15,9 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
+    /// <summary>The client address that the gateway, or an attacker, claims in a header.</summary>
+    public string? ForwardedFor { get; set; }
+
     public string? SessionKey
     {
         get => cookies.GetCookies(Origin)[SessionCookie]?.Value;
@@ -39,6 +42,12 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
         return await SendAsync(HttpMethod.Post, path, body, token);
     }
 
+    public async Task<HttpResponseMessage> PutAsync(string path, object body, string? idempotencyKey = null)
+    {
+        var token = (await GetJsonAsync("/api/v1/antiforgery")).GetProperty("token").GetString();
+        return await SendAsync(HttpMethod.Put, path, body, token, idempotencyKey);
+    }
+
     public Task<HttpResponseMessage> SignInAsync(string organization, string email, string password) =>
         PostAsync("/api/v1/auth/local/sign-in", new { organization, email, password });
 
@@ -51,7 +60,8 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
 
     public void Dispose() => http.Dispose();
 
-    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body, string? token)
+    private async Task<HttpResponseMessage> SendAsync(
+        HttpMethod method, string path, object? body, string? token, string? idempotencyKey = null)
     {
         using var request = new HttpRequestMessage(method, path);
         if (cookies.GetCookieHeader(Origin) is { Length: > 0 } header)
@@ -59,9 +69,19 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
             request.Headers.Add("Cookie", header);
         }
 
+        if (ForwardedFor is not null)
+        {
+            request.Headers.Add("X-Forwarded-For", ForwardedFor);
+        }
+
         if (token is not null)
         {
             request.Headers.Add(AntiforgeryHeader, token);
+        }
+
+        if (idempotencyKey is not null)
+        {
+            request.Headers.Add("Idempotency-Key", idempotencyKey);
         }
 
         request.Content = body is null ? null : JsonContent.Create(body);

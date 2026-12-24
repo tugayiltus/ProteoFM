@@ -8,7 +8,7 @@ namespace ProteoFM.Modules.Identity;
 /// <summary>Signs in with a password kept by ProteoFM.</summary>
 public sealed class LocalSignInService(
     ProteoDbContext context, ITenantSession session, SessionService sessions, UserManager<User> users,
-    TimeProvider clock)
+    EventRecorder events)
 {
     private static readonly User Nobody = new() { DisplayName = string.Empty, CreatedAt = default };
     private static readonly Lazy<string> NobodyHash =
@@ -28,9 +28,7 @@ public sealed class LocalSignInService(
         return await session.ExecuteAsync(member, async token =>
         {
             // Parallel attempts wait here. Otherwise they would overwrite each other's failure count.
-            await context.Database.ExecuteSqlAsync(
-                $"SELECT 1 FROM identity.users WHERE id = {member.UserId} FOR UPDATE", token);
-            var user = await context.Users.SingleAsync(row => row.Id == member.UserId, token);
+            var user = await context.LockUserAsync(member.UserId!.Value, token);
             var isValid = await users.CheckPasswordAsync(user, password);
             if (await users.IsLockedOutAsync(user) || !user.EmailConfirmed)
             {
@@ -40,7 +38,7 @@ public sealed class LocalSignInService(
             if (!isValid)
             {
                 Require(await users.AccessFailedAsync(user));
-                AddRejection(member.TenantId, user.Id);
+                events.Audit("session.rejected", "user", user.Id, actorUserId: null);
                 await context.SaveChangesAsync(token);
                 return null;
             }
@@ -84,14 +82,4 @@ public sealed class LocalSignInService(
             cancellationToken);
         return userId is null ? null : new TenantScope(id, userId);
     }
-
-    private void AddRejection(Guid tenantId, Guid userId) => context.Add(new AuditEvent
-    {
-        Id = Guid.CreateVersion7(),
-        TenantId = tenantId,
-        Action = "session.rejected",
-        SubjectType = "user",
-        SubjectId = userId,
-        OccurredAt = clock.GetUtcNow(),
-    });
 }

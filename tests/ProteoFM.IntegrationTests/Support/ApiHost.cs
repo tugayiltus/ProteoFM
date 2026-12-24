@@ -1,3 +1,5 @@
+using System.Net;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -9,7 +11,13 @@ namespace ProteoFM.IntegrationTests.Support;
 public sealed class ApiHost(DatabaseFixture database, string keysPath, int signInsPerMinute = 1000)
     : WebApplicationFactory<Program>
 {
+    /// <summary>The address the gateway connects from. Only it may name the client's address.</summary>
+    public const string GatewayAddress = "10.20.0.5";
+
     public TestClock Clock { get; } = new();
+
+    /// <summary>The address of the direct network peer of every request.</summary>
+    public string PeerAddress { get; set; } = GatewayAddress;
 
     public BrowserClient CreateBrowser() => new(Server.CreateHandler());
 
@@ -24,6 +32,22 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
 
         builder.UseSetting("DataProtection:KeysPath", keysPath);
         builder.UseSetting("SignIn:AttemptsPerMinute", $"{signInsPerMinute}");
-        builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
+        builder.UseSetting("Gateway:Network", "10.20.0.0/24");
+        builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock)
+            .AddSingleton<IStartupFilter>(new PeerAddressFilter(this)));
+    }
+
+    // The in-memory server has no network, so requests would arrive without an address.
+    private sealed class PeerAddressFilter(ApiHost host) : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((http, following) =>
+            {
+                http.Connection.RemoteIpAddress = IPAddress.Parse(host.PeerAddress);
+                return following(http);
+            });
+            next(app);
+        };
     }
 }

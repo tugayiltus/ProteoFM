@@ -67,19 +67,19 @@ internal static class AuthEndpoints
     {
         var (outcome, key) = await sessions.SwitchAsync(
             http.GetSession(), request.OrganizationId, cancellationToken);
-        if (outcome == SwitchOutcome.NotAMember)
+        switch (outcome)
         {
-            return ApiProblem.Create(StatusCodes.Status404NotFound, "organization.not_found");
+            case SwitchOutcome.NotAMember:
+                return ApiProblem.Create(StatusCodes.Status404NotFound, "organization.not_found");
+            case SwitchOutcome.ReauthenticationRequired:
+                return ApiProblem.Create(StatusCodes.Status403Forbidden, "auth.reauthentication_required");
+            case SwitchOutcome.SessionEnded:
+                return ApiProblem.Create(StatusCodes.Status401Unauthorized, "auth.required");
+            default:
+                SessionCookie.Write(http.Response, key!);
+                return TypedResults.NoContent();
         }
-
-        if (key is null)
-        {
-            return ApiProblem.Create(StatusCodes.Status403Forbidden, "auth.reauthentication_required");
-        }
-
-        SessionCookie.Write(http.Response, key);
-        return TypedResults.NoContent();
     }
 
-    private static ActiveSession GetSession(this HttpContext http) => http.Features.GetRequiredFeature<ActiveSession>();
+    public static ActiveSession GetSession(this HttpContext http) => http.Features.GetRequiredFeature<ActiveSession>();
 }

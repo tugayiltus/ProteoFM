@@ -37,6 +37,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<OutboxDelivery> OutboxDeliveries => Set<OutboxDelivery>();
 
+    /// <summary>Reads an account and makes parallel changes to it wait for this transaction.</summary>
+    internal Task<User> LockUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        Users.FromSql($"SELECT * FROM identity.users WHERE id = {userId} FOR UPDATE").SingleAsync(cancellationToken);
+
     private Guid? TenantId => tenant.Current?.TenantId;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

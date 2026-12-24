@@ -18,4 +18,11 @@
 - A security review found that a shared organization could reach another person's account row. Accounts
   are now visible only to their owner; organizations read `identity.member_profiles`.
 - Password reset, e-mail confirmation and MFA wait for the outbox and SMTP (Task 5).
-- Next: Task 5, profile write, idempotency, outbox and worker.
+- Task 5 core is done: profile write with version check, audit, idempotency keys, outbox with leases,
+  retries and dead letters, and the worker process. `dead-letters` and `retry-dead-letters` are migrator
+  commands. Twelve tests fail when ten protections are removed in a copy.
+- A security review found three problems, now fixed with tests: an organization switch extended the ten hour
+  limit, parallel switches of one session started several, and the sign-in limit saw only the gateway address.
+  The deployment must set `Gateway:Network`.
+- Open for later tasks: metrics for outbox age and failures, and removal of old idempotency records.
+- Next: Task 5b, SMTP mail from the outbox, password reset, e-mail confirmation, MFA and recovery codes.

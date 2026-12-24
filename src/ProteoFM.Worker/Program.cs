@@ -1,4 +1,12 @@
-var builder = Host.CreateApplicationBuilder(args);
+using Microsoft.Extensions.Hosting;
 
-using var host = builder.Build();
-await host.RunAsync();
+namespace ProteoFM.Worker;
+
+internal static class Program
+{
+    private static async Task Main(string[] args)
+    {
+        using var host = WorkerHost.Build(args);
+        await host.RunAsync();
+    }
+}

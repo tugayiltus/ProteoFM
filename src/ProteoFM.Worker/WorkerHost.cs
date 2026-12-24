@@ -1,0 +1,16 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using ProteoFM.Modules;
+
+namespace ProteoFM.Worker;
+
+/// <summary>Composes the worker process.</summary>
+public static class WorkerHost
+{
+    public static IHost Build(string[] args)
+    {
+        var builder = Host.CreateApplicationBuilder(args);
+        builder.Services.AddProteoModules().AddOutboxProcessing().AddHostedService<OutboxWorker>();
+        return builder.Build();
+    }
+}

@@ -5,7 +5,7 @@ namespace ProteoFM.Api;
 /// <summary>Problem details with a stable code. The web client translates the code; the title is for logs.</summary>
 internal static class ApiProblem
 {
-    private const string CodeKey = "code";
+    public const string CodeKey = "code";
 
     public static ProblemHttpResult Create(int status, string code) => TypedResults.Problem(
         statusCode: status, extensions: new Dictionary<string, object?> { [CodeKey] = code });

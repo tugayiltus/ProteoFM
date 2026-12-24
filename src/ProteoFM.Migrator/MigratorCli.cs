@@ -5,6 +5,7 @@ using ProteoFM.Modules;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Migrator;
 
@@ -22,6 +23,8 @@ public static class MigratorCli
           create-tenant --slug <slug> --name <name> --facility-code <code> --facility-name <name>
                         --admin-email <address> --admin-name <name> [--locale <code>] [--time-zone <id>]
           end-sessions --slug <slug> | --all
+          dead-letters --slug <slug> | --all
+          retry-dead-letters --slug <slug> | --all
 
         create-tenant reads the administrator password from standard input.
         """;
@@ -51,8 +54,9 @@ public static class MigratorCli
                 return await CreateTenantAsync(
                     scope.ServiceProvider.GetRequiredService<TenantBootstrapper>(), request, input, output,
                     cancellationToken);
-            case "end-sessions" when args is ["end-sessions", "--slug", _] or ["end-sessions", "--all"]:
-                return await EndSessionsAsync(scope.ServiceProvider, args.ElementAtOrDefault(2), output, cancellationToken);
+            case "end-sessions" or "dead-letters" or "retry-dead-letters" when args is [_, "--slug", _] or [_, "--all"]:
+                return await RunForTenantsAsync(
+                    args[0], scope.ServiceProvider, args.ElementAtOrDefault(2), output, cancellationToken);
             default:
                 await output.WriteLineAsync(Usage);
                 return UsageError;
@@ -78,13 +82,19 @@ public static class MigratorCli
         return exitCode;
     }
 
+    /// <param name="command">The command to run in each organization.</param>
+    /// <param name="services">The services of this run.</param>
     /// <param name="slug">The organization, or null for all of them.</param>
-    private static async Task<int> EndSessionsAsync(
-        IServiceProvider services, string? slug, TextWriter output, CancellationToken cancellationToken)
+    /// <param name="output">Receives the result.</param>
+    /// <param name="cancellationToken">Stops the command.</param>
+    private static async Task<int> RunForTenantsAsync(
+        string command, IServiceProvider services, string? slug, TextWriter output,
+        CancellationToken cancellationToken)
     {
         var tenants = await services.GetRequiredService<ProteoDbContext>().Tenants
             .Where(tenant => slug == null || tenant.Slug == slug)
-            .Select(tenant => tenant.Id)
+            .OrderBy(tenant => tenant.Slug)
+            .Select(tenant => new { tenant.Id, tenant.Slug })
             .ToListAsync(cancellationToken);
         if (slug is not null && tenants.Count == 0)
         {
@@ -92,14 +102,32 @@ public static class MigratorCli
             return Failure;
         }
 
-        var terminator = services.GetRequiredService<SessionTerminator>();
-        var ended = 0;
-        foreach (var tenantId in tenants)
+        var deadLetters = services.GetRequiredService<DeadLetterService>();
+        var count = 0;
+        foreach (var tenant in tenants)
         {
-            ended += await terminator.EndAllAsync(tenantId, cancellationToken);
+            switch (command)
+            {
+                case "end-sessions":
+                    count += await services.GetRequiredService<SessionTerminator>()
+                        .EndAllAsync(tenant.Id, cancellationToken);
+                    break;
+                case "retry-dead-letters":
+                    count += await deadLetters.RetryAllAsync(tenant.Id, cancellationToken);
+                    break;
+                default:
+                    foreach (var message in await deadLetters.ListAsync(tenant.Id, cancellationToken))
+                    {
+                        count++;
+                        await output.WriteLineAsync(
+                            $"{message.Id} {tenant.Slug} {message.Type} {message.DeadLetteredAt:O} {message.LastError}");
+                    }
+
+                    break;
+            }
         }
 
-        await output.WriteLineAsync($"Ended {ended} sessions in {tenants.Count} organizations.");
+        await output.WriteLineAsync($"{command}: {count} in {tenants.Count} organizations.");
         return Success;
     }
 

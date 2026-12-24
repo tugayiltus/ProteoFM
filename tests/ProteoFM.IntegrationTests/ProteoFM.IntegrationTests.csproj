@@ -9,6 +9,7 @@
     <PackageReference Include="Testcontainers.PostgreSql" />
     <ProjectReference Include="../../src/ProteoFM.Api/ProteoFM.Api.csproj" />
     <ProjectReference Include="../../src/ProteoFM.Migrator/ProteoFM.Migrator.csproj" />
+    <ProjectReference Include="../../src/ProteoFM.Worker/ProteoFM.Worker.csproj" />
     <None Include="../../deploy/postgres/10-roles.sh" Link="10-roles.sh" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

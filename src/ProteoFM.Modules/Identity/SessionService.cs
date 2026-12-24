@@ -5,17 +5,18 @@ using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity;
 
-public sealed record ActiveSession(Guid Id, Guid TenantId, Guid UserId, Guid? ProviderId);
+public sealed record ActiveSession(Guid Id, Guid TenantId, Guid UserId, Guid? ProviderId, DateTimeOffset ExpiresAt);
 
 public enum SwitchOutcome
 {
     Switched,
     NotAMember,
     ReauthenticationRequired,
+    SessionEnded,
 }
 
 /// <summary>Starts, checks and ends server-side sessions.</summary>
-public sealed class SessionService(ProteoDbContext context, ITenantSession session, TimeProvider clock)
+public sealed class SessionService(ProteoDbContext context, ITenantSession session, EventRecorder events, TimeProvider clock)
 {
     private const int KeySize = 32;
     private static readonly TimeSpan AbsoluteLifetime = TimeSpan.FromHours(10);
@@ -25,7 +26,11 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
     private static readonly TimeSpan ActivityPrecision = TimeSpan.FromMinutes(1);
 
     /// <summary>Adds a session inside the running tenant session and returns the key for the cookie.</summary>
-    public string Start(Guid tenantId, Guid userId, Guid? providerId)
+    /// <param name="tenantId">The organization of the session.</param>
+    /// <param name="userId">The signed-in person.</param>
+    /// <param name="providerId">The identity provider, or null for a local password.</param>
+    /// <param name="expiresAt">The end of an earlier sign-in that this session continues.</param>
+    public string Start(Guid tenantId, Guid userId, Guid? providerId, DateTimeOffset? expiresAt = null)
     {
         var key = RandomNumberGenerator.GetBytes(KeySize);
         var now = clock.GetUtcNow();
@@ -38,10 +43,10 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
             KeyHash = SHA256.HashData(key),
             CreatedAt = now,
             LastSeenAt = now,
-            ExpiresAt = now + AbsoluteLifetime,
+            ExpiresAt = expiresAt ?? now + AbsoluteLifetime,
         };
         context.Add(started);
-        AddAudit(tenantId, userId, "session.started", started.Id);
+        events.Audit("session.started", "session", started.Id, userId);
         return Convert.ToHexString(key);
     }
 
@@ -80,63 +85,60 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
                     .ExecuteUpdateAsync(row => row.SetProperty(item => item.LastSeenAt, now), token);
             }
 
-            return new ActiveSession(stored.Id, stored.TenantId, stored.UserId, stored.ProviderId);
+            return new ActiveSession(stored.Id, stored.TenantId, stored.UserId, stored.ProviderId, stored.ExpiresAt);
         }, cancellationToken);
     }
 
-    public Task EndAsync(ActiveSession active, CancellationToken cancellationToken)
+    /// <returns>Whether this call ended the session. Only one of several parallel calls does.</returns>
+    public Task<bool> EndAsync(ActiveSession active, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         return session.ExecuteAsync(new TenantScope(active.TenantId, active.UserId), async token =>
         {
-            if (await context.Sessions.Where(row => row.Id == active.Id).ExecuteDeleteAsync(token) > 0)
+            if (await context.Sessions.Where(row => row.Id == active.Id).ExecuteDeleteAsync(token) == 0)
             {
-                AddAudit(active.TenantId, active.UserId, "session.ended", active.Id);
-                await context.SaveChangesAsync(token);
+                return false;
             }
 
+            events.Audit("session.ended", "session", active.Id, active.UserId);
+            await context.SaveChangesAsync(token);
             return true;
         }, cancellationToken);
     }
 
-    /// <summary>Replaces a local session with one in another organization of the same person.</summary>
+    /// <summary>Exchanges a local session for one in another organization of the same person.</summary>
     public async Task<(SwitchOutcome Outcome, string? Key)> SwitchAsync(
         ActiveSession active, Guid organizationId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
-        var result = await session.ExecuteAsync(new TenantScope(organizationId, active.UserId), async token =>
+        var target = new TenantScope(organizationId, active.UserId);
+        if (!await session.ExecuteAsync(
+            target,
+            token => context.Memberships.AnyAsync(row => row.UserId == active.UserId && row.IsActive, token),
+            cancellationToken))
         {
-            if (!await context.Memberships.AnyAsync(row => row.UserId == active.UserId && row.IsActive, token))
-            {
-                return (SwitchOutcome.NotAMember, (string?)null);
-            }
-
-            // One organization's identity provider does not vouch for a person in another organization.
-            if (active.ProviderId is not null)
-            {
-                return (SwitchOutcome.ReauthenticationRequired, null);
-            }
-
-            var key = Start(organizationId, active.UserId, null);
-            await context.SaveChangesAsync(token);
-            return (SwitchOutcome.Switched, key);
-        }, cancellationToken);
-        if (result.Item1 == SwitchOutcome.Switched)
-        {
-            await EndAsync(active, cancellationToken);
+            return (SwitchOutcome.NotAMember, null);
         }
 
-        return result;
-    }
+        // One organization's identity provider does not vouch for a person in another organization.
+        if (active.ProviderId is not null)
+        {
+            return (SwitchOutcome.ReauthenticationRequired, null);
+        }
 
-    private void AddAudit(Guid tenantId, Guid userId, string action, Guid sessionId) => context.Add(new AuditEvent
-    {
-        Id = Guid.CreateVersion7(),
-        TenantId = tenantId,
-        ActorUserId = userId,
-        Action = action,
-        SubjectType = "session",
-        SubjectId = sessionId,
-        OccurredAt = clock.GetUtcNow(),
-    });
+        // Ending comes first: a session that was revoked or exchanged meanwhile must not start another one.
+        // A crash in between signs the person out, which is the safe side.
+        if (!await EndAsync(active, cancellationToken))
+        {
+            return (SwitchOutcome.SessionEnded, null);
+        }
+
+        var key = await session.ExecuteAsync(target, async token =>
+        {
+            var started = Start(organizationId, active.UserId, null, active.ExpiresAt);
+            await context.SaveChangesAsync(token);
+            return started;
+        }, CancellationToken.None);
+        return (SwitchOutcome.Switched, key);
+    }
 }

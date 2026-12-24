@@ -90,7 +90,8 @@ internal static class RowLevelSecurity
         GRANT SELECT ON platform.tenants, org.facilities, identity.memberships, identity.role_assignments,
             identity.member_profiles TO proteofm_worker;
         GRANT SELECT, INSERT ON platform.audit_events, platform.outbox_deliveries TO proteofm_worker;
-        GRANT SELECT, UPDATE ON platform.outbox TO proteofm_worker;
+        GRANT SELECT, UPDATE (available_at, attempts, lease_id, leased_until, processed_at, dead_lettered_at, last_error)
+            ON platform.outbox TO proteofm_worker;
 
         CREATE FUNCTION identity.keep_emergency_admin() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN

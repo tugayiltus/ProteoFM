@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules;
 
@@ -23,14 +24,23 @@ public static class ModuleServices
             options, provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ToConnectionString(),
             migrationsAssembly));
         services.AddScoped<ITenantSession, TenantSession>();
+        services.AddScoped<EventRecorder>();
+        services.AddScoped<IdempotencyGuard>();
+        services.AddScoped<DeadLetterService>();
         services.AddScoped<TenantBootstrapper>();
         services.AddScoped<SessionTerminator>();
         services.AddScoped<SessionService>();
         services.AddScoped<LocalSignInService>();
         services.AddScoped<AccountReader>();
+        services.AddScoped<ProfileService>();
         services.AddIdentityCore<User>(LocalAccountPolicy.Configure).AddEntityFrameworkStores<ProteoDbContext>();
         return services;
     }
+
+    /// <summary>Registers event delivery. Only the worker process calls this.</summary>
+    public static IServiceCollection AddOutboxProcessing(this IServiceCollection services) => services
+        .AddSingleton<OutboxProcessor>()
+        .AddScoped<IOutboxConsumer, ProfileUpdatedConsumer>();
 
     public static DbContextOptionsBuilder ConfigureDatabase(
         DbContextOptionsBuilder options, string connectionString, string? migrationsAssembly) => options

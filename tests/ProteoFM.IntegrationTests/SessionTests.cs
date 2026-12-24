@@ -48,6 +48,35 @@ public sealed class SessionTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task SwitchingDoesNotExtendTheTenHours()
+    {
+        await using var api = new ApiHost(database, keys);
+        var organization = await TestOrganization.CreateAsync(database);
+        using var browser = await SignInAdminAsync(api, organization);
+
+        api.Clock.Advance(TimeSpan.FromHours(7));
+        using var response = await browser.PostAsync(SwitchOrganization, new { organizationId = organization.Id });
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        api.Clock.Advance(TimeSpan.FromHours(3) + TimeSpan.FromSeconds(1));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
+    }
+
+    [Fact]
+    public async Task ParallelSwitchesOfOneSessionStartOnlyOne()
+    {
+        await using var api = new ApiHost(database, keys);
+        var organization = await TestOrganization.CreateAsync(database);
+        using var browser = await SignInAdminAsync(api, organization);
+
+        await Task.WhenAll(Enumerable.Range(0, 5).Select(
+            _ => browser.PostAsync(SwitchOrganization, new { organizationId = organization.Id })));
+
+        Assert.Equal(1L, await organization.ExecuteAsync(
+            "SELECT count(*) FROM identity.sessions WHERE tenant_id = $1", organization.Id));
+    }
+
+    [Fact]
     public async Task RevokedMembershipEndsAccessOnTheNextRequest()
     {
         var organization = await TestOrganization.CreateAsync(database);

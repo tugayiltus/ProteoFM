@@ -122,6 +122,23 @@ public sealed class LocalSignInTests(DatabaseFixture database) : IDisposable
         Assert.Equal(HttpStatusCode.Unauthorized, first.StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
         Assert.Equal("rate_limited", await BrowserClient.ReadCodeAsync(second));
+        Assert.True(second.Headers.RetryAfter?.Delta > TimeSpan.Zero);
+    }
+
+    [Theory]
+    [InlineData(ApiHost.GatewayAddress, HttpStatusCode.Unauthorized)]
+    [InlineData("203.0.113.9", HttpStatusCode.TooManyRequests)]
+    public async Task OnlyTheGatewayMayNameTheClientAddress(string peer, HttpStatusCode expected)
+    {
+        await using var api = new ApiHost(database, keys, signInsPerMinute: 1) { PeerAddress = peer };
+        using var browser = api.CreateBrowser();
+
+        browser.ForwardedFor = "198.51.100.1";
+        using var first = await browser.SignInAsync("no-such-organization", "a@example.test", "x");
+        browser.ForwardedFor = "198.51.100.2";
+        using var second = await browser.SignInAsync("no-such-organization", "a@example.test", "x");
+
+        Assert.Equal(expected, second.StatusCode);
     }
 
     [Fact]
