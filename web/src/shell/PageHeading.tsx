@@ -1,6 +1,7 @@
 import { Heading } from '@astryxdesign/core/Heading';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
+import { PRODUCT_NAME } from './brand';
 
 /** The key that the router gives to the address with which the app was opened. */
 const FIRST_PAGE = 'default';
@@ -16,7 +17,7 @@ export function PageHeading({ title }: { title: string }) {
   }, [key]);
   return (
     <>
-      <title>{`${title} · ProteoFM`}</title>
+      <title>{`${title} · ${PRODUCT_NAME}`}</title>
       <Heading level={1} ref={heading} tabIndex={-1}>{title}</Heading>
     </>
   );

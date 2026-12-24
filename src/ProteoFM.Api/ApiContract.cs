@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
+using ProteoFM.Modules;
 
 namespace ProteoFM.Api;
 
@@ -18,7 +19,7 @@ internal static class ApiContract
         {
             // The address of the server depends on where the document is made.
             document.Servers = [];
-            document.Info.Title = "ProteoFM";
+            document.Info.Title = Brand.Name;
             DeclareOrganization(document);
             return Task.CompletedTask;
         });

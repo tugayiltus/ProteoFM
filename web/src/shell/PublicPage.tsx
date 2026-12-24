@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isLocale, LOCALES, rememberLocale } from '../i18n';
 import { PageHeading } from './PageHeading';
+import { PRODUCT_NAME } from './brand';
 
 const CARD_WIDTH = 400;
 
@@ -39,7 +40,7 @@ export function PublicPage({ title, intro, children }: { title: string; intro?: 
         <VStack gap={4} hAlign="stretch" width="100%" maxWidth={CARD_WIDTH}>
           <VStack gap={2} hAlign="center">
             <Icon icon={BuildingOffice2Icon} size="lg" />
-            <Text type="body" weight="bold" size="lg">ProteoFM</Text>
+            <Text type="body" weight="bold" size="lg">{PRODUCT_NAME}</Text>
           </VStack>
           <Card padding={6} width="100%">
             <VStack gap={4} hAlign="stretch">

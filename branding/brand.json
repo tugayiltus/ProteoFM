@@ -1,0 +1,13 @@
+{
+  "name": "ProteoFM",
+  "owner": "Tugay İLTUŞ",
+  "repository": "https://github.com/tugayiltus/ProteoFM",
+  "descriptions": {
+    "en": "Open-source facility management, from a service request to a verified repair.",
+    "tr": "Açık kaynaklı tesis yönetimi: servis talebinden doğrulanmış onarıma.",
+    "de": "Quelloffenes Facility-Management, von der Störungsmeldung bis zur geprüften Reparatur.",
+    "fr": "Gestion d'installations open source, de la demande d'intervention à la réparation vérifiée.",
+    "es": "Gestión de instalaciones de código abierto, de la solicitud de servicio a la reparación verificada."
+  },
+  "approvedAssets": []
+}

@@ -16,7 +16,6 @@ public sealed class AccountSecurityService(
     AccountChanges changes, EventRecorder events)
 {
     private const int RecoveryCodeCount = 10;
-    private const string Issuer = "ProteoFM";
 
     public Task<AccountSecurity> ReadAsync(ActiveSession active, CancellationToken cancellationToken) =>
         session.ExecuteAsync(ScopeOf(active), async token =>
@@ -48,8 +47,8 @@ public sealed class AccountSecurityService(
             RequireMfa(user, isEnabled: false);
             (await users.ResetAuthenticatorKeyAsync(user)).Require();
             var key = (await users.GetAuthenticatorKeyAsync(user))!;
-            var label = Uri.EscapeDataString($"{Issuer}:{user.Email}");
-            return new MfaSetup(key, $"otpauth://totp/{label}?secret={key}&issuer={Issuer}&digits=6");
+            var label = Uri.EscapeDataString($"{Brand.Name}:{user.Email}");
+            return new MfaSetup(key, $"otpauth://totp/{label}?secret={key}&issuer={Brand.Name}&digits=6");
         }, cancellationToken);
 
     /// <returns>The recovery codes. They cannot be shown again.</returns>

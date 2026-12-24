@@ -8,8 +8,6 @@ namespace ProteoFM.Modules.Mail;
 /// <summary>Sends plain text over SMTP.</summary>
 public sealed class SmtpMailSender(IOptions<MailOptions> options)
 {
-    private const string SenderName = "ProteoFM";
-
     // Shorter than the lease of an outbox event, so that a silent server does not cause a second message.
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
@@ -32,7 +30,7 @@ public sealed class SmtpMailSender(IOptions<MailOptions> options)
             throw new InvalidOperationException("Mail credentials need an encrypted connection.");
         }
 
-        var sender = new MailboxAddress(SenderName, settings.From);
+        var sender = new MailboxAddress(Brand.Name, settings.From);
         using var message = new MimeMessage();
         message.From.Add(sender);
         message.To.Add(new MailboxAddress(null, recipient));
