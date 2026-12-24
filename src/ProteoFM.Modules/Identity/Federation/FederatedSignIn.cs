@@ -33,40 +33,11 @@ public sealed class FederatedSignIn(
     // Every sign-in of an organization would otherwise wait for the same provider row.
     private static readonly TimeSpan SuccessPrecision = TimeSpan.FromMinutes(1);
 
-    /// <summary>Checks the second factor of the person whom the identity belongs to, if there is one.</summary>
-    /// <returns>Valid also for an identity that belongs to nobody. The sign-in itself refuses it.</returns>
-    internal async Task<CredentialResult> CheckSecondFactorAsync(
-        FederatedProvider provider, ProvenIdentity identity, string? code, string? recoveryCode,
-        CancellationToken cancellationToken)
-    {
-        var owner = await session.ExecuteAsync(
-            new TenantScope(provider.TenantId, null),
-            token => context.ExternalIdentities
-                .Where(row => row.AuthorityKey == provider.AuthorityKey && row.SubjectId == identity.SubjectId)
-                .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(token),
-            cancellationToken);
-        if (owner is not { } userId)
-        {
-            return CredentialResult.Valid;
-        }
-
-        return await session.ExecuteAsync(new TenantScope(provider.TenantId, userId), async token =>
-        {
-            var user = await context.LockUserAsync(userId, token);
-            var result = await check.CheckSecondFactorAsync(user, code, recoveryCode);
-            if (result is CredentialResult.Invalid or CredentialResult.MfaInvalid)
-            {
-                events.Audit("session.rejected", "user", userId, actorUserId: null);
-            }
-
-            await context.SaveChangesAsync(token);
-            return result;
-        }, cancellationToken);
-    }
-
+    /// <param name="secondFactor">Null when the provider is responsible for the second factor itself.</param>
     /// <returns>The key of the new session, or the code of the problem.</returns>
     public async Task<(string? Key, string? Error)> SignInAsync(
-        FederatedProvider provider, ProvenIdentity identity, CancellationToken cancellationToken)
+        FederatedProvider provider, ProvenIdentity identity, Credentials? secondFactor,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(identity);
@@ -75,8 +46,15 @@ public sealed class FederatedSignIn(
             return (null, Failed);
         }
 
+        // Only a scope with the person in it can lock the account. The transaction below checks the owner again.
+        var owner = await session.ExecuteAsync(
+            new TenantScope(provider.TenantId, null),
+            token => context.ExternalIdentities
+                .Where(row => row.AuthorityKey == provider.AuthorityKey && row.SubjectId == identity.SubjectId)
+                .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(token),
+            cancellationToken);
         var result = await session.ExecuteAsync<(string? Key, string? Error)>(
-            new TenantScope(provider.TenantId, null), async token =>
+            new TenantScope(provider.TenantId, owner), async token =>
             {
                 if (!await IsCurrentAsync(provider, token))
                 {
@@ -97,6 +75,17 @@ public sealed class FederatedSignIn(
                 {
                     await RequestLinkAsync(provider, identity, token);
                     return (null, NotLinked);
+                }
+
+                if (userId != owner)
+                {
+                    return (null, Failed);
+                }
+
+                if (secondFactor is not null
+                    && await CheckSecondFactorAsync(userId.Value, secondFactor, token) is { } problem)
+                {
+                    return (null, problem);
                 }
 
                 if (!await context.Memberships.AnyAsync(row => row.UserId == userId && row.IsActive, token))
@@ -121,6 +110,27 @@ public sealed class FederatedSignIn(
         }
 
         return result;
+    }
+
+    /// <returns>The code of the problem, or null.</returns>
+    private async Task<string?> CheckSecondFactorAsync(
+        Guid userId, Credentials secondFactor, CancellationToken cancellationToken)
+    {
+        var user = await context.LockUserAsync(userId, cancellationToken);
+        var result = await check.CheckSecondFactorAsync(user, secondFactor.Code, secondFactor.RecoveryCode);
+        if (result is CredentialResult.Invalid or CredentialResult.MfaInvalid)
+        {
+            events.Audit("session.rejected", "user", userId, actorUserId: null);
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+        return result switch
+        {
+            CredentialResult.Valid => null,
+            CredentialResult.MfaRequired => "auth.mfa_required",
+            CredentialResult.MfaInvalid => "auth.mfa_invalid",
+            _ => DirectorySignIn.InvalidCredentials,
+        };
     }
 
     /// <summary>Links the identity to the signed-in person, who has just proved the local password as well.</summary>

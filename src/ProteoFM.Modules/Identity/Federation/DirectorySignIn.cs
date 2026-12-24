@@ -52,14 +52,7 @@ public sealed class DirectorySignIn(
         }
 
         // A directory proves a password only, unlike an OpenID Connect provider with a second factor of its own.
-        return await signIn.CheckSecondFactorAsync(
-            provider, identity, credentials.Code, credentials.RecoveryCode, cancellationToken) switch
-        {
-            CredentialResult.Valid => await signIn.SignInAsync(provider, identity, cancellationToken),
-            CredentialResult.MfaRequired => (null, "auth.mfa_required"),
-            CredentialResult.MfaInvalid => (null, "auth.mfa_invalid"),
-            _ => (null, InvalidCredentials),
-        };
+        return await signIn.SignInAsync(provider, identity, credentials, cancellationToken);
     }
 
     /// <summary>Links the directory account to the signed-in person, who proves both accounts.</summary>

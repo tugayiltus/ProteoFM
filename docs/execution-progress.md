@@ -83,4 +83,8 @@
     Connect sign-in does not ask, because the provider is responsible for its own second factor.
   - `Federation:ApprovedHosts` was checked only when settings were saved. It is checked before every connection now.
 - After these fixes `tools/verify.sh` passed: 4 architecture, 26 unit, 133 other integration and 33 LDAP tests.
+- The next automated security review found one more real problem. The second factor was checked in one transaction and
+  the session started in another, so an identity that changed its owner between the two got a session without the
+  second factor. Both now happen in one transaction with the identity row locked, and a changed owner ends the attempt.
+  The new test failed before the fix. After it: 34 LDAP, 133 other integration, 26 unit and 4 architecture tests passed.
 - Next: Task 7, the web shell.

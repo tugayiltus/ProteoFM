@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -13,6 +14,7 @@ public sealed class LdapSignInTests(DatabaseFixture database, DirectoryFixture d
     private const string NotLinked = "auth.identity_not_linked";
     private const string Rejected = "auth.invalid_credentials";
     private const string Unavailable = "auth.provider_unavailable";
+    private static readonly TimeSpan LockObservation = TimeSpan.FromSeconds(2);
     private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
     private readonly OidcIssuer issuer = new("first");
     private readonly OidcIssuer other = new("second");
@@ -339,6 +341,37 @@ public sealed class LdapSignInTests(DatabaseFixture database, DirectoryFixture d
         Assert.Equal(HttpStatusCode.NoContent, linked.StatusCode);
 
         Assert.Equal(organization.AdminEmail, await ReadEmailAsync(api, provider));
+    }
+
+    [Fact]
+    public async Task IdentityThatChangesItsOwnerDuringSignInStartsNoSession()
+    {
+        await using var api = CreateApi();
+        var (organization, admin, provider) = await CreateAsync(api);
+        await LinkAsync(api, admin, organization, provider, $"pat@{organization.Slug}.test");
+        await using var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+        await using var move = await connection.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            WITH protected AS (
+                UPDATE identity.users SET two_factor_enabled = true WHERE email = $1 RETURNING id)
+            UPDATE identity.external_identities SET user_id = (SELECT id FROM protected) WHERE tenant_id = $2
+            """,
+            connection)
+        {
+            Parameters = { new() { Value = organization.AdminEmail }, new() { Value = organization.Id } },
+        };
+        Assert.Equal(1, await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken));
+        using var browser = api.CreateBrowser();
+
+        var signIn = browser.PostAsync(Endpoint(provider), Login("pat", DirectoryServer.PersonPassword));
+        await Task.WhenAny(signIn, Task.Delay(LockObservation, TestContext.Current.CancellationToken));
+        Assert.False(signIn.IsCompleted);
+        await move.CommitAsync(TestContext.Current.CancellationToken);
+
+        using var response = await signIn;
+        Assert.NotEqual(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("auth.federation_failed", await BrowserClient.ReadCodeAsync(response));
     }
 
     [Fact]

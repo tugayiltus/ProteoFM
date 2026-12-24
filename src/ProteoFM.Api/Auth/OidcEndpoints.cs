@@ -64,7 +64,8 @@ internal static partial class OidcEndpoints
             return;
         }
 
-        var (key, error) = await signIn.SignInAsync(provider, identity, http.RequestAborted);
+        var (key, error) = await signIn.SignInAsync(
+            provider, identity, secondFactor: null, http.RequestAborted);
         if (key is null)
         {
             http.Response.Redirect(SignInWith(error!));
