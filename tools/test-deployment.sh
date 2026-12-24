@@ -152,6 +152,18 @@ check "the repeated password was not taken" equals 401 "$(sign_in north another-
 check "the administrator signs in" equals 204 "$(sign_in south "$password" "$work/south")"
 check "the session works" equals 200 "$(status --cookie "$work/south" "$url/api/v1/me")"
 
+echo "# Demo"
+demo="$(server demo 2> "$work/demo.log" || true)"
+demo_password="$(cat "$PROTEOFM_STATE/demo_password" 2> /dev/null || true)"
+check "the demo has two organizations" equals 2 \
+  "$(database "select count(*) from platform.tenants where slug like 'demo-%'")"
+check "the demo does not print its password" lacks "${demo_password:-no password was written}" "$demo$(cat "$work/demo.log")"
+server demo > /dev/null 2>&1 || true
+for organization in demo-north demo-south; do
+  check "$organization accepts its administrator, also after a repeat" equals 204 \
+    "$(sign_in "$organization" "$demo_password" "$work/$organization")"
+done
+
 echo "# A person in a browser"
 check "mail, password, profile" browser_tests journey chromium webkit
 check "every event is delivered" eventually 0 database \
@@ -173,6 +185,14 @@ check "the API reports that it is not ready" eventually unhealthy health api
 compose start database > /dev/null 2>&1
 check "the API recovers" eventually healthy health api
 check "the session works again" equals 200 "$(status --cookie "$work/south" "$url/api/v1/me")"
+
+echo "# Leaving"
+# People join a second organization by invitation, which does not exist yet. Until then the test adds the membership.
+database "insert into identity.memberships (id, tenant_id, user_id, is_active, is_emergency_admin, created_at, version)
+  select gen_random_uuid(), t.id, m.user_id, true, false, now(), 1
+  from platform.tenants t, identity.memberships m join platform.tenants o on o.id = m.tenant_id
+  where t.slug = 'south' and o.slug in ('chromium', 'webkit')" > /dev/null
+check "another organization, sign-out" browser_tests leave chromium webkit
 
 echo "# Limits"
 codes="$(for _ in $(seq 1 130); do printf 'url="%s/api/v1/auth/oidc/%s/callback?code=secret-code"\noutput=/dev/null\n' "$url" \

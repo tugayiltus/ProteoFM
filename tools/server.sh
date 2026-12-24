@@ -7,6 +7,7 @@
 #   tools/server.sh stop               stop; the data stays
 #   tools/server.sh restart            stop and start without building
 #   tools/server.sh migrator <args>    for example: migrator create-tenant --slug demo ... (asks for the password)
+#   tools/server.sh demo               add two invented organizations to a running installation
 #   tools/server.sh certificate        print the certificate authority of a "localhost" installation
 #   tools/server.sh compose <args>     any other Docker Compose command, such as "compose logs api"
 #
@@ -116,6 +117,18 @@ up() {
   echo "ProteoFM is ready: https://$(setting PROTEOFM_DOMAIN):$(setting PROTEOFM_HTTPS_PORT)"
 }
 
+demo() {
+  write_secret demo_password "$(openssl rand -hex 16)"
+  local side
+  for side in north south; do
+    compose run --rm --no-TTY migrate create-tenant --slug "demo-$side" --name "Demo ${side}" --facility-code HQ \
+      --facility-name "Main building" --admin-email "admin@demo-$side.test" --admin-name "Demo Administrator" \
+      < "$STATE/demo_password"
+    echo "  Organization: demo-$side, email address: admin@demo-$side.test"
+  done
+  echo "The password of both is in $STATE/demo_password"
+}
+
 command="${1:-}"
 shift || true
 case "$command" in
@@ -141,10 +154,11 @@ case "$command" in
       compose run --rm --no-TTY migrate "$@"
     fi
     ;;
+  demo) demo ;;
   certificate) compose exec -T gateway cat /data/caddy/pki/authorities/local/root.crt ;;
   compose) compose "$@" ;;
   *)
-    sed -n '2,13s/^# \{0,1\}//p' "$0" >&2
+    sed -n '2,14s/^# \{0,1\}//p' "$0" >&2
     exit 2
     ;;
 esac
