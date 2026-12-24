@@ -19,7 +19,7 @@ public enum SwitchOutcome
 public sealed class SessionService(ProteoDbContext context, ITenantSession session, EventRecorder events, TimeProvider clock)
 {
     private const int KeySize = 32;
-    private static readonly TimeSpan AbsoluteLifetime = TimeSpan.FromHours(10);
+    internal static readonly TimeSpan AbsoluteLifetime = TimeSpan.FromHours(10);
     private static readonly TimeSpan IdleLifetime = TimeSpan.FromHours(8);
 
     // Saving every request would turn each read into a write.
@@ -29,8 +29,10 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
     /// <param name="tenantId">The organization of the session.</param>
     /// <param name="userId">The signed-in person.</param>
     /// <param name="providerId">The identity provider, or null for a local password.</param>
-    /// <param name="expiresAt">The end of an earlier sign-in that this session continues.</param>
-    public string Start(Guid tenantId, Guid userId, Guid? providerId, DateTimeOffset? expiresAt = null)
+    /// <param name="expiresAt">The end of an earlier sign-in that this session continues, or an earlier limit.</param>
+    /// <param name="upstreamSessionId">The name of the session at the identity provider.</param>
+    public string Start(
+        Guid tenantId, Guid userId, Guid? providerId, DateTimeOffset? expiresAt = null, string? upstreamSessionId = null)
     {
         var key = RandomNumberGenerator.GetBytes(KeySize);
         var now = clock.GetUtcNow();
@@ -40,6 +42,7 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
             TenantId = tenantId,
             UserId = userId,
             ProviderId = providerId,
+            UpstreamSessionId = upstreamSessionId,
             KeyHash = SHA256.HashData(key),
             CreatedAt = now,
             LastSeenAt = now,

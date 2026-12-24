@@ -71,3 +71,28 @@ public sealed class ExternalIdentity : ITenantOwned
 
     public required DateTimeOffset CreatedAt { get; init; }
 }
+
+/// <summary>Somebody who proved an identity that belongs to no member yet. An administrator decides who it is.</summary>
+public sealed class IdentityLinkRequest : ITenantOwned
+{
+    public const int MaxTextLength = 320;
+
+    public required Guid Id { get; init; }
+
+    public required Guid TenantId { get; init; }
+
+    public required Guid ProviderId { get; init; }
+
+    public required string AuthorityKey { get; init; }
+
+    public required string SubjectId { get; init; }
+
+    /// <summary>What the provider says. It helps the administrator and never links anything by itself.</summary>
+    public string? Email { get; init; }
+
+    public string? DisplayName { get; init; }
+
+    public required DateTimeOffset CreatedAt { get; init; }
+
+    public required DateTimeOffset ExpiresAt { get; init; }
+}

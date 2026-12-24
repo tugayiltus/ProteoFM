@@ -141,7 +141,8 @@ internal sealed class RoleAssignmentConfiguration : IEntityTypeConfiguration<Rol
 }
 
 internal sealed class AuthProviderConfiguration : IEntityTypeConfiguration<AuthProvider>,
-    IEntityTypeConfiguration<AuthProviderDomain>, IEntityTypeConfiguration<ExternalIdentity>
+    IEntityTypeConfiguration<AuthProviderDomain>, IEntityTypeConfiguration<ExternalIdentity>,
+    IEntityTypeConfiguration<IdentityLinkRequest>
 {
     public void Configure(EntityTypeBuilder<AuthProvider> builder)
     {
@@ -182,6 +183,19 @@ internal sealed class AuthProviderConfiguration : IEntityTypeConfiguration<AuthP
             .HasForeignKey(row => new { row.TenantId, row.UserId })
             .HasPrincipalKey(row => new { row.TenantId, row.UserId });
     }
+
+    public void Configure(EntityTypeBuilder<IdentityLinkRequest> builder)
+    {
+        builder.ToTable("identity_link_requests", Schemas.Identity);
+        builder.Property(row => row.AuthorityKey).HasMaxLength(Lengths.Authority);
+        builder.Property(row => row.SubjectId).HasMaxLength(Lengths.Authority);
+        builder.Property(row => row.Email).HasMaxLength(IdentityLinkRequest.MaxTextLength);
+        builder.Property(row => row.DisplayName).HasMaxLength(IdentityLinkRequest.MaxTextLength);
+        builder.HasIndex(row => new { row.TenantId, row.AuthorityKey, row.SubjectId }).IsUnique();
+        builder.HasOne<AuthProvider>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.ProviderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id });
+    }
 }
 
 internal sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSession>
@@ -189,6 +203,8 @@ internal sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSe
     public void Configure(EntityTypeBuilder<UserSession> builder)
     {
         builder.ToTable("sessions", Schemas.Identity);
+        builder.Property(row => row.UpstreamSessionId).HasMaxLength(Lengths.Authority);
+        builder.HasIndex(row => new { row.TenantId, row.ProviderId, row.UpstreamSessionId });
         builder.Property(row => row.KeyHash).HasMaxLength(Lengths.Hash);
         builder.HasIndex(row => row.KeyHash).IsUnique();
         builder.HasIndex(row => row.ExpiresAt);

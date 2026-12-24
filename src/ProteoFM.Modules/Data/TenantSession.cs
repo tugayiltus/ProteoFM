@@ -26,6 +26,8 @@ public sealed class LookupKey
 
     public static LookupKey OrganizationSlug(string slug) => new("app.tenant_slug", slug);
 
+    public static LookupKey ProviderId(Guid id) => new("app.provider_id", id.ToString());
+
     public static LookupKey SessionKeyHash(byte[] hash) => new("app.session_key_hash", Convert.ToHexString(hash));
 }
 

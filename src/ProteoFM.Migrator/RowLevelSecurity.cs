@@ -120,4 +120,17 @@ internal static class RowLevelSecurity
         CREATE TRIGGER keep_emergency_admin_on_delete BEFORE DELETE ON identity.memberships FOR EACH ROW
             WHEN (OLD.is_active AND OLD.is_emergency_admin) EXECUTE FUNCTION identity.keep_emergency_admin();
         """;
+
+    public const string Federation =
+        """
+        ALTER TABLE identity.identity_link_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.identity_link_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.identity_link_requests
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE, DELETE ON identity.identity_link_requests TO proteofm_api;
+
+        -- A callback names its provider before the tenant is known. Provider identifiers are globally unique.
+        CREATE POLICY provider_by_id ON identity.auth_providers FOR SELECT TO proteofm_api
+            USING (id = nullif(current_setting('app.provider_id', true), '')::uuid);
+        """;
 }

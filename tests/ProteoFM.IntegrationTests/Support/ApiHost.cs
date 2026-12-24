@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using ProteoFM.Modules.Identity.Federation;
 
 namespace ProteoFM.IntegrationTests.Support;
 
@@ -15,6 +16,9 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
     public const string GatewayAddress = "10.20.0.5";
 
     public TestClock Clock { get; } = new();
+
+    /// <summary>The OpenID Connect issuers this instance can reach. Their hosts are approved destinations.</summary>
+    public IReadOnlyList<OidcIssuer> Issuers { get; init; } = [];
 
     /// <summary>The address of the direct network peer of every request.</summary>
     public string PeerAddress { get; set; } = GatewayAddress;
@@ -33,8 +37,17 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
         builder.UseSetting("DataProtection:KeysPath", keysPath);
         builder.UseSetting("SignIn:AttemptsPerMinute", $"{signInsPerMinute}");
         builder.UseSetting("Gateway:Network", "10.20.0.0/24");
-        builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock)
-            .AddSingleton<IStartupFilter>(new PeerAddressFilter(this)));
+        foreach (var (index, issuer) in Issuers.Index())
+        {
+            builder.UseSetting($"Federation:ApprovedHosts:{index}", new Uri(issuer.Issuer).Host);
+        }
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<TimeProvider>(Clock).AddSingleton<IStartupFilter>(new PeerAddressFilter(this));
+            services.AddHttpClient(ApprovedDestinations.HttpClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new IssuerNetwork(Issuers));
+        });
     }
 
     // The in-memory server has no network, so requests would arrive without an address.

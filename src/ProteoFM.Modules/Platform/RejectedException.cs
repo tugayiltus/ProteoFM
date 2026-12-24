@@ -5,6 +5,8 @@ public enum RejectionKind
     Invalid,
     Conflict,
     Mismatch,
+    Forbidden,
+    NotFound,
 }
 
 /// <summary>Refuses a request and rolls its transaction back. The code is part of the API contract.</summary>

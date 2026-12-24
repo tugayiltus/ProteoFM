@@ -27,6 +27,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<ExternalIdentity> ExternalIdentities => Set<ExternalIdentity>();
 
+    public DbSet<IdentityLinkRequest> IdentityLinkRequests => Set<IdentityLinkRequest>();
+
     public DbSet<UserSession> Sessions => Set<UserSession>();
 
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
@@ -59,6 +61,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ExternalIdentity>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<IdentityLinkRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuditEvent>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<IdempotencyRecord>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<OutboxMessage>().HasQueryFilter(row => row.TenantId == TenantId);

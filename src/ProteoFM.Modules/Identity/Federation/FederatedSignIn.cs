@@ -1,0 +1,204 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.Identity.Federation;
+
+/// <summary>An identity that a provider has just proved.</summary>
+/// <param name="SubjectId">The provider's stable identifier of the person.</param>
+/// <param name="Email">What the provider says. It is shown to administrators and never links an account.</param>
+/// <param name="DisplayName">The name at the provider, for administrators.</param>
+/// <param name="UpstreamSessionId">The provider's name of its own session.</param>
+public sealed record ProvenIdentity(
+    string SubjectId, string? Email, string? DisplayName, string? UpstreamSessionId = null)
+{
+    internal const int MaxIdLength = 500;
+
+    internal bool IsUsable =>
+        SubjectId is { Length: > 0 and <= MaxIdLength } && UpstreamSessionId is null or { Length: <= MaxIdLength };
+}
+
+/// <summary>Turns a proven identity into a session, or into a request to link it.</summary>
+public sealed class FederatedSignIn(
+    ProteoDbContext context, ITenantSession session, SessionService sessions, EventRecorder events, TimeProvider clock)
+{
+    public const string Failed = "auth.federation_failed";
+    public const string Unavailable = "auth.provider_unavailable";
+    public const string NotLinked = "auth.identity_not_linked";
+    public const string AccessRevoked = "auth.access_revoked";
+    public const string LinkedElsewhere = "auth.identity_linked_elsewhere";
+    private static readonly TimeSpan LinkRequestLifetime = TimeSpan.FromHours(24);
+
+    // Every sign-in of an organization would otherwise wait for the same provider row.
+    private static readonly TimeSpan SuccessPrecision = TimeSpan.FromMinutes(1);
+
+    /// <returns>The key of the new session, or the code of the problem.</returns>
+    public async Task<(string? Key, string? Error)> SignInAsync(
+        FederatedProvider provider, ProvenIdentity identity, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(identity);
+        if (!identity.IsUsable)
+        {
+            return (null, Failed);
+        }
+
+        var result = await session.ExecuteAsync<(string? Key, string? Error)>(
+            new TenantScope(provider.TenantId, null), async token =>
+            {
+                if (!await IsCurrentAsync(provider, token))
+                {
+                    return (null, Failed);
+                }
+
+                var userId = await context.ExternalIdentities
+                    .Where(row => row.AuthorityKey == provider.AuthorityKey && row.SubjectId == identity.SubjectId)
+                    .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(token);
+                if (userId is null)
+                {
+                    await RequestLinkAsync(provider, identity, token);
+                    return (null, NotLinked);
+                }
+
+                if (!await context.Memberships.AnyAsync(row => row.UserId == userId && row.IsActive, token))
+                {
+                    events.Audit("session.rejected", "user", userId.Value, actorUserId: null);
+                    await context.SaveChangesAsync(token);
+                    return (null, AccessRevoked);
+                }
+
+                var lifetime = provider.Settings.SessionMinutes is { } minutes
+                    ? TimeSpan.FromMinutes(minutes)
+                    : SessionService.AbsoluteLifetime;
+                var key = sessions.Start(
+                    provider.TenantId, userId.Value, provider.Id, clock.GetUtcNow() + lifetime,
+                    identity.UpstreamSessionId);
+                await context.SaveChangesAsync(token);
+                return (key, null);
+            }, cancellationToken);
+        if (result.Key is not null)
+        {
+            await RecordSuccessAsync(provider, cancellationToken);
+        }
+
+        return result;
+    }
+
+    /// <summary>Links the identity to the signed-in person, who has just proved the local password as well.</summary>
+    /// <returns>The code of the problem, or null.</returns>
+    public Task<string?> LinkAsync(
+        ActiveSession active, FederatedProvider provider, ProvenIdentity identity, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(identity);
+        return session.ExecuteAsync(new TenantScope(active.TenantId, active.UserId), async token =>
+        {
+            if (provider.TenantId != active.TenantId || !identity.IsUsable || !await IsCurrentAsync(provider, token))
+            {
+                return Failed;
+            }
+
+            var owner = await context.ExternalIdentities
+                .Where(row => row.AuthorityKey == provider.AuthorityKey && row.SubjectId == identity.SubjectId)
+                .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(token);
+            if (owner is not null)
+            {
+                return owner == active.UserId ? null : LinkedElsewhere;
+            }
+
+            var linked = new ExternalIdentity
+            {
+                Id = Guid.CreateVersion7(),
+                TenantId = active.TenantId,
+                UserId = active.UserId,
+                ProviderId = provider.Id,
+                AuthorityKey = provider.AuthorityKey,
+                SubjectId = identity.SubjectId,
+                CreatedAt = clock.GetUtcNow(),
+            };
+            context.Add(linked);
+            events.Audit(
+                "identity.linked", "user", active.UserId, active.UserId,
+                new { providerId = provider.Id, identityId = linked.Id });
+            await context.IdentityLinkRequests
+                .Where(row => row.AuthorityKey == provider.AuthorityKey && row.SubjectId == identity.SubjectId)
+                .ExecuteDeleteAsync(token);
+            await context.SaveOrRejectAsync(LinkedElsewhere, token);
+            return (string?)null;
+        }, cancellationToken);
+    }
+
+    /// <summary>Ends sessions because the provider says that its own session is over.</summary>
+    /// <param name="provider">The provider that sent the message.</param>
+    /// <param name="subjectId">The person, if the provider names one.</param>
+    /// <param name="upstreamSessionId">The provider's session, if it names one.</param>
+    /// <param name="startedBefore">Later sessions belong to a new sign-in and stay.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
+    public Task EndSessionsAsync(
+        FederatedProvider provider, string? subjectId, string? upstreamSessionId, DateTimeOffset startedBefore,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        return session.ExecuteAsync(new TenantScope(provider.TenantId, null), async token =>
+        {
+            // Without a session name in the message, it ends every session of the person at this provider.
+            var ended = await context.Sessions
+                .Where(row => row.ProviderId == provider.Id && row.CreatedAt < startedBefore
+                    && ((upstreamSessionId != null && row.UpstreamSessionId == upstreamSessionId)
+                        || ((upstreamSessionId == null || row.UpstreamSessionId == null)
+                            && context.ExternalIdentities.Any(item => item.UserId == row.UserId
+                                && item.AuthorityKey == provider.AuthorityKey && item.SubjectId == subjectId))))
+                .ExecuteDeleteAsync(token);
+            if (ended > 0)
+            {
+                events.Audit(
+                    "provider.sessions_ended_upstream", "auth_provider", provider.Id, actorUserId: null, new { ended });
+                await context.SaveChangesAsync(token);
+            }
+
+            return ended;
+        }, cancellationToken);
+    }
+
+    // The lock makes a parallel edit or disable wait. A sign-in never finishes with an outdated configuration.
+    private Task<bool> IsCurrentAsync(FederatedProvider provider, CancellationToken cancellationToken) =>
+        context.AuthProviders
+            .FromSql($"SELECT * FROM identity.auth_providers WHERE id = {provider.Id} FOR SHARE")
+            .AnyAsync(row => row.IsEnabled && row.Revision == provider.Revision, cancellationToken);
+
+    private async Task RequestLinkAsync(
+        FederatedProvider provider, ProvenIdentity identity, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        await context.IdentityLinkRequests.Where(row => row.ExpiresAt <= now).ExecuteDeleteAsync(cancellationToken);
+
+        // Two attempts of the same person can arrive together. The later one renews the request.
+        await context.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO identity.identity_link_requests
+                (id, tenant_id, provider_id, authority_key, subject_id, email, display_name, created_at, expires_at)
+            VALUES ({Guid.CreateVersion7()}, {provider.TenantId}, {provider.Id}, {provider.AuthorityKey},
+                {identity.SubjectId}, {Shorten(identity.Email)}, {Shorten(identity.DisplayName)}, {now},
+                {now + LinkRequestLifetime})
+            ON CONFLICT (tenant_id, authority_key, subject_id) DO UPDATE SET provider_id = excluded.provider_id,
+                email = excluded.email, display_name = excluded.display_name, expires_at = excluded.expires_at
+            """,
+            cancellationToken);
+    }
+
+    private static string? Shorten(string? text) =>
+        text?.Length > IdentityLinkRequest.MaxTextLength ? text[..IdentityLinkRequest.MaxTextLength] : text;
+
+    private Task<int> RecordSuccessAsync(FederatedProvider provider, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var outdated = now - SuccessPrecision;
+        return session.ExecuteAsync(
+            new TenantScope(provider.TenantId, null),
+            token => context.AuthProviders
+                .Where(row => row.Id == provider.Id && (row.LastSuccessAt == null || row.LastSuccessAt < outdated))
+                .ExecuteUpdateAsync(row => row.SetProperty(item => item.LastSuccessAt, now), token),
+            cancellationToken);
+    }
+}

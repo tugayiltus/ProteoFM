@@ -48,6 +48,12 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
         return await SendAsync(HttpMethod.Put, path, body, token, idempotencyKey);
     }
 
+    public async Task<HttpResponseMessage> DeleteAsync(string path)
+    {
+        var token = (await GetJsonAsync("/api/v1/antiforgery")).GetProperty("token").GetString();
+        return await SendAsync(HttpMethod.Delete, path, null, token);
+    }
+
     public Task<HttpResponseMessage> SignInAsync(string organization, string email, string password) =>
         PostAsync("/api/v1/auth/local/sign-in", new { organization, email, password });
 
@@ -64,7 +70,8 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
         HttpMethod method, string path, object? body, string? token, string? idempotencyKey = null)
     {
         using var request = new HttpRequestMessage(method, path);
-        if (cookies.GetCookieHeader(Origin) is { Length: > 0 } header)
+        var address = new Uri(Origin, path);
+        if (cookies.GetCookieHeader(address) is { Length: > 0 } header)
         {
             request.Headers.Add("Cookie", header);
         }
@@ -90,7 +97,7 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
         {
             foreach (var value in values)
             {
-                cookies.SetCookies(Origin, value);
+                cookies.SetCookies(address, value);
             }
         }
 

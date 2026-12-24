@@ -1,0 +1,548 @@
+using System.Net;
+using System.Text.Json;
+using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
+
+namespace ProteoFM.IntegrationTests;
+
+public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
+{
+    private const string Me = "/api/v1/me";
+    private const string OwnIdentities = "/api/v1/profile/identities";
+    private const string Failed = "/sign-in?error=auth.federation_failed";
+    private const string Unavailable = "/sign-in?error=auth.provider_unavailable";
+    private const string NotLinked = "/sign-in?error=auth.identity_not_linked";
+    private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
+    private readonly OidcIssuer issuer = new("first");
+    private readonly OidcIssuer other = new("second");
+
+    [Fact]
+    public async Task ApprovedIdentitySignsInAndReusesTheSessionAtTheIssuer()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var provider = await admin.AddAsync(ProviderAdmin.Describe(issuer));
+        var email = $"pat@{organization.Slug}.test";
+        await organization.AddMemberAsync(email, Role.Technician);
+        issuer.SignIn(new OidcPerson("pat", email));
+        using var browser = api.CreateBrowser();
+
+        Assert.Equal(NotLinked, await SignInAsync(browser, provider, issuer));
+        Assert.Null(browser.SessionKey);
+        await admin.ApproveAsync(email);
+        Assert.Equal("/", await SignInAsync(browser, provider, issuer));
+
+        Assert.Equal(email, await ReadEmailAsync(browser));
+        Assert.Equal(1, issuer.PasswordPrompts);
+    }
+
+    [Fact]
+    public async Task SameAddressAtTheIssuerNeverLinksByItself()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var provider = await admin.AddAsync(ProviderAdmin.Describe(issuer));
+        issuer.SignIn(new OidcPerson("stranger", organization.AdminEmail));
+        using var browser = api.CreateBrowser();
+
+        Assert.Equal(NotLinked, await SignInAsync(browser, provider, issuer));
+        Assert.Equal(NotLinked, await SignInAsync(browser, provider, issuer));
+
+        Assert.Null(browser.SessionKey);
+        Assert.Equal(1, (await admin.Browser.GetJsonAsync(admin.LinkRequests)).GetArrayLength());
+    }
+
+    [Fact]
+    public async Task SameSubjectAtTwoIssuersIsTwoPeople()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var (first, second) = ($"first@{organization.Slug}.test", $"second@{organization.Slug}.test");
+        using var firstBrowser = await LinkAsync(api, admin, organization, issuer, first);
+        using var secondBrowser = await LinkAsync(api, admin, organization, other, second);
+
+        Assert.Equal(first, await ReadEmailAsync(firstBrowser));
+        Assert.Equal(second, await ReadEmailAsync(secondBrowser));
+    }
+
+    [Fact]
+    public async Task OneAddressInTwoOrganizationsKeepsItsRolesApart()
+    {
+        await using var api = CreateApi();
+        var (left, right) = (await TestOrganization.CreateAsync(database), await TestOrganization.CreateAsync(database));
+        var email = $"shared@{left.Slug}.test";
+        await right.AddMemberAsync(email, Role.OrgAdmin);
+        using var leftBrowser = await LinkAsync(
+            api, await ProviderAdmin.SignInAsync(api, left), left, issuer, email);
+        var rightAdmin = await ProviderAdmin.SignInAsync(api, right);
+        var rightProvider = await rightAdmin.AddAsync(ProviderAdmin.Describe(issuer));
+        using var rightBrowser = api.CreateBrowser();
+
+        // The link in one organization means nothing in the other one.
+        Assert.Equal(NotLinked, await SignInAsync(rightBrowser, rightProvider, issuer));
+        await rightAdmin.ApproveAsync(email);
+        Assert.Equal("/", await SignInAsync(rightBrowser, rightProvider, issuer));
+
+        using var refused = await leftBrowser.GetAsync($"/api/v1/orgs/{left.Id}/auth-providers");
+        using var allowed = await rightBrowser.GetAsync($"/api/v1/orgs/{right.Id}/auth-providers");
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+        using var foreign = await rightBrowser.GetAsync($"/api/v1/orgs/{left.Id}/auth-providers");
+        Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("iss", "https://other.test")]
+    [InlineData("aud", "another-client")]
+    [InlineData("nonce", "another-nonce")]
+    [InlineData("exp", 1)]
+    [InlineData("sub", "")]
+    public async Task TokenWithAWrongClaimIsRejected(string claim, object value)
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        using var next = api.CreateBrowser();
+        var provider = await FindProviderAsync(admin);
+        issuer.Tamper = claims => claims[claim] = value;
+
+        Assert.Equal(Failed, await SignInAsync(next, provider, issuer));
+
+        Assert.Null(next.SessionKey);
+    }
+
+    [Fact]
+    public async Task TokenSignedWithAForeignKeyIsRejected()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        using var next = api.CreateBrowser();
+        issuer.SignsWithForeignKey = true;
+
+        Assert.Equal(Failed, await SignInAsync(next, await FindProviderAsync(admin), issuer));
+
+        Assert.Null(next.SessionKey);
+    }
+
+    [Fact]
+    public async Task IssuerMayRotateItsSigningKey()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        using var next = api.CreateBrowser();
+        issuer.RotateKey();
+
+        // The first attempt may still meet the old key. It makes the API read the keys again.
+        await SignInAsync(next, await FindProviderAsync(admin), issuer);
+
+        Assert.Equal("/", await SignInAsync(next, await FindProviderAsync(admin), issuer));
+    }
+
+    [Fact]
+    public async Task CallbackWorksOnceAndOnlyInTheBrowserThatStarted()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        using var next = api.CreateBrowser();
+        using var attacker = api.CreateBrowser();
+        var callback = issuer.Authorize(await ChallengeAsync(next, await FindProviderAsync(admin)));
+
+        Assert.Equal(Failed, await FollowAsync(attacker, callback));
+        Assert.Equal("/", await FollowAsync(next, callback));
+        Assert.Equal(Failed, await FollowAsync(next, callback));
+
+        Assert.Null(attacker.SessionKey);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("?code=x")]
+    [InlineData("?state=x&code=x")]
+    [InlineData("?error=access_denied&error_description=%3Cscript%3E")]
+    public async Task MalformedCallbackIsRejected(string query)
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var provider = await admin.AddAsync(ProviderAdmin.Describe(issuer));
+        using var browser = api.CreateBrowser();
+
+        Assert.Equal(Failed, await FollowAsync(browser, $"/api/v1/auth/oidc/{provider}/callback{query}"));
+    }
+
+    [Fact]
+    public async Task CallbackOfOneProviderIsUselessAtAnother()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var first = await admin.AddAsync(ProviderAdmin.Describe(issuer));
+        var second = await admin.AddAsync(ProviderAdmin.Describe(other));
+        issuer.SignIn(new OidcPerson("pat", "pat@example.test"));
+        using var browser = api.CreateBrowser();
+        var callback = issuer.Authorize(await ChallengeAsync(browser, first));
+
+        Assert.Equal(Failed, await FollowAsync(browser, callback.Replace($"{first}", $"{second}", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData("/profile?tab=1", "/profile?tab=1")]
+    [InlineData("https://evil.test/", "/")]
+    [InlineData("//evil.test/", "/")]
+    [InlineData("/\\evil.test/", "/")]
+    public async Task ReturnAddressStaysOnThisSite(string requested, string expected)
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        using var next = api.CreateBrowser();
+
+        Assert.Equal(expected, await SignInAsync(next, await FindProviderAsync(admin), issuer, requested));
+    }
+
+    [Fact]
+    public async Task OfflineIssuerStopsNeitherLocalSignInNorOtherProviders()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var offline = await admin.AddAsync(ProviderAdmin.Describe(issuer));
+        using var working = await LinkAsync(api, admin, organization, other, $"pat@{organization.Slug}.test");
+        issuer.IsOffline = true;
+        // Another instance has not read the metadata of the issuer yet.
+        await using var replica = CreateApi();
+        using var browser = replica.CreateBrowser();
+
+        Assert.Equal(Unavailable, await FollowAsync(browser, $"/api/v1/auth/oidc/{offline}/challenge"));
+
+        using var emergency = await browser.SignInAsync(
+            organization.Slug, organization.AdminEmail, TestOrganization.Password);
+        Assert.Equal(HttpStatusCode.NoContent, emergency.StatusCode);
+    }
+
+    [Fact]
+    public async Task RotatedSecretWorksOnEveryInstanceWithoutARestart()
+    {
+        await using var api = CreateApi();
+        await using var replica = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var first = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        var provider = await FindProviderAsync(admin);
+        using var browser = replica.CreateBrowser();
+        Assert.Equal("/", await SignInAsync(browser, provider, issuer));
+        var pending = issuer.Authorize(await ChallengeAsync(browser, provider));
+
+        issuer.ClientSecret = "rotated-secret";
+        using var changed = await admin.Browser.PutAsync($"{admin.Path}/{provider}", new
+        {
+            name = "Company sign-in",
+            settings = new { oidc = new { issuer = issuer.Issuer, clientId = OidcIssuer.ClientId } },
+            secret = issuer.ClientSecret,
+            revision = 1,
+        });
+        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+        Assert.Equal(Unavailable, await FollowAsync(browser, $"/api/v1/auth/oidc/{provider}/challenge"));
+        await admin.ActivateAsync(provider);
+
+        // A sign-in that began with the old configuration cannot finish with the new one.
+        Assert.Equal(Failed, await FollowAsync(browser, pending));
+        using var next = replica.CreateBrowser();
+        Assert.Equal("/", await SignInAsync(next, provider, issuer));
+    }
+
+    [Fact]
+    public async Task ProviderDisabledDuringASignInRefusesIt()
+    {
+        await using var api = CreateApi();
+        await using var replica = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var signedIn = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        var provider = await FindProviderAsync(admin);
+        using var browser = replica.CreateBrowser();
+        var callback = issuer.Authorize(await ChallengeAsync(browser, provider));
+
+        using var disabled = await admin.Browser.PostAsync($"{admin.Path}/{provider}/disable");
+        Assert.Equal(HttpStatusCode.NoContent, disabled.StatusCode);
+
+        Assert.StartsWith("/sign-in?error=", await FollowAsync(browser, callback), StringComparison.Ordinal);
+        Assert.Null(browser.SessionKey);
+        // Running sessions end only when an administrator ends them.
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(signedIn));
+        using var ended = await admin.Browser.PostAsync($"{admin.Path}/{provider}/end-sessions");
+        Assert.Equal(HttpStatusCode.OK, ended.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(signedIn));
+    }
+
+    [Fact]
+    public async Task RevokedMembershipRefusesALinkedIdentity()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var email = $"pat@{organization.Slug}.test";
+        using var browser = await LinkAsync(api, admin, organization, issuer, email);
+
+        await organization.DeactivateMemberAsync(email);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
+        using var next = api.CreateBrowser();
+        Assert.StartsWith(
+            "/sign-in?error=", await SignInAsync(next, await FindProviderAsync(admin), issuer), StringComparison.Ordinal);
+        Assert.Null(next.SessionKey);
+    }
+
+    [Fact]
+    public async Task ProviderShortensTheSession()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(
+            api, admin, organization, issuer, $"pat@{organization.Slug}.test", sessionMinutes: 30);
+
+        api.Clock.Advance(TimeSpan.FromMinutes(29));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(browser));
+        api.Clock.Advance(TimeSpan.FromMinutes(2));
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
+    }
+
+    [Fact]
+    public async Task SignOutNamesTheLogoutAddressOfTheIssuer()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+
+        using var response = await browser.PostAsync($"/api/v1/auth/oidc/{await FindProviderAsync(admin)}/logout");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.StartsWith(
+            $"{issuer.Issuer}/logout?", body.RootElement.GetProperty("logoutUrl").GetString(), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
+    }
+
+    [Fact]
+    public async Task IssuerEndsTheSessionThroughTheBackChannel()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        var provider = await FindProviderAsync(admin);
+        var person = issuer.Session!;
+
+        string[] invalid =
+        [
+            "not-a-token",
+            issuer.CreateLogoutToken(person, claims => claims["nonce"] = "n"),
+            issuer.CreateLogoutToken(person, claims => claims.Remove("events")),
+            issuer.CreateLogoutToken(person, claims => claims["aud"] = "another-client"),
+            issuer.CreateLogoutToken(person, claims => claims["iss"] = other.Issuer),
+            other.CreateLogoutToken(person, claims => claims["iss"] = issuer.Issuer),
+        ];
+        foreach (var token in invalid)
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, await LogOutAsync(api, provider, token));
+        }
+
+        var stranger = new OidcPerson("stranger", "stranger@example.test");
+        Assert.Equal(HttpStatusCode.OK, await LogOutAsync(api, provider, issuer.CreateLogoutToken(stranger)));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(browser));
+        Assert.Equal(HttpStatusCode.OK, await LogOutAsync(api, provider, issuer.CreateLogoutToken(person)));
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
+    }
+
+    [Fact]
+    public async Task SignedInMemberLinksTheirOwnIdentityWithTheirPassword()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var provider = await admin.AddAsync(ProviderAdmin.Describe(issuer));
+        issuer.SignIn(new OidcPerson("boss", "boss@elsewhere.test"));
+        var link = $"/api/v1/profile/identities/{provider}";
+
+        using var refused = await admin.Browser.PostAsync(link, new { password = "wrong" });
+        Assert.Equal("auth.verification_failed", await BrowserClient.ReadCodeAsync(refused));
+        var callback = issuer.Authorize(await StartLinkAsync(admin.Browser, provider));
+        Assert.Equal("/profile/security", await FollowAsync(admin.Browser, callback));
+
+        using var next = api.CreateBrowser();
+        Assert.Equal("/", await SignInAsync(next, provider, issuer));
+        Assert.Equal(organization.AdminEmail, await ReadEmailAsync(next));
+    }
+
+    [Fact]
+    public async Task LinkStartedInOneSessionCannotFinishInAnother()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var provider = await admin.AddAsync(ProviderAdmin.Describe(issuer));
+        issuer.SignIn(new OidcPerson("boss", "boss@elsewhere.test"));
+        var callback = issuer.Authorize(await StartLinkAsync(admin.Browser, provider));
+
+        // The browser is the same, but somebody else has signed in meanwhile.
+        var email = $"pat@{organization.Slug}.test";
+        await organization.AddMemberAsync(email, Role.Technician);
+        using var signedIn = await admin.Browser.SignInAsync(organization.Slug, email, TestOrganization.Password);
+
+        Assert.Equal(
+            "/profile/security?error=auth.federation_failed", await FollowAsync(admin.Browser, callback));
+        Assert.Equal(0, (await admin.Browser.GetJsonAsync(OwnIdentities)).GetArrayLength());
+    }
+
+    [Fact]
+    public async Task IdentityOfOneMemberCannotBeLinkedToAnother()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var email = $"pat@{organization.Slug}.test";
+        using var pat = await LinkAsync(api, admin, organization, issuer, email);
+        var provider = await FindProviderAsync(admin);
+
+        var callback = issuer.Authorize(await StartLinkAsync(admin.Browser, provider));
+
+        Assert.Equal(
+            "/profile/security?error=auth.identity_linked_elsewhere", await FollowAsync(admin.Browser, callback));
+        using var next = api.CreateBrowser();
+        Assert.Equal("/", await SignInAsync(next, provider, issuer));
+        Assert.Equal(email, await ReadEmailAsync(next));
+    }
+
+    [Fact]
+    public async Task UnlinkedIdentityLosesItsSessionsAndCannotSignIn()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        var provider = await FindProviderAsync(admin);
+        var identity = (await browser.GetJsonAsync(OwnIdentities)).EnumerateArray().Single()
+            .GetProperty("id").GetGuid();
+
+        using var foreign = await admin.Browser.DeleteAsync($"{OwnIdentities}/{identity}");
+        Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+        using var unlinked = await browser.DeleteAsync($"{OwnIdentities}/{identity}");
+        Assert.Equal(HttpStatusCode.NoContent, unlinked.StatusCode);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
+        Assert.Equal(NotLinked, await SignInAsync(browser, provider, issuer));
+    }
+
+    [Fact]
+    public async Task AdministratorRemovesAnIdentityAndRejectsItsNextRequest()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var email = $"pat@{organization.Slug}.test";
+        using var browser = await LinkAsync(api, admin, organization, issuer, email);
+        var provider = await FindProviderAsync(admin);
+        var identities = $"{admin.Path}/{provider}/identities";
+        var identity = (await admin.Browser.GetJsonAsync(identities)).EnumerateArray().Single();
+        Assert.Equal(email, identity.GetProperty("email").GetString());
+
+        using var removed = await admin.Browser.DeleteAsync($"{identities}/{identity.GetProperty("id").GetGuid()}");
+        Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
+        Assert.Equal(NotLinked, await SignInAsync(browser, provider, issuer));
+
+        var request = (await admin.Browser.GetJsonAsync(admin.LinkRequests)).EnumerateArray().Single()
+            .GetProperty("id").GetGuid();
+        using var rejected = await admin.Browser.PostAsync($"{admin.LinkRequests}/{request}/reject");
+        Assert.Equal(HttpStatusCode.NoContent, rejected.StatusCode);
+        using var late = await admin.Browser.PostAsync($"{admin.LinkRequests}/{request}/approve", new { email });
+        Assert.Equal(HttpStatusCode.NotFound, late.StatusCode);
+        Assert.Equal(NotLinked, await SignInAsync(browser, provider, issuer));
+    }
+
+    public void Dispose()
+    {
+        issuer.Dispose();
+        other.Dispose();
+        Directory.Delete(keys, recursive: true);
+    }
+
+    private static async Task<Uri> ChallengeAsync(BrowserClient browser, Guid provider, string returnUrl = "/") =>
+        new(await FollowAsync(
+            browser, $"/api/v1/auth/oidc/{provider}/challenge?returnUrl={Uri.EscapeDataString(returnUrl)}"));
+
+    private static async Task<string> SignInAsync(
+        BrowserClient browser, Guid provider, OidcIssuer issuer, string returnUrl = "/") =>
+        await FollowAsync(browser, issuer.Authorize(await ChallengeAsync(browser, provider, returnUrl)));
+
+    private static async Task<Uri> StartLinkAsync(BrowserClient browser, Guid provider)
+    {
+        using var started = await browser.PostAsync(
+            $"{OwnIdentities}/{provider}", new { password = TestOrganization.Password });
+        Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+        using var body = JsonDocument.Parse(
+            await started.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        return new Uri(body.RootElement.GetProperty("redirectUrl").GetString()!);
+    }
+
+    private static async Task<string> FollowAsync(BrowserClient browser, string path)
+    {
+        using var response = await browser.GetAsync(path);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        return response.Headers.Location!.OriginalString;
+    }
+
+    private static async Task<HttpStatusCode> StatusAsync(BrowserClient browser)
+    {
+        using var response = await browser.GetAsync(Me);
+        return response.StatusCode;
+    }
+
+    private static async Task<string?> ReadEmailAsync(BrowserClient browser) =>
+        (await browser.GetJsonAsync(Me)).GetProperty("user").GetProperty("email").GetString();
+
+    private static async Task<Guid> FindProviderAsync(ProviderAdmin admin) =>
+        (await admin.Browser.GetJsonAsync(admin.Path)).EnumerateArray().First().GetProperty("id").GetGuid();
+
+    /// <summary>The issuer calls the API itself, without a browser, cookies or an antiforgery token.</summary>
+    private static async Task<HttpStatusCode> LogOutAsync(ApiHost api, Guid provider, string token)
+    {
+        using var http = new HttpClient(api.Server.CreateHandler()) { BaseAddress = new Uri("https://localhost") };
+        using var form = new FormUrlEncodedContent([new("logout_token", token)]);
+        using var response = await http.PostAsync(
+            new Uri($"/api/v1/auth/oidc/{provider}/backchannel-logout", UriKind.Relative), form,
+            TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    /// <summary>Adds a provider and a member with subject "pat", and signs the member in.</summary>
+    private static async Task<BrowserClient> LinkAsync(
+        ApiHost api, ProviderAdmin admin, TestOrganization organization, OidcIssuer issuer, string email,
+        int? sessionMinutes = null)
+    {
+        var provider = await admin.AddAsync(ProviderAdmin.Describe(issuer, sessionMinutes: sessionMinutes));
+        await organization.AddMemberAsync(email, Role.Technician);
+        issuer.SignIn(new OidcPerson("pat", email));
+        var browser = api.CreateBrowser();
+        Assert.Equal(NotLinked, await SignInAsync(browser, provider, issuer));
+        await admin.ApproveAsync(email);
+        Assert.Equal("/", await SignInAsync(browser, provider, issuer));
+        return browser;
+    }
+
+    private ApiHost CreateApi() => new(database, keys) { Issuers = [issuer, other] };
+}

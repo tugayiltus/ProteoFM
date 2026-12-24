@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.Modules;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 
@@ -23,6 +24,7 @@ public static class MigratorCli
           create-tenant --slug <slug> --name <name> --facility-code <code> --facility-name <name>
                         --admin-email <address> --admin-name <name> [--locale <code>] [--time-zone <id>]
           end-sessions --slug <slug> | --all
+          verify-domain --slug <slug> --domain <domain>
           dead-letters --slug <slug> | --all
           retry-dead-letters --slug <slug> | --all
 
@@ -57,10 +59,25 @@ public static class MigratorCli
             case "end-sessions" or "dead-letters" or "retry-dead-letters" when args is [_, "--slug", _] or [_, "--all"]:
                 return await RunForTenantsAsync(
                     args[0], scope.ServiceProvider, args.ElementAtOrDefault(2), output, cancellationToken);
+            case "verify-domain" when args is [_, "--slug", var slug, "--domain", var domain]:
+                return await VerifyDomainAsync(scope.ServiceProvider, slug, domain, output, cancellationToken);
             default:
                 await output.WriteLineAsync(Usage);
                 return UsageError;
         }
+    }
+
+    private static async Task<int> VerifyDomainAsync(
+        IServiceProvider services, string slug, string domain, TextWriter output, CancellationToken cancellationToken)
+    {
+        var tenantId = await services.GetRequiredService<MemberLookup>().FindOrganizationAsync(slug, cancellationToken);
+        var routes = tenantId is { } id
+            ? await services.GetRequiredService<DomainVerifier>().VerifyAsync(id, domain, cancellationToken)
+            : 0;
+        await output.WriteLineAsync(routes > 0
+            ? $"Verified '{domain}' for organization '{slug}'."
+            : $"Organization '{slug}' has no provider for '{domain}'.");
+        return routes > 0 ? Success : Failure;
     }
 
     private static async Task<int> CreateTenantAsync(

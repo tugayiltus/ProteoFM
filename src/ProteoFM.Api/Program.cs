@@ -12,7 +12,9 @@ using ProteoFM.Modules;
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
 
-builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration);
+builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration).AddFederation();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<OidcSchemes>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblem.AddDefaultCode);
 builder.Services.AddExceptionHandler<RejectionHandler>();
 builder.Services.AddHealthChecks();
@@ -78,5 +80,7 @@ api.MapAuth();
 api.MapAccountRecovery();
 api.MapProfile();
 api.MapAccountSecurity();
+api.MapOidc();
+api.MapProviders();
 
 await app.RunAsync();

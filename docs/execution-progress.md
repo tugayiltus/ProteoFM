@@ -38,4 +38,17 @@
 - A security review of Task 5b found three problems, now fixed with tests: a blank recovery code caused a server
   error, a password reset cleared the lock of the second factor, and an organization switch could outlive a
   password change made at the same moment. A switch is now one transaction that locks the account.
-- Next: Task 6, federation with LDAP and OIDC.
+- Task 6a, OpenID Connect: organization administrators create, test, enable, edit and disable providers without
+  a restart, route verified domains to them, and approve or reject the identities that ask for access. Members
+  can link and unlink their own identity. `tools/verify.sh` passes with 127 integration tests.
+- Sixteen protections were removed in throwaway copies. Fifteen were caught by a test. The one that was not is
+  the provider name in the protected state: without it, the correlation cookie still refused the callback.
+- Not tested: a live Entra ID or other real OpenID Connect provider. The tests use an issuer of their own.
+- The deployment must list every provider host in `Federation:ApprovedHosts`; an empty list allows none. The
+  operator confirms a domain with the migrator command `verify-domain --slug <slug> --domain <domain>`.
+- The callback, challenge and back-channel logout endpoints have no rate limit of their own. Task 8 must limit
+  them at the gateway.
+- `Microsoft.Bcl.Cryptography` is pinned to 10.0.16, because the OpenID Connect package brings 10.0.2, which has
+  CVE-2026-128145.
+- `tools/dashboard.sh` shows the progress from `artifacts/dashboard/status.json`, which is kept by hand.
+- Next: Task 6b, sign-in with LDAP.

@@ -26,6 +26,10 @@ public sealed class AccountSecurityService(
                 user.PasswordHash is not null, user.TwoFactorEnabled, await users.CountRecoveryCodesAsync(user));
         }, cancellationToken);
 
+    /// <summary>Proves that the signed-in person knows the local password, and the second factor if there is one.</summary>
+    public Task VerifyAsync(ActiveSession active, Credentials credentials, CancellationToken cancellationToken) =>
+        ChangeAsync(active, credentials, (_, _) => Task.FromResult(true), cancellationToken);
+
     public Task ChangePasswordAsync(
         ActiveSession active, Credentials credentials, string newPassword, CancellationToken cancellationToken) =>
         ChangeAsync(active, credentials, async (user, token) =>

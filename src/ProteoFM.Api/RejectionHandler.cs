@@ -30,6 +30,8 @@ internal sealed class RejectionHandler : IExceptionHandler
             {
                 RejectionKind.Conflict => StatusCodes.Status409Conflict,
                 RejectionKind.Mismatch => StatusCodes.Status422UnprocessableEntity,
+                RejectionKind.Forbidden => StatusCodes.Status403Forbidden,
+                RejectionKind.NotFound => StatusCodes.Status404NotFound,
                 _ => StatusCodes.Status400BadRequest,
             },
             extensions: extensions).ExecuteAsync(httpContext);

@@ -7,8 +7,9 @@ internal sealed class AntiforgeryMiddleware(RequestDelegate next, IAntiforgery a
 {
     public async Task InvokeAsync(HttpContext http)
     {
-        // Safe methods always pass this check.
-        if (await antiforgery.IsRequestValidAsync(http))
+        // Safe methods always pass this check. Only a call from another server may switch it off.
+        if (http.GetEndpoint()?.Metadata.GetMetadata<IAntiforgeryMetadata>() is { RequiresValidation: false }
+            || await antiforgery.IsRequestValidAsync(http))
         {
             await next(http);
             return;

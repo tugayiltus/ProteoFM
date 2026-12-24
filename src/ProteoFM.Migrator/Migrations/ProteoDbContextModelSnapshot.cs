@@ -266,6 +266,64 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("external_identities", "identity");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Identity.IdentityLinkRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AuthorityKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("authority_key");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .HasColumnName("display_name");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .HasColumnName("email");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("SubjectId")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("subject_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_identity_link_requests");
+
+                    b.HasIndex("TenantId", "ProviderId")
+                        .HasDatabaseName("ix_identity_link_requests_tenant_id_provider_id");
+
+                    b.HasIndex("TenantId", "AuthorityKey", "SubjectId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_identity_link_requests_tenant_id_authority_key_subject_id");
+
+                    b.ToTable("identity_link_requests", "identity");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Identity.MemberProfile", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -534,6 +592,11 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
 
+                    b.Property<string>("UpstreamSessionId")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("upstream_session_id");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
@@ -548,11 +611,11 @@ namespace ProteoFM.Migrator.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_sessions_key_hash");
 
-                    b.HasIndex("TenantId", "ProviderId")
-                        .HasDatabaseName("ix_sessions_tenant_id_provider_id");
-
                     b.HasIndex("TenantId", "UserId")
                         .HasDatabaseName("ix_sessions_tenant_id_user_id");
+
+                    b.HasIndex("TenantId", "ProviderId", "UpstreamSessionId")
+                        .HasDatabaseName("ix_sessions_tenant_id_provider_id_upstream_session_id");
 
                     b.ToTable("sessions", "identity");
                 });
@@ -933,6 +996,17 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_external_identities_memberships_tenant_id_user_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Identity.IdentityLinkRequest", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Identity.AuthProvider", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProviderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_identity_link_requests_auth_providers_tenant_id_provider_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Identity.Membership", b =>

@@ -13,6 +13,9 @@ public sealed class UserSession : ITenantOwned
 
     public Guid? ProviderId { get; init; }
 
+    /// <summary>The name of the session at the identity provider. The provider uses it to end this one.</summary>
+    public string? UpstreamSessionId { get; init; }
+
     public required byte[] KeyHash { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }

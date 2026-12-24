@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
@@ -16,6 +17,9 @@ namespace ProteoFM.Modules;
 public static class ModuleServices
 {
     private const string ApplicationName = "ProteoFM";
+    private const int ProviderResponseLimit = 1024 * 1024;
+    private static readonly TimeSpan ProviderTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan ConnectionLifetime = TimeSpan.FromMinutes(5);
 
     /// <summary>Registers the services shared by the API, the worker and the migrator.</summary>
     public static IServiceCollection AddProteoModules(
@@ -43,6 +47,7 @@ public static class ModuleServices
         services.AddScoped<AccountRecoveryService>();
         services.AddScoped<AccountReader>();
         services.AddScoped<ProfileService>();
+        services.AddScoped<DomainVerifier>();
         services.AddDataProtection().SetApplicationName(ApplicationName);
         services.AddIdentityCore<User>(LocalAccountPolicy.Configure)
             .AddUserStore<ProtectedUserStore>()
@@ -63,6 +68,36 @@ public static class ModuleServices
             ?? throw new InvalidOperationException("DataProtection:KeysPath is required.");
         services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(path));
         return services;
+    }
+
+    /// <summary>Registers sign-in through the identity providers of organizations. Only the API calls this.</summary>
+    public static IServiceCollection AddFederation(this IServiceCollection services)
+    {
+        services.AddOptions<FederationOptions>().BindConfiguration(FederationOptions.Section);
+        services.AddTransient<ApprovedDestinationHandler>();
+        services.AddHttpClient(ApprovedDestinations.HttpClientName, client =>
+            {
+                client.Timeout = ProviderTimeout;
+                client.MaxResponseContentBufferSize = ProviderResponseLimit;
+            })
+            .AddHttpMessageHandler<ApprovedDestinationHandler>()
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+                PooledConnectionLifetime = ConnectionLifetime,
+            })
+            // Cached provider settings keep their client, so connections are renewed above instead.
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+        return services
+            .AddSingleton<ApprovedDestinations>()
+            .AddSingleton<ProviderSecrets>()
+            .AddSingleton<OidcMetadata>()
+            .AddScoped<OrganizationAccess>()
+            .AddScoped<ProviderDirectory>()
+            .AddScoped<ProviderAdministration>()
+            .AddScoped<FederatedSignIn>()
+            .AddScoped<IdentityLinks>();
     }
 
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
