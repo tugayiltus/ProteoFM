@@ -1,0 +1,14 @@
+.memsearch/
+.DS_Store
+.env
+.env.*
+!.env.example
+bin/
+obj/
+artifacts/
+node_modules/
+dist/
+TestResults/
+playwright-report/
+test-results/
+.secrets/

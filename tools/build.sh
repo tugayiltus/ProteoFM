@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+dotnet restore ProteoFM.slnx --locked-mode
+dotnet build ProteoFM.slnx --no-restore --configuration "${CONFIGURATION:-Release}"

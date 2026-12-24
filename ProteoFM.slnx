@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ProteoFM.Api/ProteoFM.Api.csproj" />
+    <Project Path="src/ProteoFM.Migrator/ProteoFM.Migrator.csproj" />
+    <Project Path="src/ProteoFM.Modules/ProteoFM.Modules.csproj" />
+    <Project Path="src/ProteoFM.Worker/ProteoFM.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ProteoFM.ArchitectureTests/ProteoFM.ArchitectureTests.csproj" />
+    <Project Path="tests/ProteoFM.IntegrationTests/ProteoFM.IntegrationTests.csproj" />
+    <Project Path="tests/ProteoFM.UnitTests/ProteoFM.UnitTests.csproj" />
+  </Folder>
+</Solution>

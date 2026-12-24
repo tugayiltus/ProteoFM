@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="TngTech.ArchUnitNET" />
+    <ProjectReference Include="../../src/ProteoFM.Api/ProteoFM.Api.csproj" />
+    <ProjectReference Include="../../src/ProteoFM.Worker/ProteoFM.Worker.csproj" />
+    <ProjectReference Include="../../src/ProteoFM.Migrator/ProteoFM.Migrator.csproj" />
+  </ItemGroup>
+</Project>
