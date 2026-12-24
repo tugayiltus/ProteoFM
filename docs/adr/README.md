@@ -1,0 +1,22 @@
+# Architecture Decision Records
+
+Each record keeps its number. A changed decision gets a new record, and the old one is marked as superseded.
+
+| ADR | Title | Status | Date |
+| --- | --- | --- | --- |
+| [0001](0001-identity-inside-the-application.md) | Several identity providers inside the application | accepted | 2026-12-24 |
+| [0002](0002-modular-monolith.md) | One modular application in three processes | accepted | 2026-12-24 |
+| [0003](0003-postgresql-row-level-security.md) | PostgreSQL with row-level security for every organization | accepted | 2026-12-24 |
+| [0004](0004-sessions-in-the-database.md) | Sessions in the database, a random key in the cookie | accepted | 2026-12-24 |
+| [0005](0005-outbox-in-postgresql.md) | Events through an outbox table in PostgreSQL | accepted | 2026-12-24 |
+| [0006](0006-caddy-gateway.md) | Caddy as the only entrance | accepted | 2026-12-25 |
+| [0007](0007-web-client.md) | React with Astryx for the web client | accepted | 2026-12-24 |
+| [0008](0008-seaweedfs-object-store.md) | SeaweedFS for files | accepted | 2026-12-25 |
+| [0009](0009-mail-from-the-worker.md) | Mail over SMTP from the worker | accepted | 2026-12-24 |
+| [0010](0010-test-stack.md) | Tests against real servers | accepted | 2026-12-24 |
+| [0011](0011-five-languages.md) | Five languages from the start | accepted | 2026-12-24 |
+| [0012](0012-api-contract.md) | One API contract with stable codes | accepted | 2026-12-24 |
+| [0013](0013-measurements-in-logs.md) | Measurements as log lines | accepted | 2026-12-25 |
+| [0014](0014-brand-ownership.md) | One manifest owns the brand | accepted | 2026-12-25 |
+
+Images (SkiaSharp), report export (OpenXML) and QR codes get their records with the cards that introduce them.

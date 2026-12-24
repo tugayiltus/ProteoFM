@@ -1,0 +1,42 @@
+# ADR-0010: Tests against real servers
+
+**Date**: 2026-12-24
+**Status**: accepted
+**Deciders**: Tugay İLTUŞ
+
+## Context
+
+Isolation, leases and sign-in depend on the behaviour of PostgreSQL, LDAP and browsers. Imitations of them pass tests that the real ones fail.
+
+## Decision
+
+xUnit 3 with Testcontainers starts PostgreSQL and LDAP servers. ArchUnitNET checks references. Vitest tests the client, and Playwright with axe tests pages in Chromium and WebKit. `Otp.NET` creates second-factor codes in tests only. `tools/test-deployment.sh` tests the installed containers. `tools/verify.sh` runs everything, and the workflow in `.github/workflows/verify.yml` calls the same script.
+
+Implemented in `ec8e017` and later commits.
+
+## Alternatives Considered
+
+### Alternative 1: In-memory database
+- **Pros**: Fast, no Docker
+- **Cons**: No policies, no locks, other SQL
+- **Why not**: It cannot show the errors that matter here
+
+### Alternative 2: Cypress
+- **Pros**: Good tools for the author
+- **Cons**: No real WebKit
+- **Why not**: Phones of Apple use WebKit
+
+## Consequences
+
+### Positive
+- The same command decides on every machine.
+
+### Negative
+- Docker is needed, and a complete run takes about five minutes.
+
+### Risks
+- Tests that depend on time can fail by chance. Time comes from a clock that tests control.
+
+## Verification
+
+- The complete run passes locally. The workflow has not run on GitHub yet, because nothing is published.
