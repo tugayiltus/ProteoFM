@@ -22,6 +22,13 @@ public interface IOutboxConsumer
     Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken);
 }
 
+/// <summary>What an operator watches: a growing age or delay means that the workers do not keep up.</summary>
+/// <param name="Waiting">Events that are not delivered yet and have attempts left.</param>
+/// <param name="OldestAge">The time since the oldest of them happened.</param>
+/// <param name="Lag">How long the most overdue of them has been due.</param>
+/// <param name="DeadLetters">Events without attempts left, which includes mail that could not be sent.</param>
+public sealed record OutboxStatus(int Waiting, TimeSpan OldestAge, TimeSpan Lag, int DeadLetters);
+
 /// <summary>Leases events and hands them to their consumers. Any number of workers can run at once.</summary>
 public sealed partial class OutboxProcessor(
     IServiceScopeFactory scopes, TimeProvider clock, ILogger<OutboxProcessor> logger)
@@ -47,6 +54,30 @@ public sealed partial class OutboxProcessor(
         }
 
         return messages.Count;
+    }
+
+    /// <summary>Counts over all organizations, so it names none of them.</summary>
+    public async Task<OutboxStatus> GetStatusAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        var now = clock.GetUtcNow();
+        var events = context.Outbox.IgnoreQueryFilters();
+        var open = events.Where(row => row.ProcessedAt == null && row.DeadLetteredAt == null);
+        var waiting = await open.GroupBy(_ => 1)
+            .Select(rows => new
+            {
+                Count = rows.Count(),
+                Oldest = rows.Min(row => row.OccurredAt),
+                Due = rows.Min(row => row.AvailableAt),
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+        var deadLetters = await events.CountAsync(row => row.DeadLetteredAt != null, cancellationToken);
+        return waiting is null
+            ? new OutboxStatus(0, TimeSpan.Zero, TimeSpan.Zero, deadLetters)
+            : new OutboxStatus(waiting.Count, Since(waiting.Oldest), Since(waiting.Due), deadLetters);
+
+        TimeSpan Since(DateTimeOffset time) => now > time ? now - time : TimeSpan.Zero;
     }
 
     private static TimeSpan GetDelay(int attempts)

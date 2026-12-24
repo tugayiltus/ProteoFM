@@ -921,6 +921,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasDatabaseName("ix_outbox_available_at")
                         .HasFilter("processed_at IS NULL AND dead_lettered_at IS NULL");
 
+                    b.HasIndex("DeadLetteredAt")
+                        .HasDatabaseName("ix_outbox_dead_lettered_at")
+                        .HasFilter("dead_lettered_at IS NOT NULL");
+
                     b.HasIndex("TenantId", "Type", "DeduplicationKey")
                         .IsUnique()
                         .HasDatabaseName("ix_outbox_tenant_id_type_deduplication_key");

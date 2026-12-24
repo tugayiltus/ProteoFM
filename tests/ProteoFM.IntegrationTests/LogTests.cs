@@ -27,6 +27,23 @@ public sealed class LogTests(DatabaseFixture database) : IDisposable
         Assert.DoesNotContain(log.Lines, line => line.Contains(SignInCode, StringComparison.Ordinal));
     }
 
+    [Fact]
+    public async Task ApiLogsTimeResultAndTraceOfARequestWithoutItsIdentifiers()
+    {
+        using var log = new RecordingLog();
+        await using var api = new ApiHost(database, keys);
+        await using var recorded = api.WithWebHostBuilder(host => host.ConfigureLogging(logging => logging.AddProvider(log)));
+        using var client = recorded.CreateClient();
+        var organization = Guid.NewGuid();
+
+        using var response = await client.GetAsync(
+            new Uri($"https://localhost/api/v1/orgs/{organization}/auth-providers"), TestContext.Current.CancellationToken);
+
+        var line = Assert.Single(log.Lines, line => line.StartsWith("GET /api/v1/orgs/{orgId", StringComparison.Ordinal));
+        Assert.Matches(@"/auth-providers/? 401 [0-9.]+ ms, trace [0-9a-f]{32} $", line);
+        Assert.DoesNotContain(log.Lines, line => line.Contains($"{organization}", StringComparison.Ordinal));
+    }
+
     private sealed class RecordingLog : ILoggerProvider, ILogger
     {
         public ConcurrentQueue<string> Lines { get; } = new();

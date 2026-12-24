@@ -254,6 +254,7 @@ internal sealed class PlatformConfiguration : IEntityTypeConfiguration<AuditEven
         builder.Property(row => row.LastError).HasMaxLength(Lengths.Error);
         builder.HasIndex(row => new { row.TenantId, row.Type, row.DeduplicationKey }).IsUnique();
         builder.HasIndex(row => row.AvailableAt).HasFilter("processed_at IS NULL AND dead_lettered_at IS NULL");
+        builder.HasIndex(row => row.DeadLetteredAt).HasFilter("dead_lettered_at IS NOT NULL");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 

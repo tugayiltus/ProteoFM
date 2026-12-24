@@ -128,6 +128,33 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task StatusTellsHowOldLateAndFailedEventsAre()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        var clock = new TestClock();
+        await using var worker = CreateWorker(clock, new RecordingConsumer("first") { Fails = _ => true });
+        var processor = worker.GetRequiredService<OutboxProcessor>();
+        await UseAllAttemptsAsync(worker, clock);
+        var before = await processor.GetStatusAsync(Token);
+
+        // Events carry the real time, so the second part starts with a clock that was not moved yet.
+        var later = new TestClock();
+        await using var second = CreateWorker(later, new RecordingConsumer("first") { Fails = _ => true });
+        processor = second.GetRequiredService<OutboxProcessor>();
+        await PublishAsync(organization);
+        later.Advance(TimeSpan.FromHours(3));
+        var waiting = await processor.GetStatusAsync(Token);
+        await UseAllAttemptsAsync(second, later);
+        var failed = await processor.GetStatusAsync(Token);
+
+        Assert.Equal(0, before.Waiting);
+        Assert.Equal(1, waiting.Waiting);
+        Assert.InRange(waiting.OldestAge, TimeSpan.FromHours(2.9), TimeSpan.FromHours(3.1));
+        Assert.InRange(waiting.Lag, TimeSpan.FromHours(2.9), TimeSpan.FromHours(3.1));
+        Assert.Equal(new OutboxStatus(0, TimeSpan.Zero, TimeSpan.Zero, before.DeadLetters + 1), failed);
+    }
+
+    [Fact]
     public async Task WorkerRoleCannotRewriteAnEvent()
     {
         var organization = await TestOrganization.CreateAsync(database);
@@ -179,6 +206,15 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
             + "attempts) VALUES ($1, $2, $3, '{}', $4, now(), now() - interval '1 second', 0)",
             id, organization.Id, EventType, $"{id}");
         return id;
+    }
+
+    private static async Task UseAllAttemptsAsync(ServiceProvider worker, TestClock clock)
+    {
+        for (var round = 0; round < OutboxProcessor.MaxAttempts; round++)
+        {
+            await DrainAsync(worker);
+            clock.Advance(TimeSpan.FromHours(2));
+        }
     }
 
     private static async Task DrainAsync(ServiceProvider worker)
