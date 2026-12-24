@@ -42,21 +42,43 @@ public sealed class CredentialCheck(UserManager<User> users)
             return CredentialResult.Invalid;
         }
 
+        var result = await CheckSecondFactorAsync(user, credentials.Code, credentials.RecoveryCode);
+        if (result == CredentialResult.Valid)
+        {
+            (await users.ResetAccessFailedCountAsync(user)).Require();
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Checks the second factor, if it is on, of somebody whose password is proven. Wrong codes count like wrong
+    /// passwords.
+    /// </summary>
+    public async Task<CredentialResult> CheckSecondFactorAsync(User user, string? code, string? recoveryCode)
+    {
+        ArgumentNullException.ThrowIfNull(user);
         if (user.TwoFactorEnabled)
         {
-            if (credentials is { Code: null, RecoveryCode: null })
+            if (await users.IsLockedOutAsync(user))
+            {
+                return CredentialResult.Invalid;
+            }
+
+            if (code is null && recoveryCode is null)
             {
                 return CredentialResult.MfaRequired;
             }
 
-            if (!await IsSecondFactorValidAsync(user, credentials))
+            if (!await IsSecondFactorValidAsync(user, code, recoveryCode))
             {
                 (await users.AccessFailedAsync(user)).Require();
                 return CredentialResult.MfaInvalid;
             }
+
+            (await users.ResetAccessFailedCountAsync(user)).Require();
         }
 
-        (await users.ResetAccessFailedCountAsync(user)).Require();
         return CredentialResult.Valid;
     }
 
@@ -100,16 +122,16 @@ public sealed class CredentialCheck(UserManager<User> users)
         return true;
     }
 
-    private async Task<bool> IsSecondFactorValidAsync(User user, Credentials credentials)
+    private async Task<bool> IsSecondFactorValidAsync(User user, string? code, string? recoveryCode)
     {
-        if (credentials.Code is { } code)
+        if (code is not null)
         {
             return await UseCodeAsync(user, code);
         }
 
-        var recoveryCode = credentials.RecoveryCode?.Trim().ToUpperInvariant();
-        return !string.IsNullOrEmpty(recoveryCode)
-            && (await users.RedeemTwoFactorRecoveryCodeAsync(user, recoveryCode)).Succeeded;
+        var normalized = recoveryCode?.Trim().ToUpperInvariant();
+        return !string.IsNullOrEmpty(normalized)
+            && (await users.RedeemTwoFactorRecoveryCodeAsync(user, normalized)).Succeeded;
     }
 }
 

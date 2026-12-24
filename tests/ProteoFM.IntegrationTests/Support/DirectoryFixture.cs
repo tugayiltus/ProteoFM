@@ -85,6 +85,16 @@ public sealed class DirectoryServer : IAsyncDisposable
     /// <summary>Nothing listens here.</summary>
     public const string ClosedAddress = "localhost:9";
     private const string Assets = "/container/service/slapd/assets";
+
+    // Active Directory does this too: a name with an empty password gets success, but proves nothing.
+    private const string AcceptBindWithoutPassword =
+        """
+        dn: cn=config
+        changetype: modify
+        add: olcAllows
+        olcAllows: bind_anon_dn
+
+        """;
     private const int SecurePort = 636;
     private const int PlainPort = 389;
     private readonly string name;
@@ -103,6 +113,8 @@ public sealed class DirectoryServer : IAsyncDisposable
             .WithResourceMapping(Pem(authority.ExportCertificatePem()), new FileInfo($"{Assets}/certs/ca.crt"))
             .WithResourceMapping(Pem(certificate.ExportCertificatePem()), new FileInfo($"{Assets}/certs/ldap.crt"))
             .WithResourceMapping(Pem(key.ExportPkcs8PrivateKeyPem()), new FileInfo($"{Assets}/certs/ldap.key"))
+            .WithResourceMapping(
+                Pem(AcceptBindWithoutPassword), new FileInfo($"{Assets}/config/bootstrap/ldif/custom/40-bind.ldif"))
             .WithResourceMapping(
                 Pem(People()), new FileInfo($"{Assets}/config/bootstrap/ldif/custom/50-people.ldif"))
             .WithCommand("--copy-service")

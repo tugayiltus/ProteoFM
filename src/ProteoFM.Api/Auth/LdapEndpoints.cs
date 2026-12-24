@@ -4,7 +4,11 @@ using ProteoFM.Modules.Identity.Federation;
 
 namespace ProteoFM.Api.Auth;
 
-internal sealed record DirectorySignInRequest(string Login, string Password);
+/// <param name="Login">The login in the directory.</param>
+/// <param name="Password">The password in the directory.</param>
+/// <param name="Code">The code of the second factor of the ProteoFM account, if it is on.</param>
+/// <param name="RecoveryCode">A recovery code instead of the second factor.</param>
+internal sealed record DirectorySignInRequest(string Login, string Password, string? Code, string? RecoveryCode);
 
 /// <param name="Password">The local password.</param>
 /// <param name="Code">The code of the second factor, if it is on.</param>
@@ -29,7 +33,9 @@ internal static class LdapEndpoints
         Guid providerId, DirectorySignInRequest request, HttpContext http, DirectorySignIn signIn,
         SessionService sessions, CancellationToken cancellationToken)
     {
-        var (key, error) = await signIn.SignInAsync(providerId, request.Login, request.Password, cancellationToken);
+        var (key, error) = await signIn.SignInAsync(
+            providerId, request.Login, new Credentials(request.Password, request.Code, request.RecoveryCode),
+            cancellationToken);
         if (key is null)
         {
             return ApiProblem.Create(StatusOf(error!, StatusCodes.Status401Unauthorized), error!);

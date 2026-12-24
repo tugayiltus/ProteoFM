@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Concurrent;
 using System.DirectoryServices.Protocols;
 using System.Globalization;
@@ -18,7 +19,8 @@ internal sealed record LdapTestResult(string? Code, string? AuthorityKey, Proven
 /// Checks people against an LDAP directory. The client library blocks its thread, so each provider gets only a few
 /// threads at a time. A directory that hangs cannot stop the sign-ins of others.
 /// </summary>
-public sealed partial class LdapDirectory(IOptions<FederationOptions> options, ILogger<LdapDirectory> logger)
+public sealed partial class LdapDirectory(
+    IOptions<FederationOptions> options, ApprovedDestinations destinations, ILogger<LdapDirectory> logger)
 {
     private const int ParallelPerProvider = 8;
     private const int InvalidCredentials = 49;
@@ -32,6 +34,7 @@ public sealed partial class LdapDirectory(IOptions<FederationOptions> options, I
     private const string CommonNameAttribute = "cn";
     private const string NamingContextsAttribute = "namingContexts";
     private const string Unreachable = "unreachable";
+    private const string NotApproved = "destination_not_approved";
     private const string TlsFailed = "tls_failed";
     private const string ClientRejected = "client_rejected";
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(3);
@@ -51,8 +54,6 @@ public sealed partial class LdapDirectory(IOptions<FederationOptions> options, I
     {
         var settings = provider.Settings.Ldap!;
 
-        // A directory answers a bind without a password with success, although nobody has proved anything.
-        ArgumentException.ThrowIfNullOrWhiteSpace(password);
         return RunAsync(provider, secret, (connection, server) =>
         {
             var person = FindPerson(connection, settings, login) is { } found
@@ -191,8 +192,20 @@ public sealed partial class LdapDirectory(IOptions<FederationOptions> options, I
         attribute == LdapSubjectKey.EntryUuid ? "entryUUID" : "objectGUID";
 
     /// <returns>False when the server refuses the password. Every other problem is an exception.</returns>
+    /// <summary>
+    /// A directory may answer a bind without a password with success, although nobody has proved anything. The
+    /// LDAP library ends a password at the first zero character, so such a password could arrive empty.
+    /// </summary>
+    internal static bool IsPassword([NotNullWhen(true)] string? password) =>
+        !string.IsNullOrWhiteSpace(password) && !password.Contains('\0', StringComparison.Ordinal);
+
     private static bool Accepts(LdapConnection connection, string name, string password)
     {
+        if (!IsPassword(password))
+        {
+            return false;
+        }
+
         try
         {
             connection.Bind(new NetworkCredential(name, password));
@@ -303,6 +316,15 @@ public sealed partial class LdapDirectory(IOptions<FederationOptions> options, I
                 foreach (var name in provider.Settings.Ldap!.Servers)
                 {
                     var server = ProviderValidation.ParseServer(name)!.Value;
+
+                    // The settings were checked when they were saved, but an operator may have removed the host since.
+                    if (!destinations.Allows(server.Host, server.Port))
+                    {
+                        LogProblem(logger, provider.Id, NotApproved, name, "not in Federation:ApprovedHosts");
+                        code = NotApproved;
+                        continue;
+                    }
+
                     if (!await IsReachableAsync(server, cancellationToken))
                     {
                         LogProblem(logger, provider.Id, Unreachable, name, "no connection");

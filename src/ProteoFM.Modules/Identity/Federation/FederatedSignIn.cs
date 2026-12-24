@@ -20,7 +20,8 @@ public sealed record ProvenIdentity(
 
 /// <summary>Turns a proven identity into a session, or into a request to link it.</summary>
 public sealed class FederatedSignIn(
-    ProteoDbContext context, ITenantSession session, SessionService sessions, EventRecorder events, TimeProvider clock)
+    ProteoDbContext context, ITenantSession session, SessionService sessions, CredentialCheck check,
+    EventRecorder events, TimeProvider clock)
 {
     public const string Failed = "auth.federation_failed";
     public const string Unavailable = "auth.provider_unavailable";
@@ -31,6 +32,37 @@ public sealed class FederatedSignIn(
 
     // Every sign-in of an organization would otherwise wait for the same provider row.
     private static readonly TimeSpan SuccessPrecision = TimeSpan.FromMinutes(1);
+
+    /// <summary>Checks the second factor of the person whom the identity belongs to, if there is one.</summary>
+    /// <returns>Valid also for an identity that belongs to nobody. The sign-in itself refuses it.</returns>
+    internal async Task<CredentialResult> CheckSecondFactorAsync(
+        FederatedProvider provider, ProvenIdentity identity, string? code, string? recoveryCode,
+        CancellationToken cancellationToken)
+    {
+        var owner = await session.ExecuteAsync(
+            new TenantScope(provider.TenantId, null),
+            token => context.ExternalIdentities
+                .Where(row => row.AuthorityKey == provider.AuthorityKey && row.SubjectId == identity.SubjectId)
+                .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(token),
+            cancellationToken);
+        if (owner is not { } userId)
+        {
+            return CredentialResult.Valid;
+        }
+
+        return await session.ExecuteAsync(new TenantScope(provider.TenantId, userId), async token =>
+        {
+            var user = await context.LockUserAsync(userId, token);
+            var result = await check.CheckSecondFactorAsync(user, code, recoveryCode);
+            if (result is CredentialResult.Invalid or CredentialResult.MfaInvalid)
+            {
+                events.Audit("session.rejected", "user", userId, actorUserId: null);
+            }
+
+            await context.SaveChangesAsync(token);
+            return result;
+        }, cancellationToken);
+    }
 
     /// <returns>The key of the new session, or the code of the problem.</returns>
     public async Task<(string? Key, string? Error)> SignInAsync(

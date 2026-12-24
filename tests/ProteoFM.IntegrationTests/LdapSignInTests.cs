@@ -47,6 +47,10 @@ public sealed class LdapSignInTests(DatabaseFixture database, DirectoryFixture d
     [InlineData("", DirectoryServer.PersonPassword)]
     [InlineData("*", DirectoryServer.PersonPassword)]
     [InlineData("pat)(uid=*", DirectoryServer.PersonPassword)]
+    [InlineData("pat", "\0")]
+    [InlineData("pat", "\0" + DirectoryServer.PersonPassword)]
+    [InlineData("pat", DirectoryServer.PersonPassword + "\0x")]
+    [InlineData("pat\0x", DirectoryServer.PersonPassword)]
     public async Task WrongCredentialsAllGetTheSameAnswer(string login, string password)
     {
         await using var api = CreateApi();
@@ -335,6 +339,73 @@ public sealed class LdapSignInTests(DatabaseFixture database, DirectoryFixture d
         Assert.Equal(HttpStatusCode.NoContent, linked.StatusCode);
 
         Assert.Equal(organization.AdminEmail, await ReadEmailAsync(api, provider));
+    }
+
+    [Fact]
+    public async Task DirectoryPasswordDoesNotReplaceTheSecondFactor()
+    {
+        await using var api = CreateApi();
+        var (organization, admin, provider) = await CreateAsync(api);
+        using var linked = await admin.Browser.PostAsync($"/api/v1/profile/identities/{provider}/ldap", new
+        {
+            password = TestOrganization.Password,
+            login = "pat",
+            directoryPassword = DirectoryServer.PersonPassword,
+        });
+        Assert.Equal(HttpStatusCode.NoContent, linked.StatusCode);
+        using var setup = await admin.Browser.PostAsync(
+            "/api/v1/profile/mfa/setup", new { password = TestOrganization.Password });
+        var key = (await setup.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+            .GetProperty("key").GetString()!;
+        using var enabled = await admin.Browser.PostAsync(
+            "/api/v1/profile/mfa/enable", new { code = AuthenticatorApp.ReadCode(key) });
+        Assert.Equal(HttpStatusCode.OK, enabled.StatusCode);
+
+        Assert.Equal((HttpStatusCode.Unauthorized, "auth.mfa_required"), await SignInWithCodeAsync(null));
+        Assert.Equal((HttpStatusCode.Unauthorized, "auth.mfa_invalid"), await SignInWithCodeAsync("000000"));
+        Assert.Equal(
+            (HttpStatusCode.NoContent, null), await SignInWithCodeAsync(AuthenticatorApp.ReadCode(key, 1)));
+
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            using var browser = api.CreateBrowser();
+            using var wrong = await browser.PostAsync(
+                "/api/v1/auth/local/sign-in",
+                new { organization = organization.Slug, email = organization.AdminEmail, password = "wrong" });
+            Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+        }
+
+        Assert.Equal(
+            (HttpStatusCode.Unauthorized, Rejected), await SignInWithCodeAsync(AuthenticatorApp.ReadCode(key, -1)));
+
+        async Task<(HttpStatusCode Status, string? Code)> SignInWithCodeAsync(string? code)
+        {
+            using var browser = api.CreateBrowser();
+            using var response = await browser.PostAsync(
+                Endpoint(provider), new { login = "pat", password = DirectoryServer.PersonPassword, code });
+            return (response.StatusCode, response.IsSuccessStatusCode ? null : await BrowserClient.ReadCodeAsync(response));
+        }
+    }
+
+    [Fact]
+    public async Task DirectoryThatIsNoLongerApprovedGetsNoPassword()
+    {
+        Guid provider;
+        await using (var before = CreateApi())
+        {
+            (_, _, provider) = await CreateAsync(before);
+            Assert.Equal(
+                (HttpStatusCode.Forbidden, NotLinked),
+                await SignInAsync(before, provider, "pat", DirectoryServer.PersonPassword));
+        }
+
+        var settings = directories.Settings
+            .Where(pair => !pair.Key.StartsWith("Federation:ApprovedHosts", StringComparison.Ordinal)).ToDictionary();
+        await using var after = new ApiHost(database, keys) { Settings = settings };
+
+        Assert.Equal(
+            (HttpStatusCode.ServiceUnavailable, Unavailable),
+            await SignInAsync(after, provider, "pat", DirectoryServer.PersonPassword));
     }
 
     public void Dispose()

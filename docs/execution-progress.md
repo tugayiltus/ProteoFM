@@ -76,4 +76,11 @@
   use it up, correct ones included.
 - Still open from section 05: nothing protects the last local emergency administrator from removal yet. No
   endpoint removes members or changes roles so far; the one that does must add the protection.
+- An automated security review of `cc7b454` found three real problems. Each got a failing test first:
+  - The LDAP library ends a password at the first zero character. `"\0"` became an empty password, which a directory
+    like Active Directory answers with success, so a known login was enough to sign in. Such passwords are refused now.
+  - A directory password signed in without the second factor of the ProteoFM account. It is asked for now. OpenID
+    Connect sign-in does not ask, because the provider is responsible for its own second factor.
+  - `Federation:ApprovedHosts` was checked only when settings were saved. It is checked before every connection now.
+- After these fixes `tools/verify.sh` passed: 4 architecture, 26 unit, 133 other integration and 33 LDAP tests.
 - Next: Task 7, the web shell.

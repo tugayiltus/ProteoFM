@@ -37,15 +37,29 @@ public sealed class DirectorySignIn(
 
     /// <returns>The key of the new session, or the code of the problem.</returns>
     public async Task<(string? Key, string? Error)> SignInAsync(
-        Guid providerId, string? login, string? password, CancellationToken cancellationToken)
+        Guid providerId, string? login, Credentials credentials, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(credentials);
         if (await FindAsync(providerId, cancellationToken) is not { } provider)
         {
             return (null, FederatedSignIn.Unavailable);
         }
 
-        var (identity, error) = await VerifyAsync(provider, login, password, cancellationToken);
-        return identity is null ? (null, error) : await signIn.SignInAsync(provider, identity, cancellationToken);
+        var (identity, error) = await VerifyAsync(provider, login, credentials.Password, cancellationToken);
+        if (identity is null)
+        {
+            return (null, error);
+        }
+
+        // A directory proves a password only, unlike an OpenID Connect provider with a second factor of its own.
+        return await signIn.CheckSecondFactorAsync(
+            provider, identity, credentials.Code, credentials.RecoveryCode, cancellationToken) switch
+        {
+            CredentialResult.Valid => await signIn.SignInAsync(provider, identity, cancellationToken),
+            CredentialResult.MfaRequired => (null, "auth.mfa_required"),
+            CredentialResult.MfaInvalid => (null, "auth.mfa_invalid"),
+            _ => (null, InvalidCredentials),
+        };
     }
 
     /// <summary>Links the directory account to the signed-in person, who proves both accounts.</summary>
@@ -75,8 +89,8 @@ public sealed class DirectorySignIn(
         FederatedProvider provider, string? login, string? password, CancellationToken cancellationToken)
     {
         var name = login?.Trim();
-        if (string.IsNullOrEmpty(name) || name.Length > MaxLoginLength
-            || string.IsNullOrWhiteSpace(password) || password.Length > MaxPasswordLength)
+        if (string.IsNullOrEmpty(name) || name.Length > MaxLoginLength || name.Contains('\0', StringComparison.Ordinal)
+            || !LdapDirectory.IsPassword(password) || password.Length > MaxPasswordLength)
         {
             return (null, InvalidCredentials);
         }
