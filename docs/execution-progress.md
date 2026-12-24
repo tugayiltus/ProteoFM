@@ -123,4 +123,37 @@ Task 8, deployment:
   and 80 Vitest tests, 52 Playwright tests, and 58 deployment checks.
 - Not tested: a public certificate, a real mail server with TLS, the hidden password prompt, and Linux as the host.
   There was no independent review.
-- Next: Task 9, CI, documents and the brand draft.
+
+Security fixes after Task 8 (`d0961ff`): a review of the authentication changes found three medium problems, which are
+fixed.
+
+Task 9, CI, documents and the brand draft (`4f35cf4`, `2ec6c58`, `52c2217`, `3747396`, `679c8bf`):
+
+- The workflow `.github/workflows/verify.yml` calls the scripts in `tools/`. It has never run on GitHub, because
+  nothing has been pushed.
+- 14 decision records, architecture diagrams, entity diagram, data dictionary, permission matrix, error catalogue, test
+  ledger, screen specifications, README, security policy, capabilities and a getting-started guide in five languages.
+  `tools/reference.sh` generates the database and permission references, and tests compare them with the code.
+- `branding/brand.json` is the source of the product name for the server and the web client. Three logo directions are
+  drafts. None is approved, and the interface shows the name as text.
+- `tools/server.sh demo` creates synthetic organizations.
+- Found by the reference tests and fixed: a text for an error code that the API never sends.
+- `tools/verify.sh` passed: 4 architecture, 26 unit, 144 other integration, 34 LDAP and 93 Vitest tests, 52 Playwright
+  tests and the deployment test. The browser test for changing the organization and signing out came after that run.
+  The deployment test passed with it (70 checks), and so did lint and the Vitest tests.
+- Not tested: the workflow on GitHub, the texts by native speakers, a screen reader. There was no independent review.
+- Open for Tugay: the logo direction and the licence.
+
+Task 10, F0-T, on 2026-12-25 with commit `679c8bf`, macOS on Apple silicon:
+
+- `tools/test-clean-install.sh` cloned the repository and followed the commands of the README twice, each time with new
+  secrets and empty databases. Both installations passed, with 76 checks each and no manual step.
+- Each run covers the first administrator without an external service, three organizations that see only themselves,
+  a restart that keeps data and sessions, and the browser journey in Chromium and WebKit: sign-in, profile change,
+  delivered mail, choice of the organization and sign-out.
+- Two LDAP and two OIDC providers at the same time are proven by `TwoDirectoriesAndTwoIssuersWorkInOneOrganizationAtOnce`
+  against test servers. No live provider was used.
+- The browser test for the choice of the organization fails without the second membership.
+- Not proven: CI on GitHub and Linux as the host. The brand is a draft.
+
+F0 is complete. Next: K1, plan `docs/superpowers/plans/2026-12-25-k1-identity-and-master-data.md`.

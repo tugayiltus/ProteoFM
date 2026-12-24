@@ -40,5 +40,5 @@ Each task starts with failing tests, ends with a passing gate, one review and a 
 - [x] **6. Federation.** Several LDAP and OIDC providers per tenant, configuration revisions, encrypted secrets. Check: section 05 acceptance on two LDAP and two OIDC fixtures.
 - [x] **7. Web shell.** Astryx shell, sign-in, tenant selector, profile, development form and 200-row table, five locales, generated API types. Check: type check, lint, Vitest, Playwright Chromium and WebKit, axe.
 - [x] **8. Deployment.** Compose, Caddy with TLS and rate limit, Mailpit, SeaweedFS, health checks, generated secrets. Check: cold start and restart keep data.
-- [ ] **9. CI, documents, brand.** Workflow, ADRs, ERD, data dictionary, permission matrix, error catalogue, ledger, screen specifications, brand draft. Check: `tools/verify.sh` exits 0.
-- [ ] **10. F0-T.** Clean installation twice on empty databases, results recorded.
+- [x] **9. CI, documents, brand.** Workflow, ADRs, ERD, data dictionary, permission matrix, error catalogue, ledger, screen specifications, brand draft. Check: `tools/verify.sh` exits 0.
+- [x] **10. F0-T.** Clean installation twice on empty databases, results recorded.
