@@ -93,17 +93,8 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
     public Task<bool> EndAsync(ActiveSession active, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
-        return session.ExecuteAsync(new TenantScope(active.TenantId, active.UserId), async token =>
-        {
-            if (await context.Sessions.Where(row => row.Id == active.Id).ExecuteDeleteAsync(token) == 0)
-            {
-                return false;
-            }
-
-            events.Audit("session.ended", "session", active.Id, active.UserId);
-            await context.SaveChangesAsync(token);
-            return true;
-        }, cancellationToken);
+        return session.ExecuteAsync(
+            new TenantScope(active.TenantId, active.UserId), token => DeleteAsync(active, token), cancellationToken);
     }
 
     /// <summary>Ends the sessions of a person in every organization, inside the running tenant session.</summary>
@@ -133,19 +124,35 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
             return (SwitchOutcome.ReauthenticationRequired, null);
         }
 
-        // Ending comes first: a session that was revoked or exchanged meanwhile must not start another one.
-        // A crash in between signs the person out, which is the safe side.
-        if (!await EndAsync(active, cancellationToken))
+        return await session.ExecuteAsync<(SwitchOutcome, string?)>(
+            new TenantScope(active.TenantId, active.UserId), async token =>
+            {
+                // Account changes lock the account before they end its sessions. Without the same lock,
+                // the new session could start unseen and outlive the change.
+                await context.LockUserAsync(active.UserId, token);
+
+                // A session that was revoked or exchanged meanwhile must not start another one.
+                if (!await DeleteAsync(active, token))
+                {
+                    return (SwitchOutcome.SessionEnded, null);
+                }
+
+                await session.MoveToAsync(organizationId, token);
+                var key = Start(organizationId, active.UserId, null, active.ExpiresAt);
+                await context.SaveChangesAsync(token);
+                return (SwitchOutcome.Switched, key);
+            }, cancellationToken);
+    }
+
+    private async Task<bool> DeleteAsync(ActiveSession active, CancellationToken cancellationToken)
+    {
+        if (await context.Sessions.Where(row => row.Id == active.Id).ExecuteDeleteAsync(cancellationToken) == 0)
         {
-            return (SwitchOutcome.SessionEnded, null);
+            return false;
         }
 
-        var key = await session.ExecuteAsync(target, async token =>
-        {
-            var started = Start(organizationId, active.UserId, null, active.ExpiresAt);
-            await context.SaveChangesAsync(token);
-            return started;
-        }, CancellationToken.None);
-        return (SwitchOutcome.Switched, key);
+        events.Audit("session.ended", "session", active.Id, active.UserId);
+        await context.SaveChangesAsync(cancellationToken);
+        return true;
     }
 }

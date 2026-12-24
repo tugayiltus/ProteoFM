@@ -75,6 +75,31 @@ public sealed class AccountSecurityTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task BlankRecoveryCodeNeverWorks()
+    {
+        await using var api = new ApiHost(database, keys);
+        var organization = await TestOrganization.CreateAsync(database);
+        using var browser = await SignInAsync(api, organization);
+        var (_, codes) = await EnableAsync(browser);
+        var password = TestOrganization.Password;
+
+        // An empty list of codes is stored as an empty text, which must not match an empty answer.
+        foreach (var recoveryCode in codes)
+        {
+            var next = password == NewPassword ? TestOrganization.Password : NewPassword;
+            using var used = await browser.PutAsync(
+                "/api/v1/profile/password", new { currentPassword = password, newPassword = next, recoveryCode });
+            Assert.Equal(HttpStatusCode.NoContent, used.StatusCode);
+            password = next;
+        }
+
+        Assert.Equal(TestOrganization.Password, password);
+        using var visitor = api.CreateBrowser();
+        await AssertRejectedAsync(visitor, organization, new { recoveryCode = "" }, "auth.mfa_invalid");
+        await AssertRejectedAsync(visitor, organization, new { recoveryCode = " " }, "auth.mfa_invalid");
+    }
+
+    [Fact]
     public async Task DatabaseHoldsNoReadableSecret()
     {
         await using var api = new ApiHost(database, keys);

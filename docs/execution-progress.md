@@ -35,4 +35,7 @@
   deployment must protect that directory. Mail needs `Mail:Host`, `Mail:From` and `Mail:PublicUrl`.
 - `Otp.NET` is a test-only dependency: it plays the authenticator app, so the tests do not share code with
   the product. MailKit and `Otp.NET` need their ADR rows in Task 9.
+- A security review of Task 5b found three problems, now fixed with tests: a blank recovery code caused a server
+  error, a password reset cleared the lock of the second factor, and an organization switch could outlive a
+  password change made at the same moment. A switch is now one transaction that locks the account.
 - Next: Task 6, federation with LDAP and OIDC.

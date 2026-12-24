@@ -36,9 +36,14 @@ public sealed class AccountRecoveryService(
             RequireToken(result);
             AccountChanges.RequireAccepted(result);
 
-            // Whoever reads the mailbox has proved more than the attempts that caused the lock.
-            (await users.SetLockoutEndDateAsync(user, null)).Require();
-            (await users.ResetAccessFailedCountAsync(user)).Require();
+            // Whoever reads the mailbox has proved more than the attempts at the password that caused the lock.
+            // The mailbox proves nothing about the second factor, so those attempts keep counting.
+            if (!user.TwoFactorEnabled)
+            {
+                (await users.SetLockoutEndDateAsync(user, null)).Require();
+                (await users.ResetAccessFailedCountAsync(user)).Require();
+            }
+
             await changes.RecordAsync(user, "password.reset", null, token);
         }, cancellationToken);
 

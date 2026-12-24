@@ -8,6 +8,9 @@ public interface ITenantSession
     Task<T> ExecuteAsync<T>(
         TenantScope scope, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken);
 
+    /// <summary>Continues the running transaction in another organization of the same person.</summary>
+    Task MoveToAsync(Guid tenantId, CancellationToken cancellationToken);
+
     /// <summary>Reads the one row a caller can name before the tenant is known.</summary>
     Task<T> LookUpAsync<T>(LookupKey key, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken);
 }
@@ -39,16 +42,9 @@ public sealed class TenantSession(ProteoDbContext context, TenantContext current
         }
 
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-        var tenantId = scope.TenantId.ToString();
-        var userId = scope.UserId?.ToString() ?? string.Empty;
-
-        // The third argument keeps both values inside this transaction, so a pooled connection forgets them.
-        await context.Database.ExecuteSqlAsync(
-            $"SELECT set_config('app.tenant_id', {tenantId}, true), set_config('app.user_id', {userId}, true)",
-            cancellationToken);
-        current.Current = scope;
         try
         {
+            await EnterAsync(scope, cancellationToken);
             var result = await work(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return result;
@@ -57,6 +53,16 @@ public sealed class TenantSession(ProteoDbContext context, TenantContext current
         {
             current.Current = null;
         }
+    }
+
+    public Task MoveToAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        if (current.Current is not { UserId: { } userId } || context.ChangeTracker.HasChanges())
+        {
+            throw new InvalidOperationException("Only a person with no unsaved changes can move to another organization.");
+        }
+
+        return EnterAsync(new TenantScope(tenantId, userId), cancellationToken);
     }
 
     public async Task<T> LookUpAsync<T>(
@@ -69,5 +75,17 @@ public sealed class TenantSession(ProteoDbContext context, TenantContext current
         var result = await work(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return result;
+    }
+
+    private async Task EnterAsync(TenantScope scope, CancellationToken cancellationToken)
+    {
+        var tenantId = scope.TenantId.ToString();
+        var userId = scope.UserId?.ToString() ?? string.Empty;
+
+        // The third argument keeps both values inside this transaction, so a pooled connection forgets them.
+        await context.Database.ExecuteSqlAsync(
+            $"SELECT set_config('app.tenant_id', {tenantId}, true), set_config('app.user_id', {userId}, true)",
+            cancellationToken);
+        current.Current = scope;
     }
 }

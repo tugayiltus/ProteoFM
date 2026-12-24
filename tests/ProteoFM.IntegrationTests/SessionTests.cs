@@ -1,4 +1,5 @@
 using System.Net;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -73,6 +74,30 @@ public sealed class SessionTests(DatabaseFixture database) : IDisposable
             _ => browser.PostAsync(SwitchOrganization, new { organizationId = organization.Id })));
 
         Assert.Equal(1L, await organization.ExecuteAsync(
+            "SELECT count(*) FROM identity.sessions WHERE tenant_id = $1", organization.Id));
+    }
+
+    [Fact]
+    public async Task SwitchDoesNotOutliveAPasswordChangeAtTheSameTime()
+    {
+        await using var api = new ApiHost(database, keys);
+        var organization = await TestOrganization.CreateAsync(database);
+        using var browser = await SignInAdminAsync(api, organization);
+        await using var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+        await using var change = await connection.BeginTransactionAsync(TestContext.Current.CancellationToken);
+
+        // A password change locks the account first and ends the sessions afterwards.
+        await RunAsync(connection, "SELECT id FROM identity.users WHERE email = $1 FOR UPDATE", organization.AdminEmail);
+        var switching = browser.PostAsync(SwitchOrganization, new { organizationId = organization.Id });
+        await Task.WhenAny(switching, Task.Delay(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken));
+        await RunAsync(
+            connection, "DELETE FROM identity.sessions WHERE user_id = (SELECT id FROM identity.users WHERE email = $1)",
+            organization.AdminEmail);
+        await change.CommitAsync(TestContext.Current.CancellationToken);
+
+        using var response = await switching;
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(0L, await organization.ExecuteAsync(
             "SELECT count(*) FROM identity.sessions WHERE tenant_id = $1", organization.Id));
     }
 
@@ -178,6 +203,12 @@ public sealed class SessionTests(DatabaseFixture database) : IDisposable
     }
 
     public void Dispose() => Directory.Delete(keys, recursive: true);
+
+    private static async Task RunAsync(NpgsqlConnection connection, string sql, string email)
+    {
+        await using var command = new NpgsqlCommand(sql, connection) { Parameters = { new() { Value = email } } };
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+    }
 
     private static async Task<HttpStatusCode> StatusAsync(BrowserClient browser)
     {

@@ -100,11 +100,17 @@ public sealed class CredentialCheck(UserManager<User> users)
         return true;
     }
 
-    private async Task<bool> IsSecondFactorValidAsync(User user, Credentials credentials) =>
-        credentials.Code is { } code
-            ? await UseCodeAsync(user, code)
-            : (await users.RedeemTwoFactorRecoveryCodeAsync(
-                user, credentials.RecoveryCode!.Trim().ToUpperInvariant())).Succeeded;
+    private async Task<bool> IsSecondFactorValidAsync(User user, Credentials credentials)
+    {
+        if (credentials.Code is { } code)
+        {
+            return await UseCodeAsync(user, code);
+        }
+
+        var recoveryCode = credentials.RecoveryCode?.Trim().ToUpperInvariant();
+        return !string.IsNullOrEmpty(recoveryCode)
+            && (await users.RedeemTwoFactorRecoveryCodeAsync(user, recoveryCode)).Succeeded;
+    }
 }
 
 internal static class IdentityResults

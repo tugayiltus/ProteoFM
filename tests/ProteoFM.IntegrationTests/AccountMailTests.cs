@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.Extensions.Hosting;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
@@ -62,6 +64,38 @@ public sealed class AccountMailTests(DatabaseFixture database, MailFixture mail)
 
         // The owner of the address learns about a change that somebody else may have made.
         await mail.WaitAsync(organization.AdminEmail, 2);
+        await worker.StopAsync(Token);
+    }
+
+    [Fact]
+    public async Task ResetDoesNotGiveNewAttemptsAtTheSecondFactor()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        await using var api = new ApiHost(database, keys);
+        using var worker = await StartWorkerAsync();
+        using var browser = await SignInAsync(api, organization, organization.AdminEmail);
+        using var setup = await browser.PostAsync(
+            "/api/v1/profile/mfa/setup", new { password = TestOrganization.Password });
+        var key = (await setup.Content.ReadFromJsonAsync<JsonElement>(Token)).GetProperty("key").GetString()!;
+        using var enabled = await browser.PostAsync(
+            "/api/v1/profile/mfa/enable", new { code = AuthenticatorApp.ReadCode(key) });
+        Assert.Equal(HttpStatusCode.OK, enabled.StatusCode);
+        await mail.WaitAsync(organization.AdminEmail, 1);
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            using var wrong = await SignInWithCodeAsync(browser, organization, TestOrganization.Password, "000000");
+            Assert.Equal("auth.mfa_invalid", await BrowserClient.ReadCodeAsync(wrong));
+        }
+
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+        var link = (await mail.WaitAsync(organization.AdminEmail, 2))[0].ReadLink("/reset-password");
+        using var reset = await browser.PostAsync(
+            Reset, new { organization = organization.Slug, userId = link["user"], token = link["token"], newPassword = NewPassword });
+        Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
+
+        using var locked = await SignInWithCodeAsync(
+            browser, organization, NewPassword, AuthenticatorApp.ReadCode(key, 1));
+        Assert.Equal("auth.invalid_credentials", await BrowserClient.ReadCodeAsync(locked));
         await worker.StopAsync(Token);
     }
 
@@ -185,6 +219,12 @@ public sealed class AccountMailTests(DatabaseFixture database, MailFixture mail)
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         return browser;
     }
+
+    private static Task<HttpResponseMessage> SignInWithCodeAsync(
+        BrowserClient browser, TestOrganization organization, string password, string code) =>
+        browser.PostAsync(
+            "/api/v1/auth/local/sign-in",
+            new { organization = organization.Slug, email = organization.AdminEmail, password, code });
 
     private static async Task RequestAsync(
         BrowserClient browser, string path, TestOrganization organization, string email)
