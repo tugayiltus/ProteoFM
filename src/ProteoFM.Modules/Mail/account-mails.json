@@ -11,6 +11,10 @@
     "securityChanged": {
       "subject": "Your sign-in settings were changed",
       "body": "The password or the two-step verification of your ProteoFM account was changed. Other devices were signed out.\n\nIf this was not you, reset your password now and tell your administrator.\n"
+    },
+    "identityLinked": {
+      "subject": "A company sign-in was linked to your account",
+      "body": "An administrator linked a sign-in from your organization's identity provider to your ProteoFM account. Whoever uses that sign-in can open your account in this organization.\n\nIf you did not expect this, tell your administrator. You can remove the link in your security settings.\n"
     }
   },
   "tr": {
@@ -25,6 +29,10 @@
     "securityChanged": {
       "subject": "Oturum açma ayarlarınız değişti",
       "body": "ProteoFM hesabınızın parolası veya iki adımlı doğrulaması değişti. Diğer cihazlardaki oturumlar kapatıldı.\n\nBunu siz yapmadıysanız parolanızı hemen sıfırlayın ve yöneticinize haber verin.\n"
+    },
+    "identityLinked": {
+      "subject": "Hesabınıza kurumsal giriş bağlandı",
+      "body": "Bir yönetici, kurumunuzun kimlik sağlayıcısındaki bir girişi ProteoFM hesabınıza bağladı. O girişi kullanan kişi bu kurumda hesabınızı açabilir.\n\nBunu beklemiyorsanız yöneticinize haber verin. Bağlantıyı güvenlik ayarlarınızdan kaldırabilirsiniz.\n"
     }
   },
   "de": {
@@ -39,6 +47,10 @@
     "securityChanged": {
       "subject": "Ihre Anmeldeeinstellungen wurden geändert",
       "body": "Das Passwort oder die Bestätigung in zwei Schritten Ihres ProteoFM-Kontos wurde geändert. Andere Geräte wurden abgemeldet.\n\nWenn Sie das nicht waren, setzen Sie Ihr Passwort sofort zurück und informieren Sie Ihren Administrator.\n"
+    },
+    "identityLinked": {
+      "subject": "Eine Firmenanmeldung wurde mit Ihrem Konto verknüpft",
+      "body": "Ein Administrator hat eine Anmeldung beim Identitätsanbieter Ihrer Organisation mit Ihrem ProteoFM-Konto verknüpft. Wer diese Anmeldung benutzt, kann Ihr Konto in dieser Organisation öffnen.\n\nWenn Sie das nicht erwartet haben, informieren Sie Ihren Administrator. Sie können die Verknüpfung in Ihren Sicherheitseinstellungen entfernen.\n"
     }
   },
   "fr": {
@@ -53,6 +65,10 @@
     "securityChanged": {
       "subject": "Vos paramètres de connexion ont changé",
       "body": "Le mot de passe ou la validation en deux étapes de votre compte ProteoFM a été modifié. Les autres appareils ont été déconnectés.\n\nSi ce n'était pas vous, réinitialisez votre mot de passe immédiatement et prévenez votre administrateur.\n"
+    },
+    "identityLinked": {
+      "subject": "Une connexion d'entreprise a été liée à votre compte",
+      "body": "Un administrateur a lié une connexion du fournisseur d'identité de votre organisation à votre compte ProteoFM. Toute personne qui utilise cette connexion peut ouvrir votre compte dans cette organisation.\n\nSi vous ne vous y attendiez pas, prévenez votre administrateur. Vous pouvez supprimer ce lien dans vos paramètres de sécurité.\n"
     }
   },
   "es": {
@@ -67,6 +83,10 @@
     "securityChanged": {
       "subject": "Se ha cambiado su configuración de inicio de sesión",
       "body": "Se ha cambiado la contraseña o la verificación en dos pasos de su cuenta de ProteoFM. Se ha cerrado la sesión en los demás dispositivos.\n\nSi no ha sido usted, restablezca su contraseña ahora y avise a su administrador.\n"
+    },
+    "identityLinked": {
+      "subject": "Se ha vinculado un inicio de sesión corporativo a su cuenta",
+      "body": "Un administrador ha vinculado a su cuenta de ProteoFM un inicio de sesión del proveedor de identidad de su organización. Quien use ese inicio de sesión puede abrir su cuenta en esta organización.\n\nSi no lo esperaba, avise a su administrador. Puede eliminar el vínculo en su configuración de seguridad.\n"
     }
   }
 }

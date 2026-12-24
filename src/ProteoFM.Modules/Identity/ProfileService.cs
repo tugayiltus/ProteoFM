@@ -44,6 +44,13 @@ public sealed partial class ProfileService(
         var name = Validate(change);
         return session.ExecuteAsync(new TenantScope(active.TenantId, active.UserId), async token =>
         {
+            if (active.ProviderId is not null && await context.Memberships.IgnoreQueryFilters()
+                .AnyAsync(row => row.UserId == active.UserId && row.TenantId != active.TenantId && row.IsActive, token))
+            {
+                // The other organizations see the same profile. This one's identity provider has no say there.
+                throw new RejectedException(RejectionKind.Forbidden, "auth.reauthentication_required");
+            }
+
             await idempotency.EnterAsync(key, token);
             var user = await context.LockUserAsync(active.UserId, token);
             if (user.Version != change.Version)

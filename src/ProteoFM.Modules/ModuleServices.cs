@@ -112,7 +112,8 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, ProfileUpdatedConsumer>()
             .AddScoped<IOutboxConsumer, PasswordResetMail>()
             .AddScoped<IOutboxConsumer, EmailConfirmationMail>()
-            .AddScoped<IOutboxConsumer, SecurityChangedMail>();
+            .AddScoped<IOutboxConsumer, SecurityChangedMail>()
+            .AddScoped<IOutboxConsumer, IdentityLinkedMail>();
     }
 
     public static DbContextOptionsBuilder ConfigureDatabase(

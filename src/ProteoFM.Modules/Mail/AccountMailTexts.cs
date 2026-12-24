@@ -4,7 +4,8 @@ namespace ProteoFM.Modules.Mail;
 
 public sealed record MailText(string Subject, string Body);
 
-public sealed record AccountMailTexts(MailText PasswordReset, MailText EmailConfirmation, MailText SecurityChanged)
+public sealed record AccountMailTexts(
+    MailText PasswordReset, MailText EmailConfirmation, MailText SecurityChanged, MailText IdentityLinked)
 {
     public const string LinkPlaceholder = "{link}";
     private const string ResourceName = "ProteoFM.Modules.Mail.account-mails.json";

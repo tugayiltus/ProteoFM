@@ -41,8 +41,15 @@
 - Task 6a, OpenID Connect: organization administrators create, test, enable, edit and disable providers without
   a restart, route verified domains to them, and approve or reject the identities that ask for access. Members
   can link and unlink their own identity. `tools/verify.sh` passes with 127 integration tests.
-- Sixteen protections were removed in throwaway copies. Fifteen were caught by a test. The one that was not is
-  the provider name in the protected state: without it, the correlation cookie still refused the callback.
+- Fifteen protections were removed in throwaway copies, and a test failed for each of them. One part has no test
+  of its own: the provider name in the protected state, because the correlation cookie refuses such a callback too.
+- An automated security review of the commit found three real problems. Each got a failing test first and is fixed:
+  - Unlinking an identity could miss a session that started at the same moment, or one that started through another
+    provider entry for the same issuer. The identity row is now locked at sign-in, and unlinking ends every
+    federated session of the person in the organization.
+  - A session from one organization's provider could see the person's other organizations and change the profile that
+    they share. It now sees its own organization only, and changing a shared profile needs a local sign-in.
+  - A member did not hear about a link that an administrator approved. The member now gets a mail.
 - Not tested: a live Entra ID or other real OpenID Connect provider. The tests use an issuer of their own.
 - The deployment must list every provider host in `Federation:ApprovedHosts`; an empty list allows none. The
   operator confirms a domain with the migrator command `verify-domain --slug <slug> --domain <domain>`.

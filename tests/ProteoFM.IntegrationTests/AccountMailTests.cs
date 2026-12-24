@@ -23,6 +23,28 @@ public sealed class AccountMailTests(DatabaseFixture database, MailFixture mail)
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
+    public async Task MemberHearsAboutAnApprovedIdentity()
+    {
+        using var issuer = new OidcIssuer("mailed");
+        var organization = await TestOrganization.CreateAsync(database);
+        var email = $"pat@{organization.Slug}.test";
+        await organization.AddMemberAsync(email, Role.Requester);
+        await using var api = new ApiHost(database, keys) { Issuers = [issuer] };
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        var provider = await admin.CreateAsync(ProviderAdmin.Describe(issuer));
+        await organization.ExecuteAsync(
+            "INSERT INTO identity.identity_link_requests "
+            + "(id, tenant_id, provider_id, authority_key, subject_id, created_at, expires_at) "
+            + "VALUES (gen_random_uuid(), $1, $2, 'oidc:x', 'pat', now(), now() + interval '1 hour')",
+            organization.Id, provider);
+        using var worker = await StartWorkerAsync();
+
+        await admin.ApproveAsync(email);
+
+        Assert.Single(await mail.WaitAsync(email, 1));
+    }
+
+    [Fact]
     public async Task MailedLinkSetsANewPasswordOnceAndEndsEverySession()
     {
         var organization = await TestOrganization.CreateAsync(database);

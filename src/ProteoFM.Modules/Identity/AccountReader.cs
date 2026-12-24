@@ -26,7 +26,9 @@ public sealed class AccountReader(ProteoDbContext context, ITenantSession sessio
                 .Select(row => new AccountUser(row.Id, row.DisplayName, row.Email, row.Locale, row.TimeZone))
                 .SingleAsync(token);
             var organizations = await context.Memberships.IgnoreQueryFilters()
-                .Where(row => row.UserId == active.UserId && row.IsActive)
+                .Where(row => row.UserId == active.UserId && row.IsActive
+                    // An identity provider vouches for the person in its own organization only.
+                    && (active.ProviderId == null || row.TenantId == active.TenantId))
                 .Join(context.Tenants, row => row.TenantId, row => row.Id, (_, tenant) => tenant)
                 .OrderBy(row => row.Name).ThenBy(row => row.Id)
                 .Select(row => new AccountOrganization(row.Id, row.Slug, row.Name, row.DefaultLocale, row.TimeZone))

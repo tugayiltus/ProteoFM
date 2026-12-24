@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -11,6 +12,8 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
     private const string OwnIdentities = "/api/v1/profile/identities";
     private const string Failed = "/sign-in?error=auth.federation_failed";
     private const string Unavailable = "/sign-in?error=auth.provider_unavailable";
+    // Long enough for a request that does not wait to finish.
+    private static readonly TimeSpan LockObservation = TimeSpan.FromSeconds(2);
     private const string NotLinked = "/sign-in?error=auth.identity_not_linked";
     private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
     private readonly OidcIssuer issuer = new("first");
@@ -448,6 +451,117 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task UnlinkingEndsSessionsThatStartedThroughAReplacedProvider()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var first = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        using var moved = await admin.Browser.PutAsync($"{admin.Path}/{await FindProviderAsync(admin)}", new
+        {
+            name = "Moved",
+            settings = new { oidc = new { issuer = other.Issuer, clientId = OidcIssuer.ClientId } },
+            secret = other.ClientSecret,
+            revision = 1,
+        });
+        Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
+        var replacement = await admin.AddAsync(ProviderAdmin.Describe(issuer));
+        using var browser = api.CreateBrowser();
+        Assert.Equal("/", await SignInAsync(browser, replacement, issuer));
+        var identity = (await browser.GetJsonAsync(OwnIdentities)).EnumerateArray().Single()
+            .GetProperty("id").GetGuid();
+
+        using var unlinked = await browser.DeleteAsync($"{OwnIdentities}/{identity}");
+
+        Assert.Equal(HttpStatusCode.NoContent, unlinked.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
+    }
+
+    [Fact]
+    public async Task SignInWaitsForAnUnlinkThatIsNotFinished()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var linked = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        var provider = await FindProviderAsync(admin);
+        await using var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+        await using var unlink = await connection.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await RunAsync(connection, "DELETE FROM identity.external_identities WHERE tenant_id = $1", organization.Id);
+        using var browser = api.CreateBrowser();
+
+        var signIn = SignInAsync(browser, provider, issuer);
+        await Task.WhenAny(signIn, Task.Delay(LockObservation, TestContext.Current.CancellationToken));
+        Assert.False(signIn.IsCompleted);
+        await unlink.CommitAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(NotLinked, await signIn);
+    }
+
+    [Fact]
+    public async Task UnlinkEndsASessionThatStartsAtTheSameMoment()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        var identity = (await browser.GetJsonAsync(OwnIdentities)).EnumerateArray().Single()
+            .GetProperty("id").GetGuid();
+        await using var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+        await using var signIn = await connection.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await RunAsync(
+            connection, "SELECT 1 FROM identity.external_identities WHERE id = $1 FOR SHARE", identity);
+        await RunAsync(
+            connection,
+            "INSERT INTO identity.sessions (id, tenant_id, user_id, provider_id, key_hash, created_at, last_seen_at, "
+            + "expires_at) SELECT gen_random_uuid(), tenant_id, user_id, provider_id, sha256(key_hash), created_at, "
+            + "last_seen_at, expires_at FROM identity.sessions WHERE tenant_id = $1 AND provider_id IS NOT NULL",
+            organization.Id);
+
+        var unlink = browser.DeleteAsync($"{OwnIdentities}/{identity}");
+        await Task.WhenAny(unlink, Task.Delay(LockObservation, TestContext.Current.CancellationToken));
+        Assert.False(unlink.IsCompleted);
+        await signIn.CommitAsync(TestContext.Current.CancellationToken);
+
+        using var response = await unlink;
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(0L, await organization.ExecuteAsync(
+            "SELECT count(*) FROM identity.sessions WHERE tenant_id = $1 AND provider_id IS NOT NULL",
+            organization.Id));
+    }
+
+    [Fact]
+    public async Task ProviderOfOneOrganizationNeitherSeesNorChangesAnythingBeyondIt()
+    {
+        await using var api = CreateApi();
+        var (left, right) = (await TestOrganization.CreateAsync(database), await TestOrganization.CreateAsync(database));
+        var email = $"shared@{left.Slug}.test";
+        using var browser = await LinkAsync(
+            api, await ProviderAdmin.SignInAsync(api, left), left, issuer, email);
+        var profile = new { displayName = "New name", locale = "tr", timeZone = "Europe/Istanbul", version = 1 };
+        using var alone = await browser.PutAsync("/api/v1/profile", profile);
+        Assert.Equal(HttpStatusCode.OK, alone.StatusCode);
+        await right.AddMemberAsync(email, Role.Requester);
+
+        var seen = (await browser.GetJsonAsync("/api/v1/me")).GetProperty("organizations").EnumerateArray()
+            .Select(row => row.GetProperty("id").GetGuid());
+        using var changed = await browser.PutAsync("/api/v1/profile", profile with { version = 2 });
+        using var member = await browser.PostAsync("/api/v1/auth/organization", new { organizationId = right.Id });
+        using var stranger = await browser.PostAsync(
+            "/api/v1/auth/organization", new { organizationId = Guid.NewGuid() });
+
+        Assert.Equal([left.Id], seen);
+        Assert.Equal(HttpStatusCode.Forbidden, changed.StatusCode);
+        Assert.Equal("auth.reauthentication_required", await BrowserClient.ReadCodeAsync(changed));
+        Assert.Equal(member.StatusCode, stranger.StatusCode);
+        Assert.Equal("auth.reauthentication_required", await BrowserClient.ReadCodeAsync(member));
+        Assert.Equal("auth.reauthentication_required", await BrowserClient.ReadCodeAsync(stranger));
+        using var local = api.CreateBrowser();
+        using var signedIn = await local.SignInAsync(left.Slug, email, TestOrganization.Password);
+        Assert.Equal(2, (await local.GetJsonAsync("/api/v1/me")).GetProperty("organizations").GetArrayLength());
+    }
+
+    [Fact]
     public async Task AdministratorRemovesAnIdentityAndRejectsItsNextRequest()
     {
         await using var api = CreateApi();
@@ -479,6 +593,12 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         issuer.Dispose();
         other.Dispose();
         Directory.Delete(keys, recursive: true);
+    }
+
+    private static async Task RunAsync(NpgsqlConnection connection, string sql, Guid id)
+    {
+        await using var command = new NpgsqlCommand(sql, connection) { Parameters = { new() { Value = id } } };
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
     private static async Task<Uri> ChallengeAsync(BrowserClient browser, Guid provider, string returnUrl = "/") =>

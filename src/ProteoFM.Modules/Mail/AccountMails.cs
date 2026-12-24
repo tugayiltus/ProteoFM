@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Mail;
@@ -93,4 +94,14 @@ public sealed class SecurityChangedMail(AccountMailer mailer) : IOutboxConsumer
 
     public Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken) =>
         mailer.SendAsync(message, texts => texts.SecurityChanged, null, null, cancellationToken);
+}
+
+public sealed class IdentityLinkedMail(AccountMailer mailer) : IOutboxConsumer
+{
+    public string Name => "identity-linked-mail";
+
+    public string EventType => IdentityLinks.ApprovedEvent;
+
+    public Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken) =>
+        mailer.SendAsync(message, texts => texts.IdentityLinked, null, null, cancellationToken);
 }

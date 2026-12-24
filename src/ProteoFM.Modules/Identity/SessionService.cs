@@ -112,6 +112,14 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
         ActiveSession active, Guid organizationId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
+
+        // One organization's identity provider does not vouch for a person in another organization. This comes
+        // first, so that such a session learns nothing about other memberships.
+        if (active.ProviderId is not null)
+        {
+            return (SwitchOutcome.ReauthenticationRequired, null);
+        }
+
         var target = new TenantScope(organizationId, active.UserId);
         if (!await session.ExecuteAsync(
             target,
@@ -119,12 +127,6 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
             cancellationToken))
         {
             return (SwitchOutcome.NotAMember, null);
-        }
-
-        // One organization's identity provider does not vouch for a person in another organization.
-        if (active.ProviderId is not null)
-        {
-            return (SwitchOutcome.ReauthenticationRequired, null);
         }
 
         return await session.ExecuteAsync<(SwitchOutcome, string?)>(

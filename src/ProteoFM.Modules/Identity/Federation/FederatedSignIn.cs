@@ -51,8 +51,15 @@ public sealed class FederatedSignIn(
                     return (null, Failed);
                 }
 
+                // The lock makes a parallel unlink wait, so that it finds the session that starts here.
                 var userId = await context.ExternalIdentities
-                    .Where(row => row.AuthorityKey == provider.AuthorityKey && row.SubjectId == identity.SubjectId)
+                    .FromSql(
+                        $"""
+                        SELECT * FROM identity.external_identities
+                        WHERE tenant_id = {provider.TenantId} AND authority_key = {provider.AuthorityKey}
+                            AND subject_id = {identity.SubjectId}
+                        FOR SHARE
+                        """)
                     .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(token);
                 if (userId is null)
                 {

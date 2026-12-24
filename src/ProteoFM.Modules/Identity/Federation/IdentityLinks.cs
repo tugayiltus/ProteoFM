@@ -19,6 +19,9 @@ public sealed class IdentityLinks(
     ProteoDbContext context, ITenantSession session, OrganizationAccess access, UserManager<User> users,
     EventRecorder events, TimeProvider clock)
 {
+    /// <summary>An administrator decided for a member, so the member hears about it by mail.</summary>
+    public const string ApprovedEvent = "identity.link_approved";
+
     public Task<IReadOnlyList<LinkedIdentity>> ListOwnAsync(
         ActiveSession active, CancellationToken cancellationToken)
     {
@@ -109,8 +112,9 @@ public sealed class IdentityLinks(
             };
             context.Add(linked);
             events.Audit(
-                "identity.link_approved", "user", userId, active.UserId,
+                ApprovedEvent, "user", userId, active.UserId,
                 new { request.ProviderId, identityId = linked.Id });
+            events.Publish(ApprovedEvent, $"{linked.Id}", new AccountEvent(userId));
             await context.SaveOrRejectAsync(FederatedSignIn.LinkedElsewhere, token);
             return true;
         }, cancellationToken);
@@ -144,15 +148,20 @@ public sealed class IdentityLinks(
     private async Task<bool> UnlinkAsync(
         IQueryable<ExternalIdentity> found, Guid actorUserId, CancellationToken cancellationToken)
     {
-        var identity = await found.SingleOrDefaultAsync(cancellationToken) ?? throw NotFound();
-        context.Remove(identity);
-        await context.Sessions
-            .Where(row => row.UserId == identity.UserId && row.ProviderId == identity.ProviderId)
+        var identity = await found.AsNoTracking().SingleOrDefaultAsync(cancellationToken) ?? throw NotFound();
+        if (await found.ExecuteDeleteAsync(cancellationToken) == 0)
+        {
+            throw NotFound();
+        }
+
+        // The identity goes first: a parallel sign-in has either stored its session by now, or it finds no
+        // identity. Another provider entry can have taken over the issuer, so the session's entry proves nothing.
+        await context.Sessions.Where(row => row.UserId == identity.UserId && row.ProviderId != null)
             .ExecuteDeleteAsync(cancellationToken);
         events.Audit(
             "identity.unlinked", "user", identity.UserId, actorUserId,
             new { identity.ProviderId, identityId = identity.Id });
-        await context.SaveOrRejectAsync("version.conflict", cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
         return true;
     }
 }

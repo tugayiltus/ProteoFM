@@ -13,7 +13,7 @@ public sealed class AccountMailTextsTests
             Assert.Contains(AccountMailTexts.LinkPlaceholder, texts.PasswordReset.Body, StringComparison.Ordinal);
             Assert.Contains(AccountMailTexts.LinkPlaceholder, texts.EmailConfirmation.Body, StringComparison.Ordinal);
             Assert.All(
-                [texts.PasswordReset, texts.EmailConfirmation, texts.SecurityChanged],
+                [texts.PasswordReset, texts.EmailConfirmation, texts.SecurityChanged, texts.IdentityLinked],
                 text => Assert.False(string.IsNullOrWhiteSpace(text.Subject) || string.IsNullOrWhiteSpace(text.Body)));
         });
     }
