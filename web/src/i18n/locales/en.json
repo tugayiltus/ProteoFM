@@ -299,7 +299,6 @@
   "problem": {
     "network": "There is no connection to the server. Check your network and try again.",
     "unknown": "The request has failed. Try again.",
-    "account_verification_failed": "Confirm your email address first.",
     "antiforgery_invalid": "Your session has changed. Load the page again.",
     "auth_access_revoked": "Your access has ended. Sign in again.",
     "auth_federation_failed": "The sign-in was not accepted. Your administrator may have to approve it first.",

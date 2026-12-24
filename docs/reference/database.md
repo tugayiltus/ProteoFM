@@ -1,0 +1,356 @@
+# Database
+
+Created by `tools/reference.sh`. Do not edit it by hand. The notes come from `database-notes.json`.
+
+All times are UTC. `version` counts changes and refuses an edit that is based on an old one. Forced row-level security limits every table to one organization or one person (ADR-0003). The tables belong to the role `proteofm_owner`, which only the migrator uses.
+
+## Relationships
+
+```mermaid
+erDiagram
+  identity_auth_providers ||--o{ identity_auth_provider_domains : ""
+  platform_tenants ||--o{ identity_auth_providers : ""
+  identity_auth_providers ||--o{ identity_external_identities : ""
+  identity_memberships ||--o{ identity_external_identities : ""
+  identity_auth_providers ||--o{ identity_identity_link_requests : ""
+  platform_tenants ||--o{ identity_memberships : ""
+  identity_users ||--o{ identity_memberships : ""
+  org_facilities ||--o{ identity_role_assignments : ""
+  identity_memberships ||--o{ identity_role_assignments : ""
+  identity_auth_providers ||--o{ identity_sessions : ""
+  identity_memberships ||--o{ identity_sessions : ""
+  identity_users ||--o{ identity_user_claims : ""
+  identity_users ||--o{ identity_user_logins : ""
+  identity_users ||--o{ identity_user_tokens : ""
+  platform_tenants ||--o{ org_facilities : ""
+  platform_tenants ||--o{ platform_audit_events : ""
+  platform_tenants ||--o{ platform_idempotency_records : ""
+  platform_tenants ||--o{ platform_outbox : ""
+  platform_outbox ||--o{ platform_outbox_deliveries : ""
+```
+
+## identity.auth_provider_domains
+
+Mail domains that suggest a provider. They never grant membership.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `domain` (key) | character varying(253) | no |  |
+| `provider_id` (key) | uuid | no |  |
+| `is_default` | boolean | no |  |
+| `verified_at` | timestamp with time zone | yes |  |
+
+`tenant_id, provider_id` refers to `identity.auth_providers`.
+
+## identity.auth_providers
+
+The LDAP servers and OpenID Connect providers of an organization.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `name` | character varying(200) | no |  |
+| `authority_key` | character varying(500) | no | Identifies the server behind the settings. Identities stay valid only for the same one. |
+| `settings` | jsonb | no |  |
+| `protected_secret` | bytea | yes | Encrypted. The API never returns it. |
+| `is_enabled` | boolean | no |  |
+| `revision` | integer | no | Counts changes of the settings. |
+| `tested_revision` | integer | yes | The revision that has passed its test. Only this one can be switched on. |
+| `last_success_at` | timestamp with time zone | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## identity.external_identities
+
+Which person signs in with which identity of a provider.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `provider_id` | uuid | no |  |
+| `authority_key` | character varying(500) | no |  |
+| `subject_id` | character varying(500) | no | The permanent identifier at the provider. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, provider_id` refers to `identity.auth_providers`.
+
+`tenant_id, user_id` refers to `identity.memberships`.
+
+## identity.identity_link_requests
+
+Unknown identities that wait for an administrator.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `provider_id` | uuid | no |  |
+| `authority_key` | character varying(500) | no |  |
+| `subject_id` | character varying(500) | no |  |
+| `email` | character varying(320) | yes | As the provider reports it. It proves nothing. |
+| `display_name` | character varying(320) | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no |  |
+
+`tenant_id, provider_id` refers to `identity.auth_providers`.
+
+## identity.memberships
+
+Which person belongs to which organization.
+
+API: read, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `is_active` | boolean | no |  |
+| `is_emergency_admin` | boolean | no | A local administrator for the case that all providers fail. A trigger keeps the last one. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`user_id` refers to `identity.users`.
+
+## identity.role_assignments
+
+The roles of a membership.
+
+API: read, add, change, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `facility_id` | uuid | yes | Empty for the whole organization. |
+| `role` | character varying(50) | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+## identity.sessions
+
+Signed-in browsers.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `provider_id` | uuid | yes | The provider of the sign-in, empty for a local one. |
+| `key_hash` | bytea | no | The hash of the key in the cookie. The key itself is not stored. |
+| `created_at` | timestamp with time zone | no |  |
+| `last_seen_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no |  |
+| `upstream_session_id` | character varying(500) | yes | The session at the provider, for logout from there. |
+
+`tenant_id, provider_id` refers to `identity.auth_providers`.
+
+`tenant_id, user_id` refers to `identity.memberships`.
+
+## identity.user_claims
+
+Required by ASP.NET Core Identity. Not used.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | integer | no |  |
+| `user_id` | uuid | no |  |
+| `claim_type` | text | yes |  |
+| `claim_value` | text | yes |  |
+
+`user_id` refers to `identity.users`.
+
+## identity.user_logins
+
+Required by ASP.NET Core Identity. Not used; see `identity.external_identities`.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `login_provider` (key) | text | no |  |
+| `provider_key` (key) | text | no |  |
+| `provider_display_name` | text | yes |  |
+| `user_id` | uuid | no |  |
+
+`user_id` refers to `identity.users`.
+
+## identity.user_tokens
+
+Protected keys of the second factor and the recovery codes.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `user_id` (key) | uuid | no |  |
+| `login_provider` (key) | text | no |  |
+| `name` (key) | text | no |  |
+| `value` | text | yes |  |
+
+`user_id` refers to `identity.users`.
+
+## identity.users
+
+People. One person can belong to several organizations.
+
+API: read, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `display_name` | character varying(200) | no |  |
+| `locale` | character varying(10) | yes |  |
+| `time_zone` | character varying(64) | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+| `user_name` | character varying(200) | yes |  |
+| `normalized_user_name` | character varying(200) | yes |  |
+| `email` | character varying(200) | yes |  |
+| `normalized_email` | character varying(200) | yes |  |
+| `email_confirmed` | boolean | no |  |
+| `password_hash` | text | yes | Empty for people who only sign in through a provider. |
+| `security_stamp` | text | yes | Changes with the password or the second factor and makes mailed links invalid. |
+| `concurrency_stamp` | text | yes | Used by ASP.NET Core Identity. |
+| `phone_number` | text | yes |  |
+| `phone_number_confirmed` | boolean | no |  |
+| `two_factor_enabled` | boolean | no |  |
+| `lockout_end` | timestamp with time zone | yes |  |
+| `lockout_enabled` | boolean | no |  |
+| `access_failed_count` | integer | no |  |
+
+## org.facilities
+
+The sites of an organization.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `code` | character varying(50) | no |  |
+| `name` | character varying(200) | no |  |
+| `time_zone` | character varying(64) | no | An IANA name, for example `Europe/Berlin`. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## platform.audit_events
+
+Who did what. The runtime roles can add rows but never change or delete them.
+
+API: read, add. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `actor_user_id` | uuid | yes | Empty when the system or an operator did it. |
+| `action` | character varying(200) | no | For example `provider.enabled`. |
+| `subject_type` | character varying(200) | no |  |
+| `subject_id` | uuid | no |  |
+| `details` | jsonb | no | Facts without secrets or personal data. |
+| `correlation_id` | character varying(200) | yes | The trace of the request, as in the logs. |
+| `occurred_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## platform.idempotency_records
+
+Requests that were sent with an `Idempotency-Key`, so that a repeat does nothing.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `user_id` (key) | uuid | no |  |
+| `operation` (key) | character varying(200) | no |  |
+| `key` (key) | character varying(200) | no |  |
+| `request_hash` | bytea | no | Shows whether a repeat has the same content. |
+| `location` | character varying(500) | no | The address of what the first request created or changed. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## platform.outbox
+
+Events that were stored with a change and wait for the worker.
+
+API: read, add. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `type` | character varying(200) | no |  |
+| `payload` | jsonb | no |  |
+| `deduplication_key` | character varying(200) | no | An event with the same key is stored once. |
+| `correlation_id` | character varying(200) | yes |  |
+| `occurred_at` | timestamp with time zone | no |  |
+| `available_at` | timestamp with time zone | no | Not before this time. A failure moves it into the future. |
+| `attempts` | integer | no | After eight attempts the event is set aside. |
+| `lease_id` | uuid | yes | The worker run that has taken the event. |
+| `leased_until` | timestamp with time zone | yes | After this time another worker may take it. |
+| `processed_at` | timestamp with time zone | yes |  |
+| `dead_lettered_at` | timestamp with time zone | yes | Set aside after the last attempt. See `dead-letters` of the migrator. |
+| `last_error` | character varying(1000) | yes |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## platform.outbox_deliveries
+
+Which consumer has finished which event, so that a repeat skips it.
+
+API: read. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `message_id` (key) | uuid | no |  |
+| `consumer` (key) | character varying(200) | no |  |
+| `delivered_at` | timestamp with time zone | no |  |
+
+`tenant_id, message_id` refers to `platform.outbox`.
+
+## platform.tenants
+
+The organizations. Every other row belongs to one of them, directly or through a person.
+
+API: read, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `slug` | character varying(50) | no | The name in addresses, for example at sign-in. |
+| `name` | character varying(200) | no |  |
+| `default_locale` | character varying(10) | no |  |
+| `time_zone` | character varying(64) | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |

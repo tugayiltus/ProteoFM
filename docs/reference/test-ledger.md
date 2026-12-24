@@ -1,0 +1,100 @@
+# Test ledger
+
+Which test proves which feature. A card gets its rows when it is built; until then only its acceptance ids stand here,
+so that nothing gets lost. `Passed` means that `tools/verify.sh` was green with these tests.
+
+Acceptance ids: `-T` is the main scenario of a card, `-E` its end-to-end run, `A`, `E` and `U` are single requirements
+that the card covers.
+
+## F0, foundation
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| Modules do not depend on each other in a wrong direction | `DependencyTests` | Passed |
+| One organization never sees another, in queries and in the database itself | `TenantIsolationTests`, `AccountIsolationTests` | Passed |
+| First administrator without an outside service | `BootstrapTests`, `tools/test-deployment.sh` | Passed |
+| Password sign-in, lockout, second factor | `LocalSignInTests`, `AccountSecurityTests` | Passed |
+| Sessions: limits, refresh of rights, end | `SessionTests`, `EndSessionsTests` | Passed |
+| Several OpenID Connect providers at the same time | `OidcSignInTests` | Passed with a test provider. No live provider was used. |
+| Several LDAP directories at the same time | `LdapSignInTests` | Passed with OpenLDAP. No Active Directory was used. |
+| Administration of providers | `ProviderAdministrationTests`, `authentication.test.tsx` | Passed |
+| Password and confirmation mails in five languages | `AccountMailTests`, `AccountMailTextsTests`, `mailPages.test.tsx` | Passed with a test mail server |
+| Profile, version check, audit, repeated requests | `ProfileTests`, `profile.test.tsx` | Passed |
+| Outbox: delivery, repeats, two workers, dead letters | `OutboxTests` | Passed |
+| Health, measurements, logs without private data | `HealthTests`, `LogTests`, `tools/test-deployment.sh` | Passed |
+| Contract of the API and the client agree | `ApiContractTests`, `client.test.ts` | Passed |
+| Data dictionary, permission matrix and error list are current | `ReferenceTests` | Passed |
+| Rights of the five roles | `AccessRulesTests` | Passed |
+| Five languages complete | `i18n.test.ts`, `screens.spec.ts` | Passed. No native speaker has read the texts. |
+| Client shell, keyboard, focus | `shell.test.tsx`, `flows.spec.ts` | Passed |
+| Accessible in light and dark, 360 px, 200% text | `screens.spec.ts` | Passed in Chromium and WebKit. No screen reader was used. |
+| Brand name from one manifest | `brand.test.ts` | Passed |
+| Clean installation, restart, outage and recovery, limits | `tools/test-deployment.sh`, `journey.spec.ts`, `restart.spec.ts`, `leave.spec.ts` | Passed on macOS with Colima |
+| F0-T: clean installation twice on empty databases | `tools/test-clean-install.sh` | Open |
+
+## Planned cards
+
+| Card | Feature | Acceptance ids | State |
+| --- | --- | --- | --- |
+| K1 (F1) | Identity and master data | K1-T, U06, U07 | Planned |
+| K2 (F1) | Requests and work orders | K2-T | Planned |
+| K3 (F1) | Field work, closing and SLA | K3-T, U03, U04 | Planned |
+| K4 (F1) | Dashboard and reports | K4-T | Planned |
+| D0 (F1) | Tests of the core behavior | D0-T | Planned |
+| G1 (F1) | English technical contract and route test | G1-T | Planned |
+| G2 (F1) | Interface languages and images | G2-T | Planned |
+| B1 (F1) | CSV import | B1-T | Planned |
+| B2 (F1) | Registration of people and organizations | B2-T | Planned |
+| C1 (F1) | Rights and data integrity | C1-T | Planned |
+| WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Planned |
+| C2 (F1) | Files, identity and production | C2-T | Planned |
+| G3 (F1) | Phone verification and invitations | G3-T | Planned |
+| C3 (F1) | Recovery and pilot | C3-T | Planned |
+| M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Planned |
+| M2 (F2) | Procedures and form studio | M2-T, M2-E, A05-T, A15-T, E06-T, U25, U29 | Planned |
+| D1 (F2) | Work by location and QR code without an asset | D1-T | Planned |
+| WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Planned |
+| WB2 (F2) | Request approval and conditional routing | WB2-T | Planned |
+| G4 (F2) | Guest requests without an account | G4-T | Planned |
+| M3 (F2) | Inspections and field forms | M3-T, M3-E, A06-T, E07-T, U26, U27, U29, U30 | Planned |
+| WB3 (F2) | Field rules by type of work | WB3-T | Planned |
+| M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Planned |
+| G5 (F2) | Cleaning rounds | G5-T | Planned |
+| M5 (F2) | Examination and calibration | M5-T, A16-T | Planned |
+| M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Planned |
+| D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
+| D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
+| M7 (F2) | Downtime and reliability | M7-T, A17-T | Planned |
+| M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Planned |
+| M9 (F2) | Field service | M9-T, M9-E, E05-T | Planned |
+| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Planned |
+| D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |
+| WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Planned |
+| G6 (F2) | Physical security | G6-T | Planned |
+| G7 (F2) | Work permits | G7-T | Planned |
+| G8 (F2) | Environmental duties | G8-T | Planned |
+| G9 (F2) | Continuous location during a shift | G9-T | Planned |
+| S1 (F3) | Parts and stores | S1-T, S1-E, E10-T, U17, U18, U19 | Planned |
+| S2 (F3) | Suppliers and outside service | S2-T, S2-E, E11-T, U21, U23, U24 | Planned |
+| S3 (F3) | Purchasing | S3-T, S3-E, A10-T, E12-T, U18, U20, U22 | Planned |
+| S4 (F3) | Cost and life cycle | S4-T, S4-E, U05, U06, U08 | Planned |
+| WB5 (F3) | Material and labor before work | WB5-T, A07-T, A18-T, A33-T | Planned |
+| D5 (F3) | Maintenance budget, supply and availability | D5-T | Planned |
+| S5 (F3) | Messages | S5-T, A28-T, A31-T, E13-T | Planned |
+| S6 (F3) | Reports and own dashboards | S6-T, S6-E, E14-T, U32, U33, U34, U35, U36 | Planned |
+| WB6 (F3) | Operation reports | WB6-T, A23-T | Planned |
+| D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
+| S7 (F3) | Own roles, states and rules | S7-T | Planned |
+| G10 (F3) | Automatic translation of content | G10-T | Planned |
+| N3 (F3) | Free trial | N3-T | Planned |
+| I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | Planned |
+| I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |
+| I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | Planned |
+| WB7 (F4) | Integrations and suggestions with sources | WB7-T, A02-T, A27-T, A30-T | Planned |
+| D7 (F4) | Explanations and drafts from data | D7-T | Planned |
+| I4 (F4) | Reliability pilot | I4-T, I4-E, U13, U15 | Planned |
+| D8 (F4) | Machine data and prediction pilot | D8-T, A24-T | Planned |
+| N1 (F5) | Android and iOS basics | N1-T, E15-T, E16-T, E17-T | Planned |
+| N2 (F5) | Offline synchronization | N2-T, E18-T | Planned |
+| G11 (F5) | Mobile feature parity | G11-T | Planned |
+| X1 | Limits and final acceptance | X1-T | Planned |

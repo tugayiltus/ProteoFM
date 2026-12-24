@@ -302,7 +302,6 @@
   "problem": {
     "network": "No hay conexión con el servidor. Revise su red e inténtelo de nuevo.",
     "unknown": "La solicitud ha fallado. Inténtelo de nuevo.",
-    "account_verification_failed": "Confirme primero su correo electrónico.",
     "antiforgery_invalid": "Su sesión ha cambiado. Cargue la página de nuevo.",
     "auth_access_revoked": "Su acceso ha terminado. Inicie sesión de nuevo.",
     "auth_federation_failed": "El acceso no se ha aceptado. Quizá su administrador deba aprobarlo primero.",

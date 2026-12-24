@@ -1,0 +1,41 @@
+# Errors
+
+Every refused request gets problem details (`application/problem+json`) with a `code`. Codes are stable; texts are not part of the contract. The client translates the code into five languages. `redirect` means that a sign-in through a provider returns to the web app with the code in `error`.
+
+`ReferenceTests` compares this list with the code and with the texts of the web app.
+
+| Code | Status | Text in English | Note |
+| --- | --- | --- | --- |
+| `antiforgery.invalid` | 400 | Your session has changed. Load the page again. | The `X-CSRF-TOKEN` header is missing or belongs to another session. Get a new one from `GET /api/v1/antiforgery`. |
+| `auth.access_revoked` | 403, redirect | Your access has ended. Sign in again. | The identity is known, but its membership has ended. |
+| `auth.federation_failed` | 401, redirect | The sign-in was not accepted. Your administrator may have to approve it first. | The answer of the provider did not pass the checks. The log has the reason. |
+| `auth.forbidden` | 403 | You are not allowed to do this. | The role does not allow the action. |
+| `auth.identity_linked_elsewhere` | 409, redirect | This sign-in is connected to another account. | One identity belongs to one account only. |
+| `auth.identity_not_linked` | 403, redirect | This sign-in is not connected to an account yet. Your administrator can approve it. | A request for the administrator has been stored. |
+| `auth.invalid_credentials` | 401 | The details are not correct. | The answer is the same for an unknown address, a wrong password and a locked account. |
+| `auth.logout_token_invalid` | 400 | – | Sent to the provider only, so there is no text for people. |
+| `auth.mfa_invalid` | 401, 400 | The code is not correct. | 401 at sign-in, 400 in the profile. |
+| `auth.mfa_required` | 401, 400 | Enter the code for two-step sign-in. | 401 at sign-in, 400 in the profile. Send the request again with a code. |
+| `auth.provider_unavailable` | 503, redirect | This sign-in is not available now. Try again later or choose another way. | The provider did not answer in time or is switched off. |
+| `auth.reauthentication_required` | 403 | Sign in again with the way that this organization asks for. | The organization or the action needs another way of sign-in. |
+| `auth.required` | 401 | Your session has ended. Sign in again. | There is no session, or it has ended. |
+| `auth.token_invalid` | 400 | This link has expired or was already used. | A mailed link that is old, used or changed. |
+| `auth.verification_failed` | 400 | The password or the code is not correct. | The current password was not confirmed. |
+| `idempotency.in_progress` | 409 | The same request is still running. Wait a moment. | Send it again a little later. |
+| `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
+| `idempotency.mismatch` | 422 | This request was already sent with other content. Load the page again. | The key was used for other content. |
+| `idempotency.replayed` | 409 | This request was already carried out. | The header `Location` has the address of the first result. |
+| `member.not_found` | 400 | No member has this email address. |  |
+| `mfa.already_enabled` | 409 | Two-step sign-in is already on. |  |
+| `mfa.not_enabled` | 409 | Two-step sign-in is off. |  |
+| `not_found` | 404 | This item does not exist any more. | Also the answer for things of other organizations. |
+| `organization.not_found` | 404 | This organization does not exist. | Also the answer when the person is not a member. |
+| `provider.domain_has_default` | 409 | Another connection is already the default for this domain. |  |
+| `provider.duplicate` | 409 | A connection with this name already exists. |  |
+| `provider.not_tested` | 409 | Run a successful test first. | The current revision has not passed a test. |
+| `rate_limited` | 429 | Too many attempts. | The header `Retry-After` says how many seconds to wait. |
+| `request.invalid` | 400 | The request is not valid. | The request cannot be read. |
+| `request.rejected` | 4xx | The server has refused the request. | Any other refusal, for example 405 or 415. |
+| `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
+| `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
+| `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |

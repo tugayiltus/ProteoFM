@@ -302,7 +302,6 @@
   "problem": {
     "network": "Pas de connexion au serveur. Vérifiez votre réseau et réessayez.",
     "unknown": "La demande a échoué. Réessayez.",
-    "account_verification_failed": "Confirmez d’abord votre adresse e-mail.",
     "antiforgery_invalid": "Votre session a changé. Rechargez la page.",
     "auth_access_revoked": "Votre accès a pris fin. Reconnectez-vous.",
     "auth_federation_failed": "La connexion n’a pas été acceptée. Votre administrateur doit peut-être d’abord l’approuver.",

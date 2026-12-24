@@ -299,7 +299,6 @@
   "problem": {
     "network": "Keine Verbindung zum Server. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.",
     "unknown": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.",
-    "account_verification_failed": "Bestätigen Sie zuerst Ihre E-Mail-Adresse.",
     "antiforgery_invalid": "Ihre Sitzung hat sich geändert. Laden Sie die Seite neu.",
     "auth_access_revoked": "Ihr Zugriff ist beendet. Melden Sie sich erneut an.",
     "auth_federation_failed": "Die Anmeldung wurde nicht akzeptiert. Vielleicht muss Ihre Administration sie erst freigeben.",

@@ -1,0 +1,133 @@
+# Screens
+
+One section for each screen that exists. Later cards add theirs. Test ids name a test file and, after the colon, the
+part that proves the point. For every screen `screens.spec.ts` checks accessibility in light and dark, no sideways
+scrolling at 360 px and at 200% text, in Chromium and WebKit.
+
+## Common rules
+
+- Platform: web, from 360 px. Below the width of the side navigation the menu is the page `/menu`.
+- Waiting, empty, error and refused states have a text, not only a color. Errors come from `docs/reference/errors.md`.
+- A form names every wrong field and moves the focus to the first one. A saved change is announced to screen readers.
+- After a move inside the app the focus is on the heading of the new page.
+- Paths below stand under `/api/v1`. Screens for signed-in people send others to `/sign-in?next=…` and back.
+- Lists have no filter or sorting yet, because none of them is long.
+
+## `/sign-in` Sign in
+
+- **Actor:** everybody. **API:** `POST /auth/providers/discover`, `POST /auth/local/sign-in`,
+  `POST /auth/ldap/{providerId}/sign-in`, `GET /auth/oidc/{providerId}/challenge`.
+- **Tests:** `signIn.test.tsx`, `flows.spec.ts`, `LocalSignInTests`, `LdapSignInTests`, `OidcSignInTests`.
+
+| Field | Type | Required | Default | Validation | Shown when |
+| --- | --- | --- | --- | --- | --- |
+| Language | Choice of five | Yes | Browser, then the last choice | – | Always |
+| Organization | Text | Yes | Empty | – | First step |
+| Email address | Email | Yes | Empty | – | First step |
+| User name | Text | Yes | Empty | – | A directory was chosen |
+| Password | Password | Yes | Empty | – | Second step |
+| Code, or recovery code | Text | Yes | Empty | – | The server asks for the second factor |
+
+Actions: find the ways of sign-in, sign in, open a provider, choose another way, go back. Side effects: a new session
+and the audit event `session.started`; an unknown identity of a provider stores a request for the administrator. The
+answer never says whether the account, the password or the organization was wrong.
+
+## `/forgot-password` Reset your password
+
+- **Actor:** everybody. **API:** `POST /auth/password/forgot`. **Tests:** `mailPages.test.tsx`, `AccountMailTests`.
+- **Fields:** organization and email address, both required.
+- Side effect: a mail, at most one every five minutes. The page shows the same text for an unknown address.
+
+## `/reset-password` Choose a new password
+
+- **Actor:** the owner of the link, valid for one hour. **API:** `POST /auth/password/reset`.
+  **Tests:** `mailPages.test.tsx`, `AccountMailTests`, `journey.spec.ts`.
+- **Fields:** new password (required, at least 12 characters, not a simple one).
+- Side effects: all sessions of the account end. A link without its parts leads to `/forgot-password`.
+
+## `/verify-email` Confirm your email address
+
+- **Actor:** the owner of the link. **API:** `POST /auth/email/confirm`, `POST /auth/email/request-confirmation`.
+  **Tests:** `mailPages.test.tsx`, `AccountMailTests`.
+- **Fields:** none for the confirmation, which needs a click so that a mail scanner does not do it. Organization and
+  email address for a new link.
+
+## `/` Overview and `/menu` Menu
+
+- **Actor:** every member. **API:** `GET /me`. **Tests:** `shell.test.tsx`.
+- Links to the pages the person may open. The link to the connections appears with `ManageOrgSettings` only.
+
+## `/organizations/select` Choose an organization
+
+- **Actor:** every member. **API:** `GET /me`, `POST /auth/organization`. **Tests:** `profile.test.tsx`,
+  `SessionTests`.
+- Action: open an organization. The client drops all data of the former one. An organization with its own rules asks
+  for a new sign-in.
+
+## `/profile` Profile
+
+- **Actor:** every member. **API:** `GET /profile`, `PUT /profile`. **Tests:** `profile.test.tsx`, `ProfileTests`,
+  `journey.spec.ts`.
+
+| Field | Type | Required | Default | Validation |
+| --- | --- | --- | --- | --- |
+| Name | Text | Yes | Saved value | 1 to 200 characters |
+| Email address | Text, read only | – | Saved value | – |
+| Language | Choice of five, or that of the organization | Yes | Saved value | One of the list |
+| Time zone | Choice, or that of the organization | Yes | Saved value | A known time zone |
+
+Side effects: the language changes at once, the audit event `profile.updated` and an outbox event. If somebody else
+has saved in the meantime, nothing is overwritten and the page offers the current version.
+
+## `/profile/security` Security
+
+- **Actor:** every member. **API:** `GET /profile/security`, `PUT /profile/password`,
+  `POST /profile/mfa/{setup,enable,disable,recovery-codes}`, `GET /profile/identities`,
+  `POST /profile/identities/{providerId}`, `POST /profile/identities/{providerId}/ldap`,
+  `DELETE /profile/identities/{identityId}`.
+- **Tests:** `security.test.tsx`, `AccountSecurityTests`.
+
+| Part | Fields | Shown when |
+| --- | --- | --- |
+| Password | Current password, new password (at least 12 characters), code when the second factor is on | The account has a password here |
+| Two-step sign-in | Password, code; a key and an address for the app; recovery codes, shown once | The account has a password here |
+| Connected sign-ins | Password and code; user name and password for a directory | Always; connecting needs a provider that is on |
+
+Side effects: a new password ends all other sessions. Removing a connection asks first and ends its sessions.
+
+## `/admin/authentication` Sign-in connections
+
+- **Actor:** `ManageOrgSettings`; others get "not allowed". **API:** all paths under
+  `/orgs/{orgId}/auth-providers` and `/orgs/{orgId}/link-requests`.
+- **Tests:** `authentication.test.tsx`, `ProviderAdministrationTests`.
+- `?connection={id}` opens one connection, `?connection=new` a new one.
+
+| Field | Type | Required | Default | Validation | Shown for |
+| --- | --- | --- | --- | --- | --- |
+| Type | OpenID Connect or directory | Yes | – | Fixed after creation | Both |
+| Name | Text | Yes | Empty | 1 to 200 characters | Both |
+| Longest session in minutes | Whole number | No | Limit of the organization | 5 to 600 | Both |
+| Issuer address | HTTPS address | Yes | Empty | Up to 400 characters, approved by the operator | OpenID Connect |
+| Client ID | Text | Yes | Empty | Up to 200 characters | OpenID Connect |
+| Client secret | Password | After a change of the address | Empty; never shown | – | OpenID Connect |
+| Servers | Lines `host:port` | Yes | Empty | 1 to 5, approved by the operator | Directory |
+| Encryption | LDAPS or StartTLS | Yes | LDAPS | – | Directory |
+| Account for searches, search below | DN | Yes | Empty | Up to 500 characters | Directory |
+| Password of that account | Password | After a change of the address | Empty; never shown | – | Directory |
+| Attribute with the user name | Text | Yes | `uid` | – | Directory |
+| Attribute with the permanent ID | `entryUUID` or `objectGUID` | Yes | `entryUUID` | – | Directory |
+
+Actions: create, save, test, turn on (only after a passed test of the current settings), turn off, end all sessions,
+add, prefer and remove a mail domain, disconnect a member, connect or refuse a waiting person. Turning off, ending
+sessions, removing and disconnecting ask first. Each action writes an audit event, which the history of the
+connection shows.
+
+## Not found, not allowed, broken
+
+- **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each
+  have a page with a way back.
+
+## `/trial/form` and `/trial/table`
+
+Only in development and test builds. They try components before features need them. `tools/build.sh` refuses a
+production build that contains them. **Tests:** `trial.test.tsx`, `flows.spec.ts`.

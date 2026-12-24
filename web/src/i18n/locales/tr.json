@@ -299,7 +299,6 @@
   "problem": {
     "network": "Sunucuya bağlantı yok. Ağınızı kontrol edip yeniden deneyin.",
     "unknown": "İstek başarısız oldu. Yeniden deneyin.",
-    "account_verification_failed": "Önce e-posta adresinizi onaylayın.",
     "antiforgery_invalid": "Oturumunuz değişti. Sayfayı yeniden yükleyin.",
     "auth_access_revoked": "Erişiminiz sona erdi. Yeniden giriş yapın.",
     "auth_federation_failed": "Giriş kabul edilmedi. Önce yöneticinizin onaylaması gerekebilir.",
