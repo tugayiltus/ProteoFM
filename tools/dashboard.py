@@ -21,7 +21,15 @@ LANES = [
 ]
 LABELS = dict(LANES)
 SYMBOLS = {"done": "✓", "running": "●", "waiting": "!", "planned": ""}
-CHECK_NAMES = {"build": "Derleme", "lint": "Biçim ve lint", "unit": "Birim ve mimari testleri", "integration": "Entegrasyon testleri"}
+CHECK_NAMES = {
+    "build": "Derleme",
+    "lint": "Biçim ve lint",
+    "unit": "Birim ve mimari testleri",
+    "integration": "Entegrasyon testleri",
+    "web": "Web testleri",
+    "browser": "Tarayıcı testleri",
+    "deployment": "Temiz kurulum testi",
+}
 
 
 def text(value: object) -> str:
@@ -53,8 +61,14 @@ def done(items: list[dict]) -> int:
     return sum(item["status"] == "done" for item in items)
 
 
+def finished(item: dict) -> float:
+    """1 for finished work. A card with parts counts with the share of its finished parts."""
+    parts = item.get("parts", [])
+    return 1 if item["status"] == "done" else done(parts) / len(parts) if parts else 0
+
+
 def share(items: list[dict]) -> int:
-    return round(100 * done(items) / len(items))
+    return round(100 * sum(map(finished, items)) / len(items))
 
 
 def lane(key: str, title: str, items: list[dict]) -> str:
@@ -104,7 +118,12 @@ def result_rows(phase: dict) -> str:
             f'<td><span class="state {task["status"]}">{LABELS[task["status"]]}</span></td><td>{text(task.get("actual", ""))}</td></tr>'
             for task in tasks
         )
-    return rows
+    return rows + "".join(result_rows(card) for card in split_cards(phase))
+
+
+def split_cards(phase: dict) -> list[dict]:
+    """The cards of a phase whose parts are listed one by one."""
+    return [{**task, "unit": "iş", "tasks": task["parts"]} for task in phase["tasks"] if task.get("parts")]
 
 
 def repository() -> str:
@@ -127,8 +146,9 @@ def main() -> None:
     lanes["done"].reverse()  # The newest finished work first.
     # The first phase is one card that is split into tasks. Every other task is a card of its own.
     foundation, *others = phases
+    current = [card for phase in phases for card in split_cards(phase) if card["status"] == "running"]
     cards = 1 + sum(len(phase["tasks"]) for phase in others)
-    cards_done = (share(foundation["tasks"]) == 100) + sum(done(phase["tasks"]) for phase in others)
+    cards_done = (done(foundation["tasks"]) == len(foundation["tasks"])) + sum(done(phase["tasks"]) for phase in others)
 
     board = "".join(lane(key, title, lanes[key]) for key, title in LANES)
     checks = "".join(check_card(name, title) for name, title in CHECK_NAMES.items())
@@ -141,6 +161,7 @@ def main() -> None:
 <div><h1>ProteoFM</h1><p>{text(status["headline"])}</p></div>
 <div class="chips"><span>Kart <b>{cards_done} / {cards}</b></span>
 <span>{text(foundation["name"])} <b>{done(foundation["tasks"])} / {len(foundation["tasks"])} görev</b></span></div></section>
+<h2>Süren kart</h2><div class="grid phases">{"".join(phase_card(card) for card in current)}</div>
 <h2>İşler</h2><div class="grid board">{board}</div>
 <h2>Son kontroller</h2><div class="grid small">{checks}</div>
 <h2>Fazlar</h2><div class="grid phases">{"".join(phase_card(phase) for phase in phases)}</div>
