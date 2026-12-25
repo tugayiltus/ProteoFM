@@ -9,8 +9,15 @@ export function useFocusAfter(isBusy: boolean) {
   useEffect(() => {
     const hasEnded = wasBusy.current && !isBusy;
     wasBusy.current = isBusy;
-    if (hasEnded && (document.activeElement === null || document.activeElement === document.body)) {
-      document.querySelector('h1')?.focus();
+    if (!hasEnded) {
+      return undefined;
     }
+    // A dialog that closes gives the focus back to its button a moment later, and only while nothing else has taken it.
+    const timer = setTimeout(() => {
+      if (document.activeElement === null || document.activeElement === document.body) {
+        document.querySelector('h1')?.focus();
+      }
+    });
+    return () => clearTimeout(timer);
   }, [isBusy]);
 }
