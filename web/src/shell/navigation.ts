@@ -17,6 +17,7 @@ import {
   IdentificationIcon,
   InboxStackIcon,
   KeyIcon,
+  ListBulletIcon,
   MapPinIcon,
   QrCodeIcon,
   RectangleGroupIcon,
@@ -74,6 +75,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowedSomewhere(account, 'ManageWorkOrders')) {
     groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
+    groups[1]?.items.push({ href: '/activity', text: 'activity', icon: ListBulletIcon });
   }
 
   if (account.organizations.length > 1) {
