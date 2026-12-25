@@ -140,13 +140,32 @@ public sealed class WorkOrderTests(DatabaseFixture database) : IAsyncLifetime
         await AssertWrongAsync("workTypeId", admin.PostAsync("work-orders", BodyOf(new Work("X", Type: Guid.NewGuid()))));
         await AssertWrongAsync("categoryId", admin.PostAsync("work-orders", BodyOf(new Work("X", Category: Guid.NewGuid()))));
         await AssertWrongAsync("assetId", UpdateAsync(admin, work.Id, new Work("X", Asset: foreignAsset)));
+    }
 
-        // The asset moves away. The work stays where it is, and a change has to name another asset.
+    [Fact]
+    public async Task WorkWhoseAssetMovedAwayCanStillBeChanged()
+    {
+        var other = await admin.AddFacilityAsync("B");
+        var room = await AddRoomAsync(other, "R-B");
+        var asset = await AddAssetAsync(organization.FacilityId, "A-A");
+        var work = await CreateAsync(new Work("Pump", Asset: asset));
         await organization.ExecuteAsync(
-            "UPDATE org.assets SET facility_id = $1, location_id = NULL WHERE id = $2", other, asset);
-        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync($"work-orders/{work.Id}")).Status);
-        await AssertWrongAsync("assetId", UpdateAsync(admin, work.Id, new Work("Pump", Asset: asset)));
-        Assert.Equal(HttpStatusCode.OK, (await UpdateAsync(admin, work.Id, new Work("Pump"))).Status);
+            "UPDATE org.assets SET facility_id = $1, location_id = $2 WHERE id = $3", other, room, asset);
+
+        var changed = await UpdateAsync(admin, work.Id, new Work("Pump is loud", Asset: asset));
+
+        // The work stays where it is, and does not take the new place of the asset.
+        Assert.Equal(HttpStatusCode.OK, changed.Status);
+        Assert.Equal("Pump is loud", changed.Body.GetProperty("title").GetString());
+        var kept = await organization.ExecuteAsync(
+            "SELECT count(*) FROM org.work_orders WHERE id = $1 AND facility_id = $2 AND asset_id = $3 AND location_id IS NULL",
+            work.Id, organization.FacilityId, asset);
+        Assert.Equal(1L, kept);
+
+        // Whoever takes the asset out cannot choose it again, and new work cannot name it here.
+        Assert.Equal(HttpStatusCode.OK, (await UpdateAsync(admin, work.Id, new Work("Pump"), version: 2)).Status);
+        await AssertWrongAsync("assetId", UpdateAsync(admin, work.Id, new Work("Pump", Asset: asset), version: 3));
+        await AssertWrongAsync("assetId", admin.PostAsync("work-orders", BodyOf(new Work("X", Asset: asset))));
     }
 
     [Fact]
