@@ -390,7 +390,7 @@ test('a technician takes work out of the queue', async () => {
   });
   const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
   await user.click(await screen.findByRole('button', { name: 'Take this work' }));
-  expect(await screen.findByText(CAN.name)).toBeInTheDocument();
+  expect(await screen.findByText(CAN.name, { selector: 'dd' })).toBeInTheDocument();
   expect(server.sent(`POST ${ONE}/claim`)).toEqual([{ version: 4 }]);
   expect(screen.queryByRole('button', { name: 'Take this work' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Assign the work' })).not.toBeInTheDocument();
