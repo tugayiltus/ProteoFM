@@ -2305,6 +2305,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("every");
 
+                    b.Property<DateOnly?>("LastOn")
+                        .HasColumnType("date")
+                        .HasColumnName("last_on");
+
                     b.Property<Guid>("LatestId")
                         .HasColumnType("uuid")
                         .HasColumnName("latest_id");

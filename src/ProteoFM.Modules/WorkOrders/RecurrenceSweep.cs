@@ -70,19 +70,11 @@ public sealed partial class RecurrenceSweep(
                     return false;
                 }
 
-                if (await IsInUseAsync(context, source, token))
+                if (await FindPlaceAsync(context, source, token) is { } place)
                 {
-                    var made = await CopyAsync(services, source, rule, token);
+                    var made = await CopyAsync(services, source, place, rule, token);
                     events.Audit("work_order.recurred", WorkOrder.Subject, made.Id, null, new { sourceId = source.Id });
-                    rule.LatestId = made.Id;
-                    if (rule.Mode is RecurrenceMode.Closing)
-                    {
-                        rule.AwaitClosing();
-                    }
-                    else
-                    {
-                        rule.Await(rule.NextByCalendar(await context.FindZoneAsync(source.FacilityId, token), now), now);
-                    }
+                    rule.Follow(made.Id, await context.FindZoneAsync(source.FacilityId, token), now);
                 }
                 else
                 {
@@ -100,18 +92,36 @@ public sealed partial class RecurrenceSweep(
             cancellationToken);
     }
 
-    /// <summary>Nobody needs work at a place or on an asset that is out of use.</summary>
-    private static async Task<bool> IsInUseAsync(
-        ProteoDbContext context, WorkOrder source, CancellationToken cancellationToken) =>
-        await context.Facilities.AnyAsync(row => row.Id == source.FacilityId && row.IsActive, cancellationToken)
-        && (source.LocationId is null || await context.Locations.AnyAsync(
-            row => row.Id == source.LocationId && row.IsActive, cancellationToken))
-        && (source.AssetId is null || await context.Assets.AnyAsync(
-            row => row.Id == source.AssetId && row.IsActive, cancellationToken));
+    /// <summary>
+    /// Finds where the work is now. An asset can have moved inside the site since the source was entered.
+    /// </summary>
+    /// <returns>Null when the site, the place or the asset is out of use, or when the asset is in another site.</returns>
+    private static async Task<Place?> FindPlaceAsync(
+        ProteoDbContext context, WorkOrder source, CancellationToken cancellationToken)
+    {
+        if (!await context.Facilities.AnyAsync(row => row.Id == source.FacilityId && row.IsActive, cancellationToken))
+        {
+            return null;
+        }
 
-    /// <summary>Copies the fields, but no evidence, comments or times. Whoever can no longer do the work is left out.</summary>
+        var place = new Place(source.LocationId);
+        if (source.AssetId is not null)
+        {
+            place = await context.Assets
+                .Where(row => row.Id == source.AssetId && row.FacilityId == source.FacilityId && row.IsActive)
+                .Select(row => new Place(row.LocationId)).SingleOrDefaultAsync(cancellationToken);
+        }
+
+        return place is { LocationId: { } locationId } && !await context.Locations.AnyAsync(
+            row => row.Id == locationId && row.IsActive, cancellationToken) ? null : place;
+    }
+
+    /// <summary>
+    /// Copies the fields, but no evidence, comments or times. Whoever can no longer do the work is left out, and so is a
+    /// category out of use. A work type stays, because work needs one.
+    /// </summary>
     private async Task<WorkOrder> CopyAsync(
-        IServiceProvider services, WorkOrder source, Recurrence rule, CancellationToken cancellationToken)
+        IServiceProvider services, WorkOrder source, Place place, Recurrence rule, CancellationToken cancellationToken)
     {
         var context = services.GetRequiredService<ProteoDbContext>();
         var assigneeId = await services.GetRequiredService<AssignmentRules>().TechniciansOf(source.FacilityId)
@@ -122,6 +132,9 @@ public sealed partial class RecurrenceSweep(
         var departmentId = await context.Departments
             .Where(department => department.Id == source.DepartmentId && department.IsActive)
             .Select(department => (Guid?)department.Id).SingleOrDefaultAsync(cancellationToken);
+        var categoryId = await context.RequestCategories
+            .Where(category => category.Id == source.CategoryId && category.IsActive)
+            .Select(category => (Guid?)category.Id).SingleOrDefaultAsync(cancellationToken);
 
         // Last, because everybody else who needs a number waits from here on.
         var (year, sequence) = await services.GetRequiredService<WorkOrderNumbers>()
@@ -136,9 +149,9 @@ public sealed partial class RecurrenceSweep(
             RecursFromId = source.Id,
             Status = WorkOrderRules.StatusFor(assigneeId),
             FacilityId = source.FacilityId,
-            LocationId = source.LocationId,
+            LocationId = place.LocationId,
             AssetId = source.AssetId,
-            CategoryId = source.CategoryId,
+            CategoryId = categoryId,
             WorkTypeId = source.WorkTypeId,
             Priority = source.Priority,
             Title = source.Title,
@@ -159,4 +172,7 @@ public sealed partial class RecurrenceSweep(
     private static partial void LogFailure(ILogger logger, Guid id, string error, string? stackTrace);
 
     private sealed record DueRule(Guid TenantId, Guid Id, Guid SourceId);
+
+    /// <param name="LocationId">Null means directly in the site.</param>
+    private sealed record Place(Guid? LocationId);
 }

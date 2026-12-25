@@ -74,6 +74,12 @@ public sealed class Recurrence : ITenantOwned
     /// <summary>The latest piece of work: the source, or what the rule made last.</summary>
     public required Guid LatestId { get; set; }
 
+    /// <summary>
+    /// The last day at the site for which the rule or an earlier version made work. No version makes it or an earlier day
+    /// again.
+    /// </summary>
+    public DateOnly? LastOn { get; set; }
+
     /// <summary>The day of the next piece of work. Empty while a rule waits for a closing, and after its end.</summary>
     public DateOnly? NextOn { get; private set; }
 
@@ -87,26 +93,54 @@ public sealed class Recurrence : ITenantOwned
 
     public required DateTimeOffset CreatedAt { get; init; }
 
-    /// <summary>The first day after the given moment and after the period that was made last.</summary>
+    /// <summary>The first day after the given moment and after the last day that was made.</summary>
     public Occurrence NextByCalendar(TimeZoneInfo zone, DateTimeOffset now)
     {
         for (var step = 1; ; step++)
         {
             var day = After(AnchorOn, step);
             var at = WorkingTime.ToUtc(day, LocalMinute ?? 0, zone);
-            if (at > now && (NextOn is null || day > NextOn))
+            if (at > now && !IsMade(day))
             {
                 return new(day, at);
             }
         }
     }
 
-    /// <summary>One distance after the closing, at the same time of the day.</summary>
+    /// <summary>One distance after the closing, or the first multiple of it that was not made, at the same time of the day.</summary>
     public Occurrence NextAfterClosing(TimeZoneInfo zone, DateTimeOffset closedAt)
     {
         var local = TimeZoneInfo.ConvertTime(closedAt, zone).DateTime;
-        var day = After(DateOnly.FromDateTime(local), 1);
+        var closedOn = DateOnly.FromDateTime(local);
+        var step = 1;
+        while (IsMade(After(closedOn, step)))
+        {
+            step++;
+        }
+
+        var day = After(closedOn, step);
         return new(day, WorkingTime.ToUtc(day, (int)local.TimeOfDay.TotalMinutes, zone));
+    }
+
+    /// <summary>Notes the work that was made for every day until now, and waits for what comes next.</summary>
+    public void Follow(Guid madeId, TimeZoneInfo zone, DateTimeOffset now)
+    {
+        LatestId = madeId;
+        if (Mode is RecurrenceMode.Closing)
+        {
+            LastOn = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
+            AwaitClosing();
+            return;
+        }
+
+        LastOn = NextOn;
+        var next = NextByCalendar(zone, now);
+        for (var step = 1; After(AnchorOn, step) < next.On; step++)
+        {
+            LastOn = After(AnchorOn, step);
+        }
+
+        Await(next, now);
     }
 
     /// <summary>Waits for the given moment, or ends the rule when that is after its last day.</summary>
@@ -129,6 +163,8 @@ public sealed class Recurrence : ITenantOwned
         AwaitClosing();
         (Outcome, EndedAt) = (outcome, now);
     }
+
+    private bool IsMade(DateOnly day) => day <= LastOn;
 
     private DateOnly After(DateOnly day, int steps) => Unit switch
     {

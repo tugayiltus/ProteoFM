@@ -146,6 +146,7 @@
   "org.work_order_recurrences.ends_on": "The last day on which work is made.",
   "org.work_order_recurrences.anchor_on": "The day from which a rule by calendar counts. A 31st comes back after a short month.",
   "org.work_order_recurrences.latest_id": "The source, or what the rule made last.",
+  "org.work_order_recurrences.last_on": "The last day at the site for which this or an earlier version made work. No version makes it or an earlier day again.",
   "org.work_order_recurrences.next_on": "The day at the site that names the next period.",
   "org.work_order_recurrences.next_at": "Empty while the rule waits for a closing, and after its end.",
   "org.work_order_recurrences.ended_at": "Set exactly together with the outcome.",

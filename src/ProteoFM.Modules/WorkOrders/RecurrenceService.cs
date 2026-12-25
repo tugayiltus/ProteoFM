@@ -35,6 +35,8 @@ public sealed class RecurrenceService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, IdempotencyGuard idempotency,
     EventRecorder events, TimeProvider clock)
 {
+    private const int AnchorYears = 10;
+
     public Task<RecurrenceState> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -78,12 +80,13 @@ public sealed class RecurrenceService(
                 Every = change.Every,
                 LocalMinute = change.LocalMinute,
                 EndsOn = change.EndsOn,
-                AnchorOn = DayOf(source.DueAt ?? source.CreatedAt, zone),
+                AnchorOn = AnchorOf(source, DayOf(now, zone), zone),
                 LatestId = current?.LatestId ?? sourceId,
+                LastOn = current?.LastOn,
                 CreatedBy = active.UserId,
                 CreatedAt = now,
             };
-            await PlanAsync(rule, zone, now, token);
+            await PlanAsync(rule, row, zone, now, token);
             if (rule.EndedAt is not null || rule.EndsOn < DayOf(now, zone))
             {
                 RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["endsOn"] = ["recurrence.ends_too_early"] });
@@ -195,14 +198,23 @@ public sealed class RecurrenceService(
     private static DateOnly DayOf(DateTimeOffset time, TimeZoneInfo zone) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time, zone).DateTime);
 
+    /// <summary>Any day can be entered as due. The limit keeps the way to the next day short, and inside the calendar.</summary>
+    private static DateOnly AnchorOf(WorkOrder source, DateOnly today, TimeZoneInfo zone)
+    {
+        var day = DayOf(source.DueAt ?? source.CreatedAt, zone);
+        var (first, last) = (today.AddYears(-AnchorYears), today.AddYears(AnchorYears));
+        return day < first ? first : day > last ? last : day;
+    }
+
     private static RecurrenceState Describe(Guid sourceId, Recurrence? rule) => rule is null
         ? new(sourceId, 0, null, null, sourceId, null)
         : new(
             sourceId, rule.Number, new(rule.Mode, rule.Unit, rule.Every, rule.LocalMinute, rule.EndsOn), rule.NextAt,
             rule.LatestId, rule.Outcome);
 
+    /// <param name="chosen">The work on which the planner sets the rule. A closing rule follows it after a cancelled one.</param>
     private async Task PlanAsync(
-        Recurrence rule, TimeZoneInfo zone, DateTimeOffset now, CancellationToken cancellationToken)
+        Recurrence rule, WorkOrder chosen, TimeZoneInfo zone, DateTimeOffset now, CancellationToken cancellationToken)
     {
         if (rule.Mode is RecurrenceMode.Calendar)
         {
@@ -214,7 +226,8 @@ public sealed class RecurrenceService(
             .SingleAsync(work => work.Id == rule.LatestId, cancellationToken);
         if (latest.Status is WorkOrderStatus.Cancelled)
         {
-            throw WorkOrderRefusals.WrongStatus();
+            latest = chosen;
+            rule.LatestId = chosen.Id;
         }
 
         Plan(rule, latest, zone, now);

@@ -462,4 +462,15 @@ internal static class RowLevelSecurity
         GRANT SELECT (tenant_id, id, is_active) ON org.locations, org.assets, org.teams, org.departments
             TO proteofm_worker;
         """;
+
+    /// <summary>
+    /// The worker notes the last day that was made. It leaves out a category out of use, and takes the present place of
+    /// an asset.
+    /// </summary>
+    public const string RecurrenceDays =
+        """
+        GRANT UPDATE (last_on) ON org.work_order_recurrences TO proteofm_worker;
+        GRANT SELECT (facility_id, location_id) ON org.assets TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, is_active) ON org.request_categories TO proteofm_worker;
+        """;
 }

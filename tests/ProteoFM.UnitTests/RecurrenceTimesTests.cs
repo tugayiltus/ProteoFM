@@ -56,9 +56,45 @@ public sealed class RecurrenceTimesTests
         var made = rule.NextByCalendar(Berlin, At("2027-01-01T12:00Z"));
         rule.Await(made, made.At);
 
-        var next = rule.NextByCalendar(TimeZoneInfo.FindSystemTimeZoneById("America/New_York"), made.At);
+        rule.Follow(Guid.NewGuid(), TimeZoneInfo.FindSystemTimeZoneById("America/New_York"), made.At);
 
-        Assert.Equal((new DateOnly(2027, 1, 2), new DateOnly(2027, 1, 3)), (made.On, next.On));
+        Assert.Equal(new DateOnly(2027, 1, 2), made.On);
+        Assert.Equal((new DateOnly(2027, 1, 2), new DateOnly(2027, 1, 3)), (rule.LastOn, rule.NextOn));
+    }
+
+    [Theory]
+    [InlineData("2027-01-02T06:00Z", "2027-01-02", "2027-01-03")]
+    [InlineData("2027-01-05T07:00Z", "2027-01-05", "2027-01-06")]
+    [InlineData("2027-01-05T05:00Z", "2027-01-04", "2027-01-05")]
+    public void OnePieceOfWorkStandsForEveryDayUntilNow(string made, string last, string next)
+    {
+        var rule = Rule(RecurrenceUnit.Day, 1, new DateOnly(2027, 1, 1), 360);
+        var start = At("2027-01-01T12:00Z");
+        rule.Await(rule.NextByCalendar(TimeZoneInfo.Utc, start), start);
+
+        rule.Follow(Guid.NewGuid(), TimeZoneInfo.Utc, At(made));
+
+        Assert.Equal((Day(last), Day(next)), (rule.LastOn, rule.NextOn));
+    }
+
+    [Fact]
+    public void ALaterTimeOfADayThatWasMadeDoesNotCount()
+    {
+        var rule = Rule(RecurrenceUnit.Day, 1, new DateOnly(2027, 1, 1), 1080);
+        rule.LastOn = new DateOnly(2027, 1, 5);
+
+        Assert.Equal(["2027-01-06"], Days(rule, "2027-01-05T07:00Z", 1));
+    }
+
+    [Fact]
+    public void AnEarlierClosingLeavesOutTheDaysThatWereMade()
+    {
+        var rule = Rule(RecurrenceUnit.Day, 2, new DateOnly(2027, 1, 1), null);
+        rule.LastOn = new DateOnly(2027, 1, 3);
+
+        var next = rule.NextAfterClosing(TimeZoneInfo.Utc, At("2027-01-01T09:00Z"));
+
+        Assert.Equal(new Occurrence(new DateOnly(2027, 1, 5), At("2027-01-05T09:00Z")), next);
     }
 
     [Fact]
@@ -87,6 +123,8 @@ public sealed class RecurrenceTimesTests
         Assert.Equal(outcome is null, rule.NextAt is not null);
         Assert.Equal(outcome is null, rule.EndedAt is null);
     }
+
+    private static DateOnly Day(string text) => DateOnly.Parse(text, CultureInfo.InvariantCulture);
 
     private static DateTimeOffset At(string text) => DateTimeOffset.Parse(text, CultureInfo.InvariantCulture);
 
