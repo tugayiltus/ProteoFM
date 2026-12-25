@@ -263,7 +263,8 @@ public sealed class DashboardTests(DatabaseFixture database) : ReportTestBase(da
         await GrantAsync(member, requesters, Role.Requester);
 
         // A technician sees only the work that is assigned to them.
-        await Organization.ExecuteAsync("UPDATE org.work_orders SET assignee_id = $2 WHERE id = $1", assigned, member);
+        await Organization.ExecuteAsync(
+            "UPDATE org.work_orders SET status = 'Assigned', assignee_id = $2 WHERE id = $1", assigned, member);
 
         var everywhere = await person.ReadAsync("dashboard");
         var planned = await person.ReadAsync($"dashboard?facilityId={Organization.FacilityId}");
