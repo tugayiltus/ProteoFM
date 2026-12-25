@@ -4952,6 +4952,256 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/closure-codes": {
+      "get": {
+        "tags": [
+          "ClosureCodeEndpoints"
+        ],
+        "operationId": "ListClosureCodes",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfClosureCodeItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ClosureCodeEndpoints"
+        ],
+        "operationId": "CreateClosureCode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewClosureCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureCodeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/closure-codes/{id}": {
+      "put": {
+        "tags": [
+          "ClosureCodeEndpoints"
+        ],
+        "operationId": "UpdateClosureCode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClosureCodeChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureCodeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/closure-codes/{id}/deactivate": {
+      "post": {
+        "tags": [
+          "ClosureCodeEndpoints"
+        ],
+        "operationId": "DeactivateClosureCode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureCodeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/closure-codes/{id}/activate": {
+      "post": {
+        "tags": [
+          "ClosureCodeEndpoints"
+        ],
+        "operationId": "ActivateClosureCode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosureCodeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-order-templates": {
       "get": {
         "tags": [
@@ -6537,6 +6787,56 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/submit": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "SubmitWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderSubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/{id}/time-entries": {
       "get": {
         "tags": [
@@ -6789,6 +7089,118 @@
           "FileEndpoints"
         ],
         "operationId": "UploadAssetFile",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/files": {
+      "get": {
+        "tags": [
+          "FileEndpoints"
+        ],
+        "operationId": "ListWorkOrderFiles",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfFileItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FileEndpoints"
+        ],
+        "operationId": "UploadWorkOrderFile",
         "parameters": [
           {
             "name": "orgId",
@@ -8248,6 +8660,47 @@
           }
         }
       },
+      "ClosureCodeChange": {
+        "required": [
+          "version",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ClosureCodeItem": {
+        "required": [
+          "id",
+          "name",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ConfirmEmailRequest": {
         "required": [
           "organization",
@@ -8521,6 +8974,29 @@
         "properties": {
           "ended": {
             "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "EvidenceRule": {
+        "required": [
+          "requiresPhoto",
+          "requiresClosureCode",
+          "leastMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "requiresPhoto": {
+            "type": "boolean"
+          },
+          "requiresClosureCode": {
+            "type": "boolean"
+          },
+          "leastMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           }
         }
@@ -9566,6 +10042,17 @@
           }
         }
       },
+      "NewClosureCode": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "NewDepartment": {
         "required": [
           "code",
@@ -9752,6 +10239,21 @@
           },
           "priority": {
             "$ref": "#/components/schemas/WorkPriority"
+          },
+          "requiresPhoto": {
+            "type": "boolean",
+            "default": false
+          },
+          "requiresClosureCode": {
+            "type": "boolean",
+            "default": false
+          },
+          "leastMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -10118,6 +10620,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CategoryItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfClosureCodeItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosureCodeItem"
             }
           },
           "total": {
@@ -11058,7 +11579,10 @@
         "required": [
           "version",
           "name",
-          "priority"
+          "priority",
+          "requiresPhoto",
+          "requiresClosureCode",
+          "leastMinutes"
         ],
         "type": "object",
         "properties": {
@@ -11071,6 +11595,19 @@
           },
           "priority": {
             "$ref": "#/components/schemas/WorkPriority"
+          },
+          "requiresPhoto": {
+            "type": "boolean"
+          },
+          "requiresClosureCode": {
+            "type": "boolean"
+          },
+          "leastMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -11079,6 +11616,9 @@
           "id",
           "name",
           "priority",
+          "requiresPhoto",
+          "requiresClosureCode",
+          "leastMinutes",
           "isActive",
           "version"
         ],
@@ -11093,6 +11633,19 @@
           },
           "priority": {
             "$ref": "#/components/schemas/WorkPriority"
+          },
+          "requiresPhoto": {
+            "type": "boolean"
+          },
+          "requiresClosureCode": {
+            "type": "boolean"
+          },
+          "leastMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "isActive": {
             "type": "boolean"
@@ -11542,6 +12095,10 @@
           "cancelReason",
           "holdReason",
           "holdNote",
+          "solution",
+          "closureCode",
+          "submittedAt",
+          "evidence",
           "files",
           "canEdit",
           "canCancel",
@@ -11711,6 +12268,32 @@
               "null",
               "string"
             ]
+          },
+          "solution": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closureCode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NamedReference"
+              }
+            ]
+          },
+          "submittedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceRule"
           },
           "files": {
             "type": "array",
@@ -11957,6 +12540,30 @@
           }
         }
       },
+      "WorkOrderSubmission": {
+        "required": [
+          "version",
+          "solution",
+          "closureCodeId"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "solution": {
+            "type": "string"
+          },
+          "closureCodeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "WorkOrderTemplateChange": {
         "required": [
           "version",
@@ -12195,6 +12802,9 @@
     },
     {
       "name": "RequestCategoryEndpoints"
+    },
+    {
+      "name": "ClosureCodeEndpoints"
     },
     {
       "name": "TemplateEndpoints"

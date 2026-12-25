@@ -68,6 +68,18 @@ internal static class GrantQueries
         context.Database.ExecuteSqlAsync(
             $"SELECT 1 FROM platform.tenants WHERE id = {tenantId} FOR NO KEY UPDATE", cancellationToken);
 
+    /// <summary>
+    /// Reads the grants and keeps them as they are until the transaction ends. Whoever changes a member holds the
+    /// organization alone, those who only depend on the grants share it. Comes before the lock of any other record.
+    /// </summary>
+    public static async Task<List<Grant>> HoldGrantsAsync(
+        this ProteoDbContext context, ActiveSession active, CancellationToken cancellationToken)
+    {
+        await context.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM platform.tenants WHERE id = {active.TenantId} FOR SHARE", cancellationToken);
+        return await context.ReadGrantsAsync(active.UserId, cancellationToken);
+    }
+
     /// <summary>Reads the grants of the active membership in the current organization.</summary>
     public static Task<List<Grant>> ReadGrantsAsync(
         this ProteoDbContext context, Guid userId, CancellationToken cancellationToken) =>

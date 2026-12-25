@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -11,6 +12,8 @@ public sealed class ExecutionTests(DatabaseFixture database) : IAsyncLifetime
     private static readonly (HttpStatusCode, string) TimerRuns = (HttpStatusCode.Conflict, "work_order.timer_running");
     private static readonly (HttpStatusCode, string) NotFound = (HttpStatusCode.NotFound, "not_found");
     private static readonly (HttpStatusCode, string) Forbidden = (HttpStatusCode.Forbidden, "auth.forbidden");
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
     private ApiHost api = null!;
@@ -117,6 +120,32 @@ public sealed class ExecutionTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(0, await RunningAsync());
     }
 
+    /// <summary>Starting waits for the work order, and the role is taken away meanwhile.</summary>
+    [Fact]
+    public async Task LosingTheRoleWhileWorkStartsLeavesNoTimerRunning()
+    {
+        var (person, member) = await SignInAsync("tech", Role.Technician);
+        var id = await CreateAsync("Pump", member);
+        var version = (int)(await organization.ExecuteAsync(
+            "SELECT version FROM identity.memberships WHERE id = $1", member))!;
+        await using var blocker = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+        await using var transaction = await blocker.BeginTransactionAsync(Token);
+        await using var hold = new NpgsqlCommand("SELECT 1 FROM org.work_orders WHERE id = $1 FOR UPDATE", blocker);
+        hold.Parameters.AddWithValue(id);
+        await hold.ExecuteNonQueryAsync(Token);
+
+        var start = ActAsync(person, id, "start");
+        await WaitForBlockedAsync(blocker);
+        var requester = new { role = "Requester", facilityId = organization.FacilityId };
+        var change = admin.PutAsync($"members/{member}/roles", new { version, grants = new[] { requester } });
+        await Task.WhenAny(change, Task.Delay(TimeSpan.FromSeconds(1), Token));
+        await transaction.CommitAsync(Token);
+        await start;
+
+        Assert.Equal(HttpStatusCode.OK, (await change).Status);
+        Assert.Equal(0, await RunningAsync());
+    }
+
     [Theory]
     [InlineData(0, false)]
     [InlineData(1, true)]
@@ -166,6 +195,16 @@ public sealed class ExecutionTests(DatabaseFixture database) : IAsyncLifetime
 
     private async Task<int> VersionAsync(Guid id) => (int)(await organization.ExecuteAsync(
         "SELECT version FROM org.work_orders WHERE id = $1", id))!;
+
+    private static async Task WaitForBlockedAsync(NpgsqlConnection blocker)
+    {
+        await using var count = new NpgsqlCommand(
+            "SELECT count(*) FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid))", blocker);
+        while ((long)(await count.ExecuteScalarAsync(Token))! == 0)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(20), Token);
+        }
+    }
 
     private async Task<int> RunningAsync() => (int)(await organization.ExecuteAsync(
         "SELECT count(*)::int FROM org.time_entries WHERE tenant_id = $1 AND ended_at IS NULL", organization.Id))!;

@@ -43,6 +43,7 @@ erDiagram
   org_facilities ||--o{ org_assets : ""
   org_locations ||--o{ org_assets : ""
   identity_memberships ||--o{ org_assets : ""
+  platform_tenants ||--o{ org_closure_codes : ""
   org_departments ||--o{ org_department_members : ""
   identity_memberships ||--o{ org_department_members : ""
   org_departments ||--o{ org_departments : ""
@@ -65,6 +66,7 @@ erDiagram
   platform_tenants ||--o{ org_work_order_templates : ""
   org_work_types ||--o{ org_work_order_templates : ""
   org_assets ||--o{ org_work_orders : ""
+  org_closure_codes ||--o{ org_work_orders : ""
   org_departments ||--o{ org_work_orders : ""
   org_facilities ||--o{ org_work_orders : ""
   org_locations ||--o{ org_work_orders : ""
@@ -526,6 +528,23 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, responsible_id` refers to `identity.memberships`.
 
+## org.closure_codes
+
+How work ended, chosen when it is delivered.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no | Unique in the organization. |
+| `is_active` | boolean | no | An inactive code cannot be chosen any more. Delivered work keeps it. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.department_members
 
 Which members belong to a department. A person can belong to several.
@@ -648,6 +667,9 @@ API: read, add, change. Worker: nothing.
 | `is_active` | boolean | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `least_minutes` | integer | yes | The time that has to be recorded before the work is delivered. |
+| `requires_closure_code` | boolean | no | Work of this category is delivered with a closure code. |
+| `requires_photo` | boolean | no | Work of this category is delivered with a photo of the person who did it. |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -784,8 +806,15 @@ API: read, add, change. Worker: nothing.
 | `version` | integer | no |  |
 | `hold_note` | character varying(1000) | yes |  |
 | `hold_reason` | character varying(50) | yes | Why the work rests. Empty again when it goes on. |
+| `closure_code_id` | uuid | yes |  |
+| `round_started_at` | timestamp with time zone | yes | When the present round of work began. Older photos do not count as evidence. |
+| `solution` | character varying(4000) | yes | What was done, in the words of the person who delivered the work. |
+| `submitted_at` | timestamp with time zone | yes | When the work was delivered last. |
+| `submitted_by` | uuid | yes | The user who delivered the work last. |
 
 `tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, closure_code_id` refers to `org.closure_codes`.
 
 `tenant_id, department_id` refers to `org.departments`.
 

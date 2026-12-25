@@ -90,7 +90,15 @@ public sealed class WorkCatalogTests(DatabaseFixture database) : IDisposable
         var missing = await client.PostAsync("request-categories", new { name = "Air" });
         var tooLong = await client.PostAsync("request-categories", new { name = new string('a', 201), priority = "Low" });
         var changed = await client.PutAsync(
-            $"request-categories/{created.Id}", new { version = 1, name = "Leak", priority = "VeryHigh" });
+            $"request-categories/{created.Id}", new
+            {
+                version = 1,
+                name = "Leak",
+                priority = "VeryHigh",
+                requiresPhoto = true,
+                requiresClosureCode = false,
+                leastMinutes = 5,
+            });
         var stopped = await client.PostAsync($"request-categories/{created.Id}/deactivate", new { version = 2 });
         var active = await client.ReadAsync("request-categories?active=true");
 

@@ -37,6 +37,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<RequestCategory> RequestCategories => Set<RequestCategory>();
 
+    public DbSet<ClosureCode> ClosureCodes => Set<ClosureCode>();
+
     public DbSet<WorkType> WorkTypes => Set<WorkType>();
 
     public DbSet<WorkOrderTemplate> WorkOrderTemplates => Set<WorkOrderTemplate>();

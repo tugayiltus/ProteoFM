@@ -5,6 +5,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
@@ -22,12 +23,23 @@ import { useRefreshRequestCategories, useRequestCategories, type RequestCategory
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const NAME_WIDTH = 200;
 const PRIORITY_WIDTH = 120;
+const EVIDENCE_WIDTH = 200;
 const ACTIONS_WIDTH = 90;
 
 type Row = RequestCategoryItem & Record<string, unknown>;
 type Open = { what: 'add' } | { what: 'edit' | 'deactivate'; item: RequestCategoryItem } | null;
 
-/** What requests are about, and the priority that each kind starts with. */
+/** What work of a category needs before it is delivered. */
+function evidenceOf(t: TFunction, { requiresPhoto, requiresClosureCode, leastMinutes }: RequestCategoryItem) {
+  const needed = [
+    requiresPhoto && t('requestCategories.photo'),
+    requiresClosureCode && t('requestCategories.requiresClosureCode'),
+    leastMinutes !== null && t('requestCategories.atLeast', { minutes: leastMinutes }),
+  ].filter((one) => one !== false);
+  return needed.length > 0 ? needed.join(', ') : t('requestCategories.noEvidence');
+}
+
+/** What requests are about, the priority that each kind starts with, and the evidence that its work needs. */
 export default function RequestCategoriesPage() {
   const { t } = useTranslation();
   const account = useSignedIn();
@@ -86,6 +98,12 @@ export default function RequestCategoriesPage() {
               header: t('requestCategories.priority'),
               width: proportional(1, { minWidth: PRIORITY_WIDTH }),
               renderCell: ({ priority }) => <Text>{t(`priority.${priority}`)}</Text>,
+            },
+            {
+              key: 'evidence',
+              header: t('requestCategories.evidence'),
+              width: proportional(2, { minWidth: EVIDENCE_WIDTH }),
+              renderCell: (item) => <Text>{evidenceOf(t, item)}</Text>,
             },
             ...(canManage ? [{
               key: 'actions',

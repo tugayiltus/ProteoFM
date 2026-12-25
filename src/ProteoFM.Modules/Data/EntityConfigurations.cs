@@ -269,7 +269,7 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
         builder.ToTable("files", Schemas.Organization, table =>
             table.HasCheckConstraint(
                 "ck_files_owner",
-                "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose = 'Request') = (work_order_id IS NOT NULL)"));
+                "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL)"));
         builder.Property(row => row.Purpose).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Name).HasMaxLength(Lengths.FileName);
         builder.Property(row => row.ContentType).HasMaxLength(Lengths.Code);
@@ -618,10 +618,24 @@ internal sealed class RequestCategoryConfiguration : IEntityTypeConfiguration<Re
 {
     public void Configure(EntityTypeBuilder<RequestCategory> builder)
     {
-        builder.ToTable("request_categories", Schemas.Organization);
+        builder.ToTable("request_categories", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_request_categories_minutes", "least_minutes BETWEEN 1 AND 10080"));
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Priority).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ClosureCodeConfiguration : IEntityTypeConfiguration<ClosureCode>
+{
+    public void Configure(EntityTypeBuilder<ClosureCode> builder)
+    {
+        builder.ToTable("closure_codes", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
@@ -694,6 +708,8 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
                 "(status <> 'Assigned' OR assignee_id IS NOT NULL) AND (status <> 'Open' OR assignee_id IS NULL)");
             table.HasCheckConstraint("ck_work_orders_category", "NOT is_request OR category_id IS NOT NULL");
             table.HasCheckConstraint("ck_work_orders_estimate", "estimate_minutes BETWEEN 1 AND 10080");
+            table.HasCheckConstraint("ck_work_orders_submission",
+                "status <> 'PendingReview' OR (solution IS NOT NULL AND submitted_by IS NOT NULL AND submitted_at IS NOT NULL)");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
@@ -705,6 +721,7 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
         builder.Property(row => row.CancelReason).HasMaxLength(Lengths.Reason);
         builder.Property(row => row.HoldReason).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.HoldNote).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Solution).HasMaxLength(Lengths.Description);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Year, row.Sequence }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Status });
@@ -719,6 +736,8 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
         builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<RequestCategory>().WithMany().HasForeignKey(row => new { row.TenantId, row.CategoryId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ClosureCode>().WithMany().HasForeignKey(row => new { row.TenantId, row.ClosureCodeId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkTypeId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);

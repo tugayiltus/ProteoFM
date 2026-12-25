@@ -8,6 +8,7 @@ import { PAGE_SIZE, type StateFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 
 export type RequestCategoryItem = components['schemas']['RequestCategoryItem'];
+export type ClosureCodeItem = components['schemas']['ClosureCodeItem'];
 export type WorkTypeItem = components['schemas']['WorkTypeItem'];
 export type WorkPriority = components['schemas']['WorkPriority'];
 
@@ -21,6 +22,7 @@ const SYSTEM_TYPES = [
 interface Filter { search: string; state: StateFilter; page: number }
 
 const categories = (orgId: string) => ['orgs', orgId, 'request-categories'] as const;
+const closureCodes = (orgId: string) => ['orgs', orgId, 'closure-codes'] as const;
 const types = (orgId: string) => ['orgs', orgId, 'work-types'] as const;
 
 /** The name of a type: a built-in one is translated, the others have a name of their own. */
@@ -35,6 +37,16 @@ export function useRequestCategories({ search, state, page }: Filter) {
   return useQuery({
     queryKey: [...categories(orgId), query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/request-categories', { params: { path: { orgId }, query }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useClosureCodes({ search, state, page }: Filter) {
+  const orgId = useSignedIn().organization.id;
+  const query = { ...(search.trim() && { search: search.trim() }), ...(state && { active: state === 'active' }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...closureCodes(orgId), query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/closure-codes', { params: { path: { orgId }, query }, signal })),
     placeholderData: keepPreviousData,
   });
 }
@@ -76,6 +88,12 @@ export function useRefreshRequestCategories() {
   const orgId = useSignedIn().organization.id;
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: categories(orgId) });
+}
+
+export function useRefreshClosureCodes() {
+  const orgId = useSignedIn().organization.id;
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: closureCodes(orgId) });
 }
 
 export function useRefreshWorkTypes() {

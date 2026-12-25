@@ -8,16 +8,32 @@ namespace ProteoFM.Modules.WorkOrders;
 
 /// <param name="Name">Unique in the organization.</param>
 /// <param name="Priority">What a new request of this category starts with.</param>
-public sealed record NewRequestCategory(string Name, [property: JsonRequired] WorkPriority Priority);
+/// <param name="RequiresPhoto">Work of this category is delivered with a photo.</param>
+/// <param name="RequiresClosureCode">Work of this category is delivered with a closure code.</param>
+/// <param name="LeastMinutes">The time that has to be recorded before the work is delivered.</param>
+public sealed record NewRequestCategory(
+    string Name, [property: JsonRequired] WorkPriority Priority, bool RequiresPhoto = false,
+    bool RequiresClosureCode = false, int? LeastMinutes = null);
 
-public sealed record RequestCategoryChange(int Version, string Name, [property: JsonRequired] WorkPriority Priority);
+/// <param name="RequiresPhoto">Work of this category is delivered with a photo.</param>
+/// <param name="RequiresClosureCode">Work of this category is delivered with a closure code.</param>
+/// <param name="LeastMinutes">The time that has to be recorded before the work is delivered.</param>
+public sealed record RequestCategoryChange(
+    int Version, string Name, [property: JsonRequired] WorkPriority Priority,
+    [property: JsonRequired] bool RequiresPhoto, [property: JsonRequired] bool RequiresClosureCode,
+    [property: JsonRequired] int? LeastMinutes);
 
 /// <param name="Id">The category.</param>
 /// <param name="Name">Unique in the organization.</param>
 /// <param name="Priority">What a new request of this category starts with.</param>
+/// <param name="RequiresPhoto">Work of this category is delivered with a photo.</param>
+/// <param name="RequiresClosureCode">Work of this category is delivered with a closure code.</param>
+/// <param name="LeastMinutes">The time that has to be recorded before the work is delivered.</param>
 /// <param name="IsActive">An inactive category takes no new requests.</param>
 /// <param name="Version">Has to come back with the next change.</param>
-public sealed record RequestCategoryItem(Guid Id, string Name, WorkPriority Priority, bool IsActive, int Version);
+public sealed record RequestCategoryItem(
+    Guid Id, string Name, WorkPriority Priority, bool RequiresPhoto, bool RequiresClosureCode, int? LeastMinutes,
+    bool IsActive, int Version);
 
 /// <summary>Keeps the categories that people choose from when they ask for something.</summary>
 public sealed class RequestCategoryService(
@@ -25,6 +41,7 @@ public sealed class RequestCategoryService(
     TimeProvider clock)
 {
     private const string Subject = "request_category";
+    private const int MostMinutes = 7 * 24 * 60;
 
     public Task<Page<RequestCategoryItem>> ListAsync(
         ActiveSession active, string? search, bool? isActive, PageRequest page, CancellationToken cancellationToken)
@@ -50,7 +67,7 @@ public sealed class RequestCategoryService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
-        Validate(request.Name);
+        Validate(request.Name, request.LeastMinutes);
         return WriteAsync(active, key, collection, _ =>
         {
             var category = new RequestCategory
@@ -59,6 +76,9 @@ public sealed class RequestCategoryService(
                 TenantId = active.TenantId,
                 Name = request.Name.Trim(),
                 Priority = request.Priority,
+                RequiresPhoto = request.RequiresPhoto,
+                RequiresClosureCode = request.RequiresClosureCode,
+                LeastMinutes = request.LeastMinutes,
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(category);
@@ -73,12 +93,15 @@ public sealed class RequestCategoryService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(change);
-        Validate(change.Name);
+        Validate(change.Name, change.LeastMinutes);
         return WriteAsync(active, key, collection, async token =>
         {
             var category = await FindAsync(id, change.Version, token);
             category.Name = change.Name.Trim();
             category.Priority = change.Priority;
+            category.RequiresPhoto = change.RequiresPhoto;
+            category.RequiresClosureCode = change.RequiresClosureCode;
+            category.LeastMinutes = change.LeastMinutes;
             category.Version++;
             events.Audit("request_category.updated", Subject, id, active.UserId);
             return category;
@@ -105,12 +128,18 @@ public sealed class RequestCategoryService(
     }
 
     private static RequestCategoryItem Describe(RequestCategory row) => new(
-        row.Id, row.Name, row.Priority, row.IsActive, row.Version);
+        row.Id, row.Name, row.Priority, row.RequiresPhoto, row.RequiresClosureCode, row.LeastMinutes, row.IsActive,
+        row.Version);
 
-    private static void Validate(string? name)
+    private static void Validate(string? name, int? leastMinutes)
     {
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("name", name, Lengths.Name);
+        if (leastMinutes is < 1 or > MostMinutes)
+        {
+            errors["leastMinutes"] = ["work_order.estimate_range"];
+        }
+
         RejectedException.ThrowIfAny(errors);
     }
 

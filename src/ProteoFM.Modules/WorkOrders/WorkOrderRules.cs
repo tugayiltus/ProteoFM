@@ -21,6 +21,7 @@ public enum WorkOrderAction
     Reopen,
     Postpone,
     AddTime,
+    AddFile,
 }
 
 /// <summary>The only authority about which action is possible in which state.</summary>
@@ -32,7 +33,8 @@ public static class WorkOrderRules
             or WorkOrderAction.AddRequestPhoto =>
             status is WorkOrderStatus.PendingApproval,
         WorkOrderAction.Assign => IsAssignable(status),
-        WorkOrderAction.Edit or WorkOrderAction.Cancel => IsAssignable(status) || status is WorkOrderStatus.Postponed,
+        WorkOrderAction.Edit or WorkOrderAction.Cancel or WorkOrderAction.AddFile =>
+            IsAssignable(status) || status is WorkOrderStatus.Postponed,
         WorkOrderAction.Claim => status is WorkOrderStatus.Open,
         WorkOrderAction.View => status is WorkOrderStatus.Assigned,
         WorkOrderAction.Start => status is WorkOrderStatus.Assigned or WorkOrderStatus.Viewed,

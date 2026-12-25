@@ -21,6 +21,10 @@ internal static class FileEndpoints
             .Accepts<Stream>(EveryType);
         organization.MapPost("/requests/mine/{id:guid}/files", UploadPhotoAsync).WithName("UploadRequestPhoto")
             .Accepts<Stream>(EveryType);
+        var workFiles = organization.MapGroup("/work-orders/{id:guid}/files");
+        workFiles.MapGet("", ListWorkFilesAsync).WithName("ListWorkOrderFiles");
+        workFiles.MapPost("", UploadWorkFileAsync).WithName("UploadWorkOrderFile")
+            .Accepts<Stream>(EveryType);
         var files = organization.MapGroup("/files/{id:guid}");
         files.MapGet("/content", ReadContentAsync).WithName("GetFileContent")
             .Produces<Stream>(StatusCodes.Status200OK, AnyType);
@@ -58,6 +62,23 @@ internal static class FileEndpoints
         var created = await files.AddToRequestAsync(
             session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadRequestPhoto:{id}", name),
             $"{root}/requests/mine/{id}", cancellationToken);
+        return TypedResults.Created($"{root}/files/{created.Id}/content", created);
+    }
+
+    private static async Task<Ok<Page<FileItem>>> ListWorkFilesAsync(
+        Guid id, HttpContext http, FileService files, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await files.ListForWorkAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<FileItem>> UploadWorkFileAsync(
+        Guid id, string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var root = $"/api/v1/orgs/{session.TenantId}";
+        var created = await files.AddToWorkAsync(
+            session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadWorkOrderFile:{id}", name),
+            $"{root}/work-orders/{id}/files", cancellationToken);
         return TypedResults.Created($"{root}/files/{created.Id}/content", created);
     }
 

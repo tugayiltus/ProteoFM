@@ -28,10 +28,15 @@ public sealed record TimeEntryItem(
     Guid Id, TimeEntryKind Kind, string? PersonName, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, int? Minutes,
     string? Note);
 
+/// <param name="Version">The version that the person saw.</param>
+/// <param name="Solution">What was done.</param>
+/// <param name="ClosureCodeId">An active code. The category decides whether one is needed.</param>
+public sealed record WorkOrderSubmission(int Version, string Solution, Guid? ClosureCodeId);
+
 /// <summary>What the assigned technician does with the work in the field.</summary>
 public sealed class ExecutionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    WorkOrderReader reader, WorkTimer timer, TimeProvider clock)
+    WorkOrderReader reader, WorkTimer timer, EvidenceCheck evidence, TimeProvider clock)
 {
     private const int LongestMinutes = 24 * 60;
 
@@ -57,6 +62,7 @@ public sealed class ExecutionService(
         return MoveAsync(active, id, step.Version, WorkOrderAction.Start, key, location, (row, _) =>
         {
             row.Status = WorkOrderStatus.InProgress;
+            row.RoundStartedAt ??= clock.GetUtcNow();
             timer.Start(row, active.UserId);
             events.Audit("work_order.started", WorkOrder.Subject, id, active.UserId);
             return Task.CompletedTask;
@@ -105,6 +111,28 @@ public sealed class ExecutionService(
         }, cancellationToken);
     }
 
+    /// <summary>Delivers the work for review. Nothing changes when a piece of evidence is missing.</summary>
+    public Task<WorkOrderDetails> SubmitAsync(
+        ActiveSession active, Guid id, WorkOrderSubmission submission, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(submission);
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("solution", submission.Solution, Lengths.Description);
+        RejectedException.ThrowIfAny(errors);
+        return MoveAsync(active, id, submission.Version, WorkOrderAction.Submit, key, location, async (row, token) =>
+        {
+            await timer.StopAsync(id, token);
+            await evidence.RequireAsync(row, active.UserId, submission.ClosureCodeId, token);
+            row.Status = WorkOrderStatus.PendingReview;
+            row.Solution = submission.Solution.Trim();
+            row.ClosureCodeId = submission.ClosureCodeId;
+            row.SubmittedBy = active.UserId;
+            row.SubmittedAt = clock.GetUtcNow();
+            events.Audit("work_order.submitted", WorkOrder.Subject, id, active.UserId);
+        }, cancellationToken);
+    }
+
     /// <summary>The time that was worked, the latest first. Whoever sees the work sees it.</summary>
     public Task<Page<TimeEntryItem>> ListTimeAsync(
         ActiveSession active, Guid id, PageRequest page, CancellationToken cancellationToken)
@@ -141,9 +169,10 @@ public sealed class ExecutionService(
         }
 
         RejectedException.ThrowIfAny(errors);
-        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        return access.ExecuteForMemberAsync(active, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
+            var grants = await context.HoldGrantsAsync(active, token);
             var work = await FindOwnAsync(active, id, grants, WorkOrderAction.AddTime, token);
             var entry = new TimeEntry
             {
@@ -178,9 +207,10 @@ public sealed class ExecutionService(
         Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
-        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        return access.ExecuteForMemberAsync(active, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
+            var grants = await context.HoldGrantsAsync(active, token);
             var row = await FindOwnAsync(active, id, grants, action, token);
             if (row.Version != version)
             {

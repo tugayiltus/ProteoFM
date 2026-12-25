@@ -212,6 +212,8 @@ check "a huge request is refused" equals 413 "$(status --data-binary "@$work/lar
 upload="$url/api/v1/orgs/00000000-0000-0000-0000-000000000001/settings/logo"
 head -c 23000000 /dev/zero > "$work/larger"
 check "a file may be larger than other requests" lacks '"status":413' "$(call --data-binary "@$work/large" "$upload")"
+evidence="$url/api/v1/orgs/00000000-0000-0000-0000-000000000001/work-orders/00000000-0000-0000-0000-000000000002/files?name=photo"
+check "a photo of work may be larger too" lacks '"status":413' "$(call --data-binary "@$work/large" "$evidence")"
 check "a file that is too large is refused with a code" contains '"code":"file.too_large"' "$(call --data-binary "@$work/larger" "$upload")"
 
 echo "# Logs"

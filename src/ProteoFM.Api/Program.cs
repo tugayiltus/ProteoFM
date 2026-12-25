@@ -118,6 +118,7 @@ organization.MapTeams();
 organization.MapAssetCategories();
 organization.MapAssets();
 organization.MapRequestCategories();
+organization.MapClosureCodes();
 organization.MapWorkOrderTemplates();
 organization.MapWorkTypes();
 organization.MapRequests();

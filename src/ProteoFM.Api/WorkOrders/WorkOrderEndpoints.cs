@@ -25,6 +25,7 @@ internal static class WorkOrderEndpoints
         group.MapPost("/{id:guid}/start", StartAsync).WithName("StartWorkOrder");
         group.MapPost("/{id:guid}/hold", HoldAsync).WithName("HoldWorkOrder");
         group.MapPost("/{id:guid}/resume", ResumeAsync).WithName("ResumeWorkOrder");
+        group.MapPost("/{id:guid}/submit", SubmitAsync).WithName("SubmitWorkOrder");
         group.MapGet("/{id:guid}/time-entries", ListTimeAsync).WithName("ListWorkOrderTimeEntries");
         group.MapPost("/{id:guid}/time-entries", AddTimeAsync).WithName("AddWorkOrderTimeEntry");
         group.MapPost("/bulk/assign", BulkAssignAsync).WithName("BulkAssignWorkOrders");
@@ -131,6 +132,13 @@ internal static class WorkOrderEndpoints
         Guid id, WorkOrderStep step, HttpContext http, ExecutionService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.ResumeAsync(
             http.GetSession(), id, step, WriteKeys.Read(http.Request, $"ResumeWorkOrder:{id}", step),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> SubmitAsync(
+        Guid id, WorkOrderSubmission submission, HttpContext http, ExecutionService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.SubmitAsync(
+            http.GetSession(), id, submission, WriteKeys.Read(http.Request, $"SubmitWorkOrder:{id}", submission),
             $"{Collection(http)}/{id}", cancellationToken));
 
     private static async Task<Ok<Page<TimeEntryItem>>> ListTimeAsync(

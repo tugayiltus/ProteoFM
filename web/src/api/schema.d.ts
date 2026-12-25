@@ -1620,6 +1620,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/closure-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListClosureCodes"];
+        put?: never;
+        post: operations["CreateClosureCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/closure-codes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateClosureCode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/closure-codes/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateClosureCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/closure-codes/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateClosureCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-order-templates": {
         parameters: {
             query?: never;
@@ -2020,6 +2084,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SubmitWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/time-entries": {
         parameters: {
             query?: never;
@@ -2078,6 +2158,22 @@ export interface paths {
         get: operations["ListAssetFiles"];
         put?: never;
         post: operations["UploadAssetFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderFiles"];
+        put?: never;
+        post: operations["UploadWorkOrderFile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2463,6 +2559,19 @@ export interface components {
             code: null | string;
             recoveryCode: null | string;
         };
+        ClosureCodeChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+        };
+        ClosureCodeItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
         ConfirmEmailRequest: {
             organization: string;
             /** Format: uuid */
@@ -2532,6 +2641,12 @@ export interface components {
         EndedSessionsResponse: {
             /** Format: int32 */
             ended: number;
+        };
+        EvidenceRule: {
+            requiresPhoto: boolean;
+            requiresClosureCode: boolean;
+            /** Format: int32 */
+            leastMinutes: null | number;
         };
         FileItem: {
             /** Format: uuid */
@@ -2821,6 +2936,9 @@ export interface components {
             code: string;
             name: string;
         };
+        NewClosureCode: {
+            name: string;
+        };
         NewDepartment: {
             code: string;
             name: string;
@@ -2871,6 +2989,12 @@ export interface components {
         NewRequestCategory: {
             name: string;
             priority: components["schemas"]["WorkPriority"];
+            /** @default false */
+            requiresPhoto: boolean;
+            /** @default false */
+            requiresClosureCode: boolean;
+            /** Format: int32 */
+            leastMinutes?: null | number;
         };
         NewTeam: {
             /** Format: uuid */
@@ -2967,6 +3091,11 @@ export interface components {
         };
         PageOfCategoryItem: {
             items: components["schemas"]["CategoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfClosureCodeItem: {
+            items: components["schemas"]["ClosureCodeItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -3204,12 +3333,20 @@ export interface components {
             version: number;
             name: string;
             priority: components["schemas"]["WorkPriority"];
+            requiresPhoto: boolean;
+            requiresClosureCode: boolean;
+            /** Format: int32 */
+            leastMinutes: null | number;
         };
         RequestCategoryItem: {
             /** Format: uuid */
             id: string;
             name: string;
             priority: components["schemas"]["WorkPriority"];
+            requiresPhoto: boolean;
+            requiresClosureCode: boolean;
+            /** Format: int32 */
+            leastMinutes: null | number;
             isActive: boolean;
             /** Format: int32 */
             version: number;
@@ -3364,6 +3501,11 @@ export interface components {
             cancelReason: null | string;
             holdReason: null | components["schemas"]["HoldReason"];
             holdNote: null | string;
+            solution: null | string;
+            closureCode: null | components["schemas"]["NamedReference"];
+            /** Format: date-time */
+            submittedAt: null | string;
+            evidence: components["schemas"]["EvidenceRule"];
             files: components["schemas"]["PortalFile"][];
             canEdit: boolean;
             canCancel: boolean;
@@ -3426,6 +3568,13 @@ export interface components {
         WorkOrderStep: {
             /** Format: int32 */
             version: number;
+        };
+        WorkOrderSubmission: {
+            /** Format: int32 */
+            version: number;
+            solution: string;
+            /** Format: uuid */
+            closureCodeId: null | string;
         };
         WorkOrderTemplateChange: {
             /** Format: int32 */
@@ -6392,6 +6541,140 @@ export interface operations {
             };
         };
     };
+    ListClosureCodes: {
+        parameters: {
+            query?: {
+                search?: string;
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfClosureCodeItem"];
+                };
+            };
+        };
+    };
+    CreateClosureCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewClosureCode"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureCodeItem"];
+                };
+            };
+        };
+    };
+    UpdateClosureCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClosureCodeChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureCodeItem"];
+                };
+            };
+        };
+    };
+    DeactivateClosureCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureCodeItem"];
+                };
+            };
+        };
+    };
+    ActivateClosureCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosureCodeItem"];
+                };
+            };
+        };
+    };
     ListWorkOrderTemplates: {
         parameters: {
             query?: {
@@ -7193,6 +7476,33 @@ export interface operations {
             };
         };
     };
+    SubmitWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderSubmission"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
     ListWorkOrderTimeEntries: {
         parameters: {
             query?: {
@@ -7325,6 +7635,61 @@ export interface operations {
         };
     };
     UploadAssetFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    ListWorkOrderFiles: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFileItem"];
+                };
+            };
+        };
+    };
+    UploadWorkOrderFile: {
         parameters: {
             query: {
                 name: string;

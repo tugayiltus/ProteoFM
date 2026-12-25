@@ -77,5 +77,21 @@ public sealed class WorkOrder : ITenantOwned
 
     public string? HoldNote { get; set; }
 
+    /// <summary>
+    /// When the present round of work began: with the first start, a return or a reopening. Older evidence stays and
+    /// does not count again.
+    /// </summary>
+    public DateTimeOffset? RoundStartedAt { get; set; }
+
+    /// <summary>What was done, in the words of the person who delivered the work.</summary>
+    public string? Solution { get; set; }
+
+    public Guid? ClosureCodeId { get; set; }
+
+    /// <summary>The user who delivered the work last.</summary>
+    public Guid? SubmittedBy { get; set; }
+
+    public DateTimeOffset? SubmittedAt { get; set; }
+
     public int Version { get; set; } = 1;
 }

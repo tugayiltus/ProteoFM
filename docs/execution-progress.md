@@ -529,3 +529,22 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
   `ExecutionTests` failed. With them all 12 passed.
 - The screens come with task 12. Only the names of the new events are in the history already.
 - Full check of tasks 1 and 2: `tools/verify.sh` ended with exit code 0.
+- Found after the commit of tasks 1 and 2: whoever lost the role while the start of work waited for the work order kept a
+  running timer. `HoldGrantsAsync` now shares the lock of the organization with the change of members and reads the
+  grants after it. The test showed one running timer without the fix.
+- Ruling: claiming keeps its order of locks. Work claimed during the loss of a role ends as assigned to somebody without
+  the role, the same state as losing the role afterwards, and that person can neither start it nor collect time.
+- Task 3 is written: closure codes, needed evidence in the category, files of work, and delivery.
+- Ruling: the request category is the fault category of SRC-L026. It carries the needed evidence. Cost if wrong: three
+  columns move to another table.
+- Ruling: a photo counts when the assigned person added it in the present round, which starts with the first start of the
+  work. A return or a reopening starts a new round. A PDF can be added but is no photo. Cost if wrong: one condition.
+- Ruling: the least time is the sum of all recorded time of the work, over all rounds and people. Cost if wrong: one
+  condition.
+- Ruling: files of work cannot be deleted, like the photos of a request, because they are evidence. A planner may add
+  files too. Nobody adds a file after delivery. Cost if wrong: one endpoint.
+- Ruling: a wrong least time uses the field code `work_order.estimate_range`, which has the same limits and text.
+- Proof: with each guard removed alone (own photo, present round, no PDF, active code, stop of the timer, only the
+  photos of the request for the person who asked, only the assigned person or a planner) a test failed. The last guard had no test at first.
+- Full check: the first run had one red test of 363. `AssignmentTests` wrote the state `PendingReview` without a solution,
+  which the new constraint refuses. The test data is complete now, and the second run of `tools/verify.sh` ended with 0.

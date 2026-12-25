@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
@@ -47,6 +48,11 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="CreatedByName">Who entered the work or asked for it.</param>
 /// <param name="RequesterMessage">What the person who asked can read.</param>
 /// <param name="InternalNote">What only the organization reads.</param>
+/// <param name="Solution">What was done, in the words of the person who delivered the work.</param>
+/// <param name="ClosureCode">How the work ended.</param>
+/// <param name="SubmittedAt">When the work was delivered last.</param>
+/// <param name="Evidence">What the category asks for before the work is delivered.</param>
+/// <param name="Files">The photos of the request. The files of the work have a list of their own.</param>
 /// <param name="CanEdit">True when this person may change it in its present state.</param>
 /// <param name="CanCancel">True when this person may cancel it in its present state.</param>
 /// <param name="CanAssign">True when this person may give it to somebody else in its present state.</param>
@@ -59,7 +65,8 @@ public sealed record WorkOrderDetails(
     WorkPriority Priority, string Title, string Description, DateTimeOffset? DueAt, int? EstimateMinutes,
     PersonItem? Assignee, NamedReference? Team, NamedReference? Department, string? CreatedByName,
     DateTimeOffset CreatedAt, DateTimeOffset? DecidedAt, string? RequesterMessage, string? InternalNote,
-    string? CancelReason, HoldReason? HoldReason, string? HoldNote, IReadOnlyList<PortalFile> Files, bool CanEdit,
+    string? CancelReason, HoldReason? HoldReason, string? HoldNote, string? Solution, NamedReference? ClosureCode,
+    DateTimeOffset? SubmittedAt, EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, bool CanEdit,
     bool CanCancel, bool CanAssign, bool CanClaim, bool CanWork, int Version);
 
 /// <summary>One event in the life of a work order. The name is null when the person is not a member any more.</summary>
@@ -201,9 +208,16 @@ public sealed class WorkOrderReader(
             assignee = assignee with { IsActive = canWork };
         }
 
+        var closureCode = await context.ClosureCodes.Where(code => code.Id == row.ClosureCodeId)
+            .Select(code => new NamedReference(code.Id, code.Name)).SingleOrDefaultAsync(cancellationToken);
+        var evidence = await context.RequestCategories.Where(category => category.Id == row.CategoryId)
+            .Select(category => new EvidenceRule(
+                category.RequiresPhoto, category.RequiresClosureCode, category.LeastMinutes))
+            .SingleOrDefaultAsync(cancellationToken) ?? new EvidenceRule(false, false, null);
         var creator = await context.MemberProfiles.Where(profile => profile.UserId == row.CreatedBy)
             .Select(profile => profile.DisplayName).FirstOrDefaultAsync(cancellationToken);
-        var files = await context.Files.Where(file => file.WorkOrderId == row.Id)
+        var files = await context.Files
+            .Where(file => file.WorkOrderId == row.Id && file.Purpose == FilePurpose.Request)
             .OrderBy(file => file.CreatedAt).ThenBy(file => file.Id)
             .Select(file => new PortalFile(file.Id, file.Name, file.Size)).ToListAsync(cancellationToken);
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
@@ -215,7 +229,8 @@ public sealed class WorkOrderReader(
             row.Id, row.Number, row.IsRequest, row.Status, row.FacilityId, zone, row.LocationId,
             [.. paths[place].Select(step => step.Name)], asset, category, type, row.Priority, row.Title, row.Description,
             row.DueAt, row.EstimateMinutes, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
-            row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote, files,
+            row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote,
+            row.Solution, closureCode, row.SubmittedAt, evidence, files,
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign), claims,

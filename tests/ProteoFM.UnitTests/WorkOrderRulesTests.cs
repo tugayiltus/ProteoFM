@@ -6,16 +6,16 @@ public sealed class WorkOrderRulesTests
 {
     // One letter for each action that is possible: Approve, Reject, cancel a reQuest, add a Photo, aSsign, Edit,
     // Cancel, cLaim, View, start (B for begin), Hold, resUme, submit (D for deliver), close (F for finish), returN,
-    // reOpen, posTpone, add time by hand (M).
+    // reOpen, posTpone, add time by hand (M), add a file (I).
     public static readonly TheoryData<WorkOrderStatus, string> Table = new()
     {
         { WorkOrderStatus.PendingApproval, "ARQP" },
-        { WorkOrderStatus.Open, "SECLT" },
-        { WorkOrderStatus.Assigned, "SECVBT" },
-        { WorkOrderStatus.Viewed, "SECBT" },
-        { WorkOrderStatus.InProgress, "SECHDM" },
-        { WorkOrderStatus.OnHold, "SECUM" },
-        { WorkOrderStatus.Postponed, "EC" },
+        { WorkOrderStatus.Open, "SECLTI" },
+        { WorkOrderStatus.Assigned, "SECVBTI" },
+        { WorkOrderStatus.Viewed, "SECBTI" },
+        { WorkOrderStatus.InProgress, "SECHDMI" },
+        { WorkOrderStatus.OnHold, "SECUMI" },
+        { WorkOrderStatus.Postponed, "ECI" },
         { WorkOrderStatus.PendingReview, "FN" },
         { WorkOrderStatus.Closed, "O" },
         { WorkOrderStatus.Rejected, "" },
@@ -42,6 +42,7 @@ public sealed class WorkOrderRulesTests
         ['O'] = WorkOrderAction.Reopen,
         ['T'] = WorkOrderAction.Postpone,
         ['M'] = WorkOrderAction.AddTime,
+        ['I'] = WorkOrderAction.AddFile,
     };
 
     [Theory]

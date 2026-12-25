@@ -260,7 +260,16 @@ connection shows.
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody who can ask for something reads the list.
 - **Priority:** what a new request of the category starts with.
+- **Evidence:** a photo, a closure code and a least time that work of the category needs before it is delivered.
 - **Refused:** a name in use, also by an inactive category.
+- **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
+
+## `/admin/closure-codes`
+
+- **Who:** the navigation shows it with `ManageCategories`. Everybody with `ViewWorkOrders` reads the list.
+- **Use:** a technician chooses an active code when the work is delivered. Whether one is needed stands in the category.
+- **Inactive:** nobody can choose the code any more. Delivered work keeps it.
+- **Refused:** a name in use, also by an inactive code.
 - **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
 
 ## `/admin/work-types`

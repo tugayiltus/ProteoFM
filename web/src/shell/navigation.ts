@@ -2,6 +2,7 @@ import {
   Bars3Icon,
   BuildingOffice2Icon,
   ChatBubbleLeftEllipsisIcon,
+  CheckBadgeIcon,
   ClipboardDocumentCheckIcon,
   Cog6ToothIcon,
   CubeIcon,
@@ -87,6 +88,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
   if (isAllowed(account, 'ManageCategories')) {
     administration.push({ href: '/admin/categories', text: 'categories', icon: TagIcon });
     administration.push({ href: '/admin/request-categories', text: 'requestCategories', icon: InboxStackIcon });
+    administration.push({ href: '/admin/closure-codes', text: 'closureCodes', icon: CheckBadgeIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
     administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });
   }

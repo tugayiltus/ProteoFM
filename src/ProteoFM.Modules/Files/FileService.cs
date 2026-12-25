@@ -18,7 +18,7 @@ public sealed record FileItem(
 /// <summary>What a person downloads. The receiver closes the stream.</summary>
 public sealed record FileContent(Stream Content, string ContentType, string Name);
 
-/// <summary>Keeps the photos and documents of assets, the photos of requests and the logo of the organization.</summary>
+/// <summary>Keeps the photos and documents of assets, the photos of requests, the evidence of work and the logo of the organization.</summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, WorkOrderReader workOrders,
     IObjectStorage storage, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
@@ -27,7 +27,8 @@ public sealed class FileService(
     public const int LargestSize = 20 * 1024 * 1024;
     private const int LongestName = 200;
     private const int MostRequestPhotos = 10;
-    private const string Pdf = "application/pdf";
+    private const int MostWorkFiles = 100;
+    internal const string Pdf = "application/pdf";
     private const string LogoSubject = "organization";
     private static readonly byte[] PdfStart = "%PDF-"u8.ToArray();
 
@@ -47,16 +48,7 @@ public sealed class FileService(
         return access.ExecuteAsync(active, Permission.ViewAssets, async (scope, token) =>
         {
             var asset = await assets.FindAsync(scope, assetId, token);
-            var rows = context.Files.AsNoTracking().Where(row => row.AssetId == asset.Id);
-            var found = await rows.OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
-                .Skip(page.Offset).Take(page.Size)
-                .Select(row => new FileItem(
-                    row.Id, row.Name, row.ContentType, row.Size, row.ContentType != Pdf,
-                    context.MemberProfiles.Where(profile => profile.UserId == row.CreatedBy)
-                        .Select(profile => profile.DisplayName).FirstOrDefault(),
-                    row.CreatedAt))
-                .ToListAsync(token);
-            return new Page<FileItem>(found, await rows.CountAsync(token));
+            return await PageAsync(context.Files.Where(row => row.AssetId == asset.Id), page, token);
         }, cancellationToken);
     }
 
@@ -114,6 +106,51 @@ public sealed class FileService(
             }, token), cancellationToken);
     }
 
+    /// <summary>The files that were added to the work itself. The photos of the request are not among them.</summary>
+    public Task<Page<FileItem>> ListForWorkAsync(
+        ActiveSession active, Guid workOrderId, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            RequireWorkAccess(grants);
+            var work = await workOrders.FindAsync(grants, active.UserId, workOrderId, token);
+            return await PageAsync(
+                context.Files.Where(row => row.WorkOrderId == work.Id && row.Purpose == FilePurpose.Work), page, token);
+        }, cancellationToken);
+    }
+
+    /// <summary>Adds a file to work: by the assigned technician as evidence, or by a planner to explain it.</summary>
+    public async Task<FileItem> AddToWorkAsync(
+        ActiveSession active, Guid workOrderId, Upload upload, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+        await access.ExecuteForMemberAsync(
+            active, (grants, token) => FindForFileAsync(active, grants, workOrderId, token), cancellationToken);
+        return await StoreAsync(active, FilePurpose.Work, workOrderId, upload, (file, token) =>
+            access.ExecuteForMemberAsync(active, async (grants, inner) =>
+            {
+                await idempotency.EnterAsync(key, inner);
+                await context.LockWorkOrderAsync(workOrderId, inner);
+                await FindForFileAsync(active, grants, workOrderId, inner);
+                if (await context.Files.CountAsync(
+                    row => row.WorkOrderId == workOrderId && row.Purpose == FilePurpose.Work, inner) >= MostWorkFiles)
+                {
+                    throw new RejectedException(RejectionKind.Conflict, "work_order.too_many_files");
+                }
+
+                context.Add(file);
+                events.Audit(
+                    "work_order.file_added", WorkOrder.Subject, workOrderId, active.UserId, new { fileId = file.Id });
+                idempotency.Complete(key, location);
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
+
     /// <summary>Replaces the logo of the organization. The one before is deleted.</summary>
     public async Task<FileItem> SetLogoAsync(
         ActiveSession active, Upload upload, WriteKey? key, string location, CancellationToken cancellationToken)
@@ -151,8 +188,8 @@ public sealed class FileService(
         var file = await access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var found = await context.Files.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, token);
-            return found is { Purpose: FilePurpose.Request }
-                ? await CheckRequestAsync(found, grants, active.UserId, token)
+            return found is { Purpose: FilePurpose.Request or FilePurpose.Work }
+                ? await CheckWorkAsync(found, grants, active.UserId, token)
                 : await FindOfAssetAsync(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw Forbidden(), id, token);
         }, cancellationToken);
@@ -188,9 +225,9 @@ public sealed class FileService(
                     AccessRules.ScopeOf(grants, Permission.ManageAssets) ?? throw Forbidden(), assetId, token);
                 events.Audit("asset.file_deleted", AssetReader.Subject, assetId, active.UserId, new { fileId = id });
             }
-            else if (file.Purpose == FilePurpose.Request)
+            else if (file.Purpose is FilePurpose.Request or FilePurpose.Work)
             {
-                // A photo belongs to what the planner decides about.
+                // It belongs to what the planner decides about.
                 throw NotFound();
             }
             else
@@ -260,7 +297,7 @@ public sealed class FileService(
         Func<StoredFile, CancellationToken, Task<FileItem>> save, CancellationToken cancellationToken)
     {
         var contentType = upload.ContentType ?? string.Empty;
-        if (!Endings.ContainsKey(contentType) || (purpose != FilePurpose.Asset && contentType == Pdf))
+        if (!Endings.ContainsKey(contentType) || (purpose is not (FilePurpose.Asset or FilePurpose.Work) && contentType == Pdf))
         {
             throw WrongType();
         }
@@ -283,7 +320,7 @@ public sealed class FileService(
             TenantId = active.TenantId,
             Purpose = purpose,
             AssetId = purpose == FilePurpose.Asset ? ownerId : null,
-            WorkOrderId = purpose == FilePurpose.Request ? ownerId : null,
+            WorkOrderId = purpose is FilePurpose.Request or FilePurpose.Work ? ownerId : null,
             Name = name,
             ContentType = contentType,
             Size = content.Length,
@@ -342,13 +379,54 @@ public sealed class FileService(
         return file;
     }
 
-    /// <summary>The person who asked sees the photo, and everybody who sees the work order.</summary>
-    private async Task<StoredFile> CheckRequestAsync(
+    private static void RequireWorkAccess(IReadOnlyCollection<Grant> grants)
+    {
+        if (AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is null)
+        {
+            throw Forbidden();
+        }
+    }
+
+    private async Task<WorkOrder> FindForFileAsync(
+        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid workOrderId, CancellationToken cancellationToken)
+    {
+        RequireWorkAccess(grants);
+        var work = await workOrders.FindAsync(grants, active.UserId, workOrderId, cancellationToken);
+        if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId)
+            && !await workOrders.IsWorkerAsync(work, grants, active.UserId, cancellationToken))
+        {
+            throw Forbidden();
+        }
+
+        return WorkOrderRules.Allows(work.Status, WorkOrderAction.AddFile)
+            ? work
+            : throw WorkOrderRefusals.WrongStatus();
+    }
+
+    private async Task<Page<FileItem>> PageAsync(
+        IQueryable<StoredFile> rows, PageRequest page, CancellationToken cancellationToken)
+    {
+        var found = await rows.OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
+            .Skip(page.Offset).Take(page.Size)
+            .Select(row => new FileItem(
+                row.Id, row.Name, row.ContentType, row.Size, row.ContentType != Pdf,
+                context.MemberProfiles.Where(profile => profile.UserId == row.CreatedBy)
+                    .Select(profile => profile.DisplayName).FirstOrDefault(),
+                row.CreatedAt))
+            .ToListAsync(cancellationToken);
+        return new Page<FileItem>(found, await rows.CountAsync(cancellationToken));
+    }
+
+    /// <summary>
+    /// Everybody who sees the work sees its files. The person who asked sees only the photos of the request.
+    /// </summary>
+    private async Task<StoredFile> CheckWorkAsync(
         StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var request = await context.WorkOrders.AsNoTracking()
             .SingleAsync(row => row.Id == file.WorkOrderId, cancellationToken);
-        var isOwn = request.CreatedBy == userId && AccessRules.ScopeOf(grants, Permission.CreateRequests) is not null;
+        var isOwn = file.Purpose == FilePurpose.Request && request.CreatedBy == userId
+            && AccessRules.ScopeOf(grants, Permission.CreateRequests) is not null;
         return isOwn || (AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null
                 && await workOrders.Visible(grants, userId).AnyAsync(row => row.Id == request.Id, cancellationToken))
             ? file

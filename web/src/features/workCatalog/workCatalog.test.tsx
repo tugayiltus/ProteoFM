@@ -6,14 +6,16 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { openApp } from '../../../test/openApp';
 import { account, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
 import { chooseAction, listOf, rowOf } from '../../../test/queries';
-import { CLEANING, HEATING, INSPECTION, REQUEST_CATEGORIES, WATER, WORK_TYPES } from '../../../test/workCatalog';
+import { CLEANING, CLOSURE_CODES, HEATING, INSPECTION, NO_FAULT, REPAIRED, REQUEST_CATEGORIES, WATER, WORK_TYPES } from '../../../test/workCatalog';
 
 const CATEGORIES = `/orgs/${NORTH.id}/request-categories`;
+const CODES = `/orgs/${NORTH.id}/closure-codes`;
 const TYPES = `/orgs/${NORTH.id}/work-types`;
 
 const catalogs = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
   'GET /me': account({ permissions: WHOLE_ORGANIZATION }),
   [`GET ${CATEGORIES}`]: () => ({ items: REQUEST_CATEGORIES, total: REQUEST_CATEGORIES.length }),
+  [`GET ${CODES}`]: () => ({ items: CLOSURE_CODES, total: CLOSURE_CODES.length }),
   [`GET ${TYPES}`]: () => ({ items: WORK_TYPES, total: WORK_TYPES.length }),
   ...more,
 });
@@ -22,6 +24,8 @@ test('the request categories show their priority and the filter goes to the serv
   const server = catalogs();
   await openApp('/admin/request-categories?state=active&search=wa', server);
   expect((await rowOf('Water')).getByText('Very high')).toBeInTheDocument();
+  expect((await rowOf('Water')).getByText('Photo, Closure code, At least 15 min')).toBeInTheDocument();
+  expect((await rowOf('Heating')).getByText('Nothing')).toBeInTheDocument();
   expect((await rowOf('Heating')).getByText('Inactive')).toBeInTheDocument();
   expect(server.asked(`GET ${CATEGORIES}`)).toEqual(['search=wa&active=true&page=1&pageSize=25']);
 });
@@ -35,9 +39,13 @@ test('a request category is added with a priority, and a name in use is told', a
   const priority = dialog.getByRole('combobox', { name: /Priority/ });
   await app.user.click(priority);
   await app.user.click(await listOf(priority).findByRole('option', { name: 'High', hidden: true }));
+  await app.user.click(dialog.getByRole('checkbox', { name: 'Closure code' }));
+  await app.user.type(dialog.getByRole('spinbutton', { name: /Least recorded time/ }), '20');
   await app.user.click(dialog.getByRole('button', { name: 'Save' }));
   await expectAlert('This name is already in use.');
-  expect(server.sent(`POST ${CATEGORIES}`)).toEqual([{ name: 'Water', priority: 'High' }]);
+  expect(server.sent(`POST ${CATEGORIES}`)).toEqual([
+    { name: 'Water', priority: 'High', requiresPhoto: false, requiresClosureCode: true, leastMinutes: 20 },
+  ]);
 });
 
 test('a request category is changed with the version that the person saw, and an inactive one is activated', async () => {
@@ -49,9 +57,37 @@ test('a request category is changed with the version that the person saw, and an
   const dialog = within(await screen.findByRole('dialog', { name: 'Edit Water' }));
   await app.user.type(dialog.getByRole('textbox', { name: /Name/ }), ' 2');
   await app.user.click(dialog.getByRole('button', { name: 'Save' }));
-  await waitFor(() => expect(server.sent(change)).toEqual([{ version: 1, name: 'Water 2', priority: 'VeryHigh' }]));
+  await waitFor(() => expect(server.sent(change)).toEqual([
+    { version: 1, name: 'Water 2', priority: 'VeryHigh', requiresPhoto: true, requiresClosureCode: true, leastMinutes: 15 },
+  ]));
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Water' })).not.toBeInTheDocument());
   await chooseAction(app.user, 'Heating', 'Activate');
+  await waitFor(() => expect(server.sent(activate)).toEqual([{ version: 2 }]));
+});
+
+test('a closure code is added, and a name in use is told', async () => {
+  const server = catalogs({ [`POST ${CODES}`]: () => problem(409, 'closure_code.name_taken') });
+  const app = await openApp('/admin/closure-codes', server);
+  await app.user.click(await screen.findByRole('button', { name: 'Add a closure code' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Add a closure code' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /Name/ }), ' Repaired ');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectAlert('This name is already in use.');
+  expect(server.sent(`POST ${CODES}`)).toEqual([{ name: 'Repaired' }]);
+});
+
+test('a closure code is renamed with the version that the person saw, and an inactive one is activated', async () => {
+  const change = `PUT ${CODES}/${REPAIRED.id}`;
+  const activate = `POST ${CODES}/${NO_FAULT.id}/activate`;
+  const server = catalogs({ [change]: () => REPAIRED, [activate]: () => NO_FAULT });
+  const app = await openApp('/admin/closure-codes', server);
+  await chooseAction(app.user, 'Repaired', 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Edit Repaired' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /Name/ }), ' on site');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(change)).toEqual([{ version: 1, name: 'Repaired on site' }]));
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Repaired' })).not.toBeInTheDocument());
+  await chooseAction(app.user, 'No fault found', 'Activate');
   await waitFor(() => expect(server.sent(activate)).toEqual([{ version: 2 }]));
 });
 

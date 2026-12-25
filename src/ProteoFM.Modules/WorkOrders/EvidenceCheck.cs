@@ -1,0 +1,59 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.WorkOrders;
+
+/// <summary>What the category of the work asks for before the work is delivered.</summary>
+public sealed record EvidenceRule(bool RequiresPhoto, bool RequiresClosureCode, int? LeastMinutes);
+
+/// <summary>Decides whether work can be delivered with what is there.</summary>
+public sealed class EvidenceCheck(ProteoDbContext context)
+{
+    /// <summary>The first requirement that is missing refuses the delivery. The timer has to be stopped before.</summary>
+    internal async Task RequireAsync(
+        WorkOrder work, Guid userId, Guid? closureCodeId, CancellationToken cancellationToken)
+    {
+        if (closureCodeId is { } id
+            && !await context.ClosureCodes.AnyAsync(row => row.Id == id && row.IsActive, cancellationToken))
+        {
+            throw WorkOrderRefusals.WrongTarget("closureCodeId");
+        }
+
+        var category = await context.RequestCategories.AsNoTracking()
+            .SingleOrDefaultAsync(row => row.Id == work.CategoryId, cancellationToken);
+        if (category is null)
+        {
+            return;
+        }
+
+        if (category.RequiresPhoto && !await HasPhotoAsync(work, userId, cancellationToken))
+        {
+            throw Missing("work_order.photo_required");
+        }
+
+        if (category.RequiresClosureCode && closureCodeId is null)
+        {
+            throw Missing("work_order.closure_code_required");
+        }
+
+        if (category.LeastMinutes is { } least)
+        {
+            // Read as records and not as a sum, because the timer that was just stopped is not in the database yet.
+            var entries = await context.TimeEntries.Where(entry => entry.WorkOrderId == work.Id)
+                .ToListAsync(cancellationToken);
+            if (entries.Sum(entry => entry.Minutes ?? 0) < least)
+            {
+                throw Missing("work_order.time_required");
+            }
+        }
+    }
+
+    private Task<bool> HasPhotoAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken) =>
+        context.Files.AnyAsync(
+            file => file.WorkOrderId == work.Id && file.Purpose == FilePurpose.Work && file.CreatedBy == userId
+                && file.CreatedAt >= work.RoundStartedAt && file.ContentType != FileService.Pdf, cancellationToken);
+
+    private static RejectedException Missing(string code) => new(RejectionKind.Mismatch, code);
+}

@@ -370,4 +370,16 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT, UPDATE (ended_at, minutes) ON org.time_entries TO proteofm_api;
         GRANT UPDATE (hold_reason, hold_note) ON org.work_orders TO proteofm_api;
         """;
+
+    public const string Evidence =
+        """
+        ALTER TABLE org.closure_codes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.closure_codes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.closure_codes
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, is_active, version) ON org.closure_codes TO proteofm_api;
+        GRANT UPDATE (requires_photo, requires_closure_code, least_minutes) ON org.request_categories TO proteofm_api;
+        GRANT UPDATE (round_started_at, solution, closure_code_id, submitted_by, submitted_at)
+            ON org.work_orders TO proteofm_api;
+        """;
 }

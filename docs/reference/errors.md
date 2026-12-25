@@ -73,6 +73,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request.invalid` | 400 | The request is not valid. | The request cannot be read. |
 | `request.rejected` | 4xx | The server has refused the request. | Any other refusal, for example 405 or 415. |
 | `request.too_many_photos` | 409 | This request already has ten photos. | A request takes at most ten photos. |
+| `closure_code.name_taken` | 409 | This name is already in use. | A name is unique among the closure codes, also the inactive ones. |
 | `request_category.name_taken` | 409 | This name is already in use. | A name is unique among the categories, also the inactive ones. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `storage.unavailable` | 503 | Files are not available at the moment. Try again later. | The object store does not answer. Nothing was saved. |
@@ -83,6 +84,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
 | `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
+| `work_order.photo_required` | 422 | Add a photo of the finished work first. | The category asks for a photo that the assigned person added in the present round. |
+| `work_order.closure_code_required` | 422 | Choose a closure code first. | The category asks for a closure code. |
+| `work_order.time_required` | 422 | Less time is recorded than this category needs. Add the missing time. | The recorded time is below the least time of the category. |
+| `work_order.too_many_files` | 409 | This work already has 100 files. | A piece of work has at most 100 files of its own. |
 | `work_order.timer_running` | 409 | Your timer is already running for other work. Pause that first. | One person has at most one running timer, also with two devices. |
 | `work_order.wrong_status` | 409 | This has already been decided or changed. Load it again. | The state of the record does not allow the action. |
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
