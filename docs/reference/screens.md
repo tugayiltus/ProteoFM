@@ -271,6 +271,15 @@ connection shows.
 - **Refused:** a name in use, and deactivating the type that every request starts with.
 - **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
 
+## `/admin/templates`
+
+- **Who:** the navigation shows it with `ManageCategories`. Whoever plans work reads the active ones in the form.
+- **Use:** a template fills the subject, description, type, priority and estimate of new work. The form asks first when
+  that would replace something. Later changes of the template do not reach the work.
+- **Inactive type:** the template keeps it, but the form leaves the type empty.
+- **Refused:** a name in use, also by an inactive template, and an inactive type.
+- **Tests:** `templates.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/invitations` Invitations
 
 - **Who:** `AssignRoles`. A site administrator sees and gives only roles of the own sites and never the role

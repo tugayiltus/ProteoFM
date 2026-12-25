@@ -75,6 +75,7 @@
     "categories": "Asset categories",
     "requestCategories": "Request categories",
     "workTypes": "Work types",
+    "templates": "Templates",
     "invitations": "Invitations",
     "joinRequests": "Requests to join",
     "assets": "Assets",
@@ -612,6 +613,7 @@
     "category_attribute_in_use": "Assets have a value for this field, so its type and unit cannot change. Remove the field and add a new one instead.",
     "category_code_taken": "This code is already in use.",
     "request_category_name_taken": "This name is already in use.",
+    "work_order_template_name_taken": "This name is already in use.",
     "work_type_name_taken": "This name is already in use.",
     "work_type_system": "The name of a built-in work type cannot be changed.",
     "work_type_needed": "Requests need this work type, so it stays active.",
@@ -796,6 +798,20 @@
     "open": "Open the asset",
     "resolveTitle": "Label",
     "again": "Scan another label"
+  },
+  "templates": {
+    "title": "Templates",
+    "add": "Add a template",
+    "template": "Template",
+    "search": "Search by name",
+    "find": "Find a template",
+    "none": "No template matches.",
+    "question": "New work can no longer start with this template. Existing work orders do not change.",
+    "start": "Start with a template",
+    "startHelp": "Optional. It fills in the subject, description, type, priority and estimate.",
+    "replaceTitle": "Replace what is in the form?",
+    "replaceQuestion": "The template replaces the subject, description, type, priority and estimate.",
+    "replace": "Replace"
   },
   "requestCategories": {
     "title": "Request categories",

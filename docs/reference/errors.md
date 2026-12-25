@@ -82,6 +82,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `team.site_inactive` | 409 | The site is inactive. Activate it first. | An inactive site takes no new or activated team. |
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
 | `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
+| `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
 | `work_order.wrong_status` | 409 | This has already been decided or changed. Load it again. | The state of the record does not allow the action. |
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |

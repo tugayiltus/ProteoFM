@@ -382,7 +382,12 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
             WITH category AS (
                 INSERT INTO org.request_categories (tenant_id, id, name, priority, is_active, created_at, version)
                 VALUES ($1, gen_random_uuid(), 'C', 'Low', true, now(), 1)),
-            counter AS (INSERT INTO org.work_order_counters (tenant_id, year, last) VALUES ($1, 2026, 1))
+            counter AS (INSERT INTO org.work_order_counters (tenant_id, year, last) VALUES ($1, 2026, 1)),
+            template AS (
+                INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
+                    is_active, created_at, version)
+                SELECT $1, gen_random_uuid(), 'T', 'T', 'D', id, 'Low', true, now(), 1
+                FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection')
             INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id, work_type_id,
                 priority, title, description, created_by, created_at, version)
             SELECT $1, gen_random_uuid(), 2026, 1, false, 'Open', $2, id, 'Low', 'T', 'D', gen_random_uuid(), now(), 1
@@ -393,7 +398,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         await using var read = new NpgsqlCommand(
             """
             SELECT array[(SELECT count(*) FROM org.request_categories), (SELECT count(*) FROM org.work_types),
-                (SELECT count(*) FROM org.work_orders), (SELECT count(*) FROM org.work_order_counters)]
+                (SELECT count(*) FROM org.work_orders), (SELECT count(*) FROM org.work_order_counters),
+                (SELECT count(*) FROM org.work_order_templates)]
             """, connection);
 
         await SelectTenantAsync(connection, other.Id);
@@ -401,8 +407,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         await SelectTenantAsync(connection, own);
         var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
 
-        Assert.Equal([1L, 8L, 1L, 1L], seen);
-        Assert.Equal([0L, 0L, 0L, 0L], hidden);
+        Assert.Equal([1L, 8L, 1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L, 0L, 0L], hidden);
     }
 
     /// <summary>Counts links, proofs, requests and accounts that are visible to who presents this code.</summary>

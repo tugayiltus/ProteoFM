@@ -75,6 +75,7 @@
     "categories": "Catégories d’équipements",
     "requestCategories": "Catégories de demandes",
     "workTypes": "Types de travaux",
+    "templates": "Modèles",
     "invitations": "Invitations",
     "joinRequests": "Demandes d’adhésion",
     "assets": "Équipements",
@@ -618,6 +619,7 @@
     "category_attribute_in_use": "Des équipements ont une valeur pour ce champ : son type et son unité ne peuvent pas changer. Retirez le champ et ajoutez-en un nouveau.",
     "category_code_taken": "Ce code est déjà utilisé.",
     "request_category_name_taken": "Ce nom est déjà utilisé.",
+    "work_order_template_name_taken": "Ce nom est déjà utilisé.",
     "work_type_name_taken": "Ce nom est déjà utilisé.",
     "work_type_system": "Le nom d’un type de travaux prédéfini ne peut pas être modifié.",
     "work_type_needed": "Les demandes ont besoin de ce type de travaux, il reste donc actif.",
@@ -803,6 +805,20 @@
     "open": "Ouvrir l'équipement",
     "resolveTitle": "Étiquette",
     "again": "Scanner une autre étiquette"
+  },
+  "templates": {
+    "title": "Modèles",
+    "add": "Ajouter un modèle",
+    "template": "Modèle",
+    "search": "Rechercher par nom",
+    "find": "Trouver un modèle",
+    "none": "Aucun modèle ne correspond.",
+    "question": "Les nouveaux travaux ne peuvent plus commencer avec ce modèle. Les ordres de travail existants ne changent pas.",
+    "start": "Commencer avec un modèle",
+    "startHelp": "Facultatif. Il remplit l’objet, la description, le type, la priorité et l’estimation.",
+    "replaceTitle": "Remplacer le contenu du formulaire ?",
+    "replaceQuestion": "Le modèle remplace l’objet, la description, le type, la priorité et l’estimation.",
+    "replace": "Remplacer"
   },
   "requestCategories": {
     "title": "Catégories de demandes",

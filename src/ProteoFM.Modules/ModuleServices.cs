@@ -139,6 +139,7 @@ public static class ModuleServices
             .AddScoped<WorkOrderService>()
             .AddScoped<AssignmentService>()
             .AddScoped<BulkService>()
+            .AddScoped<TemplateService>()
             .AddScoped<AssetReader>()
             .AddScoped<AssetService>()
             .AddScoped<LabelService>()

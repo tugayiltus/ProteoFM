@@ -75,6 +75,7 @@
     "categories": "Varlık kategorileri",
     "requestCategories": "Talep kategorileri",
     "workTypes": "İş tipleri",
+    "templates": "Şablonlar",
     "invitations": "Davetler",
     "joinRequests": "Katılma istekleri",
     "assets": "Varlıklar",
@@ -612,6 +613,7 @@
     "category_attribute_in_use": "Varlıklarda bu alanın değeri var, bu yüzden türü ve birimi değişemez. Alanı kaldırıp yenisini ekleyin.",
     "category_code_taken": "Bu kod zaten kullanılıyor.",
     "request_category_name_taken": "Bu ad zaten kullanılıyor.",
+    "work_order_template_name_taken": "Bu ad zaten kullanılıyor.",
     "work_type_name_taken": "Bu ad zaten kullanılıyor.",
     "work_type_system": "Hazır bir iş tipinin adı değiştirilemez.",
     "work_type_needed": "Talepler bu iş tipine ihtiyaç duyar, bu yüzden etkin kalır.",
@@ -796,6 +798,20 @@
     "open": "Varlığı aç",
     "resolveTitle": "Etiket",
     "again": "Başka etiket tara"
+  },
+  "templates": {
+    "title": "Şablonlar",
+    "add": "Şablon ekle",
+    "template": "Şablon",
+    "search": "Ada göre ara",
+    "find": "Şablon bul",
+    "none": "Uyan şablon yok.",
+    "question": "Yeni işler artık bu şablonla başlayamaz. Mevcut iş emirleri değişmez.",
+    "start": "Şablonla başla",
+    "startHelp": "İsteğe bağlı. Konu, açıklama, tip, öncelik ve tahmini süreyi doldurur.",
+    "replaceTitle": "Formdakiler değiştirilsin mi?",
+    "replaceQuestion": "Şablon; konu, açıklama, tip, öncelik ve tahmini sürenin yerine geçer.",
+    "replace": "Değiştir"
   },
   "requestCategories": {
     "title": "Talep kategorileri",

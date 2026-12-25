@@ -60,6 +60,8 @@ erDiagram
   org_facilities ||--o{ org_teams : ""
   identity_memberships ||--o{ org_teams : ""
   platform_tenants ||--o{ org_work_order_counters : ""
+  platform_tenants ||--o{ org_work_order_templates : ""
+  org_work_types ||--o{ org_work_order_templates : ""
   org_assets ||--o{ org_work_orders : ""
   org_departments ||--o{ org_work_orders : ""
   org_facilities ||--o{ org_work_orders : ""
@@ -697,6 +699,30 @@ API: read, add, change. Worker: nothing.
 | `last` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.work_order_templates
+
+What the form of new work starts with. Work that was made with a template keeps its own values.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no | Unique in the organization. |
+| `title` | character varying(200) | no | The subject that new work starts with. |
+| `description` | character varying(4000) | no |  |
+| `work_type_id` | uuid | no |  |
+| `priority` | character varying(50) | no |  |
+| `estimate_minutes` | integer | yes |  |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
 
 ## org.work_orders
 

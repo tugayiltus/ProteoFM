@@ -75,6 +75,7 @@
     "categories": "Anlagenkategorien",
     "requestCategories": "Anfragekategorien",
     "workTypes": "Arbeitsarten",
+    "templates": "Vorlagen",
     "invitations": "Einladungen",
     "joinRequests": "Beitrittsanfragen",
     "assets": "Anlagen",
@@ -612,6 +613,7 @@
     "category_attribute_in_use": "Anlagen haben einen Wert für dieses Feld, daher können Art und Einheit nicht geändert werden. Das Feld entfernen und ein neues hinzufügen.",
     "category_code_taken": "Dieser Code wird bereits verwendet.",
     "request_category_name_taken": "Dieser Name wird bereits verwendet.",
+    "work_order_template_name_taken": "Dieser Name wird bereits verwendet.",
     "work_type_name_taken": "Dieser Name wird bereits verwendet.",
     "work_type_system": "Der Name einer vorgegebenen Arbeitsart kann nicht geändert werden.",
     "work_type_needed": "Anfragen brauchen diese Arbeitsart, deshalb bleibt sie aktiv.",
@@ -796,6 +798,20 @@
     "open": "Anlage öffnen",
     "resolveTitle": "Etikett",
     "again": "Anderes Etikett scannen"
+  },
+  "templates": {
+    "title": "Vorlagen",
+    "add": "Vorlage hinzufügen",
+    "template": "Vorlage",
+    "search": "Nach Namen suchen",
+    "find": "Vorlage suchen",
+    "none": "Keine Vorlage passt.",
+    "question": "Neue Arbeiten können nicht mehr mit dieser Vorlage beginnen. Vorhandene Arbeitsaufträge ändern sich nicht.",
+    "start": "Mit einer Vorlage beginnen",
+    "startHelp": "Optional. Sie füllt Betreff, Beschreibung, Art, Priorität und Schätzung aus.",
+    "replaceTitle": "Inhalt des Formulars ersetzen?",
+    "replaceQuestion": "Die Vorlage ersetzt Betreff, Beschreibung, Art, Priorität und Schätzung.",
+    "replace": "Ersetzen"
   },
   "requestCategories": {
     "title": "Anfragekategorien",

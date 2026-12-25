@@ -42,7 +42,7 @@ public sealed class WorkOrderService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(work);
-        Check(work.Title, work.Description, work.EstimateMinutes);
+        RejectedException.ThrowIfAny(ErrorsOf(work.Title, work.Description, work.EstimateMinutes));
         var assignment = work.Assignment ?? new Assignment(null, null, null);
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
@@ -94,7 +94,7 @@ public sealed class WorkOrderService(
         ActiveSession active, Guid id, WorkOrderChange change, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(change);
-        Check(change.Title, change.Description, change.EstimateMinutes);
+        RejectedException.ThrowIfAny(ErrorsOf(change.Title, change.Description, change.EstimateMinutes));
         return ChangeAsync(active, id, change.Version, WorkOrderAction.Edit, key: null, string.Empty, async (row, token) =>
         {
             if (row.IsRequest && change.CategoryId is null)
@@ -134,7 +134,8 @@ public sealed class WorkOrderService(
         }, cancellationToken);
     }
 
-    private static void Check(string? title, string? description, int? estimate)
+    /// <summary>What is wrong with these fields. A template has them too.</summary>
+    internal static Dictionary<string, string[]> ErrorsOf(string? title, string? description, int? estimate)
     {
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("title", title, Lengths.Name);
@@ -144,7 +145,7 @@ public sealed class WorkOrderService(
             errors["estimateMinutes"] = ["work_order.estimate_range"];
         }
 
-        RejectedException.ThrowIfAny(errors);
+        return errors;
     }
 
     private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");

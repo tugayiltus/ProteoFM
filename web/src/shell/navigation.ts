@@ -5,6 +5,7 @@ import {
   ClipboardDocumentCheckIcon,
   Cog6ToothIcon,
   CubeIcon,
+  DocumentDuplicateIcon,
   EnvelopeIcon,
   HomeIcon,
   IdentificationIcon,
@@ -87,6 +88,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
     administration.push({ href: '/admin/categories', text: 'categories', icon: TagIcon });
     administration.push({ href: '/admin/request-categories', text: 'requestCategories', icon: InboxStackIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
+    administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });
   }
 
   if (isAllowed(account, 'ManageOrgSettings')) {

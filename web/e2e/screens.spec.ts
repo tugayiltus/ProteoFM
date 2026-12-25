@@ -29,6 +29,7 @@ const PRIVATE = [
   `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
+  '/admin/templates', '/admin/templates?state=inactive&page=2',
   '/portal/requests', '/portal/requests/new', `/portal/requests/new?asset=${BOOSTER.id}`, `/portal/requests/${LEAK.id}`,
   `/portal/requests/${REFUSED.id}`, '/operations/approvals', '/operations/approvals?age=3&page=2',
   '/work-orders', '/work-orders?show=MyTeams&from=2027-01-04&page=2', '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`,

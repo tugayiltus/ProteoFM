@@ -23,6 +23,8 @@ import { placesIn, type LocationItem } from '../locations/locations';
 import { RequestCategoryPicker, WorkTypePicker } from '../workCatalog/CatalogPickers';
 import { PRIORITIES, typeName } from '../workCatalog/workCatalog';
 import { TargetFields } from './TargetFields';
+import { TemplateField } from './TemplateField';
+import type { WorkOrderTemplateItem } from './templates';
 import { useTarget } from './useTarget';
 import type { WorkOrderDetails } from './workOrders';
 
@@ -116,6 +118,19 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
       form.set('locationId', '');
     }
   };
+  const fillFrom = (template: WorkOrderTemplateItem) => {
+    // An inactive type takes no new work, so the person chooses another one.
+    const next = template.workType.isActive ? { id: template.workType.id, label: typeName(t, template.workType) } : null;
+    setType(next);
+    form.set('workTypeId', next?.id ?? '');
+    form.set('title', template.title);
+    form.set('description', template.description);
+    form.set('priority', template.priority);
+    form.set('estimateMinutes', template.estimateMinutes?.toString() ?? '');
+    wrongEntries.current.estimateMinutes = false;
+  };
+  const { title, description, workTypeId, priority, estimateMinutes } = form.values;
+  const isFilled = [title, description, workTypeId, estimateMinutes].some((text) => text.trim() !== '') || priority !== 'None';
   const location = form.field('locationId');
   const { value: dueAt, htmlName: _due, onChange: changeDue, isRequired: _isDueRequired, ...dueStatus } = form.field('dueAt');
   const { value: estimate, ...estimateField } = form.field('estimateMinutes');
@@ -128,6 +143,11 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
       />
       <form {...form.formProps}>
         <VStack gap={6}>
+          {!edited && (
+            <SettingsGroup title={t('templates.start')} help={t('templates.startHelp')}>
+              <TemplateField isFilled={isFilled} onFill={fillFrom} />
+            </SettingsGroup>
+          )}
           <SettingsGroup title={t('requests.where')} help={t(edited ? 'workOrders.siteStays' : 'workOrders.whereHelp')}>
             {!edited && (
               <Selector

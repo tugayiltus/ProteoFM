@@ -474,3 +474,17 @@ Full check of task 6: `tools/verify.sh` ended with exit code 0. It gave the unus
 - Review by the author, without a second reader.
 
 Full check of task 7: `tools/verify.sh` ended with exit code 0, with a fresh installation. Next: Task 8, templates.
+
+### Task 8, templates
+
+- Seen failing first: 5 server tests and 6 page tests. The browser list and the isolation test were extended with the code.
+- Done: API-050 to API-055, the table `org.work_order_templates`, the page `/admin/templates`, and the field "Template" in
+  the form of new work. The form asks before it replaces something that the person typed.
+- Ruling: whoever plans work at any site reads the templates. Only `ManageCategories` writes them, as the plan says.
+- Ruling: a template whose type became inactive can still be changed. The form then leaves the type empty, so the person
+  chooses another one. Cost: such a template saves less typing until somebody corrects it.
+- Ruling: one check of subject, description and estimate serves work orders and templates.
+- Broken on purpose and noticed: inactive type, unchanged type, the right to read, the policy of the table. Asking for
+  `ManageWorkOrders` in the whole organization instead of `ManageCategories` is not noticed: the database allows only an
+  administrator there, who has both.
+- Review by the author, without a second reader. The full check passed.

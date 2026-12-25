@@ -644,6 +644,24 @@ internal sealed class WorkTypeConfiguration : IEntityTypeConfiguration<WorkType>
     }
 }
 
+internal sealed class WorkOrderTemplateConfiguration : IEntityTypeConfiguration<WorkOrderTemplate>
+{
+    public void Configure(EntityTypeBuilder<WorkOrderTemplate> builder)
+    {
+        builder.ToTable("work_order_templates", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_work_order_templates_estimate", "estimate_minutes BETWEEN 1 AND 10080"));
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Title).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.Priority).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkTypeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrder>
 {
     public void Configure(EntityTypeBuilder<WorkOrder> builder)

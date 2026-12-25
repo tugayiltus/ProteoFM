@@ -75,6 +75,7 @@
     "categories": "Categorías de activos",
     "requestCategories": "Categorías de solicitudes",
     "workTypes": "Tipos de trabajo",
+    "templates": "Plantillas",
     "invitations": "Invitaciones",
     "joinRequests": "Solicitudes de ingreso",
     "assets": "Activos",
@@ -618,6 +619,7 @@
     "category_attribute_in_use": "Hay activos con un valor en este campo, por lo que su tipo y su unidad no pueden cambiar. Quite el campo y añada uno nuevo.",
     "category_code_taken": "Este código ya está en uso.",
     "request_category_name_taken": "Este nombre ya está en uso.",
+    "work_order_template_name_taken": "Este nombre ya está en uso.",
     "work_type_name_taken": "Este nombre ya está en uso.",
     "work_type_system": "El nombre de un tipo de trabajo predefinido no se puede cambiar.",
     "work_type_needed": "Las solicitudes necesitan este tipo de trabajo, por eso sigue activo.",
@@ -803,6 +805,20 @@
     "open": "Abrir el activo",
     "resolveTitle": "Etiqueta",
     "again": "Escanear otra etiqueta"
+  },
+  "templates": {
+    "title": "Plantillas",
+    "add": "Añadir una plantilla",
+    "template": "Plantilla",
+    "search": "Buscar por nombre",
+    "find": "Buscar una plantilla",
+    "none": "Ninguna plantilla coincide.",
+    "question": "Los trabajos nuevos ya no pueden empezar con esta plantilla. Las órdenes de trabajo existentes no cambian.",
+    "start": "Empezar con una plantilla",
+    "startHelp": "Opcional. Rellena el asunto, la descripción, el tipo, la prioridad y la estimación.",
+    "replaceTitle": "¿Reemplazar el contenido del formulario?",
+    "replaceQuestion": "La plantilla reemplaza el asunto, la descripción, el tipo, la prioridad y la estimación.",
+    "replace": "Reemplazar"
   },
   "requestCategories": {
     "title": "Categorías de solicitudes",

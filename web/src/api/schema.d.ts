@@ -1620,6 +1620,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-order-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderTemplates"];
+        put?: never;
+        post: operations["CreateWorkOrderTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-order-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderTemplate"];
+        put: operations["UpdateWorkOrderTemplate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-order-templates/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateWorkOrderTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-order-templates/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateWorkOrderTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-types": {
         parameters: {
             query?: never;
@@ -2751,6 +2815,16 @@ export interface components {
             estimateMinutes: null | number;
             assignment: null | components["schemas"]["Assignment"];
         };
+        NewWorkOrderTemplate: {
+            name: string;
+            title: string;
+            description: string;
+            /** Format: uuid */
+            workTypeId: string;
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: int32 */
+            estimateMinutes: null | number;
+        };
         NewWorkType: {
             name: string;
         };
@@ -2874,6 +2948,11 @@ export interface components {
         };
         PageOfWorkOrderItem: {
             items: components["schemas"]["WorkOrderItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfWorkOrderTemplateItem: {
+            items: components["schemas"]["WorkOrderTemplateItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -3226,6 +3305,32 @@ export interface components {
         };
         /** @enum {unknown} */
         WorkOrderStatus: "PendingApproval" | "Open" | "Assigned" | "Viewed" | "InProgress" | "OnHold" | "Postponed" | "PendingReview" | "Closed" | "Rejected" | "Cancelled";
+        WorkOrderTemplateChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+            title: string;
+            description: string;
+            /** Format: uuid */
+            workTypeId: string;
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: int32 */
+            estimateMinutes: null | number;
+        };
+        WorkOrderTemplateItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            title: string;
+            description: string;
+            workType: components["schemas"]["WorkTypeItem"];
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: int32 */
+            estimateMinutes: null | number;
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
         /** @enum {unknown} */
         WorkPriority: "None" | "Low" | "Medium" | "High" | "VeryHigh";
         WorkTypeChange: {
@@ -6161,6 +6266,163 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequestCategoryItem"];
+                };
+            };
+        };
+    };
+    ListWorkOrderTemplates: {
+        parameters: {
+            query?: {
+                search?: string;
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWorkOrderTemplateItem"];
+                };
+            };
+        };
+    };
+    CreateWorkOrderTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewWorkOrderTemplate"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderTemplateItem"];
+                };
+            };
+        };
+    };
+    GetWorkOrderTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderTemplateItem"];
+                };
+            };
+        };
+    };
+    UpdateWorkOrderTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderTemplateChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderTemplateItem"];
+                };
+            };
+        };
+    };
+    DeactivateWorkOrderTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderTemplateItem"];
+                };
+            };
+        };
+    };
+    ActivateWorkOrderTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderTemplateItem"];
                 };
             };
         };
