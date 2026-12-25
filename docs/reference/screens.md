@@ -437,14 +437,17 @@ connection shows.
 
 ## `/field/my-jobs/:id` One of my jobs
 
-- **Who:** the technician who has the work. Everybody else gets a way to the work order and no action.
+- **Who:** the technician who has the work. Everybody else can read it, gets a way to the work order, and has no action.
 - **Actions:** only those that the state allows: seen and start, pause and submit, or continue. Returned work can be continued,
   because no timer runs then.
 - **Pausing:** needs a reason. "Other reason" also needs a note.
-- **Submitting:** needs a summary, and a closure code if the category asks for one. A missing photo is said before.
-- **Time and files:** time by hand uses the clock of the site. A photo or a document is added while the work is unfinished.
+- **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
+  that the person added after the start, a return or a reopening. A closed dialog keeps what was written.
+- **Time and files:** time by hand uses the clock of the site. A time at which the clocks change is refused at the field. A photo or a document is added while the work is unfinished.
 - **Lost connection:** the page says that the change is not confirmed. The next try sends the same key, so the server
-  records it once. "Saved" shows only after an answer of the server.
+  records it once. "Saved" shows only after an answer of the server. Recorded time cannot be deleted, so an entry without an
+  answer stays, also in a closed dialog, until it is confirmed or the person decides to enter other time. Loading the page
+  again forgets it. Without a connection the pages say so and offer another try.
 - **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
 
 ## Not found, not allowed, broken
