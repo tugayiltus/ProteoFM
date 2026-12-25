@@ -19,11 +19,21 @@ internal sealed class AssetImport(ProteoDbContext context, AssetService assets) 
         var codes = ValuesOf(rows, ImportFields.Code);
         var taken = await context.Assets.Where(row => codes.Contains(row.Code)).Select(row => row.Code)
             .ToHashSetAsync(StringComparer.Ordinal, cancellationToken);
-        var locationCodes = ValuesOf(rows, ImportFields.LocationCode);
+        foreach (var row in rows.Where(row => row.Status == ImportRowStatus.New))
+        {
+            if (row[ImportFields.Code] is { } code && taken.Contains(code))
+            {
+                row.Skip(ImportFields.Code, "asset.code_taken");
+            }
+        }
+
+        // A skipped row keeps only its code until the confirmation, so nothing else of it may count.
+        var open = rows.Where(row => row.Status == ImportRowStatus.New).ToList();
+        var locationCodes = ValuesOf(open, ImportFields.LocationCode);
         var places = await context.Locations.AsNoTracking()
             .Where(row => row.FacilityId == site.Id && locationCodes.Contains(row.Code))
             .ToDictionaryAsync(row => row.Code, StringComparer.Ordinal, cancellationToken);
-        var categoryCodes = ValuesOf(rows, ImportFields.CategoryCode);
+        var categoryCodes = ValuesOf(open, ImportFields.CategoryCode);
         var categories = await context.AssetCategories.AsNoTracking()
             .Where(row => categoryCodes.Contains(row.Code) && row.IsActive)
             .ToDictionaryAsync(row => row.Code, StringComparer.Ordinal, cancellationToken);
@@ -34,14 +44,8 @@ internal sealed class AssetImport(ProteoDbContext context, AssetService assets) 
 
         var sources = new List<string> { ImportPlan.Source(site) };
         var added = new List<(int Position, Guid Id, NewAsset Input)>();
-        foreach (var row in rows.Where(row => row.Status == ImportRowStatus.New))
+        foreach (var row in open)
         {
-            if (row[ImportFields.Code] is { } code && taken.Contains(code))
-            {
-                row.Skip(ImportFields.Code, "asset.code_taken");
-                continue;
-            }
-
             Guid? locationId = null;
             if (row[ImportFields.LocationCode] is not { } locationCode)
             {
