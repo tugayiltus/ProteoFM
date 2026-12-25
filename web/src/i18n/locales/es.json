@@ -747,7 +747,9 @@
     "fileAdded": "Archivo añadido",
     "fileDeleted": "Archivo eliminado",
     "labelCreated": "Etiqueta creada",
-    "labelRevoked": "Etiqueta anulada"
+    "labelRevoked": "Etiqueta anulada",
+    "workClosed": "Trabajo cerrado",
+    "workReopened": "Trabajo reabierto"
   },
   "files": {
     "choose": "Foto o documento",
@@ -1018,6 +1020,9 @@
     "timeAdded": "Tiempo añadido",
     "fileAdded": "Archivo añadido",
     "submitted": "Trabajo enviado para revisión",
+    "closed": "Trabajo cerrado",
+    "returned": "Trabajo devuelto",
+    "reopened": "Trabajo reabierto",
     "movedFromTo": "De {{from}} a {{to}}",
     "movedTo": "A {{to}}",
     "movedFrom": "Retirado a {{from}}",

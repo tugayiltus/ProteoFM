@@ -26,6 +26,9 @@ internal static class WorkOrderEndpoints
         group.MapPost("/{id:guid}/hold", HoldAsync).WithName("HoldWorkOrder");
         group.MapPost("/{id:guid}/resume", ResumeAsync).WithName("ResumeWorkOrder");
         group.MapPost("/{id:guid}/submit", SubmitAsync).WithName("SubmitWorkOrder");
+        group.MapPost("/{id:guid}/close", CloseAsync).WithName("CloseWorkOrder");
+        group.MapPost("/{id:guid}/return", ReturnAsync).WithName("ReturnWorkOrder");
+        group.MapPost("/{id:guid}/reopen", ReopenAsync).WithName("ReopenWorkOrder");
         group.MapGet("/{id:guid}/time-entries", ListTimeAsync).WithName("ListWorkOrderTimeEntries");
         group.MapPost("/{id:guid}/time-entries", AddTimeAsync).WithName("AddWorkOrderTimeEntry");
         group.MapPost("/bulk/assign", BulkAssignAsync).WithName("BulkAssignWorkOrders");
@@ -139,6 +142,24 @@ internal static class WorkOrderEndpoints
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.SubmitAsync(
             http.GetSession(), id, submission, WriteKeys.Read(http.Request, $"SubmitWorkOrder:{id}", submission),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> CloseAsync(
+        Guid id, WorkOrderStep step, HttpContext http, ClosureService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.CloseAsync(
+            http.GetSession(), id, step, WriteKeys.Read(http.Request, $"CloseWorkOrder:{id}", step),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> ReturnAsync(
+        Guid id, WorkOrderReturn request, HttpContext http, ClosureService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ReturnAsync(
+            http.GetSession(), id, request, WriteKeys.Read(http.Request, $"ReturnWorkOrder:{id}", request),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> ReopenAsync(
+        Guid id, WorkOrderReturn request, HttpContext http, ClosureService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ReopenAsync(
+            http.GetSession(), id, request, WriteKeys.Read(http.Request, $"ReopenWorkOrder:{id}", request),
             $"{Collection(http)}/{id}", cancellationToken));
 
     private static async Task<Ok<Page<TimeEntryItem>>> ListTimeAsync(

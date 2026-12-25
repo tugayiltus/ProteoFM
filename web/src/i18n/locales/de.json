@@ -740,7 +740,9 @@
     "fileAdded": "Datei hinzugefügt",
     "fileDeleted": "Datei gelöscht",
     "labelCreated": "Etikett erstellt",
-    "labelRevoked": "Etikett gesperrt"
+    "labelRevoked": "Etikett gesperrt",
+    "workClosed": "Arbeit abgeschlossen",
+    "workReopened": "Arbeit wieder geöffnet"
   },
   "files": {
     "choose": "Foto oder Dokument",
@@ -1009,6 +1011,9 @@
     "timeAdded": "Zeit eingetragen",
     "fileAdded": "Datei hinzugefügt",
     "submitted": "Arbeit zur Prüfung eingereicht",
+    "closed": "Arbeit abgeschlossen",
+    "returned": "Arbeit zurückgegeben",
+    "reopened": "Arbeit wieder geöffnet",
     "movedFromTo": "Von {{from}} an {{to}}",
     "movedTo": "An {{to}}",
     "movedFrom": "{{from}} entzogen",

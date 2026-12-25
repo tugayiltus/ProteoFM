@@ -93,5 +93,11 @@ public sealed class WorkOrder : ITenantOwned
 
     public DateTimeOffset? SubmittedAt { get; set; }
 
+    /// <summary>Why the work was returned or reopened. Empty again with the next delivery.</summary>
+    public string? ReviewNote { get; set; }
+
+    /// <summary>Set exactly while the work is closed.</summary>
+    public DateTimeOffset? ClosedAt { get; set; }
+
     public int Version { get; set; } = 1;
 }

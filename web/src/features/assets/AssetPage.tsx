@@ -43,6 +43,7 @@ const ACTIONS = {
   'asset.created': 'created', 'asset.updated': 'updated', 'asset.status_changed': 'statusChanged', 'asset.deactivated': 'deactivated',
   'asset.file_added': 'fileAdded', 'asset.file_deleted': 'fileDeleted',
   'asset.label_created': 'labelCreated', 'asset.label_revoked': 'labelRevoked',
+  'asset.work_closed': 'workClosed', 'asset.work_reopened': 'workReopened',
 } as const;
 const isKnown = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 

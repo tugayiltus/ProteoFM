@@ -6837,6 +6837,156 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/close": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "CloseWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/return": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "ReturnWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderReturn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/reopen": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "ReopenWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderReturn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/{id}/time-entries": {
       "get": {
         "tags": [
@@ -12098,6 +12248,8 @@
           "solution",
           "closureCode",
           "submittedAt",
+          "reviewNote",
+          "closedAt",
           "evidence",
           "files",
           "canEdit",
@@ -12105,6 +12257,7 @@
           "canAssign",
           "canClaim",
           "canWork",
+          "canReview",
           "version"
         ],
         "type": "object",
@@ -12292,6 +12445,19 @@
             ],
             "format": "date-time"
           },
+          "reviewNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
           "evidence": {
             "$ref": "#/components/schemas/EvidenceRule"
           },
@@ -12314,6 +12480,9 @@
             "type": "boolean"
           },
           "canWork": {
+            "type": "boolean"
+          },
+          "canReview": {
             "type": "boolean"
           },
           "version": {
@@ -12485,6 +12654,22 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "WorkOrderReturn": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
           }
         }
       },

@@ -740,7 +740,9 @@
     "fileAdded": "Dosya eklendi",
     "fileDeleted": "Dosya silindi",
     "labelCreated": "Etiket oluşturuldu",
-    "labelRevoked": "Etiket iptal edildi"
+    "labelRevoked": "Etiket iptal edildi",
+    "workClosed": "İş kapatıldı",
+    "workReopened": "İş yeniden açıldı"
   },
   "files": {
     "choose": "Fotoğraf veya belge",
@@ -1009,6 +1011,9 @@
     "timeAdded": "Süre eklendi",
     "fileAdded": "Dosya eklendi",
     "submitted": "İş incelemeye gönderildi",
+    "closed": "İş kapatıldı",
+    "returned": "İş geri gönderildi",
+    "reopened": "İş yeniden açıldı",
     "movedFromTo": "Önce: {{from}}, şimdi: {{to}}",
     "movedTo": "Atanan: {{to}}",
     "movedFrom": "Atama kaldırıldı: {{from}}",

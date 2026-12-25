@@ -131,6 +131,7 @@ public static class ModuleServices
             .AddScoped<RequestCategoryService>()
             .AddScoped<ClosureCodeService>()
             .AddScoped<EvidenceCheck>()
+            .AddScoped<ClosureService>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkOrderNumbers>()
             .AddScoped<RequestService>()

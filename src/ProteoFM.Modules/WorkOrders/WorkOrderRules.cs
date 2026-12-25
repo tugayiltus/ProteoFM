@@ -40,7 +40,9 @@ public static class WorkOrderRules
         WorkOrderAction.Start => status is WorkOrderStatus.Assigned or WorkOrderStatus.Viewed,
         WorkOrderAction.Hold or WorkOrderAction.Submit => status is WorkOrderStatus.InProgress,
         WorkOrderAction.AddTime => status is WorkOrderStatus.InProgress or WorkOrderStatus.OnHold,
-        WorkOrderAction.Resume => status is WorkOrderStatus.OnHold,
+
+        // Returned work is in progress without a timer. The database refuses a second one.
+        WorkOrderAction.Resume => status is WorkOrderStatus.OnHold or WorkOrderStatus.InProgress,
         WorkOrderAction.Close or WorkOrderAction.Return => status is WorkOrderStatus.PendingReview,
         WorkOrderAction.Reopen => status is WorkOrderStatus.Closed,
         WorkOrderAction.Postpone =>

@@ -196,7 +196,9 @@ public sealed class WorkOrderTests(DatabaseFixture database) : IAsyncLifetime
     public async Task AFinalStateStays(string status)
     {
         var work = await CreateAsync(new Work("Done"));
-        await organization.ExecuteAsync("UPDATE org.work_orders SET status = $1 WHERE id = $2", status, work.Id);
+        await organization.ExecuteAsync(
+            "UPDATE org.work_orders SET status = $1, closed_at = CASE WHEN $1 = 'Closed' THEN now() END WHERE id = $2",
+            status, work.Id);
 
         var read = await admin.ReadAsync($"work-orders/{work.Id}");
 

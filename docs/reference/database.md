@@ -811,6 +811,8 @@ API: read, add, change. Worker: nothing.
 | `solution` | character varying(4000) | yes | What was done, in the words of the person who delivered the work. |
 | `submitted_at` | timestamp with time zone | yes | When the work was delivered last. |
 | `submitted_by` | uuid | yes | The user who delivered the work last. |
+| `closed_at` | timestamp with time zone | yes | Set exactly while the work is closed. |
+| `review_note` | character varying(1000) | yes | Why the work was returned or reopened. Empty again with the next delivery. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 

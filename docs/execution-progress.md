@@ -548,3 +548,19 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
   photos of the request for the person who asked, only the assigned person or a planner) a test failed. The last guard had no test at first.
 - Full check: the first run had one red test of 363. `AssignmentTests` wrote the state `PendingReview` without a solution,
   which the new constraint refuses. The test data is complete now, and the second run of `tools/verify.sh` ended with 0.
+
+### Task 4: close, return and reopen
+
+- Ruling: whoever is assigned, delivered the work or has time on it cannot close, return or reopen it, whatever other roles
+  they have. This also counts for a person who worked on it earlier. Cost if wrong: one condition.
+- Ruling: `Resume` is also allowed in `InProgress`. Returned work has no running timer, and no timer starts by itself, so
+  the technician needs a way to go on. The database still refuses a second timer. Cost if wrong: one line in the rules.
+- Ruling: the reason of a return or a reopening stands on the work until the next delivery. The history shows the event
+  without the reason. Cost if wrong: one more field in the event.
+- Ruling: closing and reopening also stand in the history of the asset. Cost if wrong: two event names.
+- Found by a security review of task 3 and fixed: a file whose upload began before the delivery was still accepted after
+  it, because the second check read the tracked row of the first one. The check does not track any more.
+  `AFileThatArrivesAfterTheDeliveryIsRefused` was red without the fix. Photos of requests never had this error.
+- Proof: with each guard removed alone (own work, former workers, both new rounds, the cleared note, the cleared person, the
+  asset history) a test of `ClosureTests` failed. All nine tests were red before the code existed.
+- Full check: `tools/verify.sh` ended with 0.

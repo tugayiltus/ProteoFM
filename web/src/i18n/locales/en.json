@@ -740,7 +740,9 @@
     "fileAdded": "File added",
     "fileDeleted": "File deleted",
     "labelCreated": "Label created",
-    "labelRevoked": "Label revoked"
+    "labelRevoked": "Label revoked",
+    "workClosed": "Work closed",
+    "workReopened": "Work reopened"
   },
   "files": {
     "choose": "Photo or document",
@@ -1009,6 +1011,9 @@
     "timeAdded": "Time added",
     "fileAdded": "File added",
     "submitted": "Work submitted for review",
+    "closed": "Work closed",
+    "returned": "Work returned",
+    "reopened": "Work reopened",
     "movedFromTo": "From {{from}} to {{to}}",
     "movedTo": "To {{to}}",
     "movedFrom": "Taken from {{from}}",

@@ -2183,6 +2183,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("category_id");
 
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
                     b.Property<Guid?>("ClosureCodeId")
                         .HasColumnType("uuid")
                         .HasColumnName("closure_code_id");
@@ -2254,6 +2258,11 @@ namespace ProteoFM.Migrator.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("requester_message");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("review_note");
 
                     b.Property<DateTimeOffset?>("RoundStartedAt")
                         .HasColumnType("timestamp with time zone")
@@ -2354,6 +2363,8 @@ namespace ProteoFM.Migrator.Migrations
                             t.HasCheckConstraint("ck_work_orders_assignee", "(status <> 'Assigned' OR assignee_id IS NOT NULL) AND (status <> 'Open' OR assignee_id IS NULL)");
 
                             t.HasCheckConstraint("ck_work_orders_category", "NOT is_request OR category_id IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_work_orders_closed", "(status = 'Closed') = (closed_at IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_work_orders_estimate", "estimate_minutes BETWEEN 1 AND 10080");
 

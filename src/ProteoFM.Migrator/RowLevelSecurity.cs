@@ -382,4 +382,7 @@ internal static class RowLevelSecurity
         GRANT UPDATE (round_started_at, solution, closure_code_id, submitted_by, submitted_at)
             ON org.work_orders TO proteofm_api;
         """;
+
+    public const string Closing =
+        "GRANT UPDATE (review_note, closed_at) ON org.work_orders TO proteofm_api;";
 }

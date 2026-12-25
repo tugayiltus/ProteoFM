@@ -51,6 +51,8 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="Solution">What was done, in the words of the person who delivered the work.</param>
 /// <param name="ClosureCode">How the work ended.</param>
 /// <param name="SubmittedAt">When the work was delivered last.</param>
+/// <param name="ReviewNote">Why the work was returned or reopened.</param>
+/// <param name="ClosedAt">Set while the work is closed.</param>
 /// <param name="Evidence">What the category asks for before the work is delivered.</param>
 /// <param name="Files">The photos of the request. The files of the work have a list of their own.</param>
 /// <param name="CanEdit">True when this person may change it in its present state.</param>
@@ -58,6 +60,7 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="CanAssign">True when this person may give it to somebody else in its present state.</param>
 /// <param name="CanClaim">True when this person may take it out of the queue.</param>
 /// <param name="CanWork">True when this person is assigned and may work on it. The state decides what is next.</param>
+/// <param name="CanReview">True when this person may close, return or reopen it. The state decides which.</param>
 /// <param name="Version">Has to come back with a change.</param>
 public sealed record WorkOrderDetails(
     Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, Guid FacilityId, string TimeZone, Guid? LocationId,
@@ -66,8 +69,8 @@ public sealed record WorkOrderDetails(
     PersonItem? Assignee, NamedReference? Team, NamedReference? Department, string? CreatedByName,
     DateTimeOffset CreatedAt, DateTimeOffset? DecidedAt, string? RequesterMessage, string? InternalNote,
     string? CancelReason, HoldReason? HoldReason, string? HoldNote, string? Solution, NamedReference? ClosureCode,
-    DateTimeOffset? SubmittedAt, EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, bool CanEdit,
-    bool CanCancel, bool CanAssign, bool CanClaim, bool CanWork, int Version);
+    DateTimeOffset? SubmittedAt, string? ReviewNote, DateTimeOffset? ClosedAt, EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, bool CanEdit,
+    bool CanCancel, bool CanAssign, bool CanClaim, bool CanWork, bool CanReview, int Version);
 
 /// <summary>One event in the life of a work order. The name is null when the person is not a member any more.</summary>
 /// <param name="FromName">Who had the work before an assignment.</param>
@@ -225,16 +228,20 @@ public sealed class WorkOrderReader(
             && AssignmentRules.IsTechnician(grants, row.FacilityId)
             && await InQueuesOf(await MembershipsOf(userId).SingleAsync(cancellationToken))
                 .AnyAsync(work => work.Id == row.Id, cancellationToken);
+        var reviews = plans
+            && (WorkOrderRules.Allows(row.Status, WorkOrderAction.Close)
+                || WorkOrderRules.Allows(row.Status, WorkOrderAction.Reopen))
+            && await MayReviewAsync(row, userId, cancellationToken);
         return new WorkOrderDetails(
             row.Id, row.Number, row.IsRequest, row.Status, row.FacilityId, zone, row.LocationId,
             [.. paths[place].Select(step => step.Name)], asset, category, type, row.Priority, row.Title, row.Description,
             row.DueAt, row.EstimateMinutes, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
             row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote,
-            row.Solution, closureCode, row.SubmittedAt, evidence, files,
+            row.Solution, closureCode, row.SubmittedAt, row.ReviewNote, row.ClosedAt, evidence, files,
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign), claims,
-            await IsWorkerAsync(row, grants, userId, cancellationToken), row.Version);
+            await IsWorkerAsync(row, grants, userId, cancellationToken), reviews, row.Version);
     }
 
     /// <summary>True for the assigned person, as long as they are a technician of the facility.</summary>
@@ -242,6 +249,21 @@ public sealed class WorkOrderReader(
         WorkOrder row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
         row.AssigneeId is { } assignee && AssignmentRules.IsTechnician(grants, row.FacilityId)
         && await MembershipsOf(userId).AnyAsync(id => id == assignee, cancellationToken);
+
+    /// <summary>False for everybody who had a part in the work, whatever roles they have.</summary>
+    internal async Task<bool> MayReviewAsync(WorkOrder row, Guid userId, CancellationToken cancellationToken)
+    {
+        var assignee = await context.Memberships.Where(member => member.Id == row.AssigneeId)
+            .Select(member => (Guid?)member.UserId).SingleOrDefaultAsync(cancellationToken);
+        var workers = await context.TimeEntries.Where(entry => entry.WorkOrderId == row.Id)
+            .Select(entry => entry.UserId).Distinct().ToListAsync(cancellationToken);
+        if (row.SubmittedBy is { } submitter)
+        {
+            workers.Add(submitter);
+        }
+
+        return WorkOrderRules.MayReview(userId, assignee, workers.ToHashSet());
+    }
 
     /// <summary>Finds a text in the title and the description. A number such as 2026-00012 finds its record.</summary>
     internal static IQueryable<WorkOrder> Search(IQueryable<WorkOrder> rows, string? text)

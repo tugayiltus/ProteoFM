@@ -129,6 +129,7 @@ public sealed class ExecutionService(
             row.ClosureCodeId = submission.ClosureCodeId;
             row.SubmittedBy = active.UserId;
             row.SubmittedAt = clock.GetUtcNow();
+            row.ReviewNote = null;
             events.Audit("work_order.submitted", WorkOrder.Subject, id, active.UserId);
         }, cancellationToken);
     }

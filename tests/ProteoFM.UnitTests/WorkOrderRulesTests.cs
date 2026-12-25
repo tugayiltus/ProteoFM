@@ -13,7 +13,7 @@ public sealed class WorkOrderRulesTests
         { WorkOrderStatus.Open, "SECLTI" },
         { WorkOrderStatus.Assigned, "SECVBTI" },
         { WorkOrderStatus.Viewed, "SECBTI" },
-        { WorkOrderStatus.InProgress, "SECHDMI" },
+        { WorkOrderStatus.InProgress, "SECHUDMI" },
         { WorkOrderStatus.OnHold, "SECUMI" },
         { WorkOrderStatus.Postponed, "ECI" },
         { WorkOrderStatus.PendingReview, "FN" },
