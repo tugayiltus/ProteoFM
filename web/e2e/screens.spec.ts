@@ -18,7 +18,7 @@ const PUBLIC = [
   '/join', `/join#code=${LINK_CODE}`, `/join/request#code=${PROOF_CODE}`,
 ];
 const PRIVATE = [
-  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/admin/authentication',
+  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/notifications', '/profile/notifications', '/admin/authentication',
   `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
   `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/admin/members', '/admin/members?role=Planner&page=2', '/admin/roles',

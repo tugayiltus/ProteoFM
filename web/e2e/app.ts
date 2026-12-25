@@ -11,6 +11,7 @@ import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { details, SITE, TREE } from '../test/locations';
 import { MEMBERS } from '../test/members';
+import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { POLICIES } from '../test/policies';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
@@ -36,6 +37,8 @@ export function server(locale = 'en') {
     'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
     'GET /profile/security': { hasPassword: true, emailVerified: false, mfaEnabled: true, recoveryCodesLeft: 4 },
     'GET /profile/identities': () => [],
+    [`GET /orgs/${NORTH.id}/notifications`]: () => ({ items: NOTIFICATIONS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/notification-preferences`]: () => PREFERENCES,
     'POST /auth/providers/discover': { providers: [] },
     [`GET ${PROVIDERS}`]: () => [OIDC, LDAP],
     [`GET ${LOCATIONS}/tree`]: () => TREE,

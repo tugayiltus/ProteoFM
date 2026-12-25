@@ -121,7 +121,7 @@ test('new work goes to a team of the site', async () => {
   await waitFor(() => expect(app.address()).toBe(`/work-orders/${PUMP_CHECK.id}`));
   expect(server.sent(CREATE)).toEqual([{
     facilityId: SITE.id, locationId: null, assetId: null, categoryId: null, workTypeId: INSPECTION.id, priority: 'None', title: 'Clean the filter',
-    description: 'The one behind the door.', dueAt: null, estimateMinutes: null, assignment: { assigneeId: null, teamId: NIGHT.id, departmentId: null },
+    description: 'The one behind the door.', dueAt: null, estimateMinutes: null, remindAt: null, assignment: { assigneeId: null, teamId: NIGHT.id, departmentId: null },
   }]);
   expect(new URLSearchParams(server.asked(`GET ${ORG}/teams`)[0]).get('facilityId')).toBe(SITE.id);
 });
@@ -158,8 +158,39 @@ test('a change sends the version and leaves an untouched due date as it was', as
   await waitFor(() => expect(app.address()).toBe(`/work-orders/${PUMP_CHECK.id}`));
   expect(server.sent(change)).toEqual([{
     version: 4, locationId: BUILDING.id, assetId: BOOSTER.id, categoryId: null, workTypeId: INSPECTION.id, priority: 'High', title: 'Check both pumps',
-    description: PUMP_CHECK.description, dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45,
+    description: PUMP_CHECK.description, dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45, remindAt: null,
   }]);
+});
+
+test('a reminder counts at the site, and an untouched one stays as it was', async () => {
+  const change = `PUT ${ONE}`;
+  const remindAt = '2027-01-04T06:00:15Z';
+  const server = work({
+    [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, remindAt }),
+    [change]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 5 }),
+  });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  const time = await screen.findByDisplayValue(/9:00/);
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(change)).toHaveLength(1));
+  expect(server.sent(change)[0]).toMatchObject({ remindAt });
+  expect(time).toHaveAccessibleName(/Reminder/);
+});
+
+test('a new reminder is sent as a time at the site', async () => {
+  const change = `PUT ${ONE}`;
+  const server = work({
+    [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, remindAt: '2027-01-04T06:00:15Z' }),
+    [change]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 5 }),
+  });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  const time = await screen.findByDisplayValue(/9:00/);
+  await app.user.clear(time);
+  await app.user.type(time, '10:15 AM');
+  await app.user.tab();
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(change)).toHaveLength(1));
+  expect(Date.parse((server.sent(change)[0] as { remindAt: string }).remindAt)).toBe(Date.parse('2027-01-04T07:15:00Z'));
 });
 
 test('a new due date counts at the site', async () => {
