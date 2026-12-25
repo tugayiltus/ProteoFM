@@ -1508,6 +1508,101 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToView("location_nodes", "org");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Notifications.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EventKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("event_key");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notifications");
+
+                    b.HasIndex("TenantId", "WorkOrderId")
+                        .HasDatabaseName("ix_notifications_tenant_id_work_order_id");
+
+                    b.HasIndex("TenantId", "EventKey", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_notifications_tenant_id_event_key_user_id");
+
+                    b.HasIndex("TenantId", "UserId", "CreatedAt")
+                        .HasDatabaseName("ix_notifications_tenant_id_user_id_created_at");
+
+                    b.ToTable("notifications", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Notifications.NotificationPreference", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("Comments")
+                        .HasColumnType("boolean")
+                        .HasColumnName("comments");
+
+                    b.Property<bool>("Email")
+                        .HasColumnType("boolean")
+                        .HasColumnName("email");
+
+                    b.Property<bool>("Mentions")
+                        .HasColumnType("boolean")
+                        .HasColumnName("mentions");
+
+                    b.Property<bool>("Overdue")
+                        .HasColumnType("boolean")
+                        .HasColumnName("overdue");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("boolean")
+                        .HasColumnName("status");
+
+                    b.HasKey("TenantId", "UserId")
+                        .HasName("pk_notification_preferences");
+
+                    b.ToTable("notification_preferences", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Organizations.Department", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2626,6 +2721,14 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("priority");
 
+                    b.Property<DateTimeOffset?>("RemindAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("remind_at");
+
+                    b.Property<DateTimeOffset?>("RemindedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reminded_at");
+
                     b.Property<string>("RequesterMessage")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)")
@@ -2700,6 +2803,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasDatabaseName("ix_work_orders_postponed_until")
                         .HasFilter("postponed_until IS NOT NULL");
 
+                    b.HasIndex("RemindAt")
+                        .HasDatabaseName("ix_work_orders_remind_at")
+                        .HasFilter("remind_at IS NOT NULL AND reminded_at IS NULL");
+
                     b.HasIndex("TenantId", "AssetId")
                         .HasDatabaseName("ix_work_orders_tenant_id_asset_id");
 
@@ -2750,6 +2857,49 @@ namespace ProteoFM.Migrator.Migrations
 
                             t.HasCheckConstraint("ck_work_orders_submission", "status <> 'PendingReview' OR (solution IS NOT NULL AND submitted_by IS NOT NULL AND submitted_at IS NOT NULL)");
                         });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkOrderComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.PrimitiveCollection<List<Guid>>("MentionedIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("mentioned_ids");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("text");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_order_comments");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "CreatedAt")
+                        .HasDatabaseName("ix_work_order_comments_tenant_id_work_order_id_created_at");
+
+                    b.ToTable("work_order_comments", "org");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkOrderCounter", b =>
@@ -3276,6 +3426,34 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_locations_locations_tenant_id_facility_id_parent_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Notifications.Notification", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_work_orders_tenant_id_work_order_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Notifications.NotificationPreference", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_notification_preferences_tenants_tenant_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Organizations.Department", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -3622,6 +3800,24 @@ namespace ProteoFM.Migrator.Migrations
                         .HasPrincipalKey("TenantId", "FacilityId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_work_orders_locations_tenant_id_facility_id_location_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkOrderComment", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_comments_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_comments_work_orders_tenant_id_work_order_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkOrderCounter", b =>

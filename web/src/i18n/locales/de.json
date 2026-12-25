@@ -98,7 +98,9 @@
     "scan": "Etikett scannen",
     "requests": "Meine Meldungen",
     "approvals": "Freigaben",
-    "workOrders": "Arbeitsaufträge"
+    "workOrders": "Arbeitsaufträge",
+    "notifications": "Benachrichtigungen",
+    "preferences": "Benachrichtigungen einstellen"
   },
   "home": {
     "title": "Übersicht",
@@ -675,6 +677,8 @@
     "file_type": "Diese Datei kann nicht verwendet werden. Wählen Sie ein JPEG-, PNG- oder WebP-Bild oder ein PDF-Dokument.",
     "storage_unavailable": "Dateien sind im Moment nicht verfügbar. Versuchen Sie es später erneut.",
     "label_revoked": "Dieses Etikett ist nicht mehr gültig. Bitten Sie um ein neues.",
+    "comment_too_many_mentions": "Erwähnen Sie höchstens 20 Personen.",
+    "comment_wrong_mention": "Nur Personen, die diese Arbeit sehen können, können erwähnt werden. Wählen Sie neu.",
     "escalation_rule_set_exists": "Für diesen Bereich gibt es schon Regeln."
   },
   "assets": {
@@ -1118,6 +1122,54 @@
     "bulkRefused_other": "{{count}} Einträge wurden nicht geändert.",
     "oneSite": "Wählen Sie zum Zuweisen Arbeiten eines einzigen Standorts.",
     "slaRecalculated": "Ziel neu berechnet",
+    "remind": "Erinnerung",
+    "remindHelp": "Wer die Arbeit macht, wird zu dieser Zeit informiert.",
+    "commented": "Kommentar geschrieben",
     "escalated": "Eskaliert"
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "readAll": "Alle als gelesen markieren",
+    "unreadOnly": "Nur ungelesene",
+    "none": "Sie haben keine Benachrichtigungen.",
+    "what": "Was passiert ist",
+    "work": "Arbeit",
+    "when": "Wann",
+    "state": "Zustand",
+    "read": "Gelesen",
+    "unread": "Ungelesen",
+    "markRead": "Als gelesen markieren",
+    "hidden": "Sie können diese Arbeit nicht mehr sehen.",
+    "kind": {
+      "Assigned": "Ihnen wurde eine Arbeit zugewiesen",
+      "RequestApproved": "Ihre Anfrage wurde genehmigt",
+      "RequestRejected": "Ihre Anfrage wurde abgelehnt",
+      "Submitted": "Eine Arbeit wartet auf Ihre Prüfung",
+      "Returned": "Ihre Arbeit wurde zurückgegeben",
+      "Closed": "Ihre Arbeit wurde abgeschlossen",
+      "Reopened": "Eine Arbeit wurde wieder geöffnet",
+      "Cancelled": "Ihre Arbeit wurde storniert",
+      "Commented": "Es gibt einen neuen Kommentar",
+      "Mentioned": "Sie wurden in einem Kommentar erwähnt",
+      "Reminder": "Erinnerung",
+      "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit"
+    }
+  },
+  "preferences": {
+    "title": "Benachrichtigungen einstellen",
+    "events": "Worüber Sie informiert werden",
+    "eventsHelp": "Schalten Sie aus, was Sie nicht brauchen. Jede Änderung wird sofort gespeichert.",
+    "comments": "Kommentare",
+    "commentsHelp": "Jemand schreibt einen Kommentar zu Ihrer Arbeit.",
+    "mentions": "Erwähnungen",
+    "mentionsHelp": "Jemand erwähnt Sie in einem Kommentar.",
+    "overdue": "Verzögerungen und Erinnerungen",
+    "overdueHelp": "Eine Erinnerung ist fällig, oder eine zugesagte Zeit rückt näher oder ist vorbei.",
+    "status": "Änderungen des Status",
+    "statusHelp": "Eine Arbeit wird zugewiesen, genehmigt, zurückgegeben, abgeschlossen oder storniert.",
+    "ways": "Wie Sie informiert werden",
+    "waysHelp": "In ProteoFM stehen die Benachrichtigungen immer.",
+    "email": "Auch per E-Mail",
+    "emailHelp": "Sie bekommen eine E-Mail für jede eingeschaltete Benachrichtigung."
   }
 }

@@ -24,5 +24,6 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0018](0018-one-record-for-requests-and-work.md) | One record for requests and work, with one count per organization and year | accepted | 2026-12-25 |
 | [0019](0019-versions-and-periods-for-service-targets.md) | Service targets as published versions, with one period per run of the clock | accepted | 2026-12-25 |
 | [0020](0020-escalation-levels-copied-into-the-period.md) | Escalation levels copied into the period, and one stored moment for the next one | accepted | 2026-12-25 |
+| [0021](0021-notifications-without-text.md) | Notifications store no text and check the right each time | accepted | 2026-12-25 |
 
 Report export (OpenXML) gets its record with the card that introduces it.

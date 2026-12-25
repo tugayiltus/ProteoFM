@@ -30,6 +30,8 @@ import type { WorkOrderDetails } from './workOrders';
 
 type NewWorkOrder = components['schemas']['NewWorkOrder'];
 type ClockTime = NonNullable<DateTimeInputProps['value']>;
+/** The fields that show a time as the clocks of the site do. */
+type TimeField = 'dueAt' | 'remindAt';
 
 const BAD_REQUEST = 400;
 
@@ -53,12 +55,15 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
   const [asset, setAsset] = useState<Entry | null>(startAsset && assetEntry(startAsset));
   const [category, setCategory] = useState<Entry | null>(edited?.category ? { id: edited.category.id, label: edited.category.name } : null);
   const [type, setType] = useState<Entry | null>(edited ? { id: edited.workType.id, label: typeName(t, edited.workType) } : null);
-  // These two fields keep a text that is no value to themselves, so the form would send the value before it.
-  const wrongEntries = useRef({ dueAt: false, estimateMinutes: false });
+  // These fields keep a text that is no value to themselves, so the form would send the value before it.
+  const wrongEntries = useRef({ dueAt: false, remindAt: false, estimateMinutes: false });
   // The person who asked chose a category, so one stays.
   const needsCategory = edited?.isRequest === true;
   const zoneOf = (id: string) => tree.find((item) => item.id === id)?.timeZone ?? edited?.timeZone ?? account.organization.timeZone;
-  const startsDue = edited?.dueAt ? clockTime(edited.dueAt, edited.timeZone) : '';
+  const startOf = (name: TimeField) => {
+    const instant = edited?.[name];
+    return edited && instant ? clockTime(instant, edited.timeZone) : '';
+  };
   const form = useForm({
     initial: {
       facilityId: edited?.facilityId ?? firstAsset?.facilityId ?? '',
@@ -69,7 +74,8 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
       categoryId: edited?.category?.id ?? '',
       workTypeId: edited?.workType.id ?? '',
       priority: edited?.priority ?? 'None',
-      dueAt: startsDue,
+      dueAt: startOf('dueAt'),
+      remindAt: startOf('remindAt'),
       estimateMinutes: edited?.estimateMinutes?.toString() ?? '',
       assigneeId: '',
       teamId: '',
@@ -82,8 +88,14 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
         throw new ApiError(BAD_REQUEST, 'validation.failed', Object.fromEntries(wrong.map(([name]) => [name, ['invalid']])));
       }
 
-      // An unchanged due date goes back as it came, because the field knows no seconds.
-      const changedDue = values.dueAt ? instantOf(values.dueAt, zoneOf(values.facilityId)) : null;
+      // An unchanged time goes back as it came, because the field knows no seconds.
+      const instantIn = (name: TimeField) => {
+        if (edited && values[name] === startOf(name)) {
+          return edited[name];
+        }
+
+        return values[name] ? instantOf(values[name], zoneOf(values.facilityId)) : null;
+      };
       await onSave({
         facilityId: values.facilityId,
         locationId: values.locationId || null,
@@ -93,8 +105,9 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
         priority: oneOf(PRIORITIES, values.priority) ?? 'None',
         title: values.title.trim(),
         description: values.description.trim(),
-        dueAt: edited && values.dueAt === startsDue ? edited.dueAt : changedDue,
+        dueAt: instantIn('dueAt'),
         estimateMinutes: values.estimateMinutes === '' ? null : Number(values.estimateMinutes),
+        remindAt: instantIn('remindAt'),
         assignment: { assigneeId: values.assigneeId || null, teamId: values.teamId || null, departmentId: values.departmentId || null },
       });
     },
@@ -132,7 +145,22 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
   const { title, description, workTypeId, priority, estimateMinutes } = form.values;
   const isFilled = [title, description, workTypeId, estimateMinutes].some((text) => text.trim() !== '') || priority !== 'None';
   const location = form.field('locationId');
-  const { value: dueAt, htmlName: _due, onChange: changeDue, isRequired: _isDueRequired, ...dueStatus } = form.field('dueAt');
+  const timeInput = (name: TimeField, label: string, description?: string) => {
+    const { value, status } = form.field(name);
+    return (
+      <DateTimeInput
+        label={label}
+        {...(description && { description })}
+        value={isClockTime(value) ? value : undefined}
+        onChange={(next) => form.set(name, next ?? '')}
+        onEntryErrorChange={(error) => {
+          wrongEntries.current[name] = error !== null;
+        }}
+        hasClear
+        {...(status && { status })}
+      />
+    );
+  };
   const { value: estimate, ...estimateField } = form.field('estimateMinutes');
   return (
     <>
@@ -209,17 +237,7 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
               label={t('requestCategories.priority')}
               options={PRIORITIES.map((value) => ({ value, label: t(`priority.${value}`) }))}
             />
-            <DateTimeInput
-              label={t('workOrders.due')}
-              {...(site && { description: t('workOrders.dueHelp', { zone: zoneOf(site) }) })}
-              value={isClockTime(dueAt) ? dueAt : undefined}
-              onChange={(value) => changeDue(value ?? '')}
-              onEntryErrorChange={(error) => {
-                wrongEntries.current.dueAt = error !== null;
-              }}
-              hasClear
-              {...dueStatus}
-            />
+            {timeInput('dueAt', t('workOrders.due'), site && t('workOrders.dueHelp', { zone: zoneOf(site) }))}
             {/* Without limits here: the field would change a number out of range by itself, and the server says what is allowed. */}
             <NumberInput
               {...estimateField}
@@ -233,6 +251,7 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
               isIntegerOnly
               hasClear
             />
+            {timeInput('remindAt', t('workOrders.remind'), t('workOrders.remindHelp'))}
           </SettingsGroup>
           {!edited && site && (
             <SettingsGroup title={t('workOrders.who')} help={t('workOrders.whoHelp')}>

@@ -1,6 +1,7 @@
 import {
   Bars3Icon,
   BellAlertIcon,
+  BellIcon,
   BuildingOffice2Icon,
   CalendarDaysIcon,
   ChatBubbleLeftEllipsisIcon,
@@ -34,12 +35,17 @@ export interface NavigationGroup { title: 'main' | 'account' | 'administration';
 /** The pages that this person can open. The side navigation and the menu page show the same list. */
 export function navigationFor(account: Account): NavigationGroup[] {
   const groups: NavigationGroup[] = [
-    { title: 'main', items: [{ href: '/', text: 'home', icon: HomeIcon }, { href: '/menu', text: 'menu', icon: Bars3Icon }] },
+    { title: 'main', items: [
+      { href: '/', text: 'home', icon: HomeIcon },
+      { href: '/menu', text: 'menu', icon: Bars3Icon },
+      { href: '/notifications', text: 'notifications', icon: BellIcon },
+    ] },
     {
       title: 'account',
       items: [
         { href: '/profile', text: 'profile', icon: UserCircleIcon },
         { href: '/profile/security', text: 'security', icon: ShieldCheckIcon },
+        { href: '/profile/notifications', text: 'preferences', icon: BellAlertIcon },
       ],
     },
   ];

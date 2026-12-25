@@ -36,7 +36,7 @@ const ACTIONS = {
   'work_order.assigned': 'assigned', 'work_order.claimed': 'claimed',
   'work_order.viewed': 'viewed', 'work_order.started': 'started', 'work_order.held': 'held',
   'work_order.resumed': 'resumed', 'work_order.time_added': 'timeAdded',
-  'work_order.file_added': 'fileAdded', 'work_order.submitted': 'submitted',
+  'work_order.commented': 'commented', 'work_order.file_added': 'fileAdded', 'work_order.submitted': 'submitted',
   'work_order.postponed': 'postponed', 'work_order.postponement_ended': 'postponementEnded',
   'work_order.closed': 'closed', 'work_order.returned': 'returned', 'work_order.reopened': 'reopened',
   'sla.recalculated': 'slaRecalculated',

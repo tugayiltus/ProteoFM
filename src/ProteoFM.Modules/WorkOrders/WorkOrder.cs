@@ -48,6 +48,12 @@ public sealed class WorkOrder : ITenantOwned
 
     public int? EstimateMinutes { get; set; }
 
+    /// <summary>When the assigned person, or else the planner, is reminded.</summary>
+    public DateTimeOffset? RemindAt { get; set; }
+
+    /// <summary>When the worker handled that reminder. A new time clears it.</summary>
+    public DateTimeOffset? RemindedAt { get; set; }
+
     /// <summary>The member who does the work.</summary>
     public Guid? AssigneeId { get; set; }
 

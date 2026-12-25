@@ -98,7 +98,9 @@
     "scan": "Etiket tara",
     "requests": "Taleplerim",
     "approvals": "Onaylar",
-    "workOrders": "İş emirleri"
+    "workOrders": "İş emirleri",
+    "notifications": "Bildirimler",
+    "preferences": "Bildirim ayarları"
   },
   "home": {
     "title": "Genel bakış",
@@ -675,6 +677,8 @@
     "file_type": "Bu dosya kullanılamaz. JPEG, PNG veya WebP görsel ya da PDF belge seçin.",
     "storage_unavailable": "Dosyalara şu anda ulaşılamıyor. Daha sonra yeniden deneyin.",
     "label_revoked": "Bu etiket artık geçerli değil. Yenisini isteyin.",
+    "comment_too_many_mentions": "En fazla 20 kişiden bahsedin.",
+    "comment_wrong_mention": "Yalnızca bu işi görebilen kişilerden bahsedilebilir. Yeniden seçin.",
     "escalation_rule_set_exists": "Bu kapsam için zaten kural var."
   },
   "assets": {
@@ -1118,6 +1122,54 @@
     "bulkRefused_other": "{{count}} kayıt değişmedi.",
     "oneSite": "Atamak için tek tesisin işlerini seçin.",
     "slaRecalculated": "Hedef yeniden hesaplandı",
+    "remind": "Hatırlatma",
+    "remindHelp": "İşi yapan kişiye bu saatte haber verilir.",
+    "commented": "Yorum yazıldı",
     "escalated": "Yükseltildi"
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "readAll": "Tümünü okundu işaretle",
+    "unreadOnly": "Yalnızca okunmayanlar",
+    "none": "Bildiriminiz yok.",
+    "what": "Ne oldu",
+    "work": "İş",
+    "when": "Ne zaman",
+    "state": "Durum",
+    "read": "Okundu",
+    "unread": "Okunmadı",
+    "markRead": "Okundu işaretle",
+    "hidden": "Bu işi artık göremezsiniz.",
+    "kind": {
+      "Assigned": "Size bir iş atandı",
+      "RequestApproved": "Talebiniz onaylandı",
+      "RequestRejected": "Talebiniz reddedildi",
+      "Submitted": "Bir iş kontrolünüzü bekliyor",
+      "Returned": "İşiniz geri gönderildi",
+      "Closed": "İşiniz kapatıldı",
+      "Reopened": "Bir iş yeniden açıldı",
+      "Cancelled": "İşiniz iptal edildi",
+      "Commented": "Yeni bir yorum var",
+      "Mentioned": "Bir yorumda sizden bahsedildi",
+      "Reminder": "Hatırlatma",
+      "Escalated": "Söz verilen bir süre ilgi bekliyor"
+    }
+  },
+  "preferences": {
+    "title": "Bildirim ayarları",
+    "events": "Neleri duymak istiyorsunuz",
+    "eventsHelp": "İstemediğinizi kapatın. Her değişiklik hemen kaydedilir.",
+    "comments": "Yorumlar",
+    "commentsHelp": "Biri işinize yorum yazar.",
+    "mentions": "Bahsetmeler",
+    "mentionsHelp": "Biri bir yorumda sizden bahseder.",
+    "overdue": "Gecikmeler ve hatırlatmalar",
+    "overdueHelp": "Bir hatırlatmanın zamanı gelir, ya da söz verilen süre yaklaşır veya geçer.",
+    "status": "Durum değişiklikleri",
+    "statusHelp": "Bir iş atanır, onaylanır, geri gönderilir, kapatılır veya iptal edilir.",
+    "ways": "Size nasıl haber verilsin",
+    "waysHelp": "Bildirimler her zaman ProteoFM içinde durur.",
+    "email": "E-posta ile de",
+    "emailHelp": "Açık olan her bildirim için bir e-posta alırsınız."
   }
 }

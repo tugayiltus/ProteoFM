@@ -34,6 +34,9 @@ internal static class WorkOrderEndpoints
         group.MapPost("/{id:guid}/reopen", ReopenAsync).WithName("ReopenWorkOrder");
         group.MapGet("/{id:guid}/time-entries", ListTimeAsync).WithName("ListWorkOrderTimeEntries");
         group.MapPost("/{id:guid}/time-entries", AddTimeAsync).WithName("AddWorkOrderTimeEntry");
+        group.MapGet("/{id:guid}/comments", ListCommentsAsync).WithName("ListWorkOrderComments");
+        group.MapPost("/{id:guid}/comments", AddCommentAsync).WithName("AddWorkOrderComment");
+        group.MapGet("/{id:guid}/mention-candidates", ListCandidatesAsync).WithName("ListWorkOrderMentionCandidates");
         group.MapPost("/bulk/assign", BulkAssignAsync).WithName("BulkAssignWorkOrders");
         group.MapPost("/bulk/cancel", BulkCancelAsync).WithName("BulkCancelWorkOrders");
     }
@@ -195,4 +198,25 @@ internal static class WorkOrderEndpoints
             http.GetSession(), id, time, WriteKeys.Read(http.Request, $"AddWorkOrderTimeEntry:{id}", time), location,
             cancellationToken));
     }
+
+    private static async Task<Ok<Page<CommentItem>>> ListCommentsAsync(
+        Guid id, HttpContext http, CommentService service, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await service.ListAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<CommentItem>> AddCommentAsync(
+        Guid id, NewComment comment, HttpContext http, CommentService service, CancellationToken cancellationToken)
+    {
+        var location = $"{Collection(http)}/{id}/comments";
+        return TypedResults.Created(location, await service.AddAsync(
+            http.GetSession(), id, comment, WriteKeys.Read(http.Request, $"AddWorkOrderComment:{id}", comment),
+            location, cancellationToken));
+    }
+
+    private static async Task<Ok<Page<PersonItem>>> ListCandidatesAsync(
+        Guid id, HttpContext http, CommentService service, CancellationToken cancellationToken, string? search = null,
+        int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await service.ListCandidatesAsync(
+            http.GetSession(), id, search, new PageRequest(page, pageSize), cancellationToken));
 }
