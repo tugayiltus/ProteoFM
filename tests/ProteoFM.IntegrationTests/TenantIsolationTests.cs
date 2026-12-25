@@ -408,7 +408,12 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                 INSERT INTO org.sla_periods (tenant_id, id, work_order_id, policy_id, calendar_id, started_at,
                     is_reopened, priority, paused_time)
                 SELECT $1, gen_random_uuid(), work.id, policy.id, calendar.id, now(), false, 'Low', interval '0'
-                FROM work, policy, calendar)
+                FROM work, policy, calendar),
+            recurrence AS (
+                INSERT INTO org.work_order_recurrences (tenant_id, id, source_id, latest_id, number, mode, unit, every,
+                    anchor_on, created_by, created_at)
+                SELECT $1, gen_random_uuid(), id, id, 1, 'Closing', 'Day', 1, current_date, gen_random_uuid(), now()
+                FROM work)
             INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at)
             SELECT $1, gen_random_uuid(), id, gen_random_uuid(), 'Timer', now() FROM work
             """, other.Id, other.FacilityId);
@@ -420,7 +425,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                 (SELECT count(*) FROM org.work_orders), (SELECT count(*) FROM org.work_order_counters),
                 (SELECT count(*) FROM org.work_order_templates), (SELECT count(*) FROM org.time_entries),
                 (SELECT count(*) FROM org.closure_codes), (SELECT count(*) FROM org.work_calendars),
-                (SELECT count(*) FROM org.sla_policies), (SELECT count(*) FROM org.sla_periods)]
+                (SELECT count(*) FROM org.sla_policies), (SELECT count(*) FROM org.sla_periods),
+                (SELECT count(*) FROM org.work_order_recurrences)]
             """, connection);
 
         await SelectTenantAsync(connection, other.Id);
@@ -428,8 +434,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         await SelectTenantAsync(connection, own);
         var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
 
-        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
-        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
+        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
     }
 
     /// <summary>Counts links, proofs, requests and accounts that are visible to who presents this code.</summary>

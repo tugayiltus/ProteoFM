@@ -265,6 +265,25 @@ public sealed class RecurrenceTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheDatabaseKeepsAVersionThatNoLongerCounts()
+    {
+        await SetAsync(await CreateAsync(), ByCalendar());
+        var stopped = await CreateAsync();
+        await SetAsync(stopped, ByCalendar());
+        await admin.PostAsync($"work-orders/{stopped}/recurrence/stop", new { version = 1 });
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await using var command = new Npgsql.NpgsqlCommand(
+            "SELECT set_config('app.tenant_id', $1, true)", connection);
+        command.Parameters.AddWithValue(organization.Id.ToString());
+        await command.ExecuteNonQueryAsync(Token);
+        await using var change = new Npgsql.NpgsqlCommand(
+            "UPDATE org.work_order_recurrences SET latest_id = source_id", connection);
+
+        Assert.Equal(1, await change.ExecuteNonQueryAsync(Token));
+    }
+
+    [Fact]
     public async Task EveryPieceOfWorkLeadsToTheSameRule()
     {
         var source = await CreateAsync();
