@@ -17,18 +17,23 @@ internal sealed partial class SweepWorker(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            try
+            var count = 0;
+            foreach (var run in (Func<CancellationToken, Task<int>>[])[sweep.RunAsync, reminders.RunAsync, recurrences.RunAsync])
             {
-                if (await sweep.RunAsync(stoppingToken) + await reminders.RunAsync(stoppingToken)
-                    + await recurrences.RunAsync(stoppingToken) > 0)
+                try
                 {
-                    continue;
+                    count += await run(stoppingToken);
+                }
+                catch (Exception error) when (error is DbException or InvalidOperationException { InnerException: DbException })
+                {
+                    // The database can restart. What is due stays due, and the other kinds do not wait for this one.
+                    LogOutage(logger, error);
                 }
             }
-            catch (Exception error) when (error is DbException or InvalidOperationException { InnerException: DbException })
+
+            if (count > 0)
             {
-                // The database can restart. What is due stays due.
-                LogOutage(logger, error);
+                continue;
             }
 
             await Task.Delay(Interval, clock, stoppingToken);

@@ -463,6 +463,7 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
     {
         var former = await SignInAsync("former", Role.Planner);
         var elsewhere = await SignInAsync("elsewhere", Role.FacilityAdmin);
+        var manager = await SignInAsync("manager", Role.FacilityAdmin);
         var other = await Admin.AddFacilityAsync("OTHER");
         await Organization.ExecuteAsync(
             "UPDATE identity.role_assignments SET facility_id = $1 WHERE membership_id = $2", other, elsewhere.Member);
@@ -484,6 +485,7 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
             "SELECT count(*) FROM org.notifications n JOIN identity.memberships m ON m.user_id = n.user_id "
             + "AND m.tenant_id = n.tenant_id WHERE n.kind = 'Escalated' AND m.id IN ($1, $2, $3)",
             former.Member, tech.Member, elsewhere.Member));
+        Assert.Equal(2, (await EscalatedAsync(manager)).Count);
     }
 
     [Fact]
