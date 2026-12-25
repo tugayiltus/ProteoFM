@@ -1,0 +1,201 @@
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.WorkOrders;
+
+/// <summary>Work that a planner enters directly, without a request.</summary>
+/// <param name="FacilityId">Where the work is. It cannot be changed later.</param>
+/// <param name="LocationId">A place in the facility. Without it, the place of the asset counts.</param>
+/// <param name="AssetId">An active asset of the facility.</param>
+/// <param name="DueAt">When it has to be done.</param>
+/// <param name="EstimateMinutes">How long it takes, 1 to 10,080 minutes.</param>
+/// <param name="Assignment">Who does it. Without a person the work is open.</param>
+public sealed record NewWorkOrder(
+    [property: JsonRequired] Guid FacilityId, Guid? LocationId, Guid? AssetId, Guid? CategoryId,
+    [property: JsonRequired] Guid WorkTypeId, [property: JsonRequired] WorkPriority Priority, string Title,
+    string Description, DateTimeOffset? DueAt, int? EstimateMinutes, Assignment? Assignment);
+
+/// <param name="Version">The version the change is based on.</param>
+/// <param name="CategoryId">Work that came from a request keeps a category.</param>
+public sealed record WorkOrderChange(
+    [property: JsonRequired] int Version, Guid? LocationId, Guid? AssetId, Guid? CategoryId,
+    [property: JsonRequired] Guid WorkTypeId, [property: JsonRequired] WorkPriority Priority, string Title,
+    string Description, DateTimeOffset? DueAt, int? EstimateMinutes);
+
+/// <param name="Version">The version the decision is based on.</param>
+/// <param name="Reason">Why the work is not done.</param>
+public sealed record WorkOrderCancellation([property: JsonRequired] int Version, string Reason);
+
+/// <summary>Enters, changes and cancels work.</summary>
+public sealed class WorkOrderService(
+    ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
+    AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
+    TimeProvider clock)
+{
+    private const int LongestEstimate = 7 * 24 * 60;
+
+    public Task<WorkOrderDetails> CreateAsync(
+        ActiveSession active, NewWorkOrder work, WriteKey? key, string collection, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(work);
+        Check(work.Title, work.Description, work.EstimateMinutes);
+        var assignment = work.Assignment ?? new Assignment(null, null, null);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            await idempotency.EnterAsync(key, token);
+            if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId))
+            {
+                throw Forbidden();
+            }
+
+            var place = await places.FindAsync(work.FacilityId, work.LocationId, work.AssetId, token);
+            await RequireCatalogAsync(work.CategoryId, work.WorkTypeId, current: null, token);
+            await assignments.RequireAsync(assignment, work.FacilityId, token);
+
+            // Last, because everybody else who needs a number waits from here on.
+            var (year, sequence) = await numbers.TakeAsync(active.TenantId, token);
+            var created = new WorkOrder
+            {
+                Id = Guid.CreateVersion7(),
+                TenantId = active.TenantId,
+                Year = year,
+                Sequence = sequence,
+                IsRequest = false,
+                Status = WorkOrderRules.StatusFor(assignment.AssigneeId),
+                FacilityId = work.FacilityId,
+                LocationId = place,
+                AssetId = work.AssetId,
+                CategoryId = work.CategoryId,
+                WorkTypeId = work.WorkTypeId,
+                Priority = work.Priority,
+                Title = work.Title.Trim(),
+                Description = work.Description.Trim(),
+                DueAt = work.DueAt?.ToUniversalTime(),
+                EstimateMinutes = work.EstimateMinutes,
+                AssigneeId = assignment.AssigneeId,
+                TeamId = assignment.TeamId,
+                DepartmentId = assignment.DepartmentId,
+                CreatedBy = active.UserId,
+                CreatedAt = clock.GetUtcNow(),
+            };
+            context.Add(created);
+            events.Audit("work_order.created", WorkOrder.Subject, created.Id, active.UserId, assignment);
+            idempotency.Complete(key, $"{collection}/{created.Id}");
+            await context.SaveChangesAsync(token);
+            return await reader.DescribeAsync(created, grants, token);
+        }, cancellationToken);
+    }
+
+    public Task<WorkOrderDetails> UpdateAsync(
+        ActiveSession active, Guid id, WorkOrderChange change, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        Check(change.Title, change.Description, change.EstimateMinutes);
+        return ChangeAsync(active, id, change.Version, WorkOrderAction.Edit, key: null, string.Empty, async (row, token) =>
+        {
+            if (row.IsRequest && change.CategoryId is null)
+            {
+                RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["categoryId"] = ["required"] });
+            }
+
+            var place = await places.FindAsync(row, change.LocationId, change.AssetId, token);
+            await RequireCatalogAsync(change.CategoryId, change.WorkTypeId, row, token);
+            row.LocationId = place;
+            row.AssetId = change.AssetId;
+            row.CategoryId = change.CategoryId;
+            row.WorkTypeId = change.WorkTypeId;
+            row.Priority = change.Priority;
+            row.Title = change.Title.Trim();
+            row.Description = change.Description.Trim();
+            row.DueAt = change.DueAt?.ToUniversalTime();
+            row.EstimateMinutes = change.EstimateMinutes;
+            events.Audit("work_order.updated", WorkOrder.Subject, id, active.UserId);
+        }, cancellationToken);
+    }
+
+    public Task<WorkOrderDetails> CancelAsync(
+        ActiveSession active, Guid id, WorkOrderCancellation cancellation, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(cancellation);
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("reason", cancellation.Reason, Lengths.Reason);
+        RejectedException.ThrowIfAny(errors);
+        return ChangeAsync(active, id, cancellation.Version, WorkOrderAction.Cancel, key, location, (row, _) =>
+        {
+            row.Status = WorkOrderStatus.Cancelled;
+            row.CancelReason = cancellation.Reason.Trim();
+            events.Audit("work_order.cancelled", WorkOrder.Subject, id, active.UserId);
+            return Task.CompletedTask;
+        }, cancellationToken);
+    }
+
+    private static void Check(string? title, string? description, int? estimate)
+    {
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("title", title, Lengths.Name);
+        errors.CheckText("description", description, Lengths.Description);
+        if (estimate is < 1 or > LongestEstimate)
+        {
+            errors["estimateMinutes"] = ["work_order.estimate_range"];
+        }
+
+        RejectedException.ThrowIfAny(errors);
+    }
+
+    private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
+
+    private Task<WorkOrderDetails> ChangeAsync(
+        ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
+        Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            await idempotency.EnterAsync(key, token);
+            await context.LockWorkOrderAsync(id, token);
+            var row = await reader.FindAsync(grants, active.UserId, id, token);
+            if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId))
+            {
+                throw Forbidden();
+            }
+
+            if (!WorkOrderRules.Allows(row.Status, action))
+            {
+                throw WorkOrderRefusals.WrongStatus();
+            }
+
+            if (row.Version != version)
+            {
+                throw new RejectedException(RejectionKind.Conflict, "version.conflict");
+            }
+
+            await change(row, token);
+            row.Version++;
+            idempotency.Complete(key, location);
+            await context.SaveOrRejectAsync("version.conflict", token);
+            return await reader.DescribeAsync(row, grants, token);
+        }, cancellationToken);
+    }
+
+    /// <summary>A category and a kind have to be active, unless the record already has them.</summary>
+    private async Task RequireCatalogAsync(
+        Guid? categoryId, Guid typeId, WorkOrder? current, CancellationToken cancellationToken)
+    {
+        if (categoryId is not null && categoryId != current?.CategoryId && !await context.RequestCategories.AnyAsync(
+            row => row.Id == categoryId && row.IsActive, cancellationToken))
+        {
+            throw WorkOrderRefusals.WrongTarget("categoryId");
+        }
+
+        if (typeId != current?.WorkTypeId && !await context.WorkTypes.AnyAsync(
+            row => row.Id == typeId && row.IsActive, cancellationToken))
+        {
+            throw WorkOrderRefusals.WrongTarget("workTypeId");
+        }
+    }
+}

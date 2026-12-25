@@ -14,6 +14,7 @@ import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people'
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
+import { DRIP, PUMP_CHECK, WORK_HISTORY, workItem } from '../test/workOrders';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
@@ -84,6 +85,14 @@ export function server(locale = 'en') {
   for (const request of [LEAK, REFUSED]) {
     api.on({ [`GET ${requests}/mine/${request.id}`]: () => request });
     for (const { id } of request.files) {
+      api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
+    }
+  }
+  const work = `/orgs/${NORTH.id}/work-orders`;
+  api.on({ [`GET ${work}`]: () => ({ items: [PUMP_CHECK, DRIP].map(workItem), total: 60 }) });
+  for (const one of [PUMP_CHECK, DRIP]) {
+    api.on({ [`GET ${work}/${one.id}`]: () => one, [`GET ${work}/${one.id}/history`]: () => ({ items: WORK_HISTORY, total: 60 }) });
+    for (const { id } of one.files) {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
     }
   }

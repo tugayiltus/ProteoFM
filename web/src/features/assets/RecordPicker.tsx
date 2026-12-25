@@ -37,8 +37,10 @@ export function RecordPicker<T extends Entry>({ label, placeholder, none, find, 
   );
 }
 
-/** Finds the asset that this one is a part of, in the same site. */
-export function ParentPicker({ site, ownId, ...props }: Props & { site: string; ownId: string | undefined }) {
+interface SiteProps extends Props { site: string; ownId?: string | undefined }
+
+/** Finds an active asset of the site. */
+export function AssetPicker({ site, ownId, ...props }: SiteProps & { label: string; placeholder: string }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const find = useMemo(() => async (search: string) => {
@@ -46,7 +48,13 @@ export function ParentPicker({ site, ownId, ...props }: Props & { site: string; 
     const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/assets', { params: { path: { orgId }, query } }));
     return items.filter(({ id }) => id !== ownId).map(assetEntry);
   }, [orgId, site, ownId]);
-  return <RecordPicker {...props} label={t('assets.parent')} placeholder={t('assets.noParent')} none={t('assets.none')} find={find} />;
+  return <RecordPicker {...props} none={t('assets.none')} find={find} />;
+}
+
+/** Finds the asset that this one is a part of, in the same site. */
+export function ParentPicker(props: SiteProps) {
+  const { t } = useTranslation();
+  return <AssetPicker {...props} label={t('assets.parent')} placeholder={t('assets.noParent')} />;
 }
 
 export function DepartmentPicker(props: Props) {

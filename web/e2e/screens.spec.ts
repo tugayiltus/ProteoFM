@@ -7,6 +7,7 @@ import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
 import { BUILDING, FLOOR, ROOM } from '../test/locations';
 import { LEAK, REFUSED } from '../test/requests';
+import { DRIP, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const NARROW = { width: 360, height: 740 };
@@ -30,6 +31,8 @@ const PRIVATE = [
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
   '/portal/requests', '/portal/requests/new', `/portal/requests/new?asset=${BOOSTER.id}`, `/portal/requests/${LEAK.id}`,
   `/portal/requests/${REFUSED.id}`, '/operations/approvals', '/operations/approvals?age=3&page=2',
+  '/work-orders', '/work-orders?show=MyTeams&from=2027-01-04&page=2', '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`,
+  `/work-orders/${PUMP_CHECK.id}`, `/work-orders/${PUMP_CHECK.id}/edit`, `/work-orders/${DRIP.id}`,
   '/admin/organization',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',

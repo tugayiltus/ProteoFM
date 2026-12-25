@@ -54,7 +54,8 @@
     "destination_not_approved": "The server operator has not approved this address.",
     "asset_warranty_range": "The end is before the start.",
     "asset_person_scope": "This person has no role at the site.",
-    "number": "Enter a number."
+    "number": "Enter a number.",
+    "work_order_estimate_range": "Enter 1 to 10,080 minutes."
   },
   "nav": {
     "main": "Main navigation",
@@ -80,7 +81,8 @@
     "organization": "Organization",
     "scan": "Scan a label",
     "requests": "My requests",
-    "approvals": "Approvals"
+    "approvals": "Approvals",
+    "workOrders": "Work orders"
   },
   "home": {
     "title": "Overview",
@@ -909,5 +911,52 @@
     "Closed": "Closed",
     "Rejected": "Rejected",
     "Cancelled": "Cancelled"
+  },
+  "workOrders": {
+    "title": "Work orders",
+    "new": "New work order",
+    "all": "All work orders",
+    "back": "Back to the work order",
+    "none": "No work order matches this selection.",
+    "show": "Show",
+    "everything": "All work",
+    "AssignedToMe": "Assigned to me",
+    "MyTeams": "With my teams",
+    "MyDepartments": "With my departments",
+    "MyRequests": "From my requests",
+    "CreatedByMe": "Entered by me",
+    "Unassigned": "Without a person",
+    "anyStatus": "Any state",
+    "anyPriority": "Any priority",
+    "anyTeam": "Any team",
+    "dueFrom": "Due from",
+    "dueUntil": "Due until",
+    "due": "Due",
+    "responsible": "Responsible",
+    "siteStays": "A work order stays in its site.",
+    "whereHelp": "The site cannot change later.",
+    "noAsset": "No asset",
+    "placeOfAsset": "The place of the asset",
+    "what": "What is to be done?",
+    "planning": "Planning",
+    "dueHelp": "The clocks of the site count: {{zone}}",
+    "estimate": "Estimated time",
+    "minutes": "minutes",
+    "who": "Who does it?",
+    "whoHelp": "Without a choice the work stays open until somebody is assigned.",
+    "create": "Create the work order",
+    "fixed": "This work order has ended or belongs to somebody else, so it cannot be changed here.",
+    "cancel": "Cancel the work order",
+    "cancelHelp": "The work order ends for good. The reason stays on its page.",
+    "enteredBy": "Entered by",
+    "enteredAt": "Entered",
+    "toRequester": "Message to the person who asked",
+    "requested": "Request sent",
+    "approved": "Request approved",
+    "rejected": "Request rejected",
+    "withdrawn": "Request withdrawn",
+    "entered": "Work order entered",
+    "updated": "Work order changed",
+    "cancelled": "Work order cancelled"
   }
 }

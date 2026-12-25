@@ -121,6 +121,7 @@ organization.MapRequestCategories();
 organization.MapWorkTypes();
 organization.MapRequests();
 organization.MapApprovals();
+organization.MapWorkOrders();
 api.MapLabels(organization);
 organization.MapFiles();
 organization.MapSettings();

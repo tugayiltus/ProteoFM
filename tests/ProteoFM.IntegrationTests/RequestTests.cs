@@ -144,6 +144,23 @@ public sealed class RequestTests(DatabaseFixture database, StorageFixture storag
     }
 
     [Fact]
+    public async Task ThePhotoIsOpenToWhoeverHasTheWork()
+    {
+        var created = await SendAsync();
+        var photo = await AddPhotoAsync(requester, created.Id);
+        var (worker, _) = await SignInAsync("worker", Role.Technician);
+        var (colleague, _) = await SignInAsync("colleague", Role.Technician);
+        Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(worker, $"files/{photo.Id}/content"));
+
+        await organization.ExecuteAsync(
+            "UPDATE org.work_orders SET status = 'Assigned', assignee_id = $2 WHERE tenant_id = $1 AND id = $3",
+            organization.Id, await admin.MemberAsync($"worker@{organization.Slug}.test"), created.Id);
+
+        Assert.Equal(HttpStatusCode.OK, await StatusOfAsync(worker, $"files/{photo.Id}/content"));
+        Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(colleague, $"files/{photo.Id}/content"));
+    }
+
+    [Fact]
     public async Task ARequestTakesTenPhotosAndNoDocuments()
     {
         var created = await SendAsync();

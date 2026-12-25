@@ -54,7 +54,8 @@
     "destination_not_approved": "Der Serverbetrieb hat diese Adresse nicht freigegeben.",
     "asset_warranty_range": "Das Ende liegt vor dem Anfang.",
     "asset_person_scope": "Diese Person hat keine Rolle am Standort.",
-    "number": "Geben Sie eine Zahl ein."
+    "number": "Geben Sie eine Zahl ein.",
+    "work_order_estimate_range": "Geben Sie 1 bis 10.080 Minuten ein."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -80,7 +81,8 @@
     "organization": "Organisation",
     "scan": "Etikett scannen",
     "requests": "Meine Meldungen",
-    "approvals": "Freigaben"
+    "approvals": "Freigaben",
+    "workOrders": "Arbeitsaufträge"
   },
   "home": {
     "title": "Übersicht",
@@ -909,5 +911,52 @@
     "Closed": "Abgeschlossen",
     "Rejected": "Abgelehnt",
     "Cancelled": "Storniert"
+  },
+  "workOrders": {
+    "title": "Arbeitsaufträge",
+    "new": "Neuer Arbeitsauftrag",
+    "all": "Alle Arbeitsaufträge",
+    "back": "Zurück zum Arbeitsauftrag",
+    "none": "Kein Arbeitsauftrag passt zu dieser Auswahl.",
+    "show": "Anzeigen",
+    "everything": "Alle Arbeiten",
+    "AssignedToMe": "Mir zugewiesen",
+    "MyTeams": "Bei meinen Teams",
+    "MyDepartments": "Bei meinen Abteilungen",
+    "MyRequests": "Aus meinen Meldungen",
+    "CreatedByMe": "Von mir erfasst",
+    "Unassigned": "Ohne Person",
+    "anyStatus": "Jeder Status",
+    "anyPriority": "Jede Priorität",
+    "anyTeam": "Jedes Team",
+    "dueFrom": "Fällig ab",
+    "dueUntil": "Fällig bis",
+    "due": "Fällig",
+    "responsible": "Zuständig",
+    "siteStays": "Ein Arbeitsauftrag bleibt an seinem Standort.",
+    "whereHelp": "Der Standort lässt sich später nicht ändern.",
+    "noAsset": "Keine Anlage",
+    "placeOfAsset": "Der Ort der Anlage",
+    "what": "Was ist zu tun?",
+    "planning": "Planung",
+    "dueHelp": "Es gilt die Uhrzeit am Standort: {{zone}}",
+    "estimate": "Geschätzte Dauer",
+    "minutes": "Minuten",
+    "who": "Wer erledigt es?",
+    "whoHelp": "Ohne Auswahl bleibt die Arbeit offen, bis jemand zugewiesen wird.",
+    "create": "Arbeitsauftrag anlegen",
+    "fixed": "Dieser Arbeitsauftrag ist beendet oder gehört jemand anderem und lässt sich hier nicht ändern.",
+    "cancel": "Arbeitsauftrag stornieren",
+    "cancelHelp": "Der Arbeitsauftrag endet endgültig. Der Grund bleibt auf seiner Seite stehen.",
+    "enteredBy": "Erfasst von",
+    "enteredAt": "Erfasst",
+    "toRequester": "Nachricht an die meldende Person",
+    "requested": "Meldung gesendet",
+    "approved": "Meldung freigegeben",
+    "rejected": "Meldung abgelehnt",
+    "withdrawn": "Meldung zurückgezogen",
+    "entered": "Arbeitsauftrag erfasst",
+    "updated": "Arbeitsauftrag geändert",
+    "cancelled": "Arbeitsauftrag storniert"
   }
 }

@@ -59,3 +59,11 @@ export function wayTo(byId: ReadonlyMap<string, LocationItem>, item: LocationIte
   const parent = item.parentId === null ? undefined : byId.get(item.parentId);
   return parent ? [...wayTo(byId, parent), item] : [item];
 }
+
+/** The places in a site that can be chosen. The present one stays, also when it is inactive. */
+export function placesIn(tree: LocationItem[], site: string, present: string | null) {
+  const byId = new Map(tree.map((item) => [item.id, item]));
+  return tree
+    .filter((item) => item.facilityId === site && item.kind !== 'Facility' && (item.isActive || item.id === present))
+    .map((item) => ({ value: item.id, label: wayTo(byId, item).slice(1).map(({ name }) => name).join(' / ') }));
+}

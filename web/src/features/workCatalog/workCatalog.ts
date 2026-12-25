@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import type { TFunction } from 'i18next';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, unwrap } from '../../api/client';
+import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE, type StateFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -13,9 +13,6 @@ export type WorkPriority = components['schemas']['WorkPriority'];
 
 /** From the least urgent to the most urgent. */
 export const PRIORITIES = ['None', 'Low', 'Medium', 'High', 'VeryHigh'] as const satisfies readonly WorkPriority[];
-
-/** So many records does the server give at most in one answer. */
-const LARGEST_PAGE = 100;
 
 const SYSTEM_TYPES = [
   'preventive', 'corrective', 'predictive', 'calibration', 'inspection', 'compliance', 'emergency', 'service_request',
@@ -47,17 +44,9 @@ export function useAllRequestCategories() {
   const orgId = useSignedIn().organization.id;
   return useQuery({
     queryKey: [...categories(orgId), 'all'],
-    queryFn: async ({ signal }) => {
-      const all: RequestCategoryItem[] = [];
-      for (let page = 1; ; page++) {
-        const query = { page, pageSize: LARGEST_PAGE };
-        const { items, total } = await unwrap(api.GET('/api/v1/orgs/{orgId}/request-categories', { params: { path: { orgId }, query }, signal }));
-        all.push(...items);
-        if (items.length === 0 || all.length >= total) {
-          return all;
-        }
-      }
-    },
+    queryFn: ({ signal }) => readAll((query) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/request-categories', { params: { path: { orgId }, query }, signal }))
+    )),
   });
 }
 

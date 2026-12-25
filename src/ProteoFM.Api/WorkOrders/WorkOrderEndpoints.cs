@@ -1,0 +1,67 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using ProteoFM.Api.Auth;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Api.WorkOrders;
+
+/// <summary>Work orders: the list, one of them with its history, and the changes a planner makes.</summary>
+internal static class WorkOrderEndpoints
+{
+    public static void MapWorkOrders(this IEndpointRouteBuilder organization)
+    {
+        var group = organization.MapGroup("/work-orders");
+        group.MapGet("/", ListAsync).WithName("ListWorkOrders");
+        group.MapPost("/", CreateAsync).WithName("CreateWorkOrder");
+        group.MapGet("/{id:guid}", ReadAsync).WithName("GetWorkOrder");
+        group.MapPut("/{id:guid}", UpdateAsync).WithName("UpdateWorkOrder");
+        group.MapGet("/{id:guid}/history", ReadHistoryAsync).WithName("GetWorkOrderHistory");
+        group.MapPost("/{id:guid}/cancel", CancelAsync).WithName("CancelWorkOrder");
+    }
+
+    private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/work-orders";
+
+    private static async Task<Ok<Page<WorkOrderItem>>> ListAsync(
+        HttpContext http, WorkOrderReader reader, CancellationToken cancellationToken, string? search = null,
+        WorkOrderStatus? status = null, WorkPriority? priority = null, Guid? facilityId = null, Guid? assetId = null,
+        Guid? teamId = null, Guid? departmentId = null, Guid? assigneeId = null, Guid? workTypeId = null,
+        Guid? categoryId = null, DateTimeOffset? dueFrom = null, DateTimeOffset? dueTo = null, bool? unassigned = null,
+        bool? isRequest = null, WorkOrderGroup? group = null, int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await reader.ListAsync(
+            http.GetSession(),
+            new WorkOrderFilter(
+                search, status, priority, facilityId, assetId, teamId, departmentId, assigneeId, workTypeId, categoryId,
+                dueFrom?.ToUniversalTime(), dueTo?.ToUniversalTime(), unassigned, isRequest, group),
+            new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<WorkOrderDetails>> CreateAsync(
+        NewWorkOrder work, HttpContext http, WorkOrderService service, CancellationToken cancellationToken)
+    {
+        var created = await service.CreateAsync(
+            http.GetSession(), work, WriteKeys.Read(http.Request, "CreateWorkOrder", work), Collection(http),
+            cancellationToken);
+        return TypedResults.Created($"{Collection(http)}/{created.Id}", created);
+    }
+
+    private static async Task<Ok<WorkOrderDetails>> ReadAsync(
+        Guid id, HttpContext http, WorkOrderReader reader, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await reader.ReadAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> UpdateAsync(
+        Guid id, WorkOrderChange change, HttpContext http, WorkOrderService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.UpdateAsync(http.GetSession(), id, change, cancellationToken));
+
+    private static async Task<Ok<Page<WorkOrderHistoryItem>>> ReadHistoryAsync(
+        Guid id, HttpContext http, WorkOrderReader reader, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await reader.ReadHistoryAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> CancelAsync(
+        Guid id, WorkOrderCancellation cancellation, HttpContext http, WorkOrderService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.CancelAsync(
+            http.GetSession(), id, cancellation, WriteKeys.Read(http.Request, $"CancelWorkOrder:{id}", cancellation),
+            $"{Collection(http)}/{id}", cancellationToken));
+}

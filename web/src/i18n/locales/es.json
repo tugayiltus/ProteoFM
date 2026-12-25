@@ -54,7 +54,8 @@
     "destination_not_approved": "El operador del servidor no ha aprobado esta dirección.",
     "asset_warranty_range": "El fin es anterior al inicio.",
     "asset_person_scope": "Esta persona no tiene ningún rol en el sitio.",
-    "number": "Introduzca un número."
+    "number": "Introduzca un número.",
+    "work_order_estimate_range": "Introduzca de 1 a 10 080 minutos."
   },
   "nav": {
     "main": "Navegación principal",
@@ -80,7 +81,8 @@
     "organization": "Organización",
     "scan": "Escanear una etiqueta",
     "requests": "Mis solicitudes",
-    "approvals": "Aprobaciones"
+    "approvals": "Aprobaciones",
+    "workOrders": "Órdenes de trabajo"
   },
   "home": {
     "title": "Resumen",
@@ -918,5 +920,52 @@
     "Closed": "Cerrado",
     "Rejected": "Rechazado",
     "Cancelled": "Cancelado"
+  },
+  "workOrders": {
+    "title": "Órdenes de trabajo",
+    "new": "Nueva orden de trabajo",
+    "all": "Todas las órdenes de trabajo",
+    "back": "Volver a la orden de trabajo",
+    "none": "Ninguna orden de trabajo coincide con esta selección.",
+    "show": "Mostrar",
+    "everything": "Todos los trabajos",
+    "AssignedToMe": "Asignados a mí",
+    "MyTeams": "Con mis equipos",
+    "MyDepartments": "Con mis departamentos",
+    "MyRequests": "De mis solicitudes",
+    "CreatedByMe": "Registrados por mí",
+    "Unassigned": "Sin persona",
+    "anyStatus": "Cualquier estado",
+    "anyPriority": "Cualquier prioridad",
+    "anyTeam": "Cualquier equipo",
+    "dueFrom": "Vence desde",
+    "dueUntil": "Vence hasta",
+    "due": "Vencimiento",
+    "responsible": "Responsable",
+    "siteStays": "Una orden de trabajo permanece en su sitio.",
+    "whereHelp": "El sitio no se puede cambiar después.",
+    "noAsset": "Ningún activo",
+    "placeOfAsset": "La ubicación del activo",
+    "what": "¿Qué hay que hacer?",
+    "planning": "Planificación",
+    "dueHelp": "Se aplica la hora del sitio: {{zone}}",
+    "estimate": "Tiempo estimado",
+    "minutes": "minutos",
+    "who": "¿Quién lo hace?",
+    "whoHelp": "Sin elección, el trabajo queda abierto hasta que se asigne a alguien.",
+    "create": "Crear la orden de trabajo",
+    "fixed": "Esta orden de trabajo ha terminado o pertenece a otra persona, así que no se puede cambiar aquí.",
+    "cancel": "Cancelar la orden de trabajo",
+    "cancelHelp": "La orden de trabajo termina definitivamente. El motivo queda en su página.",
+    "enteredBy": "Registrada por",
+    "enteredAt": "Registrada",
+    "toRequester": "Mensaje a la persona que hizo la solicitud",
+    "requested": "Solicitud enviada",
+    "approved": "Solicitud aprobada",
+    "rejected": "Solicitud rechazada",
+    "withdrawn": "Solicitud retirada",
+    "entered": "Orden de trabajo registrada",
+    "updated": "Orden de trabajo modificada",
+    "cancelled": "Orden de trabajo cancelada"
   }
 }

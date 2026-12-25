@@ -350,6 +350,28 @@ connection shows.
   list then loads again.
 - **Tests:** `approvals.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
 
+## `/work-orders` Work orders, `/work-orders/:id` One work order
+
+- **Who:** the navigation shows it with `ViewWorkOrders`. Planners see the work of their sites, others the work they are part of.
+- **Filters:** search, whose work, state, priority, site, team, and the first and last due day stand in the address. The days
+  count in the time zone of the person. The team filter shows only with `ViewTeams`.
+- **Left out:** a request that waits for a decision. It stands under Approvals.
+- **Due date:** list and page show it in the time zone of the site.
+- **Page:** state, planning, the work, photos and history. Changing and cancelling show only when the server allows them.
+- **Cancelling:** needs a reason, which stays on the page.
+- **Tests:** `workOrders.test.tsx`, `workOrders.spec.ts`, `screens.spec.ts`, `WorkOrderTests`.
+
+## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
+
+- **Addresses:** `/work-orders/new?asset=<id>` takes the asset and its site. The page of an active asset has a button for it.
+- **Fields:** site, subject, description and type are required. A request that became work also keeps a category.
+- **Place:** a chosen asset gives its own place. Another site clears place, asset and target.
+- **Due date:** entered with the clock of the site. The estimate is 1 to 10,080 minutes, checked by the server.
+- **Fixed:** the site of an existing work order. Who does the work is not part of this form.
+- **Conflict:** if somebody else has changed the work, the page offers the current version.
+- **Unsaved:** leaving a filled form asks first.
+- **Tests:** as above.
+
 ## Not found, not allowed, broken
 
 - **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each

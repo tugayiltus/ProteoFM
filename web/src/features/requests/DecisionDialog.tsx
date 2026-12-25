@@ -5,34 +5,27 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
-import { useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
-import { isAllowedIn } from '../../api/session';
 import { EditDialog } from '../../shell/EditDialog';
 import { useForm } from '../../shell/useForm';
-import { useSignedIn } from '../../shell/useSignedIn';
-import { PersonField } from '../assets/PersonField';
-import { DepartmentPicker, LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
-import { assetEntry, oneOf, placeName, type Entry } from '../assets/assets';
-import type { PersonItem } from '../members/PeoplePicker';
-import { PRIORITIES, typeName, useTypeSearch } from '../workCatalog/workCatalog';
+import { assetEntry, oneOf, placeName, useOrgId, type Entry } from '../assets/assets';
+import { WorkTypePicker } from '../workCatalog/CatalogPickers';
+import { PRIORITIES, typeName } from '../workCatalog/workCatalog';
+import { TargetFields } from '../workOrders/TargetFields';
+import { useTarget } from '../workOrders/useTarget';
 import { Photos } from './Photos';
 import { useRefreshApprovals, type ApprovalItem } from './approvals';
 
 /** Everything that a decision needs, and the decision itself: approve with a target, or reject with a reason. */
 export function DecisionDialog({ item, onClose }: { item: ApprovalItem; onClose: () => void }) {
   const { t } = useTranslation();
-  const account = useSignedIn();
-  const orgId = account.organization.id;
+  const orgId = useOrgId();
   const refresh = useRefreshApprovals();
   const formId = useId();
-  const searchTypes = useTypeSearch();
   // A request of the portal always starts with this built-in type.
   const [type, setType] = useState<Entry | null>({ id: item.workTypeId, label: typeName(t, { key: 'service_request', name: null }) });
-  const [person, setPerson] = useState<PersonItem | null>(null);
-  const [team, setTeam] = useState<Entry | null>(null);
-  const [department, setDepartment] = useState<Entry | null>(null);
   const form = useForm({
     initial: {
       decision: 'approve', priority: item.priority, workTypeId: item.workTypeId, assigneeId: '', teamId: '', departmentId: '',
@@ -62,34 +55,7 @@ export function DecisionDialog({ item, onClose }: { item: ApprovalItem; onClose:
     },
   });
   const isRejection = form.values.decision === 'reject';
-  const findTypes = useMemo(() => async (search: string): Promise<Entry[]> => {
-    const query = { ...searchTypes(search), active: true, pageSize: LARGEST_ANSWER };
-    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/work-types', { params: { path: { orgId }, query } }));
-    return items.map((one) => ({ id: one.id, label: typeName(t, one) }));
-  }, [orgId, searchTypes, t]);
-  const findTeams = useMemo(() => async (search: string): Promise<Entry[]> => {
-    const query = { ...(search.trim() && { search: search.trim() }), facilityId: item.facilityId, active: true, pageSize: LARGEST_ANSWER };
-    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/teams', { params: { path: { orgId }, query } }));
-    return items.map(({ id, name }) => ({ id, label: name }));
-  }, [orgId, item.facilityId]);
-  // Work waits with a team or with a department, never with both.
-  const chooseTeam = (next: Entry | null) => {
-    setTeam(next);
-    form.set('teamId', next?.id ?? '');
-    if (next) {
-      setDepartment(null);
-      form.set('departmentId', '');
-    }
-  };
-  const chooseDepartment = (next: Entry | null) => {
-    setDepartment(next);
-    form.set('departmentId', next?.id ?? '');
-    if (next) {
-      setTeam(null);
-      form.set('teamId', '');
-    }
-  };
-  const canSeeMembers = isAllowedIn(account, 'ViewMembers', item.facilityId);
+  const target = useTarget(form.set);
   return (
     <EditDialog
       title={item.title}
@@ -141,42 +107,15 @@ export function DecisionDialog({ item, onClose }: { item: ApprovalItem; onClose:
       {/* Outside the form, because Enter in a search must not send the decision. */}
       {!isRejection && (
         <VStack gap={4}>
-          <RecordPicker
-            label={t('approvals.workType')}
-            placeholder={t('approvals.findType')}
-            none={t('workTypes.none')}
-            find={findTypes}
+          <WorkTypePicker
             value={type}
             onChange={(next) => {
               setType(next);
               form.set('workTypeId', next?.id ?? '');
             }}
             status={form.field('workTypeId').status}
-            isRequired
           />
-          {canSeeMembers && (
-            <PersonField
-              label={t('approvals.person')}
-              person={person}
-              onChange={(next) => {
-                setPerson(next);
-                form.set('assigneeId', next?.id ?? '');
-              }}
-              site={item.facilityId}
-              canChoose
-              status={form.field('assigneeId').status}
-            />
-          )}
-          <RecordPicker
-            label={t('approvals.team')}
-            placeholder={t('approvals.findTeam')}
-            none={t('teams.none')}
-            find={findTeams}
-            value={team}
-            onChange={chooseTeam}
-            status={form.field('teamId').status}
-          />
-          <DepartmentPicker value={department} onChange={chooseDepartment} status={form.field('departmentId').status} />
+          <TargetFields target={target} field={form.field} site={item.facilityId} />
         </VStack>
       )}
     </EditDialog>

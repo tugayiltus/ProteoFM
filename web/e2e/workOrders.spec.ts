@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test';
+import { BOOSTER } from '../test/assets';
+import { SITE } from '../test/locations';
+import { NORTH } from '../test/people';
+import { INSPECTION } from '../test/workCatalog';
+import { PUMP_CHECK } from '../test/workOrders';
+import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+
+const PHONE = { width: 360, height: 740 };
+const CREATE = `POST /orgs/${NORTH.id}/work-orders`;
+const CANCEL = `POST /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/cancel`;
+
+test('on a phone an asset gets new work', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  const api = server().on({ [CREATE]: () => Response.json({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 1 }, { status: 201 }) });
+  await open(page, `/assets/${BOOSTER.id}`, api);
+  await page.getByRole('link', { name: 'New work order' }).click();
+
+  await page.getByRole('textbox', { name: /^Subject/ }).fill(PUMP_CHECK.title);
+  await page.getByRole('textbox', { name: /^Description/ }).fill(PUMP_CHECK.description);
+  await page.getByRole('combobox', { name: /^Work type/ }).click();
+  await page.getByRole('option', { name: 'Inspection' }).click();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Create the work order' }).click();
+
+  await expect(page).toHaveURL(`/work-orders/${PUMP_CHECK.id}`);
+  expect(api.sent(CREATE)).toEqual([expect.objectContaining({
+    facilityId: SITE.id, locationId: null, assetId: BOOSTER.id, workTypeId: INSPECTION.id, title: PUMP_CHECK.title,
+  })]);
+});
+
+test('on a phone work is cancelled with the keyboard only', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  const api = server().on({ [CANCEL]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Cancelled', version: 5 }) });
+  await open(page, `/work-orders/${PUMP_CHECK.id}`, api);
+  await page.getByRole('button', { name: 'Cancel the work order' }).focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Cancel the work order' });
+  await expect(dialog).toBeVisible();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await dialog.getByRole('textbox', { name: /^Reason/ }).focus();
+  await page.keyboard.type('Not needed');
+  await dialog.getByRole('button', { name: 'Cancel the work order' }).focus();
+  await page.keyboard.press('Enter');
+
+  await expect(dialog).toBeHidden();
+  expect(api.sent(CANCEL)).toEqual([{ version: PUMP_CHECK.version, reason: 'Not needed' }]);
+});

@@ -25,6 +25,7 @@ import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { newRequestAddress } from '../requests/requests';
+import { newWorkOrderAddress } from '../workOrders/workOrders';
 import { AssetFiles } from './AssetFiles';
 import { AssetTable } from './AssetList';
 import { Waiting } from './Waiting';
@@ -226,6 +227,9 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
           <Button label={t('labels.label')} href={labelAddress(id)} />
           {isActive && isAllowedIn(account, 'CreateRequests', asset.facilityId) && (
             <Button label={t('requests.report')} href={newRequestAddress(id)} />
+          )}
+          {isActive && isAllowedIn(account, 'ManageWorkOrders', asset.facilityId) && (
+            <Button label={t('workOrders.new')} href={newWorkOrderAddress(id)} />
           )}
           <Link href="/assets">{t('assets.all')}</Link>
         </>

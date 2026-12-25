@@ -1,6 +1,24 @@
 import {
-  Bars3Icon, ChatBubbleLeftEllipsisIcon, ClipboardDocumentCheckIcon, BuildingOffice2Icon, Cog6ToothIcon, CubeIcon, EnvelopeIcon, HomeIcon, IdentificationIcon, InboxStackIcon, KeyIcon, MapPinIcon, QrCodeIcon, RectangleGroupIcon, ShieldCheckIcon,
-  TagIcon, UserCircleIcon, UserGroupIcon, UsersIcon, WrenchScrewdriverIcon,
+  Bars3Icon,
+  BuildingOffice2Icon,
+  ChatBubbleLeftEllipsisIcon,
+  ClipboardDocumentCheckIcon,
+  Cog6ToothIcon,
+  CubeIcon,
+  EnvelopeIcon,
+  HomeIcon,
+  IdentificationIcon,
+  InboxStackIcon,
+  KeyIcon,
+  MapPinIcon,
+  QrCodeIcon,
+  RectangleGroupIcon,
+  ShieldCheckIcon,
+  TagIcon,
+  UserCircleIcon,
+  UserGroupIcon,
+  UsersIcon,
+  WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import type en from '../i18n/locales/en.json';
@@ -26,6 +44,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/assets', text: 'assets', icon: CubeIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
+    groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
   }
 
   // The label of an asset leads to the asset, or to a request about it.

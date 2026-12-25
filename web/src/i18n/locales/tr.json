@@ -54,7 +54,8 @@
     "destination_not_approved": "Sunucu yöneticisi bu adresi onaylamadı.",
     "asset_warranty_range": "Bitiş başlangıçtan önce.",
     "asset_person_scope": "Bu kişinin tesiste rolü yok.",
-    "number": "Bir sayı girin."
+    "number": "Bir sayı girin.",
+    "work_order_estimate_range": "1 ile 10.080 arasında dakika girin."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -80,7 +81,8 @@
     "organization": "Kuruluş",
     "scan": "Etiket tara",
     "requests": "Taleplerim",
-    "approvals": "Onaylar"
+    "approvals": "Onaylar",
+    "workOrders": "İş emirleri"
   },
   "home": {
     "title": "Genel bakış",
@@ -909,5 +911,52 @@
     "Closed": "Kapandı",
     "Rejected": "Reddedildi",
     "Cancelled": "İptal edildi"
+  },
+  "workOrders": {
+    "title": "İş emirleri",
+    "new": "Yeni iş emri",
+    "all": "Tüm iş emirleri",
+    "back": "İş emrine dön",
+    "none": "Bu seçime uyan iş emri yok.",
+    "show": "Göster",
+    "everything": "Tüm işler",
+    "AssignedToMe": "Bana atananlar",
+    "MyTeams": "Ekiplerimdekiler",
+    "MyDepartments": "Departmanlarımdakiler",
+    "MyRequests": "Taleplerimden gelenler",
+    "CreatedByMe": "Benim girdiklerim",
+    "Unassigned": "Kişi atanmamış",
+    "anyStatus": "Tüm durumlar",
+    "anyPriority": "Tüm öncelikler",
+    "anyTeam": "Tüm ekipler",
+    "dueFrom": "Son tarih, ilk gün",
+    "dueUntil": "Son tarih, son gün",
+    "due": "Son tarih",
+    "responsible": "Sorumlu",
+    "siteStays": "İş emri kendi tesisinde kalır.",
+    "whereHelp": "Tesis sonradan değiştirilemez.",
+    "noAsset": "Varlık yok",
+    "placeOfAsset": "Varlığın yeri",
+    "what": "Ne yapılacak?",
+    "planning": "Planlama",
+    "dueHelp": "Tesisin saati geçerli: {{zone}}",
+    "estimate": "Tahmini süre",
+    "minutes": "dakika",
+    "who": "Kim yapacak?",
+    "whoHelp": "Seçim yapılmazsa iş, birine atanana kadar açık kalır.",
+    "create": "İş emri oluştur",
+    "fixed": "Bu iş emri bitmiş ya da başkasına ait, bu yüzden buradan değiştirilemez.",
+    "cancel": "İş emrini iptal et",
+    "cancelHelp": "İş emri kalıcı olarak biter. Neden, sayfasında kalır.",
+    "enteredBy": "Giren",
+    "enteredAt": "Giriş zamanı",
+    "toRequester": "Talep eden kişiye mesaj",
+    "requested": "Talep gönderildi",
+    "approved": "Talep onaylandı",
+    "rejected": "Talep reddedildi",
+    "withdrawn": "Talep geri çekildi",
+    "entered": "İş emri girildi",
+    "updated": "İş emri değişti",
+    "cancelled": "İş emri iptal edildi"
   }
 }

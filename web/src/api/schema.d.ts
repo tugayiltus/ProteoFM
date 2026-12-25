@@ -1780,6 +1780,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrders"];
+        put?: never;
+        post: operations["CreateWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrder"];
+        put: operations["UpdateWorkOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -2454,6 +2518,11 @@ export interface components {
             key: string;
             uri: string;
         };
+        NamedReference: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         NewAsset: {
             /** Format: uuid */
             facilityId: string;
@@ -2546,6 +2615,26 @@ export interface components {
             /** Format: uuid */
             facilityId: string;
             name: string;
+        };
+        NewWorkOrder: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            locationId: null | string;
+            /** Format: uuid */
+            assetId: null | string;
+            /** Format: uuid */
+            categoryId: null | string;
+            /** Format: uuid */
+            workTypeId: string;
+            priority: components["schemas"]["WorkPriority"];
+            title: string;
+            description: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: int32 */
+            estimateMinutes: null | number;
+            assignment: null | components["schemas"]["Assignment"];
         };
         NewWorkType: {
             name: string;
@@ -2655,6 +2744,16 @@ export interface components {
         };
         PageOfTeamItem: {
             items: components["schemas"]["TeamItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfWorkOrderHistoryItem: {
+            items: components["schemas"]["WorkOrderHistoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfWorkOrderItem: {
+            items: components["schemas"]["WorkOrderItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -2894,6 +2993,97 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        WorkOrderCancellation: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        WorkOrderChange: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            locationId: null | string;
+            /** Format: uuid */
+            assetId: null | string;
+            /** Format: uuid */
+            categoryId: null | string;
+            /** Format: uuid */
+            workTypeId: string;
+            priority: components["schemas"]["WorkPriority"];
+            title: string;
+            description: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: int32 */
+            estimateMinutes: null | number;
+        };
+        WorkOrderDetails: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            isRequest: boolean;
+            status: components["schemas"]["WorkOrderStatus"];
+            /** Format: uuid */
+            facilityId: string;
+            timeZone: string;
+            /** Format: uuid */
+            locationId: null | string;
+            place: string[];
+            asset: null | components["schemas"]["AssetReference"];
+            category: null | components["schemas"]["NamedReference"];
+            workType: components["schemas"]["WorkTypeReference"];
+            priority: components["schemas"]["WorkPriority"];
+            title: string;
+            description: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: int32 */
+            estimateMinutes: null | number;
+            assignee: null | components["schemas"]["PersonItem"];
+            team: null | components["schemas"]["NamedReference"];
+            department: null | components["schemas"]["NamedReference"];
+            createdByName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            requesterMessage: null | string;
+            internalNote: null | string;
+            cancelReason: null | string;
+            files: components["schemas"]["PortalFile"][];
+            canEdit: boolean;
+            canCancel: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        WorkOrderGroup: "AssignedToMe" | "MyTeams" | "MyDepartments" | "MyRequests" | "CreatedByMe" | null;
+        WorkOrderHistoryItem: {
+            /** Format: uuid */
+            id: string;
+            action: string;
+            actorName: null | string;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        WorkOrderItem: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            isRequest: boolean;
+            status: components["schemas"]["WorkOrderStatus"];
+            priority: components["schemas"]["WorkPriority"];
+            title: string;
+            place: string[];
+            asset: null | components["schemas"]["AssetReference"];
+            assigneeName: null | string;
+            queueName: null | string;
+            /** Format: date-time */
+            dueAt: null | string;
+            timeZone: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         WorkOrderState: {
             /** Format: uuid */
             id: string;
@@ -2919,6 +3109,12 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             version: number;
+        };
+        WorkTypeReference: {
+            /** Format: uuid */
+            id: string;
+            key: null | string;
+            name: null | string;
         };
     };
     responses: never;
@@ -6119,6 +6315,175 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalRequest"];
+                };
+            };
+        };
+    };
+    ListWorkOrders: {
+        parameters: {
+            query?: {
+                search?: string;
+                status?: components["schemas"]["WorkOrderStatus"];
+                priority?: components["schemas"]["WorkPriority"];
+                facilityId?: string;
+                assetId?: string;
+                teamId?: string;
+                departmentId?: string;
+                assigneeId?: string;
+                workTypeId?: string;
+                categoryId?: string;
+                dueFrom?: string;
+                dueTo?: string;
+                unassigned?: boolean;
+                isRequest?: boolean;
+                group?: components["schemas"]["WorkOrderGroup"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWorkOrderItem"];
+                };
+            };
+        };
+    };
+    CreateWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewWorkOrder"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    GetWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    UpdateWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    GetWorkOrderHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWorkOrderHistoryItem"];
+                };
+            };
+        };
+    };
+    CancelWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
                 };
             };
         };

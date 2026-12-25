@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
@@ -160,28 +159,7 @@ public sealed class ApprovalService(
             rows = rows.Where(row => ids.Contains(row.FacilityId));
         }
 
-        if (string.IsNullOrWhiteSpace(filter.Search))
-        {
-            return rows;
-        }
-
-        var search = filter.Search.Trim();
-        var pattern = SearchPattern.Containing(search);
-        var (year, sequence) = ReadNumber(search);
-        return rows.Where(row => EF.Functions.ILike(row.Title, pattern, SearchPattern.Escape)
-            || EF.Functions.ILike(row.Description, pattern, SearchPattern.Escape)
-            || (row.Year == year && row.Sequence == sequence));
-    }
-
-    /// <summary>Reads a number such as 2026-00012. Anything else matches no record.</summary>
-    private static (int Year, int Sequence) ReadNumber(string text)
-    {
-        var parts = text.Split('-');
-        return parts.Length == 2
-            && int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var year)
-            && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var sequence)
-            ? (year, sequence)
-            : (0, 0);
+        return WorkOrderReader.Search(rows, filter.Search);
     }
 
     private async Task<IReadOnlyList<ApprovalItem>> DescribeAsync(

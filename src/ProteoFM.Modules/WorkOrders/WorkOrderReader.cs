@@ -1,0 +1,279 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.WorkOrders;
+
+/// <summary>The relation of the person who asks to the work.</summary>
+public enum WorkOrderGroup
+{
+    AssignedToMe,
+    MyTeams,
+    MyDepartments,
+    MyRequests,
+    CreatedByMe,
+}
+
+/// <param name="Search">A part of the title or the description, or the number.</param>
+/// <param name="DueFrom">Only work that is due at this time or later.</param>
+/// <param name="DueTo">Only work that is due before this time.</param>
+/// <param name="Unassigned">True for work without a person, false for work with one.</param>
+/// <param name="IsRequest">True for work that came from the portal, false for work that was entered directly.</param>
+public sealed record WorkOrderFilter(
+    string? Search = null, WorkOrderStatus? Status = null, WorkPriority? Priority = null, Guid? FacilityId = null,
+    Guid? AssetId = null, Guid? TeamId = null, Guid? DepartmentId = null, Guid? AssigneeId = null,
+    Guid? WorkTypeId = null, Guid? CategoryId = null, DateTimeOffset? DueFrom = null, DateTimeOffset? DueTo = null,
+    bool? Unassigned = null, bool? IsRequest = null, WorkOrderGroup? Group = null);
+
+/// <param name="TimeZone">The time zone of the facility, in which the due date is shown.</param>
+/// <param name="QueueName">The team or the department that holds the work.</param>
+public sealed record WorkOrderItem(
+    Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, WorkPriority Priority, string Title,
+    IReadOnlyList<string> Place, AssetReference? Asset, string? AssigneeName, string? QueueName, DateTimeOffset? DueAt,
+    string TimeZone, DateTimeOffset CreatedAt);
+
+/// <summary>A choice with the name that people know.</summary>
+public sealed record NamedReference(Guid Id, string Name);
+
+/// <summary>The kind of work. A kind of the system has a key and no name.</summary>
+public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
+
+/// <param name="TimeZone">The time zone of the facility, in which the due date is shown and entered.</param>
+/// <param name="CreatedByName">Who entered the work or asked for it.</param>
+/// <param name="RequesterMessage">What the person who asked can read.</param>
+/// <param name="InternalNote">What only the organization reads.</param>
+/// <param name="CanEdit">True when this person may change it in its present state.</param>
+/// <param name="CanCancel">True when this person may cancel it in its present state.</param>
+/// <param name="Version">Has to come back with a change.</param>
+public sealed record WorkOrderDetails(
+    Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, Guid FacilityId, string TimeZone, Guid? LocationId,
+    IReadOnlyList<string> Place, AssetReference? Asset, NamedReference? Category, WorkTypeReference WorkType,
+    WorkPriority Priority, string Title, string Description, DateTimeOffset? DueAt, int? EstimateMinutes,
+    PersonItem? Assignee, NamedReference? Team, NamedReference? Department, string? CreatedByName,
+    DateTimeOffset CreatedAt, DateTimeOffset? DecidedAt, string? RequesterMessage, string? InternalNote,
+    string? CancelReason, IReadOnlyList<PortalFile> Files, bool CanEdit, bool CanCancel, int Version);
+
+/// <summary>One event in the life of a work order. The name is null when the person is not a member any more.</summary>
+public sealed record WorkOrderHistoryItem(Guid Id, string Action, string? ActorName, DateTimeOffset OccurredAt);
+
+/// <summary>Reads work orders. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
+public sealed class WorkOrderReader(
+    ProteoDbContext context, OrganizationAccess access, LocationReader locations, PersonDirectory people)
+{
+    public Task<Page<WorkOrderItem>> ListAsync(
+        ActiveSession active, WorkOrderFilter filter, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(filter);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            // A request that waits is not work yet. It stands in the approvals.
+            var rows = Visible(grants, active.UserId).AsNoTracking()
+                .Where(row => row.Status != WorkOrderStatus.PendingApproval);
+            rows = Search(OfGroup(Matching(rows, filter), filter.Group, active.UserId), filter.Search);
+            var found = await rows.OrderByDescending(row => row.Year).ThenByDescending(row => row.Sequence)
+                .Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            return new Page<WorkOrderItem>(await ToItemsAsync(found, token), await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    public Task<WorkOrderDetails> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return access.ExecuteForMemberAsync(
+            active,
+            async (grants, token) =>
+                await DescribeAsync(await FindAsync(grants, active.UserId, id, token), grants, token),
+            cancellationToken);
+    }
+
+    /// <summary>What happened to a work order, the latest first.</summary>
+    public Task<Page<WorkOrderHistoryItem>> ReadHistoryAsync(
+        ActiveSession active, Guid id, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var work = await FindAsync(grants, active.UserId, id, token);
+            var rows = context.AuditEvents.AsNoTracking()
+                .Where(row => row.SubjectType == WorkOrder.Subject && row.SubjectId == work.Id);
+            var found = await rows.OrderByDescending(row => row.OccurredAt).ThenByDescending(row => row.Id)
+                .Skip(page.Offset).Take(page.Size)
+                .Select(row => new WorkOrderHistoryItem(
+                    row.Id, row.Action,
+                    context.MemberProfiles.Where(profile => profile.UserId == row.ActorUserId)
+                        .Select(profile => profile.DisplayName).FirstOrDefault(),
+                    row.OccurredAt))
+                .ToListAsync(token);
+            return new Page<WorkOrderHistoryItem>(found, await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// The work a person sees: all of the facilities they plan for, and elsewhere what is assigned to them and what
+    /// waits without a person in one of their queues.
+    /// </summary>
+    internal IQueryable<WorkOrder> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    {
+        var seen = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders)
+            ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+        var planned = AccessRules.ScopeOf(grants, Permission.ManageWorkOrders);
+        var plansAll = planned is { IsWholeOrganization: true };
+        var plannedIds = planned?.FacilityIds ?? [];
+        var seesAll = seen.IsWholeOrganization;
+        var seenIds = seen.FacilityIds ?? [];
+        var mine = MembershipsOf(userId);
+        return context.WorkOrders.Where(row => plansAll || plannedIds.Contains(row.FacilityId)
+            || ((seesAll || seenIds.Contains(row.FacilityId))
+                && (mine.Any(id => id == row.AssigneeId)
+                    || (row.Status == WorkOrderStatus.Open
+                        && (context.TeamMembers.Any(member =>
+                                member.TeamId == row.TeamId && mine.Contains(member.MembershipId))
+                            || context.DepartmentMembers.Any(member =>
+                                member.DepartmentId == row.DepartmentId && mine.Contains(member.MembershipId)))))));
+    }
+
+    internal async Task<WorkOrder> FindAsync(
+        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
+        await Visible(grants, userId).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
+        ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
+
+    internal async Task<WorkOrderDetails> DescribeAsync(
+        WorkOrder row, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+    {
+        var place = row.LocationId ?? row.FacilityId;
+        var paths = await locations.PathAsync([place], cancellationToken);
+        var zone = await context.Facilities.Where(facility => facility.Id == row.FacilityId)
+            .Select(facility => facility.TimeZone).SingleAsync(cancellationToken);
+        var asset = await context.Assets.Where(asset => asset.Id == row.AssetId)
+            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name)).SingleOrDefaultAsync(cancellationToken);
+        var category = await context.RequestCategories.Where(category => category.Id == row.CategoryId)
+            .Select(category => new NamedReference(category.Id, category.Name)).SingleOrDefaultAsync(cancellationToken);
+        var type = await context.WorkTypes.Where(type => type.Id == row.WorkTypeId)
+            .Select(type => new WorkTypeReference(type.Id, type.Key, type.Name)).SingleAsync(cancellationToken);
+        var team = await context.Teams.Where(team => team.Id == row.TeamId)
+            .Select(team => new NamedReference(team.Id, team.Name)).SingleOrDefaultAsync(cancellationToken);
+        var department = await context.Departments.Where(department => department.Id == row.DepartmentId)
+            .Select(department => new NamedReference(department.Id, department.Name))
+            .SingleOrDefaultAsync(cancellationToken);
+        var assignee = row.AssigneeId is { } assigneeId
+            ? (await people.ReadAsync([assigneeId], cancellationToken)).SingleOrDefault()
+            : null;
+        var creator = await context.MemberProfiles.Where(profile => profile.UserId == row.CreatedBy)
+            .Select(profile => profile.DisplayName).FirstOrDefaultAsync(cancellationToken);
+        var files = await context.Files.Where(file => file.WorkOrderId == row.Id)
+            .OrderBy(file => file.CreatedAt).ThenBy(file => file.Id)
+            .Select(file => new PortalFile(file.Id, file.Name, file.Size)).ToListAsync(cancellationToken);
+        var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
+        return new WorkOrderDetails(
+            row.Id, row.Number, row.IsRequest, row.Status, row.FacilityId, zone, row.LocationId,
+            [.. paths[place].Select(step => step.Name)], asset, category, type, row.Priority, row.Title, row.Description,
+            row.DueAt, row.EstimateMinutes, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
+            row.RequesterMessage, row.InternalNote, row.CancelReason, files,
+            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
+            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel), row.Version);
+    }
+
+    /// <summary>Finds a text in the title and the description. A number such as 2026-00012 finds its record.</summary>
+    internal static IQueryable<WorkOrder> Search(IQueryable<WorkOrder> rows, string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return rows;
+        }
+
+        var search = text.Trim();
+        var pattern = SearchPattern.Containing(search);
+        var (year, sequence) = ReadNumber(search);
+        return rows.Where(row => EF.Functions.ILike(row.Title, pattern, SearchPattern.Escape)
+            || EF.Functions.ILike(row.Description, pattern, SearchPattern.Escape)
+            || (row.Year == year && row.Sequence == sequence));
+    }
+
+    /// <summary>Reads a number such as 2026-00012. Anything else matches no record.</summary>
+    private static (int Year, int Sequence) ReadNumber(string text)
+    {
+        var parts = text.Split('-');
+        return parts.Length == 2
+            && int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var year)
+            && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var sequence)
+            ? (year, sequence)
+            : (0, 0);
+    }
+
+    private static IQueryable<WorkOrder> Matching(IQueryable<WorkOrder> rows, WorkOrderFilter filter) =>
+        rows.Where(row => (filter.Status == null || row.Status == filter.Status)
+            && (filter.Priority == null || row.Priority == filter.Priority)
+            && (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
+            && (filter.AssetId == null || row.AssetId == filter.AssetId)
+            && (filter.TeamId == null || row.TeamId == filter.TeamId)
+            && (filter.DepartmentId == null || row.DepartmentId == filter.DepartmentId)
+            && (filter.AssigneeId == null || row.AssigneeId == filter.AssigneeId)
+            && (filter.WorkTypeId == null || row.WorkTypeId == filter.WorkTypeId)
+            && (filter.CategoryId == null || row.CategoryId == filter.CategoryId)
+            && (filter.DueFrom == null || row.DueAt >= filter.DueFrom)
+            && (filter.DueTo == null || row.DueAt < filter.DueTo)
+            && (filter.Unassigned == null || row.AssigneeId == null == filter.Unassigned)
+            && (filter.IsRequest == null || row.IsRequest == filter.IsRequest));
+
+    private IQueryable<WorkOrder> OfGroup(IQueryable<WorkOrder> rows, WorkOrderGroup? group, Guid userId)
+    {
+        var mine = MembershipsOf(userId);
+        return group switch
+        {
+            null => rows,
+            WorkOrderGroup.AssignedToMe => rows.Where(row => mine.Any(id => id == row.AssigneeId)),
+            WorkOrderGroup.MyTeams => rows.Where(row => context.TeamMembers.Any(member =>
+                member.TeamId == row.TeamId && mine.Contains(member.MembershipId))),
+            WorkOrderGroup.MyDepartments => rows.Where(row => context.DepartmentMembers.Any(member =>
+                member.DepartmentId == row.DepartmentId && mine.Contains(member.MembershipId))),
+            WorkOrderGroup.MyRequests => rows.Where(row => row.IsRequest && row.CreatedBy == userId),
+            WorkOrderGroup.CreatedByMe => rows.Where(row => !row.IsRequest && row.CreatedBy == userId),
+            _ => throw new ArgumentOutOfRangeException(nameof(group), group, null),
+        };
+    }
+
+    private IQueryable<Guid> MembershipsOf(Guid userId) =>
+        context.Memberships.Where(member => member.UserId == userId).Select(member => member.Id);
+
+    private async Task<IReadOnlyList<WorkOrderItem>> ToItemsAsync(
+        List<WorkOrder> rows, CancellationToken cancellationToken)
+    {
+        var assetIds = rows.Select(row => row.AssetId).ToList();
+        var assets = await context.Assets.Where(row => assetIds.Contains(row.Id))
+            .Select(row => new AssetReference(row.Id, row.Code, row.Name))
+            .ToDictionaryAsync(row => row.Id, cancellationToken);
+        var teamIds = rows.Select(row => row.TeamId).ToList();
+        var teams = await context.Teams.Where(row => teamIds.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
+        var departmentIds = rows.Select(row => row.DepartmentId).ToList();
+        var departments = await context.Departments.Where(row => departmentIds.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
+        var facilityIds = rows.Select(row => row.FacilityId).ToList();
+        var zones = await context.Facilities.Where(row => facilityIds.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, row => row.TimeZone, cancellationToken);
+        var members = (await people.ReadAsync(
+            [.. rows.Select(row => row.AssigneeId).OfType<Guid>().Distinct()], cancellationToken))
+            .ToDictionary(person => person.Id, person => person.Name);
+        var paths = await locations.PathAsync(
+            [.. rows.Select(row => row.LocationId ?? row.FacilityId).Distinct()], cancellationToken);
+        return
+        [
+            .. rows.Select(row => new WorkOrderItem(
+                row.Id, row.Number, row.IsRequest, row.Status, row.Priority, row.Title,
+                [.. paths[row.LocationId ?? row.FacilityId].Select(step => step.Name)],
+                row.AssetId is { } assetId ? assets[assetId] : null,
+                row.AssigneeId is { } assigneeId ? members.GetValueOrDefault(assigneeId) : null,
+                row.TeamId is { } teamId ? teams[teamId]
+                    : row.DepartmentId is { } departmentId ? departments[departmentId] : null,
+                row.DueAt, zones[row.FacilityId], row.CreatedAt)),
+        ];
+    }
+}

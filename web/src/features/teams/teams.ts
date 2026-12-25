@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap } from '../../api/client';
+import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE, type StateFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -23,6 +23,16 @@ export function useTeams({ search, site, state, page }: Filter) {
     queryKey: [...root(orgId), query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/teams', { params: { path: { orgId }, query }, signal })),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Every team, for a filter. Whoever may not see teams asks for none. */
+export function useAllTeams(isAllowed: boolean) {
+  const orgId = useSignedIn().organization.id;
+  return useQuery({
+    queryKey: [...root(orgId), 'all'],
+    queryFn: ({ signal }) => readAll((query) => unwrap(api.GET('/api/v1/orgs/{orgId}/teams', { params: { path: { orgId }, query }, signal }))),
+    enabled: isAllowed,
   });
 }
 

@@ -17,6 +17,7 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { assetEntry, placeName, useOrgId, type Entry } from '../assets/assets';
+import { RequestCategoryPicker } from '../workCatalog/CatalogPickers';
 import { requestAddress, REQUESTS_ADDRESS, useRefreshRequests, useRequestAsset, type RequestAsset } from './requests';
 
 type Place = Entry & { facilityId: string };
@@ -57,11 +58,6 @@ function RequestForm({ scanned }: { scanned: RequestAsset | null }) {
     const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/requests/locations', { params: { path: { orgId }, query } }));
     return items.map(({ id, facilityId, path }) => ({ id, facilityId, label: placeName(path) }));
   }, [orgId]);
-  const findCategories = useMemo(() => async (search: string): Promise<Entry[]> => {
-    const query = { ...(search.trim() && { search: search.trim() }), active: true, pageSize: LARGEST_ANSWER };
-    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/request-categories', { params: { path: { orgId }, query } }));
-    return items.map(({ id, name }) => ({ id, label: name }));
-  }, [orgId]);
   return (
     <>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
@@ -94,11 +90,7 @@ function RequestForm({ scanned }: { scanned: RequestAsset | null }) {
             )}
           </SettingsGroup>
           <SettingsGroup title={t('requests.what')} help={t('requests.whatHelp')}>
-            <RecordPicker
-              label={t('requests.category')}
-              placeholder={t('requests.findCategory')}
-              none={t('requestCategories.none')}
-              find={findCategories}
+            <RequestCategoryPicker
               value={category}
               onChange={(next) => {
                 setCategory(next);

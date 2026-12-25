@@ -20,8 +20,8 @@ public sealed record FileContent(Stream Content, string ContentType, string Name
 
 /// <summary>Keeps the photos and documents of assets, the photos of requests and the logo of the organization.</summary>
 public sealed class FileService(
-    ProteoDbContext context, OrganizationAccess access, AssetReader assets, IObjectStorage storage,
-    IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    ProteoDbContext context, OrganizationAccess access, AssetReader assets, WorkOrderReader workOrders,
+    IObjectStorage storage, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public const string DeletedEvent = "file.deleted";
     public const int LargestSize = 20 * 1024 * 1024;
@@ -342,14 +342,15 @@ public sealed class FileService(
         return file;
     }
 
-    /// <summary>The person who asked sees the photo, and those who decide about requests of the facility.</summary>
+    /// <summary>The person who asked sees the photo, and everybody who sees the work order.</summary>
     private async Task<StoredFile> CheckRequestAsync(
         StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var request = await context.WorkOrders.AsNoTracking()
             .SingleAsync(row => row.Id == file.WorkOrderId, cancellationToken);
         var isOwn = request.CreatedBy == userId && AccessRules.ScopeOf(grants, Permission.CreateRequests) is not null;
-        return isOwn || AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, request.FacilityId)
+        return isOwn || (AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null
+                && await workOrders.Visible(grants, userId).AnyAsync(row => row.Id == request.Id, cancellationToken))
             ? file
             : throw NotFound();
     }

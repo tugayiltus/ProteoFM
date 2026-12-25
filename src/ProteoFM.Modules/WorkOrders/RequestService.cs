@@ -65,7 +65,7 @@ public sealed record PortalRequest(
 /// <summary>Takes requests in the portal and shows people their own ones.</summary>
 public sealed class RequestService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
-    WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    PlaceRules places, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public Task<Page<RequestLocation>> ListLocationsAsync(
         ActiveSession active, string? search, Guid? facilityId, PageRequest page, CancellationToken cancellationToken)
@@ -131,7 +131,7 @@ public sealed class RequestService(
             var category = await context.RequestCategories.AsNoTracking()
                 .SingleOrDefaultAsync(row => row.Id == request.CategoryId && row.IsActive, token)
                 ?? throw WorkOrderRefusals.WrongTarget("categoryId");
-            var place = await FindPlaceAsync(request, token);
+            var place = await places.FindAsync(request.FacilityId, request.LocationId, request.AssetId, token);
             var type = await context.WorkTypes.Where(row => row.Key == WorkType.ServiceRequest)
                 .Select(row => row.Id).SingleAsync(token);
 
@@ -234,32 +234,6 @@ public sealed class RequestService(
     };
 
     private static Guid PlaceOf(WorkOrder row) => row.LocationId ?? row.FacilityId;
-
-    /// <summary>Checks the place and the asset, and tells the place: the chosen one, or the one of the asset.</summary>
-    private async Task<Guid?> FindPlaceAsync(NewRequest request, CancellationToken cancellationToken)
-    {
-        if (!await context.LocationNodes.AnyAsync(
-            row => row.Id == request.FacilityId && row.Kind == LocationKind.Facility && row.IsActive, cancellationToken))
-        {
-            throw WorkOrderRefusals.WrongTarget("facilityId");
-        }
-
-        if (request.LocationId is { } locationId && !await context.Locations.AnyAsync(
-            row => row.Id == locationId && row.FacilityId == request.FacilityId && row.IsActive, cancellationToken))
-        {
-            throw WorkOrderRefusals.WrongTarget("locationId");
-        }
-
-        if (request.AssetId is not { } assetId)
-        {
-            return request.LocationId;
-        }
-
-        var asset = await context.Assets.AsNoTracking().SingleOrDefaultAsync(
-            row => row.Id == assetId && row.FacilityId == request.FacilityId && row.IsActive, cancellationToken)
-            ?? throw WorkOrderRefusals.WrongTarget("assetId");
-        return request.LocationId ?? asset.LocationId;
-    }
 
     private async Task<PortalRequest> DescribeAsync(WorkOrder row, CancellationToken cancellationToken)
     {

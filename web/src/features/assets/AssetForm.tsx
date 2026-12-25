@@ -15,7 +15,7 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import type { AttributeItem, CategoryItem } from '../categories/categories';
-import { wayTo, type LocationItem } from '../locations/locations';
+import { placesIn, type LocationItem } from '../locations/locations';
 import type { PersonItem } from '../members/PeoplePicker';
 import { AttributeField } from './AttributeFields';
 import { CategoryPicker } from './CategoryPicker';
@@ -43,14 +43,6 @@ interface Props {
   editedId?: string;
   onSave: (input: AssetInput, site: string) => Promise<unknown>;
   onReload?: () => void;
-}
-
-/** The places in a site that can be chosen. The present one stays, also when it is inactive. */
-function placesIn(tree: LocationItem[], site: string, present: string | null) {
-  const byId = new Map(tree.map((item) => [item.id, item]));
-  return tree
-    .filter((item) => item.facilityId === site && item.kind !== 'Facility' && (item.isActive || item.id === present))
-    .map((item) => ({ value: item.id, label: wayTo(byId, item).slice(1).map(({ name }) => name).join(' / ') }));
 }
 
 /** The card of a new or an existing asset. */

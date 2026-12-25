@@ -418,3 +418,25 @@ macOS and never starts the worker of the library. Next: Task 4, approvals and th
 
 The full check of Task 4 ended with exit code 0, with a fresh installation. Next: Task 5, the list, the page, changes and
 cancellation of work orders.
+
+### Task 5, work orders: list, page, entry, change and cancellation
+
+- Server: list with filters, groups and visibility, one work order, history, entry, change and cancellation. Web: four
+  pages, the navigation entry and a button on the page of an asset. The pickers for asset, type, category and target are
+  shared with the approvals and the portal now.
+- The 16 server tests were seen failing first, and so was the new test for photos. The page and browser tests were written
+  after the pages and were not seen failing before them.
+- Six rules were broken on purpose, and the server tests noticed each: the right to enter work, the category of a request,
+  the version, the limit of the estimate, waiting requests in the list, and work of a queue that somebody already has.
+  The category rule was hidden behind another failure in the first run and was tried again.
+- Ruling: an estimate out of range answers 400 with the field, not 422 as the plan said. The specification keeps 422 for a
+  target that does not fit.
+- Ruling: requests that wait for a decision are left out of the list. A planner can still open one by its address.
+- Ruling: the site of a work order cannot change. Whoever sees work without planning it gets 403 on a change, and whoever
+  does not see it gets 404.
+- Ruling: the photos of a request are open to everybody who sees the work order, so also to the technician who has it.
+- Ruling: the estimate field has no limits of its own. It would change a number out of range by itself without a word.
+- Review by the author, without a second reader.
+- Open: choosing a person still needs `ViewMembers`. Task 6 closes this.
+
+The full check of Task 5 ended with exit code 0, with a fresh installation. Next: Task 6, assignment and queues.

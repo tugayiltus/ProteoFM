@@ -111,3 +111,18 @@ async function readProblem(response: Response) {
 
   return toApiError(response, body);
 }
+
+/** So many records does the server give at most in one answer. */
+const LARGEST_PAGE = 100;
+
+/** Reads a list to its end, for a choice that must offer every record. */
+export async function readAll<T>(read: (page: { page: number; pageSize: number }) => Promise<{ items: T[]; total: number }>): Promise<T[]> {
+  const all: T[] = [];
+  for (let page = 1; ; page++) {
+    const { items, total } = await read({ page, pageSize: LARGEST_PAGE });
+    all.push(...items);
+    if (items.length === 0 || all.length >= total) {
+      return all;
+    }
+  }
+}

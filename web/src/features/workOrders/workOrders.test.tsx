@@ -1,0 +1,267 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
+import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
+import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { BUILDING, OTHER_SITE, SITE, TREE } from '../../../test/locations';
+import { openApp } from '../../../test/openApp';
+import { account, NORTH } from '../../../test/people';
+import { chooseEntry, rowOf } from '../../../test/queries';
+import { NIGHT, TEAMS } from '../../../test/teams';
+import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
+import { DRIP, PUMP_CHECK, WORK_HISTORY, workItem } from '../../../test/workOrders';
+
+const ORG = `/orgs/${NORTH.id}`;
+const LIST = `GET ${ORG}/work-orders`;
+const CREATE = `POST ${ORG}/work-orders`;
+const ONE = `${ORG}/work-orders/${PUMP_CHECK.id}`;
+const PLANNER = ['ViewLocations', 'ViewTeams', 'ViewAssets', 'ViewWorkOrders', 'ManageWorkOrders'] as const;
+const TECHNICIAN = ['ViewLocations', 'ViewWorkOrders'] as const;
+
+const may = (permissions: readonly (typeof PLANNER)[number][], sites: string[] | null = null) =>
+  account({ permissions: permissions.map((permission) => ({ permission, facilityIds: sites })) });
+
+const work = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
+  'GET /me': may(PLANNER),
+  [LIST]: () => ({ items: [workItem(PUMP_CHECK), workItem(DRIP)], total: 2 }),
+  [`GET ${ONE}`]: () => PUMP_CHECK,
+  [`GET ${ONE}/history`]: () => ({ items: WORK_HISTORY, total: WORK_HISTORY.length }),
+  [`GET ${ORG}/locations/tree`]: () => TREE,
+  [`GET ${ORG}/work-types`]: () => ({ items: WORK_TYPES, total: WORK_TYPES.length }),
+  [`GET ${ORG}/request-categories`]: () => ({ items: [WATER], total: 1 }),
+  [`GET ${ORG}/assets`]: () => ({ items: ASSETS.map(itemOf), total: ASSETS.length }),
+  [`GET ${ORG}/assets/${BOOSTER.id}`]: () => BOOSTER,
+  [`GET ${ORG}/teams`]: () => ({ items: TEAMS, total: TEAMS.length }),
+  [`GET ${ORG}/departments`]: () => ({ items: [], total: 0 }),
+  ...more,
+});
+
+type App = Awaited<ReturnType<typeof openApp>>;
+
+async function chooseSite({ user }: App, name: string) {
+  await user.click(await screen.findByRole('button', { name: /^Site/ }));
+  await user.click(await screen.findByRole('option', { name, hidden: true }));
+}
+
+async function fillIn({ user }: App) {
+  await user.type(screen.getByRole('textbox', { name: /^Subject/ }), ' Clean the filter ');
+  await user.type(screen.getByRole('textbox', { name: /^Description/ }), 'The one behind the door.');
+  await chooseEntry(user, screen.getByRole('combobox', { name: /^Work type/ }), 'Inspection');
+}
+
+test('the filters go to the server, and the days become times of the person', async () => {
+  const server = work();
+  await openApp(
+    `/work-orders?search=pump&show=MyTeams&status=Open&priority=High&site=${SITE.id}&team=${NIGHT.id}&from=2027-01-04&until=2027-01-05`,
+    server,
+  );
+  await rowOf(PUMP_CHECK.title);
+  const asked = Object.fromEntries(new URLSearchParams(server.asked(LIST)[0]));
+  expect(asked).toMatchObject({ search: 'pump', group: 'MyTeams', status: 'Open', priority: 'High', facilityId: SITE.id, teamId: NIGHT.id });
+  // Both days count in full.
+  expect(Date.parse(asked.dueTo ?? '') - Date.parse(asked.dueFrom ?? '')).toBe(48 * 3_600_000);
+  expect(asked).not.toHaveProperty('unassigned');
+});
+
+test('work without a person is a choice of its own', async () => {
+  const server = work();
+  await openApp('/work-orders?show=Unassigned', server);
+  await rowOf(PUMP_CHECK.title);
+  const asked = new URLSearchParams(server.asked(LIST)[0]);
+  expect(asked.get('unassigned')).toBe('true');
+  expect(asked.has('group')).toBe(false);
+});
+
+test('a filter that the address invents is left out', async () => {
+  const server = work();
+  await openApp('/work-orders?show=Everybody&status=PendingApproval&from=2027-02-31', server);
+  await rowOf(PUMP_CHECK.title);
+  expect([...new URLSearchParams(server.asked(LIST)[0]).keys()].sort()).toEqual(['page', 'pageSize']);
+});
+
+test('the list shows who has the work and when it is due at the site', async () => {
+  await openApp('/work-orders', work());
+  const row = await rowOf(PUMP_CHECK.title);
+  expect(row.getByText('Night shift')).toBeInTheDocument();
+  expect(row.getByText(/12:30\sAM/)).toBeInTheDocument();
+  expect(row.getByRole('link', { name: PUMP_CHECK.title })).toHaveAttribute('href', `/work-orders/${PUMP_CHECK.id}`);
+});
+
+test('whoever only does the work gets no button for new work and no filter for teams', async () => {
+  const server = work({ 'GET /me': may(TECHNICIAN) });
+  await openApp('/work-orders', server);
+  await rowOf(PUMP_CHECK.title);
+  expect(screen.queryByRole('link', { name: 'New work order' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Team/ })).not.toBeInTheDocument();
+  expect(server.asked(`GET ${ORG}/teams`)).toEqual([]);
+});
+
+test('new work needs a site, a subject, a description and a type', async () => {
+  const server = work();
+  const { user } = await openApp('/work-orders/new', server);
+  await user.click(await screen.findByRole('button', { name: 'Create the work order' }));
+  const needed = [
+    screen.getByRole('button', { name: /^Site/ }), screen.getByRole('textbox', { name: /^Subject/ }),
+    screen.getByRole('textbox', { name: /^Description/ }), screen.getByRole('combobox', { name: /^Work type/ }),
+  ];
+  await waitFor(() => needed.forEach((field) => expect(field).toHaveAccessibleDescription(/Fill in this field\./)));
+  expect(screen.getByRole('combobox', { name: /^Category/ })).not.toHaveAccessibleDescription(/Fill in this field\./);
+  expect(server.sent(CREATE)).toEqual([]);
+});
+
+test('new work goes to a team of the site', async () => {
+  const server = work({ [CREATE]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 1 }) });
+  const app = await openApp('/work-orders/new', server);
+  await chooseSite(app, 'Main site');
+  await fillIn(app);
+  await chooseEntry(app.user, screen.getByRole('combobox', { name: /^Team/ }), NIGHT.name);
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  await waitFor(() => expect(app.address()).toBe(`/work-orders/${PUMP_CHECK.id}`));
+  expect(server.sent(CREATE)).toEqual([{
+    facilityId: SITE.id, locationId: null, assetId: null, categoryId: null, workTypeId: INSPECTION.id, priority: 'None', title: 'Clean the filter',
+    description: 'The one behind the door.', dueAt: null, estimateMinutes: null, assignment: { assigneeId: null, teamId: NIGHT.id, departmentId: null },
+  }]);
+  expect(new URLSearchParams(server.asked(`GET ${ORG}/teams`)[0]).get('facilityId')).toBe(SITE.id);
+});
+
+test('another site forgets the asset and the team of the site before', async () => {
+  const server = work({ [CREATE]: () => problem(409, 'work_order.number_taken') });
+  const app = await openApp(`/work-orders/new?asset=${BOOSTER.id}`, server);
+  expect(await screen.findByRole('button', { name: /P-1/ })).toBeInTheDocument();
+  await chooseEntry(app.user, screen.getByRole('combobox', { name: /^Team/ }), NIGHT.name);
+  await chooseSite(app, OTHER_SITE.name);
+  await fillIn(app);
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  await waitFor(() => expect(server.sent(CREATE)).toHaveLength(1));
+  expect(server.sent(CREATE)[0]).toMatchObject({
+    facilityId: OTHER_SITE.id, assetId: null, locationId: null, assignment: { teamId: null },
+  });
+});
+
+test('only sites where the person plans work are offered', async () => {
+  const { user } = await openApp('/work-orders/new', work({ 'GET /me': may(PLANNER, [SITE.id]) }));
+  await user.click(await screen.findByRole('button', { name: /^Site/ }));
+  expect(await screen.findByRole('option', { name: 'Main site', hidden: true })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: 'West site', hidden: true })).not.toBeInTheDocument();
+});
+
+test('a change sends the version and leaves an untouched due date as it was', async () => {
+  const change = `PUT ${ONE}`;
+  const server = work({ [change]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 5 }) });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  const subject = await screen.findByRole('textbox', { name: /^Subject/ });
+  await app.user.clear(subject);
+  await app.user.type(subject, 'Check both pumps');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(app.address()).toBe(`/work-orders/${PUMP_CHECK.id}`));
+  expect(server.sent(change)).toEqual([{
+    version: 4, locationId: BUILDING.id, assetId: BOOSTER.id, categoryId: null, workTypeId: INSPECTION.id, priority: 'High', title: 'Check both pumps',
+    description: PUMP_CHECK.description, dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45,
+  }]);
+});
+
+test('a new due date counts at the site', async () => {
+  const change = `PUT ${ONE}`;
+  const server = work({ [change]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 5 }) });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  const time = await screen.findByDisplayValue(/12:30/);
+  await app.user.clear(time);
+  await app.user.type(time, '8:15 AM');
+  await app.user.tab();
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(change)).toHaveLength(1));
+  expect(Date.parse((server.sent(change)[0] as { dueAt: string }).dueAt)).toBe(Date.parse('2027-01-05T05:15:00Z'));
+});
+
+test('an estimate that is no whole number is not sent', async () => {
+  const server = work();
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  const estimate = await screen.findByDisplayValue('45');
+  await app.user.clear(estimate);
+  await app.user.type(estimate, '4.5');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await expectAlert('Check the marked fields.');
+  expect(server.sent(`PUT ${ONE}`)).toEqual([]);
+});
+
+test('an estimate out of range goes to the server as typed, and its answer stands at the field', async () => {
+  const change = `PUT ${ONE}`;
+  const server = work({ [change]: () => problem(400, 'validation.failed', { errors: { estimateMinutes: ['work_order.estimate_range'] } }) });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  const estimate = await screen.findByDisplayValue('45');
+  await app.user.clear(estimate);
+  await app.user.type(estimate, '20000');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(await screen.findByText('Enter 1 to 10,080 minutes.')).toBeInTheDocument();
+  expect(server.sent(change)[0]).toMatchObject({ estimateMinutes: 20_000 });
+});
+
+test('due date and estimate can be taken away', async () => {
+  const change = `PUT ${ONE}`;
+  const server = work({ [change]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 5 }) });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  await app.user.clear(await screen.findByDisplayValue('45'));
+  await app.user.click(screen.getByRole('button', { name: /^Clear Due/ }));
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(change)).toHaveLength(1));
+  expect(server.sent(change)[0]).toMatchObject({ dueAt: null, estimateMinutes: null });
+});
+
+test('a conflict offers the newest state', async () => {
+  let title = PUMP_CHECK.title;
+  const server = work({
+    [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, title }),
+    [`PUT ${ONE}`]: () => {
+      title = 'Changed by somebody else';
+      return problem(409, 'version.conflict');
+    },
+  });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  await app.user.type(await screen.findByRole('textbox', { name: /^Subject/ }), ' now');
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await app.user.click(await screen.findByRole('button', { name: 'Load the current version' }));
+  await waitFor(() => expect(screen.getByRole('textbox', { name: /^Subject/ })).toHaveValue('Changed by somebody else'));
+});
+
+test('work that has ended cannot be changed by its address', async () => {
+  await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, work({ [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, canEdit: false }) }));
+  expect(await screen.findByText(/it cannot be changed here/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+});
+
+test('the page shows the work and its history', async () => {
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work());
+  expect(await screen.findByRole('heading', { name: PUMP_CHECK.title })).toBeInTheDocument();
+  expect(screen.getByText(/12:30\sAM \(Europe\/Istanbul\)/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /P-1/ })).toHaveAttribute('href', `/assets/${BOOSTER.id}`);
+  const history = within(await screen.findByRole('table', { name: 'History' }));
+  expect(history.getByText('Work order changed')).toBeInTheDocument();
+  expect(history.getByText('Work order entered')).toBeInTheDocument();
+});
+
+test('ended work shows its reason and offers no action', async () => {
+  const path = `${ORG}/work-orders/${DRIP.id}`;
+  await openApp(`/work-orders/${DRIP.id}`, work({
+    [`GET ${path}`]: () => DRIP, [`GET ${path}/history`]: () => ({ items: [], total: 0 }), [`GET ${ORG}/files/${DRIP.files[0]?.id}`]: () => ({}),
+  }));
+  expect(await screen.findByText('The pipe was replaced.')).toBeInTheDocument();
+  expect(screen.getByText('We come today.')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Cancel the work order' })).not.toBeInTheDocument();
+});
+
+test('a cancellation needs a reason', async () => {
+  const cancel = `POST ${ONE}/cancel`;
+  const server = work({ [cancel]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Cancelled', version: 5 }) });
+  const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
+  await user.click(await screen.findByRole('button', { name: 'Cancel the work order' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Cancel the work order' }));
+  await user.click(dialog.getByRole('button', { name: 'Cancel the work order' }));
+  expect(await dialog.findByText('Fill in this field.')).toBeInTheDocument();
+  expect(server.sent(cancel)).toEqual([]);
+  await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), ' Not needed any more ');
+  await user.click(dialog.getByRole('button', { name: 'Cancel the work order' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(server.sent(cancel)).toEqual([{ version: 4, reason: 'Not needed any more' }]);
+});

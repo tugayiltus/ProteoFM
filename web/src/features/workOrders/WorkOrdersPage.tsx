@@ -1,0 +1,168 @@
+import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
+import { Link } from '@astryxdesign/core/Link';
+import { Selector } from '@astryxdesign/core/Selector';
+import { VStack } from '@astryxdesign/core/Stack';
+import { proportional, Table } from '@astryxdesign/core/Table';
+import { Text } from '@astryxdesign/core/Text';
+import { useTranslation } from 'react-i18next';
+import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
+import { ListFrame } from '../../shell/ListFrame';
+import { Page } from '../../shell/Page';
+import { useAddressFilter } from '../../shell/useAddressFilter';
+import { useDates } from '../../shell/useDates';
+import { useDebounced } from '../../shell/useDebounced';
+import { useSignedIn } from '../../shell/useSignedIn';
+import { dayOf, startOfDay } from '../../shell/zonedTime';
+import { DayInput } from '../assets/DayInput';
+import { oneOf, placeName } from '../assets/assets';
+import { useLocationTree } from '../locations/locations';
+import { useAllTeams } from '../teams/teams';
+import { PRIORITIES } from '../workCatalog/workCatalog';
+import { newWorkOrderAddress, SHOWN, STATUS_COLORS, useWorkOrders, workOrderAddress, WORK_STATUSES, type WorkOrderItem } from './workOrders';
+
+/** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
+const TITLE_WIDTH = 220;
+const CELL_WIDTH = 140;
+
+/** The work that the person may see, the newest first. */
+export default function WorkOrdersPage() {
+  const { t } = useTranslation();
+  const { timeZone, dateTimeIn } = useDates();
+  const account = useSignedIn();
+  const address = useAddressFilter();
+  const shown = oneOf(SHOWN, address.text('show'));
+  const status = oneOf(WORK_STATUSES, address.text('status'));
+  const priority = oneOf(PRIORITIES, address.text('priority'));
+  const site = address.text('site');
+  const team = address.text('team');
+  const from = dayOf(address.text('from'));
+  const until = dayOf(address.text('until'));
+  const { data, error } = useWorkOrders({
+    search: useDebounced(address.search),
+    shown,
+    status,
+    priority,
+    site,
+    team,
+    dueFrom: from && startOfDay(from, timeZone),
+    // The last day belongs to the filter, and the server leaves out the end.
+    dueTo: until && startOfDay(until, timeZone, 1),
+    page: address.page,
+  });
+  const { data: tree } = useLocationTree();
+  const canSeeTeams = isAllowedSomewhere(account, 'ViewTeams');
+  const { data: teams } = useAllTeams(canSeeTeams);
+  const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ViewWorkOrders', id));
+  const day = (name: 'from' | 'until', value: string | null) => (
+    { value: value ?? '', onChange: (next: string) => address.change(name, next), isRequired: false }
+  );
+  return (
+    <Page
+      title={t('workOrders.title')}
+      actions={isAllowedSomewhere(account, 'ManageWorkOrders') && (
+        <Button label={t('workOrders.new')} variant="primary" href={newWorkOrderAddress()} />
+      )}
+    >
+      <ListFrame
+        address={address}
+        searchLabel={t('approvals.search')}
+        filters={(
+          <>
+            <Selector
+              label={t('workOrders.show')}
+              value={shown}
+              placeholder={t('workOrders.everything')}
+              options={SHOWN.map((value) => ({ value, label: t(`workOrders.${value}`) }))}
+              onChange={(value) => address.change('show', value)}
+              hasClear
+            />
+            <Selector
+              label={t('requests.status')}
+              value={status}
+              placeholder={t('workOrders.anyStatus')}
+              options={WORK_STATUSES.map((value) => ({ value, label: t(`workStatus.${value}`) }))}
+              onChange={(value) => address.change('status', value)}
+              hasClear
+            />
+            <Selector
+              label={t('requestCategories.priority')}
+              value={priority}
+              placeholder={t('workOrders.anyPriority')}
+              options={PRIORITIES.map((value) => ({ value, label: t(`priority.${value}`) }))}
+              onChange={(value) => address.change('priority', value)}
+              hasClear
+            />
+            <Selector
+              label={t('members.site')}
+              value={site}
+              placeholder={t('members.anySite')}
+              options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+              onChange={(value) => address.change('site', value)}
+              hasClear
+              hasSearch
+            />
+            {canSeeTeams && (
+              <Selector
+                label={t('approvals.team')}
+                value={team}
+                placeholder={t('workOrders.anyTeam')}
+                options={(teams ?? []).map(({ id, name }) => ({ value: id, label: name }))}
+                onChange={(value) => address.change('team', value)}
+                hasClear
+                hasSearch
+              />
+            )}
+            <DayInput label={t('workOrders.dueFrom')} input={day('from', from)} />
+            <DayInput label={t('workOrders.dueUntil')} input={day('until', until)} />
+          </>
+        )}
+        none={t('workOrders.none')}
+        error={error}
+        data={data}
+      >
+        <Table<WorkOrderItem & Record<string, unknown>>
+          aria-label={t('workOrders.title')}
+          idKey="id"
+          data={data?.items ?? []}
+          columns={[
+            {
+              key: 'title', header: t('requests.subject'), width: proportional(2, { minWidth: TITLE_WIDTH }),
+              renderCell: ({ id, title, number }) => (
+                <VStack gap={0}>
+                  <Link href={workOrderAddress(id)}>{title}</Link>
+                  <Text type="supporting" color="secondary">{number}</Text>
+                </VStack>
+              ),
+            },
+            {
+              key: 'status', header: t('requests.status'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              renderCell: ({ status: state }) => <Badge variant={STATUS_COLORS[state]} label={t(`workStatus.${state}`)} />,
+            },
+            {
+              key: 'priority', header: t('requestCategories.priority'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              renderCell: ({ priority: level }) => <Text>{t(`priority.${level}`)}</Text>,
+            },
+            {
+              key: 'place', header: t('requests.place'), width: proportional(2, { minWidth: TITLE_WIDTH }),
+              renderCell: ({ place, asset }) => (
+                <VStack gap={0}>
+                  <Text>{placeName(place)}</Text>
+                  {asset && <Text type="supporting" color="secondary">{asset.name}</Text>}
+                </VStack>
+              ),
+            },
+            {
+              key: 'assigneeName', header: t('workOrders.responsible'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              renderCell: ({ assigneeName, queueName }) => <Text>{assigneeName ?? queueName ?? '–'}</Text>,
+            },
+            {
+              key: 'dueAt', header: t('workOrders.due'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              renderCell: ({ dueAt, timeZone: zone }) => <Text>{dueAt ? dateTimeIn(zone, dueAt) : '–'}</Text>,
+            },
+          ]}
+        />
+      </ListFrame>
+    </Page>
+  );
+}

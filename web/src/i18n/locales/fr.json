@@ -54,7 +54,8 @@
     "destination_not_approved": "L’exploitant du serveur n’a pas approuvé cette adresse.",
     "asset_warranty_range": "La fin est avant le début.",
     "asset_person_scope": "Cette personne n’a pas de rôle sur le site.",
-    "number": "Saisissez un nombre."
+    "number": "Saisissez un nombre.",
+    "work_order_estimate_range": "Saisissez de 1 à 10 080 minutes."
   },
   "nav": {
     "main": "Navigation principale",
@@ -80,7 +81,8 @@
     "organization": "Organisation",
     "scan": "Scanner une étiquette",
     "requests": "Mes demandes",
-    "approvals": "Approbations"
+    "approvals": "Approbations",
+    "workOrders": "Ordres de travail"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -918,5 +920,52 @@
     "Closed": "Clos",
     "Rejected": "Refusé",
     "Cancelled": "Annulé"
+  },
+  "workOrders": {
+    "title": "Ordres de travail",
+    "new": "Nouvel ordre de travail",
+    "all": "Tous les ordres de travail",
+    "back": "Retour à l’ordre de travail",
+    "none": "Aucun ordre de travail ne correspond à cette sélection.",
+    "show": "Afficher",
+    "everything": "Tous les travaux",
+    "AssignedToMe": "Qui me sont attribués",
+    "MyTeams": "Auprès de mes équipes",
+    "MyDepartments": "Auprès de mes départements",
+    "MyRequests": "Issus de mes demandes",
+    "CreatedByMe": "Saisis par moi",
+    "Unassigned": "Sans personne",
+    "anyStatus": "Tout état",
+    "anyPriority": "Toute priorité",
+    "anyTeam": "Toute équipe",
+    "dueFrom": "Échéance à partir du",
+    "dueUntil": "Échéance jusqu’au",
+    "due": "Échéance",
+    "responsible": "Responsable",
+    "siteStays": "Un ordre de travail reste sur son site.",
+    "whereHelp": "Le site ne pourra plus être modifié.",
+    "noAsset": "Aucun équipement",
+    "placeOfAsset": "L’emplacement de l’équipement",
+    "what": "Que faut-il faire ?",
+    "planning": "Planification",
+    "dueHelp": "L’heure du site s’applique : {{zone}}",
+    "estimate": "Durée estimée",
+    "minutes": "minutes",
+    "who": "Qui s’en charge ?",
+    "whoHelp": "Sans choix, le travail reste ouvert jusqu’à son attribution.",
+    "create": "Créer l’ordre de travail",
+    "fixed": "Cet ordre de travail est terminé ou appartient à quelqu’un d’autre : il ne peut pas être modifié ici.",
+    "cancel": "Annuler l’ordre de travail",
+    "cancelHelp": "L’ordre de travail prend fin définitivement. Le motif reste sur sa page.",
+    "enteredBy": "Saisi par",
+    "enteredAt": "Saisi le",
+    "toRequester": "Message à la personne qui a fait la demande",
+    "requested": "Demande envoyée",
+    "approved": "Demande approuvée",
+    "rejected": "Demande refusée",
+    "withdrawn": "Demande retirée",
+    "entered": "Ordre de travail saisi",
+    "updated": "Ordre de travail modifié",
+    "cancelled": "Ordre de travail annulé"
   }
 }
