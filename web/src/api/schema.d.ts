@@ -2308,6 +2308,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/recurrence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderRecurrence"];
+        put: operations["SetWorkOrderRecurrence"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/recurrence/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StopWorkOrderRecurrence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -3547,6 +3579,46 @@ export interface components {
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
+        RecurrenceChange: {
+            /** Format: int32 */
+            version: number;
+            mode: components["schemas"]["RecurrenceMode"];
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: int32 */
+            localMinute: null | number;
+            /** Format: date */
+            endsOn: null | string;
+        };
+        /** @enum {unknown} */
+        RecurrenceMode: "Calendar" | "Closing";
+        /** @enum {unknown} */
+        RecurrenceOutcome: "Replaced" | "Stopped" | "Finished" | null;
+        RecurrenceRule: {
+            mode: components["schemas"]["RecurrenceMode"];
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: int32 */
+            localMinute: null | number;
+            /** Format: date */
+            endsOn: null | string;
+        };
+        RecurrenceState: {
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: int32 */
+            version: number;
+            rule: null | components["schemas"]["RecurrenceRule"];
+            /** Format: date-time */
+            nextAt: null | string;
+            /** Format: uuid */
+            latestId: string;
+            outcome: null | components["schemas"]["RecurrenceOutcome"];
+        };
+        /** @enum {unknown} */
+        RecurrenceUnit: "Day" | "Week" | "Month";
         Rejection: {
             /** Format: int32 */
             version: number;
@@ -8253,6 +8325,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResult"][];
+                };
+            };
+        };
+    };
+    GetWorkOrderRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceState"];
+                };
+            };
+        };
+    };
+    SetWorkOrderRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecurrenceChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceState"];
+                };
+            };
+        };
+    };
+    StopWorkOrderRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceState"];
                 };
             };
         };
