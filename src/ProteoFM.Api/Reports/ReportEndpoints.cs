@@ -62,6 +62,7 @@ internal static class ReportEndpoints
         Guid? workTypeId = null, WorkOrderStatus? status = null, WorkPriority? priority = null,
         WorkMeasure? measure = null, bool? today = null, DateOnly? from = null, DateOnly? to = null)
     {
+        QueryValues.Check(("format", format));
         var file = await service.ExportAsync(
             http.GetSession(),
             FilterOf(facilityId, teamId, assigneeId, workTypeId, status, priority, measure, today, from, to), format,
@@ -73,8 +74,11 @@ internal static class ReportEndpoints
 
     private static WorkOrderFilter FilterOf(
         Guid? facilityId, Guid? teamId, Guid? assigneeId, Guid? workTypeId, WorkOrderStatus? status,
-        WorkPriority? priority, WorkMeasure? measure, bool? today, DateOnly? from, DateOnly? to) =>
-        new(
+        WorkPriority? priority, WorkMeasure? measure, bool? today, DateOnly? from, DateOnly? to)
+    {
+        QueryValues.Check(("status", status), ("priority", priority), ("measure", measure));
+        return new WorkOrderFilter(
             Status: status, Priority: priority, FacilityId: facilityId, TeamId: teamId, AssigneeId: assigneeId,
             WorkTypeId: workTypeId, Measure: measure, Period: WorkPeriod.Read(today, from, to));
+    }
 }
