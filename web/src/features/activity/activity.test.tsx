@@ -39,6 +39,19 @@ test('each row says what happened, who did it and when at the site', async () =>
   expect(asset.getByText('–')).toBeInTheDocument();
 });
 
+test.each([
+  ['work_order.commented', 'Comment written'],
+  ['work_order.pdf_sent', 'PDF sent'],
+  ['work_order.recurrence_set', 'Repetition set'],
+  ['work_order.recurrence_stopped', 'Repetition stopped'],
+  ['work_order.recurrence_ended', 'Repetition ended'],
+  ['work_order.recurred', 'Made by a repetition'],
+  ['work_order.escalated', 'Escalated'],
+])('%s has a text of its own', async (action, text) => {
+  await openApp('/activity', activity({ [LIST]: () => ({ items: ACTIVITIES.map((item) => ({ ...item, action })), total: ACTIVITIES.length }) }));
+  expect((await rowOf(PUMP_CHECK.title)).getByText(text)).toBeInTheDocument();
+});
+
 test('the filters of the address go to the server', async () => {
   const server = activity();
   await openApp(`/activity?site=${SITE.id}&person=${BORA.id}&from=2027-01-03&to=2027-01-04&page=2`, server);
