@@ -86,7 +86,7 @@ public sealed class WorkOrderService(
             events.Audit("work_order.created", WorkOrder.Subject, created.Id, active.UserId, assignment);
             idempotency.Complete(key, $"{collection}/{created.Id}");
             await context.SaveChangesAsync(token);
-            return await reader.DescribeAsync(created, grants, token);
+            return await reader.DescribeAsync(created, grants, active.UserId, token);
         }, cancellationToken);
     }
 
@@ -149,7 +149,7 @@ public sealed class WorkOrderService(
 
     private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
 
-    private Task<WorkOrderDetails> ChangeAsync(
+    internal Task<WorkOrderDetails> ChangeAsync(
         ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
         Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken)
     {
@@ -178,7 +178,7 @@ public sealed class WorkOrderService(
             row.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
-            return await reader.DescribeAsync(row, grants, token);
+            return await reader.DescribeAsync(row, grants, active.UserId, token);
         }, cancellationToken);
     }
 

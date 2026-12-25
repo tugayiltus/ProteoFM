@@ -10,7 +10,7 @@ import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
-import { DRIP, PUMP_CHECK, WORK_HISTORY, workItem } from '../../../test/workOrders';
+import { CAN, DRIP, ECE, PUMP_CHECK, WORK_HISTORY, workItem } from '../../../test/workOrders';
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/work-orders`;
@@ -34,6 +34,7 @@ const work = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
   [`GET ${ORG}/assets/${BOOSTER.id}`]: () => BOOSTER,
   [`GET ${ORG}/teams`]: () => ({ items: TEAMS, total: TEAMS.length }),
   [`GET ${ORG}/departments`]: () => ({ items: [], total: 0 }),
+  [`GET ${ORG}/work-orders/assignees`]: () => ({ items: [CAN, ECE], total: 2 }),
   ...more,
 });
 
@@ -264,4 +265,65 @@ test('a cancellation needs a reason', async () => {
   await user.click(dialog.getByRole('button', { name: 'Cancel the work order' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(server.sent(cancel)).toEqual([{ version: 4, reason: 'Not needed any more' }]);
+});
+
+test('a planner gives the work to a technician of the site', async () => {
+  const server = work({ [`PUT ${ONE}/assignment`]: () => ({ ...PUMP_CHECK, assignee: ECE, status: 'Assigned', version: 5 }) });
+  const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
+  await user.click(await screen.findByRole('button', { name: 'Assign the work' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Assign the work' }));
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Person/ }), ECE.name);
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(`PUT ${ONE}/assignment`)).toEqual([
+    { version: 4, assigneeId: ECE.id, teamId: NIGHT.id, departmentId: null },
+  ]));
+  expect(new URLSearchParams(server.asked(`GET ${ORG}/work-orders/assignees`)[0]).get('facilityId')).toBe(SITE.id);
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+
+test('the history names the person before and after', async () => {
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work());
+  const history = within(await screen.findByRole('table', { name: 'History' }));
+  expect(history.getByText('Work assigned')).toBeInTheDocument();
+  expect(history.getByText('From Can Demir to Ece Arslan')).toBeInTheDocument();
+});
+
+test('a planner sees that the person can no longer do the work', async () => {
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work({ [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, assignee: { ...CAN, isActive: false } }) }));
+  expect(await screen.findByText('Can Demir (no longer a technician here)')).toBeInTheDocument();
+});
+
+test('a technician takes work out of the queue', async () => {
+  let taken = false;
+  const own = { ...PUMP_CHECK, canEdit: false, canCancel: false, canAssign: false, canClaim: true };
+  const server = work({
+    'GET /me': may(TECHNICIAN),
+    [`GET ${ONE}`]: () => (taken ? { ...own, canClaim: false, assignee: CAN, status: 'Assigned', version: 5 } : own),
+    [`POST ${ONE}/claim`]: () => {
+      taken = true;
+      return own;
+    },
+  });
+  const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
+  await user.click(await screen.findByRole('button', { name: 'Take this work' }));
+  expect(await screen.findByText(CAN.name)).toBeInTheDocument();
+  expect(server.sent(`POST ${ONE}/claim`)).toEqual([{ version: 4 }]);
+  expect(screen.queryByRole('button', { name: 'Take this work' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Assign the work' })).not.toBeInTheDocument();
+});
+
+test('whoever comes second learns that the work is taken', async () => {
+  let taken = false;
+  const server = work({
+    'GET /me': may(TECHNICIAN),
+    [`GET ${ONE}`]: () => (taken ? problem(404, 'not_found') : { ...PUMP_CHECK, canClaim: true }),
+    [`POST ${ONE}/claim`]: () => {
+      taken = true;
+      return problem(409, 'work_order.wrong_status');
+    },
+  });
+  const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
+  await user.click(await screen.findByRole('button', { name: 'Take this work' }));
+  await expectAlert('This work is no longer waiting in the queue.');
+  expect(screen.queryByRole('button', { name: 'Take this work' })).not.toBeInTheDocument();
 });

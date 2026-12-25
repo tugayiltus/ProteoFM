@@ -957,6 +957,16 @@
     "withdrawn": "Talep geri çekildi",
     "entered": "İş emri girildi",
     "updated": "İş emri değişti",
-    "cancelled": "İş emri iptal edildi"
+    "cancelled": "İş emri iptal edildi",
+    "assign": "İşi ata",
+    "assigned": "İş atandı",
+    "claimed": "İş kuyruktan alındı",
+    "movedFromTo": "Önce: {{from}}, şimdi: {{to}}",
+    "movedTo": "Atanan: {{to}}",
+    "movedFrom": "Atama kaldırıldı: {{from}}",
+    "claim": "Bu işi üstlen",
+    "taken": "Bu iş artık kuyrukta beklemiyor.",
+    "findTechnician": "Teknisyen ara",
+    "formerTechnician": "{{name}} (artık burada teknisyen değil)"
   }
 }

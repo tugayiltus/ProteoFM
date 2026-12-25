@@ -14,7 +14,7 @@ import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people'
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
-import { DRIP, PUMP_CHECK, WORK_HISTORY, workItem } from '../test/workOrders';
+import { CAN, DRIP, ECE, PUMP_CHECK, WORK_HISTORY, workItem } from '../test/workOrders';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
@@ -90,6 +90,7 @@ export function server(locale = 'en') {
   }
   const work = `/orgs/${NORTH.id}/work-orders`;
   api.on({ [`GET ${work}`]: () => ({ items: [PUMP_CHECK, DRIP].map(workItem), total: 60 }) });
+  api.on({ [`GET ${work}/assignees`]: () => ({ items: [CAN, ECE], total: 2 }) });
   for (const one of [PUMP_CHECK, DRIP]) {
     api.on({ [`GET ${work}/${one.id}`]: () => one, [`GET ${work}/${one.id}/history`]: () => ({ items: WORK_HISTORY, total: 60 }) });
     for (const { id } of one.files) {

@@ -359,7 +359,11 @@ connection shows.
 - **Due date:** list and page show it in the time zone of the site.
 - **Page:** state, planning, the work, photos and history. Changing and cancelling show only when the server allows them.
 - **Cancelling:** needs a reason, which stays on the page.
-- **Tests:** `workOrders.test.tsx`, `workOrders.spec.ts`, `screens.spec.ts`, `WorkOrderTests`.
+- **Assigning:** a planner chooses a person, a team or a department. Only active technicians of the site are offered. A new
+  person starts from the beginning. The history names the person before and after.
+- **Taking work:** a technician takes open work out of a queue. Whoever comes second learns that it is gone.
+- **Former technician:** the page says so when the person can no longer do work at the site.
+- **Tests:** `workOrders.test.tsx`, `workOrders.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 

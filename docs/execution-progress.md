@@ -440,3 +440,18 @@ cancellation of work orders.
 - Open: choosing a person still needs `ViewMembers`. Task 6 closes this.
 
 The full check of Task 5 ended with exit code 0, with a fresh installation. Next: Task 6, assignment and queues.
+
+### Task 6, assignment and queues
+
+- `AssignmentTests` failed before the code existed (15 of 15). Five of the new page tests failed first as well. The two
+  browser tests were written after the pages.
+- Done: a planner gives work to a technician, a team, a department or nobody. A technician takes open work out of a queue.
+- Closed: choosing a person no longer needs `ViewMembers`. Work, new work and approvals offer the technicians of the site.
+- Ruling: whoever comes second to a claim gets 409 and not 404, although the work is no longer in their list. They have
+  to learn why it is gone. Only members of that queue get this answer.
+- Ruling: a change of the queue alone keeps the person and the state.
+- Ruling: a person who is no longer a technician of the site is shown as such. The work stays until a planner moves it.
+- Found in the review and fixed: a change of the queue alone was written into the history as a move of the person.
+- Five rules were broken on purpose, and the tests noticed. Review by the author, without a second reader.
+
+Full check of task 6: `tools/verify.sh` ended with exit code 0. It gave the unused space of the Docker disk back by itself for the first time.

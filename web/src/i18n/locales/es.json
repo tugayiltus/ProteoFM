@@ -966,6 +966,16 @@
     "withdrawn": "Solicitud retirada",
     "entered": "Orden de trabajo registrada",
     "updated": "Orden de trabajo modificada",
-    "cancelled": "Orden de trabajo cancelada"
+    "cancelled": "Orden de trabajo cancelada",
+    "assign": "Asignar el trabajo",
+    "assigned": "Trabajo asignado",
+    "claimed": "Trabajo tomado de la cola",
+    "movedFromTo": "De {{from}} a {{to}}",
+    "movedTo": "A {{to}}",
+    "movedFrom": "Retirado a {{from}}",
+    "claim": "Tomar este trabajo",
+    "taken": "Este trabajo ya no espera en la cola.",
+    "findTechnician": "Buscar un técnico",
+    "formerTechnician": "{{name}} (ya no es técnico aquí)"
   }
 }

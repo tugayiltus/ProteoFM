@@ -966,6 +966,16 @@
     "withdrawn": "Demande retirée",
     "entered": "Ordre de travail saisi",
     "updated": "Ordre de travail modifié",
-    "cancelled": "Ordre de travail annulé"
+    "cancelled": "Ordre de travail annulé",
+    "assign": "Attribuer le travail",
+    "assigned": "Travail attribué",
+    "claimed": "Travail pris dans la file",
+    "movedFromTo": "De {{from}} à {{to}}",
+    "movedTo": "À {{to}}",
+    "movedFrom": "Retiré à {{from}}",
+    "claim": "Prendre ce travail",
+    "taken": "Ce travail n’attend plus dans la file.",
+    "findTechnician": "Chercher un technicien",
+    "formerTechnician": "{{name}} (n’est plus technicien ici)"
   }
 }

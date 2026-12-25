@@ -957,6 +957,16 @@
     "withdrawn": "Request withdrawn",
     "entered": "Work order entered",
     "updated": "Work order changed",
-    "cancelled": "Work order cancelled"
+    "cancelled": "Work order cancelled",
+    "assign": "Assign the work",
+    "assigned": "Work assigned",
+    "claimed": "Work taken from the queue",
+    "movedFromTo": "From {{from}} to {{to}}",
+    "movedTo": "To {{to}}",
+    "movedFrom": "Taken from {{from}}",
+    "claim": "Take this work",
+    "taken": "This work is no longer waiting in the queue.",
+    "findTechnician": "Find a technician",
+    "formerTechnician": "{{name}} (no longer a technician here)"
   }
 }

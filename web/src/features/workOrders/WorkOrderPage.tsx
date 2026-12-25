@@ -20,7 +20,9 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
 import { Photos } from '../requests/Photos';
 import { typeName } from '../workCatalog/workCatalog';
+import { AssignDialog } from './AssignDialog';
 import { CancelDialog } from './CancelDialog';
+import { ClaimButton } from './ClaimButton';
 import {
   editWorkOrderAddress, STATUS_COLORS, useWorkOrder, useWorkOrderHistory, WORK_ORDERS_ADDRESS,
   type WorkOrderDetails, type WorkOrderHistoryItem,
@@ -31,8 +33,20 @@ const CELL_WIDTH = 140;
 const ACTIONS = {
   'request.created': 'requested', 'request.approved': 'approved', 'request.rejected': 'rejected', 'request.cancelled': 'withdrawn',
   'work_order.created': 'entered', 'work_order.updated': 'updated', 'work_order.cancelled': 'cancelled',
+  'work_order.assigned': 'assigned', 'work_order.claimed': 'claimed',
 } as const;
 const isKnown = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
+
+/** Who had the work and who got it. Whoever took it out of a queue already stands beside it. */
+function Move({ item: { action, fromName, toName } }: { item: WorkOrderHistoryItem }) {
+  const { t } = useTranslation();
+  if (action !== 'work_order.assigned' || (!fromName && !toName)) {
+    return null;
+  }
+
+  const text = fromName && toName ? 'movedFromTo' : toName ? 'movedTo' : 'movedFrom';
+  return <Text color="secondary">{t(`workOrders.${text}`, { from: fromName, to: toName })}</Text>;
+}
 
 function History({ id }: { id: string }) {
   const { t } = useTranslation();
@@ -51,7 +65,12 @@ function History({ id }: { id: string }) {
           columns={[
             {
               key: 'action', header: t('assets.change'), width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ action }) => <Text>{t(`workOrders.${isKnown(action) ? ACTIONS[action] : 'updated'}`)}</Text>,
+              renderCell: (item) => (
+                <VStack>
+                  <Text>{t(`workOrders.${isKnown(item.action) ? ACTIONS[item.action] : 'updated'}`)}</Text>
+                  <Move item={item} />
+                </VStack>
+              ),
             },
             {
               key: 'actorName', header: t('members.person'), width: proportional(1, { minWidth: CELL_WIDTH }),
@@ -88,7 +107,9 @@ function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           {estimateMinutes !== null && (
             <MetadataListItem label={t('workOrders.estimate')}>{`${estimateMinutes} ${t('workOrders.minutes')}`}</MetadataListItem>
           )}
-          <MetadataListItem label={t('approvals.person')}>{assignee?.name ?? t('people.nobody')}</MetadataListItem>
+          <MetadataListItem label={t('approvals.person')}>
+            {assignee ? (assignee.isActive ? assignee.name : t('workOrders.formerTechnician', { name: assignee.name })) : t('people.nobody')}
+          </MetadataListItem>
           {team && <MetadataListItem label={t('approvals.team')}>{team.name}</MetadataListItem>}
           {department && <MetadataListItem label={t('departments.department')}>{department.name}</MetadataListItem>}
         </MetadataList>
@@ -125,22 +146,26 @@ export default function WorkOrderPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();
   const { data, error } = useWorkOrder(id);
-  const [isCancelling, setIsCancelling] = useState(false);
+  const [open, setOpen] = useState<'assign' | 'cancel' | null>(null);
+  const close = () => setOpen(null);
   return (
     <Page
       title={data?.title ?? t('workOrders.title')}
       actions={(
         <>
+          {data?.canAssign && <Button label={t('workOrders.assign')} onClick={() => setOpen('assign')} />}
           {data?.canEdit && <Button label={t('departments.edit')} href={editWorkOrderAddress(id)} />}
-          {data?.canCancel && <Button label={t('workOrders.cancel')} onClick={() => setIsCancelling(true)} />}
+          {data?.canCancel && <Button label={t('workOrders.cancel')} onClick={() => setOpen('cancel')} />}
           <Link href={WORK_ORDERS_ADDRESS}>{t('workOrders.all')}</Link>
         </>
       )}
     >
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
+      {data && <ClaimButton workOrder={data} isOffered={data.canClaim && !error} />}
       {data && <Details workOrder={data} />}
-      {data && isCancelling && <CancelDialog workOrder={data} onClose={() => setIsCancelling(false)} />}
+      {data && open === 'assign' && <AssignDialog workOrder={data} onClose={close} />}
+      {data && open === 'cancel' && <CancelDialog workOrder={data} onClose={close} />}
     </Page>
   );
 }

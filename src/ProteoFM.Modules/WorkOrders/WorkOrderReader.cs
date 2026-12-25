@@ -49,6 +49,8 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="InternalNote">What only the organization reads.</param>
 /// <param name="CanEdit">True when this person may change it in its present state.</param>
 /// <param name="CanCancel">True when this person may cancel it in its present state.</param>
+/// <param name="CanAssign">True when this person may give it to somebody else in its present state.</param>
+/// <param name="CanClaim">True when this person may take it out of the queue.</param>
 /// <param name="Version">Has to come back with a change.</param>
 public sealed record WorkOrderDetails(
     Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, Guid FacilityId, string TimeZone, Guid? LocationId,
@@ -56,14 +58,19 @@ public sealed record WorkOrderDetails(
     WorkPriority Priority, string Title, string Description, DateTimeOffset? DueAt, int? EstimateMinutes,
     PersonItem? Assignee, NamedReference? Team, NamedReference? Department, string? CreatedByName,
     DateTimeOffset CreatedAt, DateTimeOffset? DecidedAt, string? RequesterMessage, string? InternalNote,
-    string? CancelReason, IReadOnlyList<PortalFile> Files, bool CanEdit, bool CanCancel, int Version);
+    string? CancelReason, IReadOnlyList<PortalFile> Files, bool CanEdit, bool CanCancel, bool CanAssign,
+    bool CanClaim, int Version);
 
 /// <summary>One event in the life of a work order. The name is null when the person is not a member any more.</summary>
-public sealed record WorkOrderHistoryItem(Guid Id, string Action, string? ActorName, DateTimeOffset OccurredAt);
+/// <param name="FromName">Who had the work before an assignment.</param>
+/// <param name="ToName">Who got it with the assignment.</param>
+public sealed record WorkOrderHistoryItem(
+    Guid Id, string Action, string? ActorName, DateTimeOffset OccurredAt, string? FromName, string? ToName);
 
 /// <summary>Reads work orders. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
 public sealed class WorkOrderReader(
-    ProteoDbContext context, OrganizationAccess access, LocationReader locations, PersonDirectory people)
+    ProteoDbContext context, OrganizationAccess access, LocationReader locations, PersonDirectory people,
+    AssignmentRules rules)
 {
     public Task<Page<WorkOrderItem>> ListAsync(
         ActiveSession active, WorkOrderFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -89,7 +96,8 @@ public sealed class WorkOrderReader(
         return access.ExecuteForMemberAsync(
             active,
             async (grants, token) =>
-                await DescribeAsync(await FindAsync(grants, active.UserId, id, token), grants, token),
+                await DescribeAsync(
+                    await FindAsync(grants, active.UserId, id, token), grants, active.UserId, token),
             cancellationToken);
     }
 
@@ -106,13 +114,25 @@ public sealed class WorkOrderReader(
                 .Where(row => row.SubjectType == WorkOrder.Subject && row.SubjectId == work.Id);
             var found = await rows.OrderByDescending(row => row.OccurredAt).ThenByDescending(row => row.Id)
                 .Skip(page.Offset).Take(page.Size)
-                .Select(row => new WorkOrderHistoryItem(
-                    row.Id, row.Action,
-                    context.MemberProfiles.Where(profile => profile.UserId == row.ActorUserId)
+                .Select(row => new
+                {
+                    row.Id,
+                    row.Action,
+                    ActorName = context.MemberProfiles.Where(profile => profile.UserId == row.ActorUserId)
                         .Select(profile => profile.DisplayName).FirstOrDefault(),
-                    row.OccurredAt))
+                    row.OccurredAt,
+                    row.Details,
+                })
                 .ToListAsync(token);
-            return new Page<WorkOrderHistoryItem>(found, await rows.CountAsync(token));
+            var moves = found.ToDictionary(row => row.Id, row => AssignmentRecord.Read(row.Details));
+            var ids = moves.Values.SelectMany(move => new[] { move.FromId, move.ToId }).OfType<Guid>().Distinct();
+            var names = (await people.ReadAsync([.. ids], token)).ToDictionary(person => person.Id, person => person.Name);
+            string? NameOf(Guid? person) => person is { } known ? names.GetValueOrDefault(known) : null;
+            return new Page<WorkOrderHistoryItem>(
+                [.. found.Select(row => new WorkOrderHistoryItem(
+                    row.Id, row.Action, row.ActorName, row.OccurredAt, NameOf(moves[row.Id].FromId),
+                    NameOf(moves[row.Id].ToId)))],
+                await rows.CountAsync(token));
         }, cancellationToken);
     }
 
@@ -140,13 +160,19 @@ public sealed class WorkOrderReader(
                                 member.DepartmentId == row.DepartmentId && mine.Contains(member.MembershipId)))))));
     }
 
+    /// <summary>The work that a member's teams and departments hold, whatever its state and whoever does it.</summary>
+    internal IQueryable<WorkOrder> InQueuesOf(Guid membershipId) => context.WorkOrders.Where(row =>
+        context.TeamMembers.Any(member => member.TeamId == row.TeamId && member.MembershipId == membershipId)
+        || context.DepartmentMembers.Any(member =>
+            member.DepartmentId == row.DepartmentId && member.MembershipId == membershipId));
+
     internal async Task<WorkOrder> FindAsync(
         IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
         await Visible(grants, userId).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
         ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
 
     internal async Task<WorkOrderDetails> DescribeAsync(
-        WorkOrder row, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+        WorkOrder row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var place = row.LocationId ?? row.FacilityId;
         var paths = await locations.PathAsync([place], cancellationToken);
@@ -166,19 +192,32 @@ public sealed class WorkOrderReader(
         var assignee = row.AssigneeId is { } assigneeId
             ? (await people.ReadAsync([assigneeId], cancellationToken)).SingleOrDefault()
             : null;
+        if (assignee is not null)
+        {
+            // Somebody who is no longer a technician here cannot open the work any more. The planner has to see that.
+            var canWork = await rules.TechniciansOf(row.FacilityId).AnyAsync(
+                member => member.Id == assignee.Id, cancellationToken);
+            assignee = assignee with { IsActive = canWork };
+        }
+
         var creator = await context.MemberProfiles.Where(profile => profile.UserId == row.CreatedBy)
             .Select(profile => profile.DisplayName).FirstOrDefaultAsync(cancellationToken);
         var files = await context.Files.Where(file => file.WorkOrderId == row.Id)
             .OrderBy(file => file.CreatedAt).ThenBy(file => file.Id)
             .Select(file => new PortalFile(file.Id, file.Name, file.Size)).ToListAsync(cancellationToken);
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
+        var claims = WorkOrderRules.Allows(row.Status, WorkOrderAction.Claim)
+            && AssignmentRules.IsTechnician(grants, row.FacilityId)
+            && await InQueuesOf(await MembershipsOf(userId).SingleAsync(cancellationToken))
+                .AnyAsync(work => work.Id == row.Id, cancellationToken);
         return new WorkOrderDetails(
             row.Id, row.Number, row.IsRequest, row.Status, row.FacilityId, zone, row.LocationId,
             [.. paths[place].Select(step => step.Name)], asset, category, type, row.Priority, row.Title, row.Description,
             row.DueAt, row.EstimateMinutes, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
             row.RequesterMessage, row.InternalNote, row.CancelReason, files,
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
-            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel), row.Version);
+            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),
+            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign), claims, row.Version);
     }
 
     /// <summary>Finds a text in the title and the description. A number such as 2026-00012 finds its record.</summary>

@@ -1844,6 +1844,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderAssignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AssignWorkOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ClaimWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -2136,6 +2184,16 @@ export interface components {
             name: string;
         };
         Assignment: {
+            /** Format: uuid */
+            assigneeId: null | string;
+            /** Format: uuid */
+            teamId: null | string;
+            /** Format: uuid */
+            departmentId: null | string;
+        };
+        AssignmentChange: {
+            /** Format: int32 */
+            version: number;
             /** Format: uuid */
             assigneeId: null | string;
             /** Format: uuid */
@@ -2727,6 +2785,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfPersonItem: {
+            items: components["schemas"]["PersonItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfPortalRequestItem: {
             items: components["schemas"]["PortalRequestItem"][];
             /** Format: int32 */
@@ -3017,6 +3080,10 @@ export interface components {
             /** Format: int32 */
             estimateMinutes: null | number;
         };
+        WorkOrderClaim: {
+            /** Format: int32 */
+            version: number;
+        };
         WorkOrderDetails: {
             /** Format: uuid */
             id: string;
@@ -3053,6 +3120,8 @@ export interface components {
             files: components["schemas"]["PortalFile"][];
             canEdit: boolean;
             canCancel: boolean;
+            canAssign: boolean;
+            canClaim: boolean;
             /** Format: int32 */
             version: number;
         };
@@ -3065,6 +3134,8 @@ export interface components {
             actorName: null | string;
             /** Format: date-time */
             occurredAt: string;
+            fromName: null | string;
+            toName: null | string;
         };
         WorkOrderItem: {
             /** Format: uuid */
@@ -6474,6 +6545,87 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["WorkOrderCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    ListWorkOrderAssignees: {
+        parameters: {
+            query: {
+                facilityId: string;
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPersonItem"];
+                };
+            };
+        };
+    };
+    AssignWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    ClaimWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderClaim"];
             };
         };
         responses: {

@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import type { Form } from '../../shell/useForm';
 import type { Entry } from '../assets/assets';
-import type { PersonItem } from '../members/PeoplePicker';
 import type { TargetName } from './workOrders';
 
+interface Target { person: Entry | null; team: Entry | null; department: Entry | null }
+
+const NOBODY: Target = { person: null, team: null, department: null };
+
 /** Who shall do the work. The choice lives here, so that it stays when the fields are hidden for a while. */
-export function useTarget(set: Form<TargetName>['set']) {
-  const [person, setPerson] = useState<PersonItem | null>(null);
-  const [team, setTeam] = useState<Entry | null>(null);
-  const [department, setDepartment] = useState<Entry | null>(null);
-  const choosePerson = (next: PersonItem | null) => {
+export function useTarget(set: Form<TargetName>['set'], initial = NOBODY) {
+  const [person, setPerson] = useState(initial.person);
+  const [team, setTeam] = useState(initial.team);
+  const [department, setDepartment] = useState(initial.department);
+  const choosePerson = (next: Entry | null) => {
     setPerson(next);
     set('assigneeId', next?.id ?? '');
   };

@@ -10,6 +10,7 @@ import { chooseEntry, rowOf } from '../../../test/queries';
 import { WAITING } from '../../../test/requests';
 import { TEAMS } from '../../../test/teams';
 import { INSPECTION, SERVICE_REQUEST, WATER, WORK_TYPES } from '../../../test/workCatalog';
+import { ECE } from '../../../test/workOrders';
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/approvals`;
@@ -23,6 +24,7 @@ const queue = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
   [`GET ${ORG}/locations/tree`]: () => TREE,
   [`GET ${ORG}/request-categories`]: () => ({ items: [WATER], total: 1 }),
   [`GET ${ORG}/work-types`]: () => ({ items: WORK_TYPES, total: WORK_TYPES.length }),
+  [`GET ${ORG}/work-orders/assignees`]: () => ({ items: [ECE], total: 1 }),
   [`GET ${ORG}/teams`]: () => ({ items: TEAMS, total: TEAMS.length }),
   [`GET ${ORG}/departments`]: () => ({ items: [], total: 0 }),
   ...more,
@@ -65,21 +67,21 @@ test('the filter offers every category, also those of a later answer', async () 
   await waitFor(() => expect(app.address()).toBe('/operations/approvals?category=category-100'));
 });
 
-test('the decision shows similar records and approves with priority, type and team', async () => {
+test('the decision shows similar records and approves with priority, type, person and team', async () => {
   const server = queue({ [APPROVE]: () => ({ id: WAITING.id, number: WAITING.number, status: 'Open', version: 2 }) });
   const app = await openApp('/operations/approvals', server);
   const dialog = await decide(app);
   expect(within(dialog.getByRole('list', { name: 'Similar records' })).getByText('Pump is loud')).toBeInTheDocument();
-  expect(dialog.queryByText('Person')).toBeNull();
   const type = dialog.getByRole('combobox', { name: /^Work type/ });
   await app.user.clear(type);
   await app.user.type(type, 'Inspection');
   await app.user.click(await screen.findByRole('option', { name: 'Inspection', hidden: true }));
+  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Person/ }), ECE.name);
   await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Team/ }), TEAMS[0]?.name ?? '');
   await app.user.type(dialog.getByRole('textbox', { name: /^Message/ }), 'Tomorrow');
   await app.user.click(dialog.getByRole('button', { name: 'Approve' }));
   await waitFor(() => expect(server.sent(APPROVE)).toEqual([{
-    version: 1, priority: 'VeryHigh', workTypeId: INSPECTION.id, assignment: { assigneeId: null, teamId: TEAMS[0]?.id, departmentId: null },
+    version: 1, priority: 'VeryHigh', workTypeId: INSPECTION.id, assignment: { assigneeId: ECE.id, teamId: TEAMS[0]?.id, departmentId: null },
     message: 'Tomorrow', internalNote: null,
   }]));
   await waitFor(() => expect(screen.queryByRole('dialog', { name: WAITING.title })).toBeNull());

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
+using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -17,6 +18,9 @@ internal static class WorkOrderEndpoints
         group.MapPut("/{id:guid}", UpdateAsync).WithName("UpdateWorkOrder");
         group.MapGet("/{id:guid}/history", ReadHistoryAsync).WithName("GetWorkOrderHistory");
         group.MapPost("/{id:guid}/cancel", CancelAsync).WithName("CancelWorkOrder");
+        group.MapGet("/assignees", ListAssigneesAsync).WithName("ListWorkOrderAssignees");
+        group.MapPut("/{id:guid}/assignment", AssignAsync).WithName("AssignWorkOrder");
+        group.MapPost("/{id:guid}/claim", ClaimAsync).WithName("ClaimWorkOrder");
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/work-orders";
@@ -63,5 +67,25 @@ internal static class WorkOrderEndpoints
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.CancelAsync(
             http.GetSession(), id, cancellation, WriteKeys.Read(http.Request, $"CancelWorkOrder:{id}", cancellation),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<Page<PersonItem>>> ListAssigneesAsync(
+        Guid facilityId, HttpContext http, AssignmentService service, CancellationToken cancellationToken,
+        string? search = null, int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await service.ListAssigneesAsync(
+            http.GetSession(), facilityId, search, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> AssignAsync(
+        Guid id, AssignmentChange change, HttpContext http, AssignmentService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.AssignAsync(
+            http.GetSession(), id, change, WriteKeys.Read(http.Request, $"AssignWorkOrder:{id}", change),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> ClaimAsync(
+        Guid id, WorkOrderClaim claim, HttpContext http, AssignmentService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ClaimAsync(
+            http.GetSession(), id, claim, WriteKeys.Read(http.Request, $"ClaimWorkOrder:{id}", claim),
             $"{Collection(http)}/{id}", cancellationToken));
 }

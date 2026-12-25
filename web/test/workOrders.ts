@@ -17,14 +17,14 @@ export const PUMP_CHECK: WorkOrderDetails = {
   workType: { id: INSPECTION.id, key: INSPECTION.key, name: INSPECTION.name }, priority: 'High', title: 'Check the pump',
   description: 'Measure the pressure.', dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45, assignee: null, team: { id: NIGHT.id, name: NIGHT.name },
   department: null, createdByName: 'Ada Yılmaz', createdAt: '2026-12-24T09:00:00Z', decidedAt: null, requesterMessage: null, internalNote: null,
-  cancelReason: null, files: [], canEdit: true, canCancel: true, version: 4,
+  cancelReason: null, files: [], canEdit: true, canCancel: true, canAssign: true, canClaim: false, version: 4,
 };
 /** Work that came from a request and has ended. */
 export const DRIP: WorkOrderDetails = {
   ...PUMP_CHECK, id: id('e202'), number: '2026-00012', isRequest: true, status: 'Cancelled', category: { id: WATER.id, name: WATER.name }, asset: null,
   title: 'Water on the floor', dueAt: null, estimateMinutes: null, team: null, createdByName: 'Bora Kaya', requesterMessage: 'We come today.',
   internalNote: 'Bring a mop.', cancelReason: 'The pipe was replaced.', files: [{ id: id('e2f1'), name: 'floor.jpg', size: 120_000 }],
-  canEdit: false, canCancel: false, version: 6,
+  canEdit: false, canCancel: false, canAssign: false, version: 6,
 };
 export const workItem = (one: WorkOrderDetails): WorkOrderItem => ({
   id: one.id, number: one.number, isRequest: one.isRequest, status: one.status, priority: one.priority, title: one.title, place: one.place,
@@ -33,6 +33,11 @@ export const workItem = (one: WorkOrderDetails): WorkOrderItem => ({
 });
 
 export const WORK_HISTORY: WorkOrderHistoryItem[] = [
-  { id: id('e2a2'), action: 'work_order.updated', actorName: 'Bora Kaya', occurredAt: '2026-12-24T10:00:00Z' },
-  { id: id('e2a1'), action: 'work_order.created', actorName: null, occurredAt: '2026-12-24T09:00:00Z' },
+  { id: id('e2a3'), action: 'work_order.assigned', actorName: 'Bora Kaya', occurredAt: '2026-12-24T11:00:00Z', fromName: 'Can Demir', toName: 'Ece Arslan' },
+  { id: id('e2a2'), action: 'work_order.updated', actorName: 'Bora Kaya', occurredAt: '2026-12-24T10:00:00Z', fromName: null, toName: null },
+  { id: id('e2a1'), action: 'work_order.created', actorName: null, occurredAt: '2026-12-24T09:00:00Z', fromName: null, toName: null },
 ];
+
+/** A technician of the site. */
+export const CAN = { id: id('e301'), name: 'Can Demir', isActive: true };
+export const ECE = { id: id('e302'), name: 'Ece Arslan', isActive: true };

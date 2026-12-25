@@ -957,6 +957,16 @@
     "withdrawn": "Meldung zurückgezogen",
     "entered": "Arbeitsauftrag erfasst",
     "updated": "Arbeitsauftrag geändert",
-    "cancelled": "Arbeitsauftrag storniert"
+    "cancelled": "Arbeitsauftrag storniert",
+    "assign": "Arbeit zuweisen",
+    "assigned": "Arbeit zugewiesen",
+    "claimed": "Arbeit aus der Warteschlange übernommen",
+    "movedFromTo": "Von {{from}} an {{to}}",
+    "movedTo": "An {{to}}",
+    "movedFrom": "{{from}} entzogen",
+    "claim": "Diese Arbeit übernehmen",
+    "taken": "Diese Arbeit wartet nicht mehr in der Warteschlange.",
+    "findTechnician": "Techniker suchen",
+    "formerTechnician": "{{name}} (hier nicht mehr als Techniker tätig)"
   }
 }
