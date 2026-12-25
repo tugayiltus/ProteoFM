@@ -74,6 +74,9 @@ public static class AccessRules
             matching.Contains(null) ? null : [.. matching.OfType<Guid>().Distinct().Order()]);
     }
 
+    internal static List<Role> RolesWith(Permission permission) =>
+        [.. RolePermissions.Where(role => role.Value.Contains(permission)).Select(role => role.Key)];
+
     /// <summary>Lists every permission that the grants give, with its scope.</summary>
     public static IReadOnlyList<PermissionScope> Summarize(IReadOnlyCollection<Grant> grants) =>
     [

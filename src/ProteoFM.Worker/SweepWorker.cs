@@ -1,13 +1,15 @@
 using System.Data.Common;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Worker;
 
 /// <summary>Looks regularly for records whose time has come.</summary>
-internal sealed partial class SweepWorker(DueSweep sweep, TimeProvider clock, ILogger<SweepWorker> logger)
-    : BackgroundService
+internal sealed partial class SweepWorker(
+    DueSweep sweep, ReminderSweep reminders, RecurrenceSweep recurrences, TimeProvider clock,
+    ILogger<SweepWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
 
@@ -15,17 +17,23 @@ internal sealed partial class SweepWorker(DueSweep sweep, TimeProvider clock, IL
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            try
+            var count = 0;
+            foreach (var run in (Func<CancellationToken, Task<int>>[])[sweep.RunAsync, reminders.RunAsync, recurrences.RunAsync])
             {
-                if (await sweep.RunAsync(stoppingToken) > 0)
+                try
                 {
-                    continue;
+                    count += await run(stoppingToken);
+                }
+                catch (Exception error) when (error is DbException or InvalidOperationException { InnerException: DbException })
+                {
+                    // The database can restart. What is due stays due, and the other kinds do not wait for this one.
+                    LogOutage(logger, error);
                 }
             }
-            catch (Exception error) when (error is DbException or InvalidOperationException { InnerException: DbException })
+
+            if (count > 0)
             {
-                // The database can restart. What is due stays due.
-                LogOutage(logger, error);
+                continue;
             }
 
             await Task.Delay(Interval, clock, stoppingToken);

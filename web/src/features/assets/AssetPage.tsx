@@ -30,7 +30,7 @@ import { AssetFiles } from './AssetFiles';
 import { AssetTable } from './AssetList';
 import { Waiting } from './Waiting';
 import {
-  assetAddress, copyAddress, editAddress, labelAddress, oneOf, partAddress, placeName, STATUSES, useAsset, useAssetHistory, useOrgId, useParts, useRefreshAssets,
+  assetAction, assetAddress, copyAddress, editAddress, labelAddress, oneOf, partAddress, placeName, STATUSES, useAsset, useAssetHistory, useOrgId, useParts, useRefreshAssets,
   type AssetDetails,
 } from './assets';
 import { useWriteValue } from './useWriteValue';
@@ -39,13 +39,6 @@ type Value = components['schemas']['AssetAttributeItem'];
 type HistoryItem = components['schemas']['AssetHistoryItem'];
 
 const TABS = ['technical', 'service', 'parts', 'files', 'history'] as const;
-const ACTIONS = {
-  'asset.created': 'created', 'asset.updated': 'updated', 'asset.status_changed': 'statusChanged', 'asset.deactivated': 'deactivated',
-  'asset.file_added': 'fileAdded', 'asset.file_deleted': 'fileDeleted',
-  'asset.label_created': 'labelCreated', 'asset.label_revoked': 'labelRevoked',
-  'asset.work_closed': 'workClosed', 'asset.work_reopened': 'workReopened',
-} as const;
-const isKnown = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 
 const CELL_WIDTH = 160;
 
@@ -186,7 +179,7 @@ function History({ id }: { id: string }) {
               key: 'action',
               header: t('assets.change'),
               width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ action }) => <Text>{t(`assets.${isKnown(action) ? ACTIONS[action] : 'updated'}`)}</Text>,
+              renderCell: ({ action }) => <Text>{t(`assets.${assetAction(action)}`)}</Text>,
             },
             {
               key: 'actorName',

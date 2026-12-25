@@ -10,7 +10,7 @@ import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
-import { CAN, DRIP, ECE, PUMP_CHECK, WORK_HISTORY, workItem } from '../../../test/workOrders';
+import { CAN, DRIP, ECE, MEASURED, PUMP_CHECK, WORK_HISTORY, workItem } from '../../../test/workOrders';
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/work-orders`;
@@ -27,6 +27,8 @@ const work = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
   [LIST]: () => ({ items: [workItem(PUMP_CHECK), workItem(DRIP)], total: 2 }),
   [`GET ${ONE}`]: () => PUMP_CHECK,
   [`GET ${ONE}/history`]: () => ({ items: WORK_HISTORY, total: WORK_HISTORY.length }),
+  [`GET ${ONE}/time-entries`]: () => ({ items: [], total: 0 }),
+  [`GET ${ONE}/files`]: () => ({ items: [], total: 0 }),
   [`GET ${ORG}/locations/tree`]: () => TREE,
   [`GET ${ORG}/work-types`]: () => ({ items: WORK_TYPES, total: WORK_TYPES.length }),
   [`GET ${ORG}/request-categories`]: () => ({ items: [WATER], total: 1 }),
@@ -54,7 +56,7 @@ async function fillIn({ user }: App) {
 test('the filters go to the server, and the days become times of the person', async () => {
   const server = work();
   await openApp(
-    `/work-orders?search=pump&show=MyTeams&status=Open&priority=High&site=${SITE.id}&team=${NIGHT.id}&from=2027-01-04&until=2027-01-05`,
+    `/work-orders?search=pump&show=MyTeams&status=Open&priority=High&site=${SITE.id}&team=${NIGHT.id}&dueFrom=2027-01-04&dueUntil=2027-01-05`,
     server,
   );
   await rowOf(PUMP_CHECK.title);
@@ -76,9 +78,38 @@ test('work without a person is a choice of its own', async () => {
 
 test('a filter that the address invents is left out', async () => {
   const server = work();
-  await openApp('/work-orders?show=Everybody&status=PendingApproval&from=2027-02-31', server);
+  await openApp('/work-orders?site=main&team=7&type=pump&show=Everybody&status=PendingApproval&dueFrom=2027-02-31&measure=Everything&today=no&from=2027-02-31', server);
   await rowOf(PUMP_CHECK.title);
   expect([...new URLSearchParams(server.asked(LIST)[0]).keys()].sort()).toEqual(['page', 'pageSize']);
+});
+
+test('the filters of a figure go to the server, are shown and can be taken away one by one', async () => {
+  const server = work();
+  const { address, user } = await openApp(`/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05&page=2`, server);
+  const filters = within(await screen.findByRole('group', { name: 'Also filtered by' }));
+  expect(await filters.findByText('Inspection')).toBeInTheDocument();
+  expect(filters.getByText('Jan 4, 2027 to Jan 5, 2027')).toBeInTheDocument();
+  expect(Object.fromEntries(new URLSearchParams(server.asked(LIST)[0]))).toMatchObject({
+    measure: 'Overdue', workTypeId: INSPECTION.id, from: '2027-01-04', to: '2027-01-05', page: '2',
+  });
+
+  await user.click(filters.getByRole('button', { name: /Overdue/ }));
+  await waitFor(() => expect(address()).toBe(`/work-orders?type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`));
+  await user.click(filters.getByRole('button', { name: /Jan 4/ }));
+  await waitFor(() => expect(address()).toBe(`/work-orders?type=${INSPECTION.id}`));
+  await user.click(filters.getByRole('button', { name: /Inspection/ }));
+  await waitFor(() => expect(address()).toBe('/work-orders'));
+  expect(screen.queryByRole('group', { name: 'Also filtered by' })).not.toBeInTheDocument();
+  expect([...new URLSearchParams(server.asked(LIST).at(-1)).keys()].sort()).toEqual(['page', 'pageSize']);
+});
+
+test('today goes to the server as today, because each site has its own', async () => {
+  const server = work();
+  await openApp('/work-orders?measure=DueToday&today=true', server);
+  await rowOf(PUMP_CHECK.title);
+  const asked = new URLSearchParams(server.asked(LIST)[0]);
+  expect([asked.get('measure'), asked.get('today'), asked.has('from')]).toEqual(['DueToday', 'true', false]);
+  expect(server.asked(`GET ${ORG}/work-types`)).toEqual([]);
 });
 
 test('the list shows who has the work and when it is due at the site', async () => {
@@ -121,7 +152,7 @@ test('new work goes to a team of the site', async () => {
   await waitFor(() => expect(app.address()).toBe(`/work-orders/${PUMP_CHECK.id}`));
   expect(server.sent(CREATE)).toEqual([{
     facilityId: SITE.id, locationId: null, assetId: null, categoryId: null, workTypeId: INSPECTION.id, priority: 'None', title: 'Clean the filter',
-    description: 'The one behind the door.', dueAt: null, estimateMinutes: null, assignment: { assigneeId: null, teamId: NIGHT.id, departmentId: null },
+    description: 'The one behind the door.', dueAt: null, estimateMinutes: null, remindAt: null, assignment: { assigneeId: null, teamId: NIGHT.id, departmentId: null },
   }]);
   expect(new URLSearchParams(server.asked(`GET ${ORG}/teams`)[0]).get('facilityId')).toBe(SITE.id);
 });
@@ -158,8 +189,39 @@ test('a change sends the version and leaves an untouched due date as it was', as
   await waitFor(() => expect(app.address()).toBe(`/work-orders/${PUMP_CHECK.id}`));
   expect(server.sent(change)).toEqual([{
     version: 4, locationId: BUILDING.id, assetId: BOOSTER.id, categoryId: null, workTypeId: INSPECTION.id, priority: 'High', title: 'Check both pumps',
-    description: PUMP_CHECK.description, dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45,
+    description: PUMP_CHECK.description, dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45, remindAt: null,
   }]);
+});
+
+test('a reminder counts at the site, and an untouched one stays as it was', async () => {
+  const change = `PUT ${ONE}`;
+  const remindAt = '2027-01-04T06:00:15Z';
+  const server = work({
+    [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, remindAt }),
+    [change]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 5 }),
+  });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  const time = await screen.findByDisplayValue(/9:00/);
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(change)).toHaveLength(1));
+  expect(server.sent(change)[0]).toMatchObject({ remindAt });
+  expect(time).toHaveAccessibleName(/Reminder/);
+});
+
+test('a new reminder is sent as a time at the site', async () => {
+  const change = `PUT ${ONE}`;
+  const server = work({
+    [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, remindAt: '2027-01-04T06:00:15Z' }),
+    [change]: () => ({ id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 5 }),
+  });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  const time = await screen.findByDisplayValue(/9:00/);
+  await app.user.clear(time);
+  await app.user.type(time, '10:15 AM');
+  await app.user.tab();
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(change)).toHaveLength(1));
+  expect(Date.parse((server.sent(change)[0] as { remindAt: string }).remindAt)).toBe(Date.parse('2027-01-04T07:15:00Z'));
 });
 
 test('a new due date counts at the site', async () => {
@@ -173,6 +235,26 @@ test('a new due date counts at the site', async () => {
   await app.user.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(server.sent(change)).toHaveLength(1));
   expect(Date.parse((server.sent(change)[0] as { dueAt: string }).dueAt)).toBe(Date.parse('2027-01-05T05:15:00Z'));
+});
+
+test.each([
+  ['a due date', 'dueAt'],
+  ['a reminder', 'remindAt'],
+] as const)('%s at which the clocks change is refused at the field', async (_, field) => {
+  const change = `PUT ${ONE}`;
+  const timeZone = 'Europe/Berlin';
+  const server = work({
+    [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, timeZone, dueAt: null, [field]: '2027-10-31T08:30:00Z' }),
+    [`GET ${ORG}/locations/tree`]: () => TREE.map((item) => ({ ...item, timeZone })),
+  });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  const time = await screen.findByDisplayValue(/9:30/);
+  await app.user.clear(time);
+  await app.user.type(time, '2:30 AM');
+  await app.user.tab();
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(await screen.findByText(/^The clocks change at this time/)).toBeInTheDocument();
+  expect(server.sent(change)).toEqual([]);
 });
 
 test('an estimate that is no whole number is not sent', async () => {
@@ -244,7 +326,8 @@ test('the page shows the work and its history', async () => {
 test('ended work shows its reason and offers no action', async () => {
   const path = `${ORG}/work-orders/${DRIP.id}`;
   await openApp(`/work-orders/${DRIP.id}`, work({
-    [`GET ${path}`]: () => DRIP, [`GET ${path}/history`]: () => ({ items: [], total: 0 }), [`GET ${ORG}/files/${DRIP.files[0]?.id}`]: () => ({}),
+    [`GET ${path}`]: () => DRIP, [`GET ${path}/history`]: () => ({ items: [], total: 0 }),
+    [`GET ${path}/time-entries`]: () => ({ items: [], total: 0 }), [`GET ${path}/files`]: () => ({ items: [], total: 0 }), [`GET ${ORG}/files/${DRIP.files[0]?.id}`]: () => ({}),
   }));
   expect(await screen.findByText('The pipe was replaced.')).toBeInTheDocument();
   expect(screen.getByText('We come today.')).toBeInTheDocument();
@@ -406,4 +489,77 @@ test('a technician has nothing to choose in the list', async () => {
   await openApp('/work-orders', work({ 'GET /me': may(TECHNICIAN) }));
   await rowOf(PUMP_CHECK.title);
   expect(screen.queryByRole('checkbox')).toBeNull();
+});
+
+const FINISHED = { ...PUMP_CHECK, status: 'PendingReview', solution: 'Pressure is right.', submittedAt: '2026-12-24T12:00:00Z', canReview: true } as const;
+
+test('a reviewer sees the time and the summary, and closes the work', async () => {
+  const close = `POST ${ONE}/close`;
+  const server = work({
+    [`GET ${ONE}`]: () => FINISHED,
+    [`GET ${ONE}/time-entries`]: () => ({ items: [MEASURED], total: 1 }),
+    [close]: () => ({ ...FINISHED, status: 'Closed', version: 5 }),
+  });
+  const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
+  expect(await screen.findByText('Pressure is right.')).toBeInTheDocument();
+  expect(await screen.findByText('25 minutes in total')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Close the work' }));
+  expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
+  expect(server.sent(close)).toEqual([{ version: 4 }]);
+});
+
+test.each([
+  ['PendingReview', 'Return the work', 'return'],
+  ['Closed', 'Reopen the work', 'reopen'],
+] as const)('%s work goes back only with a reason', async (status, name, step) => {
+  const route = `POST ${ONE}/${step}`;
+  const server = work({ [`GET ${ONE}`]: () => ({ ...FINISHED, status }), [route]: () => ({ ...FINISHED, status: 'InProgress', version: 5 }) });
+  const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
+  await user.click(await screen.findByRole('button', { name }));
+  const dialog = within(await screen.findByRole('dialog', { name }));
+  await user.click(dialog.getByRole('button', { name }));
+  const reason = dialog.getByRole('textbox', { name: /^Reason/ });
+  await waitFor(() => expect(reason).toHaveAccessibleDescription(/Fill in this field\./));
+  expect(server.sent(route)).toEqual([]);
+  await user.type(reason, 'The photo is missing.');
+  await user.click(dialog.getByRole('button', { name }));
+  await waitFor(() => expect(server.sent(route)).toEqual([{ version: 4, reason: 'The photo is missing.' }]));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+
+test.each([
+  ['PendingReview', 'Return the work', 'return'],
+  ['Closed', 'Reopen the work', 'reopen'],
+] as const)('%s work without an answer goes back with the same key', async (status, name, step) => {
+  const route = `POST ${ONE}/${step}`;
+  let current: object = { ...FINISHED, status };
+  const server = work({
+    [`GET ${ONE}`]: () => current,
+    [route]: () => {
+      throw new TypeError('The connection is lost');
+    },
+  });
+  const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
+  await user.click(await screen.findByRole('button', { name }));
+  const dialog = within(await screen.findByRole('dialog', { name }));
+  await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The pump leaks again.');
+  await user.click(dialog.getByRole('button', { name }));
+  await dialog.findByText(/^It is not certain that this was saved/);
+
+  server.on({ [route]: () => {
+    current = { ...FINISHED, status: 'InProgress', canReview: false, version: 5 };
+    return current;
+  } });
+  await user.click(dialog.getByRole('button', { name }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  const [first, second] = server.calls.filter((call) => call.route === route).map(({ headers }) => headers.get('Idempotency-Key'));
+  expect(first).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+  expect(second).toBe(first);
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+});
+
+test('whoever may not review gets no review button', async () => {
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work({ [`GET ${ONE}`]: () => ({ ...FINISHED, canReview: false }) }));
+  await screen.findByText('Pressure is right.');
+  expect(screen.queryByRole('button', { name: /^(Close|Return|Reopen) the work$/ })).not.toBeInTheDocument();
 });

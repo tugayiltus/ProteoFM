@@ -463,6 +463,165 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// A comment never changes. A person reads and marks only their own notifications and keeps only their own
+    /// preferences. The worker writes the notifications, finds the reminders of every tenant and handles each one
+    /// inside its own tenant.
+    /// </summary>
+    public const string Notifications =
+        """
+        ALTER TABLE org.work_order_comments ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_comments FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_comments
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.work_order_comments TO proteofm_api;
+
+        ALTER TABLE org.notifications ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.notifications TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, UPDATE (read_at) ON org.notifications TO proteofm_api;
+        GRANT SELECT, INSERT ON org.notifications TO proteofm_worker;
+
+        ALTER TABLE org.notification_preferences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.notification_preferences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.notification_preferences TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.notification_preferences FOR SELECT TO proteofm_worker
+            USING (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (comments, mentions, overdue, status, email)
+            ON org.notification_preferences TO proteofm_api;
+        GRANT SELECT ON org.notification_preferences TO proteofm_worker;
+
+        CREATE POLICY worker_reminders ON org.work_orders FOR SELECT TO proteofm_worker
+            USING (remind_at IS NOT NULL AND reminded_at IS NULL);
+        GRANT UPDATE (remind_at, reminded_at) ON org.work_orders TO proteofm_api;
+        GRANT UPDATE (reminded_at) ON org.work_orders TO proteofm_worker;
+        GRANT SELECT ON org.team_members, org.department_members TO proteofm_worker;
+        GRANT INSERT ON platform.outbox TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// A version that no longer counts stays as it is. The worker reads the due rules of every organization, and makes
+    /// the work inside the organization of the rule. The clock of that work copies the escalation levels.
+    /// </summary>
+    public const string Recurrence =
+        """
+        ALTER TABLE org.work_order_recurrences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_recurrences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_recurrences
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_rules_in_force_change ON org.work_order_recurrences AS RESTRICTIVE FOR UPDATE
+            USING (ended_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.work_order_recurrences FOR SELECT TO proteofm_worker
+            USING (next_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (latest_id, next_on, next_at, ended_at, outcome)
+            ON org.work_order_recurrences TO proteofm_api;
+        GRANT SELECT, UPDATE (latest_id, next_on, next_at, ended_at, outcome)
+            ON org.work_order_recurrences TO proteofm_worker;
+
+        GRANT INSERT ON org.work_orders, org.sla_periods TO proteofm_worker;
+        GRANT SELECT, INSERT, UPDATE (last) ON org.work_order_counters TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, is_active) ON org.locations, org.assets, org.teams, org.departments
+            TO proteofm_worker;
+        GRANT SELECT ON org.escalation_rule_sets TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The worker notes the last day that was made. It leaves out a category out of use, and takes the present place of
+    /// an asset.
+    /// </summary>
+    public const string RecurrenceDays =
+        """
+        GRANT UPDATE (last_on) ON org.work_order_recurrences TO proteofm_worker;
+        GRANT SELECT (facility_id, location_id) ON org.assets TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, is_active) ON org.request_categories TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The worker checks again who sees a work order and writes its PDF. It reads the names that stand on the page,
+    /// and no more of those records.
+    /// </summary>
+    public const string PdfMail =
+        """
+        GRANT SELECT ON org.locations, org.location_nodes, org.team_members, org.department_members TO proteofm_worker;
+        GRANT SELECT (id, tenant_id, name) ON org.teams, org.departments, org.closure_codes, org.request_categories
+            TO proteofm_worker;
+        GRANT SELECT (id, tenant_id, key, name) ON org.work_types TO proteofm_worker;
+        GRANT SELECT (id, tenant_id, code, name) ON org.assets TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The worker looks over every organization only while it has chosen none. A later policy of this kind needs the same
+    /// condition. The triggers guard relations between facilities that a foreign key cannot express.
+    /// </summary>
+    public const string Integrity =
+        """
+        ALTER POLICY worker_lease ON platform.outbox USING (platform.current_tenant_id() IS NULL);
+        ALTER POLICY worker_lease_update ON platform.outbox
+            USING (platform.current_tenant_id() IS NULL) WITH CHECK (platform.current_tenant_id() IS NULL);
+        ALTER POLICY worker_postponed ON org.work_orders
+            USING (platform.current_tenant_id() IS NULL AND status = 'Postponed');
+        ALTER POLICY worker_escalations ON org.sla_periods
+            USING (platform.current_tenant_id() IS NULL AND next_escalation_at IS NOT NULL);
+        ALTER POLICY worker_reminders ON org.work_orders
+            USING (platform.current_tenant_id() IS NULL AND remind_at IS NOT NULL AND reminded_at IS NULL);
+        ALTER POLICY worker_due ON org.work_order_recurrences
+            USING (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
+
+        -- An asset can move later, and the work keeps its facility. So only writing the relation is checked.
+        CREATE FUNCTION org.check_work_order_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.assets a WHERE a.tenant_id = NEW.tenant_id AND a.id = NEW.asset_id
+                AND a.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The asset stands in another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_work_orders_asset_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.work_orders FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL) EXECUTE FUNCTION org.check_work_order_asset();
+        CREATE TRIGGER check_asset_on_update BEFORE UPDATE ON org.work_orders FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL AND (NEW.asset_id, NEW.facility_id) IS DISTINCT FROM
+                (OLD.asset_id, OLD.facility_id))
+            EXECUTE FUNCTION org.check_work_order_asset();
+
+        -- A policy without a facility counts everywhere.
+        CREATE FUNCTION org.check_sla_period_policy() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.sla_policies p JOIN org.work_orders w ON w.tenant_id = p.tenant_id
+                WHERE p.tenant_id = NEW.tenant_id AND p.id = NEW.policy_id AND w.id = NEW.work_order_id
+                AND p.facility_id <> w.facility_id) THEN
+                RAISE EXCEPTION 'The policy belongs to another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_sla_periods_policy_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_policy_on_insert BEFORE INSERT ON org.sla_periods FOR EACH ROW
+            EXECUTE FUNCTION org.check_sla_period_policy();
+        """;
+
+    /// <summary>Takes back <see cref="Integrity"/> and restores the policies as they were before.</summary>
+    public const string IntegrityDown =
+        """
+        DROP TRIGGER check_policy_on_insert ON org.sla_periods;
+        DROP FUNCTION org.check_sla_period_policy();
+        DROP TRIGGER check_asset_on_update ON org.work_orders;
+        DROP TRIGGER check_asset_on_insert ON org.work_orders;
+        DROP FUNCTION org.check_work_order_asset();
+
+        ALTER POLICY worker_due ON org.work_order_recurrences USING (next_at IS NOT NULL);
+        ALTER POLICY worker_reminders ON org.work_orders USING (remind_at IS NOT NULL AND reminded_at IS NULL);
+        ALTER POLICY worker_escalations ON org.sla_periods USING (next_escalation_at IS NOT NULL);
+        ALTER POLICY worker_postponed ON org.work_orders USING (status = 'Postponed');
+        ALTER POLICY worker_lease_update ON platform.outbox USING (true) WITH CHECK (true);
+        ALTER POLICY worker_lease ON platform.outbox USING (true);
+        """;
+
+    /// <summary>
     /// The counts and the content hashes of a file never change. The worker finds open batches of every organization by
     /// their age, marks them as expired and removes their rows. It cannot read the values of a row.
     /// </summary>
@@ -473,7 +632,7 @@ internal static class RowLevelSecurity
         CREATE POLICY tenant_rows ON org.import_batches
             USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
         CREATE POLICY worker_open_imports ON org.import_batches FOR SELECT TO proteofm_worker
-            USING (status IN ('Ready', 'Blocked'));
+            USING (platform.current_tenant_id() IS NULL AND status IN ('Ready', 'Blocked'));
         GRANT SELECT, INSERT, UPDATE (status, applied_at, version) ON org.import_batches TO proteofm_api;
         GRANT SELECT (id, tenant_id, status, created_at, version), UPDATE (status, version)
             ON org.import_batches TO proteofm_worker;
