@@ -619,6 +619,7 @@
     "provider_duplicate": "Eine Verbindung mit diesem Namen gibt es schon.",
     "provider_not_tested": "Führen Sie zuerst einen erfolgreichen Test durch.",
     "rate_limited": "Zu viele Versuche.",
+    "report_export_too_large": "Dieser Bericht hat mehr als 10.000 Einträge. Wählen Sie einen kürzeren Zeitraum oder mehr Filter und versuchen Sie es erneut.",
     "request_invalid": "Die Anfrage ist nicht gültig.",
     "request_rejected": "Der Server hat die Anfrage abgelehnt.",
     "server_error": "Der Server hat ein Problem. Versuchen Sie es später erneut.",

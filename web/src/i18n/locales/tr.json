@@ -619,6 +619,7 @@
     "provider_duplicate": "Bu adda bir bağlantı zaten var.",
     "provider_not_tested": "Önce testi başarıyla çalıştırın.",
     "rate_limited": "Çok fazla deneme yapıldı.",
+    "report_export_too_large": "Bu raporda 10.000'den fazla kayıt var. Daha kısa bir dönem veya daha çok filtre seçip yeniden deneyin.",
     "request_invalid": "İstek geçerli değil.",
     "request_rejected": "Sunucu isteği reddetti.",
     "server_error": "Sunucuda bir sorun var. Sonra yeniden deneyin.",
