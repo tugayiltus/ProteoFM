@@ -99,6 +99,73 @@ public sealed class PeopleImportTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ASignOfASearchInAnAddressStandsForItself()
+    {
+        await organization.AddMemberAsync(Email("axb"), Role.Planner);
+        await organization.AddMemberAsync(Email("c_d"), Role.Planner);
+        await organization.AddMemberAsync(Email("e%f"), Role.Planner);
+
+        // Only the address can find these people now, not the name of their account.
+        await organization.ExecuteAsync(
+            """
+            UPDATE identity.users SET user_name = id::text, normalized_user_name = upper(id::text)
+            WHERE email IN ($1, $2)
+            """, Email("c_d"), Email("e%f"));
+
+        var preview = await admin.PreviewAsync("People", File("a_b", "a%b", "C_D", "E%F"));
+
+        Assert.Equal((2, 0, 2), ImportClient.CountsOf(preview));
+        Assert.Equal(
+            [(3, "email", "invitation.already_member"), (4, "email", "invitation.already_member")],
+            ImportClient.IssuesOf(preview));
+    }
+
+    [Fact]
+    public async Task NoMoreOfAPersonIsStoredThanTheConfirmationNeeds()
+    {
+        const string Stored =
+            """
+            SELECT string_agg(concat_ws(':', r.position, cell.value), ' ' ORDER BY r.position, cell.value)
+            FROM org.import_rows r, jsonb_array_elements(r.data) item, jsonb_each_text(item) cell
+            WHERE r.batch_id = $1 AND cell.value NOT IN ('email', 'facilityCode', 'role')
+            """;
+        await organization.AddMemberAsync(Email("member"), Role.Planner);
+        var text = $"{People}{Email("member")},Secret,HQ,Planner\n{Email("new")},Hidden,HQ,Technician";
+
+        var preview = await admin.PreviewAsync("People", text);
+
+        Assert.Equal((1, 0, 1), ImportClient.CountsOf(preview));
+        Assert.Equal(
+            $"1:{Email("member")} 2:HQ 2:Technician 2:{Email("new")}".Split(' ').Order(StringComparer.Ordinal),
+            $"{await organization.ExecuteAsync(Stored, preview.Id)}".Split(' ').Order(StringComparer.Ordinal));
+        Assert.Equal(HttpStatusCode.Created, (await admin.ApplyAsync(preview)).Status);
+    }
+
+    [Fact]
+    public async Task OtherPreviewsOfTheSameContentLoseTheirValues()
+    {
+        const string Filled =
+            "SELECT count(*) FROM org.import_rows WHERE batch_id = $1 AND data::text <> '[]'";
+        var other = await TestOrganization.CreateAsync(database);
+        var stranger = new ImportClient(await api.SignInAsync(other), other);
+        var text = File("one", "two");
+        var first = await admin.PreviewAsync("People", text);
+        var same = await admin.PreviewAsync("People", text);
+        var different = await admin.PreviewAsync("People", File("one"));
+        var foreign = await stranger.PreviewAsync("People", text);
+        Assert.Equal(2L, await organization.ExecuteAsync(Filled, same.Id));
+
+        var applied = await admin.ApplyAsync(first);
+
+        Assert.Equal(HttpStatusCode.Created, applied.Status);
+        Assert.Equal(0L, await organization.ExecuteAsync(Filled, first.Id));
+        Assert.Equal(0L, await organization.ExecuteAsync(Filled, same.Id));
+        Assert.Equal(1L, await organization.ExecuteAsync(Filled, different.Id));
+        Assert.Equal(2L, await organization.ExecuteAsync(Filled, foreign.Id));
+        Assert.Equal(applied.Id, (await admin.ApplyAsync(same)).Id);
+    }
+
+    [Fact]
     public async Task TheSameAddressTwiceIsAnError()
     {
         var preview = await admin.PreviewAsync(
@@ -148,7 +215,7 @@ public sealed class PeopleImportTests(DatabaseFixture database) : IAsyncLifetime
 
         host.Clock.Advance(TimeSpan.FromHours(25));
         var later = new ImportClient(await host.SignInAsync(organization), organization);
-        Assert.Equal(HttpStatusCode.Created, (await later.ApplyAsync(next)).Status);
+        await later.ImportAsync("People", File("c", "d"));
         Assert.Equal(5L, await organization.ExecuteAsync(InvitationCount, organization.Id));
     }
 

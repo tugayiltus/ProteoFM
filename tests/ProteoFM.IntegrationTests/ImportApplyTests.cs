@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
@@ -212,6 +213,121 @@ public sealed class ImportApplyTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task APreviewEndsAfterADayWithoutTheWorker()
+    {
+        var one = await admin.PreviewAsync("Locations", Locations + "A,One,Building,");
+        var two = await admin.PreviewAsync("Locations", Locations + "B,Two,Building,");
+
+        // The session of the person has ended long before.
+        api.Clock.Advance(TimeSpan.FromHours(24) - TimeSpan.FromMinutes(1));
+        var later = new ImportClient(await api.SignInAsync(organization), organization);
+        var inTime = await later.ApplyAsync(one);
+        api.Clock.Advance(TimeSpan.FromMinutes(1));
+        var tooLate = await later.ApplyAsync(two);
+        var repeat = await later.ApplyAsync(one);
+
+        Assert.Equal(HttpStatusCode.Created, inTime.Status);
+        Assert.Equal((HttpStatusCode.Conflict, "import.expired"), tooLate.Refusal);
+        Assert.Equal(HttpStatusCode.OK, repeat.Status);
+        Assert.Equal("Ready", await organization.ExecuteAsync(
+            "SELECT status FROM org.import_batches WHERE id = $1", two.Id));
+        Assert.Equal(1L, await organization.ExecuteAsync(LocationCount, organization.Id));
+    }
+
+    [Fact]
+    public async Task AnAssetThatExistsNeedsNothingButItsCode()
+    {
+        await ImportTests.CategoryAsync(admin, "PUMP", "power");
+        await ImportTests.CategoryAsync(admin, "FAN", "airflow");
+        await admin.ImportAsync("Locations", Locations + "B1,Building,Building,");
+        await admin.ImportAsync("Assets", Assets + "P1,Pump,HQ,PUMP,Low");
+
+        // The place and the category of the first row stand in no other row.
+        var preview = await admin.PreviewAsync("Assets", Assets + "P1,Other,B1,FAN,High\nP2,Pump,HQ,PUMP,Low");
+        var stored = await organization.ExecuteAsync(
+            "SELECT string_agg(c.value, ' ') FROM org.import_rows r, jsonb_array_elements(r.data) e, "
+            + "jsonb_each_text(e) c WHERE r.batch_id = $1 AND r.position = 1", preview.Id);
+        var applied = await admin.ApplyAsync(preview);
+
+        Assert.Equal((1, 0, 1), ImportClient.CountsOf(preview));
+        Assert.Equal(["P1", "code"], $"{stored}".Split(' ').Order(StringComparer.Ordinal));
+        Assert.Equal(HttpStatusCode.Created, applied.Status);
+    }
+
+    [Fact]
+    public async Task ALocationThatCannotBeAddedLeavesNothing()
+    {
+        var preview = await admin.PreviewAsync(
+            "Locations", Locations + "A,One,Building,\nB,Two,Floor,A\nC,Three,Building,");
+        var before = await CountRecordsAsync();
+        await using var held = await HeldOrganization.HoldRecordAsync(
+            database, organization,
+            "INSERT INTO org.locations (id, tenant_id, facility_id, kind, code, name, is_active, created_at, version) "
+            + "VALUES (gen_random_uuid(), $1, $2, 'Building', 'C', 'Meanwhile', true, now(), 1)",
+            organization.Id, organization.FacilityId);
+
+        // The check of the file has passed already when the other record becomes visible.
+        var request = admin.ApplyAsync(preview);
+        await held.CommitWhenBlockedAsync();
+
+        Assert.Equal(Outdated, (await request).Refusal);
+        await AssertNothingAddedAsync(before, preview, 3);
+        Assert.Equal("Meanwhile", await organization.ExecuteAsync(
+            "SELECT string_agg(name, ' ') FROM org.locations WHERE tenant_id = $1", organization.Id));
+    }
+
+    [Fact]
+    public async Task APersonWhoCannotBeInvitedLeavesNothing()
+    {
+        var last = $"last@{organization.Slug}.test";
+        var preview = await admin.PreviewAsync(
+            "People", $"email,facilityCode,role\nfirst@{organization.Slug}.test,HQ,Planner\n{last},HQ,Planner");
+        var before = await CountRecordsAsync();
+        await using var held = await HeldOrganization.HoldRecordAsync(
+            database, organization,
+            "INSERT INTO identity.invitations (id, tenant_id, email, normalized_email, status, "
+            + "invited_by_membership_id, created_at, expires_at, version) "
+            + "SELECT gen_random_uuid(), $1, $2, upper($2), 'Pending', id, now(), now() + interval '7 days', 1 "
+            + "FROM identity.memberships WHERE tenant_id = $1",
+            organization.Id, last);
+
+        var request = admin.ApplyAsync(preview);
+        await held.CommitWhenBlockedAsync();
+
+        Assert.Equal(Outdated, (await request).Refusal);
+        await AssertNothingAddedAsync(before, preview, 2);
+        Assert.Equal(last, await organization.ExecuteAsync(
+            "SELECT string_agg(email, ' ') FROM identity.invitations WHERE tenant_id = $1", organization.Id));
+        Assert.Equal(0L, await organization.ExecuteAsync(
+            "SELECT count(*) FROM identity.invitation_grants WHERE tenant_id = $1", organization.Id));
+    }
+
+    [Fact]
+    public async Task TheLargestFileOfAssetsIsAppliedInTime()
+    {
+        const int MostRows = 5000;
+        const int Attributes = 5;
+        string[] keysOfAttributes = [.. Enumerable.Range(1, Attributes).Select(number => $"value_{number}")];
+        await ImportTests.CategoryAsync(admin, "PUMP", keysOfAttributes);
+        var header = $"{Assets.TrimEnd()},{string.Join(',', keysOfAttributes.Select(key => $"attribute.{key}"))}\n";
+        var preview = await admin.PreviewAsync(
+            "Assets",
+            header + string.Join('\n', Enumerable.Range(1, MostRows).Select(row => $"P{row},Pump,HQ,PUMP,Low,1,2,3,4,5")));
+        Assert.Equal((MostRows, 0, 0), ImportClient.CountsOf(preview));
+
+        var watch = Stopwatch.StartNew();
+        var applied = await admin.ApplyAsync(preview);
+        watch.Stop();
+
+        TestContext.Current.TestOutputHelper?.WriteLine(
+            $"{MostRows} assets with {Attributes} attributes each: applied in {watch.Elapsed.TotalSeconds:F1} s");
+        Assert.Equal(HttpStatusCode.Created, applied.Status);
+        Assert.True(watch.Elapsed < TimeSpan.FromMinutes(1), $"The import took {watch.Elapsed}.");
+        Assert.Equal((long)MostRows * Attributes, await organization.ExecuteAsync(
+            "SELECT count(*) FROM org.asset_attribute_values WHERE tenant_id = $1", organization.Id));
+    }
+
+    [Fact]
     public async Task NewImportsCanBeSwitchedOffAndOldOnesStayReadable()
     {
         var applied = await admin.ImportAsync("Locations", Locations + "A,One,Building,");
@@ -268,6 +384,23 @@ public sealed class ImportApplyTests(DatabaseFixture database) : IAsyncLifetime
         }
 
         int Count() => logs.Lines.Count(line => line.StartsWith($"{Queries} Executed", StringComparison.Ordinal));
+    }
+
+    /// <summary>The records that an import adds together with the locations or the people.</summary>
+    private Task<object?> CountRecordsAsync() => organization.ExecuteAsync(
+        """
+        SELECT concat_ws(' ', (SELECT count(*) FROM platform.outbox WHERE tenant_id = $1),
+            (SELECT count(*) FROM platform.audit_events WHERE tenant_id = $1))
+        """, organization.Id);
+
+    private async Task AssertNothingAddedAsync(object? before, Answer preview, int rows)
+    {
+        Assert.Equal(before, await CountRecordsAsync());
+        Assert.Equal($"Ready {rows}", await organization.ExecuteAsync(
+            """
+            SELECT concat_ws(' ', b.status, count(*) FILTER (WHERE r.data::text <> '[]' AND r.created_id IS NULL))
+            FROM org.import_batches b JOIN org.import_rows r ON r.batch_id = b.id WHERE b.id = $1 GROUP BY b.status
+            """, preview.Id));
     }
 
     /// <summary>Waits until so many requests wait for the row of an organization.</summary>
