@@ -3,6 +3,7 @@ import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
+import { useTranslation } from 'react-i18next';
 import { useAmounts } from './useAmounts';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
@@ -10,7 +11,10 @@ const NAME_WIDTH = 160;
 const COUNT_WIDTH = 140;
 const FURTHER_WIDTH = 100;
 
-export interface CountRow { id: string; name: string; href?: string; count: number; further?: readonly number[] }
+/** A number beside the count, with the address of the records behind it. */
+interface FurtherCount { count: number; href?: string }
+
+export interface CountRow { id: string; name: string; href?: string; count: number; further?: readonly FurtherCount[] }
 
 interface Props {
   /** What the table is about, for a screen reader. */
@@ -24,6 +28,7 @@ interface Props {
 
 /** Bars that compare counts. Each bar stands under its number, so the table says the same without the picture. */
 export function CountTable({ label, nameHeader, countHeader, furtherHeaders, rows }: Props) {
+  const { t } = useTranslation();
   const { count: write } = useAmounts();
   const largest = Math.max(1, ...rows.map(({ count }) => count));
   return (
@@ -47,7 +52,12 @@ export function CountTable({ label, nameHeader, countHeader, furtherHeaders, row
         },
         ...(furtherHeaders ?? []).map((header, position) => ({
           key: `further${position}`, header, width: proportional(1, { minWidth: FURTHER_WIDTH }),
-          renderCell: ({ further }: CountRow) => <Text>{write(further?.[position] ?? 0)}</Text>,
+          renderCell: ({ name, further }: CountRow) => {
+            const { count, href }: FurtherCount = further?.[position] ?? { count: 0 };
+            return href
+              ? <Link href={href} label={t('dashboard.figure', { name: `${name}, ${header}`, count: write(count) })}>{write(count)}</Link>
+              : <Text>{write(count)}</Text>;
+          },
         })),
       ]}
     />

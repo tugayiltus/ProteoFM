@@ -20,7 +20,8 @@ import { SiteFilter } from './SiteFilter';
 import { periodOf } from './period';
 import { useExport, useReport } from './reports';
 
-const REPORT_STATUSES = ['PendingApproval', ...WORK_STATUSES] as const;
+/** A request that waits or was rejected never was work, so no report counts it. */
+const REPORT_STATUSES = WORK_STATUSES.filter((status) => status !== 'Rejected');
 const REPORT_RIGHTS = ['ViewReports'] as const;
 
 /** Counts, groups and lists the work that matches the filters, and gives the same as a file. */
@@ -29,10 +30,10 @@ export default function ReportPage() {
   const account = useSignedIn();
   const address = useAddressFilter();
   const filter = {
-    site: address.text('site'),
-    team: address.text('team'),
-    person: address.text('person'),
-    type: address.text('type'),
+    site: address.id('site'),
+    team: address.id('team'),
+    person: address.id('person'),
+    type: address.id('type'),
     status: oneOf(REPORT_STATUSES, address.text('status')),
     priority: oneOf(PRIORITIES, address.text('priority')),
     measure: oneOf(MEASURES, address.text('measure')),

@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { hashKey, useMutation, useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
@@ -51,11 +52,14 @@ const reportQuery = ({ site, team, person, type, status, priority, measure, peri
 
 export function useReport(filter: ReportFilter, page: number) {
   const orgId = useOrgId();
-  const query = { ...reportQuery(filter), page, pageSize: PAGE_SIZE };
+  const question = reportQuery(filter);
+  const query = { ...question, page, pageSize: PAGE_SIZE };
+  const allPages = [...reportRoot(orgId), 'work', question];
   return useQuery({
-    queryKey: [...reportRoot(orgId), 'work', query],
+    queryKey: [...allPages, page],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/reports/work-orders', { params: { path: { orgId }, query }, signal })),
-    placeholderData: keepPreviousData,
+    // Another page has the same figures. Old figures never stand under another filter.
+    placeholderData: (previous, last) => (last && hashKey(last.queryKey.slice(0, -1)) === hashKey(allPages) ? previous : undefined),
   });
 }
 
@@ -67,9 +71,10 @@ const nameOf = (response: Response | undefined, fallback: string) =>
 export function useExport(filter: ReportFilter) {
   const orgId = useOrgId();
   const { i18n } = useTranslation();
-  return useMutation({
+  const question = reportQuery(filter);
+  const file = useMutation({
     mutationFn: async (format: ExportFormat) => {
-      const query = { ...reportQuery(filter), format, language: i18n.language };
+      const query = { ...question, format, language: i18n.language };
       const call = api.GET('/api/v1/orgs/{orgId}/reports/work-orders/export', { params: { path: { orgId }, query }, parseAs: 'blob' });
       const file = await unwrap<Blob>(call);
       const name = nameOf((await call).response, `work-orders.${format.toLowerCase()}`);
@@ -77,4 +82,9 @@ export function useExport(filter: ReportFilter) {
       return name;
     },
   });
+  // What was said about a file belongs to the filter that it was made with.
+  const { reset } = file;
+  const asked = hashKey([question]);
+  useEffect(() => reset(), [asked, reset]);
+  return file;
 }

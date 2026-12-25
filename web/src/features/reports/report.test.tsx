@@ -6,7 +6,7 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { rowOf } from '../../../test/queries';
+import { listOf, rowOf } from '../../../test/queries';
 import { REPORT } from '../../../test/reports';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { INSPECTION, WORK_TYPES } from '../../../test/workCatalog';
@@ -37,6 +37,23 @@ const file = (type: string, name: string) => new Response('content', {
 });
 const asked = (server: FakeApi, route: string) => Object.fromEntries(new URLSearchParams(server.asked(route).at(-1)));
 
+
+/** Keeps back the answers to addresses with this text until they are released. */
+const holdBack = (server: FakeApi, text: string) => {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const { handle } = server;
+  server.handle = async (input, init) => {
+    const answer = await handle(input, init);
+    if ((input instanceof Request ? input.url : String(input)).includes(text)) {
+      await gate;
+    }
+
+    return answer;
+  };
+  return () => release();
+};
+
 const FILTERS = `site=${SITE.id}&team=${NIGHT.id}&person=${CAN.id}&type=${INSPECTION.id}&status=Closed&priority=High&measure=Completed&from=2027-01-04&to=2027-01-05`;
 const QUESTION = {
   facilityId: SITE.id, teamId: NIGHT.id, assigneeId: CAN.id, workTypeId: INSPECTION.id, status: 'Closed', priority: 'High', measure: 'Completed',
@@ -50,9 +67,20 @@ test('the filters of the address go to the server', async () => {
   expect(asked(server, REPORTS)).toEqual({ ...QUESTION, page: '2', pageSize: '25' });
 });
 
+test.each(['PendingApproval', 'Rejected'])('%s is no state of a report, because no report counts such requests', async (status) => {
+  const server = reports();
+  const { user } = await openApp(`/reports/work-orders?status=${status}`, server);
+  await rowOf(PUMP_CHECK.title);
+  expect(asked(server, REPORTS)).toEqual({ page: '1', pageSize: '25' });
+  const states = screen.getByRole('combobox', { name: /^State/ });
+  await user.click(states);
+  expect(listOf(states).getByRole('option', { name: 'Closed', hidden: true })).toBeInTheDocument();
+  expect(listOf(states).queryByRole('option', { name: /^(Waiting for a decision|Rejected)$/, hidden: true })).not.toBeInTheDocument();
+});
+
 test('what the address invents is left out', async () => {
   const server = reports();
-  await openApp('/reports/work-orders?status=Gone&priority=Highest&measure=Everything&today=1&from=2027-02-31', server);
+  await openApp('/reports/work-orders?site=main&team=7&person=me&type=pump&status=Gone&priority=Highest&measure=Everything&today=1&from=2027-02-31', server);
   await rowOf(PUMP_CHECK.title);
   expect(asked(server, REPORTS)).toEqual({ page: '1', pageSize: '25' });
 });
@@ -65,6 +93,73 @@ test('the figures say what they are based on, and nothing to measure is not zero
   expect(screen.getByText('No work with a target')).toBeInTheDocument();
   expect(screen.getByText('No completed repair to measure.')).toBeInTheDocument();
   expect(screen.queryByText('0%')).not.toBeInTheDocument();
+});
+
+test('only all is 100 percent, and only nothing is 0 percent', async () => {
+  const withShares = (sla: typeof REPORT.totals.sla) =>
+    reports({ [REPORTS]: () => ({ ...REPORT, totals: { ...REPORT.totals, sla } }) });
+  const { unmount } = await openApp(
+    '/reports/work-orders', withShares({ responseMet: 999, responseEligible: 1000, resolutionMet: 1, resolutionEligible: 1000 }),
+  );
+  expect(await screen.findByText('99%')).toBeInTheDocument();
+  expect(screen.getByText('1%')).toBeInTheDocument();
+  unmount();
+  await openApp('/reports/work-orders', withShares({ responseMet: 5, responseEligible: 5, resolutionMet: 0, resolutionEligible: 5 }));
+  expect(await screen.findByText('100%')).toBeInTheDocument();
+  expect(screen.getByText('0%')).toBeInTheDocument();
+});
+
+test('each figure leads to its work with the other filters', async () => {
+  await openApp('/reports/work-orders?priority=High&measure=Open&page=2', reports());
+  const targetOf = (link: HTMLElement) => Object.fromEntries(new URLSearchParams(link.getAttribute('href')?.split('?')[1]));
+  for (const [measure, value] of [['Open', 7], ['Overdue', 2], ['Completed', 4], ['Cancelled', 1]] as const) {
+    expect(targetOf(await screen.findByRole('link', { name: `${measure}: ${value}` }))).toEqual({ priority: 'High', measure });
+  }
+
+  const teams = within(screen.getByRole('table', { name: 'By team' }));
+  expect(targetOf(teams.getByRole('link', { name: `${NIGHT.name}, Overdue: 2` }))).toEqual({ priority: 'High', measure: 'Overdue', team: NIGHT.id });
+  const people = within(screen.getByRole('table', { name: 'By person' }));
+  expect(targetOf(people.getByRole('link', { name: `${CAN.name}, Completed: 4` })))
+    .toEqual({ priority: 'High', measure: 'Completed', person: CAN.id });
+  // There is no filter for work without a person.
+  expect(people.queryByRole('link', { name: /Without a person/ })).not.toBeInTheDocument();
+});
+
+test('old figures never stand under a new filter, and there is no file until the new ones are there', async () => {
+  const server = reports();
+  const release = holdBack(server, 'measure=Overdue');
+  const { address, user } = await openApp('/reports/work-orders', server);
+  await user.click(await screen.findByRole('link', { name: 'Overdue: 2' }));
+  await waitFor(() => expect(address()).toBe('/reports/work-orders?measure=Overdue'));
+  await waitFor(() => expect(screen.queryByText('75%')).not.toBeInTheDocument());
+  expect(screen.getByRole('button', { name: 'Export as CSV' })).toBeDisabled();
+  release();
+  expect(await screen.findByText('75%')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Export as CSV' })).toBeEnabled();
+});
+
+test('the figures stay while another page of the same report loads', async () => {
+  const server = reports({ [REPORTS]: () => ({ ...REPORT, rows: { ...REPORT.rows, total: 60 } }) });
+  const release = holdBack(server, 'page=2');
+  const { router } = await openApp('/reports/work-orders', server);
+  await screen.findByText('75%');
+  await router.navigate('/reports/work-orders?page=2');
+  await waitFor(() => expect(asked(server, REPORTS).page).toBe('2'));
+  expect(screen.getByText('75%')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Export as CSV' })).toBeEnabled();
+  release();
+});
+
+test('a page beyond the end leads back to the last one', async () => {
+  const server = reports();
+  server.on({
+    [REPORTS]: () => ({ ...REPORT, rows: { items: asked(server, REPORTS).page === '2' ? REPORT.rows.items : [], total: 30 } }),
+  });
+  const { address } = await openApp('/reports/work-orders?measure=Open&page=9', server);
+  await rowOf(PUMP_CHECK.title);
+  expect(address()).toBe('/reports/work-orders?measure=Open&page=2');
+  expect(screen.getByText('75%')).toBeInTheDocument();
+  expect(screen.queryByText('No work order matches this selection.')).not.toBeInTheDocument();
 });
 
 test('each row shows the work with the times of its site', async () => {
@@ -124,6 +219,29 @@ test('a report that is too large for a file is refused in plain words, and nothi
   await expectAlert('This report has more than 10,000 records. Choose a shorter period or more filters, then try again.');
   expect(saveFile).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'Export as CSV' })).toBeEnabled();
+});
+
+test('what was said about a file goes away with its filter, not with its page', async () => {
+  const name = 'work-orders-2027-01-04.csv';
+  const server = reports({ [EXPORT]: () => file('text/csv', name) });
+  const { router, user } = await openApp('/reports/work-orders', server);
+  await rowOf(PUMP_CHECK.title);
+  await user.click(screen.getByRole('button', { name: 'Export as CSV' }));
+  const saved = `The file ${name} was handed to the browser.`;
+  await screen.findByText(saved);
+  await router.navigate('/reports/work-orders?page=2');
+  await waitFor(() => expect(asked(server, REPORTS).page).toBe('2'));
+  expect(screen.getByText(saved)).toBeInTheDocument();
+  await user.click(await screen.findByRole('link', { name: 'Open: 7' }));
+  await waitFor(() => expect(screen.queryByText(saved)).not.toBeInTheDocument());
+
+  server.on({ [EXPORT]: () => problem(422, 'report.export_too_large') });
+  await rowOf(PUMP_CHECK.title);
+  await user.click(screen.getByRole('button', { name: 'Export as CSV' }));
+  const refused = /^This report has more than 10,000 records/;
+  await screen.findByText(refused);
+  await user.click(await screen.findByRole('link', { name: 'Overdue: 2' }));
+  await waitFor(() => expect(screen.queryByText(refused)).not.toBeInTheDocument());
 });
 
 test('nothing that matches is said, and the filters stay', async () => {
