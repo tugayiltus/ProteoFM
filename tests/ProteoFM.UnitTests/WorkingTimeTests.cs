@@ -45,6 +45,16 @@ public sealed class WorkingTimeTests
     }
 
     [Fact]
+    public void ATargetThatWouldTakeCenturiesStopsAtTheHorizon()
+    {
+        var minuteOfTheWeek = new CalendarVersion("UTC", [new WorkingHours(DayOfWeek.Monday, 0, 1)], []);
+        var from = At("2026-06-01T00:00+00:00");
+
+        Assert.Equal(from + WorkingTime.Horizon, WorkingTime.Add(from, TimeSpan.FromDays(366), minuteOfTheWeek));
+        Assert.Equal(from.AddDays(7).AddMinutes(1), WorkingTime.Add(from, TimeSpan.FromMinutes(2), minuteOfTheWeek));
+    }
+
+    [Fact]
     public void AnHourThatIsSkippedOrComesTwiceIsCountedOnce()
     {
         // 02:00 to 03:00 does not exist on 29 March and comes twice on 25 October.
