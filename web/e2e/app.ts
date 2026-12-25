@@ -4,6 +4,7 @@ import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR } from '../test/assets';
 import { CALENDARS } from '../test/calendars';
 import { CATEGORIES } from '../test/categories';
 import { LDAP, OIDC } from '../test/connections';
+import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
 import { INVITATIONS } from '../test/invitations';
@@ -47,6 +48,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
     [`GET /orgs/${NORTH.id}/sla/calendars`]: () => ({ items: CALENDARS, total: CALENDARS.length }),
     [`GET /orgs/${NORTH.id}/sla/policies`]: () => ({ items: POLICIES, total: POLICIES.length }),
+    [`GET /orgs/${NORTH.id}/escalation-rule-sets`]: () => ({ items: RULE_SETS, total: RULE_SETS.length }),
     [`GET /orgs/${NORTH.id}/closure-codes`]: () => ({ items: CLOSURE_CODES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: WORK_TYPES, total: 60 }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),

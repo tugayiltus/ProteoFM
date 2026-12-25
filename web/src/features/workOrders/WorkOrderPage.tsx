@@ -40,6 +40,7 @@ const ACTIONS = {
   'work_order.postponed': 'postponed', 'work_order.postponement_ended': 'postponementEnded',
   'work_order.closed': 'closed', 'work_order.returned': 'returned', 'work_order.reopened': 'reopened',
   'sla.recalculated': 'slaRecalculated',
+  'work_order.escalated': 'escalated',
 } as const;
 const isKnown = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 

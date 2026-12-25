@@ -64,7 +64,9 @@
     "sla_policy_wrong_targets": "Each priority needs a time for closing that is not shorter than the first response.",
     "sla_policy_wrong_duration": "Write hours and minutes, such as 4:30.",
     "calendar_too_many_holidays": "Enter at most 400 days.",
-    "calendar_wrong_holidays": "Write one day per line, such as 2026-12-25."
+    "calendar_wrong_holidays": "Write one day per line, such as 2026-12-25.",
+    "escalation_rule_set_wrong_levels": "Write whole percentages from 1 to 1000, each higher than the one before.",
+    "escalation_rule_set_no_recipients": "Choose at least one recipient for each level."
   },
   "nav": {
     "main": "Main navigation",
@@ -86,6 +88,7 @@
     "closureCodes": "Closure codes",
     "calendars": "Working hours",
     "policies": "Service targets",
+    "escalations": "Escalations",
     "workTypes": "Work types",
     "templates": "Templates",
     "invitations": "Invitations",
@@ -671,7 +674,8 @@
     "file_too_large": "This file is too large. At most 20 MB are possible.",
     "file_type": "This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document.",
     "storage_unavailable": "Files are not available at the moment. Try again later.",
-    "label_revoked": "This label is no longer valid. Ask for a new one."
+    "label_revoked": "This label is no longer valid. Ask for a new one.",
+    "escalation_rule_set_exists": "There are already rules for this scope."
   },
   "assets": {
     "title": "Assets",
@@ -899,6 +903,23 @@
     "calendarFirst": "Publish working hours first.",
     "publishQuestion": "New work follows these targets from now on. Work that is already running keeps its own. A published version cannot be changed or deleted any more."
   },
+  "escalations": {
+    "title": "Escalations",
+    "help": "A change counts for work that begins later. Work that is already running keeps its rules.",
+    "add": "Add rules",
+    "edit": "Edit rules for {{name}}",
+    "scopeHelp": "A site with rules of its own does not use those of the whole organization.",
+    "levels": "Levels",
+    "levelsHelp": "Each level is reached once, when this part of the time for closing has passed. More than 100 percent is after the target. Leave a level empty that you do not need.",
+    "level": "Level {{number}}: percent of the time",
+    "recipientOf": "Level {{number}}: {{recipient}}",
+    "summary": "Level {{number}}: at {{percent}}% to {{recipients}}",
+    "none": "No rules yet",
+    "noneHelp": "Without rules nobody is told when time runs out.",
+    "deleteTitle": "Delete the rules for {{name}}?",
+    "deleteQuestion": "Work that begins later no longer follows them. Work that is already running keeps them.",
+    "assignee": "Assigned person"
+  },
   "holdReason": {
     "Parts": "Waiting for parts",
     "Access": "No access",
@@ -1096,6 +1117,7 @@
     "bulkRefused_one": "{{count}} record was not changed.",
     "bulkRefused_other": "{{count}} records were not changed.",
     "oneSite": "Choose work of one site to assign it.",
-    "slaRecalculated": "Target computed again"
+    "slaRecalculated": "Target computed again",
+    "escalated": "Escalated"
   }
 }

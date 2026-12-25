@@ -1,0 +1,137 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
+import { expect, test } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
+import { FOR_ALL, FOR_SITE, RULE_SETS } from '../../../test/escalations';
+import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { SITE, TREE } from '../../../test/locations';
+import { openApp } from '../../../test/openApp';
+import { account, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
+import { listOf, rowOf } from '../../../test/queries';
+import { readPercent } from './escalations';
+
+const LIST = `/orgs/${NORTH.id}/escalation-rule-sets`;
+const PAGE = '/admin/escalations';
+const ALL = 'Whole organization';
+const none = () => ({ items: [], total: 0 });
+
+const server = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
+  'GET /me': account({ permissions: WHOLE_ORGANIZATION }),
+  [`GET ${LIST}`]: () => ({ items: RULE_SETS, total: RULE_SETS.length }),
+  [`GET /orgs/${NORTH.id}/locations/tree`]: () => TREE,
+  ...more,
+});
+
+async function choose(user: UserEvent, name: string, action: string) {
+  const trigger = (await rowOf(name)).getByRole('button', { name: `Actions for ${name}` });
+  await user.click(trigger);
+  await user.click(await listOf(trigger).findByRole('menuitem', { name: action, hidden: true }));
+}
+
+async function openNew(user: UserEvent) {
+  await user.click(await screen.findByRole('button', { name: 'Add rules' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Add rules' }));
+  return {
+    percent: (level: number) => dialog.getByRole('textbox', { name: new RegExp(`^Level ${level}: percent of the time`) }),
+    recipient: (name: string) => dialog.getByRole('checkbox', { name }),
+    save: () => user.click(dialog.getByRole('button', { name: 'Save' })),
+  };
+}
+
+test.each([
+  ['1', 1], [' 80 ', 80], ['1000', 1000], ['1001', undefined], ['0', undefined], ['', undefined], ['-5', undefined], ['1.5', undefined], ['1e2', undefined],
+])('the percentage "%s" is read', (text, expected) => {
+  expect(readPercent(text)).toBe(expected);
+});
+
+test('the list shows scope and levels, and tells that running work keeps its rules', async () => {
+  await openApp(PAGE, server());
+  const all = await rowOf(ALL);
+  expect(all.getByText('Level 1: at 80% to Assigned person')).toBeInTheDocument();
+  expect(all.getByText(/^Level 2: at 100% to Planner, /)).toBeInTheDocument();
+  expect((await rowOf(SITE.name)).getByText('Level 1: at 150% to Organization administrator')).toBeInTheDocument();
+  expect(screen.getByText(/Work that is already running keeps its rules/)).toBeInTheDocument();
+});
+
+test('wrong levels are told before anything is sent, then the rules are added', async () => {
+  const add = `POST ${LIST}`;
+  const api = server({ [`GET ${LIST}`]: none, [add]: () => FOR_ALL });
+  const app = await openApp(PAGE, api);
+  const form = await openNew(app.user);
+  await form.save();
+  await waitFor(() => expect(form.percent(1)).toBeInvalid());
+
+  // Without a recipient.
+  await app.user.type(form.percent(1), '80');
+  await form.save();
+  await waitFor(() => expect(form.percent(1)).toBeInvalid());
+
+  // Not higher than the level before.
+  await app.user.click(form.recipient('Level 1: Assigned person'));
+  await app.user.type(form.percent(2), '80');
+  await app.user.click(form.recipient('Level 2: Planner'));
+  await form.save();
+  await waitFor(() => expect(form.percent(2)).toBeInvalid());
+  expect(form.percent(1)).toBeValid();
+
+  // A gap: the third level without the second.
+  await app.user.clear(form.percent(2));
+  await app.user.click(form.recipient('Level 2: Planner'));
+  await app.user.type(form.percent(3), '120');
+  await app.user.click(form.recipient('Level 3: Planner'));
+  await form.save();
+  await waitFor(() => expect(form.percent(2)).toBeInvalid());
+  expect(form.percent(2)).toHaveAccessibleDescription('Fill in this field.');
+  expect(api.sent(add)).toEqual([]);
+
+  await app.user.type(form.percent(2), '100');
+  await app.user.click(form.recipient('Level 2: Planner'));
+  await form.save();
+  await waitFor(() => expect(api.sent(add)).toEqual([{
+    facilityId: null,
+    levels: [{ percent: 80, recipients: ['Assignee'] }, { percent: 100, recipients: ['Planner'] }, { percent: 120, recipients: ['Planner'] }],
+  }]));
+});
+
+test('rules are changed with their version, and their scope stays', async () => {
+  const change = `PUT ${LIST}/${FOR_SITE.id}`;
+  const api = server({ [change]: () => FOR_SITE });
+  const app = await openApp(PAGE, api);
+  await choose(app.user, SITE.name, 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: `Edit rules for ${SITE.name}` }));
+  expect(dialog.queryByRole('combobox', { name: /Applies to/ })).not.toBeInTheDocument();
+  expect(dialog.queryByText('Applies to')).not.toBeInTheDocument();
+  await app.user.click(dialog.getByRole('checkbox', { name: 'Level 1: Planner' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(api.sent(change)).toEqual([{ version: 5, levels: [{ percent: 150, recipients: ['Planner', 'OrgAdmin'] }] }]));
+});
+
+test('rules that somebody else added meanwhile are told', async () => {
+  const api = server({ [`GET ${LIST}`]: none, [`POST ${LIST}`]: () => problem(409, 'escalation_rule_set.exists') });
+  const app = await openApp(PAGE, api);
+  const form = await openNew(app.user);
+  await app.user.type(form.percent(1), '80');
+  await app.user.click(form.recipient('Level 1: Planner'));
+  await form.save();
+  await expectAlert('There are already rules for this scope.');
+});
+
+test('rules are deleted with their version, only after a question', async () => {
+  const remove = `DELETE ${LIST}/${FOR_ALL.id}`;
+  const api = server({ [remove]: () => new Response(null, { status: 204 }) });
+  const app = await openApp(PAGE, api);
+  await choose(app.user, ALL, 'Delete');
+  const question = within(await screen.findByRole('alertdialog', { name: `Delete the rules for ${ALL}?` }));
+  expect(api.asked(remove)).toEqual([]);
+  await app.user.click(question.getByRole('button', { name: 'Delete' }));
+  await waitFor(() => expect(api.asked(remove)).toEqual(['version=2']));
+});
+
+test('nothing can be added when every scope has rules', async () => {
+  const sites = TREE.filter(({ kind, isActive }) => kind === 'Facility' && isActive);
+  const items = [FOR_ALL, ...sites.map(({ id }) => ({ ...FOR_SITE, id, facilityId: id }))];
+  await openApp(PAGE, server({ [`GET ${LIST}`]: () => ({ items, total: items.length }) }));
+  await rowOf(ALL);
+  expect(screen.getByRole('button', { name: 'Add rules' })).toHaveAttribute('aria-disabled', 'true');
+});

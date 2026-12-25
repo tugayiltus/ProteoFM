@@ -64,7 +64,9 @@
     "sla_policy_wrong_targets": "Jede Priorität braucht eine Zeit für den Abschluss, die nicht kürzer ist als die erste Reaktion.",
     "sla_policy_wrong_duration": "Schreiben Sie Stunden und Minuten, zum Beispiel 4:30.",
     "calendar_too_many_holidays": "Geben Sie höchstens 400 Tage ein.",
-    "calendar_wrong_holidays": "Schreiben Sie einen Tag pro Zeile, zum Beispiel 2026-12-25."
+    "calendar_wrong_holidays": "Schreiben Sie einen Tag pro Zeile, zum Beispiel 2026-12-25.",
+    "escalation_rule_set_wrong_levels": "Geben Sie ganze Prozentwerte von 1 bis 1000 ein, jeder höher als der vorige.",
+    "escalation_rule_set_no_recipients": "Wählen Sie für jede Stufe mindestens einen Empfänger."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -86,6 +88,7 @@
     "closureCodes": "Abschlusscodes",
     "calendars": "Arbeitszeiten",
     "policies": "Zielzeiten",
+    "escalations": "Eskalationen",
     "workTypes": "Arbeitsarten",
     "templates": "Vorlagen",
     "invitations": "Einladungen",
@@ -671,7 +674,8 @@
     "file_too_large": "Diese Datei ist zu groß. Möglich sind höchstens 20 MB.",
     "file_type": "Diese Datei kann nicht verwendet werden. Wählen Sie ein JPEG-, PNG- oder WebP-Bild oder ein PDF-Dokument.",
     "storage_unavailable": "Dateien sind im Moment nicht verfügbar. Versuchen Sie es später erneut.",
-    "label_revoked": "Dieses Etikett ist nicht mehr gültig. Bitten Sie um ein neues."
+    "label_revoked": "Dieses Etikett ist nicht mehr gültig. Bitten Sie um ein neues.",
+    "escalation_rule_set_exists": "Für diesen Bereich gibt es schon Regeln."
   },
   "assets": {
     "title": "Anlagen",
@@ -899,6 +903,23 @@
     "calendarFirst": "Veröffentlichen Sie zuerst Arbeitszeiten.",
     "publishQuestion": "Neue Arbeit folgt ab jetzt diesen Zielen. Laufende Arbeit behält ihre eigenen. Eine veröffentlichte Version kann nicht mehr geändert oder gelöscht werden."
   },
+  "escalations": {
+    "title": "Eskalationen",
+    "help": "Eine Änderung gilt für Arbeit, die später beginnt. Laufende Arbeit behält ihre Regeln.",
+    "add": "Regeln hinzufügen",
+    "edit": "Regeln für {{name}} bearbeiten",
+    "scopeHelp": "Ein Standort mit eigenen Regeln nutzt die der ganzen Organisation nicht.",
+    "levels": "Stufen",
+    "levelsHelp": "Jede Stufe wird einmal erreicht, wenn dieser Teil der Zeit bis zum Abschluss vergangen ist. Mehr als 100 Prozent liegt nach dem Ziel. Lassen Sie eine Stufe leer, die Sie nicht brauchen.",
+    "level": "Stufe {{number}}: Prozent der Zeit",
+    "recipientOf": "Stufe {{number}}: {{recipient}}",
+    "summary": "Stufe {{number}}: bei {{percent}} % an {{recipients}}",
+    "none": "Noch keine Regeln",
+    "noneHelp": "Ohne Regeln erfährt niemand, wenn die Zeit abläuft.",
+    "deleteTitle": "Regeln für {{name}} löschen?",
+    "deleteQuestion": "Arbeit, die später beginnt, folgt ihnen nicht mehr. Laufende Arbeit behält sie.",
+    "assignee": "Zugewiesene Person"
+  },
   "holdReason": {
     "Parts": "Warten auf Teile",
     "Access": "Kein Zugang",
@@ -1096,6 +1117,7 @@
     "bulkRefused_one": "{{count}} Eintrag wurde nicht geändert.",
     "bulkRefused_other": "{{count}} Einträge wurden nicht geändert.",
     "oneSite": "Wählen Sie zum Zuweisen Arbeiten eines einzigen Standorts.",
-    "slaRecalculated": "Ziel neu berechnet"
+    "slaRecalculated": "Ziel neu berechnet",
+    "escalated": "Eskaliert"
   }
 }
