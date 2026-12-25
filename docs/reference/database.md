@@ -279,7 +279,7 @@ API: read, add, change. Worker: read.
 
 `tenant_id, facility_id` refers to `org.facilities`.
 
-`tenant_id, join_link_id` refers to `identity.join_links`.
+`tenant_id, facility_id, join_link_id` refers to `identity.join_links`.
 
 `user_id` refers to `identity.users`.
 
@@ -740,7 +740,7 @@ API: read, add, change. Worker: read, change.
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
 | `work_order_id` | uuid | no |  |
-| `policy_id` | uuid | no | The version that was in force when the period began. A later version does not change it. |
+| `policy_id` | uuid | no | The version that was in force when the period began. A later version does not change it. A trigger refuses a policy of another facility. |
 | `calendar_id` | uuid | no | The version of the hours that was in force when the period began. |
 | `started_at` | timestamp with time zone | no |  |
 | `is_reopened` | boolean | no | Such a period has no target for the first response. |
@@ -924,7 +924,7 @@ API: read, add, change. Worker: read, change.
 | `status` | character varying(50) | no |  |
 | `facility_id` | uuid | no |  |
 | `location_id` | uuid | yes |  |
-| `asset_id` | uuid | yes | The asset can move to another facility later. The work keeps its own. |
+| `asset_id` | uuid | yes | It stands in the facility of the work when it is written; a trigger refuses another one. The asset can move to another facility later. The work keeps its own. |
 | `category_id` | uuid | yes | Set for every request. |
 | `work_type_id` | uuid | no |  |
 | `priority` | character varying(50) | no |  |
@@ -933,7 +933,7 @@ API: read, add, change. Worker: read, change.
 | `due_at` | timestamp with time zone | yes |  |
 | `estimate_minutes` | integer | yes |  |
 | `assignee_id` | uuid | yes | The member who does the work. Set in `Assigned`, empty in `Open`. |
-| `team_id` | uuid | yes | The queue. It is a team or a department, never both. |
+| `team_id` | uuid | yes | The queue. It is a team of the same facility or a department, never both. |
 | `department_id` | uuid | yes |  |
 | `created_by` | uuid | no | The user who asked for it or planned it. It has no foreign key, like in the audit log. |
 | `created_at` | timestamp with time zone | no |  |
@@ -967,7 +967,7 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, category_id` refers to `org.request_categories`.
 
-`tenant_id, team_id` refers to `org.teams`.
+`tenant_id, facility_id, team_id` refers to `org.teams`.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
 
