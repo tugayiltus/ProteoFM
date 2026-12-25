@@ -1,6 +1,7 @@
 import {
   Bars3Icon,
   BuildingOffice2Icon,
+  CalendarDaysIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
   ClipboardDocumentCheckIcon,
@@ -91,6 +92,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
     administration.push({ href: '/admin/closure-codes', text: 'closureCodes', icon: CheckBadgeIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
     administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });
+  }
+
+  if (isAllowed(account, 'ManageSla')) {
+    administration.push({ href: '/admin/calendars', text: 'calendars', icon: CalendarDaysIcon });
   }
 
   if (isAllowed(account, 'ManageOrgSettings')) {

@@ -13,6 +13,7 @@ using ProteoFM.Api.Locations;
 using ProteoFM.Api.Members;
 using ProteoFM.Api.Organizations;
 using ProteoFM.Api.Profile;
+using ProteoFM.Api.Sla;
 using ProteoFM.Api.WorkOrders;
 using ProteoFM.Modules;
 
@@ -119,6 +120,7 @@ organization.MapAssetCategories();
 organization.MapAssets();
 organization.MapRequestCategories();
 organization.MapClosureCodes();
+organization.MapCalendars();
 organization.MapWorkOrderTemplates();
 organization.MapWorkTypes();
 organization.MapRequests();

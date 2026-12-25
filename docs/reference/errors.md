@@ -73,6 +73,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request.invalid` | 400 | The request is not valid. | The request cannot be read. |
 | `request.rejected` | 4xx | The server has refused the request. | Any other refusal, for example 405 or 415. |
 | `request.too_many_photos` | 409 | This request already has ten photos. | A request takes at most ten photos. |
+| `calendar.draft_exists` | 409 | This calendar already has a draft. | A calendar has at most one draft at a time. |
+| `calendar.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
 | `closure_code.name_taken` | 409 | This name is already in use. | A name is unique among the closure codes, also the inactive ones. |
 | `request_category.name_taken` | 409 | This name is already in use. | A name is unique among the categories, also the inactive ones. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |

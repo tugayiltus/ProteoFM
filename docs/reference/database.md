@@ -62,6 +62,7 @@ erDiagram
   identity_memberships ||--o{ org_teams : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
+  platform_tenants ||--o{ org_work_calendars : ""
   platform_tenants ||--o{ org_work_order_counters : ""
   platform_tenants ||--o{ org_work_order_templates : ""
   org_work_types ||--o{ org_work_order_templates : ""
@@ -731,6 +732,28 @@ API: read, add, change. Worker: nothing.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.work_calendars
+
+Versions of the hours in which an organization works. A policy lets nobody change or delete a published version.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `series_id` | uuid | no | Shared by all versions of one calendar. It is the id of the first version. |
+| `number` | integer | no | Counts the versions of one calendar from 1. |
+| `name` | character varying(200) | no |  |
+| `time_zone` | character varying(200) | no |  |
+| `hours` | jsonb | no | Weekday and minutes since local midnight, 0 to 1440, without overlaps. |
+| `holidays` | date[] | no | Local days without working time. |
+| `published_at` | timestamp with time zone | yes | Empty while the version is a draft. A calendar has at most one draft. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.work_order_counters
 

@@ -17,6 +17,7 @@ using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules;
@@ -133,6 +134,7 @@ public static class ModuleServices
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
             .AddScoped<PostponeService>()
+            .AddScoped<CalendarService>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkOrderNumbers>()
             .AddScoped<RequestService>()

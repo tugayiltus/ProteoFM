@@ -393,4 +393,18 @@ internal static class RowLevelSecurity
         GRANT UPDATE (postponed_until) ON org.work_orders TO proteofm_api;
         GRANT SELECT, UPDATE (status, assignee_id, postponed_until, version) ON org.work_orders TO proteofm_worker;
         """;
+
+    /// <summary>A published calendar can be read, but nobody changes or deletes it.</summary>
+    public const string Calendars =
+        """
+        ALTER TABLE org.work_calendars ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_calendars FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_calendars
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_drafts_change ON org.work_calendars AS RESTRICTIVE FOR UPDATE
+            USING (published_at IS NULL) WITH CHECK (true);
+        CREATE POLICY only_drafts_go ON org.work_calendars AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);
+        GRANT SELECT, INSERT, DELETE, UPDATE (name, time_zone, hours, holidays, published_at, version)
+            ON org.work_calendars TO proteofm_api;
+        """;
 }

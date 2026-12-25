@@ -1,5 +1,7 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Files;
@@ -9,6 +11,7 @@ using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Data;
@@ -625,6 +628,29 @@ internal sealed class RequestCategoryConfiguration : IEntityTypeConfiguration<Re
         builder.Property(row => row.Priority).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class WorkCalendarConfiguration : IEntityTypeConfiguration<WorkCalendar>
+{
+    public void Configure(EntityTypeBuilder<WorkCalendar> builder)
+    {
+        builder.ToTable("work_calendars", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_work_calendars_hours", "jsonb_array_length(hours) > 0"));
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.TimeZone).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Hours).HasColumnType("jsonb").HasConversion(
+            hours => JsonSerializer.Serialize(hours, JsonSerializerOptions.Web),
+            text => JsonSerializer.Deserialize<List<WorkingHours>>(text, JsonSerializerOptions.Web)!,
+            new ValueComparer<List<WorkingHours>>(
+                (left, right) => left!.SequenceEqual(right!),
+                hours => hours.Aggregate(0, (hash, row) => HashCode.Combine(hash, row)),
+                hours => hours.ToList()));
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.SeriesId, row.Number }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.SeriesId }).IsUnique().HasFilter("published_at IS NULL");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }

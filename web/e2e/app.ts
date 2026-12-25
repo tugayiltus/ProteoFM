@@ -1,6 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR } from '../test/assets';
+import { CALENDARS } from '../test/calendars';
 import { CATEGORIES } from '../test/categories';
 import { LDAP, OIDC } from '../test/connections';
 import { FakeApi, problem } from '../test/fakeApi';
@@ -43,6 +44,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/asset-categories`]: () => ({ items: CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/request-categories`]: () => ({ items: REQUEST_CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
+    [`GET /orgs/${NORTH.id}/sla/calendars`]: () => ({ items: CALENDARS, total: CALENDARS.length }),
     [`GET /orgs/${NORTH.id}/closure-codes`]: () => ({ items: CLOSURE_CODES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: WORK_TYPES, total: 60 }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),

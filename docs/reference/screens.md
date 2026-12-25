@@ -264,6 +264,15 @@ connection shows.
 - **Refused:** a name in use, also by an inactive category.
 - **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
 
+## `/admin/calendars`
+
+- **Who:** `ManageSla`, so only an administrator of the organization.
+- **Use:** the hours of each weekday, the days without work and the time zone. Targets count only this time.
+- **Versions:** a draft is changed, deleted or published. A published version stays as it is. A change begins a new version,
+  and a calendar has at most one draft.
+- **Refused:** a week without hours, periods that overlap, and a line that is no day.
+- **Tests:** `calendars.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/closure-codes`
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody with `ViewWorkOrders` reads the list.

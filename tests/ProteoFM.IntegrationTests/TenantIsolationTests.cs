@@ -385,6 +385,11 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
             code AS (
                 INSERT INTO org.closure_codes (tenant_id, id, name, is_active, created_at, version)
                 VALUES ($1, gen_random_uuid(), 'C', true, now(), 1)),
+            calendar AS (
+                INSERT INTO org.work_calendars (tenant_id, id, series_id, number, name, time_zone, hours, holidays,
+                    created_at, version)
+                VALUES ($1, gen_random_uuid(), gen_random_uuid(), 1, 'C', 'UTC',
+                    '[{"day":1,"fromMinute":0,"toMinute":60}]', '{}', now(), 1)),
             counter AS (INSERT INTO org.work_order_counters (tenant_id, year, last) VALUES ($1, 2026, 1)),
             template AS (
                 INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
@@ -405,7 +410,7 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
             SELECT array[(SELECT count(*) FROM org.request_categories), (SELECT count(*) FROM org.work_types),
                 (SELECT count(*) FROM org.work_orders), (SELECT count(*) FROM org.work_order_counters),
                 (SELECT count(*) FROM org.work_order_templates), (SELECT count(*) FROM org.time_entries),
-                (SELECT count(*) FROM org.closure_codes)]
+                (SELECT count(*) FROM org.closure_codes), (SELECT count(*) FROM org.work_calendars)]
             """, connection);
 
         await SelectTenantAsync(connection, other.Id);
@@ -413,8 +418,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         await SelectTenantAsync(connection, own);
         var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
 
-        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L], seen);
-        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
+        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
     }
 
     /// <summary>Counts links, proofs, requests and accounts that are visible to who presents this code.</summary>

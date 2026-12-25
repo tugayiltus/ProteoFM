@@ -59,6 +59,7 @@ export const routes: RouteObject[] = [
           { path: '/admin/departments', lazy: page(() => import('./features/departments/DepartmentsPage')) },
           { path: '/admin/categories', lazy: page(() => import('./features/categories/CategoriesPage')) },
           { path: '/admin/request-categories', lazy: page(() => import('./features/workCatalog/RequestCategoriesPage')) },
+          { path: '/admin/calendars', lazy: page(() => import('./features/calendars/CalendarsPage')) },
           { path: '/admin/closure-codes', lazy: page(() => import('./features/workCatalog/ClosureCodesPage')) },
           { path: '/admin/templates', lazy: page(() => import('./features/workOrders/TemplatesPage')) },
           { path: '/admin/work-types', lazy: page(() => import('./features/workCatalog/WorkTypesPage')) },

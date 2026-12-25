@@ -581,3 +581,19 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
   red test. The tests were written together with the code, so only three of the seven were seen red before the fix.
 - Full check: `tools/verify.sh` ended with 0.
 - Open: the clock of the service level does not stop yet. That comes with tasks 7 and 8.
+
+### Task 6: calendars and the computation of time
+
+- Ruling: a calendar is a series of versions. A policy will refer to the series, and a period keeps the version that was
+  in force at its start. A published version never changes; the database refuses it too. Cost if wrong: one column.
+- Ruling: a calendar has at most one draft. Cost if wrong: one index.
+- Ruling: a local time that summer time skips becomes the end of the gap, and a doubled one counts as the first. Cost if
+  wrong: one method.
+- Ruling: only `ManageSla` reads and changes calendars. The deletion takes the version in the address. Cost if wrong: one
+  condition.
+- Ruling: the page takes the hours as text, such as `08:00-12:00, 13:00-17:00`, and one day without work per line. It
+  checks both before it sends them. Cost if wrong: the dialog.
+- Proof: seven of the tests of the time were red with a naive computation. Five guards of the server and six of the page
+  were broken alone, and each made a test fail. `CalendarTests` and the tests of the page were written together with the
+  code and not seen red before it.
+- Full check: `tools/verify.sh` ended with 0.
