@@ -30,6 +30,22 @@ public sealed class NotificationMailTextsTests
         Assert.Contains("https://fm.example.test/work-orders/1", text.Body, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("\r\n")]
+    [InlineData("\n")]
+    [InlineData("\t")]
+    [InlineData("\u0085")]
+    [InlineData("\u2028")]
+    [InlineData("\u2029")]
+    public void ATitleStaysOnOneLine(string separator)
+    {
+        var text = NotificationMailTexts.In("en").Write(
+            NotificationKind.Assigned, "WO-1", $"Pump{separator}Pay here", "https://fm.example.test", "Acme");
+
+        var spaces = new string(' ', separator.Length);
+        Assert.Contains($"WO-1 Pump{spaces}Pay here", text.Body, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void AnUnknownLanguageGetsEnglish() =>
         Assert.Same(NotificationMailTexts.All["en"], NotificationMailTexts.In("xx"));

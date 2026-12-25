@@ -17,7 +17,7 @@ public sealed record NotificationMailTexts(IReadOnlyDictionary<NotificationKind,
     /// <summary>The texts in a language, or in English when there are none.</summary>
     public static NotificationMailTexts In(string locale) => All.GetValueOrDefault(locale) ?? All[FallbackLocale];
 
-    /// <summary>Writes the message. The title comes from a person, so it goes in last and is never searched again.</summary>
+    /// <summary>Writes the message. The title comes from a person, so it goes in last, on one line, and is never searched again.</summary>
     public MailText Write(NotificationKind kind, string number, string title, string link, string organization)
     {
         var line = Lines[kind];
@@ -27,8 +27,12 @@ public sealed record NotificationMailTexts(IReadOnlyDictionary<NotificationKind,
                 .Replace("{number}", number, StringComparison.Ordinal)
                 .Replace("{link}", link, StringComparison.Ordinal)
                 .Replace(AccountMailTexts.OrganizationPlaceholder, organization, StringComparison.Ordinal)
-                .Replace("{title}", title, StringComparison.Ordinal));
+                .Replace("{title}", OnOneLine(title), StringComparison.Ordinal));
     }
+
+    /// <summary>A title with line breaks could look like a part of the message that the system wrote.</summary>
+    private static string OnOneLine(string text) => string.Concat(text.Select(
+        letter => char.IsControl(letter) || letter is '\u2028' or '\u2029' ? ' ' : letter));
 
     private static Dictionary<string, NotificationMailTexts> Load()
     {

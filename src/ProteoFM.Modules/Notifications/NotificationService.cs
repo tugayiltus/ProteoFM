@@ -10,7 +10,9 @@ namespace ProteoFM.Modules.Notifications;
 /// A notification as its person reads it. Only the kind and the times are left when the person may not see the work
 /// any more.
 /// </summary>
-/// <param name="ActorName">Who caused it. Null for the system and for somebody who is not a member any more.</param>
+/// <param name="ActorName">
+/// Who caused it. Null for the system, for somebody who is not a member any more, and for a decision about a request.
+/// </param>
 /// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
@@ -125,9 +127,11 @@ public sealed class NotificationService(
         [
             .. rows.Select(row =>
             {
-                var found = (NotificationAccess.IsForRequester(row.Kind) ? requests : work)
-                    .GetValueOrDefault(row.WorkOrderId);
-                var actor = found is not null && row.ActorId is { } id ? actors.GetValueOrDefault(id) : null;
+                var isForRequester = NotificationAccess.IsForRequester(row.Kind);
+                var found = (isForRequester ? requests : work).GetValueOrDefault(row.WorkOrderId);
+
+                // The portal does not say who decided, so the notification does not either.
+                var actor = found is not null && !isForRequester && row.ActorId is { } id ? actors.GetValueOrDefault(id) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, found?.Id, found?.Number, found?.Title, row.CreatedAt, row.ReadAt);
             }),

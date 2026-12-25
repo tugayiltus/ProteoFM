@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules;
 using ProteoFM.Modules.Identity;
@@ -43,6 +44,21 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
         var sent = Assert.Single(await mail.WaitAsync(tech.Email, 1));
         Assert.Contains($"https://fm.example.test/work-orders/{id}", sent.Text, StringComparison.Ordinal);
         Assert.Contains("Pump leaks", sent.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task EachPersonWhoGetsTheWorkIsTold()
+    {
+        var second = await SignInAsync("second", Role.Technician);
+        var id = await CreateWorkAsync(tech.Member);
+        await DeliverAsync();
+        await AssignAsync(id, second.Member);
+        await DeliverAsync();
+        await AssignAsync(id, tech.Member);
+        await DeliverAsync();
+
+        Assert.Equal(["Assigned", "Assigned"], (await ListAsync(tech)).Select(row => TextOf(row, "kind")));
+        Assert.Equal(["Assigned"], (await ListAsync(second)).Select(row => TextOf(row, "kind")));
     }
 
     [Fact]
@@ -238,6 +254,9 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
         var rows = await ListAsync(requester);
         Assert.Equal(["RequestApproved", "RequestRejected"], rows.Select(row => TextOf(row, "kind")).Order());
         Assert.All(rows, row => Assert.Equal("Lamp is dark", TextOf(row, "title")));
+
+        // The portal does not say who decided.
+        Assert.All(rows, row => Assert.Null(TextOf(row, "actorName")));
         Assert.Equal(["Assigned"], (await ListAsync(tech)).Select(row => TextOf(row, "kind")));
         var mails = await mail.WaitAsync(requester.Email, 2);
         Assert.Contains(
@@ -305,7 +324,7 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
 
         Assert.Equal(0, await RemindAsync());
         Api.Clock.Advance(TimeSpan.FromHours(1));
-        await Task.WhenAll(RemindAsync(), RemindAsync());
+        Assert.Equal(1, (await Task.WhenAll(RemindAsync(), RemindAsync())).Sum());
         Assert.Equal(0, await RemindAsync());
         await DeliverAsync();
 
@@ -317,12 +336,62 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
         Assert.Equal(HttpStatusCode.OK, moved.Status);
         Api.Clock.Advance(TimeSpan.FromHours(1));
         Assert.Equal(1, await RemindAsync());
+        await DeliverAsync();
+        Assert.Equal(2, (await ListAsync(tech)).Count(row => TextOf(row, "kind") == "Reminder"));
+    }
+
+    [Fact]
+    public async Task AWorkerLeavesAReminderThatAnotherOneHolds()
+    {
+        var id = await CreateWorkAsync(tech.Member, remindAt: Api.Clock.GetUtcNow());
+        await using (var other = await DatabaseFixture.OpenAsync(Database.SuperuserConnection))
+        await using (var transaction = await other.BeginTransactionAsync(Token))
+        {
+            await using var hold = new NpgsqlCommand("SELECT 1 FROM org.work_orders WHERE id = $1 FOR UPDATE", other);
+            hold.Parameters.Add(new NpgsqlParameter { Value = id });
+            await hold.ExecuteNonQueryAsync(Token);
+
+            Assert.Equal(0, await RemindAsync());
+        }
+
+        Assert.Equal(1, await RemindAsync());
+        Assert.Equal(0, await RemindAsync());
+    }
+
+    [Fact]
+    public async Task TheReminderOfSomebodyWhoLostTheRightGoesToThePlanners()
+    {
+        var planner = await SignInAsync("planner", Role.Planner);
+        await CreateWorkAsync(tech.Member, remindAt: Api.Clock.GetUtcNow().AddMinutes(5));
+        await Organization.ExecuteAsync(
+            "DELETE FROM identity.role_assignments WHERE tenant_id = $1 AND membership_id = $2", Organization.Id, tech.Member);
+
+        Api.Clock.Advance(TimeSpan.FromMinutes(5));
+        Assert.Equal(1, await RemindAsync());
+        await DeliverAsync();
+
+        Assert.Equal(["Reminder"], (await ListAsync(planner)).Select(row => TextOf(row, "kind")));
+        Assert.Empty(await mail.ReadAsync(tech.Email));
+    }
+
+    [Fact]
+    public async Task WithoutAPlannerWhoeverMayManageWorkIsTold()
+    {
+        var manager = await SignInAsync("manager", Role.FacilityAdmin);
+        await CreateWorkAsync(remindAt: Api.Clock.GetUtcNow());
+
+        await RemindAsync();
+        await DeliverAsync();
+
+        Assert.Equal(["Reminder"], (await ListAsync(manager)).Select(row => TextOf(row, "kind")));
+        Assert.Empty(await ListAsync(tech));
     }
 
     [Fact]
     public async Task ReminderOfOpenWorkGoesToThePlannerAndFinishedWorkHasNone()
     {
         var planner = await SignInAsync("planner", Role.Planner);
+        var manager = await SignInAsync("manager", Role.FacilityAdmin);
         await CreateWorkAsync(remindAt: Api.Clock.GetUtcNow().AddMinutes(5));
         var cancelled = await CreateWorkAsync(remindAt: Api.Clock.GetUtcNow().AddMinutes(5));
         await ActAsync(Admin, cancelled, "cancel", version => new { version, reason = "Not needed." });
@@ -332,6 +401,7 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
         await DeliverAsync();
 
         Assert.Equal(["Reminder"], (await ListAsync(planner)).Select(row => TextOf(row, "kind")));
+        Assert.Empty(await ListAsync(manager));
         Assert.Equal(0, await RemindAsync());
     }
 

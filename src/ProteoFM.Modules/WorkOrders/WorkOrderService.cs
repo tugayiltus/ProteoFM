@@ -91,7 +91,7 @@ public sealed class WorkOrderService(
             context.Add(created);
             await slaClock.StartAsync(created, isReopened: false, token);
             events.Audit("work_order.created", WorkOrder.Subject, created.Id, active.UserId, assignment);
-            await notifier.NotifyAssigneeAsync(created, NotificationKind.Assigned, active.UserId, token);
+            await notifier.NotifyFirstAssigneeAsync(created, active.UserId, token);
             idempotency.Complete(key, $"{collection}/{created.Id}");
             await context.SaveChangesAsync(token);
             return await reader.DescribeAsync(created, grants, active.UserId, token);

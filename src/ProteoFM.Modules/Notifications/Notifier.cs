@@ -47,11 +47,21 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
     /// <summary>Tells the assigned person about a step of the work. The version makes the event unique.</summary>
     internal async Task NotifyAssigneeAsync(
         WorkOrder work, NotificationKind kind, Guid actorUserId, CancellationToken cancellationToken) =>
-        Notify(
-            work, StepKey(work, kind), actorUserId,
-            (await AssigneeOfAsync(work, cancellationToken)).Select(user => new NotificationTarget(user, kind)));
+        Notify(work, StepKey(work, kind), actorUserId, await AssigneeAsync(work, kind, cancellationToken));
 
-    /// <summary>Names a step of the work. Each version of the work has at most one step of a kind.</summary>
+    /// <summary>
+    /// Tells the person who gets work together with its creation. The first change after it starts from the same
+    /// version, so the creation has a key of its own.
+    /// </summary>
+    internal async Task NotifyFirstAssigneeAsync(
+        WorkOrder work, Guid actorUserId, CancellationToken cancellationToken) =>
+        Notify(
+            work, $"created:{work.Id}", actorUserId,
+            await AssigneeAsync(work, NotificationKind.Assigned, cancellationToken));
+
+    /// <summary>
+    /// Names a change of existing work, before the change raises the version. Each version has at most one change.
+    /// </summary>
     internal static string StepKey(WorkOrder work, NotificationKind kind) => $"{kind}:{work.Id}:{work.Version}";
 
     /// <summary>The user of the assigned membership, or nobody.</summary>
@@ -62,10 +72,18 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
             .Select(member => member.UserId).ToListAsync(cancellationToken);
     }
 
-    /// <summary>The planners of the facility, and whoever entered the work without a request.</summary>
+    /// <summary>
+    /// The planners of the facility, and whoever entered the work without a request. Without a planner, everybody who
+    /// may manage work there.
+    /// </summary>
     public async Task<List<Guid>> PlannersOfAsync(WorkOrder work, CancellationToken cancellationToken)
     {
         var users = await HoldersOfAsync(work, Role.Planner, cancellationToken);
+        if (users.Count == 0)
+        {
+            users = await HoldersOfAsync(work, AccessRules.RolesWith(Permission.ManageWorkOrders), cancellationToken);
+        }
+
         if (!work.IsRequest && !users.Contains(work.CreatedBy))
         {
             users.Add(work.CreatedBy);
@@ -78,9 +96,16 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
     public Task<List<Guid>> HoldersOfAsync(WorkOrder work, Role role, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(work);
-        return context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(grant =>
-                grant.MembershipId == member.Id && grant.Role == role
+        return HoldersOfAsync(work, [role], cancellationToken);
+    }
+
+    private Task<List<Guid>> HoldersOfAsync(WorkOrder work, List<Role> roles, CancellationToken cancellationToken) =>
+        context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(grant =>
+                grant.MembershipId == member.Id && roles.Contains(grant.Role)
                 && (grant.FacilityId == null || grant.FacilityId == work.FacilityId)))
             .Select(member => member.UserId).ToListAsync(cancellationToken);
-    }
+
+    private async Task<IEnumerable<NotificationTarget>> AssigneeAsync(
+        WorkOrder work, NotificationKind kind, CancellationToken cancellationToken) =>
+        (await AssigneeOfAsync(work, cancellationToken)).Select(user => new NotificationTarget(user, kind));
 }
