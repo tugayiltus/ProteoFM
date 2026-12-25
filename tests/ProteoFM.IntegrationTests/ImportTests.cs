@@ -256,6 +256,29 @@ public sealed class ImportTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(0L, await organization.ExecuteAsync(LocationCount, organization.Id));
     }
 
+    [Fact]
+    public async Task NobodyWithoutTheRightGetsAFileRead()
+    {
+        const int MoreThanARequest = 4 * 1024 * 1024;
+        var email = $"member@{organization.Slug}.test";
+        await organization.AddMemberAsync(email, Role.Planner);
+        var member = new ImportClient(await api.SignInAsync(organization, email), organization);
+        await using var closed = new ApiHost(database, keys)
+        {
+            Settings = new Dictionary<string, string?> { ["Imports:Enabled"] = "false" },
+        };
+        var early = new ImportClient(await closed.SignInAsync(organization), organization);
+
+        // Reading any of these bodies would give an error of its own.
+        var cut = await member.SendCutAsync("Locations", Locations, 10);
+        var large = await OrganizationClient.AnswerAsync(member.SendAsync("Locations", new byte[MoreThanARequest]));
+        var switchedOff = await early.SendCutAsync("Locations", Locations, 10);
+
+        Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), cut.Refusal);
+        Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), large.Refusal);
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "import.closed"), switchedOff.Refusal);
+    }
+
     [Theory]
     [InlineData("People", "\"email\",\"displayName\",\"facilityCode\",\"role\"")]
     [InlineData("Locations", "\"code\",\"name\",\"type\",\"parentCode\"")]
@@ -311,6 +334,48 @@ public sealed class ImportTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheLimitOfStoredErrorsCountsForAllRowsTogether()
+    {
+        await using var host = new ApiHost(database, keys)
+        {
+            Settings = new Dictionary<string, string?> { ["Imports:MostReportedErrors"] = "3" },
+        };
+        var client = new ImportClient(await host.SignInAsync(organization), organization);
+
+        var preview = await client.PreviewAsync("Locations", $"{Locations},,Area,\n,,Area,\n,,Area,");
+
+        Assert.Equal(6, preview.Body.GetProperty("errorCount").GetInt32());
+        Assert.Equal(3, ImportClient.IssuesOf(preview).Count());
+        Assert.Equal("2 3", await organization.ExecuteAsync(
+            "SELECT concat_ws(' ', count(*), sum(jsonb_array_length(issues))) FROM org.import_rows WHERE batch_id = $1",
+            preview.Id));
+    }
+
+    [Fact]
+    public async Task ALongKeyOfAnAttributeIsRefusedAndNotRepeated()
+    {
+        var key = new string('k', 100_000);
+
+        var refused = await admin.PreviewAsync(
+            "Assets", $"code,name,locationCode,categoryCode,criticality,attribute.{key}\nP1,Pump,HQ,PUMP,Low,5");
+
+        Assert.Equal((HttpStatusCode.BadRequest, "import.mapping"), refused.Refusal);
+        Assert.Equal(["columns.6"], refused.Fields);
+        Assert.DoesNotContain("kkk", refused.Body.GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task EmptyColumnsOfASpreadsheetDoNotDisturb()
+    {
+        var empty = await admin.PreviewAsync("Locations", "code;name;type;;\nA;One;Area;;\nB;Two;Area;;");
+        var filled = await admin.PreviewAsync("Locations", "code;name;type;;\nA;One;Area;;\nB;Two;Area;;x");
+
+        Assert.Equal((HttpStatusCode.Created, (2, 0, 0)), (empty.Status, ImportClient.CountsOf(empty)));
+        Assert.Equal((HttpStatusCode.BadRequest, "import.mapping"), filled.Refusal);
+        Assert.Equal(["columns.5"], filled.Fields);
+    }
+
+    [Fact]
     public async Task ABadRequestSaysWhatIsWrong()
     {
         // The type of a form without the boundary between its parts.
@@ -318,6 +383,8 @@ public sealed class ImportTests(DatabaseFixture database) : IAsyncLifetime
         var noForm = await admin.Records.PostAsync("imports/preview", content);
         var kind = await admin.PreviewAsync("Everything", Locations + "A,One,Area,");
         var number = await admin.PreviewAsync("1", Locations + "A,One,Area,");
+        var unknown = await admin.PreviewAsync("99", Locations + "A,One,Area,");
+        var template = await admin.Records.GetAsync("imports/templates/99");
         var mapping = await admin.PreviewAsync("Locations", Locations + "A,One,Area,", mapping: "code");
         var language = await admin.PreviewAsync("Locations", Locations + "A,,Area,");
         var encoding = await OrganizationClient.AnswerAsync(admin.SendAsync("Locations", [(byte)'a', (byte)'\n', 0xE4]));
@@ -325,6 +392,11 @@ public sealed class ImportTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal((HttpStatusCode.BadRequest, "import.file_invalid"), noForm.Refusal);
         Assert.Equal(["kind"], kind.Fields);
         Assert.Equal(["kind"], number.Fields);
+        Assert.All((Answer[])[unknown, template], answer =>
+        {
+            Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), answer.Refusal);
+            Assert.Equal(["kind"], answer.Fields);
+        });
         Assert.Equal(["mapping"], mapping.Fields);
         Assert.Equal(["language"], (await admin.Records.GetAsync($"imports/{language.Id}/errors?language=xx")).Fields);
         Assert.Equal((HttpStatusCode.BadRequest, "import.encoding"), encoding.Refusal);
@@ -351,6 +423,28 @@ public sealed class ImportTests(DatabaseFixture database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
         Assert.Equal("rate_limited", await BrowserClient.ReadCodeAsync(refused));
         Assert.Equal(TimeSpan.FromMinutes(1), refused.Headers.RetryAfter?.Delta);
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(50)]
+    [InlineData(300)]
+    public async Task ACutFormIsABadRequest(int missingBytes)
+    {
+        var refused = await admin.SendCutAsync("Locations", Locations + "A,One,Area,", missingBytes);
+
+        Assert.Equal((HttpStatusCode.BadRequest, "import.file_invalid"), refused.Refusal);
+    }
+
+    [Fact]
+    public async Task ABodyThatIsTooLongIsRefusedWithoutItsLength()
+    {
+        using var form = new UnannouncedContent(admin.Form("Locations", new byte[4 * 1024 * 1024]));
+
+        var refused = await admin.Records.PostAsync("imports/preview", form);
+
+        Assert.Null(form.Headers.ContentLength);
+        Assert.Equal((HttpStatusCode.RequestEntityTooLarge, "import.file_too_large"), refused.Refusal);
     }
 
     internal static async Task CategoryAsync(ImportClient client, string code, params string[] numbers)

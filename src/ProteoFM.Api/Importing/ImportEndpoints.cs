@@ -21,6 +21,7 @@ internal static class ImportEndpoints
 {
     private const string Csv = "text/csv";
     private const string DefaultLanguage = "en";
+    private const int BodyPartBytes = 64 * 1024;
 
     public static void MapImports(this IEndpointRouteBuilder organization)
     {
@@ -54,6 +55,7 @@ internal static class ImportEndpoints
             return ApiProblem.Create(StatusCodes.Status429TooManyRequests, "rate_limited");
         }
 
+        await imports.RequirePreviewAsync(active, cancellationToken);
         var file = await ReadFileAsync(http, options.Value, cancellationToken);
         var (details, isNew) = await imports.PreviewAsync(active, file, cancellationToken);
         return Answer(http, details, isNew);
@@ -103,6 +105,7 @@ internal static class ImportEndpoints
             limit.MaxRequestBodySize = options.LargestRequestBytes;
         }
 
+        http.Request.Body = await ReadBodyAsync(http.Request.Body, options.LargestRequestBytes, cancellationToken);
         IFormCollection form;
         try
         {
@@ -115,13 +118,10 @@ internal static class ImportEndpoints
                 },
                 cancellationToken);
         }
-        catch (InvalidDataException)
+        catch (Exception error) when (error is InvalidDataException or IOException)
         {
+            // The body has ended already, so an error of the stream means that the form is not complete.
             throw Invalid();
-        }
-        catch (BadHttpRequestException error) when (error.StatusCode == StatusCodes.Status413PayloadTooLarge)
-        {
-            throw TooLarge();
         }
 
         if (form.Files is not [{ Name: "file" } file])
@@ -150,6 +150,32 @@ internal static class ImportEndpoints
         using var content = new MemoryStream((int)file.Length);
         await file.CopyToAsync(content, cancellationToken);
         return new ImportFile(kind, facilityId, content.ToArray(), ReadChoices(form["mapping"]));
+    }
+
+    /// <summary>Counts what arrives, because neither the client nor every server says that a body is too long.</summary>
+    private static async Task<MemoryStream> ReadBodyAsync(Stream body, int limit, CancellationToken cancellationToken)
+    {
+        var content = new MemoryStream();
+        var part = new byte[BodyPartBytes];
+        try
+        {
+            while (await body.ReadAsync(part, cancellationToken) is > 0 and var count)
+            {
+                if (content.Length + count > limit)
+                {
+                    throw TooLarge();
+                }
+
+                await content.WriteAsync(part.AsMemory(0, count), cancellationToken);
+            }
+        }
+        catch (BadHttpRequestException error) when (error.StatusCode == StatusCodes.Status413PayloadTooLarge)
+        {
+            throw TooLarge();
+        }
+
+        content.Position = 0;
+        return content;
     }
 
     private static List<ColumnChoice> ReadChoices(string? mapping)

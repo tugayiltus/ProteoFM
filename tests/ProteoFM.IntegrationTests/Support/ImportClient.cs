@@ -21,18 +21,31 @@ public sealed class ImportClient(BrowserClient browser, TestOrganization organiz
     public async Task<HttpResponseMessage> SendAsync(
         string kind, byte[] content, Guid? facilityId = null, object? mapping = null)
     {
-        using var form = new MultipartFormDataContent
-        {
-            { new ByteArrayContent(content), "file", "file.csv" },
-            { new StringContent(kind), "kind" },
-            { new StringContent($"{facilityId ?? organization.FacilityId}"), "facilityId" },
-        };
+        using var form = Form(kind, content, facilityId);
         if (mapping is not null)
         {
             form.Add(new StringContent(JsonSerializer.Serialize(mapping)), "mapping");
         }
 
         return await browser.PostAsync($"{Address}/preview", form);
+    }
+
+    /// <summary>The form of a preview, for a test that changes it before it is sent.</summary>
+    public MultipartFormDataContent Form(string kind, byte[] content, Guid? facilityId = null) => new()
+    {
+        { new ByteArrayContent(content), "file", "file.csv" },
+        { new StringContent(kind), "kind" },
+        { new StringContent($"{facilityId ?? organization.FacilityId}"), "facilityId" },
+    };
+
+    /// <summary>Sends a form without its last bytes, as when the connection of a client breaks.</summary>
+    public async Task<Answer> SendCutAsync(string kind, string text, int missingBytes)
+    {
+        using var form = Form(kind, Encoding.UTF8.GetBytes(text));
+        var bytes = await form.ReadAsByteArrayAsync(Token);
+        using var cut = new ByteArrayContent(bytes[..^missingBytes]);
+        cut.Headers.ContentType = form.Headers.ContentType;
+        return await client.PostAsync("imports/preview", cut);
     }
 
     /// <summary>Confirms a preview that has to be free of errors.</summary>
