@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -27,7 +28,7 @@ public sealed record WorkOrderEscalation([property: JsonRequired] int Version, s
 /// <summary>Keeps the rules for escalations, and lets a planner escalate by hand.</summary>
 public sealed class EscalationService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    WorkOrderService workOrders, TimeProvider clock)
+    WorkOrderService workOrders, Notifier notifier, TimeProvider clock)
 {
     private const string Subject = "escalation_rule_set";
     private const int MostLevels = 3;
@@ -116,9 +117,9 @@ public sealed class EscalationService(
         errors.CheckText("reason", escalation.Reason, Lengths.Reason);
         RejectedException.ThrowIfAny(errors);
         return workOrders.ChangeAsync(
-            active, id, escalation.Version, WorkOrderAction.Escalate, key, location, (row, _) =>
+            active, id, escalation.Version, WorkOrderAction.Escalate, key, location, async (row, token) =>
             {
-                context.Add(new Escalation
+                var raised = new Escalation
                 {
                     Id = Guid.CreateVersion7(),
                     TenantId = row.TenantId,
@@ -128,9 +129,10 @@ public sealed class EscalationService(
                     Reason = escalation.Reason.Trim(),
                     ActorUserId = active.UserId,
                     CreatedAt = clock.GetUtcNow(),
-                });
+                };
+                context.Add(raised);
+                await notifier.NotifyEscalationAsync(row, raised, token);
                 events.Audit("work_order.escalated", WorkOrder.Subject, id, active.UserId);
-                return Task.CompletedTask;
             }, cancellationToken);
     }
 

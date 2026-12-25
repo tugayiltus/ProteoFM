@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Notifications;
@@ -54,10 +55,32 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
     /// version, so the creation has a key of its own.
     /// </summary>
     internal async Task NotifyFirstAssigneeAsync(
-        WorkOrder work, Guid actorUserId, CancellationToken cancellationToken) =>
+        WorkOrder work, Guid? actorUserId, CancellationToken cancellationToken) =>
         Notify(
             work, $"created:{work.Id}", actorUserId,
             await AssigneeAsync(work, NotificationKind.Assigned, cancellationToken));
+
+    /// <summary>Tells the people whom one escalation names, whether the time or a person raised it.</summary>
+    internal async Task NotifyEscalationAsync(
+        WorkOrder work, Escalation escalation, CancellationToken cancellationToken)
+    {
+        List<Guid> users = [];
+        foreach (var recipient in escalation.Recipients)
+        {
+            users.AddRange(await (recipient switch
+            {
+                EscalationRecipient.Assignee => AssigneeOfAsync(work, cancellationToken),
+                EscalationRecipient.Planner => PlannersOfAsync(work, cancellationToken),
+                EscalationRecipient.FacilityAdmin => HoldersOfAsync(work, Role.FacilityAdmin, cancellationToken),
+                EscalationRecipient.OrgAdmin => HoldersOfAsync(work, Role.OrgAdmin, cancellationToken),
+                _ => throw new InvalidOperationException("The recipient of the escalation is unknown."),
+            }));
+        }
+
+        Notify(
+            work, $"escalated:{escalation.Id}", escalation.ActorUserId,
+            users.Select(user => new NotificationTarget(user, NotificationKind.Escalated)));
+    }
 
     /// <summary>
     /// Names a change of existing work, before the change raises the version. Each version has at most one change.

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 
@@ -165,6 +166,7 @@ public sealed partial class RecurrenceSweep(
         };
         context.Add(made);
         await services.GetRequiredService<SlaClock>().StartAsync(made, isReopened: false, cancellationToken);
+        await services.GetRequiredService<Notifier>().NotifyFirstAssigneeAsync(made, null, cancellationToken);
         return made;
     }
 

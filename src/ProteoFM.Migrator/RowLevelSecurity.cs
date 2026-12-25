@@ -506,7 +506,7 @@ internal static class RowLevelSecurity
 
     /// <summary>
     /// A version that no longer counts stays as it is. The worker reads the due rules of every organization, and makes
-    /// the work inside the organization of the rule.
+    /// the work inside the organization of the rule. The clock of that work copies the escalation levels.
     /// </summary>
     public const string Recurrence =
         """
@@ -527,6 +527,7 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT, UPDATE (last) ON org.work_order_counters TO proteofm_worker;
         GRANT SELECT (tenant_id, id, is_active) ON org.locations, org.assets, org.teams, org.departments
             TO proteofm_worker;
+        GRANT SELECT ON org.escalation_rule_sets TO proteofm_worker;
         """;
 
     /// <summary>

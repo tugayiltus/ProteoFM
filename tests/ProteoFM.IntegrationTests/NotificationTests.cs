@@ -8,6 +8,7 @@ using ProteoFM.Modules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -405,6 +406,138 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
         Assert.Equal(0, await RemindAsync());
     }
 
+    [Fact]
+    public async Task EachLevelOfAnEscalationTellsItsPeopleOnce()
+    {
+        var planner = await SignInAsync("planner", Role.Planner);
+        var manager = await SignInAsync("manager", Role.FacilityAdmin);
+        await PromiseAsync((25, ["Assignee", "Planner"]), (50, ["FacilityAdmin"]));
+        var id = await CreateWorkAsync(tech.Member);
+
+        Api.Clock.Advance(TimeSpan.FromMinutes(61));
+        await RunDueAsync();
+        await RunDueAsync();
+        await DeliverAsync();
+
+        var row = Assert.Single(await EscalatedAsync(tech));
+        Assert.Equal(id, row.GetProperty("workOrderId").GetGuid());
+        Assert.Null(TextOf(row, "actorName"));
+        Assert.Single(await EscalatedAsync(planner));
+        Assert.Empty(await EscalatedAsync(manager));
+
+        Api.Clock.Advance(TimeSpan.FromMinutes(60));
+        await RunDueAsync();
+        await RunDueAsync();
+        await DeliverAsync();
+
+        Assert.Single(await EscalatedAsync(tech));
+        Assert.Single(await EscalatedAsync(planner));
+        Assert.Single(await EscalatedAsync(manager));
+    }
+
+    [Fact]
+    public async Task AnEscalationByHandTellsPlannersAndAdministratorsButNotWhoeverRaisedIt()
+    {
+        var planner = await SignInAsync("planner", Role.Planner);
+        var colleague = await SignInAsync("colleague", Role.Planner);
+        var manager = await SignInAsync("manager", Role.FacilityAdmin);
+        var id = await CreateWorkAsync(tech.Member);
+        var body = new { version = 1, reason = "Water in the lift." };
+        var key = Guid.NewGuid().ToString();
+
+        var first = await planner.Client.PostAsync($"work-orders/{id}/escalate", body, key);
+        var repeated = await planner.Client.PostAsync($"work-orders/{id}/escalate", body, key);
+        await DeliverAsync();
+
+        Assert.Equal(HttpStatusCode.OK, first.Status);
+        Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), repeated.Refusal);
+        Assert.NotNull(TextOf(Assert.Single(await EscalatedAsync(colleague)), "actorName"));
+        Assert.Single(await EscalatedAsync(manager));
+        Assert.Single(await EscalatedAsync(new Person(Admin, Guid.Empty, "")));
+        Assert.Empty(await EscalatedAsync(planner));
+        Assert.Empty(await EscalatedAsync(tech));
+    }
+
+    [Fact]
+    public async Task AnEscalationDoesNotReachPeopleWhoMayNotSeeTheWork()
+    {
+        var former = await SignInAsync("former", Role.Planner);
+        var elsewhere = await SignInAsync("elsewhere", Role.FacilityAdmin);
+        var other = await Admin.AddFacilityAsync("OTHER");
+        await Organization.ExecuteAsync(
+            "UPDATE identity.role_assignments SET facility_id = $1 WHERE membership_id = $2", other, elsewhere.Member);
+        await PromiseAsync((25, ["Assignee", "Planner", "FacilityAdmin"]));
+
+        // Whoever entered the work counts as its planner, but has no role any more. The technician lost theirs too.
+        var id = await CreateWorkAsync(tech.Member, planner: former.Client);
+        await DeliverAsync();
+        await Organization.ExecuteAsync(
+            "DELETE FROM identity.role_assignments WHERE membership_id IN ($1, $2)", former.Member, tech.Member);
+        Api.Clock.Advance(TimeSpan.FromMinutes(61));
+        await RunDueAsync();
+        await ActAsync(Admin, id, "escalate", version => new { version, reason = "Water in the lift." });
+        await DeliverAsync();
+
+        Assert.Equal(2L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.escalations WHERE work_order_id = $1", id));
+        Assert.Equal(0L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.notifications n JOIN identity.memberships m ON m.user_id = n.user_id "
+            + "AND m.tenant_id = n.tenant_id WHERE n.kind = 'Escalated' AND m.id IN ($1, $2, $3)",
+            former.Member, tech.Member, elsewhere.Member));
+    }
+
+    [Fact]
+    public async Task WorkOfARecurrenceTellsItsPersonOnceAndIsEscalatedLikeOtherWork()
+    {
+        await PromiseAsync((25, ["Assignee"]));
+        await RepeatDailyAsync(await CreateWorkAsync(tech.Member));
+        await DeliverAsync();
+
+        // The sessions end during this time.
+        Api.Clock.Advance(TimeSpan.FromDays(2));
+        await RepeatAsync();
+        await RepeatAsync();
+        await DeliverAsync();
+        var made = await MadeAsync();
+        tech = tech with { Client = new OrganizationClient(await Api.SignInAsync(Organization, tech.Email), Organization) };
+
+        var row = Assert.Single(await ListOfAsync(tech, made));
+        Assert.Equal("Assigned", TextOf(row, "kind"));
+        Assert.Null(TextOf(row, "actorName"));
+
+        // The worker copied the levels when it made the work.
+        Api.Clock.Advance(TimeSpan.FromMinutes(61));
+        await RunDueAsync();
+        await RunDueAsync();
+        await DeliverAsync();
+        Assert.Equal(["Assigned", "Escalated"], (await ListOfAsync(tech, made)).Select(item => TextOf(item, "kind")).Order());
+    }
+
+    [Fact]
+    public async Task WorkOfARecurrenceDoesNotReachAPersonWhoLostTheRight()
+    {
+        await RepeatDailyAsync(await CreateWorkAsync(tech.Member));
+        await DeliverAsync();
+        Api.Clock.Advance(TimeSpan.FromDays(2));
+        await RepeatAsync();
+        var made = await MadeAsync();
+        await Organization.ExecuteAsync(
+            "DELETE FROM identity.role_assignments WHERE membership_id = $1", tech.Member);
+
+        await DeliverAsync();
+
+        Assert.Equal(tech.Member, await Organization.ExecuteAsync(
+            "SELECT assignee_id FROM org.work_orders WHERE id = $1", made));
+        Assert.Equal(0L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.notifications WHERE work_order_id = $1", made));
+    }
+
+    private static async Task<IReadOnlyList<JsonElement>> EscalatedAsync(Person person) =>
+        [.. (await ListAsync(person)).Where(row => TextOf(row, "kind") == "Escalated")];
+
+    private static async Task<IReadOnlyList<JsonElement>> ListOfAsync(Person person, Guid work) =>
+        [.. (await ListAsync(person)).Where(row => row.GetProperty("workOrderId").GetGuid() == work)];
+
     private static async Task<IReadOnlyList<JsonElement>> ListAsync(Person person) =>
         ItemsOf(await person.Client.ReadAsync("notifications"));
 
@@ -461,6 +594,60 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
         var count = await worker.GetRequiredService<ReminderSweep>().RunAsync(Token);
         Assert.DoesNotContain(logs.Lines, line => line.Contains("could not be sent", StringComparison.Ordinal));
         return count;
+    }
+
+    /// <summary>Promises to finish work in 240 minutes, around the clock, with these escalation levels.</summary>
+    private async Task PromiseAsync(params (int Percent, string[] Recipients)[] levels)
+    {
+        var calendar = await Admin.PostAsync("sla/calendars", new
+        {
+            name = "Always",
+            timeZone = "UTC",
+            hours = Enum.GetNames<DayOfWeek>().Select(day => new { day, fromMinute = 0, toMinute = 1440 }),
+            holidays = Array.Empty<string>(),
+        });
+        await PublishAsync($"sla/calendars/{calendar.Id}");
+        var policy = await Admin.PostAsync("sla/policies", new
+        {
+            facilityId = (Guid?)null,
+            calendarSeriesId = calendar.Id,
+            targets = new[] { new { priority = "Medium", responseMinutes = 60, resolutionMinutes = 240 } },
+            pausingReasons = Array.Empty<string>(),
+        });
+        await PublishAsync($"sla/policies/{policy.Id}");
+        var rules = await Admin.PostAsync("escalation-rule-sets", new
+        {
+            facilityId = (Guid?)null,
+            levels = levels.Select(level => new { percent = level.Percent, recipients = level.Recipients }),
+        });
+        Assert.Equal(HttpStatusCode.Created, rules.Status);
+    }
+
+    private async Task PublishAsync(string path) =>
+        Assert.Equal(HttpStatusCode.OK, (await Admin.PostAsync($"{path}/publish", new { version = 1 })).Status);
+
+    private async Task RepeatDailyAsync(Guid id) => Assert.Equal(
+        HttpStatusCode.OK,
+        (await Admin.PutAsync(
+            $"work-orders/{id}/recurrence",
+            new { version = 0, mode = "Calendar", unit = "Day", every = 1, localMinute = 360, endsOn = (string?)null })).Status);
+
+    /// <summary>The only work that a recurrence made here.</summary>
+    private async Task<Guid> MadeAsync() => Assert.Single((Guid[])(await Organization.ExecuteAsync(
+        "SELECT coalesce(array_agg(id), '{}') FROM org.work_orders WHERE tenant_id = $1 AND recurs_from_id IS NOT NULL",
+        Organization.Id))!);
+
+    private Task RunDueAsync() => RunAsync(worker => worker.GetRequiredService<DueSweep>().RunAsync(Token));
+
+    private Task RepeatAsync() => RunAsync(worker => worker.GetRequiredService<RecurrenceSweep>().RunAsync(Token));
+
+    private async Task RunAsync(Func<ServiceProvider, Task> sweep)
+    {
+        await using var worker = CreateWorker();
+        using var logs = new LogRecorder();
+        logs.Listen(worker);
+        await sweep(worker);
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("could not be", StringComparison.Ordinal));
     }
 
     private async Task DeliverAsync(Dictionary<string, string?>? settings = null)

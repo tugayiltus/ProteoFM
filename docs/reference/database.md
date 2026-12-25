@@ -610,7 +610,7 @@ API: read, add, change. Worker: read.
 
 The levels at which late work reaches other people. One set for the organization and one for each site that has its own.
 
-API: read, add, change, delete. Worker: nothing.
+API: read, add, change, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
