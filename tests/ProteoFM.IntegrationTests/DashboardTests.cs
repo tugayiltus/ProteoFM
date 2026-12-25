@@ -250,6 +250,37 @@ public sealed class DashboardTests(DatabaseFixture database) : ReportTestBase(da
     }
 
     [Fact]
+    public async Task AFigureIsLeftOutAtASiteWhereThePersonHasNoRightForIt()
+    {
+        var technicians = await AddSiteAsync("TECH");
+        var requesters = await AddSiteAsync("ASK");
+        await AddWorkAsync(Organization.FacilityId);
+        await AddWorkAsync(technicians);
+        await AddWorkAsync(requesters);
+        var person = await AddPersonAsync("mixed", Role.Planner);
+        var member = await Admin.MemberAsync($"mixed@{Organization.Slug}.test");
+        await GrantAsync(member, technicians, Role.Technician);
+        await GrantAsync(member, requesters, Role.Requester);
+
+        var everywhere = await person.ReadAsync("dashboard");
+        var planned = await person.ReadAsync($"dashboard?facilityId={Organization.FacilityId}");
+        var worked = await person.ReadAsync($"dashboard?facilityId={technicians}");
+        var asked = await person.ReadAsync($"dashboard?facilityId={requesters}");
+
+        Assert.Equal(2, Number(everywhere.GetProperty("summary"), "open"));
+        Assert.Equal(1, Number(planned.GetProperty("summary"), "open"));
+        Assert.Equal(0, Number(planned.GetProperty("summary"), "waitingForApproval"));
+        Assert.Equal(0, Number(planned.GetProperty("repairTime"), "count"));
+        Assert.Equal(1, Number(worked.GetProperty("summary"), "open"));
+        Assert.Null(worked.GetProperty("summary").GetProperty("waitingForApproval").GetString());
+        Assert.Null(worked.GetProperty("repairTime").GetString());
+        Assert.Equal(0, Number(worked.GetProperty("criticalAssets"), "total"));
+        Assert.Null(asked.GetProperty("summary").GetString());
+        Assert.Null(asked.GetProperty("repairTime").GetString());
+        Assert.Null(asked.GetProperty("criticalAssets").GetString());
+    }
+
+    [Fact]
     public async Task ThePageCountsCriticalAssetsThatDoNotRun()
     {
         var category = await Admin.PostAsync("asset-categories", new { code = "PUMP", name = "Pumps" });
@@ -304,6 +335,10 @@ public sealed class DashboardTests(DatabaseFixture database) : ReportTestBase(da
         Assert.Equal(0, page.GetProperty("activities").GetArrayLength());
         Assert.Equal(0, Number(activities, "total"));
     }
+
+    private Task<object?> GrantAsync(Guid member, Guid facility, Role role) => Organization.ExecuteAsync(
+        "INSERT INTO identity.role_assignments (id, tenant_id, membership_id, facility_id, role, created_at) "
+        + "VALUES (gen_random_uuid(), $1, $2, $3, $4, now())", Organization.Id, member, facility, role.ToString());
 
     private static IEnumerable<string?> Names(System.Text.Json.JsonElement names) =>
         names.EnumerateArray().Select(name => name.GetString());

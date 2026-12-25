@@ -41,7 +41,7 @@ public enum DashboardShortcut
     ScanLabel,
 }
 
-/// <summary>The start page. A part is empty when the person has no right for it.</summary>
+/// <summary>The start page. A part is empty when the person has no right for it at the chosen site.</summary>
 /// <param name="DueToday">The first open work that is due today at its site.</param>
 /// <param name="RepairTime">Only for people who read reports.</param>
 /// <param name="Activities">The latest events of the records that the person may open.</param>
@@ -90,15 +90,15 @@ public sealed class DashboardService(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var filter = new WorkOrderFilter(FacilityId: facilityId, Period: period ?? WorkPeriod.Today);
-            var seesWork = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null;
+            var seesWork = ScopeAt(grants, Permission.ViewWorkOrders, facilityId) is not null;
             return new Dashboard(
                 seesWork ? await SummarizeAsync(grants, active.UserId, filter, token) : null,
                 seesWork ? await ReadDueTodayAsync(grants, active.UserId, filter, token) : [],
                 seesWork ? await CountByTypeAsync(grants, active.UserId, filter, token) : [],
-                AccessRules.ScopeOf(grants, Permission.ViewAssets) is { } scope
+                ScopeAt(grants, Permission.ViewAssets, facilityId) is { } scope
                     ? await ReadCriticalAssetsAsync(scope, facilityId, token)
                     : null,
-                AccessRules.ScopeOf(grants, Permission.ViewReports) is null
+                ScopeAt(grants, Permission.ViewReports, facilityId) is null
                     ? null
                     : await reports.ReadRepairTimeAsync(grants, active.UserId, filter, token),
                 ActivityService.CanRead(grants)
@@ -107,6 +107,13 @@ public sealed class DashboardService(
                 [.. Shortcuts.Where(row => AccessRules.ScopeOf(grants, row.Permission) is not null)
                     .Select(row => row.Shortcut)]);
         }, cancellationToken);
+    }
+
+    /// <summary>Where the grants give a permission, or null when they do not give it at the chosen site.</summary>
+    private static AccessScope? ScopeAt(IReadOnlyCollection<Grant> grants, Permission permission, Guid? facilityId)
+    {
+        var scope = AccessRules.ScopeOf(grants, permission);
+        return facilityId is { } site && scope?.Includes(site) is false ? null : scope;
     }
 
     private async Task<WorkOrderSummary> SummarizeAsync(
@@ -118,7 +125,7 @@ public sealed class DashboardService(
         return new WorkOrderSummary(
             await CountAsync(WorkMeasure.Open), await CountAsync(WorkMeasure.Unassigned),
             await CountAsync(WorkMeasure.Overdue), await CountAsync(WorkMeasure.DueToday),
-            AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is null
+            ScopeAt(grants, Permission.ManageWorkOrders, filter.FacilityId) is null
                 ? null
                 : await CountAsync(WorkMeasure.WaitingForApproval),
             await CountAsync(WorkMeasure.Completed), await CountAsync(WorkMeasure.Cancelled), clock.GetUtcNow());
