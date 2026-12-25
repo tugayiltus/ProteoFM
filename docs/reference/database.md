@@ -667,7 +667,7 @@ API: read, add, change. Worker: read.
 
 What requests are about. A category belongs to the whole organization.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -861,6 +861,7 @@ API: read, add, change. Worker: read, change.
 | `outcome` | character varying(50) | yes |  |
 | `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
+| `last_on` | date | yes | The last day at the site for which this or an earlier version made work. No version makes it or an earlier day again. |
 
 `tenant_id` refers to `platform.tenants`.
 
