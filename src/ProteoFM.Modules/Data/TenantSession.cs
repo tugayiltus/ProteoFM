@@ -29,6 +29,9 @@ public sealed class LookupKey
     public static LookupKey ProviderId(Guid id) => new("app.provider_id", id.ToString());
 
     public static LookupKey SessionKeyHash(byte[] hash) => new("app.session_key_hash", Convert.ToHexString(hash));
+
+    public static LookupKey InvitationCodeHash(byte[] hash) =>
+        new("app.invitation_code_hash", Convert.ToHexString(hash));
 }
 
 public sealed class TenantSession(ProteoDbContext context, TenantContext current) : ITenantSession

@@ -67,7 +67,8 @@
     "members": "Mitglieder",
     "roles": "Rollen",
     "departments": "Abteilungen",
-    "teams": "Teams"
+    "teams": "Teams",
+    "invitations": "Einladungen"
   },
   "home": {
     "title": "Übersicht",
@@ -411,6 +412,41 @@
     "closed": "Zugang geschlossen",
     "actionsFor": "Aktionen für {{name}}"
   },
+  "invitations": {
+    "title": "Einladungen",
+    "add": "Person einladen",
+    "addHelp": "Die Person erhält eine E-Mail mit einem Link, der einmal und 7 Tage lang funktioniert.",
+    "search": "Nach E-Mail-Adresse suchen",
+    "status": "Status",
+    "anyStatus": "Alle",
+    "Pending": "Offen",
+    "Accepted": "Angenommen",
+    "Revoked": "Zurückgezogen",
+    "Expired": "Abgelaufen",
+    "none": "Keine Einladung passt zu diesen Filtern.",
+    "address": "E-Mail-Adresse",
+    "validUntil": "Gültig bis",
+    "invitedBy": "Eingeladen von",
+    "resend": "Erneut senden",
+    "revoke": "Zurückziehen",
+    "revokeQuestion": "Der Link in der E-Mail an {{email}} funktioniert sofort nicht mehr.",
+    "chooseRole": "Wählen Sie mindestens eine Rolle.",
+    "openTitle": "Einladung öffnen",
+    "openIntro": "Fügen Sie den Link aus der E-Mail hier ein.",
+    "link": "Link aus der E-Mail",
+    "open": "Einladung öffnen",
+    "linkWrong": "Das ist kein Link einer Einladung. Kopieren Sie den ganzen Link aus der E-Mail.",
+    "acceptTitle": "Einladung annehmen",
+    "acceptIntro": "Geben Sie Ihren Namen an und wählen Sie ein Passwort für Ihr neues Konto.",
+    "linkMissing": "Dieser Link ist nicht vollständig. Öffnen Sie den Link in der E-Mail erneut.",
+    "paste": "Link einfügen",
+    "haveAccount": "Ich habe schon ein Konto",
+    "signedInAs": "Sie sind als {{email}} angemeldet. Möchten Sie mit diesem Konto beitreten?",
+    "join": "Der Organisation beitreten",
+    "create": "Konto erstellen",
+    "name": "Ihr Name",
+    "sent": "Eine E-Mail mit dem Link ist unterwegs an {{email}}."
+  },
   "unsaved": {
     "title": "Ohne Speichern verlassen?",
     "text": "Ihre Änderungen auf dieser Seite gehen verloren.",
@@ -475,6 +511,14 @@
     "team_inactive": "Dieses Team ist inaktiv. Aktivieren Sie es zuerst.",
     "team_leader_not_member": "Die Leitung muss Mitglied des Teams sein.",
     "team_name_taken": "Ein Team dieses Standorts hat bereits diesen Namen.",
-    "team_site_inactive": "Der Standort ist inaktiv. Aktivieren Sie ihn zuerst."
+    "team_site_inactive": "Der Standort ist inaktiv. Aktivieren Sie ihn zuerst.",
+    "invitation_already_member": "Diese Person ist schon Mitglied. Ein geschlossener Zugang lässt sich unter Mitglieder wieder öffnen.",
+    "invitation_closed": "Diese Einladung wurde schon angenommen oder zurückgezogen.",
+    "invitation_facility_inactive": "Ein Standort dieser Einladung ist inaktiv. Laden Sie die Person für einen anderen Standort neu ein.",
+    "invitation_invalid": "Diese Einladung ist nicht mehr gültig. Bitten Sie um eine neue.",
+    "invitation_not_found": "Diese Einladung gibt es nicht, oder Sie dürfen sie nicht sehen.",
+    "invitation_other_account": "Diese Einladung ist für eine andere Person. Melden Sie sich ab und öffnen Sie den Link in der E-Mail erneut.",
+    "invitation_pending": "Für diese Adresse gibt es schon eine offene Einladung. Senden Sie diese erneut.",
+    "invitation_sign_in_required": "Mit dieser Adresse gibt es schon ein Konto. Melden Sie sich an, um die Einladung anzunehmen."
   }
 }

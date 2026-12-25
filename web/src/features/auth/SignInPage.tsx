@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import type { components } from '../../api/schema';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -20,7 +20,10 @@ export default function SignInPage() {
   const [search] = useSearchParams();
   const [found, setFound] = useState<{ identity: Identity; providers: Provider[] }>();
   const [directory, setDirectory] = useState<Provider>();
-  const next = safePath(search.get('next'));
+  // A page that has a secret behind the # hands it over there, because no server ever sees that part.
+  const { hash } = useLocation();
+  const wanted = safePath(search.get('next'));
+  const next = wanted.includes('#') ? wanted : wanted + hash;
   const refusal = search.get('error');
   return (
     <PublicPage

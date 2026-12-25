@@ -40,6 +40,7 @@ export function IdentityStep({ organization, onFound }: Props) {
         <Button label={t('common.continue')} type="submit" variant="primary" size="lg" isLoading={form.isPending} />
         <Link href="/forgot-password">{t('signIn.forgot')}</Link>
         <Link href="/verify-email">{t('signIn.confirmEmail')}</Link>
+        <Link href="/invitations">{t('invitations.openTitle')}</Link>
       </VStack>
     </form>
   );

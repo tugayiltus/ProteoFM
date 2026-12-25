@@ -1,0 +1,206 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
+import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { CODE, DENIZ, FILIZ, INVITATIONS } from '../../../test/invitations';
+import { SITE, TREE } from '../../../test/locations';
+import { openApp } from '../../../test/openApp';
+import { account, memberOfTwo, NORTH, SOUTH } from '../../../test/people';
+import { chooseAction, listOf, rowOf } from '../../../test/queries';
+import type { Permission } from '../../api/session';
+
+const ROOT = `/orgs/${NORTH.id}/invitations`;
+const LIST = `GET ${ROOT}`;
+const ADD = `POST ${ROOT}`;
+const ACCEPT = 'POST /invitations/accept';
+const SWITCH = 'POST /auth/organization';
+const LINK = `/invitations/accept#code=${CODE}`;
+const VISITOR = { 'GET /me': problem(401, 'auth.required') };
+
+function person(facilityIds: string[] | null) {
+  const permissions: Permission[] = ['AssignRoles', 'ViewLocations'];
+  return account({ permissions: permissions.map((permission) => ({ permission, facilityIds })) });
+}
+
+function invitations(more: Record<string, Handler | Reply> = {}, who = person(null)) {
+  return new FakeApi({
+    'GET /me': who,
+    [`GET /orgs/${NORTH.id}/locations/tree`]: () => TREE,
+    [LIST]: () => ({ items: INVITATIONS, total: INVITATIONS.length }),
+    ...more,
+  });
+}
+
+test('the list shows whom somebody invited, with which roles and until when', async () => {
+  await openApp('/admin/invitations', invitations());
+  const deniz = await rowOf('deniz@north.test');
+  expect(await deniz.findByText('Planner: Main site')).toBeInTheDocument();
+  expect(deniz.getByText('Open')).toBeInTheDocument();
+  expect(deniz.getByText('Dec 27, 2026, 12:00 PM')).toBeInTheDocument();
+  expect(deniz.getByText('Ada Yılmaz')).toBeInTheDocument();
+  // An accepted invitation is history.
+  expect((await rowOf('efe@north.test')).queryByRole('button')).toBeNull();
+});
+
+test('the filters stand in the address and go to the server', async () => {
+  const server = invitations();
+  await openApp('/admin/invitations?status=Expired&search=north', server);
+  await rowOf('deniz@north.test');
+  expect(server.asked(LIST)).toEqual(['search=north&status=Expired&page=1&pageSize=25']);
+});
+
+test('an unknown status in the address is left out', async () => {
+  const server = invitations();
+  await openApp('/admin/invitations?status=Nonsense', server);
+  await rowOf('deniz@north.test');
+  expect(server.asked(LIST)).toEqual(['page=1&pageSize=25']);
+});
+
+test('a person is invited with roles per site', async () => {
+  const server = invitations({ [ADD]: () => DENIZ });
+  const app = await openApp('/admin/invitations', server);
+  await app.user.click(await screen.findByRole('button', { name: 'Invite a person' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Invite a person' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /^Email address/ }), ' deniz@north.test ');
+  const planner = dialog.getByRole('combobox', { name: /^Planner/ });
+  await app.user.click(planner);
+  await app.user.click(await listOf(planner).findByRole('option', { name: 'Main site', hidden: true }));
+  await app.user.click(dialog.getByRole('button', { name: 'Save', hidden: true }));
+  await waitFor(() => expect(server.sent(ADD)).toEqual([
+    { email: 'deniz@north.test', grants: [{ role: 'Planner', facilityId: SITE.id }] },
+  ]));
+  expect(await screen.findByText('An email with the link is on its way to deniz@north.test.')).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('an invitation without a role is not sent', async () => {
+  const server = invitations();
+  const app = await openApp('/admin/invitations', server);
+  await app.user.click(await screen.findByRole('button', { name: 'Invite a person' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Invite a person' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /^Email address/ }), 'deniz@north.test');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect(await dialog.findByText('Choose at least one role.')).toBeInTheDocument();
+  expect(server.sent(ADD)).toEqual([]);
+});
+
+test('a site administrator invites only for the own site and names no organization administrator', async () => {
+  const app = await openApp('/admin/invitations', invitations({}, person([SITE.id])));
+  await app.user.click(await screen.findByRole('button', { name: 'Invite a person' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Invite a person' }));
+  expect(dialog.queryByRole('checkbox')).toBeNull();
+  const planner = dialog.getByRole('combobox', { name: /^Planner/ });
+  await app.user.click(planner);
+  expect(await listOf(planner).findByRole('option', { name: 'Main site', hidden: true })).toBeInTheDocument();
+  expect(listOf(planner).queryByRole('option', { name: 'West site', hidden: true })).toBeNull();
+});
+
+test('an expired invitation is sent again', async () => {
+  const route = `POST ${ROOT}/${FILIZ.id}/resend`;
+  const server = invitations({ [route]: () => ({ ...FILIZ, status: 'Pending' }) });
+  const app = await openApp('/admin/invitations', server);
+  await chooseAction(app.user, 'filiz@north.test', 'Send again');
+  expect(await screen.findByText('An email with the link is on its way to filiz@north.test.')).toBeInTheDocument();
+  expect(server.sent(route)).toEqual([{ version: FILIZ.version }]);
+});
+
+test('an invitation is withdrawn after a question, and a refusal is told', async () => {
+  const route = `POST ${ROOT}/${DENIZ.id}/revoke`;
+  const server = invitations({ [route]: () => problem(409, 'invitation.closed') });
+  const app = await openApp('/admin/invitations', server);
+  await chooseAction(app.user, 'deniz@north.test', 'Withdraw');
+  const question = within(await screen.findByRole('alertdialog'));
+  expect(question.getByText('The link in the email to deniz@north.test stops working at once.')).toBeInTheDocument();
+  expect(server.sent(route)).toEqual([]);
+  await app.user.click(question.getByRole('button', { name: 'Withdraw' }));
+  await expectAlert('This invitation has already been accepted or withdrawn.');
+  expect(server.sent(route)).toEqual([{ version: DENIZ.version }]);
+});
+
+test('a new person accepts with a name and a password and is signed in', async () => {
+  const server = new FakeApi({ ...VISITOR, [ACCEPT]: () => ({ organizationId: NORTH.id }) });
+  const app = await openApp(LINK, server);
+  await app.user.type(await screen.findByRole('textbox', { name: /^Your name/ }), ' Deniz Ak ');
+  await app.user.type(screen.getByLabelText(/^Password/), 'a new long password');
+  server.on({ 'GET /me': account() });
+  await app.user.click(screen.getByRole('button', { name: 'Create the account' }));
+  await waitFor(() => expect(app.address()).toBe('/'));
+  expect(server.sent(ACCEPT)).toEqual([{ code: CODE, displayName: 'Deniz Ak', password: 'a new long password' }]);
+  expect(server.sent(SWITCH)).toEqual([]);
+});
+
+test('who has an account signs in first, and the code never goes into the part of an address that a server sees', async () => {
+  const server = new FakeApi({
+    ...VISITOR,
+    'POST /auth/providers/discover': { providers: [{ id: 'p1', name: 'Entra', kind: 'Oidc' }] },
+    'POST /auth/local/sign-in': () => undefined,
+  });
+  const app = await openApp(LINK, server);
+  await app.user.click(await screen.findByRole('link', { name: 'I already have an account' }));
+  await app.user.type(await screen.findByRole('textbox', { name: /Organization/ }), 'south');
+  expect(app.address()).not.toContain(CODE);
+  await app.user.type(screen.getByRole('textbox', { name: /Email address/ }), 'ada@north.test');
+  await app.user.click(screen.getByRole('button', { name: 'Continue' }));
+  const external = await screen.findByRole('link', { name: 'Continue with Entra' });
+  expect(external.getAttribute('href')).toBe('/api/v1/auth/oidc/p1/challenge?returnUrl=%2Finvitations%2Faccept');
+  await app.user.type(screen.getByLabelText(/^Password/), 'the old password');
+  server.on({ 'GET /me': memberOfTwo() });
+  await app.user.click(screen.getByRole('button', { name: 'Sign in' }));
+  expect(await screen.findByRole('button', { name: 'Join the organization' })).toBeInTheDocument();
+  expect(app.router.state.location.hash).toBe(`#code=${CODE}`);
+});
+
+test('a signed-in person joins with the own account and opens the new organization', async () => {
+  const server = new FakeApi({
+    'GET /me': account(), [ACCEPT]: () => ({ organizationId: SOUTH.id }), [SWITCH]: () => undefined,
+  });
+  const app = await openApp(LINK, server);
+  expect(await screen.findByText(/^You are signed in as ada@north.test/)).toBeInTheDocument();
+  expect(screen.queryByLabelText(/^Password/)).toBeNull();
+  await app.user.click(screen.getByRole('button', { name: 'Join the organization' }));
+  await waitFor(() => expect(app.address()).toBe('/'));
+  expect(server.sent(ACCEPT)).toEqual([{ code: CODE, displayName: null, password: null }]);
+  expect(server.sent(SWITCH)).toEqual([{ organizationId: SOUTH.id }]);
+});
+
+test('an invitation for another person is refused with the way out', async () => {
+  const server = new FakeApi({
+    'GET /me': account(), [ACCEPT]: () => problem(409, 'invitation.other_account'), 'POST /auth/sign-out': () => ({ logoutUrl: null }),
+  });
+  const app = await openApp(LINK, server);
+  await app.user.click(await screen.findByRole('button', { name: 'Join the organization' }));
+  await expectAlert('This invitation is for another person.');
+  await app.user.click(screen.getByRole('button', { name: 'Sign out' }));
+  await waitFor(() => expect(app.address()).toBe('/sign-in'));
+});
+
+test('a link that is not valid any more is explained', async () => {
+  const server = new FakeApi({ ...VISITOR, [ACCEPT]: () => problem(400, 'invitation.invalid') });
+  const app = await openApp(LINK, server);
+  await app.user.type(await screen.findByRole('textbox', { name: /^Your name/ }), 'Deniz');
+  await app.user.type(screen.getByLabelText(/^Password/), 'a new long password');
+  await app.user.click(screen.getByRole('button', { name: 'Create the account' }));
+  await expectAlert('This invitation is not valid any more. Ask for a new one.');
+});
+
+test('a link without its code leads to the page where the whole link is pasted', async () => {
+  const app = await openApp('/invitations/accept', new FakeApi(VISITOR));
+  expect(await screen.findByText('This link is not complete. Open the link in the email again.')).toBeInTheDocument();
+  await app.user.click(screen.getByRole('link', { name: 'Paste the link' }));
+  const field = await screen.findByRole('textbox', { name: /^Link from the email/ });
+  await app.user.type(field, 'https://elsewhere.test/');
+  await app.user.click(screen.getByRole('button', { name: 'Open the invitation' }));
+  await expectAlert('This is not a link of an invitation.');
+  expect(app.address()).toBe('/invitations');
+  await app.user.clear(field);
+  await app.user.type(field, `https://facility.test${LINK}`);
+  await app.user.click(screen.getByRole('button', { name: 'Open the invitation' }));
+  expect(await screen.findByRole('button', { name: 'Create the account' })).toBeInTheDocument();
+  expect(app.router.state.location.hash).toBe(`#code=${CODE}`);
+});
+
+test('only who may give roles finds the invitations', async () => {
+  await openApp('/', invitations());
+  expect(await screen.findByRole('link', { name: 'Invitations' })).toHaveAttribute('href', '/admin/invitations');
+});

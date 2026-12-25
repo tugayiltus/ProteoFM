@@ -96,6 +96,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 var api = app.MapGroup("/api/v1");
 api.MapAuth();
 api.MapAccountRecovery();
+api.MapInvitationAcceptance();
 api.MapProfile();
 api.MapAccountSecurity();
 api.MapOidc();
@@ -105,6 +106,7 @@ api.MapProviders(organization);
 organization.MapOrganization();
 organization.MapLocations();
 organization.MapMembers();
+organization.MapInvitations();
 organization.MapDepartments();
 organization.MapTeams();
 

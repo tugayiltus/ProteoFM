@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
@@ -103,6 +104,8 @@ public static class ModuleServices
             .AddScoped<LocationReader>()
             .AddScoped<LocationService>()
             .AddScoped<MemberService>()
+            .AddScoped<InvitationService>()
+            .AddScoped<InvitationAcceptance>()
             .AddScoped<PersonDirectory>()
             .AddScoped<DepartmentService>()
             .AddScoped<TeamService>()
@@ -126,7 +129,8 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, PasswordResetMail>()
             .AddScoped<IOutboxConsumer, EmailConfirmationMail>()
             .AddScoped<IOutboxConsumer, SecurityChangedMail>()
-            .AddScoped<IOutboxConsumer, IdentityLinkedMail>();
+            .AddScoped<IOutboxConsumer, IdentityLinkedMail>()
+            .AddScoped<IOutboxConsumer, InvitationMail>();
     }
 
     public static DbContextOptionsBuilder ConfigureDatabase(

@@ -32,4 +32,13 @@ public sealed class MailOptions
 
     /// <summary>The address of the web client, which links in messages point to.</summary>
     public Uri? PublicUrl { get; set; }
+
+    /// <summary>
+    /// Creates a link to a page of the web client. Browsers do not send the part behind the hash sign, so a secret in
+    /// it stays out of server logs and referrers.
+    /// </summary>
+    public string CreateLink(string page, string fragment) =>
+        PublicUrl is { } address
+            ? $"{new Uri(address, page).AbsoluteUri}#{fragment}"
+            : throw new InvalidOperationException("Mail:PublicUrl is not configured.");
 }

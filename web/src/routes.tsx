@@ -21,6 +21,8 @@ export const routes: RouteObject[] = [
       { path: '/forgot-password', lazy: page(() => import('./features/auth/ForgotPasswordPage')) },
       { path: '/reset-password', lazy: page(() => import('./features/auth/ResetPasswordPage')) },
       { path: '/verify-email', lazy: page(() => import('./features/auth/VerifyEmailPage')) },
+      { path: '/invitations', lazy: page(() => import('./features/invitations/OpenInvitationPage')) },
+      { path: '/invitations/accept', lazy: page(() => import('./features/invitations/AcceptInvitationPage')) },
       {
         element: <SignedIn />,
         children: [
@@ -33,6 +35,7 @@ export const routes: RouteObject[] = [
           { path: '/admin/authentication', lazy: page(() => import('./features/admin/AuthenticationPage')) },
           { path: '/admin/members', lazy: page(() => import('./features/members/MembersPage')) },
           { path: '/admin/roles', lazy: page(() => import('./features/members/RolesPage')) },
+          { path: '/admin/invitations', lazy: page(() => import('./features/invitations/InvitationsPage')) },
           { path: '/admin/departments', lazy: page(() => import('./features/departments/DepartmentsPage')) },
           { path: '/admin/teams', lazy: page(() => import('./features/teams/TeamsPage')) },
           { path: '/profile/security', lazy: page(() => import('./features/profile/SecurityPage')) },

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
@@ -19,6 +20,7 @@ internal static class Lengths
 {
     public const int Code = 50;
     public const int Name = 200;
+    public const int Email = 254;
     public const int Locale = 10;
     public const int TimeZone = 64;
     public const int Key = 200;
@@ -237,6 +239,47 @@ internal sealed class RoleAssignmentConfiguration : IEntityTypeConfiguration<Rol
             .HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitation>
+{
+    public void Configure(EntityTypeBuilder<Invitation> builder)
+    {
+        builder.ToTable("invitations", Schemas.Identity, table =>
+        {
+            table.HasCheckConstraint("ck_invitations_status", "status IN ('Pending', 'Accepted', 'Revoked')");
+            table.HasCheckConstraint("ck_invitations_code", "status = 'Pending' OR code_hash IS NULL");
+        });
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Email).HasMaxLength(Lengths.Email);
+        builder.Property(row => row.NormalizedEmail).HasMaxLength(Lengths.Email);
+        builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.CodeHash).HasMaxLength(Lengths.Hash);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => row.CodeHash).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.NormalizedEmail }).IsUnique()
+            .HasFilter("status = 'Pending'");
+        builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.InvitedByMembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class InvitationGrantConfiguration : IEntityTypeConfiguration<InvitationGrant>
+{
+    public void Configure(EntityTypeBuilder<InvitationGrant> builder)
+    {
+        builder.ToTable("invitation_grants", Schemas.Identity, table => table.HasCheckConstraint(
+            "ck_invitation_grants_scope", "(role = 'OrgAdmin') = (facility_id IS NULL)"));
+        builder.Property(row => row.Role).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.HasIndex(row => new { row.TenantId, row.InvitationId, row.FacilityId, row.Role })
+            .IsUnique().AreNullsDistinct(false);
+        builder.HasOne<Invitation>().WithMany().HasForeignKey(row => new { row.TenantId, row.InvitationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

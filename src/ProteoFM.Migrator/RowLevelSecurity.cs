@@ -180,4 +180,34 @@ internal static class RowLevelSecurity
             USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
         GRANT SELECT, INSERT, DELETE ON org.team_members TO proteofm_api;
         """;
+
+    public const string Invitations =
+        """
+        ALTER TABLE identity.invitations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.invitations
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        -- The link carries a code before the tenant is known. The caller must hold the full hash of the code.
+        CREATE POLICY invitation_by_code ON identity.invitations FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.invitation_code_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT, UPDATE ON identity.invitations TO proteofm_api;
+        GRANT SELECT, UPDATE (code_hash) ON identity.invitations TO proteofm_worker;
+
+        ALTER TABLE identity.invitation_grants ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.invitation_grants
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON identity.invitation_grants TO proteofm_api;
+
+        -- Only who holds the code learns whether the invited address has an account.
+        CREATE POLICY invited_user ON identity.users FOR SELECT TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM identity.invitations i
+                WHERE i.normalized_email = users.normalized_user_name AND i.status = 'Pending'
+                AND i.code_hash = decode(nullif(current_setting('app.invitation_code_hash', true), ''), 'hex')));
+
+        -- An account and a membership come into being only through the person they belong to.
+        CREATE POLICY own_new_membership ON identity.memberships AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (user_id = platform.current_user_id() AND NOT is_emergency_admin);
+        GRANT INSERT ON identity.users, identity.memberships TO proteofm_api;
+        """;
 }

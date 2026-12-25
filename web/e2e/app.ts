@@ -2,6 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { LDAP, OIDC } from '../test/connections';
 import { FakeApi } from '../test/fakeApi';
+import { INVITATIONS } from '../test/invitations';
 import { details, TREE } from '../test/locations';
 import { MEMBERS } from '../test/members';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
@@ -25,6 +26,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/members`]: () => ({ items: MEMBERS, total: 60 }),
     [`GET /orgs/${NORTH.id}/departments`]: () => ({ items: DEPARTMENTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
     [`GET /orgs/${NORTH.id}/link-requests`]: () => [{
       id: '0199b3a0-0000-7000-8000-0000000000e1', providerId: OIDC.id, providerName: OIDC.name, subjectId: 's-1',
       email: 'c.demir@north.test', displayName: 'Can Demir', expiresAt: '2026-12-31T08:00:00Z',

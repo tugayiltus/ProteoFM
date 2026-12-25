@@ -1,18 +1,22 @@
 import { expect, test } from '@playwright/test';
 import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
+import { CODE } from '../test/invitations';
 import { BUILDING, FLOOR, ROOM } from '../test/locations';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const NARROW = { width: 360, height: 740 };
 const LOCALES = ['en', 'tr', 'de', 'fr', 'es'];
-const PUBLIC = ['/sign-in', '/forgot-password', '/reset-password', '/verify-email'];
+const PUBLIC = [
+  '/sign-in', '/forgot-password', '/reset-password', '/verify-email',
+  '/invitations', '/invitations/accept', `/invitations/accept#code=${CODE}`];
 const PRIVATE = [
   '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/admin/authentication',
   `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
   `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/admin/members', '/admin/members?role=Planner&page=2', '/admin/roles',
   '/admin/departments', '/admin/departments?search=el&state=active', '/admin/teams', '/admin/teams?page=2',
+  '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/trial/form', '/trial/table', '/no-such-page',
 ];
 

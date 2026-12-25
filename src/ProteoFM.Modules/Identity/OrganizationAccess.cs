@@ -52,8 +52,7 @@ public sealed class OrganizationAccess(ProteoDbContext context, ITenantSession s
     internal async Task<AccessScope> LockAsync(
         ActiveSession active, Permission permission, CancellationToken cancellationToken)
     {
-        await context.Database.ExecuteSqlAsync(
-            $"SELECT 1 FROM platform.tenants WHERE id = {active.TenantId} FOR NO KEY UPDATE", cancellationToken);
+        await context.LockTenantAsync(active.TenantId, cancellationToken);
         return AccessRules.ScopeOf(await context.ReadGrantsAsync(active.UserId, cancellationToken), permission)
             ?? throw Forbidden();
     }
@@ -63,6 +62,12 @@ public sealed class OrganizationAccess(ProteoDbContext context, ITenantSession s
 
 internal static class GrantQueries
 {
+    /// <summary>Holds the organization until the transaction ends.</summary>
+    public static Task LockTenantAsync(
+        this ProteoDbContext context, Guid tenantId, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM platform.tenants WHERE id = {tenantId} FOR NO KEY UPDATE", cancellationToken);
+
     /// <summary>Reads the grants of the active membership in the current organization.</summary>
     public static Task<List<Grant>> ReadGrantsAsync(
         this ProteoDbContext context, Guid userId, CancellationToken cancellationToken) =>

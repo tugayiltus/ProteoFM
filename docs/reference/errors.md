@@ -28,6 +28,14 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
 | `idempotency.mismatch` | 422 | This request was already sent with other content. Load the page again. | The key was used for other content. |
 | `idempotency.replayed` | 409 | This request was already carried out. | The header `Location` has the address of the first result. |
+| `invitation.already_member` | 409 | This person is already a member. Closed access can be opened again under Members. | The answer does not tell whether the access is closed. |
+| `invitation.closed` | 409 | This invitation has already been accepted or withdrawn. | Only an open or expired invitation can be sent again or withdrawn. |
+| `invitation.facility_inactive` | 409 | A site of this invitation is inactive. Invite the person again for another site. | An inactive site takes no new member. |
+| `invitation.invalid` | 400 | This invitation is not valid any more. Ask for a new one. | The answer is the same for an unknown, used, expired, withdrawn or replaced code, and when the inviter has lost the right. |
+| `invitation.not_found` | 404 | This invitation does not exist, or you may not see it. | Also the answer for an invitation outside of the own sites. |
+| `invitation.other_account` | 409 | This invitation is for another person. Sign out and open the link in the email again. | The signed-in account has another address than the invitation. |
+| `invitation.pending` | 409 | There is already an open invitation for this address. Send it again instead. | One address has one open invitation in an organization. |
+| `invitation.sign_in_required` | 409 | There is already an account with this address. Sign in to accept the invitation. | Only who holds the code gets this answer. |
 | `location.code_taken` | 409 | This code is already in use. | A code is unique in its site, the code of a site in the organization. |
 | `location.cycle` | 409 | A location cannot be below itself. | The new parent is the location or something below it. |
 | `location.facility_fixed` | 400 | A location cannot move to another site. |  |

@@ -134,12 +134,12 @@ API-009, API-013 to API-029, API-122 to API-172.
 **Interfaces:** `Invitation(Id, Email, Grants, CodeHash, ExpiresAt, Status, InvitedBy)`, valid for 7 days. The grants
 rule of Task 3 is reused. API-006, API-163 to API-166.
 
-- [ ] Failing tests: revoked, expired and used codes give the same `invitation.invalid`; resending makes the old code
+- [x] Failing tests: revoked, expired and used codes give the same `invitation.invalid`; resending makes the old code
   invalid; parallel acceptance creates one membership; a new person sets a password and is signed in; an existing
   account has to sign in and keeps its password; an account with another address is refused; an inviter who lost the
   right before acceptance gives no grant; a facility administrator cannot invite an `OrgAdmin`; the code is in no log
   and no audit event.
-- [ ] Implement, check, security review, commit.
+- [x] Implement, check, security review, commit.
 
 ### Task 6: Joining by link and approval
 

@@ -15,6 +15,10 @@
     "identityLinked": {
       "subject": "A company sign-in was linked to your account",
       "body": "An administrator linked a sign-in from your organization's identity provider to your ProteoFM account. Whoever uses that sign-in can open your account in this organization.\n\nIf you did not expect this, tell your administrator. You can remove the link in your security settings.\n"
+    },
+    "invitation": {
+      "subject": "Invitation to {organization}",
+      "body": "{organization} invites you to ProteoFM. Open this link to accept:\n\n{link}\n\nThe link works once and for 7 days. If you do not know this organization, ignore this message.\n"
     }
   },
   "tr": {
@@ -33,6 +37,10 @@
     "identityLinked": {
       "subject": "Hesabınıza kurumsal giriş bağlandı",
       "body": "Bir yönetici, kurumunuzun kimlik sağlayıcısındaki bir girişi ProteoFM hesabınıza bağladı. O girişi kullanan kişi bu kurumda hesabınızı açabilir.\n\nBunu beklemiyorsanız yöneticinize haber verin. Bağlantıyı güvenlik ayarlarınızdan kaldırabilirsiniz.\n"
+    },
+    "invitation": {
+      "subject": "{organization} sizi davet ediyor",
+      "body": "{organization} sizi ProteoFM'e davet ediyor. Daveti kabul etmek için bu bağlantıyı açın:\n\n{link}\n\nBağlantı bir kez kullanılabilir ve 7 gün geçerlidir. Bu kurumu tanımıyorsanız bu iletiyi dikkate almayın.\n"
     }
   },
   "de": {
@@ -51,6 +59,10 @@
     "identityLinked": {
       "subject": "Eine Firmenanmeldung wurde mit Ihrem Konto verknüpft",
       "body": "Ein Administrator hat eine Anmeldung beim Identitätsanbieter Ihrer Organisation mit Ihrem ProteoFM-Konto verknüpft. Wer diese Anmeldung benutzt, kann Ihr Konto in dieser Organisation öffnen.\n\nWenn Sie das nicht erwartet haben, informieren Sie Ihren Administrator. Sie können die Verknüpfung in Ihren Sicherheitseinstellungen entfernen.\n"
+    },
+    "invitation": {
+      "subject": "Einladung zu {organization}",
+      "body": "{organization} lädt Sie zu ProteoFM ein. Öffnen Sie diesen Link, um die Einladung anzunehmen:\n\n{link}\n\nDer Link funktioniert einmal und gilt 7 Tage. Wenn Sie diese Organisation nicht kennen, ignorieren Sie diese Nachricht.\n"
     }
   },
   "fr": {
@@ -69,6 +81,10 @@
     "identityLinked": {
       "subject": "Une connexion d'entreprise a été liée à votre compte",
       "body": "Un administrateur a lié une connexion du fournisseur d'identité de votre organisation à votre compte ProteoFM. Toute personne qui utilise cette connexion peut ouvrir votre compte dans cette organisation.\n\nSi vous ne vous y attendiez pas, prévenez votre administrateur. Vous pouvez supprimer ce lien dans vos paramètres de sécurité.\n"
+    },
+    "invitation": {
+      "subject": "Invitation à rejoindre {organization}",
+      "body": "{organization} vous invite sur ProteoFM. Ouvrez ce lien pour accepter :\n\n{link}\n\nLe lien fonctionne une seule fois et reste valable 7 jours. Si vous ne connaissez pas cette organisation, ignorez ce message.\n"
     }
   },
   "es": {
@@ -87,6 +103,10 @@
     "identityLinked": {
       "subject": "Se ha vinculado un inicio de sesión corporativo a su cuenta",
       "body": "Un administrador ha vinculado a su cuenta de ProteoFM un inicio de sesión del proveedor de identidad de su organización. Quien use ese inicio de sesión puede abrir su cuenta en esta organización.\n\nSi no lo esperaba, avise a su administrador. Puede eliminar el vínculo en su configuración de seguridad.\n"
+    },
+    "invitation": {
+      "subject": "Invitación a {organization}",
+      "body": "{organization} le invita a ProteoFM. Abra este enlace para aceptar:\n\n{link}\n\nEl enlace funciona una sola vez y es válido durante 7 días. Si no conoce esta organización, ignore este mensaje.\n"
     }
   }
 }

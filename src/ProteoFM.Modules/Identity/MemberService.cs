@@ -50,26 +50,26 @@ public sealed class MemberService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(change);
-        var wanted = Validate(change);
+        var wanted = GrantRules.Validate(change.Grants);
         return access.ExecuteAsync(active, Permission.AssignRoles, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
             var scope = await access.LockAsync(active, Permission.AssignRoles, token);
-            if (!wanted.All(grant => IsWithin(scope, grant.FacilityId)))
+            if (!wanted.All(scope.Covers))
             {
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
             var member = await FindAsync(scope, id, change.Version, token);
             var present = (await context.RoleAssignments.Where(row => row.MembershipId == id).ToListAsync(token))
-                .Where(row => IsWithin(scope, row.FacilityId)).ToList();
+                .Where(row => scope.Covers(ToGrant(row))).ToList();
             var before = present.Select(ToGrant).ToHashSet();
             if (before.Contains(OrganizationAdministrator) && !wanted.Contains(OrganizationAdministrator))
             {
                 await RequireOtherAdministratorsAsync(member, token);
             }
 
-            await RequireActiveFacilitiesAsync(wanted.Except(before), token);
+            await context.RequireActiveFacilitiesAsync(wanted.Except(before), token);
             context.RemoveRange(present.Where(row => !wanted.Contains(ToGrant(row))));
             context.AddRange(wanted.Except(before).Select(grant => new RoleAssignment
             {
@@ -115,23 +115,6 @@ public sealed class MemberService(
     }
 
     private static Grant ToGrant(RoleAssignment row) => new(row.Role, row.FacilityId);
-
-    /// <summary>A grant without a facility belongs to the whole organization.</summary>
-    private static bool IsWithin(AccessScope scope, Guid? facilityId) =>
-        facilityId is { } id ? scope.Includes(id) : scope.IsWholeOrganization;
-
-    private static HashSet<Grant> Validate(RoleChange change)
-    {
-        if (change.Grants is null || change.Grants.Any(grant => grant is null || !Enum.IsDefined(grant.Role)))
-        {
-            RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["grants"] = ["not_supported"] });
-        }
-
-        var wanted = change.Grants!.ToHashSet();
-        return wanted.All(grant => grant.Role == Role.OrgAdmin == grant.FacilityId is null)
-            ? wanted
-            : throw new RejectedException(RejectionKind.Invalid, "member.grant_scope");
-    }
 
     private IQueryable<MemberRow> Apply(MemberFilter filter, AccessScope scope)
     {
@@ -223,16 +206,6 @@ public sealed class MemberService(
         if (member.IsEmergencyAdmin && !await others.AnyAsync(row => row.IsEmergencyAdmin, cancellationToken))
         {
             throw new RejectedException(RejectionKind.Conflict, "member.last_emergency_admin");
-        }
-    }
-
-    private async Task RequireActiveFacilitiesAsync(IEnumerable<Grant> added, CancellationToken cancellationToken)
-    {
-        var ids = added.Select(grant => grant.FacilityId).OfType<Guid>().Distinct().ToArray();
-        if (await context.Facilities.CountAsync(row => ids.Contains(row.Id) && row.IsActive, cancellationToken)
-            != ids.Length)
-        {
-            RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["grants"] = ["not_supported"] });
         }
     }
 

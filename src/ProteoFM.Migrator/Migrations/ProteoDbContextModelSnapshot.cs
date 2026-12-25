@@ -324,6 +324,129 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("identity_link_requests", "identity");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Identity.Invitations.Invitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("CodeHash")
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_hash");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("InvitedByMembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invited_by_membership_id");
+
+                    b.Property<string>("NormalizedEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("normalized_email");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_invitations");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_invitations_tenant_id_id");
+
+                    b.HasIndex("CodeHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_invitations_code_hash");
+
+                    b.HasIndex("TenantId", "CreatedAt")
+                        .HasDatabaseName("ix_invitations_tenant_id_created_at");
+
+                    b.HasIndex("TenantId", "InvitedByMembershipId")
+                        .HasDatabaseName("ix_invitations_tenant_id_invited_by_membership_id");
+
+                    b.HasIndex("TenantId", "NormalizedEmail")
+                        .IsUnique()
+                        .HasDatabaseName("ix_invitations_tenant_id_normalized_email")
+                        .HasFilter("status = 'Pending'");
+
+                    b.ToTable("invitations", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_invitations_code", "status = 'Pending' OR code_hash IS NULL");
+
+                            t.HasCheckConstraint("ck_invitations_status", "status IN ('Pending', 'Accepted', 'Revoked')");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Identity.Invitations.InvitationGrant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<Guid>("InvitationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invitation_id");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("role");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_invitation_grants");
+
+                    b.HasIndex("TenantId", "FacilityId")
+                        .HasDatabaseName("ix_invitation_grants_tenant_id_facility_id");
+
+                    b.HasIndex("TenantId", "InvitationId", "FacilityId", "Role")
+                        .IsUnique()
+                        .HasDatabaseName("ix_invitation_grants_tenant_id_invitation_id_facility_id_role");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("TenantId", "InvitationId", "FacilityId", "Role"), false);
+
+                    b.ToTable("invitation_grants", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_invitation_grants_scope", "(role = 'OrgAdmin') = (facility_id IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Identity.MemberProfile", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -1307,6 +1430,42 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_identity_link_requests_auth_providers_tenant_id_provider_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Identity.Invitations.Invitation", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_invitations_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "InvitedByMembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_invitations_memberships_tenant_id_invited_by_membership_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Identity.Invitations.InvitationGrant", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_invitation_grants_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Invitations.Invitation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "InvitationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_invitation_grants_invitations_tenant_id_invitation_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Identity.Membership", b =>

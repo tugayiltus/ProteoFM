@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
 import { useDebounced } from '../../shell/useDebounced';
 import { useLocationTree } from '../locations/locations';
-import { ROLES, useMemberFilter, useMembers, type Grant, type MemberItem } from './members';
+import { RoleLines } from './RoleLines';
+import { ROLES, useMemberFilter, useMembers, type MemberItem } from './members';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const PERSON_WIDTH = 220;
@@ -16,25 +17,6 @@ const ROLES_WIDTH = 220;
 const ACTIONS_WIDTH = 150;
 
 type MemberRow = MemberItem & Record<string, unknown>;
-
-/** One line for each role with the sites where it holds. */
-function RoleLines({ grants, siteName }: { grants: readonly Grant[]; siteName: (id: string) => string }) {
-  const { t, i18n } = useTranslation();
-  if (grants.length === 0) {
-    return <Text color="secondary">{t('members.noRoles')}</Text>;
-  }
-
-  const list = new Intl.ListFormat(i18n.language, { type: 'unit' });
-  return (
-    <VStack gap={0}>
-      {ROLES.filter((role) => grants.some((grant) => grant.role === role)).map((role) => {
-        const sites = grants.flatMap((grant) => (grant.role === role && grant.facilityId !== null ? [siteName(grant.facilityId)] : []));
-        const name = t(`members.${role}`);
-        return <Text key={role}>{sites.length > 0 ? `${name}: ${list.format(sites)}` : name}</Text>;
-      })}
-    </VStack>
-  );
-}
 
 /** The members with filters and pages. Each page of the administration adds its own actions to the rows. */
 export function MemberList({ label, renderActions }: { label: string; renderActions: (member: MemberItem) => ReactNode }) {

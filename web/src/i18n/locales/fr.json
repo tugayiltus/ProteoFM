@@ -67,7 +67,8 @@
     "members": "Membres",
     "roles": "Rôles",
     "departments": "Départements",
-    "teams": "Équipes"
+    "teams": "Équipes",
+    "invitations": "Invitations"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -415,6 +416,41 @@
     "closed": "Accès fermé",
     "actionsFor": "Actions pour {{name}}"
   },
+  "invitations": {
+    "title": "Invitations",
+    "add": "Inviter une personne",
+    "addHelp": "La personne reçoit un e-mail avec un lien valable une seule fois et pendant 7 jours.",
+    "search": "Rechercher par adresse e-mail",
+    "status": "État",
+    "anyStatus": "Toutes",
+    "Pending": "Ouverte",
+    "Accepted": "Acceptée",
+    "Revoked": "Retirée",
+    "Expired": "Expirée",
+    "none": "Aucune invitation ne correspond à ces filtres.",
+    "address": "Adresse e-mail",
+    "validUntil": "Valable jusqu’au",
+    "invitedBy": "Invité par",
+    "resend": "Renvoyer",
+    "revoke": "Retirer",
+    "revokeQuestion": "Le lien envoyé à {{email}} cesse aussitôt de fonctionner.",
+    "chooseRole": "Choisissez au moins un rôle.",
+    "openTitle": "Ouvrir une invitation",
+    "openIntro": "Collez ici le lien reçu par e-mail.",
+    "link": "Lien reçu par e-mail",
+    "open": "Ouvrir l’invitation",
+    "linkWrong": "Ce n’est pas un lien d’invitation. Copiez le lien complet de l’e-mail.",
+    "acceptTitle": "Accepter l’invitation",
+    "acceptIntro": "Indiquez votre nom et choisissez un mot de passe pour votre nouveau compte.",
+    "linkMissing": "Ce lien est incomplet. Ouvrez à nouveau le lien de l’e-mail.",
+    "paste": "Coller le lien",
+    "haveAccount": "J’ai déjà un compte",
+    "signedInAs": "Vous êtes connecté en tant que {{email}}. Voulez-vous rejoindre l’organisation avec ce compte ?",
+    "join": "Rejoindre l’organisation",
+    "create": "Créer le compte",
+    "name": "Votre nom",
+    "sent": "Un e-mail avec le lien est en route vers {{email}}."
+  },
   "unsaved": {
     "title": "Quitter sans enregistrer ?",
     "text": "Vos modifications sur cette page seront perdues.",
@@ -480,6 +516,14 @@
     "team_inactive": "Cette équipe est inactive. Activez-la d’abord.",
     "team_leader_not_member": "Le responsable doit être membre de l’équipe.",
     "team_name_taken": "Une équipe de ce site porte déjà ce nom.",
-    "team_site_inactive": "Le site est inactif. Activez-le d’abord."
+    "team_site_inactive": "Le site est inactif. Activez-le d’abord.",
+    "invitation_already_member": "Cette personne est déjà membre. Un accès fermé peut être rouvert sous Membres.",
+    "invitation_closed": "Cette invitation a déjà été acceptée ou retirée.",
+    "invitation_facility_inactive": "Un site de cette invitation est inactif. Invitez à nouveau la personne pour un autre site.",
+    "invitation_invalid": "Cette invitation n’est plus valable. Demandez-en une nouvelle.",
+    "invitation_not_found": "Cette invitation n’existe pas, ou vous ne pouvez pas la voir.",
+    "invitation_other_account": "Cette invitation est destinée à une autre personne. Déconnectez-vous et ouvrez à nouveau le lien de l’e-mail.",
+    "invitation_pending": "Il existe déjà une invitation ouverte pour cette adresse. Renvoyez-la.",
+    "invitation_sign_in_required": "Un compte existe déjà avec cette adresse. Connectez-vous pour accepter l’invitation."
   }
 }

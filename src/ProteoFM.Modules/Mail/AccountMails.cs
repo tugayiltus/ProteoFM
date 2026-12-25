@@ -13,8 +13,6 @@ namespace ProteoFM.Modules.Mail;
 public sealed class AccountMailer(
     ProteoDbContext context, UserManager<User> users, SmtpMailSender sender, IOptions<MailOptions> options)
 {
-    private const string FallbackLocale = "en";
-
     /// <param name="message">The event.</param>
     /// <param name="select">Chooses the text.</param>
     /// <param name="page">The page that the link opens, or null for a message without a link.</param>
@@ -37,8 +35,7 @@ public sealed class AccountMailer(
 
         var tenant = await context.Tenants.Select(row => new { row.Slug, row.DefaultLocale })
             .SingleAsync(cancellationToken);
-        var texts = AccountMailTexts.All.GetValueOrDefault(person.Locale ?? tenant.DefaultLocale)
-            ?? AccountMailTexts.All[FallbackLocale];
+        var texts = AccountMailTexts.In(person.Locale ?? tenant.DefaultLocale);
         var text = select(texts);
         var body = text.Body;
         if (page is not null && createToken is not null)
@@ -54,14 +51,9 @@ public sealed class AccountMailer(
         await sender.SendAsync(message.Id, person.Email!, text.Subject, body, cancellationToken);
     }
 
-    // Browsers do not send the part behind the hash sign, so the token stays out of server logs and referrers.
-    private string CreateLink(string page, string organization, Guid userId, string token)
-    {
-        var address = options.Value.PublicUrl
-            ?? throw new InvalidOperationException("Mail:PublicUrl is not configured.");
-        return new Uri(address, page).AbsoluteUri
-            + $"#organization={organization}&user={userId}&token={Uri.EscapeDataString(token)}";
-    }
+    private string CreateLink(string page, string organization, Guid userId, string token) =>
+        options.Value.CreateLink(
+            page, $"organization={organization}&user={userId}&token={Uri.EscapeDataString(token)}");
 }
 
 public sealed class PasswordResetMail(AccountMailer mailer) : IOutboxConsumer

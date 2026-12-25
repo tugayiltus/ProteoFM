@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using ProteoFM.IntegrationTests.Support;
@@ -132,6 +133,74 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         Assert.Equal(0L, await read.ExecuteScalarAsync(Token));
         await SelectTenantAsync(connection, own);
         Assert.Equal(1L, await read.ExecuteScalarAsync(Token));
+    }
+
+    [Fact]
+    public async Task InvitationsOpenOnlyToTheirTenantAndTheirCode()
+    {
+        var own = await CreateTenantAsync();
+        var other = await TestOrganization.CreateAsync(database);
+        var hash = RandomNumberGenerator.GetBytes(32);
+        await other.ExecuteAsync(
+            """
+            WITH invitation AS (
+                INSERT INTO identity.invitations (tenant_id, id, email, normalized_email, status, code_hash,
+                    invited_by_membership_id, created_at, expires_at, version)
+                SELECT $1, gen_random_uuid(), $3, upper($3), 'Pending', $4, id, now(), now(), 1
+                FROM identity.memberships WHERE tenant_id = $1 RETURNING id)
+            INSERT INTO identity.invitation_grants (tenant_id, id, invitation_id, facility_id, role)
+            SELECT $1, gen_random_uuid(), id, $2, 'Planner' FROM invitation
+            """, other.Id, other.FacilityId, other.AdminEmail, hash);
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await using var read = new NpgsqlCommand(
+            """
+            SELECT array[(SELECT count(*) FROM identity.invitations), (SELECT count(*) FROM identity.invitation_grants),
+                (SELECT count(*) FROM identity.users)]
+            """, connection);
+        await using var present = new NpgsqlCommand(
+            "SELECT set_config('app.invitation_code_hash', $1, true)", connection);
+        present.Parameters.AddWithValue(string.Empty);
+
+        await SelectTenantAsync(connection, other.Id);
+        var inside = await read.ExecuteScalarAsync(Token);
+        await SelectTenantAsync(connection, own);
+        var outside = await read.ExecuteScalarAsync(Token);
+        present.Parameters[0].Value = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        await present.ExecuteNonQueryAsync(Token);
+        var guessed = await read.ExecuteScalarAsync(Token);
+        present.Parameters[0].Value = Convert.ToHexString(hash);
+        await present.ExecuteNonQueryAsync(Token);
+        var withCode = await read.ExecuteScalarAsync(Token);
+
+        Assert.Equal(new long[] { 1, 1, 0 }, inside);
+        Assert.Equal(new long[] { 0, 0, 0 }, outside);
+        Assert.Equal(new long[] { 0, 0, 0 }, guessed);
+        Assert.Equal(new long[] { 1, 0, 1 }, withCode);
+    }
+
+    [Theory]
+    [InlineData("INSERT INTO identity.memberships (id, tenant_id, user_id, is_active, is_emergency_admin, created_at, version) "
+        + "VALUES (gen_random_uuid(), $1, $2, true, false, now(), 1)")]
+    [InlineData("INSERT INTO identity.memberships (id, tenant_id, user_id, is_active, is_emergency_admin, created_at, version) "
+        + "VALUES (gen_random_uuid(), $1, platform.current_user_id(), true, $2 IS NOT NULL, now(), 1)")]
+    public async Task NobodyBecomesAMemberThroughSomebodyElse(string insert)
+    {
+        var own = await CreateTenantAsync();
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await SelectTenantAsync(connection, own);
+        await using var choose = new NpgsqlCommand("SELECT set_config('app.user_id', $1, true)", connection);
+        choose.Parameters.AddWithValue(Guid.CreateVersion7().ToString());
+        await choose.ExecuteNonQueryAsync(Token);
+        await using var command = new NpgsqlCommand(insert, connection);
+        command.Parameters.AddWithValue(own);
+        command.Parameters.AddWithValue(Guid.CreateVersion7());
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync(Token));
+
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+        Assert.Contains("own_new_membership", refused.MessageText, StringComparison.Ordinal);
     }
 
     [Fact]

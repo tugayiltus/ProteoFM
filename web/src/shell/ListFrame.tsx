@@ -12,7 +12,8 @@ import { PAGE_SIZE, type StateFilter, type useAddressFilter } from './useAddress
 interface Props {
   address: ReturnType<typeof useAddressFilter>;
   searchLabel: string;
-  state: { label: string; any: string; names: Record<NonNullable<StateFilter>, string> };
+  /** Without it the list has no filter for active and inactive records. */
+  state?: { label: string; any: string; names: Record<NonNullable<StateFilter>, string> };
   /** Further filters, shown before the state. */
   filters?: ReactNode;
   /** The text when nothing matches. */
@@ -33,14 +34,16 @@ export function ListFrame({ address, searchLabel, state, filters, none, error, d
         <ListSearch label={searchLabel} value={address.search} onChange={(text) => address.change('search', text)} />
         <HStack gap={3} wrap="wrap">
           {filters}
-          <Selector
-            label={state.label}
-            value={address.state}
-            placeholder={state.any}
-            options={[{ value: 'active', label: state.names.active }, { value: 'inactive', label: state.names.inactive }]}
-            onChange={(value) => address.change('state', value)}
-            hasClear
-          />
+          {state && (
+            <Selector
+              label={state.label}
+              value={address.state}
+              placeholder={state.any}
+              options={[{ value: 'active', label: state.names.active }, { value: 'inactive', label: state.names.inactive }]}
+              onChange={(value) => address.change('state', value)}
+              hasClear
+            />
+          )}
         </HStack>
       </VStack>
       {!data && !error && <Spinner label={t('common.loading')} />}

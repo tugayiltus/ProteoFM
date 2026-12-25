@@ -67,7 +67,8 @@
     "members": "Members",
     "roles": "Roles",
     "departments": "Departments",
-    "teams": "Teams"
+    "teams": "Teams",
+    "invitations": "Invitations"
   },
   "home": {
     "title": "Overview",
@@ -411,6 +412,41 @@
     "closed": "Access closed",
     "actionsFor": "Actions for {{name}}"
   },
+  "invitations": {
+    "title": "Invitations",
+    "add": "Invite a person",
+    "addHelp": "The person gets an email with a link that works once and for 7 days.",
+    "search": "Search by email address",
+    "status": "Status",
+    "anyStatus": "All",
+    "Pending": "Open",
+    "Accepted": "Accepted",
+    "Revoked": "Withdrawn",
+    "Expired": "Expired",
+    "none": "No invitation matches these filters.",
+    "address": "Email address",
+    "validUntil": "Valid until",
+    "invitedBy": "Invited by",
+    "resend": "Send again",
+    "revoke": "Withdraw",
+    "revokeQuestion": "The link in the email to {{email}} stops working at once.",
+    "chooseRole": "Choose at least one role.",
+    "openTitle": "Open an invitation",
+    "openIntro": "Paste the link from the email here.",
+    "link": "Link from the email",
+    "open": "Open the invitation",
+    "linkWrong": "This is not a link of an invitation. Copy the whole link from the email.",
+    "acceptTitle": "Accept the invitation",
+    "acceptIntro": "Tell us your name and choose a password for your new account.",
+    "linkMissing": "This link is not complete. Open the link in the email again.",
+    "paste": "Paste the link",
+    "haveAccount": "I already have an account",
+    "signedInAs": "You are signed in as {{email}}. Do you want to join with this account?",
+    "join": "Join the organization",
+    "create": "Create the account",
+    "name": "Your name",
+    "sent": "An email with the link is on its way to {{email}}."
+  },
   "unsaved": {
     "title": "Leave without saving?",
     "text": "Your changes on this page will be lost.",
@@ -475,6 +511,14 @@
     "team_inactive": "This team is inactive. Activate it first.",
     "team_leader_not_member": "The leader has to be a member of the team.",
     "team_name_taken": "A team of this site already has this name.",
-    "team_site_inactive": "The site is inactive. Activate it first."
+    "team_site_inactive": "The site is inactive. Activate it first.",
+    "invitation_already_member": "This person is already a member. Closed access can be opened again under Members.",
+    "invitation_closed": "This invitation has already been accepted or withdrawn.",
+    "invitation_facility_inactive": "A site of this invitation is inactive. Invite the person again for another site.",
+    "invitation_invalid": "This invitation is not valid any more. Ask for a new one.",
+    "invitation_not_found": "This invitation does not exist, or you may not see it.",
+    "invitation_other_account": "This invitation is for another person. Sign out and open the link in the email again.",
+    "invitation_pending": "There is already an open invitation for this address. Send it again instead.",
+    "invitation_sign_in_required": "There is already an account with this address. Sign in to accept the invitation."
   }
 }

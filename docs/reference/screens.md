@@ -179,6 +179,32 @@ connection shows.
 - **Refused:** a department below itself, a code or a team name that is in use, links to an inactive department, team or site.
 - **Tests:** `departments.test.tsx`, `teams.test.tsx`, `teams.spec.ts`, `screens.spec.ts`.
 
+## `/admin/invitations` Invitations
+
+- **Who:** `AssignRoles`. A site administrator sees and gives only roles of the own sites and never the role
+  `OrgAdmin`. **API:** `GET` and `POST /orgs/{orgId}/invitations`, `POST .../{id}/resend`, `POST .../{id}/revoke`.
+- **List:** address with state, roles, end of validity, who invited. Search by address, filter for the state, 25 rows on
+  each page. Search, filter and page stand in the address of the page.
+- **Fields:** email address (required) and at least one role.
+- **Actions:** only for an open or expired invitation. Send again gives a new link for 7 days and ends the old one.
+  Withdraw asks first.
+- Side effect: a mail in the language of the organization. The page names the address after the mail is on its way.
+- **Refused:** a member of the organization, an address with an open invitation, an inactive site.
+- **Tests:** `invitations.test.tsx`, `invitations.spec.ts`, `screens.spec.ts`, `InvitationTests`.
+
+## `/invitations` and `/invitations/accept` Accept an invitation
+
+- **Who:** everybody who holds the link. **API:** `POST /invitations/accept`, then `POST /auth/organization` for a person
+  who is signed in already.
+- **The code** stands behind the `#` of the link, so it reaches no server log and no other site.
+- **New person:** name and password. The account is signed in at once.
+- **Existing account:** signs in first and then joins. The sign-in page hands the code over behind the `#`. An external
+  provider does not keep it; the person opens the link in the mail again.
+- **Signed in with another account:** refused, with a button to sign out.
+- **`/invitations`** takes the pasted link, for a mail program that cannot open it.
+- A used, expired, withdrawn, replaced or unknown code gives one and the same answer.
+- **Tests:** `invitations.test.tsx`, `invitations.spec.ts`, `screens.spec.ts`, `InvitationTests`.
+
 ## Not found, not allowed, broken
 
 - **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each

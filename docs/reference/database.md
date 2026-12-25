@@ -13,6 +13,10 @@ erDiagram
   identity_auth_providers ||--o{ identity_external_identities : ""
   identity_memberships ||--o{ identity_external_identities : ""
   identity_auth_providers ||--o{ identity_identity_link_requests : ""
+  org_facilities ||--o{ identity_invitation_grants : ""
+  identity_invitations ||--o{ identity_invitation_grants : ""
+  identity_memberships ||--o{ identity_invitations : ""
+  platform_tenants ||--o{ identity_invitations : ""
   platform_tenants ||--o{ identity_memberships : ""
   identity_users ||--o{ identity_memberships : ""
   org_facilities ||--o{ identity_role_assignments : ""
@@ -119,11 +123,52 @@ API: read, add, change, delete. Worker: nothing.
 
 `tenant_id, provider_id` refers to `identity.auth_providers`.
 
+## identity.invitation_grants
+
+The roles that the person gets by accepting.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `invitation_id` | uuid | no |  |
+| `facility_id` | uuid | yes | Empty for the whole organization. |
+| `role` | character varying(50) | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, invitation_id` refers to `identity.invitations`.
+
+## identity.invitations
+
+Offers of access to one email address, valid for seven days.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `email` | character varying(254) | no |  |
+| `normalized_email` | character varying(254) | no | Unique among the open invitations of an organization. |
+| `status` | character varying(50) | no | `Pending`, `Accepted` or `Revoked`. Whether it has expired follows from `expires_at`. |
+| `code_hash` | bytea | yes | The hash of the code in the mail. The code itself is not stored. Empty until the mail is written. |
+| `invited_by_membership_id` | uuid | no | The member who answers for the roles. Sending again changes it. |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, invited_by_membership_id` refers to `identity.memberships`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## identity.memberships
 
 Which person belongs to which organization.
 
-API: read, change. Worker: read.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -229,7 +274,7 @@ API: read, add, change, delete. Worker: nothing.
 
 People. One person can belong to several organizations.
 
-API: read, change. Worker: read.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |

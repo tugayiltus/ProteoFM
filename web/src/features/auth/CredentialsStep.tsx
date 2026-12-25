@@ -24,6 +24,9 @@ interface Props {
 
 const needsSecondFactor = (error: unknown) => error instanceof ApiError && error.code === 'auth.mfa_required';
 
+/** This address goes to the server and to its log. */
+const withoutHash = (path: string) => path.replace(/#.*$/, '');
+
 /** The password of the account or of a directory, then the second factor if the account has one. */
 export function CredentialsStep({ identity, providers, directory, next, onDirectory, onBack }: Props) {
   const { t } = useTranslation();
@@ -94,7 +97,7 @@ export function CredentialsStep({ identity, providers, directory, next, onDirect
                 <Button
                   key={provider.id}
                   label={label}
-                  href={`/api/v1/auth/oidc/${provider.id}/challenge?returnUrl=${encodeURIComponent(next)}`}
+                  href={`/api/v1/auth/oidc/${provider.id}/challenge?returnUrl=${encodeURIComponent(withoutHash(next))}`}
                 />
               )
               : <Button key={provider.id} label={label} onClick={() => onDirectory(provider)} />;

@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test';
+import { problem } from '../test/fakeApi';
+import { CODE, DENIZ } from '../test/invitations';
+import { SITE } from '../test/locations';
+import { NORTH } from '../test/people';
+import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+
+const ADD = `POST /orgs/${NORTH.id}/invitations`;
+const ACCEPT = 'POST /invitations/accept';
+
+test('a person is invited on a phone, and Escape does not lose the choice', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const api = server().on({ [ADD]: () => DENIZ });
+  await open(page, '/admin/invitations', api);
+  await page.getByRole('button', { name: 'Invite a person' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Invite a person' });
+  await dialog.getByRole('textbox', { name: /^Email address/ }).fill(DENIZ.email);
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog.getByText('Choose at least one role.')).toBeVisible();
+  await expectAccessible(page);
+  await dialog.getByRole('combobox', { name: /^Planner/ }).click();
+  await page.getByRole('option', { name: SITE.name }).click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(`An email with the link is on its way to ${DENIZ.email}.`)).toBeVisible();
+  expect(api.sent(ADD)).toEqual([{ email: DENIZ.email, grants: [{ role: 'Planner', facilityId: SITE.id }] }]);
+});
+
+test('the code of an invitation is in no address that a server sees', async ({ page }) => {
+  const addresses: string[] = [];
+  page.on('request', (request) => addresses.push(request.url(), request.headers().referer ?? ''));
+  const api = server().on({ 'GET /me': problem(401, 'auth.required'), [ACCEPT]: () => problem(400, 'invitation.invalid') });
+  await open(page, `/invitations/accept#code=${CODE}`, api);
+  await page.getByRole('textbox', { name: /^Your name/ }).fill('Deniz Ak');
+  await page.getByLabel(/^Password/).fill('a new long password');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('This invitation is not valid any more. Ask for a new one.')).toBeVisible();
+  await page.getByRole('link', { name: 'I already have an account' }).click();
+  await expect(page.getByRole('textbox', { name: /Organization/ })).toBeVisible();
+  // Chromium leaves the part behind the # out of a request address only on the wire.
+  expect(addresses.map((address) => address.split('#')[0]).filter((address) => address?.includes(CODE))).toEqual([]);
+  expect(api.sent(ACCEPT)).toEqual([{ code: CODE, displayName: 'Deniz Ak', password: 'a new long password' }]);
+});

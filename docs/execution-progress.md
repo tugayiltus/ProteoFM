@@ -207,3 +207,26 @@ Task 4, departments and teams:
   between still counted. `OrganizationAccess.LockAsync` reads them again (`0c0d3bc` for the members).
 - Open: `LocationService` still reads the rights before it waits for the row of the site. Two requests have to meet within
   the same moment for that, and the next request is refused.
+
+Task 5, invitations:
+
+- Server: API-006 and API-163 to API-166, migration `Invitations`. The worker creates the code while it writes the mail,
+  so no event holds it and the table has only the hash. The code stands behind the `#` of the link. A new account is
+  signed in at once, an existing one has to sign in with the invited address first.
+- When somebody accepts, the rights of the inviter are checked again, and so are the sites.
+- Web: `/admin/invitations`, `/invitations` and `/invitations/accept`. The fields for roles are shared with the members.
+- Seen failing first: 8 server tests and 15 web tests. Without five guards, six server tests fail. The check that no log
+  holds the code fails when the request log names full addresses. The browser tests were not seen failing first.
+- Open: a person whose account has no active membership anywhere cannot sign in and so cannot accept. Nothing limits how
+  often an invitation is sent again. A site administrator learns from the refusal that an address belongs to a member.
+  With an external provider the link in the mail has to be opened again after the sign-in.
+
+StartTLS repair, found by the gate of Task 5:
+
+- `StartTlsProtectsAPlainPort` failed once with `client_rejected`. OpenLDAP refuses StartTLS with "operations error"
+  while the search in front of it is still open. Measured against the test directory: 9 of 400 connections. A sign-in
+  through a directory with StartTLS could fail the same way.
+- `LdapDirectory` now asks again, at most 5 times with 50 ms between, and only for this answer.
+- `StartTlsWaitsForAServerThatIsStillBusy` uses a small server that refuses once. It was red before the repair.
+- The next run failed once in WebKit: axe measured the colors of a dialog that was still fading in. `expectAccessible`
+  now waits for animations that end. Shown with a slowed animation: red without the wait, green with it.

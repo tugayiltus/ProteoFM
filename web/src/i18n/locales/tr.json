@@ -67,7 +67,8 @@
     "members": "Üyeler",
     "roles": "Roller",
     "departments": "Departmanlar",
-    "teams": "Ekipler"
+    "teams": "Ekipler",
+    "invitations": "Davetler"
   },
   "home": {
     "title": "Genel bakış",
@@ -411,6 +412,41 @@
     "closed": "Erişimi kapalı",
     "actionsFor": "{{name}} için işlemler"
   },
+  "invitations": {
+    "title": "Davetler",
+    "add": "Kişi davet et",
+    "addHelp": "Kişiye bir kez ve 7 gün boyunca çalışan bir bağlantı e-postayla gider.",
+    "search": "E-posta adresine göre ara",
+    "status": "Durum",
+    "anyStatus": "Tümü",
+    "Pending": "Açık",
+    "Accepted": "Kabul edildi",
+    "Revoked": "Geri alındı",
+    "Expired": "Süresi doldu",
+    "none": "Bu filtrelere uyan davet yok.",
+    "address": "E-posta adresi",
+    "validUntil": "Son geçerlilik",
+    "invitedBy": "Davet eden",
+    "resend": "Yeniden gönder",
+    "revoke": "Geri al",
+    "revokeQuestion": "{{email}} adresine giden bağlantı hemen geçersiz olur.",
+    "chooseRole": "En az bir rol seçin.",
+    "openTitle": "Davet aç",
+    "openIntro": "E-postadaki bağlantıyı buraya yapıştırın.",
+    "link": "E-postadaki bağlantı",
+    "open": "Daveti aç",
+    "linkWrong": "Bu bir davet bağlantısı değil. E-postadaki bağlantının tamamını kopyalayın.",
+    "acceptTitle": "Daveti kabul et",
+    "acceptIntro": "Adınızı yazın ve yeni hesabınız için bir parola seçin.",
+    "linkMissing": "Bu bağlantı eksik. E-postadaki bağlantıyı yeniden açın.",
+    "paste": "Bağlantıyı yapıştır",
+    "haveAccount": "Zaten hesabım var",
+    "signedInAs": "{{email}} olarak oturum açtınız. Bu hesapla katılmak istiyor musunuz?",
+    "join": "Kuruluşa katıl",
+    "create": "Hesabı oluştur",
+    "name": "Adınız",
+    "sent": "Bağlantıyı içeren e-posta {{email}} adresine gidiyor."
+  },
   "unsaved": {
     "title": "Kaydetmeden çıkılsın mı?",
     "text": "Bu sayfadaki değişiklikler kaybolur.",
@@ -475,6 +511,14 @@
     "team_inactive": "Bu ekip pasif. Önce onu etkinleştirin.",
     "team_leader_not_member": "Ekip lideri ekibin üyesi olmalı.",
     "team_name_taken": "Bu tesiste aynı adda bir ekip var.",
-    "team_site_inactive": "Tesis pasif. Önce onu etkinleştirin."
+    "team_site_inactive": "Tesis pasif. Önce onu etkinleştirin.",
+    "invitation_already_member": "Bu kişi zaten üye. Kapatılan erişim Üyeler sayfasından yeniden açılabilir.",
+    "invitation_closed": "Bu davet zaten kabul edilmiş veya geri alınmış.",
+    "invitation_facility_inactive": "Bu davetteki bir tesis etkin değil. Kişiyi başka bir tesis için yeniden davet edin.",
+    "invitation_invalid": "Bu davet artık geçerli değil. Yeni bir davet isteyin.",
+    "invitation_not_found": "Bu davet yok veya görme yetkiniz yok.",
+    "invitation_other_account": "Bu davet başka bir kişi için. Oturumu kapatıp e-postadaki bağlantıyı yeniden açın.",
+    "invitation_pending": "Bu adres için zaten açık bir davet var. Onu yeniden gönderin.",
+    "invitation_sign_in_required": "Bu adresle bir hesap zaten var. Daveti kabul etmek için oturum açın."
   }
 }
