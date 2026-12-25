@@ -1,0 +1,10 @@
+namespace ProteoFM.Modules.Identity;
+
+/// <summary>Learns inside the same transaction that the roles of a member changed or that the access was closed.</summary>
+public interface IMemberAccessObserver
+{
+    /// <param name="userId">The person.</param>
+    /// <param name="grants">What the person may do from now on. Empty when the access is closed.</param>
+    /// <param name="cancellationToken">Ends the call.</param>
+    Task AccessChangedAsync(Guid userId, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken);
+}

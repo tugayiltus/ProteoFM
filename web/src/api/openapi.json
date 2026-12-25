@@ -6337,6 +6337,310 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/view": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "ViewWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/start": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "StartWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/hold": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "HoldWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderHold"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/resume": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "ResumeWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/time-entries": {
+      "get": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "ListWorkOrderTimeEntries",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfTimeEntryItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "AddWorkOrderTimeEntry",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewTimeEntry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeEntryItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/bulk/assign": {
       "post": {
         "tags": [
@@ -8281,6 +8585,16 @@
           }
         }
       },
+      "HoldReason": {
+        "enum": [
+          "Parts",
+          "Access",
+          "Vendor",
+          "Approval",
+          "Other",
+          null
+        ]
+      },
       "InvitationAnswer": {
         "required": [
           "code",
@@ -9457,6 +9771,30 @@
           }
         }
       },
+      "NewTimeEntry": {
+        "required": [
+          "startedAt",
+          "endedAt",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "NewWorkOrder": {
         "required": [
           "facilityId",
@@ -10008,6 +10346,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TeamItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfTimeEntryItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeEntryItem"
             }
           },
           "total": {
@@ -10976,6 +11333,63 @@
           }
         }
       },
+      "TimeEntryItem": {
+        "required": [
+          "id",
+          "kind",
+          "personName",
+          "startedAt",
+          "endedAt",
+          "minutes",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TimeEntryKind"
+          },
+          "personName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "minutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TimeEntryKind": {
+        "enum": [
+          "Timer",
+          "Manual"
+        ]
+      },
       "UpstreamLogoutResponse": {
         "required": [
           "logoutUrl"
@@ -11126,11 +11540,14 @@
           "requesterMessage",
           "internalNote",
           "cancelReason",
+          "holdReason",
+          "holdNote",
           "files",
           "canEdit",
           "canCancel",
           "canAssign",
           "canClaim",
+          "canWork",
           "version"
         ],
         "type": "object",
@@ -11279,6 +11696,22 @@
               "string"
             ]
           },
+          "holdReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              }
+            ]
+          },
+          "holdNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "files": {
             "type": "array",
             "items": {
@@ -11295,6 +11728,9 @@
             "type": "boolean"
           },
           "canClaim": {
+            "type": "boolean"
+          },
+          "canWork": {
             "type": "boolean"
           },
           "version": {
@@ -11348,6 +11784,29 @@
             ]
           },
           "toName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "WorkOrderHold": {
+        "required": [
+          "version",
+          "reason",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/HoldReason"
+          },
+          "note": {
             "type": [
               "null",
               "string"
@@ -11485,6 +11944,18 @@
           "Rejected",
           "Cancelled"
         ]
+      },
+      "WorkOrderStep": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "WorkOrderTemplateChange": {
         "required": [

@@ -55,7 +55,9 @@
     "asset_warranty_range": "El fin es anterior al inicio.",
     "asset_person_scope": "Esta persona no tiene ningún rol en el sitio.",
     "number": "Introduzca un número.",
-    "work_order_estimate_range": "Introduzca de 1 a 10 080 minutos."
+    "work_order_estimate_range": "Introduzca de 1 a 10 080 minutos.",
+    "work_order_time_range": "Introduzca al menos 1 minuto y como máximo 24 horas.",
+    "work_order_time_future": "La hora no puede estar en el futuro."
   },
   "nav": {
     "main": "Navegación principal",
@@ -626,6 +628,7 @@
     "request_too_many_photos": "Esta solicitud ya tiene diez fotos.",
     "work_order_wrong_target": "Esta selección no es posible aquí. Elija otra opción.",
     "work_order_wrong_status": "Ya se ha decidido o modificado. Vuelva a cargar la página.",
+    "work_order_timer_running": "Su cronómetro ya está en marcha para otro trabajo. Páuselo primero.",
     "asset_code_taken": "Este código ya está en uso.",
     "asset_has_children": "Este activo tiene partes activas. Desactívelas primero.",
     "asset_inactive": "Este activo está fuera de uso. Su estado no se puede cambiar.",
@@ -987,6 +990,11 @@
     "assign": "Asignar el trabajo",
     "assigned": "Trabajo asignado",
     "claimed": "Trabajo tomado de la cola",
+    "viewed": "Trabajo visto",
+    "started": "Trabajo iniciado",
+    "held": "Trabajo en pausa",
+    "resumed": "Trabajo reanudado",
+    "timeAdded": "Tiempo añadido",
     "movedFromTo": "De {{from}} a {{to}}",
     "movedTo": "A {{to}}",
     "movedFrom": "Retirado a {{from}}",

@@ -59,6 +59,8 @@ erDiagram
   org_teams ||--o{ org_team_members : ""
   org_facilities ||--o{ org_teams : ""
   identity_memberships ||--o{ org_teams : ""
+  platform_tenants ||--o{ org_time_entries : ""
+  org_work_orders ||--o{ org_time_entries : ""
   platform_tenants ||--o{ org_work_order_counters : ""
   platform_tenants ||--o{ org_work_order_templates : ""
   org_work_types ||--o{ org_work_order_templates : ""
@@ -686,6 +688,28 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, leader_membership_id` refers to `identity.memberships`.
 
+## org.time_entries
+
+Time that somebody worked on a work order. The database allows one running timer for each person of an organization.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `kind` | character varying(50) | no | Timer was measured, Manual was entered by hand. |
+| `started_at` | timestamp with time zone | no |  |
+| `ended_at` | timestamp with time zone | yes | Empty while the timer runs. |
+| `minutes` | integer | yes | Whole minutes, set together with the end. |
+| `note` | character varying(1000) | yes |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.work_order_counters
 
 The last number of an organization in a year. The row lock makes numbers wait for each other.
@@ -758,6 +782,8 @@ API: read, add, change. Worker: nothing.
 | `internal_note` | character varying(2000) | yes | The portal never shows it. |
 | `cancel_reason` | character varying(1000) | yes |  |
 | `version` | integer | no |  |
+| `hold_note` | character varying(1000) | yes |  |
+| `hold_reason` | character varying(50) | yes | Why the work rests. Empty again when it goes on. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 

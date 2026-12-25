@@ -387,11 +387,13 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                 INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
                     is_active, created_at, version)
                 SELECT $1, gen_random_uuid(), 'T', 'T', 'D', id, 'Low', true, now(), 1
-                FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection')
-            INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id, work_type_id,
+                FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'),
+            work AS (INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id, work_type_id,
                 priority, title, description, created_by, created_at, version)
             SELECT $1, gen_random_uuid(), 2026, 1, false, 'Open', $2, id, 'Low', 'T', 'D', gen_random_uuid(), now(), 1
-            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'
+            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id)
+            INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at)
+            SELECT $1, gen_random_uuid(), id, gen_random_uuid(), 'Timer', now() FROM work
             """, other.Id, other.FacilityId);
         await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
         await using var transaction = await connection.BeginTransactionAsync(Token);
@@ -399,7 +401,7 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
             """
             SELECT array[(SELECT count(*) FROM org.request_categories), (SELECT count(*) FROM org.work_types),
                 (SELECT count(*) FROM org.work_orders), (SELECT count(*) FROM org.work_order_counters),
-                (SELECT count(*) FROM org.work_order_templates)]
+                (SELECT count(*) FROM org.work_order_templates), (SELECT count(*) FROM org.time_entries)]
             """, connection);
 
         await SelectTenantAsync(connection, other.Id);
@@ -407,8 +409,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         await SelectTenantAsync(connection, own);
         var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
 
-        Assert.Equal([1L, 8L, 1L, 1L, 1L], seen);
-        Assert.Equal([0L, 0L, 0L, 0L, 0L], hidden);
+        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L], hidden);
     }
 
     /// <summary>Counts links, proofs, requests and accounts that are visible to who presents this code.</summary>

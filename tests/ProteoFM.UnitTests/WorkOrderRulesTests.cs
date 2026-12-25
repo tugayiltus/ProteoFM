@@ -5,18 +5,19 @@ namespace ProteoFM.UnitTests;
 public sealed class WorkOrderRulesTests
 {
     // One letter for each action that is possible: Approve, Reject, cancel a reQuest, add a Photo, aSsign, Edit,
-    // Cancel, cLaim.
+    // Cancel, cLaim, View, start (B for begin), Hold, resUme, submit (D for deliver), close (F for finish), returN,
+    // reOpen, posTpone, add time by hand (M).
     public static readonly TheoryData<WorkOrderStatus, string> Table = new()
     {
         { WorkOrderStatus.PendingApproval, "ARQP" },
-        { WorkOrderStatus.Open, "SECL" },
-        { WorkOrderStatus.Assigned, "SEC" },
-        { WorkOrderStatus.Viewed, "SEC" },
-        { WorkOrderStatus.InProgress, "SEC" },
-        { WorkOrderStatus.OnHold, "SEC" },
+        { WorkOrderStatus.Open, "SECLT" },
+        { WorkOrderStatus.Assigned, "SECVBT" },
+        { WorkOrderStatus.Viewed, "SECBT" },
+        { WorkOrderStatus.InProgress, "SECHDM" },
+        { WorkOrderStatus.OnHold, "SECUM" },
         { WorkOrderStatus.Postponed, "EC" },
-        { WorkOrderStatus.PendingReview, "" },
-        { WorkOrderStatus.Closed, "" },
+        { WorkOrderStatus.PendingReview, "FN" },
+        { WorkOrderStatus.Closed, "O" },
         { WorkOrderStatus.Rejected, "" },
         { WorkOrderStatus.Cancelled, "" },
     };
@@ -31,6 +32,16 @@ public sealed class WorkOrderRulesTests
         ['E'] = WorkOrderAction.Edit,
         ['C'] = WorkOrderAction.Cancel,
         ['L'] = WorkOrderAction.Claim,
+        ['V'] = WorkOrderAction.View,
+        ['B'] = WorkOrderAction.Start,
+        ['H'] = WorkOrderAction.Hold,
+        ['U'] = WorkOrderAction.Resume,
+        ['D'] = WorkOrderAction.Submit,
+        ['F'] = WorkOrderAction.Close,
+        ['N'] = WorkOrderAction.Return,
+        ['O'] = WorkOrderAction.Reopen,
+        ['T'] = WorkOrderAction.Postpone,
+        ['M'] = WorkOrderAction.AddTime,
     };
 
     [Theory]
@@ -54,5 +65,17 @@ public sealed class WorkOrderRulesTests
     {
         Assert.Equal(WorkOrderStatus.Assigned, WorkOrderRules.StatusFor(Guid.NewGuid()));
         Assert.Equal(WorkOrderStatus.Open, WorkOrderRules.StatusFor(null));
+    }
+
+    [Fact]
+    public void WhoIsAssignedOrTookPartNeverReviewsTheWork()
+    {
+        var (assignee, helper, planner) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var workers = new HashSet<Guid> { helper };
+
+        Assert.False(WorkOrderRules.MayReview(assignee, assignee, workers));
+        Assert.False(WorkOrderRules.MayReview(helper, assignee, workers));
+        Assert.True(WorkOrderRules.MayReview(planner, assignee, workers));
+        Assert.True(WorkOrderRules.MayReview(planner, null, workers));
     }
 }

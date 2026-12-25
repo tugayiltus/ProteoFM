@@ -510,3 +510,22 @@ Full check of task 8: `tools/verify.sh` ended with exit code 0, with a fresh ins
 
 Full check of task 9: `tools/verify.sh` ended with exit code 0, with a fresh installation. Card K2 is finished.
 Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and-sla.md`.
+
+## Card K3, field work, closing and SLA
+
+### Tasks 1 and 2: rules, view, start, hold, resume and time
+
+- The assigned technician views, starts, holds and resumes work, and adds time by hand. A planner cannot. Reading work
+  changes nothing.
+- `org.time_entries` with a partial unique index: one running timer for each person of an organization. A second start
+  gives 409 `work_order.timer_running`.
+- Hold, reassignment, cancellation, the loss of the technician role and a closed access stop the timer.
+- Ruling: wrong fields give 400 `validation.failed`, not 422 as the plan said. All fields of the project answer like
+  that, and the specification names no code here. Cost if wrong: one status code.
+- Ruling: `Identity` does not know work orders. It tells `IMemberAccessObserver` about changed roles inside the same
+  transaction, and `WorkTimer` listens. Cost if wrong: one interface.
+- Ruling: the hold reason `Other` needs a note, the other reasons do not. Cost if wrong: one condition.
+- Proof: without the stop of the timer, the check of the assignee and the limits of the time, 9 of 12 tests of
+  `ExecutionTests` failed. With them all 12 passed.
+- The screens come with task 12. Only the names of the new events are in the history already.
+- Full check of tasks 1 and 2: `tools/verify.sh` ended with exit code 0.

@@ -55,7 +55,9 @@
     "asset_warranty_range": "Bitiş başlangıçtan önce.",
     "asset_person_scope": "Bu kişinin tesiste rolü yok.",
     "number": "Bir sayı girin.",
-    "work_order_estimate_range": "1 ile 10.080 arasında dakika girin."
+    "work_order_estimate_range": "1 ile 10.080 arasında dakika girin.",
+    "work_order_time_range": "En az 1 dakika, en çok 24 saat girin.",
+    "work_order_time_future": "Zaman gelecekte olamaz."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -620,6 +622,7 @@
     "request_too_many_photos": "Bu talepte zaten on fotoğraf var.",
     "work_order_wrong_target": "Bu seçim burada mümkün değil. Başka bir seçim yapın.",
     "work_order_wrong_status": "Bu kayıt hakkında zaten karar verilmiş veya kayıt değişmiş. Yeniden yükleyin.",
+    "work_order_timer_running": "Süreniz başka bir iş için zaten çalışıyor. Önce onu duraklatın.",
     "asset_code_taken": "Bu kod zaten kullanılıyor.",
     "asset_has_children": "Bu varlığın etkin parçaları var. Önce onları devre dışı bırakın.",
     "asset_inactive": "Bu varlık kullanım dışı. Durumu değiştirilemez.",
@@ -978,6 +981,11 @@
     "assign": "İşi ata",
     "assigned": "İş atandı",
     "claimed": "İş kuyruktan alındı",
+    "viewed": "İş görüldü",
+    "started": "İş başlatıldı",
+    "held": "İş bekletildi",
+    "resumed": "İş sürdürüldü",
+    "timeAdded": "Süre eklendi",
     "movedFromTo": "Önce: {{from}}, şimdi: {{to}}",
     "movedTo": "Atanan: {{to}}",
     "movedFrom": "Atama kaldırıldı: {{from}}",

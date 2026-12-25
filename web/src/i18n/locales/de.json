@@ -55,7 +55,9 @@
     "asset_warranty_range": "Das Ende liegt vor dem Anfang.",
     "asset_person_scope": "Diese Person hat keine Rolle am Standort.",
     "number": "Geben Sie eine Zahl ein.",
-    "work_order_estimate_range": "Geben Sie 1 bis 10.080 Minuten ein."
+    "work_order_estimate_range": "Geben Sie 1 bis 10.080 Minuten ein.",
+    "work_order_time_range": "Geben Sie mindestens 1 Minute und höchstens 24 Stunden ein.",
+    "work_order_time_future": "Die Zeit darf nicht in der Zukunft liegen."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -620,6 +622,7 @@
     "request_too_many_photos": "Diese Anfrage hat bereits zehn Fotos.",
     "work_order_wrong_target": "Diese Auswahl ist hier nicht möglich. Bitte wählen Sie etwas anderes.",
     "work_order_wrong_status": "Darüber wurde bereits entschieden, oder es wurde geändert. Bitte laden Sie neu.",
+    "work_order_timer_running": "Ihre Zeitmessung läuft bereits für eine andere Arbeit. Unterbrechen Sie diese zuerst.",
     "asset_code_taken": "Dieser Code wird bereits verwendet.",
     "asset_has_children": "Diese Anlage hat aktive Teile. Deaktivieren Sie zuerst diese Teile.",
     "asset_inactive": "Diese Anlage ist außer Betrieb genommen. Ihr Zustand kann nicht geändert werden.",
@@ -978,6 +981,11 @@
     "assign": "Arbeit zuweisen",
     "assigned": "Arbeit zugewiesen",
     "claimed": "Arbeit aus der Warteschlange übernommen",
+    "viewed": "Arbeit gesehen",
+    "started": "Arbeit begonnen",
+    "held": "Arbeit unterbrochen",
+    "resumed": "Arbeit fortgesetzt",
+    "timeAdded": "Zeit eingetragen",
     "movedFromTo": "Von {{from}} an {{to}}",
     "movedTo": "An {{to}}",
     "movedFrom": "{{from}} entzogen",

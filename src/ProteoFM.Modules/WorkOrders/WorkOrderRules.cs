@@ -11,6 +11,16 @@ public enum WorkOrderAction
     Edit,
     Cancel,
     Claim,
+    View,
+    Start,
+    Hold,
+    Resume,
+    Submit,
+    Close,
+    Return,
+    Reopen,
+    Postpone,
+    AddTime,
 }
 
 /// <summary>The only authority about which action is possible in which state.</summary>
@@ -24,12 +34,33 @@ public static class WorkOrderRules
         WorkOrderAction.Assign => IsAssignable(status),
         WorkOrderAction.Edit or WorkOrderAction.Cancel => IsAssignable(status) || status is WorkOrderStatus.Postponed,
         WorkOrderAction.Claim => status is WorkOrderStatus.Open,
+        WorkOrderAction.View => status is WorkOrderStatus.Assigned,
+        WorkOrderAction.Start => status is WorkOrderStatus.Assigned or WorkOrderStatus.Viewed,
+        WorkOrderAction.Hold or WorkOrderAction.Submit => status is WorkOrderStatus.InProgress,
+        WorkOrderAction.AddTime => status is WorkOrderStatus.InProgress or WorkOrderStatus.OnHold,
+        WorkOrderAction.Resume => status is WorkOrderStatus.OnHold,
+        WorkOrderAction.Close or WorkOrderAction.Return => status is WorkOrderStatus.PendingReview,
+        WorkOrderAction.Reopen => status is WorkOrderStatus.Closed,
+        WorkOrderAction.Postpone =>
+            status is WorkOrderStatus.Open or WorkOrderStatus.Assigned or WorkOrderStatus.Viewed,
         _ => false,
     };
 
     /// <summary>The state of work that was just assigned. A queue alone leaves it open.</summary>
     public static WorkOrderStatus StatusFor(Guid? assigneeId) =>
         assigneeId is null ? WorkOrderStatus.Open : WorkOrderStatus.Assigned;
+
+    /// <summary>
+    /// Closing, returning and reopening need somebody who had no part in the work, whatever roles the person has.
+    /// </summary>
+    /// <param name="userId">The user who wants to review.</param>
+    /// <param name="assigneeUserId">The user who is assigned.</param>
+    /// <param name="workers">The users who delivered the work or have time on it.</param>
+    public static bool MayReview(Guid userId, Guid? assigneeUserId, IReadOnlySet<Guid> workers)
+    {
+        ArgumentNullException.ThrowIfNull(workers);
+        return userId != assigneeUserId && !workers.Contains(userId);
+    }
 
     private static bool IsAssignable(WorkOrderStatus status) => status is WorkOrderStatus.Open
         or WorkOrderStatus.Assigned or WorkOrderStatus.Viewed or WorkOrderStatus.InProgress or WorkOrderStatus.OnHold;

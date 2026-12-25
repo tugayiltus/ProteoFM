@@ -1,0 +1,50 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+
+namespace ProteoFM.Modules.WorkOrders;
+
+/// <summary>Starts and stops the timers of work orders. The caller saves.</summary>
+public sealed class WorkTimer(ProteoDbContext context, TimeProvider clock) : IMemberAccessObserver
+{
+    /// <summary>Whoever loses the role of a technician does not go on collecting time.</summary>
+    public async Task AccessChangedAsync(
+        Guid userId, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+    {
+        var running = await context.TimeEntries.Where(entry => entry.UserId == userId && entry.EndedAt == null)
+            .Join(context.WorkOrders, entry => entry.WorkOrderId, work => work.Id,
+                (entry, work) => new { Entry = entry, work.FacilityId })
+            .ToListAsync(cancellationToken);
+        foreach (var row in running.Where(row => !AssignmentRules.IsTechnician(grants, row.FacilityId)))
+        {
+            Stop(row.Entry);
+        }
+    }
+
+    internal static int MinutesBetween(DateTimeOffset startedAt, DateTimeOffset endedAt) =>
+        (int)Math.Round((endedAt - startedAt).TotalMinutes, MidpointRounding.AwayFromZero);
+
+    /// <summary>The database refuses a second running timer of the same person.</summary>
+    internal void Start(WorkOrder work, Guid userId) => context.Add(new TimeEntry
+    {
+        Id = Guid.CreateVersion7(),
+        TenantId = work.TenantId,
+        WorkOrderId = work.Id,
+        UserId = userId,
+        Kind = TimeEntryKind.Timer,
+        StartedAt = clock.GetUtcNow(),
+    });
+
+    internal async Task StopAsync(Guid workOrderId, CancellationToken cancellationToken)
+    {
+        var running = await context.TimeEntries
+            .Where(entry => entry.WorkOrderId == workOrderId && entry.EndedAt == null).ToListAsync(cancellationToken);
+        running.ForEach(Stop);
+    }
+
+    private void Stop(TimeEntry entry)
+    {
+        entry.EndedAt = clock.GetUtcNow();
+        entry.Minutes = MinutesBetween(entry.StartedAt, entry.EndedAt.Value);
+    }
+}

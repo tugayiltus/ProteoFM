@@ -359,4 +359,15 @@ internal static class RowLevelSecurity
             UPDATE (name, title, description, work_type_id, priority, estimate_minutes, is_active, version)
             ON org.work_order_templates TO proteofm_api;
         """;
+
+    /// <summary>Rights and policy of the worked time, and rights on the reason of a pause.</summary>
+    public const string TimeEntries =
+        """
+        ALTER TABLE org.time_entries ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.time_entries FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.time_entries
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (ended_at, minutes) ON org.time_entries TO proteofm_api;
+        GRANT UPDATE (hold_reason, hold_note) ON org.work_orders TO proteofm_api;
+        """;
 }

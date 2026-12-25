@@ -662,6 +662,27 @@ internal sealed class WorkOrderTemplateConfiguration : IEntityTypeConfiguration<
     }
 }
 
+internal sealed class TimeEntryConfiguration : IEntityTypeConfiguration<TimeEntry>
+{
+    public void Configure(EntityTypeBuilder<TimeEntry> builder)
+    {
+        builder.ToTable("time_entries", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_time_entries_end",
+                "(ended_at IS NULL) = (minutes IS NULL) AND ended_at >= started_at");
+            table.HasCheckConstraint("ck_time_entries_manual",
+                "kind <> 'Manual' OR (minutes IS NOT NULL AND minutes BETWEEN 1 AND 1440)");
+        });
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Note).HasMaxLength(Lengths.Reason);
+        builder.HasIndex(row => new { row.TenantId, row.UserId }).IsUnique().HasFilter("ended_at IS NULL");
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrder>
 {
     public void Configure(EntityTypeBuilder<WorkOrder> builder)
@@ -682,6 +703,8 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
         builder.Property(row => row.RequesterMessage).HasMaxLength(Lengths.Comment);
         builder.Property(row => row.InternalNote).HasMaxLength(Lengths.Comment);
         builder.Property(row => row.CancelReason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.HoldReason).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.HoldNote).HasMaxLength(Lengths.Reason);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Year, row.Sequence }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Status });

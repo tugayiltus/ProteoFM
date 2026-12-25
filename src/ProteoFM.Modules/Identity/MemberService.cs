@@ -24,7 +24,7 @@ public sealed record RoleChange(int Version, IReadOnlyList<Grant> Grants);
 /// <summary>Shows members, changes their roles, and closes or opens their access.</summary>
 public sealed class MemberService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    TimeProvider clock)
+    IMemberAccessObserver observer, TimeProvider clock)
 {
     private const string Subject = "member";
     private const string VersionConflict = "version.conflict";
@@ -61,8 +61,8 @@ public sealed class MemberService(
             }
 
             var member = await FindAsync(scope, id, change.Version, token);
-            var present = (await context.RoleAssignments.Where(row => row.MembershipId == id).ToListAsync(token))
-                .Where(row => scope.Covers(ToGrant(row))).ToList();
+            var all = await context.RoleAssignments.Where(row => row.MembershipId == id).ToListAsync(token);
+            var present = all.Where(row => scope.Covers(ToGrant(row))).ToList();
             var before = present.Select(ToGrant).ToHashSet();
             if (before.Contains(OrganizationAdministrator) && !wanted.Contains(OrganizationAdministrator))
             {
@@ -81,6 +81,8 @@ public sealed class MemberService(
                 CreatedAt = clock.GetUtcNow(),
             }));
             member.Version++;
+            await observer.AccessChangedAsync(
+                member.UserId, [.. all.Except(present).Select(ToGrant), .. wanted], token);
             events.Audit("member.roles_changed", Subject, id, active.UserId, new { Before = before, After = wanted });
             return await SaveAsync(member, scope, key, collection, token);
         }, cancellationToken);
@@ -103,6 +105,7 @@ public sealed class MemberService(
                 {
                     await RequireOtherAdministratorsAsync(member, token);
                     await context.Sessions.Where(row => row.UserId == member.UserId).ExecuteDeleteAsync(token);
+                    await observer.AccessChangedAsync(member.UserId, [], token);
                 }
 
                 member.IsActive = isActive;

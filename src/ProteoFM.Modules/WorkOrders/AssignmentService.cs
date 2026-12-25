@@ -29,7 +29,7 @@ internal sealed record AssignmentRecord(Guid? FromId, Guid? ToId)
 /// <summary>Decides who does the work.</summary>
 public sealed class AssignmentService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, WorkOrderService workOrders,
-    AssignmentRules rules, IdempotencyGuard idempotency, EventRecorder events)
+    AssignmentRules rules, WorkTimer timer, IdempotencyGuard idempotency, EventRecorder events)
 {
     /// <summary>The people who can be given work in a facility, by name.</summary>
     public Task<Page<PersonItem>> ListAssigneesAsync(
@@ -76,6 +76,7 @@ public sealed class AssignmentService(
                 // The new person has not seen the work yet. Whoever keeps it goes on where they are.
                 row.AssigneeId = change.AssigneeId;
                 row.Status = WorkOrderRules.StatusFor(change.AssigneeId);
+                await timer.StopAsync(id, token);
             }
 
             row.TeamId = change.TeamId;

@@ -6,7 +6,7 @@ using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Api.WorkOrders;
 
-/// <summary>Work orders: the list, one of them with its history, and the changes a planner makes.</summary>
+/// <summary>Work orders: the list, one of them with its history, the changes of a planner and the work in the field.</summary>
 internal static class WorkOrderEndpoints
 {
     public static void MapWorkOrders(this IEndpointRouteBuilder organization)
@@ -21,6 +21,12 @@ internal static class WorkOrderEndpoints
         group.MapGet("/assignees", ListAssigneesAsync).WithName("ListWorkOrderAssignees");
         group.MapPut("/{id:guid}/assignment", AssignAsync).WithName("AssignWorkOrder");
         group.MapPost("/{id:guid}/claim", ClaimAsync).WithName("ClaimWorkOrder");
+        group.MapPost("/{id:guid}/view", ViewAsync).WithName("ViewWorkOrder");
+        group.MapPost("/{id:guid}/start", StartAsync).WithName("StartWorkOrder");
+        group.MapPost("/{id:guid}/hold", HoldAsync).WithName("HoldWorkOrder");
+        group.MapPost("/{id:guid}/resume", ResumeAsync).WithName("ResumeWorkOrder");
+        group.MapGet("/{id:guid}/time-entries", ListTimeAsync).WithName("ListWorkOrderTimeEntries");
+        group.MapPost("/{id:guid}/time-entries", AddTimeAsync).WithName("AddWorkOrderTimeEntry");
         group.MapPost("/bulk/assign", BulkAssignAsync).WithName("BulkAssignWorkOrders");
         group.MapPost("/bulk/cancel", BulkCancelAsync).WithName("BulkCancelWorkOrders");
     }
@@ -102,4 +108,43 @@ internal static class WorkOrderEndpoints
         TypedResults.Ok(await service.ClaimAsync(
             http.GetSession(), id, claim, WriteKeys.Read(http.Request, $"ClaimWorkOrder:{id}", claim),
             $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> ViewAsync(
+        Guid id, WorkOrderStep step, HttpContext http, ExecutionService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ViewAsync(
+            http.GetSession(), id, step, WriteKeys.Read(http.Request, $"ViewWorkOrder:{id}", step),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> StartAsync(
+        Guid id, WorkOrderStep step, HttpContext http, ExecutionService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.StartAsync(
+            http.GetSession(), id, step, WriteKeys.Read(http.Request, $"StartWorkOrder:{id}", step),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> HoldAsync(
+        Guid id, WorkOrderHold hold, HttpContext http, ExecutionService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.HoldAsync(
+            http.GetSession(), id, hold, WriteKeys.Read(http.Request, $"HoldWorkOrder:{id}", hold),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> ResumeAsync(
+        Guid id, WorkOrderStep step, HttpContext http, ExecutionService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.ResumeAsync(
+            http.GetSession(), id, step, WriteKeys.Read(http.Request, $"ResumeWorkOrder:{id}", step),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<Page<TimeEntryItem>>> ListTimeAsync(
+        Guid id, HttpContext http, ExecutionService service, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await service.ListTimeAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<TimeEntryItem>> AddTimeAsync(
+        Guid id, NewTimeEntry time, HttpContext http, ExecutionService service, CancellationToken cancellationToken)
+    {
+        var location = $"{Collection(http)}/{id}/time-entries";
+        return TypedResults.Created(location, await service.AddTimeAsync(
+            http.GetSession(), id, time, WriteKeys.Read(http.Request, $"AddWorkOrderTimeEntry:{id}", time), location,
+            cancellationToken));
+    }
 }

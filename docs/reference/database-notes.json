@@ -119,5 +119,10 @@
   "org.work_orders.created_by": "The user who asked for it or planned it. It has no foreign key, like in the audit log.",
   "org.work_orders.requester_message": "What the requester reads about the decision.",
   "org.work_orders.internal_note": "The portal never shows it.",
+  "org.work_orders.hold_reason": "Why the work rests. Empty again when it goes on.",
+  "org.time_entries": "Time that somebody worked on a work order. The database allows one running timer for each person of an organization.",
+  "org.time_entries.kind": "Timer was measured, Manual was entered by hand.",
+  "org.time_entries.ended_at": "Empty while the timer runs.",
+  "org.time_entries.minutes": "Whole minutes, set together with the end.",
   "org.work_order_counters": "The last number of an organization in a year. The row lock makes numbers wait for each other."
 }

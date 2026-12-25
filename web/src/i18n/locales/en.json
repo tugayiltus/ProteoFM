@@ -55,7 +55,9 @@
     "asset_warranty_range": "The end is before the start.",
     "asset_person_scope": "This person has no role at the site.",
     "number": "Enter a number.",
-    "work_order_estimate_range": "Enter 1 to 10,080 minutes."
+    "work_order_estimate_range": "Enter 1 to 10,080 minutes.",
+    "work_order_time_range": "Enter at least 1 minute and at most 24 hours.",
+    "work_order_time_future": "The time must not be in the future."
   },
   "nav": {
     "main": "Main navigation",
@@ -620,6 +622,7 @@
     "request_too_many_photos": "This request already has ten photos.",
     "work_order_wrong_target": "This choice is not possible here. Choose something else.",
     "work_order_wrong_status": "This has already been decided or changed. Load it again.",
+    "work_order_timer_running": "Your timer is already running for other work. Pause that first.",
     "asset_code_taken": "This code is already in use.",
     "asset_has_children": "This asset has active parts. Take them out of use first.",
     "asset_inactive": "This asset is out of use. Its status cannot change.",
@@ -978,6 +981,11 @@
     "assign": "Assign the work",
     "assigned": "Work assigned",
     "claimed": "Work taken from the queue",
+    "viewed": "Work seen",
+    "started": "Work started",
+    "held": "Work paused",
+    "resumed": "Work resumed",
+    "timeAdded": "Time added",
     "movedFromTo": "From {{from}} to {{to}}",
     "movedTo": "To {{to}}",
     "movedFrom": "Taken from {{from}}",

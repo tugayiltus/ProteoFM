@@ -1956,6 +1956,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ViewWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HoldWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ResumeWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/time-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderTimeEntries"];
+        put?: never;
+        post: operations["AddWorkOrderTimeEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/bulk/assign": {
         parameters: {
             query?: never;
@@ -2470,6 +2550,8 @@ export interface components {
             /** Format: uuid */
             facilityId: null | string;
         };
+        /** @enum {unknown} */
+        HoldReason: "Parts" | "Access" | "Vendor" | "Approval" | "Other" | null;
         InvitationAnswer: {
             code: string;
             displayName: null | string;
@@ -2795,6 +2877,13 @@ export interface components {
             facilityId: string;
             name: string;
         };
+        NewTimeEntry: {
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string;
+            note: null | string;
+        };
         NewWorkOrder: {
             /** Format: uuid */
             facilityId: string;
@@ -2938,6 +3027,11 @@ export interface components {
         };
         PageOfTeamItem: {
             items: components["schemas"]["TeamItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfTimeEntryItem: {
+            items: components["schemas"]["TimeEntryItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -3185,6 +3279,21 @@ export interface components {
         TestProviderRequest: {
             sampleLogin: null | string;
         };
+        TimeEntryItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["TimeEntryKind"];
+            personName: null | string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
+            /** Format: int32 */
+            minutes: null | number;
+            note: null | string;
+        };
+        /** @enum {unknown} */
+        TimeEntryKind: "Timer" | "Manual";
         UpstreamLogoutResponse: {
             logoutUrl: null | string;
         };
@@ -3253,11 +3362,14 @@ export interface components {
             requesterMessage: null | string;
             internalNote: null | string;
             cancelReason: null | string;
+            holdReason: null | components["schemas"]["HoldReason"];
+            holdNote: null | string;
             files: components["schemas"]["PortalFile"][];
             canEdit: boolean;
             canCancel: boolean;
             canAssign: boolean;
             canClaim: boolean;
+            canWork: boolean;
             /** Format: int32 */
             version: number;
         };
@@ -3272,6 +3384,12 @@ export interface components {
             occurredAt: string;
             fromName: null | string;
             toName: null | string;
+        };
+        WorkOrderHold: {
+            /** Format: int32 */
+            version: number;
+            reason: components["schemas"]["HoldReason"];
+            note: null | string;
         };
         WorkOrderItem: {
             /** Format: uuid */
@@ -3305,6 +3423,10 @@ export interface components {
         };
         /** @enum {unknown} */
         WorkOrderStatus: "PendingApproval" | "Open" | "Assigned" | "Viewed" | "InProgress" | "OnHold" | "Postponed" | "PendingReview" | "Closed" | "Rejected" | "Cancelled";
+        WorkOrderStep: {
+            /** Format: int32 */
+            version: number;
+        };
         WorkOrderTemplateChange: {
             /** Format: int32 */
             version: number;
@@ -6959,6 +7081,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    ViewWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    StartWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    HoldWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderHold"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    ResumeWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    ListWorkOrderTimeEntries: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfTimeEntryItem"];
+                };
+            };
+        };
+    };
+    AddWorkOrderTimeEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewTimeEntry"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeEntryItem"];
                 };
             };
         };

@@ -51,6 +51,7 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="CanCancel">True when this person may cancel it in its present state.</param>
 /// <param name="CanAssign">True when this person may give it to somebody else in its present state.</param>
 /// <param name="CanClaim">True when this person may take it out of the queue.</param>
+/// <param name="CanWork">True when this person is assigned and may work on it. The state decides what is next.</param>
 /// <param name="Version">Has to come back with a change.</param>
 public sealed record WorkOrderDetails(
     Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, Guid FacilityId, string TimeZone, Guid? LocationId,
@@ -58,8 +59,8 @@ public sealed record WorkOrderDetails(
     WorkPriority Priority, string Title, string Description, DateTimeOffset? DueAt, int? EstimateMinutes,
     PersonItem? Assignee, NamedReference? Team, NamedReference? Department, string? CreatedByName,
     DateTimeOffset CreatedAt, DateTimeOffset? DecidedAt, string? RequesterMessage, string? InternalNote,
-    string? CancelReason, IReadOnlyList<PortalFile> Files, bool CanEdit, bool CanCancel, bool CanAssign,
-    bool CanClaim, int Version);
+    string? CancelReason, HoldReason? HoldReason, string? HoldNote, IReadOnlyList<PortalFile> Files, bool CanEdit,
+    bool CanCancel, bool CanAssign, bool CanClaim, bool CanWork, int Version);
 
 /// <summary>One event in the life of a work order. The name is null when the person is not a member any more.</summary>
 /// <param name="FromName">Who had the work before an assignment.</param>
@@ -214,11 +215,18 @@ public sealed class WorkOrderReader(
             row.Id, row.Number, row.IsRequest, row.Status, row.FacilityId, zone, row.LocationId,
             [.. paths[place].Select(step => step.Name)], asset, category, type, row.Priority, row.Title, row.Description,
             row.DueAt, row.EstimateMinutes, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
-            row.RequesterMessage, row.InternalNote, row.CancelReason, files,
+            row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote, files,
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),
-            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign), claims, row.Version);
+            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign), claims,
+            await IsWorkerAsync(row, grants, userId, cancellationToken), row.Version);
     }
+
+    /// <summary>True for the assigned person, as long as they are a technician of the facility.</summary>
+    internal async Task<bool> IsWorkerAsync(
+        WorkOrder row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        row.AssigneeId is { } assignee && AssignmentRules.IsTechnician(grants, row.FacilityId)
+        && await MembershipsOf(userId).AnyAsync(id => id == assignee, cancellationToken);
 
     /// <summary>Finds a text in the title and the description. A number such as 2026-00012 finds its record.</summary>
     internal static IQueryable<WorkOrder> Search(IQueryable<WorkOrder> rows, string? text)

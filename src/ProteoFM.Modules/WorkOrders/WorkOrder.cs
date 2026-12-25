@@ -72,5 +72,10 @@ public sealed class WorkOrder : ITenantOwned
 
     public string? CancelReason { get; set; }
 
+    /// <summary>Why the work rests. Empty again when it goes on.</summary>
+    public HoldReason? HoldReason { get; set; }
+
+    public string? HoldNote { get; set; }
+
     public int Version { get; set; } = 1;
 }

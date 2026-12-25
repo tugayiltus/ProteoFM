@@ -1,0 +1,212 @@
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.WorkOrders;
+
+/// <param name="Version">The version the person has seen.</param>
+public sealed record WorkOrderStep([property: JsonRequired] int Version);
+
+/// <param name="Version">The version the person has seen.</param>
+/// <param name="Reason">Why the work rests.</param>
+/// <param name="Note">Required when the reason is another one.</param>
+public sealed record WorkOrderHold(
+    [property: JsonRequired] int Version, [property: JsonRequired] HoldReason Reason, string? Note);
+
+/// <param name="StartedAt">When the work began.</param>
+/// <param name="EndedAt">At most one day later and not in the future.</param>
+/// <param name="Note">What the time was for.</param>
+public sealed record NewTimeEntry(
+    [property: JsonRequired] DateTimeOffset StartedAt, [property: JsonRequired] DateTimeOffset EndedAt, string? Note);
+
+/// <param name="PersonName">Null when the person is not a member any more.</param>
+/// <param name="EndedAt">Null while the timer runs.</param>
+/// <param name="Minutes">Null while the timer runs.</param>
+public sealed record TimeEntryItem(
+    Guid Id, TimeEntryKind Kind, string? PersonName, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, int? Minutes,
+    string? Note);
+
+/// <summary>What the assigned technician does with the work in the field.</summary>
+public sealed class ExecutionService(
+    ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
+    WorkOrderReader reader, WorkTimer timer, TimeProvider clock)
+{
+    private const int LongestMinutes = 24 * 60;
+
+    /// <summary>The assigned person has seen the work. Reading it alone changes nothing.</summary>
+    public Task<WorkOrderDetails> ViewAsync(
+        ActiveSession active, Guid id, WorkOrderStep step, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        return MoveAsync(active, id, step.Version, WorkOrderAction.View, key, location, (row, _) =>
+        {
+            row.Status = WorkOrderStatus.Viewed;
+            events.Audit("work_order.viewed", WorkOrder.Subject, id, active.UserId);
+            return Task.CompletedTask;
+        }, cancellationToken);
+    }
+
+    public Task<WorkOrderDetails> StartAsync(
+        ActiveSession active, Guid id, WorkOrderStep step, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        return MoveAsync(active, id, step.Version, WorkOrderAction.Start, key, location, (row, _) =>
+        {
+            row.Status = WorkOrderStatus.InProgress;
+            timer.Start(row, active.UserId);
+            events.Audit("work_order.started", WorkOrder.Subject, id, active.UserId);
+            return Task.CompletedTask;
+        }, cancellationToken);
+    }
+
+    public Task<WorkOrderDetails> HoldAsync(
+        ActiveSession active, Guid id, WorkOrderHold hold, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(hold);
+        var errors = new Dictionary<string, string[]>();
+        if (hold.Reason == HoldReason.Other)
+        {
+            errors.CheckText("note", hold.Note, Lengths.Reason);
+        }
+        else
+        {
+            errors.CheckOptionalText("note", hold.Note, Lengths.Reason);
+        }
+
+        RejectedException.ThrowIfAny(errors);
+        return MoveAsync(active, id, hold.Version, WorkOrderAction.Hold, key, location, async (row, token) =>
+        {
+            row.Status = WorkOrderStatus.OnHold;
+            row.HoldReason = hold.Reason;
+            row.HoldNote = Trimmed(hold.Note);
+            await timer.StopAsync(id, token);
+            events.Audit("work_order.held", WorkOrder.Subject, id, active.UserId, new { hold.Reason });
+        }, cancellationToken);
+    }
+
+    public Task<WorkOrderDetails> ResumeAsync(
+        ActiveSession active, Guid id, WorkOrderStep step, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        return MoveAsync(active, id, step.Version, WorkOrderAction.Resume, key, location, (row, _) =>
+        {
+            row.Status = WorkOrderStatus.InProgress;
+            row.HoldReason = null;
+            row.HoldNote = null;
+            timer.Start(row, active.UserId);
+            events.Audit("work_order.resumed", WorkOrder.Subject, id, active.UserId);
+            return Task.CompletedTask;
+        }, cancellationToken);
+    }
+
+    /// <summary>The time that was worked, the latest first. Whoever sees the work sees it.</summary>
+    public Task<Page<TimeEntryItem>> ListTimeAsync(
+        ActiveSession active, Guid id, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var work = await reader.FindAsync(grants, active.UserId, id, token);
+            var rows = context.TimeEntries.AsNoTracking().Where(entry => entry.WorkOrderId == work.Id);
+            var found = await Describe(rows.OrderByDescending(entry => entry.StartedAt)
+                .ThenByDescending(entry => entry.Id).Skip(page.Offset).Take(page.Size)).ToListAsync(token);
+            return new Page<TimeEntryItem>(found, await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    /// <summary>Adds time that no timer measured.</summary>
+    public Task<TimeEntryItem> AddTimeAsync(
+        ActiveSession active, Guid id, NewTimeEntry time, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(time);
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckOptionalText("note", time.Note, Lengths.Reason);
+        var length = (time.EndedAt - time.StartedAt).TotalMinutes;
+        if (length is < 1 or > LongestMinutes)
+        {
+            errors["endedAt"] = ["work_order.time_range"];
+        }
+        else if (time.EndedAt > clock.GetUtcNow())
+        {
+            errors["endedAt"] = ["work_order.time_future"];
+        }
+
+        RejectedException.ThrowIfAny(errors);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            await idempotency.EnterAsync(key, token);
+            var work = await FindOwnAsync(active, id, grants, WorkOrderAction.AddTime, token);
+            var entry = new TimeEntry
+            {
+                Id = Guid.CreateVersion7(),
+                TenantId = work.TenantId,
+                WorkOrderId = id,
+                UserId = active.UserId,
+                Kind = TimeEntryKind.Manual,
+                StartedAt = time.StartedAt.ToUniversalTime(),
+                EndedAt = time.EndedAt.ToUniversalTime(),
+                Minutes = WorkTimer.MinutesBetween(time.StartedAt, time.EndedAt),
+                Note = Trimmed(time.Note),
+            };
+            context.Add(entry);
+            events.Audit("work_order.time_added", WorkOrder.Subject, id, active.UserId, new { entry.Minutes });
+            idempotency.Complete(key, location);
+            await context.SaveChangesAsync(token);
+            return await Describe(context.TimeEntries.Where(row => row.Id == entry.Id)).SingleAsync(token);
+        }, cancellationToken);
+    }
+
+    private static string? Trimmed(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    private IQueryable<TimeEntryItem> Describe(IQueryable<TimeEntry> rows) => rows.Select(entry => new TimeEntryItem(
+        entry.Id, entry.Kind,
+        context.MemberProfiles.Where(profile => profile.UserId == entry.UserId)
+            .Select(profile => profile.DisplayName).FirstOrDefault(),
+        entry.StartedAt, entry.EndedAt, entry.Minutes, entry.Note));
+
+    private Task<WorkOrderDetails> MoveAsync(
+        ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
+        Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            await idempotency.EnterAsync(key, token);
+            var row = await FindOwnAsync(active, id, grants, action, token);
+            if (row.Version != version)
+            {
+                throw new RejectedException(RejectionKind.Conflict, "version.conflict");
+            }
+
+            await change(row, token);
+            row.Version++;
+            idempotency.Complete(key, location);
+            await context.SaveOrRejectAsync("work_order.timer_running", token);
+            return await reader.DescribeAsync(row, grants, active.UserId, token);
+        }, cancellationToken);
+    }
+
+    /// <summary>Only the assigned person works on it, a planner does not. The record stays locked until the end.</summary>
+    private async Task<WorkOrder> FindOwnAsync(
+        ActiveSession active, Guid id, IReadOnlyCollection<Grant> grants, WorkOrderAction action,
+        CancellationToken cancellationToken)
+    {
+        await context.LockWorkOrderAsync(id, cancellationToken);
+        var row = await reader.FindAsync(grants, active.UserId, id, cancellationToken);
+        if (!await reader.IsWorkerAsync(row, grants, active.UserId, cancellationToken))
+        {
+            throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+        }
+
+        return WorkOrderRules.Allows(row.Status, action) ? row : throw WorkOrderRefusals.WrongStatus();
+    }
+}

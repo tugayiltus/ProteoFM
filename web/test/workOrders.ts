@@ -17,7 +17,8 @@ export const PUMP_CHECK: WorkOrderDetails = {
   workType: { id: INSPECTION.id, key: INSPECTION.key, name: INSPECTION.name }, priority: 'High', title: 'Check the pump',
   description: 'Measure the pressure.', dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45, assignee: null, team: { id: NIGHT.id, name: NIGHT.name },
   department: null, createdByName: 'Ada Yılmaz', createdAt: '2026-12-24T09:00:00Z', decidedAt: null, requesterMessage: null, internalNote: null,
-  cancelReason: null, files: [], canEdit: true, canCancel: true, canAssign: true, canClaim: false, version: 4,
+  cancelReason: null, holdReason: null, holdNote: null, files: [], canEdit: true, canCancel: true, canAssign: true,
+  canClaim: false, canWork: false, version: 4,
 };
 /** Work that came from a request and has ended. */
 export const DRIP: WorkOrderDetails = {

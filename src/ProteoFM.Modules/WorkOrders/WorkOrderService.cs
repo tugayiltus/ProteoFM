@@ -33,7 +33,7 @@ public sealed record WorkOrderCancellation([property: JsonRequired] int Version,
 public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
-    TimeProvider clock)
+    WorkTimer timer, TimeProvider clock)
 {
     private const int LongestEstimate = 7 * 24 * 60;
 
@@ -125,12 +125,12 @@ public sealed class WorkOrderService(
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("reason", cancellation.Reason, Lengths.Reason);
         RejectedException.ThrowIfAny(errors);
-        return ChangeAsync(active, id, cancellation.Version, WorkOrderAction.Cancel, key, location, (row, _) =>
+        return ChangeAsync(active, id, cancellation.Version, WorkOrderAction.Cancel, key, location, async (row, token) =>
         {
             row.Status = WorkOrderStatus.Cancelled;
             row.CancelReason = cancellation.Reason.Trim();
+            await timer.StopAsync(id, token);
             events.Audit("work_order.cancelled", WorkOrder.Subject, id, active.UserId);
-            return Task.CompletedTask;
         }, cancellationToken);
     }
 
