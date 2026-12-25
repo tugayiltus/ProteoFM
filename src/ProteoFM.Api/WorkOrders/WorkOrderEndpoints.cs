@@ -32,6 +32,9 @@ internal static class WorkOrderEndpoints
         group.MapPost("/{id:guid}/reopen", ReopenAsync).WithName("ReopenWorkOrder");
         group.MapGet("/{id:guid}/time-entries", ListTimeAsync).WithName("ListWorkOrderTimeEntries");
         group.MapPost("/{id:guid}/time-entries", AddTimeAsync).WithName("AddWorkOrderTimeEntry");
+        group.MapGet("/{id:guid}/pdf", DownloadPdfAsync).WithName("DownloadWorkOrderPdf")
+            .Produces<byte[]>(contentType: WorkOrderPdf.ContentType);
+        group.MapPost("/{id:guid}/pdf/email", EmailPdfAsync).WithName("EmailWorkOrderPdf");
         group.MapPost("/bulk/assign", BulkAssignAsync).WithName("BulkAssignWorkOrders");
         group.MapPost("/bulk/cancel", BulkCancelAsync).WithName("BulkCancelWorkOrders");
     }
@@ -152,6 +155,23 @@ internal static class WorkOrderEndpoints
             http.GetSession(), id, postponement,
             WriteKeys.Read(http.Request, $"PostponeWorkOrder:{id}", postponement), $"{Collection(http)}/{id}",
             cancellationToken));
+
+    private static async Task<FileContentHttpResult> DownloadPdfAsync(
+        Guid id, HttpContext http, WorkOrderPdfService service, CancellationToken cancellationToken)
+    {
+        var file = await service.CreateAsync(http.GetSession(), id, cancellationToken);
+        return TypedResults.File(file.Content, WorkOrderPdf.ContentType, file.Name);
+    }
+
+    /// <summary>The worker sends the messages, so a mail server that is down does not hold up the answer.</summary>
+    private static async Task<Accepted> EmailPdfAsync(
+        Guid id, PdfRecipients recipients, HttpContext http, PdfMailService service, CancellationToken cancellationToken)
+    {
+        await service.RequestAsync(
+            http.GetSession(), id, recipients, WriteKeys.Read(http.Request, $"EmailWorkOrderPdf:{id}", recipients),
+            $"{Collection(http)}/{id}", cancellationToken);
+        return TypedResults.Accepted((string?)null);
+    }
 
     private static async Task<Ok<WorkOrderDetails>> CloseAsync(
         Guid id, WorkOrderStep step, HttpContext http, ClosureService service, CancellationToken cancellationToken) =>

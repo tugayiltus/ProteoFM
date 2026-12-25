@@ -134,6 +134,9 @@ public static class ModuleServices
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
             .AddScoped<PostponeService>()
+            .AddScoped<WorkOrderAccess>()
+            .AddScoped<WorkOrderPdfService>()
+            .AddScoped<PdfMailService>()
             .AddScoped<CalendarService>()
             .AddScoped<PolicyService>()
             .AddScoped<SlaClock>()
@@ -182,6 +185,14 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, InvitationMail>()
             .AddScoped<IOutboxConsumer, JoinProofMail>()
             .AddScoped<IOutboxConsumer, JoinApprovedMail>()
+            .AddScoped<OrganizationAccess>()
+            .AddScoped<LocationReader>()
+            .AddScoped<PersonDirectory>()
+            .AddScoped<AssignmentRules>()
+            .AddScoped<WorkOrderReader>()
+            .AddScoped<WorkOrderAccess>()
+            .AddScoped<WorkOrderPdfService>()
+            .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();
     }
 

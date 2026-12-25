@@ -1,0 +1,297 @@
+{
+  "en": {
+    "title": "Work order",
+    "fields": {
+      "status": "State",
+      "priority": "Priority",
+      "workType": "Work type",
+      "category": "Category",
+      "place": "Place",
+      "asset": "Asset",
+      "responsible": "Responsible",
+      "due": "Due",
+      "estimate": "Estimated time",
+      "enteredBy": "Entered by",
+      "enteredAt": "Entered",
+      "submittedAt": "Submitted",
+      "closedAt": "Closed",
+      "closureCode": "Closure code"
+    },
+    "description": "Description",
+    "solution": "What was done",
+    "cancelReason": "Reason for the cancellation",
+    "minutes": "{count} minutes",
+    "printed": "Created on {time}",
+    "page": "Page {page} of {pages}",
+    "statuses": {
+      "PendingApproval": "Waiting for a decision",
+      "Open": "Open",
+      "Assigned": "Assigned",
+      "Viewed": "Seen",
+      "InProgress": "In progress",
+      "OnHold": "On hold",
+      "Postponed": "Postponed",
+      "PendingReview": "Waiting for a review",
+      "Closed": "Closed",
+      "Rejected": "Rejected",
+      "Cancelled": "Cancelled"
+    },
+    "priorities": {
+      "None": "None",
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "VeryHigh": "Very high"
+    },
+    "workTypes": {
+      "preventive": "Preventive",
+      "corrective": "Corrective",
+      "predictive": "Predictive",
+      "calibration": "Calibration",
+      "inspection": "Inspection",
+      "compliance": "Compliance",
+      "emergency": "Emergency",
+      "service_request": "Service request"
+    },
+    "mail": {
+      "subject": "{number}: {title}",
+      "body": "{sender} sent you this work order of {organization}. It is attached as a PDF.\n\n{number}: {title}\n"
+    }
+  },
+  "de": {
+    "title": "Arbeitsauftrag",
+    "fields": {
+      "status": "Stand",
+      "priority": "Priorität",
+      "workType": "Arbeitsart",
+      "category": "Kategorie",
+      "place": "Ort",
+      "asset": "Anlage",
+      "responsible": "Zuständig",
+      "due": "Fällig",
+      "estimate": "Geschätzte Dauer",
+      "enteredBy": "Erfasst von",
+      "enteredAt": "Erfasst",
+      "submittedAt": "Eingereicht",
+      "closedAt": "Abgeschlossen",
+      "closureCode": "Abschlusscode"
+    },
+    "description": "Beschreibung",
+    "solution": "Was gemacht wurde",
+    "cancelReason": "Grund der Stornierung",
+    "minutes": "{count} Minuten",
+    "printed": "Erstellt am {time}",
+    "page": "Seite {page} von {pages}",
+    "statuses": {
+      "PendingApproval": "Wartet auf Entscheidung",
+      "Open": "Offen",
+      "Assigned": "Zugewiesen",
+      "Viewed": "Gesehen",
+      "InProgress": "In Arbeit",
+      "OnHold": "Angehalten",
+      "Postponed": "Verschoben",
+      "PendingReview": "Wartet auf Prüfung",
+      "Closed": "Abgeschlossen",
+      "Rejected": "Abgelehnt",
+      "Cancelled": "Storniert"
+    },
+    "priorities": {
+      "None": "Keine",
+      "Low": "Niedrig",
+      "Medium": "Mittel",
+      "High": "Hoch",
+      "VeryHigh": "Sehr hoch"
+    },
+    "workTypes": {
+      "preventive": "Vorbeugend",
+      "corrective": "Korrektiv",
+      "predictive": "Vorausschauend",
+      "calibration": "Kalibrierung",
+      "inspection": "Inspektion",
+      "compliance": "Vorschriften",
+      "emergency": "Notfall",
+      "service_request": "Serviceanfrage"
+    },
+    "mail": {
+      "subject": "{number}: {title}",
+      "body": "{sender} hat Ihnen diesen Arbeitsauftrag von {organization} geschickt. Er ist als PDF angehängt.\n\n{number}: {title}\n"
+    }
+  },
+  "fr": {
+    "title": "Ordre de travail",
+    "fields": {
+      "status": "État",
+      "priority": "Priorité",
+      "workType": "Type de travaux",
+      "category": "Catégorie",
+      "place": "Lieu",
+      "asset": "Équipement",
+      "responsible": "Responsable",
+      "due": "Échéance",
+      "estimate": "Durée estimée",
+      "enteredBy": "Saisi par",
+      "enteredAt": "Saisi le",
+      "submittedAt": "Envoyé le",
+      "closedAt": "Clos le",
+      "closureCode": "Code de clôture"
+    },
+    "description": "Description",
+    "solution": "Ce qui a été fait",
+    "cancelReason": "Motif de l’annulation",
+    "minutes": "{count} minutes",
+    "printed": "Créé le {time}",
+    "page": "Page {page} sur {pages}",
+    "statuses": {
+      "PendingApproval": "En attente de décision",
+      "Open": "Ouvert",
+      "Assigned": "Attribué",
+      "Viewed": "Vu",
+      "InProgress": "En cours",
+      "OnHold": "En pause",
+      "Postponed": "Reporté",
+      "PendingReview": "En attente de vérification",
+      "Closed": "Clos",
+      "Rejected": "Refusé",
+      "Cancelled": "Annulé"
+    },
+    "priorities": {
+      "None": "Aucune",
+      "Low": "Basse",
+      "Medium": "Moyenne",
+      "High": "Haute",
+      "VeryHigh": "Très haute"
+    },
+    "workTypes": {
+      "preventive": "Préventif",
+      "corrective": "Correctif",
+      "predictive": "Prédictif",
+      "calibration": "Étalonnage",
+      "inspection": "Inspection",
+      "compliance": "Conformité",
+      "emergency": "Urgence",
+      "service_request": "Demande de service"
+    },
+    "mail": {
+      "subject": "{number} : {title}",
+      "body": "{sender} vous a envoyé cet ordre de travail de {organization}. Il est joint au format PDF.\n\n{number} : {title}\n"
+    }
+  },
+  "es": {
+    "title": "Orden de trabajo",
+    "fields": {
+      "status": "Estado",
+      "priority": "Prioridad",
+      "workType": "Tipo de trabajo",
+      "category": "Categoría",
+      "place": "Lugar",
+      "asset": "Activo",
+      "responsible": "Responsable",
+      "due": "Vencimiento",
+      "estimate": "Tiempo estimado",
+      "enteredBy": "Registrada por",
+      "enteredAt": "Registrada",
+      "submittedAt": "Enviada",
+      "closedAt": "Cerrada",
+      "closureCode": "Código de cierre"
+    },
+    "description": "Descripción",
+    "solution": "Qué se ha hecho",
+    "cancelReason": "Motivo de la cancelación",
+    "minutes": "{count} minutos",
+    "printed": "Creado el {time}",
+    "page": "Página {page} de {pages}",
+    "statuses": {
+      "PendingApproval": "Pendiente de decisión",
+      "Open": "Abierto",
+      "Assigned": "Asignado",
+      "Viewed": "Visto",
+      "InProgress": "En curso",
+      "OnHold": "En pausa",
+      "Postponed": "Aplazado",
+      "PendingReview": "Pendiente de revisión",
+      "Closed": "Cerrado",
+      "Rejected": "Rechazado",
+      "Cancelled": "Cancelado"
+    },
+    "priorities": {
+      "None": "Ninguna",
+      "Low": "Baja",
+      "Medium": "Media",
+      "High": "Alta",
+      "VeryHigh": "Muy alta"
+    },
+    "workTypes": {
+      "preventive": "Preventivo",
+      "corrective": "Correctivo",
+      "predictive": "Predictivo",
+      "calibration": "Calibración",
+      "inspection": "Inspección",
+      "compliance": "Normativa",
+      "emergency": "Emergencia",
+      "service_request": "Solicitud de servicio"
+    },
+    "mail": {
+      "subject": "{number}: {title}",
+      "body": "{sender} le ha enviado esta orden de trabajo de {organization}. Va adjunta en PDF.\n\n{number}: {title}\n"
+    }
+  },
+  "tr": {
+    "title": "İş emri",
+    "fields": {
+      "status": "Durum",
+      "priority": "Öncelik",
+      "workType": "İş tipi",
+      "category": "Kategori",
+      "place": "Yer",
+      "asset": "Varlık",
+      "responsible": "Sorumlu",
+      "due": "Son tarih",
+      "estimate": "Tahmini süre",
+      "enteredBy": "Giren",
+      "enteredAt": "Giriş zamanı",
+      "submittedAt": "Teslim",
+      "closedAt": "Kapanış",
+      "closureCode": "Kapanış kodu"
+    },
+    "description": "Açıklama",
+    "solution": "Yapılan iş",
+    "cancelReason": "İptal nedeni",
+    "minutes": "{count} dakika",
+    "printed": "Oluşturma: {time}",
+    "page": "Sayfa {page} / {pages}",
+    "statuses": {
+      "PendingApproval": "Karar bekliyor",
+      "Open": "Açık",
+      "Assigned": "Atandı",
+      "Viewed": "Görüldü",
+      "InProgress": "Sürüyor",
+      "OnHold": "Beklemede",
+      "Postponed": "Ertelendi",
+      "PendingReview": "Kontrol bekliyor",
+      "Closed": "Kapandı",
+      "Rejected": "Reddedildi",
+      "Cancelled": "İptal edildi"
+    },
+    "priorities": {
+      "None": "Yok",
+      "Low": "Düşük",
+      "Medium": "Orta",
+      "High": "Yüksek",
+      "VeryHigh": "Çok yüksek"
+    },
+    "workTypes": {
+      "preventive": "Önleyici",
+      "corrective": "Düzeltici",
+      "predictive": "Kestirimci",
+      "calibration": "Kalibrasyon",
+      "inspection": "Denetim",
+      "compliance": "Uygunluk",
+      "emergency": "Acil",
+      "service_request": "Hizmet talebi"
+    },
+    "mail": {
+      "subject": "{number}: {title}",
+      "body": "{sender} size bu iş emrini gönderdi. Kuruluş: {organization}. İş emri PDF olarak ektedir.\n\n{number}: {title}\n"
+    }
+  }
+}

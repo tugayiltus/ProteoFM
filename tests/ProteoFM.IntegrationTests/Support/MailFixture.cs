@@ -55,7 +55,16 @@ public sealed class MailFixture : IAsyncLifetime
         {
             var id = item.GetProperty("ID").GetString();
             var message = await http.GetFromJsonAsync<JsonElement>($"/api/v1/message/{id}", Token);
-            mails.Add(new Mail(message.GetProperty("Subject").GetString()!, message.GetProperty("Text").GetString()!));
+            var files = new List<MailFile>();
+            foreach (var part in message.GetProperty("Attachments").EnumerateArray())
+            {
+                var content = await http.GetByteArrayAsync(
+                    $"/api/v1/message/{id}/part/{part.GetProperty("PartID").GetString()}", Token);
+                files.Add(new MailFile(part.GetProperty("FileName").GetString()!, content));
+            }
+
+            mails.Add(new Mail(
+                message.GetProperty("Subject").GetString()!, message.GetProperty("Text").GetString()!, files));
         }
 
         return mails;
@@ -79,7 +88,9 @@ public sealed class MailFixture : IAsyncLifetime
     }
 }
 
-public sealed record Mail(string Subject, string Text)
+public sealed record MailFile(string Name, byte[] Content);
+
+public sealed record Mail(string Subject, string Text, IReadOnlyList<MailFile> Files)
 {
     /// <summary>Reads the values that the link carries behind the hash sign.</summary>
     public Dictionary<string, string> ReadLink(string page)
