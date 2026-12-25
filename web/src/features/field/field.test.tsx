@@ -74,8 +74,9 @@ async function offered() {
   return STEPS.filter((name) => screen.queryByRole('button', { name }) !== null);
 }
 
-async function choose(user: User, label: RegExp, option: string) {
-  const selector = await screen.findByRole('button', { name: label });
+/** A selector with a search field is a button that opens the search. A short one without it is a combobox. */
+async function choose(user: User, role: 'button' | 'combobox', label: RegExp, option: string) {
+  const selector = await screen.findByRole(role, { name: label });
   await user.click(selector);
   await user.click(await listOf(selector).findByRole('option', { name: option, hidden: true }));
 }
@@ -197,9 +198,9 @@ test('a pause needs a reason, and another reason needs a note', async () => {
   const dialog = within(await screen.findByRole('dialog', { name: 'Pause the work' }));
   const send = dialog.getByRole('button', { name: 'Pause the work' });
   await user.click(send);
-  await waitFor(() => expect(dialog.getByRole('button', { name: /^Reason/ })).toHaveAccessibleDescription(/Fill in this field\./));
+  await waitFor(() => expect(dialog.getByRole('combobox', { name: /^Reason/ })).toHaveAccessibleDescription(/Fill in this field\./));
 
-  await choose(user, /^Reason/, 'Other reason');
+  await choose(user, 'combobox', /^Reason/, 'Other reason');
   await user.click(send);
   const note = dialog.getByRole('textbox', { name: /^Note/ });
   await waitFor(() => expect(note).toHaveAccessibleDescription(/Fill in this field\./));
@@ -230,7 +231,7 @@ test('a delivery needs a summary and the closure code of its category', async ()
   expect(server.sent(submit)).toEqual([]);
 
   await user.type(summary, 'New filter');
-  await choose(user, /^Closure code/, code?.name ?? '');
+  await choose(user, 'button', /^Closure code/, code?.name ?? '');
   await user.click(send);
   // The refusal keeps what was written.
   await expectAlert('Add a photo of the finished work first.');
@@ -244,7 +245,7 @@ test('what was written for a delivery is there again after the photo was added',
   const [code] = CLOSURE_CODES;
   const dialog = await openDialog(user, 'Submit for review');
   await user.type(dialog.getByRole('textbox', { name: /^What was done\?/ }), 'Cleaned the housing');
-  await choose(user, /^Closure code/, code?.name ?? '');
+  await choose(user, 'button', /^Closure code/, code?.name ?? '');
   await user.click(dialog.getByRole('button', { name: 'Submit for review' }));
   await expectAlert('Add a photo of the finished work first.');
   await user.click(dialog.getByRole('button', { name: 'Cancel' }));
@@ -268,7 +269,10 @@ test('time by hand is sent with the same key until the server confirms it', asyn
 
   // Changed content would be a second record.
   for (const name of [/^Start time/, /^End time/, /^Note/]) {
-    expect(dialog.getByRole('textbox', { name })).toBeDisabled();
+    // A locked field can still be reached and read, so it is not disabled for the browser.
+    const locked = dialog.getByRole('textbox', { name });
+    expect(locked).toHaveAttribute('aria-disabled', 'true');
+    expect(locked).toHaveAttribute('readonly');
   }
 
   server.on({ [ADD_TIME]: () => problem(409, 'idempotency.replayed') });
@@ -446,7 +450,7 @@ test.each([
 ])('a dialog refused with %i %s says why and keeps the text', async (status, code, text) => {
   const { user } = await openApp(PAGE, field(JOB, { [`POST ${ONE}/hold`]: () => problem(status, code) }));
   const dialog = await openDialog(user, 'Pause the work');
-  await choose(user, /^Reason/, 'Waiting for parts');
+  await choose(user, 'combobox', /^Reason/, 'Waiting for parts');
   await user.type(dialog.getByRole('textbox', { name: /^Note/ }), 'Ordered');
   await user.click(dialog.getByRole('button', { name: 'Pause the work' }));
   await expectAlert(text);
@@ -494,18 +498,27 @@ test('after a step and after a dialog the focus goes to the title', async () => 
     job = { ...job, ...next, version: job.version + 1 };
     return job;
   };
+  // An answer over a network takes a moment, and the button waits for it.
+  let arrive = () => {};
+  const arrival = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  const start = become({ status: 'InProgress' });
   const server = field(JOB, {
     [`GET ${ONE}`]: () => job,
-    [`POST ${ONE}/start`]: become({ status: 'InProgress' }),
+    [`POST ${ONE}/start`]: () => arrival.then(start),
     [`POST ${ONE}/hold`]: become({ status: 'OnHold' }),
   });
   const { user } = await openApp(PAGE, server);
-  await user.click(await screen.findByRole('button', { name: 'Start the work' }));
+  const starter = await screen.findByRole('button', { name: 'Start the work' });
+  await user.click(starter);
+  await waitFor(() => expect(starter).toHaveAttribute('aria-busy', 'true'));
+  arrive();
   await screen.findByText('Your changes are saved.');
   await expectHeadingFocused();
 
   const dialog = await openDialog(user, 'Pause the work');
-  await choose(user, /^Reason/, 'Waiting for parts');
+  await choose(user, 'combobox', /^Reason/, 'Waiting for parts');
   await user.click(dialog.getByRole('button', { name: 'Pause the work' }));
   await screen.findByRole('button', { name: 'Continue the work' });
   await expectHeadingFocused();
@@ -517,7 +530,7 @@ test('a pause and a delivery without an answer are sent again with the same key'
   const server = field(JOB, { [hold]: lost, [submit]: lost });
   const { user } = await openApp(PAGE, server);
   const pause = await openDialog(user, 'Pause the work');
-  await choose(user, /^Reason/, 'Waiting for parts');
+  await choose(user, 'combobox', /^Reason/, 'Waiting for parts');
   await user.click(pause.getByRole('button', { name: 'Pause the work' }));
   await pause.findByText(UNCONFIRMED);
   server.on({ [hold]: () => JOB });
@@ -526,7 +539,7 @@ test('a pause and a delivery without an answer are sent again with the same key'
 
   const delivery = await openDialog(user, 'Submit for review');
   await user.type(delivery.getByRole('textbox', { name: /^What was done\?/ }), 'New seal');
-  await choose(user, /^Closure code/, CLOSURE_CODES[0]?.name ?? '');
+  await choose(user, 'button', /^Closure code/, CLOSURE_CODES[0]?.name ?? '');
   await user.click(delivery.getByRole('button', { name: 'Submit for review' }));
   await delivery.findByText(UNCONFIRMED);
   server.on({ [submit]: () => JOB });

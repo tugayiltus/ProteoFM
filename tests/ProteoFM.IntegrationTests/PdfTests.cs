@@ -232,7 +232,8 @@ public sealed class PdfTests(DatabaseFixture database, MailFixture mail) : IClas
         Assert.Equal(HttpStatusCode.Accepted, sent.Status);
         Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), again.Refusal);
         var turkish = Assert.Single(await mail.ReadAsync(EmailOf("first")));
-        var german = Assert.Single(await mail.ReadAsync(EmailOf("second")));
+        // The technician also got the news of the assignment, which has no file.
+        var german = Assert.Single(await mail.ReadAsync(EmailOf("second")), message => message.Files.Count > 0);
         var number = work.Body.GetProperty("number").GetString()!;
         Assert.Contains(Title, turkish.Subject, StringComparison.Ordinal);
         Assert.Contains("İş emri", turkish.Text, StringComparison.Ordinal);
