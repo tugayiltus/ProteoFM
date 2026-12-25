@@ -47,3 +47,7 @@ or relation crosses an organization or a site. Each gap found on the way is clos
 - Columns that name a user without a foreign key (`created_by`, `submitted_by`, `actor_user_id`, `time_entries.user_id`)
   stay so, like in the audit log. They outlive the membership.
 - Which role an assignee needs at a site stays a rule of the application, because roles change after the assignment.
+- The triggers run with the rights of the caller. A step of the worker that inserts work with an asset, or changes the
+  asset or the facility of work, needs `SELECT (tenant_id, id, facility_id)` on `org.assets`. Without it, the insert ends
+  with "permission denied". The branch for recurrence has such a step, so the merge must add the right for
+  `proteofm_worker` there.

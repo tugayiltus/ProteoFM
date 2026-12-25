@@ -82,6 +82,8 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | C1-T: the worker finds due work of all organizations, and inside one organization sees only that one | `IsolationModelTests`, `IsolationCatalogTests` | Written |
 | C1-T: files, labels, joining and sign-in with two organizations and different roles | `CrossingRequestTests` | Written |
 | C1-T: the database refuses a relation to another organization or a wrong site | `CrossingRelationTests`, `IsolationCatalogTests` | Written |
+| C1-T: work orders, requests, service levels and escalations of another organization cannot be read, changed or named | `CrossingRequestTests` | Written |
+| C1-T: the migration for integrity can be taken back and run again | `UpgradeTests` | Written |
 
 ## Planned cards
 

@@ -8,41 +8,55 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
 {
     /// <summary>
     /// The statement points a record of the organization $1 at the site $2 to the target $3. The table says where the
-    /// target is found.
+    /// target is found. The guards refuse a target of another site and one of another organization. Mostly this is one
+    /// foreign key; where a trigger compares the sites, it does not even see the other organization.
     /// </summary>
-    private static readonly Dictionary<string, (string Table, string Statement)> Relations = new()
+    private static readonly Dictionary<string, Relation> Relations = new()
     {
-        ["team of new work"] = ("org.teams", NewWork("team_id")),
-        ["location of new work"] = ("org.locations", NewWork("location_id")),
-        ["asset of new work"] = ("org.assets", NewWork("asset_id")),
-        ["team of work"] = ("org.teams", ChangedWork("team_id")),
-        ["location of work"] = ("org.locations", ChangedWork("location_id")),
-        ["asset of work"] = ("org.assets", ChangedWork("asset_id")),
-        ["parent of a location"] = (
+        ["team of new work"] = new(
+            "org.teams", NewWork("team_id"), "fk_work_orders_teams_tenant_id_facility_id_team_id"),
+        ["location of new work"] = new(
+            "org.locations", NewWork("location_id"), "fk_work_orders_locations_tenant_id_facility_id_location_id"),
+        ["asset of new work"] = new(
+            "org.assets", NewWork("asset_id"), "tr_work_orders_asset_facility", "fk_work_orders_assets_tenant_id_asset_id"),
+        ["team of work"] = new(
+            "org.teams", ChangedWork("team_id"), "fk_work_orders_teams_tenant_id_facility_id_team_id"),
+        ["location of work"] = new(
+            "org.locations", ChangedWork("location_id"), "fk_work_orders_locations_tenant_id_facility_id_location_id"),
+        ["asset of work"] = new(
+            "org.assets", ChangedWork("asset_id"), "tr_work_orders_asset_facility", "fk_work_orders_assets_tenant_id_asset_id"),
+        ["parent of a location"] = new(
             "org.locations",
             """
             INSERT INTO org.locations (tenant_id, id, facility_id, parent_id, kind, code, name, is_active, created_at, version)
             VALUES ($1, gen_random_uuid(), $2, $3, 'Area', 'N', 'N', true, now(), 1)
-            """),
-        ["parent of an asset"] = ("org.assets", NewAsset("parent_id")),
-        ["location of an asset"] = ("org.locations", NewAsset("location_id")),
-        ["link of a join request"] = (
+            """,
+            "fk_locations_locations_tenant_id_facility_id_parent_id"),
+        ["parent of an asset"] = new(
+            "org.assets", NewAsset("parent_id"), "fk_assets_assets_tenant_id_facility_id_parent_id"),
+        ["location of an asset"] = new(
+            "org.locations", NewAsset("location_id"), "fk_assets_locations_tenant_id_facility_id_location_id"),
+        ["link of a join request"] = new(
             "identity.join_links",
             """
             INSERT INTO identity.join_requests (tenant_id, id, facility_id, join_link_id, user_id, role, email,
                 display_name, status, created_at, version)
             VALUES ($1, gen_random_uuid(), $2, $3, platform.current_user_id(), 'Requester', 'n@example.test', 'N',
                 'Pending', now(), 1)
-            """),
-        ["policy of a service level"] = (
+            """,
+            "fk_join_requests_join_links_tenant_id_facility_id_join_link_id"),
+        ["policy of a service level"] = new(
             "org.sla_policies",
             """
             INSERT INTO org.sla_periods (tenant_id, id, work_order_id, policy_id, calendar_id, started_at, is_reopened,
                 priority, paused_time, ended_at, outcome)
             SELECT $1, gen_random_uuid(), work.id, $3, calendar.id, now(), false, 'Low', interval '0', now(), 'Cancelled'
             FROM org.work_orders work, org.work_calendars calendar WHERE work.facility_id = $2
-            """),
+            """,
+            "tr_sla_periods_policy_facility", "fk_sla_periods_sla_policies_tenant_id_policy_id"),
     };
+
+    private sealed record Relation(string Table, string Statement, string SiteGuard, string? OrganizationGuard = null);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -52,7 +66,7 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
     [MemberData(nameof(Names))]
     public async Task ARelationStaysInsideItsOrganizationAndItsSite(string name)
     {
-        var (table, statement) = Relations[name];
+        var (table, statement, siteGuard, organizationGuard) = Relations[name];
         var own = await TestOrganization.CreateAsync(database);
         var other = await TestOrganization.CreateAsync(database);
         await FillAsync(own);
@@ -60,10 +74,10 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
 
         Assert.Null(await TryAsync(own, statement, await TargetAsync(own, table, own.FacilityId)));
         Assert.Equal(
-            PostgresErrorCodes.ForeignKeyViolation,
+            (PostgresErrorCodes.ForeignKeyViolation, siteGuard),
             await TryAsync(own, statement, await TargetAsync(own, table, await SecondSiteAsync(own))));
         Assert.Equal(
-            PostgresErrorCodes.ForeignKeyViolation,
+            (PostgresErrorCodes.ForeignKeyViolation, organizationGuard ?? siteGuard),
             await TryAsync(own, statement, await TargetAsync(other, table, other.FacilityId)));
     }
 
@@ -75,12 +89,12 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         var other = await TestOrganization.CreateAsync(database);
         await FillAsync(own);
         await FillAsync(other);
-        var statement = Relations["policy of a service level"].Statement;
+        var relation = Relations["policy of a service level"];
 
-        Assert.Null(await TryAsync(own, statement, await TargetAsync(own, "org.sla_policies", null)));
+        Assert.Null(await TryAsync(own, relation.Statement, await TargetAsync(own, relation.Table, null)));
         Assert.Equal(
-            PostgresErrorCodes.ForeignKeyViolation,
-            await TryAsync(own, statement, await TargetAsync(other, "org.sla_policies", null)));
+            (PostgresErrorCodes.ForeignKeyViolation, relation.OrganizationGuard),
+            await TryAsync(own, relation.Statement, await TargetAsync(other, relation.Table, null)));
     }
 
     /// <summary>A record without a site of its own still stays inside its organization.</summary>
@@ -90,7 +104,8 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         const string File =
             """
             INSERT INTO org.files (tenant_id, id, purpose, asset_id, name, content_type, size, created_by, created_at)
-            VALUES ($1, $2, 'Asset', $3, 'N', 'application/pdf', 1, gen_random_uuid(), now())
+            SELECT $1, gen_random_uuid(), 'Asset', $3, 'N', 'application/pdf', 1, gen_random_uuid(), now()
+            FROM org.facilities WHERE id = $2
             """;
         var own = await TestOrganization.CreateAsync(database);
         var other = await TestOrganization.CreateAsync(database);
@@ -99,8 +114,35 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
 
         Assert.Null(await TryAsync(own, File, await TargetAsync(own, "org.assets", own.FacilityId)));
         Assert.Equal(
-            PostgresErrorCodes.ForeignKeyViolation,
+            (PostgresErrorCodes.ForeignKeyViolation, "fk_files_assets_tenant_id_asset_id"),
             await TryAsync(own, File, await TargetAsync(other, "org.assets", other.FacilityId)));
+    }
+
+    /// <summary>The work keeps its site when its asset moves, and it still goes on (ADR-0018).</summary>
+    [Fact]
+    public async Task WorkGoesOnAfterItsAssetHasMoved()
+    {
+        var own = await TestOrganization.CreateAsync(database);
+        await FillAsync(own);
+        var asset = await TargetAsync(own, "org.assets", own.FacilityId);
+        await own.ExecuteAsync("UPDATE org.work_orders SET asset_id = $2 WHERE tenant_id = $1", own.Id, asset);
+        await own.ExecuteAsync(
+            "UPDATE org.assets SET facility_id = $2 WHERE id = $1", asset, await SecondSiteAsync(own));
+
+        Assert.Null(await TryAsync(
+            own, "UPDATE org.work_orders SET title = 'N', asset_id = $3 WHERE tenant_id = $1 AND facility_id = $2", asset));
+        Assert.Null(await TryAsync(
+            own,
+            """
+            UPDATE org.work_orders SET status = 'Open', postponed_until = NULL
+            WHERE tenant_id = $1 AND facility_id = $2 AND asset_id = $3
+            """,
+            asset));
+
+        // Only a new relation to the asset at its new site is refused.
+        Assert.Equal(
+            (PostgresErrorCodes.ForeignKeyViolation, "tr_work_orders_asset_facility"),
+            await TryAsync(own, NewWork("asset_id"), asset));
     }
 
     private static string NewWork(string column) =>
@@ -168,8 +210,11 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             $"SELECT id FROM {table} WHERE tenant_id = $1 AND {place}", organization.Id))!;
     }
 
-    /// <summary>Runs the statement with the role of the API. The answer is the error of the database, if there is one.</summary>
-    private async Task<string?> TryAsync(TestOrganization organization, string statement, Guid target)
+    /// <summary>
+    /// Runs the statement with the role of the API and takes it back, so that no attempt meets the record of another one.
+    /// The answer is the error of the database and the rule behind it, if there is one.
+    /// </summary>
+    private async Task<(string State, string? Rule)?> TryAsync(TestOrganization organization, string statement, Guid target)
     {
         var person = (Guid)(await organization.ExecuteAsync(
             "SELECT user_id FROM identity.memberships WHERE tenant_id = $1", organization.Id))!;
@@ -190,12 +235,12 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         try
         {
             Assert.Equal(1, await command.ExecuteNonQueryAsync(Token));
-            await transaction.CommitAsync(Token);
+            await transaction.RollbackAsync(Token);
             return null;
         }
         catch (PostgresException refused)
         {
-            return refused.SqlState;
+            return (refused.SqlState, refused.ConstraintName);
         }
     }
 }

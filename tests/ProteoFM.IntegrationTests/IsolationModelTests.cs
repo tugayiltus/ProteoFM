@@ -51,9 +51,10 @@ public sealed class IsolationModelTests(DatabaseFixture database)
         }, Token);
     }
 
+    /// <summary>Without the filter of the model, so that only the policies of the database decide.</summary>
     private static Task<List<Guid>> LockAsync(ProteoDbContext context, Guid id, CancellationToken cancellationToken) =>
         context.WorkOrders.FromSql($"SELECT * FROM org.work_orders WHERE id = {id} FOR UPDATE SKIP LOCKED")
-            .Select(row => row.Id).ToListAsync(cancellationToken);
+            .IgnoreQueryFilters().Select(row => row.Id).ToListAsync(cancellationToken);
 
     /// <summary>The organizations whose work, periods and events are visible without the filters of the model.</summary>
     private static async Task<List<Guid>> WideAsync(ProteoDbContext context, Guid[] organizations) =>

@@ -85,8 +85,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
     public async Task NobodyDecidesAboutTheNewMembersOfAnotherOrganization(Role role)
     {
         await IsolationSeed.FillAsync(owner);
-        var link = (Guid)(await owner.ExecuteAsync(
-            "SELECT id FROM identity.join_links WHERE tenant_id = $1", owner.Id))!;
+        var present = await FirstAsync(owner, "identity.join_links");
         var request = (Guid)(await owner.ExecuteAsync(
             "UPDATE identity.join_requests SET status = 'Pending' WHERE tenant_id = $1 RETURNING id", owner.Id))!;
         using var browser = await SignInStrangerAsync(role);
@@ -95,18 +94,20 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         {
             Answer[] answers =
             [
-                await client.PostAsync($"join-links/{link}/revoke", new { version = 1 }),
+                await client.PostAsync($"join-links/{present}/revoke", new { version = 1 }),
                 await client.PostAsync($"join-requests/{request}/approve", new { version = 1 }),
                 await client.PostAsync($"join-requests/{request}/reject", new { version = 1 }),
-                await client.PostAsync(
-                    "join-links",
-                    new { facilityId = owner.FacilityId, role = nameof(Role.Requester), validDays = 7, maxUses = 1 }),
             ];
 
-            // The site in a body is a wrong value and not a wrong address, so its answer has a form of its own.
-            Assert.All(answers[..^1], answer => AssertRefused(role, answer));
-            Assert.InRange((int)answers[^1].Status, 400, 499);
+            Assert.All(answers, answer => AssertRefused(role, answer));
         }
+
+        // The site in a body is a wrong value and not a wrong address. Only somebody for all sites gets as far as that.
+        var link = new { facilityId = owner.FacilityId, role = nameof(Role.Requester), validDays = 7, maxUses = 1 };
+        Assert.Equal(
+            role == Role.OrgAdmin ? (HttpStatusCode.BadRequest, "validation.failed") : Forbidden,
+            (await new OrganizationClient(browser, stranger).PostAsync("join-links", link)).Refusal);
+        Assert.Equal(NotFound, (await new OrganizationClient(browser, owner).PostAsync("join-links", link)).Refusal);
 
         Assert.Equal(1L, await owner.ExecuteAsync(
             "SELECT count(*) FROM identity.join_requests WHERE tenant_id = $1 AND status = 'Pending'", owner.Id));
@@ -114,6 +115,236 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
             "SELECT count(*) FROM identity.join_links WHERE tenant_id = $1 AND version = 1", owner.Id));
         Assert.Equal(0L, await stranger.ExecuteAsync(
             "SELECT count(*) FROM identity.join_links WHERE tenant_id = $1", stranger.Id));
+    }
+
+    [Theory]
+    [InlineData(Role.OrgAdmin)]
+    [InlineData(Role.Planner)]
+    [InlineData(Role.Technician)]
+    [InlineData(Role.Requester)]
+    public async Task WorkAndRequestsOfAnotherOrganizationDoNotExist(Role role)
+    {
+        await IsolationSeed.FillAsync(owner);
+        var work = await FirstAsync(owner, "org.work_orders");
+        var type = await FirstAsync(owner, "org.work_types");
+        var category = await FirstAsync(owner, "org.request_categories");
+        var request = (await ownerClient.PostAsync(
+            "requests",
+            new { facilityId = owner.FacilityId, categoryId = category, title = "Leak", description = "Water." })).Id;
+        var before = await StateAsync();
+        using var browser = await SignInStrangerAsync(role);
+
+        foreach (var client in new[] { new OrganizationClient(browser, stranger), new OrganizationClient(browser, owner) })
+        {
+            var decision = new { version = 1, reason = "Not needed." };
+            Answer[] answers =
+            [
+                await client.GetAsync($"requests/mine/{request}"),
+                await client.PostAsync($"requests/mine/{request}/cancel", new { version = 1 }),
+                await client.PostAsync(
+                    $"work-orders/{request}/approve",
+                    new { version = 1, workTypeId = type, priority = "Low", assignment = new { } }),
+                await client.PostAsync($"work-orders/{request}/reject", decision),
+                await client.GetAsync($"work-orders/{work}"),
+                await client.GetAsync($"work-orders/{work}/history"),
+                await client.GetAsync($"work-orders/{work}/time-entries"),
+                await client.GetAsync($"work-orders/{work}/files"),
+                await client.PutAsync(
+                    $"work-orders/{work}",
+                    new { version = 1, workTypeId = type, priority = "Low", title = "N", description = "N" }),
+                await client.PutAsync($"work-orders/{work}/assignment", new { version = 1 }),
+                await client.PostAsync($"work-orders/{work}/claim", new { version = 1 }),
+                await client.PostAsync($"work-orders/{work}/view", new { version = 1 }),
+                await client.PostAsync($"work-orders/{work}/start", new { version = 1 }),
+                await client.PostAsync($"work-orders/{work}/hold", new { version = 1, reason = "Parts" }),
+                await client.PostAsync($"work-orders/{work}/resume", new { version = 1 }),
+                await client.PostAsync($"work-orders/{work}/submit", new { version = 1, solution = "Done." }),
+                await client.PostAsync(
+                    $"work-orders/{work}/postpone", new { version = 1, until = api.Clock.GetUtcNow().AddDays(2) }),
+                await client.PostAsync($"work-orders/{work}/escalate", decision),
+                await client.PostAsync($"work-orders/{work}/close", new { version = 1 }),
+                await client.PostAsync($"work-orders/{work}/return", decision),
+                await client.PostAsync($"work-orders/{work}/reopen", decision),
+                await client.PostAsync($"work-orders/{work}/cancel", decision),
+            ];
+            Assert.All(answers, answer => AssertRefused(role, answer));
+        }
+
+        if (role == Role.OrgAdmin)
+        {
+            var many = await new OrganizationClient(browser, stranger).PostAsync(
+                "work-orders/bulk/cancel", new { items = new[] { new { id = work, version = 1 } }, reason = "Not needed." });
+            Assert.Equal("not_found", Assert.Single(many.Body.EnumerateArray()).GetProperty("code").GetString());
+        }
+
+        Assert.Equal(before, await StateAsync());
+    }
+
+    [Theory]
+    [InlineData(Role.OrgAdmin)]
+    [InlineData(Role.Planner)]
+    [InlineData(Role.Technician)]
+    [InlineData(Role.Requester)]
+    public async Task ServiceLevelsAndEscalationsOfAnotherOrganizationDoNotExist(Role role)
+    {
+        await IsolationSeed.FillAsync(owner);
+        var calendar = await FirstAsync(owner, "org.work_calendars");
+        var policy = await FirstAsync(owner, "org.sla_policies");
+        var rules = await FirstAsync(owner, "org.escalation_rule_sets");
+        var before = await StateAsync();
+        using var browser = await SignInStrangerAsync(role);
+
+        foreach (var client in new[] { new OrganizationClient(browser, stranger), new OrganizationClient(browser, owner) })
+        {
+            Answer[] answers =
+            [
+                await client.PutAsync($"sla/calendars/{calendar}", Calendar(null)),
+                await client.PostAsync($"sla/calendars/{calendar}/publish", new { version = 1 }),
+                await client.DeleteAsync($"sla/calendars/{calendar}?version=1"),
+                await client.PutAsync($"sla/policies/{policy}", Policy(null, calendar)),
+                await client.PostAsync($"sla/policies/{policy}/publish", new { version = 1 }),
+                await client.DeleteAsync($"sla/policies/{policy}?version=1"),
+                await client.PutAsync($"escalation-rule-sets/{rules}", Rules(null)),
+                await client.DeleteAsync($"escalation-rule-sets/{rules}?version=1"),
+            ];
+            Assert.All(answers, answer => AssertRefused(role, answer));
+        }
+
+        Assert.Equal(before, await StateAsync());
+    }
+
+    [Theory]
+    [InlineData("work-orders")]
+    [InlineData("approvals")]
+    [InlineData("requests/mine")]
+    [InlineData("work-order-templates")]
+    [InlineData("request-categories")]
+    [InlineData("closure-codes")]
+    [InlineData("sla/calendars")]
+    [InlineData("sla/policies")]
+    [InlineData("escalation-rule-sets")]
+    public async Task AListEndsAtTheOrganization(string path)
+    {
+        await IsolationSeed.FillAsync(owner);
+        await ownerClient.PostAsync("requests", new
+        {
+            facilityId = owner.FacilityId,
+            categoryId = await FirstAsync(owner, "org.request_categories"),
+            title = "Leak",
+            description = "Water.",
+        });
+        using var browser = await api.SignInAsync(stranger);
+
+        Assert.NotEmpty((await ownerClient.ReadAsync(path)).GetProperty("items").EnumerateArray());
+        Assert.Empty(
+            (await new OrganizationClient(browser, stranger).ReadAsync(path)).GetProperty("items").EnumerateArray());
+    }
+
+    /// <summary>The administrator has every right in the own organization, and there names a record of the other one.</summary>
+    [Fact]
+    public async Task NoNewRecordNamesOneOfAnotherOrganization()
+    {
+        await IsolationSeed.FillAsync(owner);
+        using var browser = await api.SignInAsync(stranger);
+        var client = new OrganizationClient(browser, stranger);
+        var category = await client.PostAsync("request-categories", new { name = "Water", priority = "Low" });
+        Assert.Equal(HttpStatusCode.Created, category.Status);
+        var work = new Dictionary<string, object?>
+        {
+            ["facilityId"] = stranger.FacilityId,
+            ["workTypeId"] = await FirstAsync(stranger, "org.work_types"),
+            ["categoryId"] = category.Id,
+            ["priority"] = "Low",
+            ["title"] = "Leak",
+            ["description"] = "Water.",
+        };
+        var own = await client.PostAsync("work-orders", work);
+        Assert.Equal(HttpStatusCode.Created, own.Status);
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsync("requests", work)).Status);
+
+        var site = owner.FacilityId;
+        var (location, asset) = (await FirstAsync(owner, "org.locations"), await FirstAsync(owner, "org.assets"));
+        var type = await FirstAsync(owner, "org.work_types");
+        var (group, team) = (await FirstAsync(owner, "org.request_categories"), await FirstAsync(owner, "org.teams"));
+        var department = await FirstAsync(owner, "org.departments");
+        var member = await FirstAsync(owner, "identity.memberships");
+        var calendar = await FirstAsync(owner, "org.work_calendars");
+        foreach (var (field, id) in new[]
+        {
+            ("facilityId", site), ("locationId", location), ("assetId", asset), ("categoryId", group), ("workTypeId", type),
+        })
+        {
+            var wrong = new Dictionary<string, object?>(work) { [field] = id };
+            AssertWrongTarget(field, await client.PostAsync("work-orders", wrong));
+            if (field != "workTypeId")
+            {
+                AssertWrongTarget(field, await client.PostAsync("requests", wrong));
+            }
+
+            if (field != "facilityId")
+            {
+                wrong["version"] = own.Version;
+                AssertWrongTarget(field, await client.PutAsync($"work-orders/{own.Id}", wrong));
+            }
+        }
+
+        foreach (var (field, id) in new[] { ("assigneeId", member), ("teamId", team), ("departmentId", department) })
+        {
+            var assignment = new Dictionary<string, object?> { [field] = id };
+            AssertWrongTarget(field, await client.PostAsync(
+                "work-orders", new Dictionary<string, object?>(work) { ["assignment"] = assignment }));
+            assignment["version"] = own.Version;
+            AssertWrongTarget(field, await client.PutAsync($"work-orders/{own.Id}/assignment", assignment));
+        }
+
+        await AssertNoForeignClosureCodeAsync(client, work);
+        AssertWrongTarget("workTypeId", await client.PostAsync(
+            "work-order-templates",
+            new { name = "N", title = "N", description = "N", workTypeId = type, priority = "Low" }));
+        AssertWrongTarget("facilityId", await client.PostAsync("sla/policies", Policy(site, calendar)));
+        AssertWrongTarget("calendarSeriesId", await client.PostAsync("sla/policies", Policy(null, calendar)));
+        AssertWrongTarget("facilityId", await client.PostAsync("escalation-rule-sets", Rules(site)));
+        var series = (Guid)(await owner.ExecuteAsync(
+            "SELECT series_id FROM org.work_calendars WHERE tenant_id = $1", owner.Id))!;
+        Assert.Equal(NotFound, (await client.PostAsync("sla/calendars", Calendar(series))).Refusal);
+    }
+
+    /// <summary>An asset can move to another site later. The work keeps its own site and is still done to its end.</summary>
+    [Fact]
+    public async Task WorkIsStillDoneAfterItsAssetHasMoved()
+    {
+        await IsolationSeed.FillAsync(owner);
+        var asset = await FirstAsync(owner, "org.assets");
+        var assignee = await ownerClient.AddMemberAsync("moves", Role.Technician);
+        var created = await ownerClient.PostAsync("work-orders", new
+        {
+            facilityId = owner.FacilityId,
+            workTypeId = await FirstAsync(owner, "org.work_types"),
+            assetId = asset,
+            priority = "Low",
+            title = "Leak",
+            description = "Water.",
+        });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        await owner.ExecuteAsync(
+            """
+            WITH site AS (INSERT INTO org.facilities (tenant_id, id, code, name, time_zone, created_at, version)
+                VALUES ($1, gen_random_uuid(), 'MOVED', 'Moved', 'UTC', now(), 1) RETURNING id)
+            UPDATE org.assets SET facility_id = (SELECT id FROM site) WHERE id = $2
+            """,
+            owner.Id, asset);
+
+        var assigned = await ownerClient.PutAsync(
+            $"work-orders/{created.Id}/assignment", new { version = created.Version, assigneeId = assignee });
+        Assert.Equal(HttpStatusCode.OK, assigned.Status);
+        using var browser = await api.SignInAsync(owner, $"moves@{owner.Slug}.test");
+        var technician = new OrganizationClient(browser, owner);
+        var started = await technician.PostAsync($"work-orders/{created.Id}/start", new { version = assigned.Version });
+        Assert.Equal(HttpStatusCode.OK, started.Status);
+        Assert.Equal(HttpStatusCode.OK, (await technician.PostAsync(
+            $"work-orders/{created.Id}/submit", new { version = started.Version, solution = "Done." })).Status);
+        Assert.Equal(asset, (Guid)(await owner.ExecuteAsync(
+            "SELECT asset_id FROM org.work_orders WHERE id = $1", created.Id))!);
     }
 
     [Fact]
@@ -145,6 +376,77 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
             Assert.Contains(answer.Refusal, new[] { NotFound, Forbidden });
         }
     }
+
+    /// <summary>The code comes with the delivery, so the work needs somebody who has started it.</summary>
+    private async Task AssertNoForeignClosureCodeAsync(OrganizationClient client, Dictionary<string, object?> work)
+    {
+        var assignee = await client.AddMemberAsync("delivers", Role.Technician);
+        var assigned = await client.PostAsync("work-orders", new Dictionary<string, object?>(work)
+        {
+            ["assignment"] = new { assigneeId = assignee },
+        });
+        Assert.Equal(HttpStatusCode.Created, assigned.Status);
+        using var browser = await api.SignInAsync(stranger, $"delivers@{stranger.Slug}.test");
+        var technician = new OrganizationClient(browser, stranger);
+        var started = await technician.PostAsync($"work-orders/{assigned.Id}/start", new { version = assigned.Version });
+        Assert.Equal(HttpStatusCode.OK, started.Status);
+
+        AssertWrongTarget("closureCodeId", await technician.PostAsync($"work-orders/{assigned.Id}/submit", new
+        {
+            version = started.Version,
+            solution = "Done.",
+            closureCodeId = await FirstAsync(owner, "org.closure_codes"),
+        }));
+    }
+
+    private static void AssertWrongTarget(string field, Answer answer)
+    {
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), answer.Refusal);
+        Assert.Equal([field], answer.Fields);
+    }
+
+    private static object Calendar(Guid? series) => new
+    {
+        version = 1,
+        seriesId = series,
+        name = "N",
+        timeZone = "UTC",
+        hours = new[] { new { day = "Monday", fromMinute = 480, toMinute = 1020 } },
+        holidays = Array.Empty<string>(),
+    };
+
+    private static object Policy(Guid? site, Guid calendar) => new
+    {
+        version = 1,
+        facilityId = site,
+        calendarSeriesId = calendar,
+        targets = new[] { new { priority = "Low", responseMinutes = 60, resolutionMinutes = 120 } },
+        pausingReasons = new[] { "Parts" },
+    };
+
+    private static object Rules(Guid? site) => new
+    {
+        version = 1,
+        facilityId = site,
+        levels = new[] { new { percent = 50, recipients = new[] { "Planner" } } },
+    };
+
+    private static async Task<Guid> FirstAsync(TestOrganization organization, string table) =>
+        (Guid)(await organization.ExecuteAsync(
+            $"SELECT id FROM {table} WHERE tenant_id = $1 ORDER BY id LIMIT 1", organization.Id))!;
+
+    /// <summary>All work, service levels and escalations of the owner as one text.</summary>
+    private async Task<object?> StateAsync() => await owner.ExecuteAsync(
+        """
+        SELECT string_agg(line, ' ' ORDER BY line) FROM (
+            SELECT w::text AS line FROM org.work_orders w WHERE tenant_id = $1
+            UNION ALL SELECT c::text FROM org.work_calendars c WHERE tenant_id = $1
+            UNION ALL SELECT p::text FROM org.sla_policies p WHERE tenant_id = $1
+            UNION ALL SELECT s::text FROM org.sla_periods s WHERE tenant_id = $1
+            UNION ALL SELECT r::text FROM org.escalation_rule_sets r WHERE tenant_id = $1
+            UNION ALL SELECT e::text FROM org.escalations e WHERE tenant_id = $1) state
+        """,
+        owner.Id);
 
     private async Task<BrowserClient> SignInStrangerAsync(Role role)
     {
