@@ -21,6 +21,7 @@
     "solution": "What was done",
     "cancelReason": "Reason for the cancellation",
     "minutes": "{count} minutes",
+    "timeFormat": "d MMMM yyyy HH:mm",
     "printed": "Created on {time}",
     "page": "Page {page} of {pages}",
     "statuses": {
@@ -80,6 +81,7 @@
     "solution": "Was gemacht wurde",
     "cancelReason": "Grund der Stornierung",
     "minutes": "{count} Minuten",
+    "timeFormat": "d. MMMM yyyy HH:mm",
     "printed": "Erstellt am {time}",
     "page": "Seite {page} von {pages}",
     "statuses": {
@@ -139,6 +141,7 @@
     "solution": "Ce qui a été fait",
     "cancelReason": "Motif de l’annulation",
     "minutes": "{count} minutes",
+    "timeFormat": "d MMMM yyyy HH:mm",
     "printed": "Créé le {time}",
     "page": "Page {page} sur {pages}",
     "statuses": {
@@ -198,6 +201,7 @@
     "solution": "Qué se ha hecho",
     "cancelReason": "Motivo de la cancelación",
     "minutes": "{count} minutos",
+    "timeFormat": "d 'de' MMMM 'de' yyyy HH:mm",
     "printed": "Creado el {time}",
     "page": "Página {page} de {pages}",
     "statuses": {
@@ -257,6 +261,7 @@
     "solution": "Yapılan iş",
     "cancelReason": "İptal nedeni",
     "minutes": "{count} dakika",
+    "timeFormat": "d MMMM yyyy HH:mm",
     "printed": "Oluşturma: {time}",
     "page": "Sayfa {page} / {pages}",
     "statuses": {

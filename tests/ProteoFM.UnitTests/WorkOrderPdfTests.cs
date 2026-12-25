@@ -64,7 +64,9 @@ public sealed class WorkOrderPdfTests
     [Theory]
     [InlineData("en", "5 July 2026 00:30 (Europe/Istanbul)")]
     [InlineData("tr", "5 Temmuz 2026 00:30 (Europe/Istanbul)")]
-    [InlineData("de", "5 Juli 2026 00:30 (Europe/Istanbul)")]
+    [InlineData("de", "5. Juli 2026 00:30 (Europe/Istanbul)")]
+    [InlineData("es", "5 de julio de 2026 00:30 (Europe/Istanbul)")]
+    [InlineData("fr", "5 juillet 2026 00:30 (Europe/Istanbul)")]
     public void TimesAreThoseOfTheFacilityInTheLanguageOfTheReader(string locale, string expected) =>
         Assert.Contains(expected, Text(Assert.Single(Read(Sheet, locale))), StringComparison.Ordinal);
 
@@ -91,6 +93,11 @@ public sealed class WorkOrderPdfTests
     [Fact]
     public void LettersWithSeparateAccentsAreJoined() => Assert.Contains(
         "ğüş", Text(Assert.Single(Read(Sheet with { Description = "g\u0306u\u0308s\u0327\u0007" }, "tr"))),
+        StringComparison.Ordinal);
+
+    [Fact]
+    public void ASignThatIsNoLetterIsLeftOut() => Assert.Contains(
+        "beforeafter", Text(Assert.Single(Read(Sheet with { Description = "before\uFFFEafter" }, "en"))),
         StringComparison.Ordinal);
 
     private static string Text(Page page) => string.Concat(page.Letters.Select(letter => letter.Value));

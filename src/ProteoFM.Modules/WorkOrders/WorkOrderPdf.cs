@@ -95,7 +95,7 @@ public static class WorkOrderPdf
         }
 
         string? Time(DateTimeOffset? time) => time is { } known
-            ? $"{TimeZoneInfo.ConvertTime(known, zone).ToString("d MMMM yyyy HH:mm", culture)} ({sheet.TimeZone})"
+            ? $"{TimeZoneInfo.ConvertTime(known, zone).ToString(texts.TimeFormat, culture)} ({sheet.TimeZone})"
             : null;
     }
 }

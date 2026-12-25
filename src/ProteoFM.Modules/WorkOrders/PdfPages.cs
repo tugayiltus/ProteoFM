@@ -17,6 +17,9 @@ internal sealed class PdfPages : IDisposable
     private const float LineSpacing = 1.4f;
     private const float FooterSize = 8;
     private const char Space = ' ';
+
+    // Never a letter. Normalize refuses a text that has it.
+    private const string NoLetter = "\uFFFE";
     private static readonly SKTypeface Regular = LoadFont("NotoSans-Regular");
     private static readonly SKTypeface Bold = LoadFont("NotoSans-Bold");
     private static readonly SKColor Ink = new(0x1f, 0x29, 0x33);
@@ -156,7 +159,8 @@ internal sealed class PdfPages : IDisposable
     /// <summary>Joins letters with their accents, for which the font has one sign, and drops signs without a shape.</summary>
     private static string Clean(string text)
     {
-        var plain = text.Normalize(NormalizationForm.FormC).ReplaceLineEndings("\n").Replace('\t', Space);
+        var plain = text.Replace(NoLetter, string.Empty, StringComparison.Ordinal).Normalize(NormalizationForm.FormC)
+            .ReplaceLineEndings("\n").Replace('\t', Space);
         return string.Concat(plain.Where(sign => sign == '\n' || !char.IsControl(sign)));
     }
 

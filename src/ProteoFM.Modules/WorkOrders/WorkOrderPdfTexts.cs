@@ -11,7 +11,7 @@ public sealed record WorkOrderPdfFields(
 /// <summary>The words of the PDF and of its message in one language. Shared words are those of the interface.</summary>
 public sealed record WorkOrderPdfTexts(
     string Title, WorkOrderPdfFields Fields, string Description, string Solution, string CancelReason, string Minutes,
-    string Printed, string Page, IReadOnlyDictionary<WorkOrderStatus, string> Statuses,
+    string TimeFormat, string Printed, string Page, IReadOnlyDictionary<WorkOrderStatus, string> Statuses,
     IReadOnlyDictionary<WorkPriority, string> Priorities, IReadOnlyDictionary<string, string> WorkTypes, MailText Mail)
 {
     private const string FallbackLocale = "en";
