@@ -1,9 +1,11 @@
+using ProteoFM.Modules.Data;
+
 namespace ProteoFM.IntegrationTests.Support;
 
 /// <summary>A clock that a test moves by hand.</summary>
 public sealed class TestClock : TimeProvider
 {
-    private DateTimeOffset now = DateTimeOffset.UtcNow;
+    private DateTimeOffset now = new DatabaseClock().GetUtcNow();
 
     public override DateTimeOffset GetUtcNow() => now;
 
