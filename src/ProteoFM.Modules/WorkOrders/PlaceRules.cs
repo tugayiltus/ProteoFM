@@ -20,7 +20,10 @@ public sealed class PlaceRules(ProteoDbContext context)
         return await FindAsync(facilityId, locationId, assetId, current: null, cancellationToken);
     }
 
-    /// <summary>Checks them for a change. What the record already names may be inactive, but not elsewhere.</summary>
+    /// <summary>
+    /// Checks them for a change. What the record already names may be inactive, and its asset may have moved to
+    /// another facility since.
+    /// </summary>
     internal Task<Guid?> FindAsync(
         WorkOrder current, Guid? locationId, Guid? assetId, CancellationToken cancellationToken) =>
         FindAsync(current.FacilityId, locationId, assetId, current, cancellationToken);
@@ -43,9 +46,11 @@ public sealed class PlaceRules(ProteoDbContext context)
 
         var knownAsset = current?.AssetId;
         var asset = await context.Assets.AsNoTracking().SingleOrDefaultAsync(
-            row => row.Id == assetId && row.FacilityId == facilityId && (row.IsActive || row.Id == knownAsset),
+            row => row.Id == assetId && (row.Id == knownAsset || (row.FacilityId == facilityId && row.IsActive)),
             cancellationToken)
             ?? throw WorkOrderRefusals.WrongTarget("assetId");
-        return locationId ?? asset.LocationId;
+
+        // The place of an asset that has moved away is not a place of this facility.
+        return locationId ?? (asset.FacilityId == facilityId ? asset.LocationId : null);
     }
 }
