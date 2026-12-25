@@ -68,7 +68,7 @@ public sealed partial class DueSweep(
     {
         await using var scope = scopes.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
-        var latest = clock.GetUtcNow() - TimeSpan.FromHours(imports.Value.PreviewHours);
+        var latest = imports.Value.OldestPreview(clock.GetUtcNow());
         return await context.ImportBatches.IgnoreQueryFilters()
             .Where(row => (row.Status == ImportStatus.Ready || row.Status == ImportStatus.Blocked)
                 && row.CreatedAt <= latest)

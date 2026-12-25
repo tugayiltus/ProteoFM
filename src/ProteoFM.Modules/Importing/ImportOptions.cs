@@ -37,7 +37,10 @@ public sealed class ImportOptions
     [Range(1, int.MaxValue)]
     public int MostReportedErrors { get; set; } = 200;
 
-    /// <summary>How long a preview waits until the worker removes its rows.</summary>
+    /// <summary>How long a preview can be confirmed. After that the worker removes its rows.</summary>
     [Range(1, int.MaxValue)]
     public int PreviewHours { get; set; } = 24;
+
+    /// <summary>A preview of this time or before is too old.</summary>
+    public DateTimeOffset OldestPreview(DateTimeOffset now) => now - TimeSpan.FromHours(PreviewHours);
 }
