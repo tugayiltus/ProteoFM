@@ -1,5 +1,5 @@
 import { Button } from '@astryxdesign/core/Button';
-import { DateTimeInput, type DateTimeInputProps } from '@astryxdesign/core/DateTimeInput';
+import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -16,7 +16,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { clockTime, instantOf } from '../../shell/zonedTime';
+import { clockTime, isClockTime, onlyInstantOf } from '../../shell/zonedTime';
 import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, oneOf, type Entry } from '../assets/assets';
 import { placesIn, type LocationItem } from '../locations/locations';
@@ -29,13 +29,10 @@ import { useTarget } from './useTarget';
 import type { WorkOrderDetails } from './workOrders';
 
 type NewWorkOrder = components['schemas']['NewWorkOrder'];
-type ClockTime = NonNullable<DateTimeInputProps['value']>;
 /** The fields that show a time as the clocks of the site do. */
 type TimeField = 'dueAt' | 'remindAt';
 
 const BAD_REQUEST = 400;
-
-const isClockTime = (text: string): text is ClockTime => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(text);
 
 interface Props {
   tree: LocationItem[];
@@ -88,14 +85,26 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
         throw new ApiError(BAD_REQUEST, 'validation.failed', Object.fromEntries(wrong.map(([name]) => [name, ['invalid']])));
       }
 
+      const unclear: TimeField[] = [];
       // An unchanged time goes back as it came, because the field knows no seconds.
       const instantIn = (name: TimeField) => {
         if (edited && values[name] === startOf(name)) {
           return edited[name];
         }
 
-        return values[name] ? instantOf(values[name], zoneOf(values.facilityId)) : null;
+        const instant = values[name] ? onlyInstantOf(values[name], zoneOf(values.facilityId)) : null;
+        if (values[name] && instant === null) {
+          unclear.push(name);
+        }
+
+        return instant;
       };
+      const dueAt = instantIn('dueAt');
+      const remindAt = instantIn('remindAt');
+      if (unclear.length > 0) {
+        throw new ApiError(BAD_REQUEST, 'validation.failed', Object.fromEntries(unclear.map((name) => [name, ['clock_change']])));
+      }
+
       await onSave({
         facilityId: values.facilityId,
         locationId: values.locationId || null,
@@ -105,9 +114,9 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
         priority: oneOf(PRIORITIES, values.priority) ?? 'None',
         title: values.title.trim(),
         description: values.description.trim(),
-        dueAt: instantIn('dueAt'),
+        dueAt,
         estimateMinutes: values.estimateMinutes === '' ? null : Number(values.estimateMinutes),
-        remindAt: instantIn('remindAt'),
+        remindAt,
         assignment: { assigneeId: values.assigneeId || null, teamId: values.teamId || null, departmentId: values.departmentId || null },
       });
     },

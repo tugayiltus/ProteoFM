@@ -7,6 +7,7 @@ import {
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
   ClipboardDocumentCheckIcon,
+  ClipboardDocumentListIcon,
   ClockIcon,
   Cog6ToothIcon,
   CubeIcon,
@@ -59,6 +60,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
+    groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
   }
 
   // The label of an asset leads to the asset, or to a request about it.

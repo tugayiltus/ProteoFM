@@ -19,7 +19,7 @@ import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { TEMPLATES } from '../test/templates';
 import { CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
-import { CAN, DRIP, ECE, PUMP_CHECK, WORK_HISTORY, workItem } from '../test/workOrders';
+import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, WORK_HISTORY, workItem } from '../test/workOrders';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
@@ -101,10 +101,19 @@ export function server(locale = 'en') {
     }
   }
   const work = `/orgs/${NORTH.id}/work-orders`;
-  api.on({ [`GET ${work}`]: () => ({ items: [PUMP_CHECK, DRIP].map(workItem), total: 60 }) });
+  api.on({ [`GET ${work}`]: () => {
+    // The page of a technician reads its list to the end, so there the number has to be true.
+    const isOwn = new URLSearchParams(api.asked(`GET ${work}`).at(-1)).get('group') === 'AssignedToMe';
+    return { items: [PUMP_CHECK, DRIP].map(workItem), total: isOwn ? 2 : 60 };
+  } });
   api.on({ [`GET ${work}/assignees`]: () => ({ items: [CAN, ECE], total: 2 }) });
-  for (const one of [PUMP_CHECK, DRIP]) {
-    api.on({ [`GET ${work}/${one.id}`]: () => one, [`GET ${work}/${one.id}/history`]: () => ({ items: WORK_HISTORY, total: 60 }) });
+  for (const one of [PUMP_CHECK, DRIP, JOB]) {
+    api.on({
+      [`GET ${work}/${one.id}`]: () => one,
+      [`GET ${work}/${one.id}/history`]: () => ({ items: WORK_HISTORY, total: 60 }),
+      [`GET ${work}/${one.id}/time-entries`]: () => ({ items: [RUNNING, MEASURED, BY_HAND], total: 3 }),
+      [`GET ${work}/${one.id}/files`]: () => ({ items: FILES, total: FILES.length }),
+    });
     for (const { id } of one.files) {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
     }
