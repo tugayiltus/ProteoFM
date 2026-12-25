@@ -1073,7 +1073,7 @@ API: read, add, change. Worker: read, add, change.
 
 `tenant_id, facility_id, team_id` refers to `org.teams`.
 
-`tenant_id, recurs_from_id` refers to `org.work_orders`.
+`tenant_id, facility_id, recurs_from_id` refers to `org.work_orders`.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
 
