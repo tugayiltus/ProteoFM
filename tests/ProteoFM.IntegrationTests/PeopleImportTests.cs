@@ -124,7 +124,8 @@ public sealed class PeopleImportTests(DatabaseFixture database) : IAsyncLifetime
         {
             Settings = new Dictionary<string, string?>
             {
-                ["Imports:MostPeopleInDay"] = "3", ["Imports:MostPeopleInFile"] = "2",
+                ["Imports:MostPeopleInDay"] = "3",
+                ["Imports:MostPeopleInFile"] = "2",
             },
         };
         var second = Email("second");

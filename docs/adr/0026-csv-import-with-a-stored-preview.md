@@ -44,7 +44,7 @@ The rules for each kind of record exist already in their services.
 ### Alternative 3: A library for CSV
 - **Pros**: Many formats and options without code of our own.
 - **Cons**: One more package, and most of its leniency has to be switched off.
-- **Why not**: The accepted format is narrow, and the tests cover the parser completely.
+- **Why not**: The accepted format is narrow, and one small class with its own tests is enough for it.
 
 ### Alternative 4: Update existing records as well
 - **Pros**: A spreadsheet can stay the place where data is kept.

@@ -143,8 +143,11 @@ public sealed class AssetService(
         foreach (var (id, input) in items)
         {
             Validate(input);
-            if (input is not { ParentId: null, DepartmentId: null, ResponsibleId: null, MaintainerId: null,
-                InspectorId: null, CopyOf: null })
+            if (input is not
+                {
+                    ParentId: null, DepartmentId: null, ResponsibleId: null, MaintainerId: null,
+                    InspectorId: null, CopyOf: null
+                })
             {
                 throw new ArgumentException("These assets stand alone.", nameof(items));
             }
