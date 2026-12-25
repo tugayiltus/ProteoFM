@@ -9,9 +9,12 @@ Open-source, multi-tenant facility management: requests, work orders, maintenanc
   for this folder only. Other projects under `~/claude` stay untouched.
 - The specification is `/Users/lektuel/Desktop/ProteoFM v2/ProteoFM-FINAL.md`. Keep it outside Git.
 - Never reuse code, data, secrets or migrations from an earlier ProteoFM.
-- Remote: `origin`, the private repository `tugayiltus/ProteoFM`. Pushes to working branches and draft pull requests into
-  `main` are allowed. Pushes to `main`, merges, force-pushes, tags, releases, deployment and a change of the visibility
-  need separate authorization from Tugay.
+- Remote: `origin`, the repository `tugayiltus/ProteoFM`. Pushes to working branches and draft pull requests into `main` are
+  allowed. Pushes to `main`, merges, force-pushes, history rewrites, tags, releases, deployment and a change of the
+  visibility need separate authorization from Tugay.
+- Treat everything that is pushed as public, also commit messages, pull request texts and logs. Before each push, check all
+  commits that are not on `origin` for secrets, customer or personal data, internal host names and internal addresses.
+  Never bypass the push protection: stop and tell Tugay.
 
 ## Stack & Architecture
 
@@ -39,9 +42,11 @@ Open-source, multi-tenant facility management: requests, work orders, maintenanc
 - Tests run on GitHub Actions: `.github/workflows/verify.yml` runs `tools/verify.sh` for each pull request. Push the working
   branch, open a draft pull request into `main` if it has none, and wait for the run of that commit:
   `gh run watch <run-id> --exit-status`. A new push cancels the active run, so push again only after it finished.
-- A task is done with a green run on its latest commit. The next task starts after that. After three failed fixes for the
-  same error, stop and report.
+- A task is done with a green run on the latest commit of its branch. Only then the next task starts on that branch; other
+  work trees go on in parallel. After three failed fixes for the same error, stop and report.
 - Check `git diff --cached` for secrets before each commit. Secrets of the workflow belong in GitHub Actions secrets.
+- The workflow uses only standard runners of GitHub, and never `pull_request_target`. Never add a payment method or raise a
+  budget.
 - Never disable, skip, delete or weaken a rule or a test, never suppress an analyzer warning, and never use
   `continue-on-error`.
 - Write the tests with the code.
