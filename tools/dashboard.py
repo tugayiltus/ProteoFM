@@ -12,6 +12,9 @@ OUT = ROOT / "artifacts/dashboard"
 CHECKS = ROOT / "artifacts/checks"
 REFRESH_SECONDS = 5
 LANE_LIMIT = 8
+CLAUDE = pathlib.Path.home() / ".claude"
+# An agent that wrote nothing for so long was interrupted. One command may take up to an hour.
+AGENT_SILENCE_SECONDS = 3600
 GIB = 1024**3
 LANES = [
     ("running", "Üzerinde çalışılan"),
@@ -126,6 +129,41 @@ def split_cards(phase: dict) -> list[dict]:
     return [{**task, "unit": "iş", "tasks": task["parts"]} for task in phase["tasks"] if task.get("parts")]
 
 
+def works(transcript: pathlib.Path, meta: dict) -> bool:
+    """An agent is at work until its record says that it finished. An interrupted one only falls silent."""
+    return not meta.get("finished") and time.time() - transcript.stat().st_mtime < AGENT_SILENCE_SECONDS
+
+
+def open_sessions() -> list[dict]:
+    """The Claude sessions of this computer whose process is alive, each with its agents at work."""
+    sessions = []
+    for path in sorted((CLAUDE / "sessions").glob("*.json")):
+        session = json.loads(path.read_text())
+        if not output("ps", "-p", str(session["pid"]), "-o", "pid="):
+            continue
+        agents = []
+        for transcript in (CLAUDE / "projects").glob(f"*/{session['sessionId']}/subagents/*.jsonl"):
+            record = transcript.with_suffix(".meta.json")
+            meta = json.loads(record.read_text()) if record.exists() else {}
+            if works(transcript, meta):
+                agents.append({**meta, "since": transcript.stat().st_mtime})
+        sessions.append({**session, "agents": agents})
+    return sessions
+
+
+def session_card(session: dict) -> str:
+    badge, state = ("live", "çalışıyor") if session.get("status") == "busy" else ("idle", "bekliyor")
+    rows = "".join(
+        f"<li><b>{text(agent.get('description', 'Agent'))}</b><span>{text(agent.get('agentType', ''))} · "
+        f"son hareket {time.strftime('%H:%M:%S', time.localtime(agent['since']))}</span></li>"
+        for agent in session["agents"]
+    )
+    return (
+        f'<div class="panel lane check"><h3>{text(pathlib.Path(session["cwd"]).name)}<span class="badge {badge}">{state}</span></h3>'
+        f"<p>{text(session.get('name', ''))}</p><p>Çalışan agent: <b>{len(session['agents'])}</b></p><ul>{rows}</ul></div>"
+    )
+
+
 def repository() -> str:
     git = ["git", "-C", str(ROOT)]
     changed = len(output(*git, "status", "--porcelain").splitlines())
@@ -153,14 +191,18 @@ def main() -> None:
     board = "".join(lane(key, title, lanes[key]) for key, title in LANES)
     checks = "".join(check_card(name, title) for name, title in CHECK_NAMES.items())
     open_points = "".join(f"<li>{text(point)}</li>" for point in status["open"])
+    sessions = open_sessions()
+    agents = sum(len(session["agents"]) for session in sessions)
     page = f"""<!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta http-equiv="refresh" content="{REFRESH_SECONDS}">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>ProteoFM · Proje durumu</title>
 <style>{(ROOT / "tools/dashboard.css").read_text()}</style></head><body><main>
 <section class="hero">{ring(round(100 * cards_done / cards), 92, 9)}
 <div><h1>ProteoFM</h1><p>{text(status["headline"])}</p></div>
-<div class="chips"><span>Kart <b>{cards_done} / {cards}</b></span>
+<div class="chips"><span>Çalışan agent <b>{agents}</b></span><span>Açık oturum <b>{len(sessions)}</b></span>
+<span>Kart <b>{cards_done} / {cards}</b></span>
 <span>{text(foundation["name"])} <b>{done(foundation["tasks"])} / {len(foundation["tasks"])} görev</b></span></div></section>
+<h2>Oturumlar ve agent'lar</h2><div class="grid small">{"".join(map(session_card, sessions))}</div>
 <h2>Süren kart</h2><div class="grid phases">{"".join(phase_card(card) for card in current)}</div>
 <h2>İşler</h2><div class="grid board">{board}</div>
 <h2>Son kontroller</h2><div class="grid small">{checks}</div>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local project dashboard: phases, cards, planned and actual results, the last checks and the state of Git.
+# Local project dashboard: open Claude sessions with their agents, phases, cards, planned and actual results, the last checks and the state of Git.
 #   tools/dashboard.sh           renders every few seconds in the background and opens the page
 #   tools/dashboard.sh --render  renders once
 #   tools/dashboard.sh --stop    stops the background renderer
