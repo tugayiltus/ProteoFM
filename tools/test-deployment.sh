@@ -89,7 +89,12 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=Directory authority
 if [[ "${SKIP_BUILD:-0}" != 1 ]]; then server build > "$work/build.log" 2>&1 || { tail -30 "$work/build.log" >&2; exit 1; }; fi
 
 echo "# Cold start on empty volumes"
-server restart > "$work/start.log" 2>&1 || { tail -30 "$work/start.log" >&2; exit 1; }
+server restart > "$work/start.log" 2>&1 || {
+  tail -30 "$work/start.log" >&2
+  compose ps --all >&2
+  compose logs --no-color --tail 25 >&2
+  exit 1
+}
 server certificate > "$work/authority.crt"
 check "the web client is served over HTTPS" equals 200 "$(status "$url/")"
 check "HTTP leads to HTTPS" equals "$url/" "$(curl -s -o /dev/null -w '%{redirect_url}' http://localhost:9080/)"
