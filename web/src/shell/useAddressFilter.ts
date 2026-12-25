@@ -10,13 +10,16 @@ export function useAddressFilter() {
   const text = address.get('state');
   const state: StateFilter = text === 'active' || text === 'inactive' ? text : null;
   const page = Number(address.get('page'));
-  const change = (name: string, value: string | null) => void setAddress((current) => {
+  /** Changes several filters in one step. Two steps after each other would lose the first one. */
+  const changeAll = (values: Record<string, string | null>) => void setAddress((current) => {
     const next = new URLSearchParams(current);
     // Another filter gives other pages, so the person starts again at the first one.
     next.delete('page');
-    next.delete(name);
-    if (value) {
-      next.append(name, value);
+    for (const [name, value] of Object.entries(values)) {
+      next.delete(name);
+      if (value) {
+        next.append(name, value);
+      }
     }
 
     return next;
@@ -26,6 +29,7 @@ export function useAddressFilter() {
     state,
     page: Number.isInteger(page) && page > 0 ? page : 1,
     text: (name: string) => address.get(name),
-    change,
+    change: (name: string, value: string | null) => changeAll({ [name]: value }),
+    changeAll,
   };
 }

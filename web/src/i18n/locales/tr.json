@@ -98,7 +98,10 @@
     "scan": "Etiket tara",
     "requests": "Taleplerim",
     "approvals": "Onaylar",
-    "workOrders": "İş emirleri"
+    "workOrders": "İş emirleri",
+    "dashboard": "Gösterge paneli",
+    "reports": "Raporlar",
+    "activity": "Son hareketler"
   },
   "home": {
     "title": "Genel bakış",
@@ -1119,6 +1122,84 @@
     "bulkRefused_other": "{{count}} kayıt değişmedi.",
     "oneSite": "Atamak için tek tesisin işlerini seçin.",
     "slaRecalculated": "Hedef yeniden hesaplandı",
-    "escalated": "Yükseltildi"
+    "escalated": "Yükseltildi",
+    "countedBy": "Diğer filtreler"
+  },
+  "workMeasure": {
+    "Open": "Açık",
+    "Unassigned": "Kişi atanmamış",
+    "Overdue": "Gecikmiş",
+    "DueToday": "Bugün bitmesi gereken",
+    "WaitingForApproval": "Onay bekleyen",
+    "Completed": "Tamamlanan",
+    "Cancelled": "İptal edilen"
+  },
+  "period": {
+    "today": "Bugün",
+    "from": "İlk gün",
+    "to": "Son gün",
+    "span": "{{from}} ile {{to}} arası",
+    "since": "{{day}} ve sonrası",
+    "upTo": "{{day}} ve öncesi"
+  },
+  "dashboard": {
+    "title": "Gösterge paneli",
+    "shortcuts": "Kısayollar",
+    "TodaysWork": "Bugünün işleri",
+    "AllWork": "Tüm iş emirleri",
+    "NewWorkOrder": "Yeni iş emri",
+    "Approvals": "Onaylar",
+    "NewRequest": "Yeni talep",
+    "InviteMember": "Kişi davet et",
+    "Reports": "İş emri raporu",
+    "Activity": "Son hareketler",
+    "ScanLabel": "Etiket tara",
+    "figures": "Sayılarla iş emirleri",
+    "asOf": "{{period}}, sayım zamanı {{time}}. Aynı iş birden çok sayıda yer alabilir.",
+    "figure": "{{name}}: {{count}}",
+    "repairTime": "Ortalama onarım süresi",
+    "noRepair": "Ölçülecek tamamlanmış onarım yok.",
+    "noneDueToday": "Bugün bitmesi gereken iş yok.",
+    "allDueToday": "Bugün bitmesi gereken tüm işler",
+    "openByType": "İş tipine göre açık işler",
+    "noOpen": "Açık iş yok.",
+    "notRunning": "Şu anda çalışmayan: {{total}} varlıktan {{down}}",
+    "noCritical": "Kritik varlık yok.",
+    "allCritical": "Tüm kritik varlıklar",
+    "allActivity": "Tüm hareketler",
+    "nothing": "Burada size gösterilecek sayı yok.",
+    "repairFrom_one": "Tamamlanan {{count}} onarımdan.",
+    "repairFrom_other": "Tamamlanan {{count}} onarımdan."
+  },
+  "reports": {
+    "title": "İş emri raporu",
+    "csv": "CSV olarak dışa aktar",
+    "xlsx": "Excel dosyası olarak dışa aktar",
+    "saved": "{{name}} dosyası tarayıcıya verildi.",
+    "anyType": "Tüm iş tipleri",
+    "measure": "Sayı",
+    "anyMeasure": "Tüm işler",
+    "asOf": "Sayım zamanı {{time}}.",
+    "total": "Toplam",
+    "workTime": "Girilen çalışma süresi",
+    "response": "Zamanında ilk yanıt",
+    "resolution": "Zamanında bitirilen",
+    "share": "{{percent}} ({{eligible}} işten {{met}})",
+    "noTarget": "Hedefi olan iş yok",
+    "byTeam": "Ekibe göre",
+    "byPerson": "Kişiye göre",
+    "noTeam": "Ekip atanmamış",
+    "chosenPerson": "Kişi: {{name}}",
+    "created": "Oluşturuldu",
+    "closed": "Kapandı"
+  },
+  "activity": {
+    "title": "Son hareketler",
+    "what": "Ne oldu",
+    "record": "İş emri veya varlık",
+    "when": "Ne zaman",
+    "none": "Bu filtrelere uyan bir şey yok.",
+    "anyPerson": "Herkes",
+    "chosenPerson": "Seçilen kişi"
   }
 }

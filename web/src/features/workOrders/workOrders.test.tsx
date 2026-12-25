@@ -54,7 +54,7 @@ async function fillIn({ user }: App) {
 test('the filters go to the server, and the days become times of the person', async () => {
   const server = work();
   await openApp(
-    `/work-orders?search=pump&show=MyTeams&status=Open&priority=High&site=${SITE.id}&team=${NIGHT.id}&from=2027-01-04&until=2027-01-05`,
+    `/work-orders?search=pump&show=MyTeams&status=Open&priority=High&site=${SITE.id}&team=${NIGHT.id}&dueFrom=2027-01-04&dueUntil=2027-01-05`,
     server,
   );
   await rowOf(PUMP_CHECK.title);
@@ -76,9 +76,38 @@ test('work without a person is a choice of its own', async () => {
 
 test('a filter that the address invents is left out', async () => {
   const server = work();
-  await openApp('/work-orders?show=Everybody&status=PendingApproval&from=2027-02-31', server);
+  await openApp('/work-orders?show=Everybody&status=PendingApproval&dueFrom=2027-02-31&measure=Everything&today=no&from=2027-02-31', server);
   await rowOf(PUMP_CHECK.title);
   expect([...new URLSearchParams(server.asked(LIST)[0]).keys()].sort()).toEqual(['page', 'pageSize']);
+});
+
+test('the filters of a figure go to the server, are shown and can be taken away one by one', async () => {
+  const server = work();
+  const { address, user } = await openApp(`/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05&page=2`, server);
+  const filters = within(await screen.findByRole('group', { name: 'Also filtered by' }));
+  expect(await filters.findByText('Inspection')).toBeInTheDocument();
+  expect(filters.getByText('Jan 4, 2027 to Jan 5, 2027')).toBeInTheDocument();
+  expect(Object.fromEntries(new URLSearchParams(server.asked(LIST)[0]))).toMatchObject({
+    measure: 'Overdue', workTypeId: INSPECTION.id, from: '2027-01-04', to: '2027-01-05', page: '2',
+  });
+
+  await user.click(filters.getByRole('button', { name: /Overdue/ }));
+  await waitFor(() => expect(address()).toBe(`/work-orders?type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`));
+  await user.click(filters.getByRole('button', { name: /Jan 4/ }));
+  await waitFor(() => expect(address()).toBe(`/work-orders?type=${INSPECTION.id}`));
+  await user.click(filters.getByRole('button', { name: /Inspection/ }));
+  await waitFor(() => expect(address()).toBe('/work-orders'));
+  expect(screen.queryByRole('group', { name: 'Also filtered by' })).not.toBeInTheDocument();
+  expect([...new URLSearchParams(server.asked(LIST).at(-1)).keys()].sort()).toEqual(['page', 'pageSize']);
+});
+
+test('today goes to the server as today, because each site has its own', async () => {
+  const server = work();
+  await openApp('/work-orders?measure=DueToday&today=true', server);
+  await rowOf(PUMP_CHECK.title);
+  const asked = new URLSearchParams(server.asked(LIST)[0]);
+  expect([asked.get('measure'), asked.get('today'), asked.has('from')]).toEqual(['DueToday', 'true', false]);
+  expect(server.asked(`GET ${ORG}/work-types`)).toEqual([]);
 });
 
 test('the list shows who has the work and when it is due at the site', async () => {

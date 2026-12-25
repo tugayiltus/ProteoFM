@@ -98,7 +98,10 @@
     "scan": "Etikett scannen",
     "requests": "Meine Meldungen",
     "approvals": "Freigaben",
-    "workOrders": "Arbeitsaufträge"
+    "workOrders": "Arbeitsaufträge",
+    "dashboard": "Dashboard",
+    "reports": "Berichte",
+    "activity": "Letzte Aktivitäten"
   },
   "home": {
     "title": "Übersicht",
@@ -1119,6 +1122,84 @@
     "bulkRefused_other": "{{count}} Einträge wurden nicht geändert.",
     "oneSite": "Wählen Sie zum Zuweisen Arbeiten eines einzigen Standorts.",
     "slaRecalculated": "Ziel neu berechnet",
-    "escalated": "Eskaliert"
+    "escalated": "Eskaliert",
+    "countedBy": "Weitere Filter"
+  },
+  "workMeasure": {
+    "Open": "Offen",
+    "Unassigned": "Ohne Person",
+    "Overdue": "Überfällig",
+    "DueToday": "Heute fällig",
+    "WaitingForApproval": "Wartet auf Freigabe",
+    "Completed": "Abgeschlossen",
+    "Cancelled": "Storniert"
+  },
+  "period": {
+    "today": "Heute",
+    "from": "Erster Tag",
+    "to": "Letzter Tag",
+    "span": "{{from}} bis {{to}}",
+    "since": "Ab {{day}}",
+    "upTo": "Bis {{day}}"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "shortcuts": "Schnellzugriff",
+    "TodaysWork": "Heute fällige Arbeit",
+    "AllWork": "Alle Arbeitsaufträge",
+    "NewWorkOrder": "Neuer Arbeitsauftrag",
+    "Approvals": "Freigaben",
+    "NewRequest": "Neue Meldung",
+    "InviteMember": "Person einladen",
+    "Reports": "Bericht über Arbeitsaufträge",
+    "Activity": "Letzte Aktivitäten",
+    "ScanLabel": "Etikett scannen",
+    "figures": "Arbeitsaufträge in Zahlen",
+    "asOf": "{{period}}, gezählt am {{time}}. Dieselbe Arbeit kann in mehreren Zahlen stehen.",
+    "figure": "{{name}}: {{count}}",
+    "repairTime": "Durchschnittliche Reparaturzeit",
+    "noRepair": "Keine abgeschlossene Reparatur zum Messen.",
+    "noneDueToday": "Heute ist keine Arbeit fällig.",
+    "allDueToday": "Alle heute fälligen Arbeiten",
+    "openByType": "Offene Arbeit nach Art",
+    "noOpen": "Es gibt keine offene Arbeit.",
+    "notRunning": "Zurzeit nicht in Betrieb: {{down}} von {{total}}",
+    "noCritical": "Es gibt keine kritischen Anlagen.",
+    "allCritical": "Alle kritischen Anlagen",
+    "allActivity": "Alle Aktivitäten",
+    "nothing": "Hier gibt es keine Zahlen für Sie.",
+    "repairFrom_one": "Aus {{count}} abgeschlossenen Reparatur.",
+    "repairFrom_other": "Aus {{count}} abgeschlossenen Reparaturen."
+  },
+  "reports": {
+    "title": "Bericht über Arbeitsaufträge",
+    "csv": "Als CSV exportieren",
+    "xlsx": "Als Excel-Datei exportieren",
+    "saved": "Die Datei {{name}} wurde an den Browser übergeben.",
+    "anyType": "Jede Arbeitsart",
+    "measure": "Kennzahl",
+    "anyMeasure": "Alle Arbeiten",
+    "asOf": "Gezählt am {{time}}.",
+    "total": "Gesamt",
+    "workTime": "Erfasste Arbeitszeit",
+    "response": "Erste Reaktion rechtzeitig",
+    "resolution": "Rechtzeitig erledigt",
+    "share": "{{percent}} ({{met}} von {{eligible}})",
+    "noTarget": "Keine Arbeit mit Ziel",
+    "byTeam": "Nach Team",
+    "byPerson": "Nach Person",
+    "noTeam": "Ohne Team",
+    "chosenPerson": "Person: {{name}}",
+    "created": "Erstellt",
+    "closed": "Abgeschlossen"
+  },
+  "activity": {
+    "title": "Letzte Aktivitäten",
+    "what": "Was geschehen ist",
+    "record": "Arbeitsauftrag oder Anlage",
+    "when": "Wann",
+    "none": "Nichts passt zu diesen Filtern.",
+    "anyPerson": "Jede Person",
+    "chosenPerson": "Gewählte Person"
   }
 }

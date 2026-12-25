@@ -17,13 +17,15 @@ import { dayOf, startOfDay } from '../../shell/zonedTime';
 import { DayInput } from '../assets/DayInput';
 import { oneOf, placeName } from '../assets/assets';
 import { useLocationTree } from '../locations/locations';
+import { periodOf } from '../reports/period';
 import { useAllTeams } from '../teams/teams';
 import { PRIORITIES } from '../workCatalog/workCatalog';
 import { BulkAssignDialog } from './BulkAssignDialog';
 import { BulkCancelDialog } from './BulkCancelDialog';
 import { BulkOutcome } from './BulkOutcome';
+import { CountedBy } from './CountedBy';
 import { useBulk } from './useBulk';
-import { newWorkOrderAddress, SHOWN, STATUS_COLORS, useWorkOrders, workOrderAddress, WORK_STATUSES, type WorkOrderItem } from './workOrders';
+import { MEASURES, newWorkOrderAddress, SHOWN, STATUS_COLORS, useWorkOrders, workOrderAddress, WORK_STATUSES, type WorkOrderItem } from './workOrders';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
@@ -40,8 +42,11 @@ export default function WorkOrdersPage() {
   const priority = oneOf(PRIORITIES, address.text('priority'));
   const site = address.text('site');
   const team = address.text('team');
-  const from = dayOf(address.text('from'));
-  const until = dayOf(address.text('until'));
+  const dueFrom = dayOf(address.text('dueFrom'));
+  const dueUntil = dayOf(address.text('dueUntil'));
+  const measure = oneOf(MEASURES, address.text('measure'));
+  const type = address.text('type');
+  const period = periodOf(address.text);
   const { data, error } = useWorkOrders({
     search: useDebounced(address.search),
     shown,
@@ -49,9 +54,12 @@ export default function WorkOrdersPage() {
     priority,
     site,
     team,
-    dueFrom: from && startOfDay(from, timeZone),
+    dueFrom: dueFrom && startOfDay(dueFrom, timeZone),
     // The last day belongs to the filter, and the server leaves out the end.
-    dueTo: until && startOfDay(until, timeZone, 1),
+    dueTo: dueUntil && startOfDay(dueUntil, timeZone, 1),
+    measure,
+    type,
+    period,
     page: address.page,
   });
   const { data: tree } = useLocationTree();
@@ -61,7 +69,7 @@ export default function WorkOrdersPage() {
   const canPlan = isAllowedSomewhere(account, 'ManageWorkOrders');
   const bulk = useBulk(data?.items ?? [], ({ facilityId }) => isAllowedIn(account, 'ManageWorkOrders', facilityId));
   const isOneSite = new Set(bulk.chosen.map(({ facilityId }) => facilityId)).size === 1;
-  const day = (name: 'from' | 'until', value: string | null) => (
+  const day = (name: 'dueFrom' | 'dueUntil', value: string | null) => (
     { value: value ?? '', onChange: (next: string) => address.change(name, next), isRequired: false }
   );
   return (
@@ -71,6 +79,7 @@ export default function WorkOrdersPage() {
         <Button label={t('workOrders.new')} variant="primary" href={newWorkOrderAddress()} />
       )}
     >
+      <CountedBy address={address} measure={measure} type={type} period={period} />
       {bulk.outcome && <BulkOutcome outcome={bulk.outcome} />}
       <ListFrame
         address={address}
@@ -121,8 +130,8 @@ export default function WorkOrdersPage() {
                 hasSearch
               />
             )}
-            <DayInput label={t('workOrders.dueFrom')} input={day('from', from)} />
-            <DayInput label={t('workOrders.dueUntil')} input={day('until', until)} />
+            <DayInput label={t('workOrders.dueFrom')} input={day('dueFrom', dueFrom)} />
+            <DayInput label={t('workOrders.dueUntil')} input={day('dueUntil', dueUntil)} />
           </>
         )}
         none={t('workOrders.none')}

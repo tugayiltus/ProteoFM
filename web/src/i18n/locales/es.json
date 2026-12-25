@@ -98,7 +98,10 @@
     "scan": "Escanear una etiqueta",
     "requests": "Mis solicitudes",
     "approvals": "Aprobaciones",
-    "workOrders": "Órdenes de trabajo"
+    "workOrders": "Órdenes de trabajo",
+    "dashboard": "Panel",
+    "reports": "Informes",
+    "activity": "Actividad reciente"
   },
   "home": {
     "title": "Resumen",
@@ -1132,6 +1135,85 @@
     "bulkRefused_other": "No se cambiaron {{count}} registros.",
     "oneSite": "Para asignar, elija trabajos de un solo sitio.",
     "slaRecalculated": "Plazo calculado de nuevo",
-    "escalated": "Escalado"
+    "escalated": "Escalado",
+    "countedBy": "Otros filtros"
+  },
+  "workMeasure": {
+    "Open": "Abiertas",
+    "Unassigned": "Sin persona",
+    "Overdue": "Vencidas",
+    "DueToday": "Vencen hoy",
+    "WaitingForApproval": "Pendientes de aprobación",
+    "Completed": "Completadas",
+    "Cancelled": "Canceladas"
+  },
+  "period": {
+    "today": "Hoy",
+    "from": "Primer día",
+    "to": "Último día",
+    "span": "Del {{from}} al {{to}}",
+    "since": "Desde el {{day}}",
+    "upTo": "Hasta el {{day}}"
+  },
+  "dashboard": {
+    "title": "Panel",
+    "shortcuts": "Accesos directos",
+    "TodaysWork": "Trabajo de hoy",
+    "AllWork": "Todas las órdenes de trabajo",
+    "NewWorkOrder": "Nueva orden de trabajo",
+    "Approvals": "Aprobaciones",
+    "NewRequest": "Nueva solicitud",
+    "InviteMember": "Invitar a una persona",
+    "Reports": "Informe de órdenes de trabajo",
+    "Activity": "Actividad reciente",
+    "ScanLabel": "Escanear una etiqueta",
+    "figures": "Órdenes de trabajo en cifras",
+    "asOf": "{{period}}, contado el {{time}}. Un mismo trabajo puede estar en varias cifras.",
+    "figure": "{{name}}: {{count}}",
+    "repairTime": "Tiempo medio de reparación",
+    "noRepair": "No hay reparaciones completadas que medir.",
+    "noneDueToday": "No hay trabajo que venza hoy.",
+    "allDueToday": "Todo el trabajo que vence hoy",
+    "openByType": "Trabajo abierto por tipo",
+    "noOpen": "No hay trabajo abierto.",
+    "notRunning": "Sin funcionar ahora: {{down}} de {{total}}",
+    "noCritical": "No hay activos críticos.",
+    "allCritical": "Todos los activos críticos",
+    "allActivity": "Toda la actividad",
+    "nothing": "Aquí no hay cifras para usted.",
+    "repairFrom_one": "De {{count}} reparación completada.",
+    "repairFrom_other": "De {{count}} reparaciones completadas.",
+    "repairFrom_many": "De {{count}} reparaciones completadas."
+  },
+  "reports": {
+    "title": "Informe de órdenes de trabajo",
+    "csv": "Exportar como CSV",
+    "xlsx": "Exportar como archivo de Excel",
+    "saved": "El archivo {{name}} se entregó al navegador.",
+    "anyType": "Cualquier tipo de trabajo",
+    "measure": "Cifra",
+    "anyMeasure": "Todo el trabajo",
+    "asOf": "Contado el {{time}}.",
+    "total": "Total",
+    "workTime": "Tiempo de trabajo registrado",
+    "response": "Primera respuesta a tiempo",
+    "resolution": "Terminado a tiempo",
+    "share": "{{percent}} ({{met}} de {{eligible}})",
+    "noTarget": "No hay trabajo con plazo",
+    "byTeam": "Por equipo",
+    "byPerson": "Por persona",
+    "noTeam": "Sin equipo",
+    "chosenPerson": "Persona: {{name}}",
+    "created": "Creada",
+    "closed": "Cerrada"
+  },
+  "activity": {
+    "title": "Actividad reciente",
+    "what": "Qué pasó",
+    "record": "Orden de trabajo o activo",
+    "when": "Cuándo",
+    "none": "Nada coincide con estos filtros.",
+    "anyPerson": "Cualquier persona",
+    "chosenPerson": "Persona elegida"
   }
 }

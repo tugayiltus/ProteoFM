@@ -73,6 +73,16 @@ export function useTypeSearch() {
   }, [t, i18n.language]);
 }
 
+/** Every type, also the ones out of use, because older work still has them. */
+export function useAllWorkTypes(isNeeded: boolean) {
+  const orgId = useSignedIn().organization.id;
+  return useQuery({
+    queryKey: [...types(orgId), 'all'],
+    queryFn: ({ signal }) => readAll((query) => unwrap(api.GET('/api/v1/orgs/{orgId}/work-types', { params: { path: { orgId }, query }, signal }))),
+    enabled: isNeeded,
+  });
+}
+
 export function useWorkTypes({ search, state, page }: Filter) {
   const searchTypes = useTypeSearch();
   const orgId = useSignedIn().organization.id;
