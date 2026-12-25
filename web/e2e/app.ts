@@ -92,17 +92,27 @@ export function server(locale = 'en') {
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
 export async function open(page: Page, path: string, api: FakeApi) {
+  let waiting = 0;
   await page.route('**/api/v1/**', async (route) => {
+    waiting++;
     const request = route.request();
     const body = request.postData();
     const answer = await api.handle(request.url(), {
       method: request.method(), headers: request.headers(), ...(body !== null && { body }),
     });
     await route.fulfill({ status: answer.status, headers: Object.fromEntries(answer.headers), body: await answer.text() });
+    waiting--;
   });
   await page.goto(path);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('status', { name: /./ })).toHaveCount(0);
+
+  // One answer can lead to the next request, and the last one still has to be drawn.
+  await expect(async () => {
+    expect(waiting).toBe(0);
+    await page.evaluate(() => new Promise((drawn) => { requestAnimationFrame(() => requestAnimationFrame(drawn)); }));
+    expect(waiting).toBe(0);
+  }).toPass({ intervals: [50] });
 }
 
 export async function expectAccessible(page: Page) {
