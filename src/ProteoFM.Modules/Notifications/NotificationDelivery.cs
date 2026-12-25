@@ -1,0 +1,71 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.Notifications;
+
+internal sealed record NotificationMailRequest(int Schema, Guid NotificationId);
+
+/// <summary>
+/// Turns an event into one notification for each person who may still see the work and wants to know. The mail is an
+/// event of its own, so a mail server that is down does not hold back the notification.
+/// </summary>
+public sealed class NotificationDelivery(
+    ProteoDbContext context, NotificationAccess access, EventRecorder events, TimeProvider clock) : IOutboxConsumer
+{
+    public const string MailRequestedEvent = "notification.mail_requested";
+    private const int Schema = 1;
+
+    public string Name => "notification";
+
+    public string EventType => Notifier.RequestedEvent;
+
+    public async Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        var request = JsonSerializer.Deserialize<NotificationRequest>(message.Payload, JsonSerializerOptions.Web)!;
+        var told = await context.Notifications.Where(row => row.EventKey == request.EventKey)
+            .Select(row => row.UserId).ToListAsync(cancellationToken);
+        foreach (var reasons in request.Targets.GroupBy(target => target.UserId, target => target.Kind))
+        {
+            var user = reasons.Key;
+            if (told.Contains(user))
+            {
+                continue;
+            }
+
+            var preferences = await access.PreferencesOfAsync(user, cancellationToken);
+            foreach (var kind in reasons.Where(preferences.Allows))
+            {
+                if (await access.MayReadAsync(user, request.WorkOrderId, kind, cancellationToken))
+                {
+                    Add(message, request, user, kind, preferences.Email);
+                    break;
+                }
+            }
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    private void Add(OutboxMessage message, NotificationRequest request, Guid user, NotificationKind kind, bool byMail)
+    {
+        var row = new Notification
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = message.TenantId,
+            UserId = user,
+            WorkOrderId = request.WorkOrderId,
+            Kind = kind,
+            EventKey = request.EventKey,
+            ActorId = request.ActorId,
+            CreatedAt = clock.GetUtcNow(),
+        };
+        context.Add(row);
+        if (byMail)
+        {
+            events.Publish(MailRequestedEvent, $"{row.Id}", new NotificationMailRequest(Schema, row.Id));
+        }
+    }
+}

@@ -51,6 +51,17 @@ export function useClosureCodes({ search, state, page }: Filter) {
   });
 }
 
+/** Every closure code that finished work can get. */
+export function useActiveClosureCodes() {
+  const orgId = useSignedIn().organization.id;
+  return useQuery({
+    queryKey: [...closureCodes(orgId), 'active'],
+    queryFn: ({ signal }) => readAll((page) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/closure-codes', { params: { path: { orgId }, query: { active: true, ...page } }, signal }))
+    )),
+  });
+}
+
 /** Every category, also the inactive ones, for a filter. The address of the page holds only the id, so the choice needs them all. */
 export function useAllRequestCategories() {
   const orgId = useSignedIn().organization.id;
@@ -71,6 +82,16 @@ export function useTypeSearch() {
     const key = SYSTEM_TYPES.filter((one) => inLanguage(t(`workTypes.system.${one}`)).includes(inLanguage(text)));
     return text ? { search: text, key } : {};
   }, [t, i18n.language]);
+}
+
+/** Every type, also the ones out of use, because older work still has them. */
+export function useAllWorkTypes(isNeeded: boolean) {
+  const orgId = useSignedIn().organization.id;
+  return useQuery({
+    queryKey: [...types(orgId), 'all'],
+    queryFn: ({ signal }) => readAll((query) => unwrap(api.GET('/api/v1/orgs/{orgId}/work-types', { params: { path: { orgId }, query }, signal }))),
+    enabled: isNeeded,
+  });
 }
 
 export function useWorkTypes({ search, state, page }: Filter) {

@@ -1,14 +1,12 @@
-/** Some browsers read the content only after the click has returned. */
-const READING_MS = 60_000;
+/** The browser reads the file after the click, so the address lives a little longer. */
+const ADDRESS_LIFE_MS = 60_000;
 
-/** Lets the browser store a file that the page has received. */
-export function saveFile(content: Blob, name: string) {
-  const address = URL.createObjectURL(content);
+/** Hands a file to the browser, which saves it the way the person has set it up. */
+export function saveFile(file: Blob, name: string) {
+  const address = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = address;
   link.download = name;
-  document.body.append(link);
   link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(address), READING_MS);
+  setTimeout(() => URL.revokeObjectURL(address), ADDRESS_LIFE_MS);
 }

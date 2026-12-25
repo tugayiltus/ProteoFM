@@ -25,6 +25,9 @@ public sealed class WorkOrder : ITenantOwned
     /// <summary>True when somebody asked for it in the portal. It stays true after the approval.</summary>
     public required bool IsRequest { get; init; }
 
+    /// <summary>The source, when a rule made this work.</summary>
+    public Guid? RecursFromId { get; init; }
+
     public required WorkOrderStatus Status { get; set; }
 
     public required Guid FacilityId { get; init; }
@@ -47,6 +50,12 @@ public sealed class WorkOrder : ITenantOwned
     public DateTimeOffset? DueAt { get; set; }
 
     public int? EstimateMinutes { get; set; }
+
+    /// <summary>When the assigned person, or else the planner, is reminded.</summary>
+    public DateTimeOffset? RemindAt { get; set; }
+
+    /// <summary>When the worker handled that reminder. A new time clears it.</summary>
+    public DateTimeOffset? RemindedAt { get; set; }
 
     /// <summary>The member who does the work.</summary>
     public Guid? AssigneeId { get; set; }

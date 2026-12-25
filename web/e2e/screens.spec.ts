@@ -5,9 +5,11 @@ import { problem } from '../test/fakeApi';
 import { CODE } from '../test/invitations';
 import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
-import { BUILDING, FLOOR, ROOM } from '../test/locations';
+import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
+import { BORA } from '../test/members';
 import { LEAK, REFUSED } from '../test/requests';
-import { DRIP, PUMP_CHECK } from '../test/workOrders';
+import { INSPECTION } from '../test/workCatalog';
+import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const NARROW = { width: 360, height: 740 };
@@ -18,7 +20,7 @@ const PUBLIC = [
   '/join', `/join#code=${LINK_CODE}`, `/join/request#code=${PROOF_CODE}`,
 ];
 const PRIVATE = [
-  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/admin/authentication',
+  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/notifications', '/profile/notifications', '/admin/authentication',
   `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
   `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/admin/members', '/admin/members?role=Planner&page=2', '/admin/roles',
@@ -33,8 +35,13 @@ const PRIVATE = [
   '/admin/templates', '/admin/templates?state=inactive&page=2',
   '/portal/requests', '/portal/requests/new', `/portal/requests/new?asset=${BOOSTER.id}`, `/portal/requests/${LEAK.id}`,
   `/portal/requests/${REFUSED.id}`, '/operations/approvals', '/operations/approvals?age=3&page=2',
-  '/work-orders', '/work-orders?show=MyTeams&from=2027-01-04&page=2', '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`,
+  '/work-orders', '/work-orders?show=MyTeams&dueFrom=2027-01-04&page=2',
+  `/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`, '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`,
   `/work-orders/${PUMP_CHECK.id}`, `/work-orders/${PUMP_CHECK.id}/edit`, `/work-orders/${DRIP.id}`,
+  '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
+  '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
+  '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
+  '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
   '/admin/organization', '/admin/imports',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',

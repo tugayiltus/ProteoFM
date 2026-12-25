@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -8,7 +9,8 @@ namespace ProteoFM.Modules.Sla;
 /// <summary>
 /// Keeps the period of a piece of work in step with its state. The caller has locked the work and saves both together.
 /// </summary>
-public sealed class SlaClock(ProteoDbContext context, EventRecorder events, TimeProvider clock)
+public sealed class SlaClock(
+    ProteoDbContext context, EventRecorder events, Notifier notifier, TimeProvider clock)
 {
     /// <summary>Begins the clock. Without a published policy the work has no targets, also not later.</summary>
     public async Task StartAsync(WorkOrder work, bool isReopened, CancellationToken cancellationToken)
@@ -57,7 +59,7 @@ public sealed class SlaClock(ProteoDbContext context, EventRecorder events, Time
         }
     }
 
-    /// <summary>Records every level whose time has come, also those that were missed while no worker ran.</summary>
+    /// <summary>Records and tells every level whose time has come, also those that were missed while no worker ran.</summary>
     /// <returns>False when there was none.</returns>
     public async Task<bool> EscalateAsync(WorkOrder work, CancellationToken cancellationToken)
     {
@@ -73,7 +75,7 @@ public sealed class SlaClock(ProteoDbContext context, EventRecorder events, Time
         {
             var level = period.EscalationLevels[period.EscalatedLevel];
             period.EscalatedLevel++;
-            context.Add(new Escalation
+            var escalation = new Escalation
             {
                 Id = Guid.CreateVersion7(),
                 TenantId = work.TenantId,
@@ -82,7 +84,9 @@ public sealed class SlaClock(ProteoDbContext context, EventRecorder events, Time
                 Level = period.EscalatedLevel,
                 Recipients = [.. level.Recipients],
                 CreatedAt = now,
-            });
+            };
+            context.Add(escalation);
+            await notifier.NotifyEscalationAsync(work, escalation, cancellationToken);
             events.Audit("work_order.escalated", WorkOrder.Subject, work.Id, null, new { level = period.EscalatedLevel });
             period.NextEscalationAt = NextEscalation(period, work, policy, calendar);
         }

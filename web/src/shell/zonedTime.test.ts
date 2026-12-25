@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { clockTime, dayOf, instantOf, startOfDay } from './zonedTime';
+import { clockTime, dayOf, instantOf, latestClearTime, onlyInstantOf, startOfDay } from './zonedTime';
 
 test.each([
   ['Europe/Istanbul', '2027-01-05T09:00', '2027-01-05T06:00:00.000Z'],
@@ -23,3 +23,22 @@ test('a day starts at midnight of the time zone, also when the clocks have chang
 test.each([[null, null], ['', null], ['soon', null], ['2027-02-31', null], ['2027-13-01', null], ['2027-02-28', '2027-02-28']])(
   'the day of %s is %s', (text, day) => expect(dayOf(text)).toBe(day),
 );
+
+test.each([
+  ['2027-03-28T01:59', '2027-03-28T00:59:00.000Z'],
+  ['2027-03-28T02:00', null],
+  ['2027-03-28T02:59', null],
+  ['2027-03-28T03:00', '2027-03-28T01:00:00.000Z'],
+  ['2027-10-31T01:59', '2027-10-30T23:59:00.000Z'],
+  ['2027-10-31T02:00', null],
+  ['2027-10-31T02:59', null],
+  ['2027-10-31T03:00', '2027-10-31T02:00:00.000Z'],
+])('%s in Berlin means %s', (clock, instant) => expect(onlyInstantOf(clock, 'Europe/Berlin')).toBe(instant));
+
+test.each([
+  ['2027-10-31T00:10:30Z', '2027-10-31T01:59'],
+  ['2027-10-31T01:40:00Z', '2027-10-31T01:59'],
+  ['2027-10-31T02:05:00Z', '2027-10-31T03:05'],
+])('at %s the latest clear time in Berlin is %s', (now, clock) => {
+  expect(clockTime(latestClearTime(Date.parse(now), 'Europe/Berlin'), 'Europe/Berlin')).toBe(clock);
+});

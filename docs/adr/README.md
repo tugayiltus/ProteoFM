@@ -24,6 +24,8 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0018](0018-one-record-for-requests-and-work.md) | One record for requests and work, with one count per organization and year | accepted | 2026-12-25 |
 | [0019](0019-versions-and-periods-for-service-targets.md) | Service targets as published versions, with one period per run of the clock | accepted | 2026-12-25 |
 | [0020](0020-escalation-levels-copied-into-the-period.md) | Escalation levels copied into the period, and one stored moment for the next one | accepted | 2026-12-25 |
+| [0021](0021-notifications-without-text.md) | Notifications store no text and check the right each time | accepted | 2026-12-25 |
+| [0022](0022-a-rule-belongs-to-its-source-work.md) | A recurrence belongs to its source work, and the worker makes one piece at a time | accepted | 2026-12-25 |
+| [0023](0023-pdf-with-skiasharp.md) | PDF files drawn with SkiaSharp and bundled Noto Sans | accepted | 2026-12-25 |
+| [0024](0024-export-files-written-without-a-package.md) | Export files written without a package | accepted | 2026-12-26 |
 | [0026](0026-csv-import-with-a-stored-preview.md) | CSV import with a stored preview, all rows or none, and only new records | accepted | 2026-12-26 |
-
-Report export (OpenXML) gets its record with the card that introduces it.

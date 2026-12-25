@@ -13,13 +13,15 @@ import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { details, SITE, TREE } from '../test/locations';
 import { MEMBERS } from '../test/members';
+import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { POLICIES } from '../test/policies';
+import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { TEMPLATES } from '../test/templates';
 import { CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
-import { CAN, DRIP, ECE, PUMP_CHECK, WORK_HISTORY, workItem } from '../test/workOrders';
+import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, WORK_HISTORY, workItem } from '../test/workOrders';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
@@ -32,12 +34,14 @@ const picture = () => new Response(
 
 /** An organization with data on every page. */
 export function server(locale = 'en') {
-  const person = administrator({ organizations: [NORTH, SOUTH], permissions: WHOLE_ORGANIZATION });
+  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [...WHOLE_ORGANIZATION, { permission: 'ViewReports', facilityIds: null }] });
   const api = new FakeApi({
     'GET /me': { ...person, user: { ...person.user, locale } },
     'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
     'GET /profile/security': { hasPassword: true, emailVerified: false, mfaEnabled: true, recoveryCodesLeft: 4 },
     'GET /profile/identities': () => [],
+    [`GET /orgs/${NORTH.id}/notifications`]: () => ({ items: NOTIFICATIONS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/notification-preferences`]: () => PREFERENCES,
     'POST /auth/providers/discover': { providers: [] },
     [`GET ${PROVIDERS}`]: () => [OIDC, LDAP],
     [`GET ${LOCATIONS}/tree`]: () => TREE,
@@ -100,14 +104,28 @@ export function server(locale = 'en') {
     }
   }
   const work = `/orgs/${NORTH.id}/work-orders`;
-  api.on({ [`GET ${work}`]: () => ({ items: [PUMP_CHECK, DRIP].map(workItem), total: 60 }) });
+  api.on({ [`GET ${work}`]: () => {
+    // The page of a technician reads its list to the end, so there the number has to be true.
+    const isOwn = new URLSearchParams(api.asked(`GET ${work}`).at(-1)).get('group') === 'AssignedToMe';
+    return { items: [PUMP_CHECK, DRIP].map(workItem), total: isOwn ? 2 : 60 };
+  } });
   api.on({ [`GET ${work}/assignees`]: () => ({ items: [CAN, ECE], total: 2 }) });
-  for (const one of [PUMP_CHECK, DRIP]) {
-    api.on({ [`GET ${work}/${one.id}`]: () => one, [`GET ${work}/${one.id}/history`]: () => ({ items: WORK_HISTORY, total: 60 }) });
+  for (const one of [PUMP_CHECK, DRIP, JOB]) {
+    api.on({
+      [`GET ${work}/${one.id}`]: () => one,
+      [`GET ${work}/${one.id}/history`]: () => ({ items: WORK_HISTORY, total: 60 }),
+      [`GET ${work}/${one.id}/time-entries`]: () => ({ items: [RUNNING, MEASURED, BY_HAND], total: 3 }),
+      [`GET ${work}/${one.id}/files`]: () => ({ items: FILES, total: FILES.length }),
+    });
     for (const { id } of one.files) {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
     }
   }
+  api.on({
+    [`GET /orgs/${NORTH.id}/dashboard`]: () => DASHBOARD,
+    [`GET /orgs/${NORTH.id}/activities`]: () => ({ items: ACTIVITIES, total: 60 }),
+    [`GET /orgs/${NORTH.id}/reports/work-orders`]: () => ({ ...REPORT, rows: { ...REPORT.rows, total: 60 } }),
+  });
   const assets = `/orgs/${NORTH.id}/assets`;
   api.on({
     [`GET ${assets}`]: () => ({ items: ASSETS.map(itemOf), total: 60 }),

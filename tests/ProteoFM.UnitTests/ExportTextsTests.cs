@@ -1,0 +1,39 @@
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Reports;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.UnitTests;
+
+public sealed class ExportTextsTests
+{
+    private const int ColumnCount = 15;
+    private const int LongestSheetName = 31;
+
+    public static TheoryData<string> Languages => ["en", "tr", "de", "fr", "es"];
+
+    [Fact]
+    public void ThereAreTextsForTheLanguagesOfTheInterface()
+    {
+        Assert.Equal(5, ExportTexts.Languages.Count);
+        Assert.All(ExportTexts.Languages.Keys, language => Assert.True(Modules.Platform.Languages.IsSupported(language)));
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void EveryValueHasAName(string language)
+    {
+        var texts = ExportTexts.Languages[language];
+
+        Assert.Equal(ColumnCount, texts.Columns.Count);
+        Assert.Equal(Enum.GetValues<ExportFilter>(), texts.Filters.Keys.Order());
+        Assert.Equal(Enum.GetValues<WorkMeasure>(), texts.Measures.Keys.Order());
+        Assert.Equal(Enum.GetValues<WorkOrderStatus>(), texts.Statuses.Keys.Order());
+        Assert.Equal(Enum.GetValues<WorkPriority>(), texts.Priorities.Keys.Order());
+        Assert.Equal(WorkType.SystemKeys.Order(), texts.WorkTypes.Keys.Order());
+        Assert.All(
+            [.. texts.Columns, .. texts.Filters.Values, .. texts.Measures.Values, .. texts.Statuses.Values,
+                .. texts.Priorities.Values, .. texts.WorkTypes.Values, texts.Filter, texts.Value, texts.All, texts.Today],
+            text => Assert.False(string.IsNullOrWhiteSpace(text)));
+        Assert.All([texts.Sheet, texts.FilterSheet], name => Assert.InRange(name.Length, 1, LongestSheetName));
+    }
+}

@@ -1,0 +1,189 @@
+namespace ProteoFM.IntegrationTests.Support;
+
+/// <summary>
+/// Puts at least one record of an organization into every table that belongs to organizations. A new table gets its
+/// record here; without it the isolation tests fail. The work waits until 2099, so that no worker of another test takes it.
+/// </summary>
+internal static class IsolationSeed
+{
+    private const string Member = "(SELECT id FROM identity.memberships WHERE tenant_id = $1)";
+    private const string Person = "(SELECT user_id FROM identity.memberships WHERE tenant_id = $1)";
+    private const string Site = "(SELECT id FROM org.facilities WHERE tenant_id = $1)";
+
+    /// <summary>The organization still has only its first member and its first facility.</summary>
+    public static async Task FillAsync(TestOrganization organization)
+    {
+        foreach (var statement in Statements)
+        {
+            await organization.ExecuteAsync(statement, organization.Id);
+        }
+    }
+
+    private static readonly string[] Statements =
+    [
+        $"""
+        WITH department AS (
+            INSERT INTO org.departments (tenant_id, id, code, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'D', 'D', true, now(), 1) RETURNING id),
+        team AS (
+            INSERT INTO org.teams (tenant_id, id, facility_id, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), {Site}, 'T', true, now(), 1) RETURNING id),
+        location AS (
+            INSERT INTO org.locations (tenant_id, id, facility_id, kind, code, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), {Site}, 'Area', 'L', 'L', true, now(), 1)),
+        department_member AS (
+            INSERT INTO org.department_members (tenant_id, department_id, membership_id)
+            SELECT $1, id, {Member} FROM department)
+        INSERT INTO org.team_members (tenant_id, team_id, membership_id) SELECT $1, id, {Member} FROM team
+        """,
+        $"""
+        WITH category AS (
+            INSERT INTO org.asset_categories (tenant_id, id, code, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'C', 'C', true, now(), 1) RETURNING id),
+        definition AS (
+            INSERT INTO org.asset_attribute_definitions
+                (tenant_id, id, category_id, key, "group", label, type, options, is_required, position, is_active)
+            SELECT $1, gen_random_uuid(), id, 'k', 'Physical', 'K', 'Text', '{"{}"}', false, 0, true
+            FROM category RETURNING id),
+        asset AS (
+            INSERT INTO org.assets (tenant_id, id, facility_id, category_id, code, name, criticality, operating_status,
+                is_active, created_at, version)
+            SELECT $1, gen_random_uuid(), {Site}, id, 'A', 'A', 'Low', 'NotTracked', true, now(), 1
+            FROM category RETURNING id),
+        file AS (
+            INSERT INTO org.files (tenant_id, id, purpose, asset_id, name, content_type, size, created_by, created_at)
+            SELECT $1, gen_random_uuid(), 'Asset', id, 'F', 'application/pdf', 1, gen_random_uuid(), now() FROM asset),
+        label AS (
+            INSERT INTO org.asset_labels (tenant_id, id, asset_id, code, created_at)
+            SELECT $1, gen_random_uuid(), id, left(md5(random()::text), 10), now() FROM asset)
+        INSERT INTO org.asset_attribute_values (tenant_id, asset_id, definition_id, value)
+        SELECT $1, asset.id, definition.id, 'v' FROM definition, asset
+        """,
+        $$"""
+        WITH category AS (
+            INSERT INTO org.request_categories (tenant_id, id, name, priority, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'C', 'Low', true, now(), 1)),
+        code AS (
+            INSERT INTO org.closure_codes (tenant_id, id, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'C', true, now(), 1)),
+        template AS (
+            INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
+                is_active, created_at, version)
+            SELECT $1, gen_random_uuid(), 'T', 'T', 'D', id, 'Low', true, now(), 1
+            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'),
+        calendar AS (
+            INSERT INTO org.work_calendars (tenant_id, id, series_id, number, name, time_zone, hours, holidays,
+                created_at, version)
+            VALUES ($1, gen_random_uuid(), gen_random_uuid(), 1, 'C', 'UTC',
+                '[{"day":1,"fromMinute":0,"toMinute":60}]', '{}', now(), 1) RETURNING id),
+        policy AS (
+            INSERT INTO org.sla_policies (tenant_id, id, number, calendar_series_id, targets, pausing_reasons,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), 1, id, '[]', '{}', now(), 1 FROM calendar RETURNING id),
+        counter AS (INSERT INTO org.work_order_counters (tenant_id, year, last) VALUES ($1, 2026, 1)),
+        rules AS (
+            INSERT INTO org.escalation_rule_sets (tenant_id, id, levels, created_at, version)
+            VALUES ($1, gen_random_uuid(), '[]', now(), 1)),
+        work AS (
+            INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, postponed_until, facility_id,
+                work_type_id, priority, title, description, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), 2026, 1, false, 'Postponed', '2099-01-01Z', {{Site}}, id, 'Low', 'T', 'D',
+                gen_random_uuid(), now(), 1
+            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id),
+        period AS (
+            INSERT INTO org.sla_periods (tenant_id, id, work_order_id, policy_id, calendar_id, started_at, is_reopened,
+                priority, paused_time, next_escalation_at)
+            SELECT $1, gen_random_uuid(), work.id, policy.id, calendar.id, now(), false, 'Low', interval '0',
+                '2099-01-01Z'
+            FROM work, policy, calendar),
+        comment AS (
+            INSERT INTO org.work_order_comments (tenant_id, id, work_order_id, author_id, text, mentioned_ids, created_at)
+            SELECT $1, gen_random_uuid(), id, gen_random_uuid(), 'T', '{}', now() FROM work),
+        notification AS (
+            INSERT INTO org.notifications (tenant_id, id, user_id, work_order_id, kind, event_key, created_at)
+            SELECT $1, gen_random_uuid(), {{Person}}, id, 'Assigned', 'E', now() FROM work),
+        preference AS (
+            INSERT INTO org.notification_preferences (tenant_id, user_id, comments, mentions, overdue, status, email)
+            VALUES ($1, {{Person}}, true, true, true, true, false)),
+        recurrence AS (
+            INSERT INTO org.work_order_recurrences (tenant_id, id, source_id, number, mode, unit, every, anchor_on,
+                local_minute, latest_id, next_on, next_at, created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 1, 'Calendar', 'Day', 1, '2099-01-01', 0, id, '2099-01-01', '2099-01-01Z',
+                gen_random_uuid(), now() FROM work),
+        escalation AS (
+            INSERT INTO org.escalations (tenant_id, id, work_order_id, recipients, reason, actor_user_id, created_at)
+            SELECT $1, gen_random_uuid(), id, '{}', 'R', gen_random_uuid(), now() FROM work)
+        INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at)
+        SELECT $1, gen_random_uuid(), id, gen_random_uuid(), 'Timer', now() FROM work
+        """,
+        $"""
+        WITH provider AS (
+            INSERT INTO identity.auth_providers (tenant_id, id, kind, name, authority_key, settings, is_enabled,
+                revision, created_at)
+            VALUES ($1, gen_random_uuid(), 'Oidc', 'P', 'https://identity.example.test', '{"{}"}', false, 1, now())
+            RETURNING id),
+        domain AS (
+            INSERT INTO identity.auth_provider_domains (tenant_id, domain, provider_id, is_default)
+            SELECT $1, 'example.test', id, false FROM provider),
+        identity AS (
+            INSERT INTO identity.external_identities (tenant_id, id, user_id, provider_id, authority_key, subject_id,
+                created_at)
+            SELECT $1, gen_random_uuid(), {Person}, id, 'https://identity.example.test', 'S', now() FROM provider),
+        link AS (
+            INSERT INTO identity.identity_link_requests (tenant_id, id, provider_id, authority_key, subject_id,
+                created_at, expires_at)
+            SELECT $1, gen_random_uuid(), id, 'https://identity.example.test', 'L', now(), now() FROM provider)
+        INSERT INTO identity.sessions (tenant_id, id, user_id, key_hash, created_at, last_seen_at, expires_at)
+        SELECT $1, gen_random_uuid(), {Person}, sha256(gen_random_uuid()::text::bytea), now(), now(), now()
+        """,
+        $"""
+        WITH invitation AS (
+            INSERT INTO identity.invitations (tenant_id, id, email, normalized_email, status, invited_by_membership_id,
+                created_at, expires_at, version)
+            VALUES ($1, gen_random_uuid(), 'i@example.test', 'I@EXAMPLE.TEST', 'Pending', {Member}, now(), now(), 1)
+            RETURNING id),
+        invited AS (
+            INSERT INTO identity.invitation_grants (tenant_id, id, invitation_id, facility_id, role)
+            SELECT $1, gen_random_uuid(), id, {Site}, 'Planner' FROM invitation),
+        link AS (
+            INSERT INTO identity.join_links (tenant_id, id, facility_id, role, code_hash, created_at, expires_at,
+                max_uses, uses, version)
+            VALUES ($1, gen_random_uuid(), {Site}, 'Requester', sha256(gen_random_uuid()::text::bytea), now(), now(),
+                1, 1, 1) RETURNING id),
+        proof AS (
+            INSERT INTO identity.join_proofs (tenant_id, id, join_link_id, email, normalized_email, code_hash,
+                created_at, expires_at)
+            SELECT $1, gen_random_uuid(), id, 'j@example.test', 'J@EXAMPLE.TEST',
+                sha256(gen_random_uuid()::text::bytea), now(), now() FROM link)
+        INSERT INTO identity.join_requests (tenant_id, id, join_link_id, user_id, facility_id, role, email,
+            display_name, status, created_at, version)
+        SELECT $1, gen_random_uuid(), id, {Person}, {Site}, 'Requester', 'j@example.test', 'J', 'Approved', now(), 1
+        FROM link
+        """,
+        $"""
+        WITH event AS (
+            INSERT INTO platform.outbox (tenant_id, id, type, payload, deduplication_key, occurred_at, available_at,
+                attempts, processed_at)
+            VALUES ($1, gen_random_uuid(), 'isolation.seed', '{"{}"}', 'seed', now(), now(), 1, now()) RETURNING id),
+        delivery AS (
+            INSERT INTO platform.outbox_deliveries (tenant_id, message_id, consumer, delivered_at)
+            SELECT $1, id, 'seed', now() FROM event),
+        record AS (
+            INSERT INTO platform.idempotency_records (tenant_id, user_id, operation, key, request_hash, location,
+                created_at)
+            VALUES ($1, {Person}, 'seed', 'seed', sha256('seed'), '/', now()))
+        INSERT INTO platform.audit_events (tenant_id, id, action, subject_type, subject_id, details, occurred_at)
+        VALUES ($1, gen_random_uuid(), 'isolation.seed', 'seed', $1, '{"{}"}', now())
+        """,
+        $"""
+        WITH batch AS (
+            INSERT INTO org.import_batches (tenant_id, id, facility_id, created_by_membership_id, kind, file_hash,
+                mapping_hash, source_hash, status, row_count, valid_count, invalid_count, skipped_count, error_count,
+                created_at, version)
+            VALUES ($1, gen_random_uuid(), {Site}, {Member}, 'Locations', sha256('F'), sha256('M'), sha256('S'),
+                'Ready', 1, 1, 0, 0, 0, now(), 1) RETURNING id)
+        INSERT INTO org.import_rows (tenant_id, batch_id, position, status, data, issues)
+        SELECT $1, id, 1, 'New', '[]', '[]' FROM batch
+        """,
+    ];
+}
