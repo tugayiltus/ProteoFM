@@ -2,20 +2,22 @@ import { Button } from '@astryxdesign/core/Button';
 import { HStack } from '@astryxdesign/core/Stack';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { ReviewDialog } from './ReviewDialog';
 import { StepAnswer } from './StepAnswer';
 import { useStep } from './fulfilment';
 import type { WorkOrderDetails } from './workOrders';
 
 /** What the reviewer can do with finished work. The server never offers it to the person who did the work. */
-export function ReviewActions({ workOrder }: { workOrder: WorkOrderDetails }) {
+export function ReviewActions({ workOrder, isCurrent }: { workOrder: WorkOrderDetails; isCurrent: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<'return' | 'reopen' | null>(null);
   const step = useStep(workOrder);
+  useFocusAfter(open !== null || step.pending !== null);
   const { canReview, status } = workOrder;
   return (
     <>
-      <StepAnswer step={step} />
+      <StepAnswer step={step} isCurrent={isCurrent} />
       {canReview && status === 'PendingReview' && (
         <HStack gap={2} wrap="wrap">
           <Button variant="primary" label={t('fieldWork.close')} isLoading={step.pending === 'close'} onClick={() => step.send('close')} />

@@ -16,10 +16,12 @@ interface Props {
   send: (file: File) => Promise<unknown>;
   /** The server knows a file that is sent again, so a lost connection never leads to a second copy. */
   isRepeatable?: boolean;
+  /** Without it only the answer to the last file stays, so that a refusal is explained although nothing can be sent any more. */
+  isOffered?: boolean;
 }
 
 /** Chooses one file and sends it. A file that was refused stays chosen, so that it can be sent again. */
-export function Upload({ label, help, accept, send, isRepeatable = false }: Props) {
+export function Upload({ label, help, accept, send, isRepeatable = false, isOffered = true }: Props) {
   const { t } = useTranslation();
   const [file, setFile] = useState<File | null>(null);
   const upload = useMutation({ mutationFn: send, onSuccess: () => setFile(null) });
@@ -30,20 +32,24 @@ export function Upload({ label, help, accept, send, isRepeatable = false }: Prop
   return (
     <VStack gap={3}>
       <ProblemBanner error={upload.error} />
-      {isRepeatable && <Unconfirmed error={upload.error} />}
+      {isRepeatable && <Unconfirmed error={upload.error} canRepeat={isOffered} />}
       {upload.isSuccess && <Done text={t('files.saved')} />}
-      <FileInput
-        label={label}
-        description={help}
-        accept={accept}
-        maxSize={MAX_FILE_SIZE}
-        value={file}
-        onChange={choose}
-        isDisabled={upload.isPending}
-      />
-      <HStack>
-        <Button label={t('files.upload')} isDisabled={!file} isLoading={upload.isPending} onClick={() => file && upload.mutate(file)} />
-      </HStack>
+      {isOffered && (
+        <>
+          <FileInput
+            label={label}
+            description={help}
+            accept={accept}
+            maxSize={MAX_FILE_SIZE}
+            value={file}
+            onChange={choose}
+            isDisabled={upload.isPending}
+          />
+          <HStack>
+            <Button label={t('files.upload')} isDisabled={!file} isLoading={upload.isPending} onClick={() => file && upload.mutate(file)} />
+          </HStack>
+        </>
+      )}
     </VStack>
   );
 }

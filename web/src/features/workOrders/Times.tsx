@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -8,8 +9,9 @@ import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { TimeDialog } from './TimeDialog';
-import { canAddTime, minutesOf, useTimeEntries, type TimeEntryItem } from './fulfilment';
+import { canAddTime, minutesOf, useTimeEntries, useUnconfirmedTime, type TimeEntryItem } from './fulfilment';
 import type { WorkOrderDetails } from './workOrders';
 
 const CELL_WIDTH = 140;
@@ -20,7 +22,10 @@ export function Times({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { dateTimeIn } = useDates();
   const [isAdding, setIsAdding] = useState(false);
   const { data, error } = useTimeEntries(workOrder.id);
+  const [unconfirmed] = useUnconfirmedTime(workOrder.id);
+  useFocusAfter(isAdding);
   const { timeZone } = workOrder;
+  const canAdd = canAddTime(workOrder);
   return (
     <SettingsGroup title={t('fieldWork.times')} help={t('workOrders.dueHelp', { zone: timeZone })}>
       <ProblemBanner error={error} />
@@ -28,7 +33,7 @@ export function Times({ workOrder }: { workOrder: WorkOrderDetails }) {
       {data?.length === 0 && <Text color="secondary">{t('fieldWork.noTimes')}</Text>}
       {data && data.length > 0 && (
         <>
-          <Text>{t('fieldWork.total', { minutes: minutesOf(data) })}</Text>
+          <Text>{t('fieldWork.total', { count: minutesOf(data) })}</Text>
           <Table<TimeEntryItem & Record<string, unknown>>
             aria-label={t('fieldWork.times')}
             idKey="id"
@@ -60,7 +65,15 @@ export function Times({ workOrder }: { workOrder: WorkOrderDetails }) {
           />
         </>
       )}
-      {canAddTime(workOrder) && <HStack><Button label={t('fieldWork.addTime')} onClick={() => setIsAdding(true)} /></HStack>}
+      {unconfirmed && !isAdding && (
+        <Banner
+          status="warning"
+          container="card"
+          title={t(canAdd ? 'fieldWork.timeUnconfirmed' : 'fieldWork.unconfirmedEnded')}
+          endContent={canAdd && <Button label={t('fieldWork.sendAgain')} onClick={() => setIsAdding(true)} />}
+        />
+      )}
+      {canAdd && !unconfirmed && <HStack><Button label={t('fieldWork.addTime')} onClick={() => setIsAdding(true)} /></HStack>}
       {isAdding && <TimeDialog workOrder={workOrder} onClose={() => setIsAdding(false)} />}
     </SettingsGroup>
   );

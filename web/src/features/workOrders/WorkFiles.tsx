@@ -54,15 +54,14 @@ export function WorkFiles({ workOrder }: { workOrder: WorkOrderDetails }) {
           ))}
         </List>
       )}
-      {canAddFile(workOrder) && (
-        <Upload
-          label={t('files.choose')}
-          help={t('files.help', { size: writeSize(MAX_FILE_SIZE) })}
-          accept={DOCUMENT_TYPES}
-          send={send}
-          isRepeatable
-        />
-      )}
+      <Upload
+        label={t('files.choose')}
+        help={t('files.help', { size: writeSize(MAX_FILE_SIZE) })}
+        accept={DOCUMENT_TYPES}
+        send={send}
+        isRepeatable
+        isOffered={canAddFile(workOrder)}
+      />
     </SettingsGroup>
   );
 }

@@ -2,11 +2,11 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
-import { sendOnce } from '../../api/sendOnce';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
+import { useSendWork } from './fulfilment';
 import { useRefreshWorkOrders, type WorkOrderDetails } from './workOrders';
 
 const ADDRESSES = {
@@ -22,6 +22,7 @@ export function ReviewDialog({ workOrder: { id, title, version: shownVersion }, 
   const formId = useId();
   const orgId = useOrgId();
   const refresh = useRefreshWorkOrders();
+  const send = useSendWork();
   // A second try has to be the same request, also when the page behind has been read again.
   const [version] = useState(shownVersion);
   const form = useForm({
@@ -29,8 +30,7 @@ export function ReviewDialog({ workOrder: { id, title, version: shownVersion }, 
     required: ['reason'],
     submit: async ({ reason }) => {
       const body = { version, reason: reason.trim() };
-      await sendOnce([orgId, id, step, body], (headers) => unwrap(api.POST(ADDRESSES[step], { params: { path: { orgId, id } }, body, headers })));
-      await refresh();
+      await send([orgId, id, step, body], (headers) => unwrap(api.POST(ADDRESSES[step], { params: { path: { orgId, id } }, body, headers })));
       onClose();
     },
   });

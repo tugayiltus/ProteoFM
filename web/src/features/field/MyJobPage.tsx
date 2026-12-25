@@ -11,7 +11,10 @@ import { MY_JOBS_ADDRESS } from '../workOrders/fulfilment';
 import { useWorkOrder, workOrderAddress } from '../workOrders/workOrders';
 import { JobActions } from './JobActions';
 
-/** One piece of work for the technician who does it, made for a phone: first what to do now, then the facts. */
+/**
+ * One piece of work for the technician who does it, made for a phone: first what to do now, then the facts.
+ * Every part stays when the work goes to somebody else, because it explains why the last change was refused.
+ */
 export default function MyJobPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();
@@ -20,7 +23,7 @@ export default function MyJobPage() {
     <Page title={data?.title ?? t('fieldWork.title')} actions={<Link href={MY_JOBS_ADDRESS}>{t('fieldWork.all')}</Link>}>
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
-      {data?.canWork && <JobActions workOrder={data} />}
+      {data && <JobActions workOrder={data} isCurrent={!error} />}
       {data && !data.canWork && (
         <Banner
           status="info"
@@ -29,7 +32,7 @@ export default function MyJobPage() {
           endContent={<Button label={t('fieldWork.openWorkOrder')} href={workOrderAddress(id)} />}
         />
       )}
-      {data?.canWork && <Details workOrder={data} />}
+      {data && <Details workOrder={data} />}
     </Page>
   );
 }

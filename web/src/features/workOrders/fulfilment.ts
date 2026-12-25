@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { api, readAll, unwrap } from '../../api/client';
+import { api, ApiError, readAll, unwrap } from '../../api/client';
 import { isPassing } from '../../api/queries';
 import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
+import { useKept } from '../../shell/useKept';
 import { useOrgId } from '../assets/assets';
 import { fileBody } from '../files/files';
 import { PRIORITIES } from '../workCatalog/workCatalog';
@@ -66,15 +67,47 @@ export function useWorkFiles(id: string) {
   });
 }
 
+/** Sends a change once and reads the work again. After a failure too, because the change can have arrived. */
+export function useSendWork() {
+  const refresh = useRefreshWorkOrders();
+  return async (...[content, send]: Parameters<typeof sendOnce>) => {
+    try {
+      await sendOnce(content, send);
+    } catch (error) {
+      void refresh();
+      throw error;
+    }
+
+    await refresh();
+  };
+}
+
+const REFUSED_STATUSES = [409, 422];
+const IN_PROGRESS = 'idempotency.in_progress';
+const WRONG_CONTENT = 'validation.failed';
+
+/**
+ * Whether the answer to a repeated request proves that the first one was not carried out. Wrong content was wrong the first time too,
+ * and the server looks for the key before it refuses for another reason. It proves nothing when the server does not get that far,
+ * because the session has ended, the person may not do this any more or has to wait.
+ */
+export const isSettled = (error: unknown) => error instanceof ApiError && error.code !== IN_PROGRESS
+  && (error.code === WRONG_CONTENT || REFUSED_STATUSES.includes(error.status));
+
+interface UnconfirmedTime { values: { startedAt: string; endedAt: string; note: string } }
+
+/** Time that was sent and whose answer is missing. It outlives its dialog, so that the same time is never entered again by mistake. */
+export const useUnconfirmedTime = (id: string) => useKept<UnconfirmedTime>(useOrgId(), 'time', id);
+
 export function useSendFile(id: string) {
   const orgId = useOrgId();
-  const refresh = useRefreshWorkOrders();
-  return (file: File) => sendOnce([orgId, id, 'file', file.name, file.type, file.size, file.lastModified], (key) => {
+  const sendWork = useSendWork();
+  return (file: File) => sendWork([orgId, id, 'file', file.name, file.type, file.size, file.lastModified], (key) => {
     const { headers, ...body } = fileBody(file);
     return unwrap(api.POST('/api/v1/orgs/{orgId}/work-orders/{id}/files', {
       params: { path: { orgId, id }, query: { name: file.name } }, ...body, headers: { ...headers, ...key },
     }));
-  }).finally(refresh);
+  });
 }
 
 const STEPS = {
@@ -89,18 +122,20 @@ export type Step = keyof typeof STEPS;
 export function useStep({ id, version }: WorkOrderDetails) {
   const orgId = useOrgId();
   const refresh = useRefreshWorkOrders();
-  const { mutate, isPending, isSuccess, error, variables } = useMutation({
+  const { mutate, isPending, isSuccess, error, variables, submittedAt } = useMutation({
     mutationFn: (sent: { step: Step; version: number }) => sendOnce([orgId, id, sent], (headers) => (
       unwrap(api.POST(STEPS[sent.step], { params: { path: { orgId, id } }, body: { version: sent.version }, headers }))
     )),
     onSettled: refresh,
   });
-  // The work has changed since, so the page shows what became of the lost request.
-  const isAnswered = isPassing(error) && variables?.version !== version;
+  // The work has changed since, by this request or by somebody else. The same request cannot be sent any more.
+  const isOvertaken = isPassing(error) && variables?.version !== version;
   return {
     send: (step: Step) => mutate({ step, version }),
     pending: isPending ? variables.step : null,
     isSuccess,
-    error: isAnswered ? null : error,
+    error,
+    isOvertaken,
+    submittedAt,
   };
 }

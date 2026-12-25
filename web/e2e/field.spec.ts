@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { problem } from '../test/fakeApi';
 import { NORTH } from '../test/people';
 import { CLOSURE_CODES } from '../test/workCatalog';
-import { JOB, workItem } from '../test/workOrders';
+import { BY_HAND, JOB, workItem } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const PHONE = { width: 360, height: 740 };
@@ -61,8 +62,9 @@ test('after a lost connection the work is started once', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByText('Your changes are saved.')).toBeVisible();
   await expect(page.getByText(UNCONFIRMED)).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1, name: JOB.title })).toBeFocused();
   const sent = api.calls.filter(({ route }) => route === start).map(({ headers }) => headers.get('Idempotency-Key'));
-  expect(lostKeys[0]).toBeTruthy();
+  expect(lostKeys[0]).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
   expect(sent).toEqual([lostKeys[0]]);
 });
 
@@ -111,4 +113,38 @@ test('the dialog for time fits on a phone', async ({ page }) => {
   await page.getByRole('button', { name: 'Add time' }).click();
   await expect(page.getByRole('dialog', { name: 'Add time' })).toBeVisible();
   await expectUsable(page);
+});
+
+test('time without an answer stays on a phone until it is sent again', async ({ page }) => {
+  const add = `POST ${WORK}/${JOB.id}/time-entries`;
+  const api = server().on({ [add]: () => problem(503, 'storage.unavailable') });
+  await open(page, PAGE, api);
+  await page.getByRole('button', { name: 'Add time' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add time' });
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog.getByText(/^It is not certain that this time was saved/)).toBeVisible();
+  await expectUsable(page);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+  await expectUsable(page);
+
+  api.on({ [add]: () => BY_HAND });
+  await page.getByRole('button', { name: 'Send it again' }).click();
+  await dialog.getByRole('button', { name: 'Send it again' }).click();
+  await expect(dialog).toBeHidden();
+  const [first, second] = api.sent(add);
+  expect(second).toEqual(first);
+});
+
+test('a phone without a connection says so instead of loading for ever', async ({ page, context }) => {
+  // Both pages are loaded before the connection breaks, but not the other work.
+  await open(page, PAGE, server());
+  await page.getByRole('link', { name: 'All my jobs' }).click();
+  const other = page.getByRole('list', { name: 'My jobs' }).getByRole('link').first();
+  await expect(other).toBeVisible();
+  await page.route('**/api/v1/**', (route) => route.abort('internetdisconnected'));
+  await context.setOffline(true);
+  await other.click();
+  await expect(page.getByRole('alert').filter({ hasText: 'There is no connection to the server.' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' }).first()).toBeVisible();
 });

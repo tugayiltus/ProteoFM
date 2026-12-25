@@ -177,6 +177,23 @@ test('a new due date counts at the site', async () => {
   expect(Date.parse((server.sent(change)[0] as { dueAt: string }).dueAt)).toBe(Date.parse('2027-01-05T05:15:00Z'));
 });
 
+test('a due date at which the clocks change is refused at the field', async () => {
+  const change = `PUT ${ONE}`;
+  const timeZone = 'Europe/Berlin';
+  const server = work({
+    [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, timeZone, dueAt: '2027-10-31T08:30:00Z' }),
+    [`GET ${ORG}/locations/tree`]: () => TREE.map((item) => ({ ...item, timeZone })),
+  });
+  const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
+  const time = await screen.findByDisplayValue(/9:30/);
+  await app.user.clear(time);
+  await app.user.type(time, '2:30 AM');
+  await app.user.tab();
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(await screen.findByText(/^The clocks change at this time/)).toBeInTheDocument();
+  expect(server.sent(change)).toEqual([]);
+});
+
 test('an estimate that is no whole number is not sent', async () => {
   const server = work();
   const app = await openApp(`/work-orders/${PUMP_CHECK.id}/edit`, server);
@@ -445,6 +462,37 @@ test.each([
   await user.click(dialog.getByRole('button', { name }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: 4, reason: 'The photo is missing.' }]));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+
+test.each([
+  ['PendingReview', 'Return the work', 'return'],
+  ['Closed', 'Reopen the work', 'reopen'],
+] as const)('%s work without an answer goes back with the same key', async (status, name, step) => {
+  const route = `POST ${ONE}/${step}`;
+  let current: object = { ...FINISHED, status };
+  const server = work({
+    [`GET ${ONE}`]: () => current,
+    [route]: () => {
+      throw new TypeError('The connection is lost');
+    },
+  });
+  const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
+  await user.click(await screen.findByRole('button', { name }));
+  const dialog = within(await screen.findByRole('dialog', { name }));
+  await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The pump leaks again.');
+  await user.click(dialog.getByRole('button', { name }));
+  await dialog.findByText(/^It is not certain that this was saved/);
+
+  server.on({ [route]: () => {
+    current = { ...FINISHED, status: 'InProgress', canReview: false, version: 5 };
+    return current;
+  } });
+  await user.click(dialog.getByRole('button', { name }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  const [first, second] = server.calls.filter((call) => call.route === route).map(({ headers }) => headers.get('Idempotency-Key'));
+  expect(first).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+  expect(second).toBe(first);
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
 });
 
 test('whoever may not review gets no review button', async () => {

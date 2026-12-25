@@ -176,7 +176,7 @@ export default function WorkOrderPage() {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && <ClaimButton workOrder={data} isOffered={data.canClaim && !error} />}
-      {data && <ReviewActions workOrder={data} />}
+      {data && <ReviewActions workOrder={data} isCurrent={!error} />}
       {data && <Details workOrder={data} />}
       {data && open === 'assign' && <AssignDialog workOrder={data} onClose={close} />}
       {data && open === 'cancel' && <CancelDialog workOrder={data} onClose={close} />}
