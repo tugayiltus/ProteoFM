@@ -24,7 +24,8 @@ export function createQueryClient(): QueryClient {
     queryCache: new QueryCache({ onError }),
     mutationCache: new MutationCache({ onError }),
     defaultOptions: {
-      queries: { retry: (count, error) => count < 1 && isPassing(error), retryDelay: RETRY_DELAY_MS },
+      // Without a connection a question would wait in silence too, and its page would load for ever. It is asked again later.
+      queries: { networkMode: 'always', refetchOnReconnect: true, retry: (count, error) => count < 1 && isPassing(error), retryDelay: RETRY_DELAY_MS },
       // Without a connection a change would wait in silence. It must fail at once, so that nobody takes it for saved.
       mutations: { networkMode: 'always' },
     },
