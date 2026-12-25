@@ -6,6 +6,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
@@ -53,6 +54,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
 
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
+
+    public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
 
     public DbSet<WorkOrderCounter> WorkOrderCounters => Set<WorkOrderCounter>();
 
@@ -143,6 +150,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<OutboxMessage>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<OutboxDelivery>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MemberProfile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkOrderComment>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Notification>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<NotificationPreference>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Membership>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<UserSession>().HasQueryFilter(row => row.TenantId == TenantId);
     }

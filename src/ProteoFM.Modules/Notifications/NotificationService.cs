@@ -1,0 +1,136 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Modules.Notifications;
+
+/// <summary>
+/// A notification as its person reads it. Only the kind and the times are left when the person may not see the work
+/// any more.
+/// </summary>
+/// <param name="ActorName">Who caused it. Null for the system and for somebody who is not a member any more.</param>
+/// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
+public sealed record NotificationItem(
+    Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
+    DateTimeOffset CreatedAt, DateTimeOffset? ReadAt);
+
+public sealed record UnreadCount(int Count);
+
+/// <summary>Reads and marks the notifications of the signed-in person, and keeps their preferences.</summary>
+public sealed class NotificationService(
+    ProteoDbContext context, OrganizationAccess organization, WorkOrderReader workOrders, NotificationAccess access,
+    TimeProvider clock)
+{
+    /// <summary>The latest first.</summary>
+    public Task<Page<NotificationItem>> ListAsync(
+        ActiveSession active, bool unreadOnly, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return organization.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var rows = Of(active).AsNoTracking().Where(row => !unreadOnly || row.ReadAt == null);
+            var found = await rows.OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
+                .Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            return new Page<NotificationItem>(
+                await DescribeAsync(found, grants, active.UserId, token), await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    public Task<UnreadCount> CountUnreadAsync(ActiveSession active, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return organization.ExecuteForMemberAsync(
+            active, async (_, token) => new UnreadCount(await Unread(active).CountAsync(token)), cancellationToken);
+    }
+
+    /// <summary>Marks one notification. A repeat changes nothing.</summary>
+    public Task MarkReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return organization.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            if (!await Of(active).AnyAsync(row => row.Id == id, token))
+            {
+                throw new RejectedException(RejectionKind.NotFound, "not_found");
+            }
+
+            return await MarkAsync(Unread(active).Where(row => row.Id == id), token);
+        }, cancellationToken);
+    }
+
+    public Task MarkAllReadAsync(ActiveSession active, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return organization.ExecuteForMemberAsync(
+            active, (_, token) => MarkAsync(Unread(active), token), cancellationToken);
+    }
+
+    public Task<NotificationPreferences> ReadPreferencesAsync(ActiveSession active, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return organization.ExecuteForMemberAsync(
+            active, (_, token) => access.PreferencesOfAsync(active.UserId, token), cancellationToken);
+    }
+
+    /// <summary>Saves the complete choice. The last of two changes at the same time counts.</summary>
+    public Task<NotificationPreferences> UpdatePreferencesAsync(
+        ActiveSession active, NotificationPreferences preferences, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(preferences);
+        return organization.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            await context.Database.ExecuteSqlAsync(
+                $"""
+                INSERT INTO org.notification_preferences
+                    (tenant_id, user_id, comments, mentions, overdue, status, email)
+                VALUES ({active.TenantId}, {active.UserId}, {preferences.Comments}, {preferences.Mentions},
+                    {preferences.Overdue}, {preferences.Status}, {preferences.Email})
+                ON CONFLICT (tenant_id, user_id) DO UPDATE SET comments = excluded.comments,
+                    mentions = excluded.mentions, overdue = excluded.overdue, status = excluded.status,
+                    email = excluded.email
+                """, token);
+            return preferences;
+        }, cancellationToken);
+    }
+
+    private IQueryable<Notification> Of(ActiveSession active) =>
+        context.Notifications.Where(row => row.UserId == active.UserId);
+
+    private IQueryable<Notification> Unread(ActiveSession active) => Of(active).Where(row => row.ReadAt == null);
+
+    private Task<int> MarkAsync(IQueryable<Notification> rows, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        return rows.ExecuteUpdateAsync(row => row.SetProperty(item => item.ReadAt, now), cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<NotificationItem>> DescribeAsync(
+        List<Notification> rows, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+    {
+        var ids = rows.Select(row => row.WorkOrderId).ToList();
+        var work = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is null
+            ? []
+            : await workOrders.Visible(grants, userId).AsNoTracking().Where(row => ids.Contains(row.Id))
+                .ToDictionaryAsync(row => row.Id, cancellationToken);
+        var requests = await context.RequestsOf(userId).AsNoTracking().Where(row => ids.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, cancellationToken);
+        var actorIds = rows.Select(row => row.ActorId).ToList();
+        var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
+            .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
+        return
+        [
+            .. rows.Select(row =>
+            {
+                var found = (NotificationAccess.IsForRequester(row.Kind) ? requests : work)
+                    .GetValueOrDefault(row.WorkOrderId);
+                var actor = found is not null && row.ActorId is { } id ? actors.GetValueOrDefault(id) : null;
+                return new NotificationItem(
+                    row.Id, row.Kind, actor, found?.Id, found?.Number, found?.Title, row.CreatedAt, row.ReadAt);
+            }),
+        ];
+    }
+}

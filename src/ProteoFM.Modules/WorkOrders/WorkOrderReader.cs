@@ -70,7 +70,7 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 public sealed record WorkOrderDetails(
     Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, Guid FacilityId, string TimeZone, Guid? LocationId,
     IReadOnlyList<string> Place, AssetReference? Asset, NamedReference? Category, WorkTypeReference WorkType,
-    WorkPriority Priority, string Title, string Description, DateTimeOffset? DueAt, int? EstimateMinutes,
+    WorkPriority Priority, string Title, string Description, DateTimeOffset? DueAt, int? EstimateMinutes, DateTimeOffset? RemindAt,
     PersonItem? Assignee, NamedReference? Team, NamedReference? Department, string? CreatedByName,
     DateTimeOffset CreatedAt, DateTimeOffset? DecidedAt, string? RequesterMessage, string? InternalNote,
     string? CancelReason, HoldReason? HoldReason, string? HoldNote, string? Solution, NamedReference? ClosureCode,
@@ -253,7 +253,7 @@ public sealed class WorkOrderReader(
         return new WorkOrderDetails(
             row.Id, row.Number, row.IsRequest, row.Status, row.FacilityId, zone, row.LocationId,
             [.. paths[place].Select(step => step.Name)], asset, category, type, row.Priority, row.Title, row.Description,
-            row.DueAt, row.EstimateMinutes, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
+            row.DueAt, row.EstimateMinutes, row.RemindAt, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
             row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote,
             row.Solution, closureCode, row.SubmittedAt, row.ReviewNote, row.PostponedUntil, row.ClosedAt, evidence, files,
             await ReadSlaAsync(row.Id, cancellationToken),

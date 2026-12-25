@@ -95,7 +95,9 @@
     "scan": "Escanear una etiqueta",
     "requests": "Mis solicitudes",
     "approvals": "Aprobaciones",
-    "workOrders": "Órdenes de trabajo"
+    "workOrders": "Órdenes de trabajo",
+    "notifications": "Notificaciones",
+    "preferences": "Ajustes de notificaciones"
   },
   "home": {
     "title": "Resumen",
@@ -677,7 +679,9 @@
     "file_too_large": "Este archivo es demasiado grande. El máximo es de 20 MB.",
     "file_type": "Este archivo no se puede usar. Elija una imagen JPEG, PNG o WebP o un documento PDF.",
     "storage_unavailable": "Los archivos no están disponibles en este momento. Inténtelo más tarde.",
-    "label_revoked": "Esta etiqueta ya no es válida. Pida una nueva."
+    "label_revoked": "Esta etiqueta ya no es válida. Pida una nueva.",
+    "comment_too_many_mentions": "Mencione a 20 personas como máximo.",
+    "comment_wrong_mention": "Solo se puede mencionar a personas que pueden ver este trabajo. Elija de nuevo."
   },
   "assets": {
     "title": "Activos",
@@ -1109,6 +1113,54 @@
     "bulkRefused_many": "No se cambiaron {{count}} registros.",
     "bulkRefused_other": "No se cambiaron {{count}} registros.",
     "oneSite": "Para asignar, elija trabajos de un solo sitio.",
-    "slaRecalculated": "Plazo calculado de nuevo"
+    "slaRecalculated": "Plazo calculado de nuevo",
+    "remind": "Recordatorio",
+    "remindHelp": "Quien hace el trabajo recibe un aviso a esta hora.",
+    "commented": "Comentario escrito"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "readAll": "Marcar todo como leído",
+    "unreadOnly": "Solo no leídas",
+    "none": "No tiene notificaciones.",
+    "what": "Qué ha pasado",
+    "work": "Trabajo",
+    "when": "Cuándo",
+    "state": "Estado",
+    "read": "Leída",
+    "unread": "No leída",
+    "markRead": "Marcar como leída",
+    "hidden": "Ya no puede ver este trabajo.",
+    "kind": {
+      "Assigned": "Se le ha asignado un trabajo",
+      "RequestApproved": "Su solicitud fue aprobada",
+      "RequestRejected": "Su solicitud fue rechazada",
+      "Submitted": "Un trabajo espera su revisión",
+      "Returned": "Su trabajo fue devuelto",
+      "Closed": "Su trabajo fue cerrado",
+      "Reopened": "Un trabajo se ha abierto de nuevo",
+      "Cancelled": "Su trabajo fue cancelado",
+      "Commented": "Hay un comentario nuevo",
+      "Mentioned": "Le han mencionado en un comentario",
+      "Reminder": "Recordatorio",
+      "Escalated": "Un plazo prometido necesita atención"
+    }
+  },
+  "preferences": {
+    "title": "Ajustes de notificaciones",
+    "events": "De qué quiere enterarse",
+    "eventsHelp": "Desactive lo que no necesite. Cada cambio se guarda enseguida.",
+    "comments": "Comentarios",
+    "commentsHelp": "Alguien escribe un comentario en su trabajo.",
+    "mentions": "Menciones",
+    "mentionsHelp": "Alguien le menciona en un comentario.",
+    "overdue": "Retrasos y recordatorios",
+    "overdueHelp": "Llega un recordatorio, o un plazo prometido se acerca o ha pasado.",
+    "status": "Cambios de estado",
+    "statusHelp": "Un trabajo se asigna, se aprueba, se devuelve, se cierra o se cancela.",
+    "ways": "Cómo se le informa",
+    "waysHelp": "Las notificaciones siempre están en ProteoFM.",
+    "email": "También por correo electrónico",
+    "emailHelp": "Recibe un correo por cada notificación activada."
   }
 }

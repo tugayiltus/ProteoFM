@@ -160,5 +160,16 @@
   "org.time_entries.kind": "Timer was measured, Manual was entered by hand.",
   "org.time_entries.ended_at": "Empty while the timer runs.",
   "org.time_entries.minutes": "Whole minutes, set together with the end.",
-  "org.work_order_counters": "The last number of an organization in a year. The row lock makes numbers wait for each other."
+  "org.work_order_counters": "The last number of an organization in a year. The row lock makes numbers wait for each other.",
+  "org.work_orders.remind_at": "When the worker reminds the assigned person, or else the planners.",
+  "org.work_orders.reminded_at": "When the reminder was handled. A new time for the reminder empties it.",
+  "org.work_order_comments": "What people wrote about a work order. A comment never changes and never reaches the portal.",
+  "org.work_order_comments.mentioned_ids": "The memberships of the people the comment names, at most 20.",
+  "org.notifications": "One row for each person and event. It holds no text, because the text is made from the present state and rights. A person reads only their own rows.",
+  "org.notifications.kind": "Why the person is told. It decides about the text, the preference and the link.",
+  "org.notifications.event_key": "Names the event. Unique for each person, so a second delivery adds nothing.",
+  "org.notifications.actor_id": "The user who caused the event. Empty for the system.",
+  "org.notification_preferences": "What a person wants to be told in one organization. Without a row everything is on. A person reads only their own row.",
+  "org.notification_preferences.overdue": "Reminders, and promised times that come near or are over.",
+  "org.notification_preferences.email": "Whether each notification also goes out by mail."
 }

@@ -15,6 +15,7 @@ using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
@@ -42,6 +43,9 @@ public static class ModuleServices
             migrationsAssembly));
         services.AddScoped<ITenantSession, TenantSession>();
         services.AddScoped<EventRecorder>();
+        services.AddScoped<Notifier>();
+        services.AddScoped<WorkOrderAccess>();
+        services.AddScoped<NotificationAccess>();
         services.AddScoped<IdempotencyGuard>();
         services.AddScoped<DeadLetterService>();
         services.AddScoped<TenantBootstrapper>();
@@ -150,6 +154,8 @@ public static class ModuleServices
             .AddScoped<WorkOrderService>()
             .AddScoped<AssignmentService>()
             .AddScoped<BulkService>()
+            .AddScoped<CommentService>()
+            .AddScoped<NotificationService>()
             .AddScoped<TemplateService>()
             .AddScoped<AssetReader>()
             .AddScoped<AssetService>()
@@ -165,7 +171,8 @@ public static class ModuleServices
 
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
-        services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>();
+        services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
+            .AddSingleton<ReminderSweep>();
 
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
@@ -182,6 +189,8 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, InvitationMail>()
             .AddScoped<IOutboxConsumer, JoinProofMail>()
             .AddScoped<IOutboxConsumer, JoinApprovedMail>()
+            .AddScoped<IOutboxConsumer, NotificationDelivery>()
+            .AddScoped<IOutboxConsumer, NotificationMail>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();
     }
 

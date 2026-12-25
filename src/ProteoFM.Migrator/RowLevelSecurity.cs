@@ -437,4 +437,46 @@ internal static class RowLevelSecurity
         GRANT SELECT, UPDATE (priority, response_due_at, responded_at, resolution_due_at, paused_at, paused_time,
             ended_at, outcome) ON org.sla_periods TO proteofm_worker;
         """;
+
+    /// <summary>
+    /// A comment never changes. A person reads and marks only their own notifications and keeps only their own
+    /// preferences. The worker writes the notifications, finds the reminders of every tenant and handles each one
+    /// inside its own tenant.
+    /// </summary>
+    public const string Notifications =
+        """
+        ALTER TABLE org.work_order_comments ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_comments FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_comments
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.work_order_comments TO proteofm_api;
+
+        ALTER TABLE org.notifications ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.notifications TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, UPDATE (read_at) ON org.notifications TO proteofm_api;
+        GRANT SELECT, INSERT ON org.notifications TO proteofm_worker;
+
+        ALTER TABLE org.notification_preferences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.notification_preferences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.notification_preferences TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.notification_preferences FOR SELECT TO proteofm_worker
+            USING (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (comments, mentions, overdue, status, email)
+            ON org.notification_preferences TO proteofm_api;
+        GRANT SELECT ON org.notification_preferences TO proteofm_worker;
+
+        CREATE POLICY worker_reminders ON org.work_orders FOR SELECT TO proteofm_worker
+            USING (remind_at IS NOT NULL AND reminded_at IS NULL);
+        GRANT UPDATE (remind_at, reminded_at) ON org.work_orders TO proteofm_api;
+        GRANT UPDATE (reminded_at) ON org.work_orders TO proteofm_worker;
+        GRANT SELECT ON org.team_members, org.department_members TO proteofm_worker;
+        GRANT INSERT ON platform.outbox TO proteofm_worker;
+        """;
 }

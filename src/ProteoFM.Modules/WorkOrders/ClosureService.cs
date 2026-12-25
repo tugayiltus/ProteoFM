@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 
@@ -16,19 +17,19 @@ public sealed record WorkOrderReturn([property: JsonRequired] int Version, strin
 /// <summary>Decides about delivered work. Nobody decides about work in which they had a part.</summary>
 public sealed class ClosureService(
     WorkOrderService workOrders, WorkOrderReader reader, AssignmentRules rules, EventRecorder events,
-    SlaClock slaClock, TimeProvider clock)
+    SlaClock slaClock, Notifier notifier, TimeProvider clock)
 {
     public Task<WorkOrderDetails> CloseAsync(
         ActiveSession active, Guid id, WorkOrderStep step, WriteKey? key, string location,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(step);
-        return ReviewAsync(active, id, step.Version, WorkOrderAction.Close, key, location, (row, _) =>
+        return ReviewAsync(active, id, step.Version, WorkOrderAction.Close, key, location, (row, token) =>
         {
             row.Status = WorkOrderStatus.Closed;
             row.ClosedAt = clock.GetUtcNow();
             Record(row, "work_order.closed", "asset.work_closed", active.UserId);
-            return Task.CompletedTask;
+            return notifier.NotifyAssigneeAsync(row, NotificationKind.Closed, active.UserId, token);
         }, cancellationToken);
     }
 
@@ -38,13 +39,13 @@ public sealed class ClosureService(
         CancellationToken cancellationToken)
     {
         var reason = ReasonOf(request);
-        return ReviewAsync(active, id, request.Version, WorkOrderAction.Return, key, location, (row, _) =>
+        return ReviewAsync(active, id, request.Version, WorkOrderAction.Return, key, location, (row, token) =>
         {
             row.Status = WorkOrderStatus.InProgress;
             row.ReviewNote = reason;
             row.RoundStartedAt = clock.GetUtcNow();
             events.Audit("work_order.returned", WorkOrder.Subject, id, active.UserId);
-            return Task.CompletedTask;
+            return notifier.NotifyAssigneeAsync(row, NotificationKind.Returned, active.UserId, token);
         }, cancellationToken);
     }
 
@@ -67,6 +68,7 @@ public sealed class ClosureService(
             row.ClosedAt = null;
             await slaClock.StartAsync(row, isReopened: true, token);
             Record(row, "work_order.reopened", "asset.work_reopened", active.UserId);
+            await notifier.NotifyAssigneeAsync(row, NotificationKind.Reopened, active.UserId, token);
         }, cancellationToken);
     }
 

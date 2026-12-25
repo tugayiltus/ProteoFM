@@ -95,7 +95,9 @@
     "scan": "Scanner une étiquette",
     "requests": "Mes demandes",
     "approvals": "Approbations",
-    "workOrders": "Ordres de travail"
+    "workOrders": "Ordres de travail",
+    "notifications": "Notifications",
+    "preferences": "Réglages des notifications"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -677,7 +679,9 @@
     "file_too_large": "Ce fichier est trop volumineux. Le maximum est de 20 Mo.",
     "file_type": "Ce fichier ne peut pas être utilisé. Choisissez une image JPEG, PNG ou WebP ou un document PDF.",
     "storage_unavailable": "Les fichiers ne sont pas disponibles pour le moment. Réessayez plus tard.",
-    "label_revoked": "Cette étiquette n'est plus valable. Demandez-en une nouvelle."
+    "label_revoked": "Cette étiquette n'est plus valable. Demandez-en une nouvelle.",
+    "comment_too_many_mentions": "Mentionnez 20 personnes au plus.",
+    "comment_wrong_mention": "Seules les personnes qui peuvent voir ce travail peuvent être mentionnées. Choisissez à nouveau."
   },
   "assets": {
     "title": "Équipements",
@@ -1109,6 +1113,54 @@
     "bulkRefused_many": "{{count}} enregistrements n’ont pas été modifiés.",
     "bulkRefused_other": "{{count}} enregistrements n’ont pas été modifiés.",
     "oneSite": "Pour attribuer, choisissez les travaux d’un seul site.",
-    "slaRecalculated": "Délai recalculé"
+    "slaRecalculated": "Délai recalculé",
+    "remind": "Rappel",
+    "remindHelp": "La personne qui fait le travail est informée à ce moment.",
+    "commented": "Commentaire écrit"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "readAll": "Tout marquer comme lu",
+    "unreadOnly": "Non lues seulement",
+    "none": "Vous n’avez aucune notification.",
+    "what": "Ce qui s’est passé",
+    "work": "Travail",
+    "when": "Quand",
+    "state": "État",
+    "read": "Lue",
+    "unread": "Non lue",
+    "markRead": "Marquer comme lue",
+    "hidden": "Vous ne pouvez plus voir ce travail.",
+    "kind": {
+      "Assigned": "Un travail vous a été attribué",
+      "RequestApproved": "Votre demande a été approuvée",
+      "RequestRejected": "Votre demande a été refusée",
+      "Submitted": "Un travail attend votre contrôle",
+      "Returned": "Votre travail a été renvoyé",
+      "Closed": "Votre travail a été clôturé",
+      "Reopened": "Un travail a été rouvert",
+      "Cancelled": "Votre travail a été annulé",
+      "Commented": "Il y a un nouveau commentaire",
+      "Mentioned": "Vous avez été mentionné dans un commentaire",
+      "Reminder": "Rappel",
+      "Escalated": "Un délai promis demande votre attention"
+    }
+  },
+  "preferences": {
+    "title": "Réglages des notifications",
+    "events": "Ce dont vous voulez être informé",
+    "eventsHelp": "Désactivez ce dont vous n’avez pas besoin. Chaque modification est enregistrée aussitôt.",
+    "comments": "Commentaires",
+    "commentsHelp": "Quelqu’un écrit un commentaire sur votre travail.",
+    "mentions": "Mentions",
+    "mentionsHelp": "Quelqu’un vous mentionne dans un commentaire.",
+    "overdue": "Retards et rappels",
+    "overdueHelp": "Un rappel arrive, ou un délai promis approche ou est dépassé.",
+    "status": "Changements d’état",
+    "statusHelp": "Un travail est attribué, approuvé, renvoyé, clôturé ou annulé.",
+    "ways": "Comment vous êtes informé",
+    "waysHelp": "Les notifications figurent toujours dans ProteoFM.",
+    "email": "Aussi par e-mail",
+    "emailHelp": "Vous recevez un e-mail pour chaque notification activée."
   }
 }

@@ -95,7 +95,9 @@
     "scan": "Scan a label",
     "requests": "My requests",
     "approvals": "Approvals",
-    "workOrders": "Work orders"
+    "workOrders": "Work orders",
+    "notifications": "Notifications",
+    "preferences": "Notification settings"
   },
   "home": {
     "title": "Overview",
@@ -671,7 +673,9 @@
     "file_too_large": "This file is too large. At most 20 MB are possible.",
     "file_type": "This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document.",
     "storage_unavailable": "Files are not available at the moment. Try again later.",
-    "label_revoked": "This label is no longer valid. Ask for a new one."
+    "label_revoked": "This label is no longer valid. Ask for a new one.",
+    "comment_too_many_mentions": "Mention at most 20 people.",
+    "comment_wrong_mention": "Only people who can see this work can be mentioned. Choose again."
   },
   "assets": {
     "title": "Assets",
@@ -1096,6 +1100,54 @@
     "bulkRefused_one": "{{count}} record was not changed.",
     "bulkRefused_other": "{{count}} records were not changed.",
     "oneSite": "Choose work of one site to assign it.",
-    "slaRecalculated": "Target computed again"
+    "slaRecalculated": "Target computed again",
+    "remind": "Reminder",
+    "remindHelp": "Whoever does the work is told at this time.",
+    "commented": "Comment written"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "readAll": "Mark all as read",
+    "unreadOnly": "Only unread",
+    "none": "You have no notifications.",
+    "what": "What happened",
+    "work": "Work",
+    "when": "When",
+    "state": "State",
+    "read": "Read",
+    "unread": "Unread",
+    "markRead": "Mark as read",
+    "hidden": "You cannot see this work any more.",
+    "kind": {
+      "Assigned": "Work was assigned to you",
+      "RequestApproved": "Your request was approved",
+      "RequestRejected": "Your request was rejected",
+      "Submitted": "Work waits for your review",
+      "Returned": "Your work was returned",
+      "Closed": "Your work was closed",
+      "Reopened": "Work was opened again",
+      "Cancelled": "Your work was cancelled",
+      "Commented": "There is a new comment",
+      "Mentioned": "Somebody mentioned you in a comment",
+      "Reminder": "Reminder",
+      "Escalated": "A promised time needs attention"
+    }
+  },
+  "preferences": {
+    "title": "Notification settings",
+    "events": "What you want to hear about",
+    "eventsHelp": "Turn off what you do not need. Each change is saved at once.",
+    "comments": "Comments",
+    "commentsHelp": "Somebody writes a comment on your work.",
+    "mentions": "Mentions",
+    "mentionsHelp": "Somebody mentions you in a comment.",
+    "overdue": "Delays and reminders",
+    "overdueHelp": "A reminder is due, or a promised time comes near or is over.",
+    "status": "Status changes",
+    "statusHelp": "Work is assigned, approved, returned, closed or cancelled.",
+    "ways": "How you are told",
+    "waysHelp": "Notifications always stand in ProteoFM.",
+    "email": "Also by email",
+    "emailHelp": "You get an email for each notification that is turned on."
   }
 }

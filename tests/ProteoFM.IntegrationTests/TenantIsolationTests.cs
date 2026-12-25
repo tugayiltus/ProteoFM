@@ -375,6 +375,7 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
     [Fact]
     public async Task WorkAndItsCatalogsStayInTheirTenant()
     {
+        var person = Guid.NewGuid();
         var own = await CreateTenantAsync();
         var other = await TestOrganization.CreateAsync(database);
         await other.ExecuteAsync(
@@ -408,10 +409,20 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                 INSERT INTO org.sla_periods (tenant_id, id, work_order_id, policy_id, calendar_id, started_at,
                     is_reopened, priority, paused_time)
                 SELECT $1, gen_random_uuid(), work.id, policy.id, calendar.id, now(), false, 'Low', interval '0'
-                FROM work, policy, calendar)
+                FROM work, policy, calendar),
+            comment AS (
+                INSERT INTO org.work_order_comments (tenant_id, id, work_order_id, author_id, text, mentioned_ids,
+                    created_at)
+                SELECT $1, gen_random_uuid(), id, $3, 'T', '{}', now() FROM work),
+            notification AS (
+                INSERT INTO org.notifications (tenant_id, id, user_id, work_order_id, kind, event_key, created_at)
+                SELECT $1, gen_random_uuid(), $3, id, 'Assigned', 'K', now() FROM work),
+            preference AS (
+                INSERT INTO org.notification_preferences (tenant_id, user_id, comments, mentions, overdue, status, email)
+                VALUES ($1, $3, true, true, true, true, true))
             INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at)
             SELECT $1, gen_random_uuid(), id, gen_random_uuid(), 'Timer', now() FROM work
-            """, other.Id, other.FacilityId);
+            """, other.Id, other.FacilityId, person);
         await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
         await using var transaction = await connection.BeginTransactionAsync(Token);
         await using var read = new NpgsqlCommand(
@@ -420,16 +431,26 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                 (SELECT count(*) FROM org.work_orders), (SELECT count(*) FROM org.work_order_counters),
                 (SELECT count(*) FROM org.work_order_templates), (SELECT count(*) FROM org.time_entries),
                 (SELECT count(*) FROM org.closure_codes), (SELECT count(*) FROM org.work_calendars),
-                (SELECT count(*) FROM org.sla_policies), (SELECT count(*) FROM org.sla_periods)]
+                (SELECT count(*) FROM org.sla_policies), (SELECT count(*) FROM org.sla_periods),
+                (SELECT count(*) FROM org.work_order_comments), (SELECT count(*) FROM org.notifications),
+                (SELECT count(*) FROM org.notification_preferences)]
             """, connection);
 
+        await SelectUserAsync(connection, person);
         await SelectTenantAsync(connection, other.Id);
         var seen = (long[])(await read.ExecuteScalarAsync(Token))!;
         await SelectTenantAsync(connection, own);
         var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
 
-        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
-        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
+        await SelectTenantAsync(connection, other.Id);
+        await SelectUserAsync(connection, Guid.NewGuid());
+        var ofColleague = (long[])(await read.ExecuteScalarAsync(Token))!;
+
+        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
+
+        // Notifications and preferences belong to one person, also inside the organization.
+        Assert.Equal([1L, 0L, 0L], ofColleague[^3..]);
     }
 
     /// <summary>Counts links, proofs, requests and accounts that are visible to who presents this code.</summary>
@@ -444,6 +465,13 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                 (SELECT count(*) FROM identity.join_requests), (SELECT count(*) FROM identity.users)]
             """, connection);
         return (long[])(await read.ExecuteScalarAsync(Token))!;
+    }
+
+    private static async Task SelectUserAsync(NpgsqlConnection connection, Guid userId)
+    {
+        await using var command = new NpgsqlCommand("SELECT set_config('app.user_id', $1, true)", connection);
+        command.Parameters.AddWithValue(userId.ToString());
+        await command.ExecuteScalarAsync(Token);
     }
 
     private static async Task SelectTenantAsync(NpgsqlConnection connection, Guid tenantId)
