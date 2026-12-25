@@ -492,7 +492,7 @@ API: read, add, change. Worker: nothing.
 
 The things that are looked after.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -540,7 +540,7 @@ API: read, add, change. Worker: nothing.
 
 How work ended, chosen when it is delivered.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -557,7 +557,7 @@ API: read, add, change. Worker: nothing.
 
 Which members belong to a department. A person can belong to several.
 
-API: read, add, delete. Worker: nothing.
+API: read, add, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -573,7 +573,7 @@ API: read, add, delete. Worker: nothing.
 
 The departments of an organization, as a tree.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -641,7 +641,7 @@ API: read, add, delete. Worker: nothing.
 
 Buildings, floors and areas of a site.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -664,7 +664,7 @@ API: read, add, change. Worker: nothing.
 
 What requests are about. A category belongs to the whole organization.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -742,7 +742,7 @@ API: read, add, change, delete. Worker: read.
 
 Which members belong to a team. A person can belong to several.
 
-API: read, add, delete. Worker: nothing.
+API: read, add, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -758,7 +758,7 @@ API: read, add, delete. Worker: nothing.
 
 The teams of a site.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -924,7 +924,7 @@ API: read, add, change. Worker: read, change.
 
 The kinds of work: eight of the system and those that the organization added.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
