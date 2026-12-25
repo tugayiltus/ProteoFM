@@ -96,8 +96,7 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
     {
         ArgumentNullException.ThrowIfNull(person);
         ArgumentNullException.ThrowIfNull(createBody);
-        var version = (int)(await Organization.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", id))!;
-        var answer = await person.PostAsync($"work-orders/{id}/{action}", createBody(version));
+        var answer = await person.PostAsync($"work-orders/{id}/{action}", createBody(await VersionAsync(id)));
         Assert.True(answer.Status == HttpStatusCode.OK, $"{action}: {answer.Status} {answer.Body}");
         return answer;
     }
@@ -117,8 +116,14 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
         Assert.Equal(HttpStatusCode.OK, saved.Status);
     }
 
-    protected Task<Answer> AssignAsync(Guid id, Guid? assignee, Guid? team = null) => ActAsync(
-        Admin, id, "assign", version => new { version, assigneeId = assignee, teamId = team });
+    protected async Task<Answer> AssignAsync(Guid id, Guid? assignee, Guid? team = null)
+    {
+        var answer = await Admin.PutAsync(
+            $"work-orders/{id}/assignment",
+            new { version = await VersionAsync(id), assigneeId = assignee, teamId = team });
+        Assert.True(answer.Status == HttpStatusCode.OK, $"assignment: {answer.Status} {answer.Body}");
+        return answer;
+    }
 
     protected static Task<Answer> CommentAsync(
         OrganizationClient person, Guid id, string text = "The seal is worn.", params Guid[] mentions)
@@ -126,6 +131,9 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
         ArgumentNullException.ThrowIfNull(person);
         return person.PostAsync($"work-orders/{id}/comments", new { text, mentions });
     }
+
+    private async Task<int> VersionAsync(Guid id) =>
+        (int)(await Organization.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", id))!;
 
     protected sealed record Person(OrganizationClient Client, Guid Member, string Email);
 }
