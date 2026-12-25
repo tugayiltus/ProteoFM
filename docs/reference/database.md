@@ -971,13 +971,13 @@ API: read, add, change. Worker: read, change.
 | `ends_on` | date | yes | The last day on which work is made. |
 | `anchor_on` | date | no | The day from which a rule by calendar counts. A 31st comes back after a short month. |
 | `latest_id` | uuid | no | The source, or what the rule made last. |
+| `last_on` | date | yes | The last day at the site for which this or an earlier version made work. No version makes it or an earlier day again. |
 | `next_on` | date | yes | The day at the site that names the next period. |
 | `next_at` | timestamp with time zone | yes | Empty while the rule waits for a closing, and after its end. |
 | `ended_at` | timestamp with time zone | yes | Set exactly together with the outcome. |
 | `outcome` | character varying(50) | yes |  |
 | `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
-| `last_on` | date | yes | The last day at the site for which this or an earlier version made work. No version makes it or an earlier day again. |
 
 `tenant_id` refers to `platform.tenants`.
 
