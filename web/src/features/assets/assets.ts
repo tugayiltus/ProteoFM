@@ -16,6 +16,16 @@ export const STATUSES = ['NotTracked', 'Running', 'Down', 'Faulty', 'InMaintenan
 /** Reads a value of a list from text, for example from the address. */
 export const oneOf = <T extends string>(all: readonly T[], text: string | null): T | null => all.find((value) => value === text) ?? null;
 
+const ACTIONS = {
+  'asset.created': 'created', 'asset.updated': 'updated', 'asset.status_changed': 'statusChanged', 'asset.deactivated': 'deactivated',
+  'asset.file_added': 'fileAdded', 'asset.file_deleted': 'fileDeleted',
+  'asset.label_created': 'labelCreated', 'asset.label_revoked': 'labelRevoked',
+  'asset.work_closed': 'workClosed', 'asset.work_reopened': 'workReopened',
+} as const;
+const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
+/** The text of an action. One that this client does not know yet reads as a change. */
+export const assetAction = (action: string) => (isKnownAction(action) ? ACTIONS[action] : 'updated');
+
 export const assetAddress = (id: string) => `/assets/${id}`;
 export const editAddress = (id: string) => `/assets/${id}/edit`;
 export const copyAddress = (id: string) => `/assets/new?copyOf=${id}`;

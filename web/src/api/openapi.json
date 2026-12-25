@@ -1751,6 +1751,482 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-orders/summary": {
+      "get": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "operationId": "GetWorkOrderSummary",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/activities": {
+      "get": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "operationId": "ListActivities",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfActivityItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/dashboard": {
+      "get": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "operationId": "GetDashboard",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/reports/work-orders": {
+      "get": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "operationId": "GetWorkOrderReport",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkOrderStatus"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkPriority"
+            }
+          },
+          {
+            "name": "measure",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkMeasure"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/reports/work-orders/export": {
+      "get": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "operationId": "ExportWorkOrderReport",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkOrderStatus"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkPriority"
+            }
+          },
+          {
+            "name": "measure",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkMeasure"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/notifications": {
       "get": {
         "tags": [
@@ -7002,6 +7478,36 @@
             }
           },
           {
+            "name": "measure",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkMeasure"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -9121,6 +9627,66 @@
           }
         }
       },
+      "ActivityItem": {
+        "required": [
+          "id",
+          "action",
+          "subject",
+          "subjectId",
+          "label",
+          "title",
+          "facilityId",
+          "timeZone",
+          "actorName",
+          "occurredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/ActivitySubject"
+          },
+          "subjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "actorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ActivitySubject": {
+        "enum": [
+          "WorkOrder",
+          "Asset"
+        ]
+      },
       "AntiforgeryResponse": {
         "required": [
           "token"
@@ -10373,12 +10939,141 @@
           }
         }
       },
+      "CriticalAsset": {
+        "required": [
+          "id",
+          "code",
+          "name",
+          "operatingStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "operatingStatus": {
+            "$ref": "#/components/schemas/OperatingStatus"
+          }
+        }
+      },
+      "CriticalAssetSummary": {
+        "required": [
+          "total",
+          "notRunning",
+          "assets"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notRunning": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CriticalAsset"
+            }
+          }
+        }
+      },
       "Criticality": {
         "enum": [
           "Low",
           "Medium",
           "High",
           "Critical"
+        ]
+      },
+      "Dashboard": {
+        "required": [
+          "summary",
+          "dueToday",
+          "openByWorkType",
+          "criticalAssets",
+          "repairTime",
+          "activities",
+          "shortcuts"
+        ],
+        "type": "object",
+        "properties": {
+          "summary": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkOrderSummary"
+              }
+            ]
+          },
+          "dueToday": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkOrderItem"
+            }
+          },
+          "openByWorkType": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkTypeCount"
+            }
+          },
+          "criticalAssets": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CriticalAssetSummary"
+              }
+            ]
+          },
+          "repairTime": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RepairTime"
+              }
+            ]
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityItem"
+            }
+          },
+          "shortcuts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardShortcut"
+            }
+          }
+        }
+      },
+      "DashboardShortcut": {
+        "enum": [
+          "TodaysWork",
+          "AllWork",
+          "NewWorkOrder",
+          "Approvals",
+          "NewRequest",
+          "InviteMember",
+          "Reports",
+          "Activity",
+          "ScanLabel"
         ]
       },
       "DayOfWeek": {
@@ -10736,6 +11431,12 @@
             "format": "int32"
           }
         }
+      },
+      "ExportFormat": {
+        "enum": [
+          "Csv",
+          "Xlsx"
+        ]
       },
       "FileItem": {
         "required": [
@@ -12493,6 +13194,25 @@
           }
         }
       },
+      "PageOfActivityItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfApprovalItem": {
         "required": [
           "items",
@@ -12979,6 +13699,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WorkOrderItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfWorkOrderReportRow": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkOrderReportRow"
             }
           },
           "total": {
@@ -13843,6 +14582,26 @@
           }
         }
       },
+      "RepairTime": {
+        "required": [
+          "averageHours",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "averageHours": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "RequestAsset": {
         "required": [
           "id",
@@ -14100,6 +14859,33 @@
           },
           "status": {
             "$ref": "#/components/schemas/WorkOrderStatus"
+          }
+        }
+      },
+      "SlaAttainment": {
+        "required": [
+          "responseMet",
+          "responseEligible",
+          "resolutionMet",
+          "resolutionEligible"
+        ],
+        "type": "object",
+        "properties": {
+          "responseMet": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "responseEligible": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "resolutionMet": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "resolutionEligible": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -14393,6 +15179,18 @@
             "format": "int32"
           }
         }
+      },
+      "WorkMeasure": {
+        "enum": [
+          "Open",
+          "Unassigned",
+          "Overdue",
+          "DueToday",
+          "WaitingForApproval",
+          "Completed",
+          "Cancelled",
+          null
+        ]
       },
       "WorkOrderCancellation": {
         "required": [
@@ -15015,6 +15813,218 @@
           }
         }
       },
+      "WorkOrderReport": {
+        "required": [
+          "asOf",
+          "totals",
+          "byTeam",
+          "byPerson",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/WorkOrderReportTotals"
+          },
+          "byTeam": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkOrderReportGroup"
+            }
+          },
+          "byPerson": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkOrderReportGroup"
+            }
+          },
+          "rows": {
+            "$ref": "#/components/schemas/PageOfWorkOrderReportRow"
+          }
+        }
+      },
+      "WorkOrderReportGroup": {
+        "required": [
+          "id",
+          "name",
+          "total",
+          "overdue",
+          "completed"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "WorkOrderReportRow": {
+        "required": [
+          "id",
+          "number",
+          "status",
+          "priority",
+          "workType",
+          "title",
+          "facilityName",
+          "queueName",
+          "assigneeName",
+          "timeZone",
+          "createdAt",
+          "dueAt",
+          "submittedAt",
+          "closedAt",
+          "cancelledAt",
+          "workMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/WorkPriority"
+          },
+          "workType": {
+            "$ref": "#/components/schemas/WorkTypeReference"
+          },
+          "title": {
+            "type": "string"
+          },
+          "facilityName": {
+            "type": "string"
+          },
+          "queueName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assigneeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "submittedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "cancelledAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "workMinutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "WorkOrderReportTotals": {
+        "required": [
+          "total",
+          "open",
+          "overdue",
+          "completed",
+          "cancelled",
+          "workMinutes",
+          "sla",
+          "repairTime"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "open": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelled": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sla": {
+            "$ref": "#/components/schemas/SlaAttainment"
+          },
+          "repairTime": {
+            "$ref": "#/components/schemas/RepairTime"
+          }
+        }
+      },
       "WorkOrderReturn": {
         "required": [
           "version",
@@ -15104,6 +16114,56 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "WorkOrderSummary": {
+        "required": [
+          "open",
+          "unassigned",
+          "overdue",
+          "dueToday",
+          "waitingForApproval",
+          "completed",
+          "cancelled",
+          "asOf"
+        ],
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unassigned": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dueToday": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "waitingForApproval": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "completed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelled": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -15222,6 +16282,22 @@
           }
         }
       },
+      "WorkTypeCount": {
+        "required": [
+          "workType",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "workType": {
+            "$ref": "#/components/schemas/WorkTypeReference"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "WorkTypeItem": {
         "required": [
           "id",
@@ -15321,6 +16397,9 @@
     },
     {
       "name": "ApprovalEndpoints"
+    },
+    {
+      "name": "ReportEndpoints"
     },
     {
       "name": "NotificationEndpoints"

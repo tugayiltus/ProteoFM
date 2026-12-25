@@ -421,8 +421,10 @@ connection shows.
 ## `/work-orders` Work orders, `/work-orders/:id` One work order
 
 - **Who:** the navigation shows it with `ViewWorkOrders`. Planners see the work of their sites, others the work they are part of.
-- **Filters:** search, whose work, state, priority, site, team, and the first and last due day stand in the address. The days
-  count in the time zone of the person. The team filter shows only with `ViewTeams`.
+- **Filters:** search, whose work, state, priority, site, team, and the first and last due day stand in the address
+  (`dueFrom`, `dueUntil`). The days count in the time zone of the person. The team filter shows only with `ViewTeams`.
+- **Coming from a figure:** a link of the dashboard also brings the figure (`measure`), the work type (`type`) and the period
+  (`today`, or `from` and `to`, in the time zone of the site). The page names each of them, and each one can be removed.
 - **Left out:** a request that waits for a decision. It stands under Approvals.
 - **Due date:** list and page show it in the time zone of the site.
 - **Page:** state, planning, the work, photos and history. Changing and cancelling show only when the server allows them.
@@ -450,6 +452,42 @@ connection shows.
 - **Conflict:** if somebody else has changed the work, the page offers the current version.
 - **Unsaved:** leaving a filled form asks first.
 - **Tests:** as above.
+
+## `/dashboard` Dashboard
+
+- **Who:** everybody who is signed in. The server decides which figures and short cuts a person gets. Without any figure the
+  page shows only the short cuts.
+- **Short cuts:** inviting needs `ManageMembers`, new work `ManageWorkOrders`, and a request `CreateRequests`.
+  The chosen site goes along to every page that has a filter for it.
+- **Filters:** period and site stand in the address. Without a period the page is about today.
+- **Figures:** each one opens the work orders with the same figure, site and period. What this person may not know at
+  the chosen site is left out, not shown as zero. An average of nothing is said in words.
+- **Now:** critical assets do not follow the period, only the site.
+- **Pictures:** the bars of the open work by type stand in a table under their numbers, so nothing is only a picture.
+- **Period changed:** old figures are not shown under a new period.
+- **Tests:** `dashboard.test.tsx`, `period.test.ts`, `reports.spec.ts`, `screens.spec.ts`.
+
+## `/reports/work-orders` Work order report
+
+- **Who:** the navigation shows it with `ViewReports`. The report covers the sites in which the person has this right.
+- **Filters:** period, site, team, work type, figure, state, priority and person stand in the address. The team filter shows
+  only with `ViewTeams`. A person is chosen in the table "By person" and can be removed above. Requests that wait for a
+  decision or were rejected never were work, so their states are no choice.
+- **Content:** totals, work by team, work by person, and the work itself in pages. Without any target there is no share, and
+  that is not zero percent. 100% means all, and 0% means nothing.
+- **Figures:** open, overdue, completed and cancelled lead to the same report with that figure, in the groups also with the
+  team or the person. Old figures are not shown under a new filter.
+- **Files:** CSV and Excel hold all the work of the filters, not only the page, in the language of the interface.
+  The day in the name follows the site, or the organization when no site is chosen.
+- **Too large:** above the limit of the server nothing is saved, and the page asks for a shorter period or more filters.
+- **Tests:** `report.test.tsx`, `reports.spec.ts`, `screens.spec.ts`.
+
+## `/activity` Recent activity
+
+- **Who:** the profile menu shows it with `ViewWorkOrders` or `ViewAssets`. The list holds only what the person can see.
+- **Filters:** period, site and person stand in the address. The filter for people shows only with `ViewMembers`.
+- **Rows:** the record as a link, what happened, who did it, and when in the time zone of the site.
+- **Tests:** `activity.test.tsx`, `reports.spec.ts`, `screens.spec.ts`.
 
 ## `/field/my-jobs` My jobs
 

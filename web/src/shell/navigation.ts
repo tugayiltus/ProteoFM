@@ -4,6 +4,7 @@ import {
   BellIcon,
   BuildingOffice2Icon,
   CalendarDaysIcon,
+  ChartBarIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
   ClipboardDocumentCheckIcon,
@@ -11,12 +12,14 @@ import {
   ClockIcon,
   Cog6ToothIcon,
   CubeIcon,
+  DocumentChartBarIcon,
   DocumentDuplicateIcon,
   EnvelopeIcon,
   HomeIcon,
   IdentificationIcon,
   InboxStackIcon,
   KeyIcon,
+  ListBulletIcon,
   MapPinIcon,
   QrCodeIcon,
   RectangleGroupIcon,
@@ -50,6 +53,8 @@ export function navigationFor(account: Account): NavigationGroup[] {
       ],
     },
   ];
+  groups[0]?.items.push({ href: '/dashboard', text: 'dashboard', icon: ChartBarIcon });
+
   if (isAllowedSomewhere(account, 'ViewLocations')) {
     groups[0]?.items.push({ href: '/locations', text: 'locations', icon: MapPinIcon });
   }
@@ -72,8 +77,16 @@ export function navigationFor(account: Account): NavigationGroup[] {
     groups[0]?.items.push({ href: '/portal/requests', text: 'requests', icon: ChatBubbleLeftEllipsisIcon });
   }
 
+  if (isAllowedSomewhere(account, 'ViewReports')) {
+    groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
+  }
+
   if (isAllowedSomewhere(account, 'ManageWorkOrders')) {
     groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
+    groups[1]?.items.push({ href: '/activity', text: 'activity', icon: ListBulletIcon });
   }
 
   if (account.organizations.length > 1) {

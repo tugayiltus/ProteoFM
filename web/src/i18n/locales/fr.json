@@ -107,7 +107,10 @@
     "workOrders": "Ordres de travail",
     "myJobs": "Mes travaux",
     "notifications": "Notifications",
-    "preferences": "Réglages des notifications"
+    "preferences": "Réglages des notifications",
+    "dashboard": "Tableau de bord",
+    "reports": "Rapports",
+    "activity": "Activité récente"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -634,6 +637,7 @@
     "provider_duplicate": "Une connexion portant ce nom existe déjà.",
     "provider_not_tested": "Lancez d’abord un test réussi.",
     "rate_limited": "Trop de tentatives.",
+    "report_export_too_large": "Ce rapport contient plus de 10 000 enregistrements. Choisissez une période plus courte ou plus de filtres, puis réessayez.",
     "request_invalid": "La demande n’est pas valide.",
     "request_rejected": "Le serveur a refusé la demande.",
     "server_error": "Le serveur a un problème. Réessayez plus tard.",
@@ -1150,7 +1154,8 @@
     "remind": "Rappel",
     "remindHelp": "La personne qui fait le travail est informée à ce moment.",
     "commented": "Commentaire écrit",
-    "escalated": "Escaladé"
+    "escalated": "Escaladé",
+    "countedBy": "Autres filtres"
   },
   "fieldWork": {
     "title": "Mes travaux",
@@ -1254,5 +1259,83 @@
     "waysHelp": "Les notifications figurent toujours dans ProteoFM.",
     "email": "Aussi par e-mail",
     "emailHelp": "Vous recevez un e-mail pour chaque notification activée."
+  },
+  "workMeasure": {
+    "Open": "Ouverts",
+    "Unassigned": "Sans personne",
+    "Overdue": "En retard",
+    "DueToday": "À terminer aujourd’hui",
+    "WaitingForApproval": "En attente d’approbation",
+    "Completed": "Terminés",
+    "Cancelled": "Annulés"
+  },
+  "period": {
+    "today": "Aujourd’hui",
+    "from": "Premier jour",
+    "to": "Dernier jour",
+    "span": "Du {{from}} au {{to}}",
+    "since": "À partir du {{day}}",
+    "upTo": "Jusqu’au {{day}}"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "shortcuts": "Raccourcis",
+    "TodaysWork": "Travail du jour",
+    "AllWork": "Tous les ordres de travail",
+    "NewWorkOrder": "Nouvel ordre de travail",
+    "Approvals": "Approbations",
+    "NewRequest": "Nouvelle demande",
+    "InviteMember": "Inviter une personne",
+    "Reports": "Rapport des ordres de travail",
+    "Activity": "Activité récente",
+    "ScanLabel": "Scanner une étiquette",
+    "figures": "Les ordres de travail en chiffres",
+    "asOf": "{{period}}, compté le {{time}}. Un même travail peut figurer dans plusieurs chiffres.",
+    "figure": "{{name}} : {{count}}",
+    "repairTime": "Temps de réparation moyen",
+    "noRepair": "Aucune réparation terminée à mesurer.",
+    "noneDueToday": "Aucun travail n’est à terminer aujourd’hui.",
+    "allDueToday": "Tout le travail à terminer aujourd’hui",
+    "openByType": "Travail ouvert par type",
+    "noOpen": "Il n’y a pas de travail ouvert.",
+    "notRunning": "À l’arrêt en ce moment : {{down}} sur {{total}}",
+    "noCritical": "Il n’y a pas d’équipement critique.",
+    "allCritical": "Tous les équipements critiques",
+    "allActivity": "Toute l’activité",
+    "nothing": "Il n’y a pas de chiffres pour vous ici.",
+    "repairFrom_one": "Sur {{count}} réparation terminée.",
+    "repairFrom_other": "Sur {{count}} réparations terminées.",
+    "repairFrom_many": "Sur {{count}} réparations terminées."
+  },
+  "reports": {
+    "title": "Rapport des ordres de travail",
+    "csv": "Exporter en CSV",
+    "xlsx": "Exporter en fichier Excel",
+    "saved": "Le fichier {{name}} a été remis au navigateur.",
+    "anyType": "Tout type de travail",
+    "measure": "Chiffre",
+    "anyMeasure": "Tout le travail",
+    "asOf": "Compté le {{time}}.",
+    "total": "Total",
+    "workTime": "Temps de travail saisi",
+    "response": "Première réponse à temps",
+    "resolution": "Terminé à temps",
+    "share": "{{met}} sur {{eligible}}",
+    "noTarget": "Aucun travail avec un délai",
+    "byTeam": "Par équipe",
+    "byPerson": "Par personne",
+    "noTeam": "Sans équipe",
+    "chosenPerson": "Personne : {{name}}",
+    "created": "Créé",
+    "closed": "Clos"
+  },
+  "activity": {
+    "title": "Activité récente",
+    "what": "Ce qui s’est passé",
+    "record": "Ordre de travail ou équipement",
+    "when": "Quand",
+    "none": "Rien ne correspond à ces filtres.",
+    "anyPerson": "Toute personne",
+    "chosenPerson": "Personne choisie"
   }
 }

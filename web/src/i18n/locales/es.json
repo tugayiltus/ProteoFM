@@ -107,7 +107,10 @@
     "workOrders": "Órdenes de trabajo",
     "myJobs": "Mis trabajos",
     "notifications": "Notificaciones",
-    "preferences": "Ajustes de notificaciones"
+    "preferences": "Ajustes de notificaciones",
+    "dashboard": "Panel",
+    "reports": "Informes",
+    "activity": "Actividad reciente"
   },
   "home": {
     "title": "Resumen",
@@ -634,6 +637,7 @@
     "provider_duplicate": "Ya existe una conexión con este nombre.",
     "provider_not_tested": "Haga primero una prueba correcta.",
     "rate_limited": "Demasiados intentos.",
+    "report_export_too_large": "Este informe tiene más de 10.000 registros. Elija un período más corto o más filtros e inténtelo de nuevo.",
     "request_invalid": "La solicitud no es válida.",
     "request_rejected": "El servidor ha rechazado la solicitud.",
     "server_error": "El servidor tiene un problema. Inténtelo más tarde.",
@@ -1150,7 +1154,8 @@
     "remind": "Recordatorio",
     "remindHelp": "Quien hace el trabajo recibe un aviso a esta hora.",
     "commented": "Comentario escrito",
-    "escalated": "Escalado"
+    "escalated": "Escalado",
+    "countedBy": "Otros filtros"
   },
   "fieldWork": {
     "title": "Mis trabajos",
@@ -1254,5 +1259,83 @@
     "waysHelp": "Las notificaciones siempre están en ProteoFM.",
     "email": "También por correo electrónico",
     "emailHelp": "Recibe un correo por cada notificación activada."
+  },
+  "workMeasure": {
+    "Open": "Abiertas",
+    "Unassigned": "Sin persona",
+    "Overdue": "Vencidas",
+    "DueToday": "Vencen hoy",
+    "WaitingForApproval": "Pendientes de aprobación",
+    "Completed": "Completadas",
+    "Cancelled": "Canceladas"
+  },
+  "period": {
+    "today": "Hoy",
+    "from": "Primer día",
+    "to": "Último día",
+    "span": "Del {{from}} al {{to}}",
+    "since": "Desde el {{day}}",
+    "upTo": "Hasta el {{day}}"
+  },
+  "dashboard": {
+    "title": "Panel",
+    "shortcuts": "Accesos directos",
+    "TodaysWork": "Trabajo de hoy",
+    "AllWork": "Todas las órdenes de trabajo",
+    "NewWorkOrder": "Nueva orden de trabajo",
+    "Approvals": "Aprobaciones",
+    "NewRequest": "Nueva solicitud",
+    "InviteMember": "Invitar a una persona",
+    "Reports": "Informe de órdenes de trabajo",
+    "Activity": "Actividad reciente",
+    "ScanLabel": "Escanear una etiqueta",
+    "figures": "Órdenes de trabajo en cifras",
+    "asOf": "{{period}}, contado el {{time}}. Un mismo trabajo puede estar en varias cifras.",
+    "figure": "{{name}}: {{count}}",
+    "repairTime": "Tiempo medio de reparación",
+    "noRepair": "No hay reparaciones completadas que medir.",
+    "noneDueToday": "No hay trabajo que venza hoy.",
+    "allDueToday": "Todo el trabajo que vence hoy",
+    "openByType": "Trabajo abierto por tipo",
+    "noOpen": "No hay trabajo abierto.",
+    "notRunning": "Sin funcionar ahora: {{down}} de {{total}}",
+    "noCritical": "No hay activos críticos.",
+    "allCritical": "Todos los activos críticos",
+    "allActivity": "Toda la actividad",
+    "nothing": "Aquí no hay cifras para usted.",
+    "repairFrom_one": "De {{count}} reparación completada.",
+    "repairFrom_other": "De {{count}} reparaciones completadas.",
+    "repairFrom_many": "De {{count}} reparaciones completadas."
+  },
+  "reports": {
+    "title": "Informe de órdenes de trabajo",
+    "csv": "Exportar como CSV",
+    "xlsx": "Exportar como archivo de Excel",
+    "saved": "El archivo {{name}} se entregó al navegador.",
+    "anyType": "Cualquier tipo de trabajo",
+    "measure": "Cifra",
+    "anyMeasure": "Todo el trabajo",
+    "asOf": "Contado el {{time}}.",
+    "total": "Total",
+    "workTime": "Tiempo de trabajo registrado",
+    "response": "Primera respuesta a tiempo",
+    "resolution": "Terminado a tiempo",
+    "share": "{{met}} de {{eligible}}",
+    "noTarget": "No hay trabajo con plazo",
+    "byTeam": "Por equipo",
+    "byPerson": "Por persona",
+    "noTeam": "Sin equipo",
+    "chosenPerson": "Persona: {{name}}",
+    "created": "Creada",
+    "closed": "Cerrada"
+  },
+  "activity": {
+    "title": "Actividad reciente",
+    "what": "Qué pasó",
+    "record": "Orden de trabajo o activo",
+    "when": "Cuándo",
+    "none": "Nada coincide con estos filtros.",
+    "anyPerson": "Cualquier persona",
+    "chosenPerson": "Persona elegida"
   }
 }

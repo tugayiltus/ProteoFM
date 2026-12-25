@@ -27,5 +27,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0021](0021-notifications-without-text.md) | Notifications store no text and check the right each time | accepted | 2026-12-25 |
 | [0022](0022-a-rule-belongs-to-its-source-work.md) | A recurrence belongs to its source work, and the worker makes one piece at a time | accepted | 2026-12-25 |
 | [0023](0023-pdf-with-skiasharp.md) | PDF files drawn with SkiaSharp and bundled Noto Sans | accepted | 2026-12-25 |
-
-Report export (OpenXML) gets its record with the card that introduces it.
+| [0024](0024-export-files-written-without-a-package.md) | Export files written without a package | accepted | 2026-12-26 |

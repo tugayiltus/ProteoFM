@@ -26,11 +26,14 @@ public enum WorkOrderGroup
 /// <param name="DueTo">Only work that is due before this time.</param>
 /// <param name="Unassigned">True for work without a person, false for work with one.</param>
 /// <param name="IsRequest">True for work that came from the portal, false for work that was entered directly.</param>
+/// <param name="Measure">Only the work that a figure of the dashboard or of a report counts.</param>
+/// <param name="Period">Only work that was there on one of these days. Narrows completed and cancelled work further.</param>
 public sealed record WorkOrderFilter(
     string? Search = null, WorkOrderStatus? Status = null, WorkPriority? Priority = null, Guid? FacilityId = null,
     Guid? AssetId = null, Guid? TeamId = null, Guid? DepartmentId = null, Guid? AssigneeId = null,
     Guid? WorkTypeId = null, Guid? CategoryId = null, DateTimeOffset? DueFrom = null, DateTimeOffset? DueTo = null,
-    bool? Unassigned = null, bool? IsRequest = null, WorkOrderGroup? Group = null);
+    bool? Unassigned = null, bool? IsRequest = null, WorkOrderGroup? Group = null,
+    WorkMeasure? Measure = null, WorkPeriod? Period = null);
 
 /// <param name="TimeZone">The time zone of the facility, in which the due date is shown.</param>
 /// <param name="DueAt">The date that a planner has set, otherwise the target of the policy.</param>
@@ -106,7 +109,7 @@ public sealed record WorkOrderHistoryItem(
 /// <summary>Reads work orders. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
 public sealed class WorkOrderReader(
     ProteoDbContext context, OrganizationAccess access, LocationReader locations, PersonDirectory people,
-    AssignmentRules rules, TimeProvider clock)
+    AssignmentRules rules, WorkMeasures measures, TimeProvider clock)
 {
     public Task<Page<WorkOrderItem>> ListAsync(
         ActiveSession active, WorkOrderFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -116,10 +119,7 @@ public sealed class WorkOrderReader(
         ArgumentNullException.ThrowIfNull(page);
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
-            // A request that waits is not work yet. It stands in the approvals.
-            var rows = Visible(grants, active.UserId).AsNoTracking()
-                .Where(row => row.Status != WorkOrderStatus.PendingApproval);
-            rows = Search(OfGroup(DueIn(Matching(rows, filter), filter), filter.Group, active.UserId), filter.Search);
+            var rows = await QueryAsync(grants, active.UserId, filter, token);
             var found = await rows.OrderByDescending(row => row.Year).ThenByDescending(row => row.Sequence)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<WorkOrderItem>(await ToItemsAsync(found, token), await rows.CountAsync(token));
@@ -170,6 +170,24 @@ public sealed class WorkOrderReader(
                     NameOf(moves[row.Id].ToId)))],
                 await rows.CountAsync(token));
         }, cancellationToken);
+    }
+
+    /// <summary>
+    /// The work that a person sees and a filter leaves. The list, the figures, the reports and the exports all read
+    /// this, so that they show the same records.
+    /// </summary>
+    internal async Task<IQueryable<WorkOrder>> QueryAsync(
+        IReadOnlyCollection<Grant> grants, Guid userId, WorkOrderFilter filter, CancellationToken cancellationToken)
+    {
+        var rows = Visible(grants, userId).AsNoTracking();
+        if (filter.Measure != WorkMeasure.WaitingForApproval)
+        {
+            // A request that waits is not work yet. It stands in the approvals.
+            rows = rows.Where(row => row.Status != WorkOrderStatus.PendingApproval);
+        }
+
+        rows = Search(OfGroup(DueIn(Matching(rows, filter), filter), filter.Group, userId), filter.Search);
+        return await measures.ApplyAsync(rows, filter.Measure, filter.Period, cancellationToken);
     }
 
     /// <summary>
@@ -361,17 +379,8 @@ public sealed class WorkOrderReader(
     private IQueryable<WorkOrder> DueIn(IQueryable<WorkOrder> rows, WorkOrderFilter filter) =>
         filter.DueFrom is null && filter.DueTo is null
             ? rows
-            : WithDue(rows).Where(row => (filter.DueFrom == null || row.DueAt >= filter.DueFrom)
+            : measures.WithDue(rows).Where(row => (filter.DueFrom == null || row.DueAt >= filter.DueFrom)
                 && (filter.DueTo == null || row.DueAt < filter.DueTo)).Select(row => row.Work);
-
-    /// <summary>The date that a planner has set goes before the target of the policy.</summary>
-    private IQueryable<DueWork> WithDue(IQueryable<WorkOrder> rows) => rows.Select(row => new DueWork
-    {
-        Work = row,
-        DueAt = row.DueAt ?? context.SlaPeriods.Where(period => period.WorkOrderId == row.Id)
-            .OrderByDescending(period => period.StartedAt).ThenByDescending(period => period.Id)
-            .Select(period => period.ResolutionDueAt).FirstOrDefault(),
-    });
 
     private IQueryable<WorkOrder> OfGroup(IQueryable<WorkOrder> rows, WorkOrderGroup? group, Guid userId)
     {
@@ -393,7 +402,7 @@ public sealed class WorkOrderReader(
     private IQueryable<Guid> MembershipsOf(Guid userId) =>
         context.Memberships.Where(member => member.UserId == userId).Select(member => member.Id);
 
-    private async Task<IReadOnlyList<WorkOrderItem>> ToItemsAsync(
+    internal async Task<IReadOnlyList<WorkOrderItem>> ToItemsAsync(
         List<WorkOrder> rows, CancellationToken cancellationToken)
     {
         var assetIds = rows.Select(row => row.AssetId).ToList();
@@ -415,7 +424,7 @@ public sealed class WorkOrderReader(
         var paths = await locations.PathAsync(
             [.. rows.Select(row => row.LocationId ?? row.FacilityId).Distinct()], cancellationToken);
         var ids = rows.Select(row => row.Id).ToList();
-        var due = await WithDue(context.WorkOrders.Where(row => ids.Contains(row.Id)))
+        var due = await measures.WithDue(context.WorkOrders.Where(row => ids.Contains(row.Id)))
             .Select(row => new { row.Work.Id, row.DueAt })
             .ToDictionaryAsync(row => row.Id, row => row.DueAt, cancellationToken);
         return
@@ -429,12 +438,5 @@ public sealed class WorkOrderReader(
                     : row.DepartmentId is { } departmentId ? departments[departmentId] : null,
                 due[row.Id], zones[row.FacilityId], row.CreatedAt, row.FacilityId, row.Version)),
         ];
-    }
-
-    private sealed class DueWork
-    {
-        public required WorkOrder Work { get; init; }
-
-        public required DateTimeOffset? DueAt { get; init; }
     }
 }

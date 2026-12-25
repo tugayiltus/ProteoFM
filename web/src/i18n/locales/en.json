@@ -107,7 +107,10 @@
     "workOrders": "Work orders",
     "myJobs": "My jobs",
     "notifications": "Notifications",
-    "preferences": "Notification settings"
+    "preferences": "Notification settings",
+    "dashboard": "Dashboard",
+    "reports": "Reports",
+    "activity": "Recent activity"
   },
   "home": {
     "title": "Overview",
@@ -628,6 +631,7 @@
     "provider_duplicate": "A connection with this name already exists.",
     "provider_not_tested": "Run a successful test first.",
     "rate_limited": "Too many attempts.",
+    "report_export_too_large": "This report has more than 10,000 records. Choose a shorter period or more filters, then try again.",
     "request_invalid": "The request is not valid.",
     "request_rejected": "The server has refused the request.",
     "server_error": "The server has a problem. Try again later.",
@@ -1137,7 +1141,8 @@
     "remind": "Reminder",
     "remindHelp": "Whoever does the work is told at this time.",
     "commented": "Comment written",
-    "escalated": "Escalated"
+    "escalated": "Escalated",
+    "countedBy": "Also filtered by"
   },
   "fieldWork": {
     "title": "My jobs",
@@ -1240,5 +1245,82 @@
     "waysHelp": "Notifications always stand in ProteoFM.",
     "email": "Also by email",
     "emailHelp": "You get an email for each notification that is turned on."
+  },
+  "workMeasure": {
+    "Open": "Open",
+    "Unassigned": "Without a person",
+    "Overdue": "Overdue",
+    "DueToday": "Due today",
+    "WaitingForApproval": "Waiting for approval",
+    "Completed": "Completed",
+    "Cancelled": "Cancelled"
+  },
+  "period": {
+    "today": "Today",
+    "from": "First day",
+    "to": "Last day",
+    "span": "{{from}} to {{to}}",
+    "since": "From {{day}}",
+    "upTo": "Until {{day}}"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "shortcuts": "Short cuts",
+    "TodaysWork": "Work due today",
+    "AllWork": "All work orders",
+    "NewWorkOrder": "New work order",
+    "Approvals": "Approvals",
+    "NewRequest": "New request",
+    "InviteMember": "Invite a person",
+    "Reports": "Work order report",
+    "Activity": "Recent activity",
+    "ScanLabel": "Scan a label",
+    "figures": "Work orders in figures",
+    "asOf": "{{period}}, counted on {{time}}. The same work can stand in more than one figure.",
+    "figure": "{{name}}: {{count}}",
+    "repairTime": "Average repair time",
+    "noRepair": "No completed repair to measure.",
+    "noneDueToday": "No work is due today.",
+    "allDueToday": "All work due today",
+    "openByType": "Open work by type",
+    "noOpen": "There is no open work.",
+    "notRunning": "Not running now: {{down}} of {{total}}",
+    "noCritical": "There are no critical assets.",
+    "allCritical": "All critical assets",
+    "allActivity": "All activity",
+    "nothing": "There are no figures for you here.",
+    "repairFrom_one": "From {{count}} completed repair.",
+    "repairFrom_other": "From {{count}} completed repairs."
+  },
+  "reports": {
+    "title": "Work order report",
+    "csv": "Export as CSV",
+    "xlsx": "Export as Excel file",
+    "saved": "The file {{name}} was handed to the browser.",
+    "anyType": "Any work type",
+    "measure": "Figure",
+    "anyMeasure": "All work",
+    "asOf": "Counted on {{time}}.",
+    "total": "Total",
+    "workTime": "Recorded working time",
+    "response": "First response in time",
+    "resolution": "Finished in time",
+    "share": "{{met}} of {{eligible}}",
+    "noTarget": "No work with a target",
+    "byTeam": "By team",
+    "byPerson": "By person",
+    "noTeam": "Without a team",
+    "chosenPerson": "Person: {{name}}",
+    "created": "Created",
+    "closed": "Closed"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "what": "What happened",
+    "record": "Work order or asset",
+    "when": "When",
+    "none": "Nothing matches these filters.",
+    "anyPerson": "Any person",
+    "chosenPerson": "Chosen person"
   }
 }

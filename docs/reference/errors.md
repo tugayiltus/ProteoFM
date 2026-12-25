@@ -71,6 +71,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `provider.duplicate` | 409 | A connection with this name already exists. |  |
 | `provider.not_tested` | 409 | Run a successful test first. | The current revision has not passed a test. |
 | `rate_limited` | 429 | Too many attempts. | The header `Retry-After` says how many seconds to wait. |
+| `report.export_too_large` | 422 | This report has more than 10,000 records. Choose a shorter period or more filters, then try again. | A file is never cut. |
 | `request.invalid` | 400 | The request is not valid. | The request cannot be read. |
 | `request.rejected` | 4xx | The server has refused the request. | Any other refusal, for example 405 or 415. |
 | `request.too_many_photos` | 409 | This request already has ten photos. | A request takes at most ten photos. |

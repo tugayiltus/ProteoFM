@@ -579,6 +579,8 @@ internal sealed class PlatformConfiguration : IEntityTypeConfiguration<AuditEven
         builder.Property(row => row.CorrelationId).HasMaxLength(Lengths.Key);
         builder.Property(row => row.Details).HasColumnType("jsonb");
         builder.HasIndex(row => new { row.TenantId, row.OccurredAt, row.Id });
+        builder.HasIndex(row => new { row.TenantId, row.SubjectId, row.OccurredAt })
+            .HasFilter("action IN ('work_order.cancelled', 'request.cancelled')");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 

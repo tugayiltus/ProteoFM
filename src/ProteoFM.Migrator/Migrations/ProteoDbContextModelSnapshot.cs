@@ -1930,6 +1930,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "OccurredAt", "Id")
                         .HasDatabaseName("ix_audit_events_tenant_id_occurred_at_id");
 
+                    b.HasIndex("TenantId", "SubjectId", "OccurredAt")
+                        .HasDatabaseName("ix_audit_events_tenant_id_subject_id_occurred_at")
+                        .HasFilter("action IN ('work_order.cancelled', 'request.cancelled')");
+
                     b.ToTable("audit_events", "platform");
                 });
 

@@ -788,6 +788,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListActivities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/work-orders/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExportWorkOrderReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/notifications": {
         parameters: {
             query?: never;
@@ -2689,6 +2769,24 @@ export interface components {
             locale: null | string;
             timeZone: null | string;
         };
+        ActivityItem: {
+            /** Format: uuid */
+            id: string;
+            action: string;
+            subject: components["schemas"]["ActivitySubject"];
+            /** Format: uuid */
+            subjectId: string;
+            label: string;
+            title: string;
+            /** Format: uuid */
+            facilityId: string;
+            timeZone: string;
+            actorName: null | string;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        /** @enum {unknown} */
+        ActivitySubject: "WorkOrder" | "Asset";
         AntiforgeryResponse: {
             token: string;
         };
@@ -3005,8 +3103,33 @@ export interface components {
             code: null | string;
             recoveryCode: null | string;
         };
+        CriticalAsset: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            operatingStatus: components["schemas"]["OperatingStatus"];
+        };
+        CriticalAssetSummary: {
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            notRunning: number;
+            assets: components["schemas"]["CriticalAsset"][];
+        };
         /** @enum {unknown} */
         Criticality: "Low" | "Medium" | "High" | "Critical";
+        Dashboard: {
+            summary: null | components["schemas"]["WorkOrderSummary"];
+            dueToday: components["schemas"]["WorkOrderItem"][];
+            openByWorkType: components["schemas"]["WorkTypeCount"][];
+            criticalAssets: null | components["schemas"]["CriticalAssetSummary"];
+            repairTime: null | components["schemas"]["RepairTime"];
+            activities: components["schemas"]["ActivityItem"][];
+            shortcuts: components["schemas"]["DashboardShortcut"][];
+        };
+        /** @enum {unknown} */
+        DashboardShortcut: "TodaysWork" | "AllWork" | "NewWorkOrder" | "Approvals" | "NewRequest" | "InviteMember" | "Reports" | "Activity" | "ScanLabel";
         /** @enum {unknown} */
         DayOfWeek: "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
         DeactivationImpact: {
@@ -3098,6 +3221,8 @@ export interface components {
             /** Format: int32 */
             leastMinutes: null | number;
         };
+        /** @enum {unknown} */
+        ExportFormat: "Csv" | "Xlsx";
         FileItem: {
             /** Format: uuid */
             id: string;
@@ -3569,6 +3694,11 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        PageOfActivityItem: {
+            items: components["schemas"]["ActivityItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfApprovalItem: {
             items: components["schemas"]["ApprovalItem"][];
             /** Format: int32 */
@@ -3696,6 +3826,11 @@ export interface components {
         };
         PageOfWorkOrderItem: {
             items: components["schemas"]["WorkOrderItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfWorkOrderReportRow: {
+            items: components["schemas"]["WorkOrderReportRow"][];
             /** Format: int32 */
             total: number;
         };
@@ -3909,6 +4044,12 @@ export interface components {
             reason: string;
             internalNote: null | string;
         };
+        RepairTime: {
+            /** Format: double */
+            averageHours: null | number;
+            /** Format: int32 */
+            count: number;
+        };
         RequestAsset: {
             /** Format: uuid */
             id: string;
@@ -3980,6 +4121,16 @@ export interface components {
             number: string;
             title: string;
             status: components["schemas"]["WorkOrderStatus"];
+        };
+        SlaAttainment: {
+            /** Format: int32 */
+            responseMet: number;
+            /** Format: int32 */
+            responseEligible: number;
+            /** Format: int32 */
+            resolutionMet: number;
+            /** Format: int32 */
+            resolutionEligible: number;
         };
         SlaSummary: {
             /** Format: date-time */
@@ -4064,6 +4215,8 @@ export interface components {
             /** Format: int32 */
             toMinute: number;
         };
+        /** @enum {unknown} */
+        WorkMeasure: "Open" | "Unassigned" | "Overdue" | "DueToday" | "WaitingForApproval" | "Completed" | "Cancelled" | null;
         WorkOrderCancellation: {
             /** Format: int32 */
             version: number;
@@ -4206,6 +4359,66 @@ export interface components {
             /** Format: date-time */
             until: string;
         };
+        WorkOrderReport: {
+            /** Format: date-time */
+            asOf: string;
+            totals: components["schemas"]["WorkOrderReportTotals"];
+            byTeam: components["schemas"]["WorkOrderReportGroup"][];
+            byPerson: components["schemas"]["WorkOrderReportGroup"][];
+            rows: components["schemas"]["PageOfWorkOrderReportRow"];
+        };
+        WorkOrderReportGroup: {
+            /** Format: uuid */
+            id: null | string;
+            name: null | string;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            completed: number;
+        };
+        WorkOrderReportRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["WorkOrderStatus"];
+            priority: components["schemas"]["WorkPriority"];
+            workType: components["schemas"]["WorkTypeReference"];
+            title: string;
+            facilityName: string;
+            queueName: null | string;
+            assigneeName: null | string;
+            timeZone: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: date-time */
+            submittedAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: date-time */
+            cancelledAt: null | string;
+            /** Format: int32 */
+            workMinutes: number;
+        };
+        WorkOrderReportTotals: {
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            open: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            cancelled: number;
+            /** Format: int32 */
+            workMinutes: number;
+            sla: components["schemas"]["SlaAttainment"];
+            repairTime: components["schemas"]["RepairTime"];
+        };
         WorkOrderReturn: {
             /** Format: int32 */
             version: number;
@@ -4231,6 +4444,24 @@ export interface components {
             solution: string;
             /** Format: uuid */
             closureCodeId: null | string;
+        };
+        WorkOrderSummary: {
+            /** Format: int32 */
+            open: number;
+            /** Format: int32 */
+            unassigned: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            dueToday: number;
+            /** Format: int32 */
+            waitingForApproval: null | number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            cancelled: number;
+            /** Format: date-time */
+            asOf: string;
         };
         WorkOrderTemplateChange: {
             /** Format: int32 */
@@ -4264,6 +4495,11 @@ export interface components {
             /** Format: int32 */
             version: number;
             name: string;
+        };
+        WorkTypeCount: {
+            workType: components["schemas"]["WorkTypeReference"];
+            /** Format: int32 */
+            count: number;
         };
         WorkTypeItem: {
             /** Format: uuid */
@@ -5501,6 +5737,163 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOrderState"];
+                };
+            };
+        };
+    };
+    GetWorkOrderSummary: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                teamId?: string;
+                workTypeId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderSummary"];
+                };
+            };
+        };
+    };
+    ListActivities: {
+        parameters: {
+            query?: {
+                actorId?: string;
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfActivityItem"];
+                };
+            };
+        };
+    };
+    GetDashboard: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
+    GetWorkOrderReport: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                teamId?: string;
+                assigneeId?: string;
+                workTypeId?: string;
+                status?: components["schemas"]["WorkOrderStatus"];
+                priority?: components["schemas"]["WorkPriority"];
+                measure?: components["schemas"]["WorkMeasure"];
+                today?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderReport"];
+                };
+            };
+        };
+    };
+    ExportWorkOrderReport: {
+        parameters: {
+            query: {
+                format: components["schemas"]["ExportFormat"];
+                language?: string;
+                facilityId?: string;
+                teamId?: string;
+                assigneeId?: string;
+                workTypeId?: string;
+                status?: components["schemas"]["WorkOrderStatus"];
+                priority?: components["schemas"]["WorkPriority"];
+                measure?: components["schemas"]["WorkMeasure"];
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["Stream"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
                 };
             };
         };
@@ -8286,6 +8679,10 @@ export interface operations {
                 unassigned?: boolean;
                 isRequest?: boolean;
                 group?: components["schemas"]["WorkOrderGroup"];
+                measure?: components["schemas"]["WorkMeasure"];
+                today?: boolean;
+                from?: string;
+                to?: string;
                 page?: number;
                 pageSize?: number;
             };

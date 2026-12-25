@@ -15,6 +15,7 @@ import { MEMBERS } from '../test/members';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { POLICIES } from '../test/policies';
+import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { TEMPLATES } from '../test/templates';
@@ -32,7 +33,7 @@ const picture = () => new Response(
 
 /** An organization with data on every page. */
 export function server(locale = 'en') {
-  const person = administrator({ organizations: [NORTH, SOUTH], permissions: WHOLE_ORGANIZATION });
+  const person = administrator({ organizations: [NORTH, SOUTH], permissions: [...WHOLE_ORGANIZATION, { permission: 'ViewReports', facilityIds: null }] });
   const api = new FakeApi({
     'GET /me': { ...person, user: { ...person.user, locale } },
     'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
@@ -118,6 +119,11 @@ export function server(locale = 'en') {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
     }
   }
+  api.on({
+    [`GET /orgs/${NORTH.id}/dashboard`]: () => DASHBOARD,
+    [`GET /orgs/${NORTH.id}/activities`]: () => ({ items: ACTIVITIES, total: 60 }),
+    [`GET /orgs/${NORTH.id}/reports/work-orders`]: () => ({ ...REPORT, rows: { ...REPORT.rows, total: 60 } }),
+  });
   const assets = `/orgs/${NORTH.id}/assets`;
   api.on({
     [`GET ${assets}`]: () => ({ items: ASSETS.map(itemOf), total: 60 }),

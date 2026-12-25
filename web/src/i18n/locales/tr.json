@@ -107,7 +107,10 @@
     "workOrders": "İş emirleri",
     "myJobs": "İşlerim",
     "notifications": "Bildirimler",
-    "preferences": "Bildirim ayarları"
+    "preferences": "Bildirim ayarları",
+    "dashboard": "Gösterge paneli",
+    "reports": "Raporlar",
+    "activity": "Son hareketler"
   },
   "home": {
     "title": "Genel bakış",
@@ -628,6 +631,7 @@
     "provider_duplicate": "Bu adda bir bağlantı zaten var.",
     "provider_not_tested": "Önce testi başarıyla çalıştırın.",
     "rate_limited": "Çok fazla deneme yapıldı.",
+    "report_export_too_large": "Bu raporda 10.000'den fazla kayıt var. Daha kısa bir dönem veya daha çok filtre seçip yeniden deneyin.",
     "request_invalid": "İstek geçerli değil.",
     "request_rejected": "Sunucu isteği reddetti.",
     "server_error": "Sunucuda bir sorun var. Sonra yeniden deneyin.",
@@ -1137,7 +1141,8 @@
     "remind": "Hatırlatma",
     "remindHelp": "İşi yapan kişiye bu saatte haber verilir.",
     "commented": "Yorum yazıldı",
-    "escalated": "Yükseltildi"
+    "escalated": "Yükseltildi",
+    "countedBy": "Diğer filtreler"
   },
   "fieldWork": {
     "title": "İşlerim",
@@ -1240,5 +1245,82 @@
     "waysHelp": "Bildirimler her zaman ProteoFM içinde durur.",
     "email": "E-posta ile de",
     "emailHelp": "Açık olan her bildirim için bir e-posta alırsınız."
+  },
+  "workMeasure": {
+    "Open": "Açık",
+    "Unassigned": "Kişi atanmamış",
+    "Overdue": "Gecikmiş",
+    "DueToday": "Bugün bitmesi gereken",
+    "WaitingForApproval": "Onay bekleyen",
+    "Completed": "Tamamlanan",
+    "Cancelled": "İptal edilen"
+  },
+  "period": {
+    "today": "Bugün",
+    "from": "İlk gün",
+    "to": "Son gün",
+    "span": "{{from}} ile {{to}} arası",
+    "since": "{{day}} ve sonrası",
+    "upTo": "{{day}} ve öncesi"
+  },
+  "dashboard": {
+    "title": "Gösterge paneli",
+    "shortcuts": "Kısayollar",
+    "TodaysWork": "Bugünün işleri",
+    "AllWork": "Tüm iş emirleri",
+    "NewWorkOrder": "Yeni iş emri",
+    "Approvals": "Onaylar",
+    "NewRequest": "Yeni talep",
+    "InviteMember": "Kişi davet et",
+    "Reports": "İş emri raporu",
+    "Activity": "Son hareketler",
+    "ScanLabel": "Etiket tara",
+    "figures": "Sayılarla iş emirleri",
+    "asOf": "{{period}}, sayım zamanı {{time}}. Aynı iş birden çok sayıda yer alabilir.",
+    "figure": "{{name}}: {{count}}",
+    "repairTime": "Ortalama onarım süresi",
+    "noRepair": "Ölçülecek tamamlanmış onarım yok.",
+    "noneDueToday": "Bugün bitmesi gereken iş yok.",
+    "allDueToday": "Bugün bitmesi gereken tüm işler",
+    "openByType": "İş tipine göre açık işler",
+    "noOpen": "Açık iş yok.",
+    "notRunning": "Şu anda çalışmayan: {{total}} varlıktan {{down}}",
+    "noCritical": "Kritik varlık yok.",
+    "allCritical": "Tüm kritik varlıklar",
+    "allActivity": "Tüm hareketler",
+    "nothing": "Burada size gösterilecek sayı yok.",
+    "repairFrom_one": "Tamamlanan {{count}} onarımdan.",
+    "repairFrom_other": "Tamamlanan {{count}} onarımdan."
+  },
+  "reports": {
+    "title": "İş emri raporu",
+    "csv": "CSV olarak dışa aktar",
+    "xlsx": "Excel dosyası olarak dışa aktar",
+    "saved": "{{name}} dosyası tarayıcıya verildi.",
+    "anyType": "Tüm iş tipleri",
+    "measure": "Sayı",
+    "anyMeasure": "Tüm işler",
+    "asOf": "Sayım zamanı {{time}}.",
+    "total": "Toplam",
+    "workTime": "Girilen çalışma süresi",
+    "response": "Zamanında ilk yanıt",
+    "resolution": "Zamanında bitirilen",
+    "share": "{{eligible}} işten {{met}}",
+    "noTarget": "Hedefi olan iş yok",
+    "byTeam": "Ekibe göre",
+    "byPerson": "Kişiye göre",
+    "noTeam": "Ekip atanmamış",
+    "chosenPerson": "Kişi: {{name}}",
+    "created": "Oluşturuldu",
+    "closed": "Kapandı"
+  },
+  "activity": {
+    "title": "Son hareketler",
+    "what": "Ne oldu",
+    "record": "İş emri veya varlık",
+    "when": "Ne zaman",
+    "none": "Bu filtrelere uyan bir şey yok.",
+    "anyPerson": "Herkes",
+    "chosenPerson": "Seçilen kişi"
   }
 }
