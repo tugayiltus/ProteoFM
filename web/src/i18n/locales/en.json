@@ -1222,7 +1222,16 @@
     "levelReached": "Level {{level}} reached",
     "escalatedBy": "Escalated by {{name}}",
     "escalate": "Escalate the work",
-    "escalateHelp": "Everybody who plans or administers at this site is told and reads this."
+    "escalateHelp": "Everybody who plans or administers at this site is told and reads this.",
+    "pdf": "PDF",
+    "pdfHelp": "The PDF leaves out the internal note, the message to the person who asked, the reason of a pause and the message from the review.",
+    "downloadPdf": "Download the PDF",
+    "mailPdf": "Send the PDF by mail",
+    "sendPdf": "Send",
+    "recipients": "Recipients",
+    "recipientsHelp": "Choose 1 to 10 people who see this work and have an email address.",
+    "pdfAccepted_one": "The PDF is on its way by mail to {{count}} person.",
+    "pdfAccepted_other": "The PDF is on its way by mail to {{count}} people."
   },
   "notifications": {
     "title": "Notifications",

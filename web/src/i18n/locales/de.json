@@ -1222,7 +1222,16 @@
     "levelReached": "Stufe {{level}} erreicht",
     "escalatedBy": "Eskaliert von {{name}}",
     "escalate": "Arbeit eskalieren",
-    "escalateHelp": "Alle, die an diesem Standort planen oder verwalten, werden benachrichtigt und lesen dies."
+    "escalateHelp": "Alle, die an diesem Standort planen oder verwalten, werden benachrichtigt und lesen dies.",
+    "pdf": "PDF",
+    "pdfHelp": "Im PDF fehlen die interne Notiz, die Nachricht an die meldende Person, der Grund einer Pause und die Nachricht aus der Prüfung.",
+    "downloadPdf": "PDF herunterladen",
+    "mailPdf": "PDF per E-Mail senden",
+    "sendPdf": "Senden",
+    "recipients": "Empfänger",
+    "recipientsHelp": "Wählen Sie 1 bis 10 Personen, die diese Arbeit sehen und eine E-Mail-Adresse haben.",
+    "pdfAccepted_one": "Das PDF ist per E-Mail an {{count}} Person unterwegs.",
+    "pdfAccepted_other": "Das PDF ist per E-Mail an {{count}} Personen unterwegs."
   },
   "notifications": {
     "title": "Benachrichtigungen",

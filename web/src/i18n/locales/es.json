@@ -1236,7 +1236,17 @@
     "levelReached": "Nivel {{level}} alcanzado",
     "escalatedBy": "Escalado por {{name}}",
     "escalate": "Escalar el trabajo",
-    "escalateHelp": "Se avisa a todas las personas que planifican o administran en este sitio, y leen esto."
+    "escalateHelp": "Se avisa a todas las personas que planifican o administran en este sitio, y leen esto.",
+    "pdf": "PDF",
+    "pdfHelp": "El PDF no contiene la nota interna, el mensaje a la persona que hizo la solicitud, el motivo de una pausa ni el mensaje de la revisión.",
+    "downloadPdf": "Descargar el PDF",
+    "mailPdf": "Enviar el PDF por correo",
+    "sendPdf": "Enviar",
+    "recipients": "Destinatarios",
+    "recipientsHelp": "Elija de 1 a 10 personas que vean este trabajo y tengan una dirección de correo.",
+    "pdfAccepted_one": "El PDF va en camino por correo a {{count}} persona.",
+    "pdfAccepted_many": "El PDF va en camino por correo a {{count}} de personas.",
+    "pdfAccepted_other": "El PDF va en camino por correo a {{count}} personas."
   },
   "notifications": {
     "title": "Notificaciones",

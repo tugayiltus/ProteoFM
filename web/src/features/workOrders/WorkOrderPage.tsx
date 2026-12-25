@@ -25,6 +25,7 @@ import { CancelDialog } from './CancelDialog';
 import { ClaimButton } from './ClaimButton';
 import { Comments } from './Comments';
 import { ReviewActions } from './ReviewActions';
+import { WorkPdf } from './WorkPdf';
 import { WorkProgress } from './WorkProgress';
 import { myJobAddress } from './fulfilment';
 import {
@@ -136,6 +137,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       <WorkProgress workOrder={workOrder} />
       <Comments workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
+      <WorkPdf workOrder={workOrder} />
       <History id={workOrder.id} />
     </VStack>
   );

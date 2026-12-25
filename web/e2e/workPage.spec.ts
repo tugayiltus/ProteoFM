@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NORTH } from '../test/people';
-import { COMMENTS, ECE, LATE, PUMP_CHECK } from '../test/workOrders';
+import { CAN, COMMENTS, ECE, LATE, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ONE = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}`;
@@ -52,5 +52,21 @@ test('on a phone the work is escalated with a reason', async ({ page }) => {
   await press(page, dialog.getByRole('button', { name: 'Escalate the work' }));
   await expect(dialog).toBeHidden();
   expect(api.sent(escalate)).toEqual([{ version: late.version, reason: 'Nobody has a key.' }]);
+  await expect(opener).toBeFocused();
+});
+
+test('on a phone the PDF is sent by mail', async ({ page }) => {
+  const mail = `POST ${ONE}/pdf/email`;
+  const api = server().on({ [mail]: () => new Response(null, { status: 202 }) });
+  await open(page, PAGE, api);
+  const opener = page.getByRole('button', { name: 'Send the PDF by mail' });
+  await press(page, opener);
+  const dialog = page.getByRole('dialog', { name: 'Send the PDF by mail' });
+  await press(page, dialog.getByRole('button', { name: `Add ${CAN.name}` }));
+  await expectUsable(page);
+  await press(page, dialog.getByRole('button', { name: 'Send', exact: true }));
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('The PDF is on its way by mail to 1 person.')).toBeVisible();
+  expect(api.sent(mail)).toEqual([{ recipientIds: [CAN.id] }]);
   await expect(opener).toBeFocused();
 });

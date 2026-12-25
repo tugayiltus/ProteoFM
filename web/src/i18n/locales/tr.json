@@ -1222,7 +1222,16 @@
     "levelReached": "{{level}}. kademeye ulaşıldı",
     "escalatedBy": "Yükselten: {{name}}",
     "escalate": "İşi yükselt",
-    "escalateHelp": "Bu tesiste planlama veya yönetim yapan herkese haber verilir ve bunu okurlar."
+    "escalateHelp": "Bu tesiste planlama veya yönetim yapan herkese haber verilir ve bunu okurlar.",
+    "pdf": "PDF",
+    "pdfHelp": "PDF'te iç not, talep eden kişiye mesaj, duraklatma nedeni ve kontrolden gelen mesaj yer almaz.",
+    "downloadPdf": "PDF'i indir",
+    "mailPdf": "PDF'i e-postayla gönder",
+    "sendPdf": "Gönder",
+    "recipients": "Alıcılar",
+    "recipientsHelp": "Bu işi gören ve e-posta adresi olan 1 ile 10 arası kişi seçin.",
+    "pdfAccepted_one": "PDF {{count}} kişiye e-postayla gönderiliyor.",
+    "pdfAccepted_other": "PDF {{count}} kişiye e-postayla gönderiliyor."
   },
   "notifications": {
     "title": "Bildirimler",

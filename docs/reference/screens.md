@@ -443,6 +443,8 @@ connection shows.
 - **Promised times:** first response and closing with their targets, the pause and the end of the clock, and what came late.
 - **Escalations:** every level that was reached, and who escalated by hand, with the reason. The button shows only when the
   server allows it. A reason is required. Planners and administrators of the site are told.
+- **PDF:** whoever sees the work can download it. Sending it by mail shows with `ManageWorkOrders` at the site, to 1 to 10
+  people who see the work. The page says that the mail is on its way, not that it has arrived.
 - **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `workOrders.spec.ts`, `workPage.spec.ts`,
   `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 

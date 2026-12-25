@@ -93,6 +93,8 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
         void send();
       },
     },
+    /** Sends the values where the page has no form element. */
+    send,
     clear: () => setValues(initial),
     /** The properties of an input for one value. */
     field: (name: K) => {

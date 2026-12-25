@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { fileNameOf } from '../../shell/fileName';
 import { saveFile } from '../../shell/saveFile';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
@@ -63,10 +64,6 @@ export function useReport(filter: ReportFilter, page: number) {
   });
 }
 
-/** Reads the name that the server gives a file. */
-const nameOf = (response: Response | undefined, fallback: string) =>
-  /filename="?([^";]+)/.exec(response?.headers.get('Content-Disposition') ?? '')?.[1] ?? fallback;
-
 /** Gets the report as a file in the language of the interface and hands it to the browser. */
 export function useExport(filter: ReportFilter) {
   const orgId = useOrgId();
@@ -77,7 +74,7 @@ export function useExport(filter: ReportFilter) {
       const query = { ...question, format, language: i18n.language };
       const call = api.GET('/api/v1/orgs/{orgId}/reports/work-orders/export', { params: { path: { orgId }, query }, parseAs: 'blob' });
       const file = await unwrap<Blob>(call);
-      const name = nameOf((await call).response, `work-orders.${format.toLowerCase()}`);
+      const name = fileNameOf((await call).response, `work-orders.${format.toLowerCase()}`);
       saveFile(file, name);
       return name;
     },
