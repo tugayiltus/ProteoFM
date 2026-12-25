@@ -119,6 +119,26 @@ test('every short cut leads to its page', async () => {
   expect(screen.getByRole('link', { name: 'Work due today' })).toHaveAttribute('href', '/work-orders?measure=DueToday&today=true');
 });
 
+test('the short cuts keep the site where their page knows it', async () => {
+  await openApp(`/dashboard?site=${SITE.id}`, figures());
+  expect(targetOf(await screen.findByRole('link', { name: 'Work due today' })).filters).toEqual({ measure: 'DueToday', site: SITE.id, today: 'true' });
+  const shortcuts = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+  for (const path of ['/work-orders', '/operations/approvals', '/reports/work-orders', '/activity']) {
+    expect(shortcuts).toContain(`${path}?site=${SITE.id}`);
+  }
+
+  for (const path of ['/work-orders/new', '/portal/requests/new', '/admin/invitations', '/scan']) {
+    expect(shortcuts).toContain(path);
+  }
+});
+
+test('a site that the address invents is left out', async () => {
+  const server = figures();
+  await openApp('/dashboard?site=main', server);
+  expect(targetOf(await figure('Overdue: 2')).filters).toEqual({ measure: 'Overdue', today: 'true' });
+  expect(server.asked(FIGURES)[0]).toBe('today=true');
+});
+
 test('somebody without figures gets the short cuts, no filters and no request for the sites', async () => {
   const server = figures({
     'GET /me': account({ permissions: [{ permission: 'CreateRequests', facilityIds: null }] }), [FIGURES]: () => PORTAL_DASHBOARD,

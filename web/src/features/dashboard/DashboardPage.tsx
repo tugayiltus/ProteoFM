@@ -8,7 +8,7 @@ import type { components } from '../../api/schema';
 import { isAllowedSomewhere } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
-import { useAddressFilter } from '../../shell/useAddressFilter';
+import { inSite, useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PeriodFilter } from '../reports/PeriodFilter';
 import { SiteFilter } from '../reports/SiteFilter';
@@ -19,17 +19,18 @@ import { AssetSection, ActivitySection } from './OtherSections';
 import { WorkSections } from './WorkSections';
 
 const TODAY = { today: true, from: null, to: null };
-const SHORTCUTS = {
-  TodaysWork: countedWorkAddress({ period: TODAY, site: null, measure: 'DueToday' }),
-  AllWork: WORK_ORDERS_ADDRESS,
+/** The short cuts keep the chosen site where the page knows a filter for it. */
+const shortcutsIn = (site: string | null) => ({
+  TodaysWork: countedWorkAddress({ period: TODAY, site, measure: 'DueToday' }),
+  AllWork: inSite(WORK_ORDERS_ADDRESS, site),
   NewWorkOrder: newWorkOrderAddress(),
-  Approvals: '/operations/approvals',
+  Approvals: inSite('/operations/approvals', site),
   NewRequest: '/portal/requests/new',
   InviteMember: '/admin/invitations',
-  Reports: '/reports/work-orders',
-  Activity: '/activity',
+  Reports: inSite('/reports/work-orders', site),
+  Activity: inSite('/activity', site),
   ScanLabel: '/scan',
-} as const satisfies Record<components['schemas']['DashboardShortcut'], string>;
+} as const satisfies Record<components['schemas']['DashboardShortcut'], string>);
 const FIGURE_RIGHTS = ['ViewWorkOrders', 'ViewAssets'] as const;
 
 /** What needs attention now, and the way to it. The server decides what this person gets. */
@@ -37,10 +38,11 @@ export default function DashboardPage() {
   const { t } = useTranslation();
   const account = useSignedIn();
   const address = useAddressFilter();
-  const site = address.text('site');
+  const site = address.id('site');
   const chosen = periodOf(address.text);
   const period = isEmpty(chosen) ? TODAY : chosen;
   const { data, error } = useDashboard({ site, period });
+  const shortcuts = shortcutsIn(site);
   const hasFigures = FIGURE_RIGHTS.some((right) => isAllowedSomewhere(account, right));
   return (
     <Page title={t('dashboard.title')}>
@@ -56,7 +58,7 @@ export default function DashboardPage() {
         <VStack gap={2}>
           <Heading level={3} accessibilityLevel={2}>{t('dashboard.shortcuts')}</Heading>
           <HStack gap={2} wrap="wrap">
-            {data.shortcuts.map((name) => <Button key={name} label={t(`dashboard.${name}`)} href={SHORTCUTS[name]} />)}
+            {data.shortcuts.map((name) => <Button key={name} label={t(`dashboard.${name}`)} href={shortcuts[name]} />)}
           </HStack>
         </VStack>
       )}

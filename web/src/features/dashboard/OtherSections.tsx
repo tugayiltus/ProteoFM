@@ -4,12 +4,11 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { inSite } from '../../shell/useAddressFilter';
 import { ActivityTable } from '../activity/ActivityTable';
 import { assetAddress } from '../assets/assets';
 import type { Dashboard } from '../reports/reports';
 import { useAmounts } from '../reports/useAmounts';
-
-const inSite = (path: string, site: string | null) => (site ? `${path}?${new URLSearchParams({ site })}` : path);
 
 /** The critical assets that do not run. They are counted now, whatever the period is. */
 export function AssetSection({ critical, site }: { critical: NonNullable<Dashboard['criticalAssets']>; site: string | null }) {
