@@ -211,6 +211,7 @@ public static class ModuleServices
             .AddScoped<LocationReader>()
             .AddScoped<PersonDirectory>()
             .AddScoped<AssignmentRules>()
+            .AddScoped<WorkMeasures>()
             .AddScoped<WorkOrderReader>()
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
