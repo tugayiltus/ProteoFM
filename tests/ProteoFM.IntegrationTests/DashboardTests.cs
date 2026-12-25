@@ -255,12 +255,15 @@ public sealed class DashboardTests(DatabaseFixture database) : ReportTestBase(da
         var technicians = await AddSiteAsync("TECH");
         var requesters = await AddSiteAsync("ASK");
         await AddWorkAsync(Organization.FacilityId);
-        await AddWorkAsync(technicians);
+        var assigned = await AddWorkAsync(technicians);
         await AddWorkAsync(requesters);
         var person = await AddPersonAsync("mixed", Role.Planner);
         var member = await Admin.MemberAsync($"mixed@{Organization.Slug}.test");
         await GrantAsync(member, technicians, Role.Technician);
         await GrantAsync(member, requesters, Role.Requester);
+
+        // A technician sees only the work that is assigned to them.
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET assignee_id = $2 WHERE id = $1", assigned, member);
 
         var everywhere = await person.ReadAsync("dashboard");
         var planned = await person.ReadAsync($"dashboard?facilityId={Organization.FacilityId}");
