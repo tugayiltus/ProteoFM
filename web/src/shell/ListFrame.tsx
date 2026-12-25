@@ -5,6 +5,7 @@ import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Navigate } from 'react-router';
 import { ListSearch } from './ListSearch';
 import { ProblemBanner } from './ProblemBanner';
 import { PAGE_SIZE, type StateFilter, type useAddressFilter } from './useAddressFilter';
@@ -28,6 +29,9 @@ interface Props {
 /** A list with search, filters and pages that stand in the address. */
 export function ListFrame({ address, searchLabel, state, filters, none, error, data, children }: Props) {
   const { t } = useTranslation();
+  // A page without rows although something matches lies behind the last one.
+  const isBeyond = data !== undefined && data.items.length === 0 && data.total > 0;
+  const lastPage = Math.ceil((data?.total ?? 0) / PAGE_SIZE);
   return (
     <VStack gap={6}>
       <ProblemBanner error={error} />
@@ -47,8 +51,9 @@ export function ListFrame({ address, searchLabel, state, filters, none, error, d
           )}
         </HStack>
       </VStack>
-      {!data && !error && <Spinner label={t('common.loading')} />}
-      {data?.items.length === 0 && <EmptyState title={none} />}
+      {isBeyond && address.page > lastPage && <Navigate to={address.linkWith({ page: String(lastPage) })} replace />}
+      {(!data || isBeyond) && !error && <Spinner label={t('common.loading')} />}
+      {data?.total === 0 && <EmptyState title={none} />}
       {data && data.items.length > 0 && children}
       {data && data.total > PAGE_SIZE && (
         <Pagination page={address.page} onChange={(page) => address.change('page', String(page))} totalItems={data.total} pageSize={PAGE_SIZE} />

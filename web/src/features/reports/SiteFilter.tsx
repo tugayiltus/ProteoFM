@@ -20,7 +20,7 @@ export function SiteFilter({ address, rights }: Props) {
   return (
     <Selector
       label={t('members.site')}
-      value={address.text('site')}
+      value={address.id('site')}
       placeholder={t('members.anySite')}
       options={sites.map(({ id, name }) => ({ value: id, label: name }))}
       onChange={(value) => address.change('site', value)}

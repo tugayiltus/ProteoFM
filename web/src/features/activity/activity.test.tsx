@@ -49,6 +49,14 @@ test('the filters of the address go to the server', async () => {
   expect(screen.getByText('Chosen person')).toBeInTheDocument();
 });
 
+test('a site and a person that the address invents are left out', async () => {
+  const server = activity();
+  await openApp('/activity?site=main&person=me', server);
+  await rowOf(PUMP_CHECK.title);
+  expect(asked(server)).toEqual({ page: '1', pageSize: '25' });
+  expect(screen.queryByText('Chosen person')).not.toBeInTheDocument();
+});
+
 test('today filters the list, and pressing it again shows everything', async () => {
   const server = activity();
   const { address, user } = await openApp('/activity', server);

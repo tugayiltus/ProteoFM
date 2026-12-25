@@ -76,7 +76,7 @@ test('work without a person is a choice of its own', async () => {
 
 test('a filter that the address invents is left out', async () => {
   const server = work();
-  await openApp('/work-orders?show=Everybody&status=PendingApproval&dueFrom=2027-02-31&measure=Everything&today=no&from=2027-02-31', server);
+  await openApp('/work-orders?site=main&team=7&type=pump&show=Everybody&status=PendingApproval&dueFrom=2027-02-31&measure=Everything&today=no&from=2027-02-31', server);
   await rowOf(PUMP_CHECK.title);
   expect([...new URLSearchParams(server.asked(LIST)[0]).keys()].sort()).toEqual(['page', 'pageSize']);
 });

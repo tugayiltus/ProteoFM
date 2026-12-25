@@ -9,7 +9,7 @@ import { useOrgId, type Entry } from '../assets/assets';
 export function PersonFilter({ address }: { address: ReturnType<typeof useAddressFilter> }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
-  const id = address.text('person');
+  const id = address.id('person');
   // The address knows only the id, so a page that was opened with it cannot say the name.
   const entryOf = (person: string | null): Entry | null => (person ? { id: person, label: t('activity.chosenPerson') } : null);
   const [value, setValue] = useState(() => entryOf(id));

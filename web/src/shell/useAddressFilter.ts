@@ -1,8 +1,14 @@
 import { useLocation, useSearchParams } from 'react-router';
 
 export const PAGE_SIZE = 25;
+/** The server refuses a higher number. */
+const LAST_PAGE = 21_474_836;
+const ID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 export type StateFilter = 'active' | 'inactive' | null;
+
+/** The address of another page that knows the filter for the site. */
+export const inSite = (path: string, site: string | null) => (site ? `${path}?${new URLSearchParams({ site })}` : path);
 
 /** The filter of a list stands in the address, so that a person can share or reload what they see. */
 export function useAddressFilter() {
@@ -31,8 +37,13 @@ export function useAddressFilter() {
   return {
     search: address.get('search') ?? '',
     state,
-    page: Number.isInteger(page) && page > 0 ? page : 1,
+    page: Number.isInteger(page) && page > 0 ? Math.min(page, LAST_PAGE) : 1,
     text: (name: string) => address.get(name),
+    /** The id of a record. The server would refuse anything else, so an invented one is left out. */
+    id: (name: string) => {
+      const id = address.get(name);
+      return id && ID.test(id) ? id : null;
+    },
     change: (name: string, value: string | null) => changeAll({ [name]: value }),
     changeAll,
     /** The address of the same list with another filter, for a link. */

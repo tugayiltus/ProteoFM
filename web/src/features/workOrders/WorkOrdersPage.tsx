@@ -40,12 +40,12 @@ export default function WorkOrdersPage() {
   const shown = oneOf(SHOWN, address.text('show'));
   const status = oneOf(WORK_STATUSES, address.text('status'));
   const priority = oneOf(PRIORITIES, address.text('priority'));
-  const site = address.text('site');
-  const team = address.text('team');
+  const site = address.id('site');
+  const team = address.id('team');
   const dueFrom = dayOf(address.text('dueFrom'));
   const dueUntil = dayOf(address.text('dueUntil'));
   const measure = oneOf(MEASURES, address.text('measure'));
-  const type = address.text('type');
+  const type = address.id('type');
   const period = periodOf(address.text);
   const { data, error } = useWorkOrders({
     search: useDebounced(address.search),

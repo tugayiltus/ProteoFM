@@ -19,8 +19,8 @@ export default function ActivityPage() {
   const address = useAddressFilter();
   const period = periodOf(address.text);
   const canSeePeople = isAllowedSomewhere(useSignedIn(), 'ViewMembers');
-  const person = canSeePeople ? address.text('person') : null;
-  const { data, error } = useActivities({ site: address.text('site'), person, period, page: address.page });
+  const person = canSeePeople ? address.id('person') : null;
+  const { data, error } = useActivities({ site: address.id('site'), person, period, page: address.page });
   return (
     <Page title={t('activity.title')}>
       <ListFrame
