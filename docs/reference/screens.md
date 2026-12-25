@@ -95,6 +95,27 @@ has saved in the meantime, nothing is overwritten and the page offers the curren
 
 Side effects: a new password ends all other sessions. Removing a connection asks first and ends its sessions.
 
+## `/notifications` Notifications
+
+- **Who:** every member, only their own.
+- **Shows:** what happened, who did it, the work and the time, the newest first. The filter for unread ones stands in the
+  address.
+- **Name:** a decision about a request does not say who decided, as in the portal.
+- **Link:** a decision about a request leads to the portal, everything else to the work order. Opening it marks the
+  notification as read. Without the right to see the work, link, number and subject are missing.
+- **Marking:** one notification or all of them.
+- **API:** `GET /notifications`, `POST /notifications/{id}/read`, `POST /notifications/read-all`.
+- **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`.
+
+## `/profile/notifications` Notification settings
+
+- **Who:** every member, only for themselves and the current organization.
+- **Switches:** comments, mentions, delays and reminders, status changes, and email. They count separately, and each one is
+  saved at once. Email needs the kind of event to be turned on too.
+- **Refused:** a switch that was not saved goes back, and the page says why.
+- **API:** `GET` and `PUT /notification-preferences`.
+- **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`.
+
 ## `/admin/authentication` Sign-in connections
 
 - **Actor:** `ManageOrgSettings`; others get "not allowed". **API:** all paths under
@@ -411,6 +432,9 @@ connection shows.
 - **Fields:** site, subject, description and type are required. A request that became work also keeps a category.
 - **Place:** a chosen asset gives its own place. Another site clears place, asset and target.
 - **Due date:** entered with the clock of the site. The estimate is 1 to 10,080 minutes, checked by the server.
+- **Reminder:** a time at the site. The assignee is told then. The planners are told when nobody has the work or the
+  assignee may not see it any more, and without a planner everybody who may manage work at the site. Finished work reminds
+  nobody.
 - **Fixed:** the site of an existing work order. Who does the work is not part of this form.
 - **Conflict:** if somebody else has changed the work, the page offers the current version.
 - **Unsaved:** leaving a filled form asks first.
