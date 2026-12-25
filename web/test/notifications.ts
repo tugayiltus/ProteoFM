@@ -1,0 +1,25 @@
+import type { components } from '../src/api/schema';
+import { LEAK } from './requests';
+import { PUMP_CHECK } from './workOrders';
+
+type NotificationItem = components['schemas']['NotificationItem'];
+type NotificationPreferences = components['schemas']['NotificationPreferences'];
+
+const id = (end: string) => `0199b3a0-0000-7000-8000-00000000${end}`;
+
+export const COMMENTED: NotificationItem = {
+  id: id('f101'), kind: 'Commented', actorName: 'Bora Kaya', workOrderId: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title,
+  createdAt: '2026-12-25T09:00:00Z', readAt: null,
+};
+/** A decision about a request. Its link leads to the portal, which does not say who decided. */
+export const APPROVED: NotificationItem = {
+  id: id('f102'), kind: 'RequestApproved', actorName: null, workOrderId: LEAK.id, number: LEAK.number, title: LEAK.title,
+  createdAt: '2026-12-24T09:00:00Z', readAt: '2026-12-24T10:00:00Z',
+};
+/** The person may not see this work any more. */
+export const HIDDEN: NotificationItem = {
+  id: id('f103'), kind: 'Assigned', actorName: null, workOrderId: null, number: null, title: null, createdAt: '2026-12-23T09:00:00Z', readAt: null,
+};
+export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
+
+export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, email: false };

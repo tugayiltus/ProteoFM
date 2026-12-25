@@ -23,6 +23,9 @@ import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
 import { CancelDialog } from './CancelDialog';
 import { ClaimButton } from './ClaimButton';
+import { ReviewActions } from './ReviewActions';
+import { WorkProgress } from './WorkProgress';
+import { myJobAddress } from './fulfilment';
 import {
   editWorkOrderAddress, STATUS_COLORS, useWorkOrder, useWorkOrderHistory, WORK_ORDERS_ADDRESS,
   workOrderAction, type WorkOrderDetails, type WorkOrderHistoryItem,
@@ -83,7 +86,8 @@ function History({ id }: { id: string }) {
   );
 }
 
-function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
+/** Everything that is known about one work order. The page of the technician shows it too. */
+export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { t } = useTranslation();
   const { dateTime, dateTimeIn } = useDates();
   const account = useSignedIn();
@@ -128,6 +132,7 @@ function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           {workOrder.internalNote && <MetadataListItem label={t('approvals.note')}>{workOrder.internalNote}</MetadataListItem>}
         </MetadataList>
       </SettingsGroup>
+      <WorkProgress workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
       <History id={workOrder.id} />
     </VStack>
@@ -149,6 +154,7 @@ export default function WorkOrderPage() {
           {data?.canAssign && <Button label={t('workOrders.assign')} onClick={() => setOpen('assign')} />}
           {data?.canEdit && <Button label={t('departments.edit')} href={editWorkOrderAddress(id)} />}
           {data?.canCancel && <Button label={t('workOrders.cancel')} onClick={() => setOpen('cancel')} />}
+          {data?.canWork && <Button label={t('fieldWork.open')} href={myJobAddress(id)} />}
           <Link href={WORK_ORDERS_ADDRESS}>{t('workOrders.all')}</Link>
         </>
       )}
@@ -156,6 +162,7 @@ export default function WorkOrderPage() {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && <ClaimButton workOrder={data} isOffered={data.canClaim && !error} />}
+      {data && <ReviewActions workOrder={data} isCurrent={!error} />}
       {data && <Details workOrder={data} />}
       {data && open === 'assign' && <AssignDialog workOrder={data} onClose={close} />}
       {data && open === 'cancel' && <CancelDialog workOrder={data} onClose={close} />}

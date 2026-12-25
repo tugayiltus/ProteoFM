@@ -9,7 +9,7 @@ import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { BORA } from '../test/members';
 import { LEAK, REFUSED } from '../test/requests';
 import { INSPECTION } from '../test/workCatalog';
-import { CAN, DRIP, PUMP_CHECK } from '../test/workOrders';
+import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const NARROW = { width: 360, height: 740 };
@@ -20,7 +20,7 @@ const PUBLIC = [
   '/join', `/join#code=${LINK_CODE}`, `/join/request#code=${PROOF_CODE}`,
 ];
 const PRIVATE = [
-  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/admin/authentication',
+  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/notifications', '/profile/notifications', '/admin/authentication',
   `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
   `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/admin/members', '/admin/members?role=Planner&page=2', '/admin/roles',
@@ -41,6 +41,7 @@ const PRIVATE = [
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
+  '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
   '/admin/organization',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',

@@ -67,6 +67,10 @@ public static class WorkOrderRules
         return userId != assigneeUserId && !workers.Contains(userId);
     }
 
+    /// <summary>True when nobody has to do anything any more.</summary>
+    internal static bool IsFinished(WorkOrderStatus status) =>
+        status is WorkOrderStatus.Closed or WorkOrderStatus.Cancelled or WorkOrderStatus.Rejected;
+
     private static bool IsAssignable(WorkOrderStatus status) => status is WorkOrderStatus.Open
         or WorkOrderStatus.Assigned or WorkOrderStatus.Viewed or WorkOrderStatus.InProgress or WorkOrderStatus.OnHold;
 }

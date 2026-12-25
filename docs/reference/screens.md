@@ -95,6 +95,27 @@ has saved in the meantime, nothing is overwritten and the page offers the curren
 
 Side effects: a new password ends all other sessions. Removing a connection asks first and ends its sessions.
 
+## `/notifications` Notifications
+
+- **Who:** every member, only their own.
+- **Shows:** what happened, who did it, the work and the time, the newest first. The filter for unread ones stands in the
+  address.
+- **Name:** a decision about a request does not say who decided, as in the portal.
+- **Link:** a decision about a request leads to the portal, everything else to the work order. Opening it marks the
+  notification as read. Without the right to see the work, link, number and subject are missing.
+- **Marking:** one notification or all of them.
+- **API:** `GET /notifications`, `POST /notifications/{id}/read`, `POST /notifications/read-all`.
+- **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`.
+
+## `/profile/notifications` Notification settings
+
+- **Who:** every member, only for themselves and the current organization.
+- **Switches:** comments, mentions, delays and reminders, status changes, and email. They count separately, and each one is
+  saved at once. Email needs the kind of event to be turned on too.
+- **Refused:** a switch that was not saved goes back, and the page says why.
+- **API:** `GET` and `PUT /notification-preferences`.
+- **Tests:** `notifications.test.tsx`, `screens.spec.ts`, `NotificationTests`.
+
 ## `/admin/authentication` Sign-in connections
 
 - **Actor:** `ManageOrgSettings`; others get "not allowed". **API:** all paths under
@@ -413,6 +434,8 @@ connection shows.
 - **Taking work:** a technician takes open work out of a queue. Whoever comes second learns that it is gone.
 - **Several records:** a planner chooses rows of the page and assigns or cancels them together. Each record is checked and
   saved by itself. Refused ones stay chosen, with the reason beside their name. Assigning needs work of one site.
+- **Review:** who may review closes finished work, returns it or opens closed work again. Returning and reopening need a
+  reason. The page shows recorded time, files, summary, service target and what the category asks for.
 - **Former technician:** the page says so when the person can no longer do work at the site.
 - **Tests:** `workOrders.test.tsx`, `workOrders.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
@@ -422,6 +445,9 @@ connection shows.
 - **Fields:** site, subject, description and type are required. A request that became work also keeps a category.
 - **Place:** a chosen asset gives its own place. Another site clears place, asset and target.
 - **Due date:** entered with the clock of the site. The estimate is 1 to 10,080 minutes, checked by the server.
+- **Reminder:** a time at the site. The assignee is told then. The planners are told when nobody has the work or the
+  assignee may not see it any more, and without a planner everybody who may manage work at the site. Finished work reminds
+  nobody.
 - **Fixed:** the site of an existing work order. Who does the work is not part of this form.
 - **Conflict:** if somebody else has changed the work, the page offers the current version.
 - **Unsaved:** leaving a filled form asks first.
@@ -462,6 +488,29 @@ connection shows.
 - **Filters:** period, site and person stand in the address. The filter for people shows only with `ViewMembers`.
 - **Rows:** the record as a link, what happened, who did it, and when in the time zone of the site.
 - **Tests:** `activity.test.tsx`, `reports.spec.ts`, `screens.spec.ts`.
+
+## `/field/my-jobs` My jobs
+
+- **Who:** the navigation shows it with `ViewWorkOrders`. It lists only the unfinished work assigned to the person.
+- **Order:** priority first, then the due date. Work without a due date comes last. The browser sorts, because the server
+  lists the newest first.
+- **Row:** subject, state, priority, number, place, asset and due date in the time zone of the site. Late work says so.
+- **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`.
+
+## `/field/my-jobs/:id` One of my jobs
+
+- **Who:** the technician who has the work. Everybody else can read it, gets a way to the work order, and has no action.
+- **Actions:** only those that the state allows: seen and start, pause and submit, or continue. Returned work can be continued,
+  because no timer runs then.
+- **Pausing:** needs a reason. "Other reason" also needs a note.
+- **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
+  that the person added after the start, a return or a reopening. A closed dialog keeps what was written.
+- **Time and files:** time by hand uses the clock of the site. A time at which the clocks change is refused at the field. A photo or a document is added while the work is unfinished.
+- **Lost connection:** the page says that the change is not confirmed. The next try sends the same key, so the server
+  records it once. "Saved" shows only after an answer of the server. Recorded time cannot be deleted, so an entry without an
+  answer stays, also in a closed dialog, until it is confirmed or the person decides to enter other time. Loading the page
+  again forgets it. Without a connection the pages say so and offer another try.
+- **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
 
 ## Not found, not allowed, broken
 

@@ -788,6 +788,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetUnreadNotificationCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MarkNotificationRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MarkAllNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/notification-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetNotificationPreferences"];
+        put: operations["UpdateNotificationPreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/summary": {
         parameters: {
             query?: never;
@@ -2404,6 +2484,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderComments"];
+        put?: never;
+        post: operations["AddWorkOrderComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/mention-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderMentionCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DownloadWorkOrderPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/pdf/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EmailWorkOrderPdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/bulk/assign": {
         parameters: {
             query?: never;
@@ -2430,6 +2574,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["BulkCancelWorkOrders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/recurrence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderRecurrence"];
+        put: operations["SetWorkOrderRecurrence"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/recurrence/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StopWorkOrderRecurrence"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2902,6 +3078,15 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        CommentItem: {
+            /** Format: uuid */
+            id: string;
+            authorName: null | string;
+            text: string;
+            mentions: string[];
+            /** Format: date-time */
+            createdAt: string;
+        };
         ConfirmEmailRequest: {
             organization: string;
             /** Format: uuid */
@@ -3337,6 +3522,10 @@ export interface components {
         NewClosureCode: {
             name: string;
         };
+        NewComment: {
+            text: string;
+            mentions: null | string[];
+        };
         NewDepartment: {
             code: string;
             name: string;
@@ -3437,6 +3626,8 @@ export interface components {
             dueAt: null | string;
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: date-time */
+            remindAt: null | string;
             assignment: null | components["schemas"]["Assignment"];
         };
         NewWorkOrderTemplate: {
@@ -3451,6 +3642,29 @@ export interface components {
         };
         NewWorkType: {
             name: string;
+        };
+        NotificationItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["NotificationKind"];
+            actorName: null | string;
+            /** Format: uuid */
+            workOrderId: null | string;
+            number: null | string;
+            title: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            readAt: null | string;
+        };
+        /** @enum {unknown} */
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated";
+        NotificationPreferences: {
+            comments: boolean;
+            mentions: boolean;
+            overdue: boolean;
+            status: boolean;
+            email: boolean;
         };
         OidcSettings: {
             issuer: string;
@@ -3520,6 +3734,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfCommentItem: {
+            items: components["schemas"]["CommentItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfDepartmentItem: {
             items: components["schemas"]["DepartmentItem"][];
             /** Format: int32 */
@@ -3557,6 +3776,11 @@ export interface components {
         };
         PageOfMemberItem: {
             items: components["schemas"]["MemberItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfNotificationItem: {
+            items: components["schemas"]["NotificationItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -3619,6 +3843,9 @@ export interface components {
             items: components["schemas"]["WorkTypeItem"][];
             /** Format: int32 */
             total: number;
+        };
+        PdfRecipients: {
+            recipientIds: string[];
         };
         /** @enum {unknown} */
         Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports";
@@ -3771,6 +3998,46 @@ export interface components {
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
+        RecurrenceChange: {
+            /** Format: int32 */
+            version: number;
+            mode: components["schemas"]["RecurrenceMode"];
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: int32 */
+            localMinute: null | number;
+            /** Format: date */
+            endsOn: null | string;
+        };
+        /** @enum {unknown} */
+        RecurrenceMode: "Calendar" | "Closing";
+        /** @enum {unknown} */
+        RecurrenceOutcome: "Replaced" | "Stopped" | "Finished" | null;
+        RecurrenceRule: {
+            mode: components["schemas"]["RecurrenceMode"];
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: int32 */
+            localMinute: null | number;
+            /** Format: date */
+            endsOn: null | string;
+        };
+        RecurrenceState: {
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: int32 */
+            version: number;
+            rule: null | components["schemas"]["RecurrenceRule"];
+            /** Format: date-time */
+            nextAt: null | string;
+            /** Format: uuid */
+            latestId: string;
+            outcome: null | components["schemas"]["RecurrenceOutcome"];
+        };
+        /** @enum {unknown} */
+        RecurrenceUnit: "Day" | "Week" | "Month";
         Rejection: {
             /** Format: int32 */
             version: number;
@@ -3930,6 +4197,10 @@ export interface components {
         };
         /** @enum {unknown} */
         TimeEntryKind: "Timer" | "Manual";
+        UnreadCount: {
+            /** Format: int32 */
+            count: number;
+        };
         UpstreamLogoutResponse: {
             logoutUrl: null | string;
         };
@@ -3969,6 +4240,8 @@ export interface components {
             dueAt: null | string;
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: date-time */
+            remindAt: null | string;
         };
         WorkOrderClaim: {
             /** Format: int32 */
@@ -3996,6 +4269,8 @@ export interface components {
             dueAt: null | string;
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: date-time */
+            remindAt: null | string;
             assignee: null | components["schemas"]["PersonItem"];
             team: null | components["schemas"]["NamedReference"];
             department: null | components["schemas"]["NamedReference"];
@@ -5462,6 +5737,143 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOrderState"];
+                };
+            };
+        };
+    };
+    ListNotifications: {
+        parameters: {
+            query?: {
+                unreadOnly?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfNotificationItem"];
+                };
+            };
+        };
+    };
+    GetUnreadNotificationCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadCount"];
+                };
+            };
+        };
+    };
+    MarkNotificationRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MarkAllNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferences"];
+                };
+            };
+        };
+    };
+    UpdateNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationPreferences"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferences"];
                 };
             };
         };
@@ -8826,6 +9238,134 @@ export interface operations {
             };
         };
     };
+    ListWorkOrderComments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfCommentItem"];
+                };
+            };
+        };
+    };
+    AddWorkOrderComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewComment"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentItem"];
+                };
+            };
+        };
+    };
+    ListWorkOrderMentionCandidates: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPersonItem"];
+                };
+            };
+        };
+    };
+    DownloadWorkOrderPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    EmailWorkOrderPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PdfRecipients"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     BulkAssignWorkOrders: {
         parameters: {
             query?: never;
@@ -8874,6 +9414,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResult"][];
+                };
+            };
+        };
+    };
+    GetWorkOrderRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceState"];
+                };
+            };
+        };
+    };
+    SetWorkOrderRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecurrenceChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceState"];
+                };
+            };
+        };
+    };
+    StopWorkOrderRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceState"];
                 };
             };
         };

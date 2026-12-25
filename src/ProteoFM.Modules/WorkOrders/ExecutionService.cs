@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 
@@ -37,7 +38,8 @@ public sealed record WorkOrderSubmission(int Version, string Solution, Guid? Clo
 /// <summary>What the assigned technician does with the work in the field.</summary>
 public sealed class ExecutionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    WorkOrderReader reader, WorkTimer timer, EvidenceCheck evidence, SlaClock slaClock, TimeProvider clock)
+    WorkOrderReader reader, WorkTimer timer, EvidenceCheck evidence, SlaClock slaClock, Notifier notifier,
+    TimeProvider clock)
 {
     private const int LongestMinutes = 24 * 60;
 
@@ -132,6 +134,10 @@ public sealed class ExecutionService(
             row.SubmittedAt = clock.GetUtcNow();
             row.ReviewNote = null;
             events.Audit("work_order.submitted", WorkOrder.Subject, id, active.UserId);
+            notifier.Notify(
+                row, Notifier.StepKey(row, NotificationKind.Submitted), active.UserId,
+                (await notifier.PlannersOfAsync(row, token))
+                    .Select(user => new NotificationTarget(user, NotificationKind.Submitted)));
         }, cancellationToken);
     }
 

@@ -97,6 +97,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.timer_running` | 409 | Your timer is already running for other work. Pause that first. | One person has at most one running timer, also with two devices. |
 | `work_order.wrong_status` | 409 | This has already been decided or changed. Load it again. | The state of the record does not allow the action. |
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
+| `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
+| `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |

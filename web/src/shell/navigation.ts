@@ -1,12 +1,14 @@
 import {
   Bars3Icon,
   BellAlertIcon,
+  BellIcon,
   BuildingOffice2Icon,
   CalendarDaysIcon,
   ChartBarIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
   ClipboardDocumentCheckIcon,
+  ClipboardDocumentListIcon,
   ClockIcon,
   Cog6ToothIcon,
   CubeIcon,
@@ -37,12 +39,17 @@ export interface NavigationGroup { title: 'main' | 'account' | 'administration';
 /** The pages that this person can open. The side navigation and the menu page show the same list. */
 export function navigationFor(account: Account): NavigationGroup[] {
   const groups: NavigationGroup[] = [
-    { title: 'main', items: [{ href: '/', text: 'home', icon: HomeIcon }, { href: '/menu', text: 'menu', icon: Bars3Icon }] },
+    { title: 'main', items: [
+      { href: '/', text: 'home', icon: HomeIcon },
+      { href: '/menu', text: 'menu', icon: Bars3Icon },
+      { href: '/notifications', text: 'notifications', icon: BellIcon },
+    ] },
     {
       title: 'account',
       items: [
         { href: '/profile', text: 'profile', icon: UserCircleIcon },
         { href: '/profile/security', text: 'security', icon: ShieldCheckIcon },
+        { href: '/profile/notifications', text: 'preferences', icon: BellAlertIcon },
       ],
     },
   ];
@@ -58,6 +65,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
+    groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
   }
 
   // The label of an asset leads to the asset, or to a request about it.

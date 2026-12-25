@@ -38,11 +38,14 @@ const ACTIONS = {
   'work_order.assigned': 'assigned', 'work_order.claimed': 'claimed',
   'work_order.viewed': 'viewed', 'work_order.started': 'started', 'work_order.held': 'held',
   'work_order.resumed': 'resumed', 'work_order.time_added': 'timeAdded',
-  'work_order.file_added': 'fileAdded', 'work_order.submitted': 'submitted',
+  'work_order.commented': 'commented', 'work_order.file_added': 'fileAdded', 'work_order.pdf_sent': 'pdfSent',
+  'work_order.submitted': 'submitted',
   'work_order.postponed': 'postponed', 'work_order.postponement_ended': 'postponementEnded',
   'work_order.closed': 'closed', 'work_order.returned': 'returned', 'work_order.reopened': 'reopened',
   'sla.recalculated': 'slaRecalculated',
   'work_order.escalated': 'escalated',
+  'work_order.recurrence_set': 'recurrenceSet', 'work_order.recurrence_stopped': 'recurrenceStopped',
+  'work_order.recurrence_ended': 'recurrenceEnded', 'work_order.recurred': 'recurred',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 /** The text of an action. One that this client does not know yet reads as a change. */
@@ -61,7 +64,7 @@ export function countedWorkAddress({ period, site, measure, type, team }: Counte
   return filters.length > 0 ? `${WORK_ORDERS_ADDRESS}?${new URLSearchParams(filters)}` : WORK_ORDERS_ADDRESS;
 }
 
-const workOrderRoot = (orgId: string) => ['orgs', orgId, 'work-orders'] as const;
+export const workOrderRoot = (orgId: string) => ['orgs', orgId, 'work-orders'] as const;
 
 interface Filter {
   search: string;

@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
@@ -31,7 +32,7 @@ internal sealed record AssignmentRecord(Guid? FromId, Guid? ToId)
 public sealed class AssignmentService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, WorkOrderService workOrders,
     AssignmentRules rules, WorkTimer timer, IdempotencyGuard idempotency, EventRecorder events,
-    SlaClock slaClock)
+    SlaClock slaClock, Notifier notifier)
 {
     /// <summary>The people who can be given work in a facility, by name.</summary>
     public Task<Page<PersonItem>> ListAssigneesAsync(
@@ -79,6 +80,7 @@ public sealed class AssignmentService(
                 row.AssigneeId = change.AssigneeId;
                 row.Status = WorkOrderRules.StatusFor(change.AssigneeId);
                 await timer.StopAsync(id, token);
+                await notifier.NotifyAssigneeAsync(row, NotificationKind.Assigned, active.UserId, token);
             }
 
             row.TeamId = change.TeamId;
