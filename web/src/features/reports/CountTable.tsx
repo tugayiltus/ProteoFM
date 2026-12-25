@@ -23,7 +23,7 @@ interface Props {
 }
 
 /** Bars that compare counts. Each bar stands under its number, so the table says the same without the picture. */
-export function CountTable({ label, nameHeader, countHeader, furtherHeaders = [], rows }: Props) {
+export function CountTable({ label, nameHeader, countHeader, furtherHeaders, rows }: Props) {
   const { count: write } = useAmounts();
   const largest = Math.max(1, ...rows.map(({ count }) => count));
   return (
@@ -45,7 +45,7 @@ export function CountTable({ label, nameHeader, countHeader, furtherHeaders = []
             </VStack>
           ),
         },
-        ...furtherHeaders.map((header, position) => ({
+        ...(furtherHeaders ?? []).map((header, position) => ({
           key: `further${position}`, header, width: proportional(1, { minWidth: FURTHER_WIDTH }),
           renderCell: ({ further }: CountRow) => <Text>{write(further?.[position] ?? 0)}</Text>,
         })),
