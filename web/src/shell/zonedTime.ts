@@ -1,3 +1,10 @@
+import type { DateTimeInputProps } from '@astryxdesign/core/DateTimeInput';
+
+type ClockTime = NonNullable<DateTimeInputProps['value']>;
+
+/** Whether a text of a form is a date with a time, as the input for both wants it. */
+export const isClockTime = (text: string): text is ClockTime => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(text);
+
 /** The date and the time that a clock in the time zone shows, `YYYY-MM-DDTHH:mm`. */
 export function clockTime(instant: string | number, timeZone: string): string {
   const parts = new Intl.DateTimeFormat('en-US', {

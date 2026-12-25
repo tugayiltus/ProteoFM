@@ -25,6 +25,8 @@ export function createQueryClient(): QueryClient {
     mutationCache: new MutationCache({ onError }),
     defaultOptions: {
       queries: { retry: (count, error) => count < 1 && isPassing(error), retryDelay: RETRY_DELAY_MS },
+      // Without a connection a change would wait in silence. It must fail at once, so that nobody takes it for saved.
+      mutations: { networkMode: 'always' },
     },
   });
   return client;
