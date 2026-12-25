@@ -42,6 +42,8 @@ Open-source, multi-tenant facility management: requests, work orders, maintenanc
 - Tests run on GitHub Actions: `.github/workflows/verify.yml` runs `tools/verify.sh` for each pull request. Push the working
   branch, open a draft pull request into `main` if it has none, and wait for the run of that commit:
   `gh run watch <run-id> --exit-status`. A new push cancels the active run, so push again only after it finished.
+- `tools/api-types.sh` and `tools/reference.sh` start tests, so they do not run on this computer either. Push the commit to
+  `generate/<name>`: `.github/workflows/generate.yml` runs both and offers the result as the patch `generated`.
 - A task is done with a green run on the latest commit of its branch. Only then the next task starts on that branch; other
   work trees go on in parallel. After three failed fixes for the same error, stop and report.
 - Check `git diff --cached` for secrets before each commit. Secrets of the workflow belong in GitHub Actions secrets.
