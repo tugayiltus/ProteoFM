@@ -1780,6 +1780,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/escalation-rule-sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListEscalationRuleSets"];
+        put?: never;
+        post: operations["CreateEscalationRuleSet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/escalation-rule-sets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateEscalationRuleSet"];
+        post?: never;
+        delete: operations["DeleteEscalationRuleSet"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-order-templates": {
         parameters: {
             query?: never;
@@ -2206,6 +2238,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["PostponeWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/escalate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EscalateWorkOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2828,6 +2876,37 @@ export interface components {
             /** Format: int32 */
             ended: number;
         };
+        EscalationItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            level: null | number;
+            reason: null | string;
+            actorName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        EscalationLevel: {
+            /** Format: int32 */
+            percent: number;
+            recipients: components["schemas"]["EscalationRecipient"][];
+        };
+        /** @enum {unknown} */
+        EscalationRecipient: "Assignee" | "Planner" | "FacilityAdmin" | "OrgAdmin";
+        EscalationRuleSetChange: {
+            /** Format: int32 */
+            version: number;
+            levels: components["schemas"]["EscalationLevel"][];
+        };
+        EscalationRuleSetItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: null | string;
+            levels: components["schemas"]["EscalationLevel"][];
+            /** Format: int32 */
+            version: number;
+        };
         EvidenceRule: {
             requiresPhoto: boolean;
             requiresClosureCode: boolean;
@@ -3141,6 +3220,11 @@ export interface components {
             /** Format: uuid */
             managerId?: null | string;
         };
+        NewEscalationRuleSet: {
+            /** Format: uuid */
+            facilityId: null | string;
+            levels: components["schemas"]["EscalationLevel"][];
+        };
         NewInvitation: {
             email: string;
             grants: components["schemas"]["Grant"][];
@@ -3308,6 +3392,11 @@ export interface components {
         };
         PageOfDepartmentItem: {
             items: components["schemas"]["DepartmentItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfEscalationRuleSetItem: {
+            items: components["schemas"]["EscalationRuleSetItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -3779,15 +3868,22 @@ export interface components {
             evidence: components["schemas"]["EvidenceRule"];
             files: components["schemas"]["PortalFile"][];
             sla: null | components["schemas"]["SlaSummary"];
+            escalations: components["schemas"]["EscalationItem"][];
             canEdit: boolean;
             canCancel: boolean;
             canAssign: boolean;
+            canEscalate: boolean;
             canPostpone: boolean;
             canClaim: boolean;
             canWork: boolean;
             canReview: boolean;
             /** Format: int32 */
             version: number;
+        };
+        WorkOrderEscalation: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
         };
         /** @enum {unknown} */
         WorkOrderGroup: "AssignedToMe" | "MyTeams" | "MyDepartments" | "MyRequests" | "CreatedByMe" | null;
@@ -7216,6 +7312,107 @@ export interface operations {
             };
         };
     };
+    ListEscalationRuleSets: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfEscalationRuleSetItem"];
+                };
+            };
+        };
+    };
+    CreateEscalationRuleSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewEscalationRuleSet"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EscalationRuleSetItem"];
+                };
+            };
+        };
+    };
+    UpdateEscalationRuleSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EscalationRuleSetChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EscalationRuleSetItem"];
+                };
+            };
+        };
+    };
+    DeleteEscalationRuleSet: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListWorkOrderTemplates: {
         parameters: {
             query?: {
@@ -8057,6 +8254,33 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["WorkOrderPostponement"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    EscalateWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderEscalation"];
             };
         };
         responses: {

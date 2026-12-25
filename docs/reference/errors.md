@@ -30,6 +30,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `department.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
 | `department.cycle` | 409 | A department cannot be below itself. | The new parent is the department or something below it. |
 | `department.inactive` | 409 | This department or the one above is inactive. Activate it first. | Nothing new can be linked to an inactive department. |
+| `escalation_rule_set.exists` | 409 | There are already rules for this scope. | The organization and each site have at most one set of levels. |
 | `file.dimensions` | 400 | This image is too large. At most 50 megapixels are possible. | Width times height counts, not the size in bytes. |
 | `file.too_large` | 413 | This file is too large. At most 20 MB are possible. | The gateway answers with it too, for every request that is too large. |
 | `file.type` | 400 | This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document. | The type is unknown, or the content does not match it. A logo has to be an image. |

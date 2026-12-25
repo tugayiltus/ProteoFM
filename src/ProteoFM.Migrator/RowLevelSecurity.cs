@@ -437,4 +437,28 @@ internal static class RowLevelSecurity
         GRANT SELECT, UPDATE (priority, response_due_at, responded_at, resolution_due_at, paused_at, paused_time,
             ended_at, outcome) ON org.sla_periods TO proteofm_worker;
         """;
+
+    /// <summary>
+    /// An escalation is only added, never changed. The worker finds due periods of every organization, and nothing else
+    /// of them.
+    /// </summary>
+    public const string Escalations =
+        """
+        ALTER TABLE org.escalation_rule_sets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.escalation_rule_sets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.escalation_rule_sets
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE, UPDATE (levels, version) ON org.escalation_rule_sets TO proteofm_api;
+
+        ALTER TABLE org.escalations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.escalations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.escalations
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.escalations TO proteofm_api;
+        GRANT INSERT ON org.escalations TO proteofm_worker;
+
+        CREATE POLICY worker_escalations ON org.sla_periods FOR SELECT TO proteofm_worker
+            USING (next_escalation_at IS NOT NULL);
+        GRANT UPDATE (escalated_level, next_escalation_at) ON org.sla_periods TO proteofm_api, proteofm_worker;
+        """;
 }

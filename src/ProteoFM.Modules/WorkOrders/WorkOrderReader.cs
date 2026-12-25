@@ -62,6 +62,8 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="CanEdit">True when this person may change it in its present state.</param>
 /// <param name="CanCancel">True when this person may cancel it in its present state.</param>
 /// <param name="CanAssign">True when this person may give it to somebody else in its present state.</param>
+/// <param name="Escalations">The oldest first.</param>
+/// <param name="CanEscalate">True when this person may say that the work needs attention.</param>
 /// <param name="CanPostpone">True when this person may put it aside until a later time.</param>
 /// <param name="CanClaim">True when this person may take it out of the queue.</param>
 /// <param name="CanWork">True when this person is assigned and may work on it. The state decides what is next.</param>
@@ -75,8 +77,13 @@ public sealed record WorkOrderDetails(
     DateTimeOffset CreatedAt, DateTimeOffset? DecidedAt, string? RequesterMessage, string? InternalNote,
     string? CancelReason, HoldReason? HoldReason, string? HoldNote, string? Solution, NamedReference? ClosureCode,
     DateTimeOffset? SubmittedAt, string? ReviewNote, DateTimeOffset? PostponedUntil, DateTimeOffset? ClosedAt,
-    EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, SlaSummary? Sla, bool CanEdit,
-    bool CanCancel, bool CanAssign, bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version);
+    EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, SlaSummary? Sla,
+    IReadOnlyList<EscalationItem> Escalations, bool CanEdit, bool CanCancel, bool CanAssign, bool CanEscalate,
+    bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version);
+
+/// <param name="Level">1 to 3 when its time ran out, empty when a person escalated.</param>
+/// <param name="ActorName">Empty for a level, and when the person is not a member any more.</param>
+public sealed record EscalationItem(Guid Id, int? Level, string? Reason, string? ActorName, DateTimeOffset CreatedAt);
 
 /// <summary>What was promised for the work since its beginning or its last reopening.</summary>
 /// <param name="ResponseDueAt">Empty without such a target and after a reopening.</param>
@@ -241,6 +248,14 @@ public sealed class WorkOrderReader(
             .Where(file => file.WorkOrderId == row.Id && file.Purpose == FilePurpose.Request)
             .OrderBy(file => file.CreatedAt).ThenBy(file => file.Id)
             .Select(file => new PortalFile(file.Id, file.Name, file.Size)).ToListAsync(cancellationToken);
+        var escalations = await context.Escalations.Where(item => item.WorkOrderId == row.Id)
+            .OrderBy(item => item.CreatedAt).ThenBy(item => item.Level)
+            .Select(item => new EscalationItem(
+                item.Id, item.Level, item.Reason,
+                context.MemberProfiles.Where(profile => profile.UserId == item.ActorUserId)
+                    .Select(profile => profile.DisplayName).FirstOrDefault(),
+                item.CreatedAt))
+            .ToListAsync(cancellationToken);
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
         var claims = WorkOrderRules.Allows(row.Status, WorkOrderAction.Claim)
             && AssignmentRules.IsTechnician(grants, row.FacilityId)
@@ -256,10 +271,11 @@ public sealed class WorkOrderReader(
             row.DueAt, row.EstimateMinutes, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
             row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote,
             row.Solution, closureCode, row.SubmittedAt, row.ReviewNote, row.PostponedUntil, row.ClosedAt, evidence, files,
-            await ReadSlaAsync(row.Id, cancellationToken),
+            await ReadSlaAsync(row.Id, cancellationToken), escalations,
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign),
+            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Escalate),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Postpone), claims,
             await IsWorkerAsync(row, grants, userId, cancellationToken), reviews, row.Version);
     }

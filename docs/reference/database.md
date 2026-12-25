@@ -49,6 +49,11 @@ erDiagram
   org_departments ||--o{ org_departments : ""
   identity_memberships ||--o{ org_departments : ""
   platform_tenants ||--o{ org_departments : ""
+  org_facilities ||--o{ org_escalation_rule_sets : ""
+  platform_tenants ||--o{ org_escalation_rule_sets : ""
+  org_sla_periods ||--o{ org_escalations : ""
+  platform_tenants ||--o{ org_escalations : ""
+  org_work_orders ||--o{ org_escalations : ""
   platform_tenants ||--o{ org_facilities : ""
   org_assets ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
@@ -593,6 +598,49 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.escalation_rule_sets
+
+The levels at which late work reaches other people. One set for the organization and one for each site that has its own.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | yes | Empty for the set of the whole organization. The set of a site replaces it. |
+| `levels` | jsonb | no | One to three, each with a percentage of the time for the resolution and its recipients. The first one is level 1. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.escalations
+
+Work that needed attention, by a level or by a person. A record is only added, never changed.
+
+API: read, add. Worker: add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `period_id` | uuid | yes | The period whose level was reached. Empty when a person escalated. |
+| `level` | integer | yes | 1 to 3, once in each period. Empty when a person escalated. |
+| `recipients` | text[] | no | The assigned person or roles at the site of the work. |
+| `reason` | character varying(1000) | yes | Set exactly when a person escalated. |
+| `actor_user_id` | uuid | yes | The person who escalated. Empty for a level. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, work_order_id, period_id` refers to `org.sla_periods`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.facilities
 
 The sites of an organization.
@@ -704,6 +752,9 @@ API: read, add, change. Worker: read, change.
 | `paused_time` | interval | no | The working time of all pauses that are over. |
 | `ended_at` | timestamp with time zone | yes | Set exactly together with the outcome. |
 | `outcome` | character varying(50) | yes |  |
+| `escalated_level` | integer | no | The highest level that was reached. |
+| `escalation_levels` | jsonb | no | The rules that were in force when the period began. A later change does not touch them. |
+| `next_escalation_at` | timestamp with time zone | yes | When the next level comes. Empty when none is left, during a pause, and while nobody has to work on it. |
 
 `tenant_id, policy_id` refers to `org.sla_policies`.
 

@@ -53,6 +53,15 @@ public sealed class SlaPeriod : ITenantOwned
 
     public SlaOutcome? Outcome { get; set; }
 
+    /// <summary>The rules that were in force at the start. Empty when there were none.</summary>
+    public List<EscalationLevel> EscalationLevels { get; set; } = [];
+
+    /// <summary>The highest level that was reached. It never goes back, so no level comes twice.</summary>
+    public int EscalatedLevel { get; set; }
+
+    /// <summary>Empty when no level is left, and while nobody has to work on it.</summary>
+    public DateTimeOffset? NextEscalationAt { get; set; }
+
     /// <summary>Exactly at the target is still in time.</summary>
     public static bool IsLate(DateTimeOffset? dueAt, DateTimeOffset at) => at > dueAt;
 }

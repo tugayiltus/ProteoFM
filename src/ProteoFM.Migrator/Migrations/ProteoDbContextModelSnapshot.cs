@@ -1992,6 +1992,110 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("outbox", "platform");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Sla.Escalation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("Level")
+                        .HasColumnType("integer")
+                        .HasColumnName("level");
+
+                    b.Property<Guid?>("PeriodId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("period_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.PrimitiveCollection<string[]>("Recipients")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("recipients");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_escalations");
+
+                    b.HasIndex("TenantId", "PeriodId", "Level")
+                        .IsUnique()
+                        .HasDatabaseName("ix_escalations_tenant_id_period_id_level")
+                        .HasFilter("level IS NOT NULL");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "CreatedAt")
+                        .HasDatabaseName("ix_escalations_tenant_id_work_order_id_created_at");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "PeriodId")
+                        .HasDatabaseName("ix_escalations_tenant_id_work_order_id_period_id");
+
+                    b.ToTable("escalations", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_escalations_level", "level BETWEEN 1 AND 3");
+
+                            t.HasCheckConstraint("ck_escalations_origin", "(level IS NULL) = (period_id IS NULL) AND (level IS NULL) = (reason IS NOT NULL) AND (level IS NULL) = (actor_user_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Sla.EscalationRuleSet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<string>("Levels")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("levels");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_escalation_rule_sets");
+
+                    b.HasIndex("TenantId", "FacilityId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_escalation_rule_sets_tenant_id_facility_id");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("TenantId", "FacilityId"), false);
+
+                    b.ToTable("escalation_rule_sets", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Sla.SlaPeriod", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2007,9 +2111,24 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
 
+                    b.Property<int>("EscalatedLevel")
+                        .HasColumnType("integer")
+                        .HasColumnName("escalated_level");
+
+                    b.Property<string>("EscalationLevels")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("escalation_levels")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<bool>("IsReopened")
                         .HasColumnType("boolean")
                         .HasColumnName("is_reopened");
+
+                    b.Property<DateTimeOffset?>("NextEscalationAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_escalation_at");
 
                     b.Property<string>("Outcome")
                         .HasMaxLength(50)
@@ -2061,6 +2180,13 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasKey("Id")
                         .HasName("pk_sla_periods");
 
+                    b.HasAlternateKey("TenantId", "WorkOrderId", "Id")
+                        .HasName("ak_sla_periods_tenant_id_work_order_id_id");
+
+                    b.HasIndex("NextEscalationAt")
+                        .HasDatabaseName("ix_sla_periods_next_escalation_at")
+                        .HasFilter("next_escalation_at IS NOT NULL");
+
                     b.HasIndex("TenantId", "CalendarId")
                         .HasDatabaseName("ix_sla_periods_tenant_id_calendar_id");
 
@@ -2078,6 +2204,8 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("sla_periods", "org", t =>
                         {
                             t.HasCheckConstraint("ck_sla_periods_end", "(ended_at IS NULL) = (outcome IS NULL) AND ended_at >= started_at");
+
+                            t.HasCheckConstraint("ck_sla_periods_escalation", "next_escalation_at IS NULL OR (ended_at IS NULL AND paused_at IS NULL)");
 
                             t.HasCheckConstraint("ck_sla_periods_pause", "ended_at IS NULL OR paused_at IS NULL");
 
@@ -3277,6 +3405,48 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_outbox_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Sla.Escalation", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_escalations_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_escalations_work_orders_tenant_id_work_order_id");
+
+                    b.HasOne("ProteoFM.Modules.Sla.SlaPeriod", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId", "PeriodId")
+                        .HasPrincipalKey("TenantId", "WorkOrderId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_escalations_sla_periods_tenant_id_work_order_id_period_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Sla.EscalationRuleSet", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_escalation_rule_sets_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_escalation_rule_sets_facilities_tenant_id_facility_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Sla.SlaPeriod", b =>

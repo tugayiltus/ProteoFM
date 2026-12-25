@@ -136,6 +136,7 @@ public static class ModuleServices
             .AddScoped<PostponeService>()
             .AddScoped<CalendarService>()
             .AddScoped<PolicyService>()
+            .AddScoped<EscalationService>()
             .AddScoped<SlaClock>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkOrderNumbers>()

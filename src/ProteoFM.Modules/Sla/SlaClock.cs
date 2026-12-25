@@ -37,6 +37,10 @@ public sealed class SlaClock(ProteoDbContext context, EventRecorder events, Time
             StartedAt = clock.GetUtcNow(),
             IsReopened = isReopened,
             Priority = work.Priority,
+            EscalationLevels = await context.EscalationRuleSets.AsNoTracking()
+                .Where(row => row.FacilityId == work.FacilityId || row.FacilityId == null)
+                .OrderBy(row => row.FacilityId == null).Select(row => row.Levels)
+                .FirstOrDefaultAsync(cancellationToken) ?? [],
         };
         Compute(period, policy, calendar.Rules);
         context.Add(period);
@@ -47,18 +51,60 @@ public sealed class SlaClock(ProteoDbContext context, EventRecorder events, Time
     public async Task FollowAsync(WorkOrder work, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(work);
+        if (await FindAsync(work, cancellationToken) is var (period, policy, calendar))
+        {
+            Follow(period, work, policy, calendar);
+        }
+    }
+
+    /// <summary>Records every level whose time has come, also those that were missed while no worker ran.</summary>
+    /// <returns>False when there was none.</returns>
+    public async Task<bool> EscalateAsync(WorkOrder work, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        var now = clock.GetUtcNow();
+        if (await FindAsync(work, cancellationToken) is not var (period, policy, calendar))
+        {
+            return false;
+        }
+
+        var before = period.EscalatedLevel;
+        while (period.NextEscalationAt <= now)
+        {
+            var level = period.EscalationLevels[period.EscalatedLevel];
+            period.EscalatedLevel++;
+            context.Add(new Escalation
+            {
+                Id = Guid.CreateVersion7(),
+                TenantId = work.TenantId,
+                WorkOrderId = work.Id,
+                PeriodId = period.Id,
+                Level = period.EscalatedLevel,
+                Recipients = [.. level.Recipients],
+                CreatedAt = now,
+            });
+            events.Audit("work_order.escalated", WorkOrder.Subject, work.Id, null, new { level = period.EscalatedLevel });
+            period.NextEscalationAt = NextEscalation(period, work, policy, calendar);
+        }
+
+        return period.EscalatedLevel > before;
+    }
+
+    private async Task<(SlaPeriod Period, SlaPolicy Policy, CalendarVersion Calendar)?> FindAsync(
+        WorkOrder work, CancellationToken cancellationToken)
+    {
         var period = await context.SlaPeriods
             .SingleOrDefaultAsync(row => row.WorkOrderId == work.Id && row.EndedAt == null, cancellationToken);
         if (period is null)
         {
-            return;
+            return null;
         }
 
         var policy = await context.SlaPolicies.AsNoTracking()
             .SingleAsync(row => row.Id == period.PolicyId, cancellationToken);
         var calendar = await context.WorkCalendars.AsNoTracking()
             .SingleAsync(row => row.Id == period.CalendarId, cancellationToken);
-        Follow(period, work, policy, calendar.Rules);
+        return (period, policy, calendar.Rules);
     }
 
     private static bool IsPaused(WorkOrder work, SlaPolicy policy) => work.Status is WorkOrderStatus.Postponed
@@ -80,6 +126,21 @@ public sealed class SlaClock(ProteoDbContext context, EventRecorder events, Time
         {
             period.ResponseDueAt = After(target?.ResponseMinutes);
         }
+    }
+
+    /// <summary>The next level comes only while the clock runs and somebody has to work on it.</summary>
+    private static DateTimeOffset? NextEscalation(
+        SlaPeriod period, WorkOrder work, SlaPolicy policy, CalendarVersion calendar)
+    {
+        if (period.PausedAt is not null || period.EscalatedLevel >= period.EscalationLevels.Count
+            || !WorkOrderRules.Allows(work.Status, WorkOrderAction.Escalate)
+            || policy.Targets.Find(row => row.Priority == period.Priority)?.ResolutionMinutes is not { } minutes)
+        {
+            return null;
+        }
+
+        var share = TimeSpan.FromMinutes(minutes) * period.EscalationLevels[period.EscalatedLevel].Percent / 100;
+        return WorkingTime.Add(period.StartedAt, share + period.PausedTime, calendar);
     }
 
     private void Follow(SlaPeriod period, WorkOrder work, SlaPolicy policy, CalendarVersion calendar)
@@ -121,5 +182,7 @@ public sealed class SlaClock(ProteoDbContext context, EventRecorder events, Time
             period.EndedAt = now;
             period.Outcome = work.Status is WorkOrderStatus.Closed ? SlaOutcome.Closed : SlaOutcome.Cancelled;
         }
+
+        period.NextEscalationAt = NextEscalation(period, work, policy, calendar);
     }
 }

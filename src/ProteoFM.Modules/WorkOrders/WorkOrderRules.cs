@@ -22,6 +22,7 @@ public enum WorkOrderAction
     Postpone,
     AddTime,
     AddFile,
+    Escalate,
 }
 
 /// <summary>The only authority about which action is possible in which state.</summary>
@@ -32,7 +33,7 @@ public static class WorkOrderRules
         WorkOrderAction.Approve or WorkOrderAction.Reject or WorkOrderAction.CancelRequest
             or WorkOrderAction.AddRequestPhoto =>
             status is WorkOrderStatus.PendingApproval,
-        WorkOrderAction.Assign => IsAssignable(status),
+        WorkOrderAction.Assign or WorkOrderAction.Escalate => IsAssignable(status),
         WorkOrderAction.Edit or WorkOrderAction.Cancel or WorkOrderAction.AddFile =>
             IsAssignable(status) || status is WorkOrderStatus.Postponed,
         WorkOrderAction.Claim => status is WorkOrderStatus.Open,

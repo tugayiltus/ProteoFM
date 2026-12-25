@@ -5654,6 +5654,182 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/escalation-rule-sets": {
+      "get": {
+        "tags": [
+          "EscalationEndpoints"
+        ],
+        "operationId": "ListEscalationRuleSets",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfEscalationRuleSetItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "EscalationEndpoints"
+        ],
+        "operationId": "CreateEscalationRuleSet",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewEscalationRuleSet"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscalationRuleSetItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/escalation-rule-sets/{id}": {
+      "put": {
+        "tags": [
+          "EscalationEndpoints"
+        ],
+        "operationId": "UpdateEscalationRuleSet",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EscalationRuleSetChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EscalationRuleSetItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "EscalationEndpoints"
+        ],
+        "operationId": "DeleteEscalationRuleSet",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-order-templates": {
       "get": {
         "tags": [
@@ -7320,6 +7496,56 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/WorkOrderPostponement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/escalate": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "EscalateWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderEscalation"
               }
             }
           },
@@ -9734,6 +9960,123 @@
           }
         }
       },
+      "EscalationItem": {
+        "required": [
+          "id",
+          "level",
+          "reason",
+          "actorName",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "level": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "EscalationLevel": {
+        "required": [
+          "percent",
+          "recipients"
+        ],
+        "type": "object",
+        "properties": {
+          "percent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EscalationRecipient"
+            }
+          }
+        }
+      },
+      "EscalationRecipient": {
+        "enum": [
+          "Assignee",
+          "Planner",
+          "FacilityAdmin",
+          "OrgAdmin"
+        ]
+      },
+      "EscalationRuleSetChange": {
+        "required": [
+          "version",
+          "levels"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EscalationLevel"
+            }
+          }
+        }
+      },
+      "EscalationRuleSetItem": {
+        "required": [
+          "id",
+          "facilityId",
+          "levels",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EscalationLevel"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "EvidenceRule": {
         "required": [
           "requiresPhoto",
@@ -10875,6 +11218,28 @@
           }
         }
       },
+      "NewEscalationRuleSet": {
+        "required": [
+          "facilityId",
+          "levels"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EscalationLevel"
+            }
+          }
+        }
+      },
       "NewInvitation": {
         "required": [
           "email",
@@ -11504,6 +11869,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DepartmentItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfEscalationRuleSetItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EscalationRuleSetItem"
             }
           },
           "total": {
@@ -13162,9 +13546,11 @@
           "evidence",
           "files",
           "sla",
+          "escalations",
           "canEdit",
           "canCancel",
           "canAssign",
+          "canEscalate",
           "canPostpone",
           "canClaim",
           "canWork",
@@ -13395,6 +13781,12 @@
               }
             ]
           },
+          "escalations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EscalationItem"
+            }
+          },
           "canEdit": {
             "type": "boolean"
           },
@@ -13402,6 +13794,9 @@
             "type": "boolean"
           },
           "canAssign": {
+            "type": "boolean"
+          },
+          "canEscalate": {
             "type": "boolean"
           },
           "canPostpone": {
@@ -13419,6 +13814,22 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "WorkOrderEscalation": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
           }
         }
       },
@@ -13944,6 +14355,9 @@
     },
     {
       "name": "PolicyEndpoints"
+    },
+    {
+      "name": "EscalationEndpoints"
     },
     {
       "name": "TemplateEndpoints"
