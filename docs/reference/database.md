@@ -81,6 +81,8 @@ erDiagram
   platform_tenants ||--o{ org_work_order_comments : ""
   org_work_orders ||--o{ org_work_order_comments : ""
   platform_tenants ||--o{ org_work_order_counters : ""
+  platform_tenants ||--o{ org_work_order_recurrences : ""
+  org_work_orders ||--o{ org_work_order_recurrences : ""
   platform_tenants ||--o{ org_work_order_templates : ""
   org_work_types ||--o{ org_work_order_templates : ""
   org_assets ||--o{ org_work_orders : ""
@@ -91,6 +93,7 @@ erDiagram
   identity_memberships ||--o{ org_work_orders : ""
   org_request_categories ||--o{ org_work_orders : ""
   org_teams ||--o{ org_work_orders : ""
+  org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
   platform_tenants ||--o{ org_work_types : ""
   platform_tenants ||--o{ platform_audit_events : ""
@@ -502,7 +505,7 @@ API: read, add, change. Worker: nothing.
 
 The things that are looked after.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -583,7 +586,7 @@ API: read, add, delete. Worker: read.
 
 The departments of an organization, as a tree.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -694,7 +697,7 @@ API: read, add, delete. Worker: nothing.
 
 Buildings, floors and areas of a site.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -757,7 +760,7 @@ API: read, change. Worker: read, add.
 
 What requests are about. A category belongs to the whole organization.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -778,7 +781,7 @@ API: read, add, change. Worker: nothing.
 
 The clock of one piece of work, from its beginning or its reopening to its end. An ended period never changes.
 
-API: read, add, change. Worker: read, change.
+API: read, add, change. Worker: read, add, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -854,7 +857,7 @@ API: read, add, delete. Worker: read.
 
 The teams of a site.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -939,7 +942,7 @@ API: read, add. Worker: nothing.
 
 The last number of an organization in a year. The row lock makes numbers wait for each other.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read, add, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -948,6 +951,39 @@ API: read, add, change. Worker: nothing.
 | `last` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.work_order_recurrences
+
+The rules by which work is made again. A changed rule is a new version, and a version that no longer counts never changes.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_id` | uuid | no | The work whose fields are copied. At most one version for it is in force. |
+| `number` | integer | no | 1, 2, 3 and so on for one source. |
+| `mode` | character varying(50) | no | Calendar, or Closing for a distance after the closing of the latest work. |
+| `unit` | character varying(50) | no |  |
+| `every` | integer | no | 1 to 365 days, weeks or months. |
+| `local_minute` | integer | yes | The minute of the day at the site. Set exactly for a rule by calendar. |
+| `ends_on` | date | yes | The last day on which work is made. |
+| `anchor_on` | date | no | The day from which a rule by calendar counts. A 31st comes back after a short month. |
+| `latest_id` | uuid | no | The source, or what the rule made last. |
+| `next_on` | date | yes | The day at the site that names the next period. |
+| `next_at` | timestamp with time zone | yes | Empty while the rule waits for a closing, and after its end. |
+| `ended_at` | timestamp with time zone | yes | Set exactly together with the outcome. |
+| `outcome` | character varying(50) | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `last_on` | date | yes | The last day at the site for which this or an earlier version made work. No version makes it or an earlier day again. |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, latest_id` refers to `org.work_orders`.
+
+`tenant_id, source_id` refers to `org.work_orders`.
 
 ## org.work_order_templates
 
@@ -977,7 +1013,7 @@ API: read, add, change. Worker: nothing.
 
 Requests of the portal and work. An approved request stays the same row, with the same number.
 
-API: read, add, change. Worker: read, change.
+API: read, add, change. Worker: read, add, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1019,6 +1055,7 @@ API: read, add, change. Worker: read, change.
 | `postponed_until` | timestamp with time zone | yes | When postponed work comes back. Set exactly while the work is postponed. |
 | `remind_at` | timestamp with time zone | yes | When the worker reminds the assigned person, or else the planners. |
 | `reminded_at` | timestamp with time zone | yes | When the reminder was handled. A new time for the reminder empties it. |
+| `recurs_from_id` | uuid | yes | The source, when a rule made this work. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -1035,6 +1072,8 @@ API: read, add, change. Worker: read, change.
 `tenant_id, category_id` refers to `org.request_categories`.
 
 `tenant_id, team_id` refers to `org.teams`.
+
+`tenant_id, recurs_from_id` refers to `org.work_orders`.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
 

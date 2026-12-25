@@ -8,7 +8,8 @@ namespace ProteoFM.Worker;
 
 /// <summary>Looks regularly for records whose time has come.</summary>
 internal sealed partial class SweepWorker(
-    DueSweep sweep, ReminderSweep reminders, TimeProvider clock, ILogger<SweepWorker> logger) : BackgroundService
+    DueSweep sweep, ReminderSweep reminders, RecurrenceSweep recurrences, TimeProvider clock,
+    ILogger<SweepWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
 
@@ -18,7 +19,8 @@ internal sealed partial class SweepWorker(
         {
             try
             {
-                if (await sweep.RunAsync(stoppingToken) + await reminders.RunAsync(stoppingToken) > 0)
+                if (await sweep.RunAsync(stoppingToken) + await reminders.RunAsync(stoppingToken)
+                    + await recurrences.RunAsync(stoppingToken) > 0)
                 {
                     continue;
                 }

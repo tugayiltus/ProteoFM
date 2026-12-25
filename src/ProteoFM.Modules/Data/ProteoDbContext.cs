@@ -57,6 +57,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
 
+    public DbSet<Recurrence> Recurrences => Set<Recurrence>();
+
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
 
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();

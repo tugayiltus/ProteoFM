@@ -410,6 +410,11 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                     is_reopened, priority, paused_time)
                 SELECT $1, gen_random_uuid(), work.id, policy.id, calendar.id, now(), false, 'Low', interval '0'
                 FROM work, policy, calendar),
+            recurrence AS (
+                INSERT INTO org.work_order_recurrences (tenant_id, id, source_id, latest_id, number, mode, unit, every,
+                    anchor_on, created_by, created_at)
+                SELECT $1, gen_random_uuid(), id, id, 1, 'Closing', 'Day', 1, current_date, gen_random_uuid(), now()
+                FROM work),
             rules AS (INSERT INTO org.escalation_rule_sets (tenant_id, id, levels, created_at, version)
                 VALUES ($1, gen_random_uuid(), '[]', now(), 1)),
             escalation AS (
@@ -437,6 +442,7 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                 (SELECT count(*) FROM org.work_order_templates), (SELECT count(*) FROM org.time_entries),
                 (SELECT count(*) FROM org.closure_codes), (SELECT count(*) FROM org.work_calendars),
                 (SELECT count(*) FROM org.sla_policies), (SELECT count(*) FROM org.sla_periods),
+                (SELECT count(*) FROM org.work_order_recurrences),
                 (SELECT count(*) FROM org.escalation_rule_sets), (SELECT count(*) FROM org.escalations),
                 (SELECT count(*) FROM org.work_order_comments), (SELECT count(*) FROM org.notifications),
                 (SELECT count(*) FROM org.notification_preferences)]
@@ -452,8 +458,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         await SelectUserAsync(connection, Guid.NewGuid());
         var ofColleague = (long[])(await read.ExecuteScalarAsync(Token))!;
 
-        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
-        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
+        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
 
         // Notifications and preferences belong to one person, also inside the organization.
         Assert.Equal([1L, 0L, 0L], ofColleague[^3..]);

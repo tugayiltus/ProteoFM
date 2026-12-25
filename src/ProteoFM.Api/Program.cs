@@ -130,6 +130,7 @@ organization.MapRequests();
 organization.MapApprovals();
 organization.MapWorkOrders();
 organization.MapNotifications();
+organization.MapWorkOrderRecurrence();
 api.MapLabels(organization);
 organization.MapFiles();
 organization.MapSettings();
