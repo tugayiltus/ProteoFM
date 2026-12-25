@@ -11,7 +11,8 @@ import { PAGE_SIZE, type StateFilter, type useAddressFilter } from './useAddress
 
 interface Props {
   address: ReturnType<typeof useAddressFilter>;
-  searchLabel: string;
+  /** Without it the list cannot be searched by words. */
+  searchLabel?: string;
   /** Without it the list has no filter for active and inactive records. */
   state?: { label: string; any: string; names: Record<NonNullable<StateFilter>, string> };
   /** Further filters, shown before the state. */
@@ -31,8 +32,8 @@ export function ListFrame({ address, searchLabel, state, filters, none, error, d
     <VStack gap={6}>
       <ProblemBanner error={error} />
       <VStack gap={3}>
-        <ListSearch label={searchLabel} value={address.search} onChange={(text) => address.change('search', text)} />
-        <HStack gap={3} wrap="wrap">
+        {searchLabel && <ListSearch label={searchLabel} value={address.search} onChange={(text) => address.change('search', text)} />}
+        <HStack gap={3} wrap="wrap" vAlign="end">
           {filters}
           {state && (
             <Selector

@@ -1184,7 +1184,7 @@
     "workTime": "Erfasste Arbeitszeit",
     "response": "Erste Reaktion rechtzeitig",
     "resolution": "Rechtzeitig erledigt",
-    "share": "{{percent}} ({{met}} von {{eligible}})",
+    "share": "{{met}} von {{eligible}}",
     "noTarget": "Keine Arbeit mit Ziel",
     "byTeam": "Nach Team",
     "byPerson": "Nach Person",

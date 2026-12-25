@@ -1184,7 +1184,7 @@
     "workTime": "Recorded working time",
     "response": "First response in time",
     "resolution": "Finished in time",
-    "share": "{{percent}} ({{met}} of {{eligible}})",
+    "share": "{{met}} of {{eligible}}",
     "noTarget": "No work with a target",
     "byTeam": "By team",
     "byPerson": "By person",

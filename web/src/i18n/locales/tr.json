@@ -1184,7 +1184,7 @@
     "workTime": "Girilen çalışma süresi",
     "response": "Zamanında ilk yanıt",
     "resolution": "Zamanında bitirilen",
-    "share": "{{percent}} ({{eligible}} işten {{met}})",
+    "share": "{{eligible}} işten {{met}}",
     "noTarget": "Hedefi olan iş yok",
     "byTeam": "Ekibe göre",
     "byPerson": "Kişiye göre",

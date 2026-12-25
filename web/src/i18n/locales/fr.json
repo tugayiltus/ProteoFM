@@ -1198,7 +1198,7 @@
     "workTime": "Temps de travail saisi",
     "response": "Première réponse à temps",
     "resolution": "Terminé à temps",
-    "share": "{{percent}} ({{met}} sur {{eligible}})",
+    "share": "{{met}} sur {{eligible}}",
     "noTarget": "Aucun travail avec un délai",
     "byTeam": "Par équipe",
     "byPerson": "Par personne",

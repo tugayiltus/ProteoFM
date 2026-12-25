@@ -10,6 +10,7 @@ import {
   ClockIcon,
   Cog6ToothIcon,
   CubeIcon,
+  DocumentChartBarIcon,
   DocumentDuplicateIcon,
   EnvelopeIcon,
   HomeIcon,
@@ -65,6 +66,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowedSomewhere(account, 'CreateRequests')) {
     groups[0]?.items.push({ href: '/portal/requests', text: 'requests', icon: ChatBubbleLeftEllipsisIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewReports')) {
+    groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageWorkOrders')) {
