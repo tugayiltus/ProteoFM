@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
+using ProteoFM.Api.Assets;
 using ProteoFM.Api;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Locations;
@@ -27,7 +28,7 @@ builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tag
 builder.Services.AddOpenApi(ApiContract.DocumentName, ApiContract.Configure);
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
 
     // Without this, the contract describes every number as "integer or string".
     options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
@@ -111,5 +112,6 @@ organization.MapInvitations();
 organization.MapJoinAdministration();
 organization.MapDepartments();
 organization.MapTeams();
+organization.MapAssetCategories();
 
 await app.RunAsync();

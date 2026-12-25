@@ -1,6 +1,6 @@
 import {
   Bars3Icon, BuildingOffice2Icon, EnvelopeIcon, HomeIcon, IdentificationIcon, KeyIcon, MapPinIcon, QrCodeIcon, RectangleGroupIcon, ShieldCheckIcon,
-  UserCircleIcon, UserGroupIcon, UsersIcon,
+  TagIcon, UserCircleIcon, UserGroupIcon, UsersIcon,
 } from '@heroicons/react/24/outline';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import type en from '../i18n/locales/en.json';
@@ -42,6 +42,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
   if (isAllowedSomewhere(account, 'ViewTeams')) {
     administration.push({ href: '/admin/departments', text: 'departments', icon: RectangleGroupIcon });
     administration.push({ href: '/admin/teams', text: 'teams', icon: UserGroupIcon });
+  }
+
+  if (isAllowed(account, 'ManageCategories')) {
+    administration.push({ href: '/admin/categories', text: 'categories', icon: TagIcon });
   }
 
   if (isAllowed(account, 'ManageOrgSettings')) {

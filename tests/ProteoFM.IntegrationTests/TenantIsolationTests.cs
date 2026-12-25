@@ -323,6 +323,42 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         Assert.Equal([0L, 0L, 0L, 0L], hidden);
     }
 
+    [Fact]
+    public async Task CategoriesStayInTheirTenant()
+    {
+        var own = await CreateTenantAsync();
+        var other = await TestOrganization.CreateAsync(database);
+        await other.ExecuteAsync(
+            """
+            WITH category AS (
+                INSERT INTO org.asset_categories (tenant_id, id, code, name, is_active, created_at, version)
+                VALUES ($1, gen_random_uuid(), 'C', 'C', true, now(), 1) RETURNING id),
+            definition AS (
+                INSERT INTO org.asset_attribute_definitions
+                    (tenant_id, id, category_id, key, "group", label, type, options, is_required, position, is_active)
+                SELECT $1, gen_random_uuid(), category.id, 'k', 'Physical', 'K', 'Text', '{}', false, 0, true
+                FROM category RETURNING id)
+            INSERT INTO org.asset_attribute_values (tenant_id, asset_id, definition_id, value)
+            SELECT $1, gen_random_uuid(), definition.id, 'v' FROM definition
+            """, other.Id);
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await using var read = new NpgsqlCommand(
+            """
+            SELECT array[(SELECT count(*) FROM org.asset_categories),
+                (SELECT count(*) FROM org.asset_attribute_definitions),
+                (SELECT count(*) FROM org.asset_attribute_values)]
+            """, connection);
+
+        await SelectTenantAsync(connection, other.Id);
+        var seen = (long[])(await read.ExecuteScalarAsync(Token))!;
+        await SelectTenantAsync(connection, own);
+        var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
+
+        Assert.Equal([1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L], hidden);
+    }
+
     /// <summary>Counts links, proofs, requests and accounts that are visible to who presents this code.</summary>
     private static async Task<long[]> CountJoiningAsync(NpgsqlConnection connection, byte[] hash)
     {

@@ -249,3 +249,20 @@ Task 6, joining by link:
   has the name of its section.
 - `tools/verify.sh` ended with exit code 0 on 2026-12-25: 220 integration, 170 web and 124 browser tests, and the
   clean installation. The security review of the server code, the policies and the messages found nothing that blocks.
+
+Task 7, categories and attributes:
+
+- Server: API-023 to API-029, migration `AssetCategories`. A category belongs to the whole organization. Reading needs
+  `ViewAssets`, changing needs `ManageCategories`.
+- The attributes are saved as one list and compared by key. A missing one is deleted, or becomes inactive when assets
+  have a value. The type and the unit of a used attribute cannot change.
+- `asset_attribute_values` exists already, and the API can only read it. Task 8 adds the right to write, the reference to
+  the asset, and has to take the lock of the organization before it writes values.
+- Web: `/admin/categories`. The key of a field comes from its first label and is not shown.
+- Seen failing first: 14 unit tests, 12 server tests and 16 web tests. The isolation test and the browser tests were not.
+- Found by the review: a number instead of a name for a kind of value ended in an internal error, and a missing kind
+  became `Text`. Both get status 400 now. Numbers for named values are refused in the whole API.
+- Open: an option can be taken out of a choice while assets have it as their value. The value stays, and the next change
+  of the asset has to choose again.
+- Found by the full check: two sign-in tests sent a role as a number and send its name now. A browser test pressed an
+  arrow key before the open menu had the focus, and waits for it now. Shown by delaying the focus on purpose.

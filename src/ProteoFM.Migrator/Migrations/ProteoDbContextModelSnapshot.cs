@@ -103,6 +103,167 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("user_tokens", "identity");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AssetAttributeValue", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<Guid>("DefinitionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("definition_id");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("value");
+
+                    b.HasKey("TenantId", "AssetId", "DefinitionId")
+                        .HasName("pk_asset_attribute_values");
+
+                    b.HasIndex("TenantId", "DefinitionId")
+                        .HasDatabaseName("ix_asset_attribute_values_tenant_id_definition_id");
+
+                    b.ToTable("asset_attribute_values", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AssetCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_categories");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_asset_categories_tenant_id_id");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asset_categories_tenant_id_code");
+
+                    b.ToTable("asset_categories", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AttributeDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("group");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_required");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("label");
+
+                    b.PrimitiveCollection<string[]>("Options")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("options");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("type");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("unit");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_attribute_definitions");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_attribute_definitions_tenant_id_id");
+
+                    b.HasIndex("TenantId", "CategoryId", "Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asset_attribute_definitions_tenant_id_category_id_key");
+
+                    b.ToTable("asset_attribute_definitions", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_asset_attribute_definitions_group", "\"group\" IN ('Physical', 'Functional')");
+
+                            t.HasCheckConstraint("ck_asset_attribute_definitions_options", "(type = 'Choice') = (cardinality(options) > 0)");
+
+                            t.HasCheckConstraint("ck_asset_attribute_definitions_type", "type IN ('Text', 'Number', 'Boolean', 'Date', 'Choice')");
+
+                            t.HasCheckConstraint("ck_asset_attribute_definitions_unit", "unit IS NULL OR type = 'Number'");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Identity.AuthProvider", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1596,6 +1757,38 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AssetAttributeValue", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Assets.AttributeDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DefinitionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_attribute_values_attribute_definitions_tenant_id_defi");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AssetCategory", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_categories_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AttributeDefinition", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Assets.AssetCategory", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CategoryId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_attribute_definitions_asset_categories_tenant_id_cate");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Identity.AuthProvider", b =>

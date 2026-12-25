@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
@@ -116,6 +117,7 @@ public static class ModuleServices
             .AddScoped<PersonDirectory>()
             .AddScoped<DepartmentService>()
             .AddScoped<TeamService>()
+            .AddScoped<CategoryService>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
             .AddScoped<FederatedSignIn>()

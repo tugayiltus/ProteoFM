@@ -1188,6 +1188,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/asset-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAssetCategories"];
+        put?: never;
+        post: operations["CreateAssetCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/asset-categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssetCategory"];
+        put: operations["UpdateAssetCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/asset-categories/{id}/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ReplaceAssetCategoryAttributes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/asset-categories/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateAssetCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/asset-categories/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateAssetCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1238,7 +1318,54 @@ export interface components {
             email: string;
         };
         /** @enum {unknown} */
+        AttributeGroup: "Physical" | "Functional";
+        AttributeInput: {
+            key: string;
+            group: components["schemas"]["AttributeGroup"];
+            label: string;
+            type: components["schemas"]["AttributeType"];
+            unit?: null | string;
+            options?: null | string[];
+            /** @default false */
+            isRequired: boolean;
+        };
+        AttributeItem: {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            group: components["schemas"]["AttributeGroup"];
+            label: string;
+            type: components["schemas"]["AttributeType"];
+            unit: null | string;
+            options: string[];
+            isRequired: boolean;
+            isActive: boolean;
+        };
+        AttributeSelection: {
+            /** Format: int32 */
+            version: number;
+            attributes: components["schemas"]["AttributeInput"][];
+        };
+        /** @enum {unknown} */
+        AttributeType: "Text" | "Number" | "Boolean" | "Date" | "Choice";
+        /** @enum {unknown} */
         AuthProviderKind: "Ldap" | "Oidc";
+        CategoryChange: {
+            /** Format: int32 */
+            version: number;
+            code: string;
+            name: string;
+        };
+        CategoryItem: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            attributes: components["schemas"]["AttributeItem"][];
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -1530,6 +1657,10 @@ export interface components {
             key: string;
             uri: string;
         };
+        NewCategory: {
+            code: string;
+            name: string;
+        };
         NewDepartment: {
             code: string;
             name: string;
@@ -1573,6 +1704,11 @@ export interface components {
         OidcSettings: {
             issuer: string;
             clientId: string;
+        };
+        PageOfCategoryItem: {
+            items: components["schemas"]["CategoryItem"][];
+            /** Format: int32 */
+            total: number;
         };
         PageOfDepartmentItem: {
             items: components["schemas"]["DepartmentItem"][];
@@ -3793,6 +3929,190 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TeamItem"];
+                };
+            };
+        };
+    };
+    ListAssetCategories: {
+        parameters: {
+            query?: {
+                search?: string;
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfCategoryItem"];
+                };
+            };
+        };
+    };
+    CreateAssetCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCategory"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryItem"];
+                };
+            };
+        };
+    };
+    GetAssetCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryItem"];
+                };
+            };
+        };
+    };
+    UpdateAssetCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryItem"];
+                };
+            };
+        };
+    };
+    ReplaceAssetCategoryAttributes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttributeSelection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryItem"];
+                };
+            };
+        };
+    };
+    DeactivateAssetCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryItem"];
+                };
+            };
+        };
+    };
+    ActivateAssetCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryItem"];
                 };
             };
         };

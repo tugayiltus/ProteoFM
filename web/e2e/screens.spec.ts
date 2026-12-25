@@ -19,6 +19,7 @@ const PRIVATE = [
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
   `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/admin/members', '/admin/members?role=Planner&page=2', '/admin/roles',
   '/admin/departments', '/admin/departments?search=el&state=active', '/admin/teams', '/admin/teams?page=2',
+  '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/trial/form', '/trial/table', '/no-such-page',

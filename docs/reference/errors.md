@@ -21,6 +21,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `auth.required` | 401 | Your session has ended. Sign in again. | There is no session, or it has ended. |
 | `auth.token_invalid` | 400 | This link has expired or was already used. | A mailed link that is old, used or changed. |
 | `auth.verification_failed` | 400 | The password or the code is not correct. | The current password was not confirmed. |
+| `category.attribute_in_use` | 409 | Assets have a value for this field, so its type and unit cannot change. | Remove the field and add a new one instead. |
+| `category.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
 | `department.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
 | `department.cycle` | 409 | A department cannot be below itself. | The new parent is the department or something below it. |
 | `department.inactive` | 409 | This department or the one above is inactive. Activate it first. | Nothing new can be linked to an inactive department. |

@@ -179,6 +179,19 @@ connection shows.
 - **Refused:** a department below itself, a code or a team name that is in use, links to an inactive department, team or site.
 - **Tests:** `departments.test.tsx`, `teams.test.tsx`, `teams.spec.ts`, `screens.spec.ts`.
 
+## `/admin/categories`
+
+- **Who:** the navigation shows it with `ManageCategories`, which only an administrator of the organization has. The list
+  itself answers everybody with `ViewAssets`.
+- **Fields:** saved in one step, in the order of the list. A field gets its key once, from its first label, and nobody
+  sees it. The key of a removed field is not used again.
+- **Remove:** a field without values disappears. One with values becomes inactive, keeps them and can be restored.
+- **Refused:** a code in use, another type or unit for a field with values, a choice without options or with the same
+  option twice.
+- **Unsaved choice:** as with the roles. When another person changed the category meanwhile, saving is refused and the
+  list can be read again.
+- **Tests:** `categories.test.tsx`, `categories.spec.ts`, `screens.spec.ts`.
+
 ## `/admin/invitations` Invitations
 
 - **Who:** `AssignRoles`. A site administrator sees and gives only roles of the own sites and never the role

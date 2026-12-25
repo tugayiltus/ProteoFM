@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -27,6 +28,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<Team> Teams => Set<Team>();
 
     public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
+
+    public DbSet<AssetCategory> AssetCategories => Set<AssetCategory>();
+
+    public DbSet<AttributeDefinition> AttributeDefinitions => Set<AttributeDefinition>();
+
+    public DbSet<AssetAttributeValue> AssetAttributeValues => Set<AssetAttributeValue>();
 
     public DbSet<Invitation> Invitations => Set<Invitation>();
 
@@ -86,6 +93,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<LocationNode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Department>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<DepartmentMember>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssetCategory>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AttributeDefinition>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssetAttributeValue>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Team>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TeamMember>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Invitation>().HasQueryFilter(row => row.TenantId == TenantId);

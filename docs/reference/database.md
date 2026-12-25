@@ -32,6 +32,9 @@ erDiagram
   identity_users ||--o{ identity_user_claims : ""
   identity_users ||--o{ identity_user_logins : ""
   identity_users ||--o{ identity_user_tokens : ""
+  org_asset_categories ||--o{ org_asset_attribute_definitions : ""
+  org_asset_attribute_definitions ||--o{ org_asset_attribute_values : ""
+  platform_tenants ||--o{ org_asset_categories : ""
   org_departments ||--o{ org_department_members : ""
   identity_memberships ||--o{ org_department_members : ""
   org_departments ||--o{ org_departments : ""
@@ -373,6 +376,62 @@ API: read, add, change. Worker: read.
 | `lockout_end` | timestamp with time zone | yes |  |
 | `lockout_enabled` | boolean | no |  |
 | `access_failed_count` | integer | no |  |
+
+## org.asset_attribute_definitions
+
+The attributes that the assets of a category have.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `category_id` | uuid | no |  |
+| `key` | character varying(50) | no | Names the attribute for good. Unique in the category, also among inactive ones. |
+| `group` | character varying(50) | no |  |
+| `label` | character varying(200) | no |  |
+| `type` | character varying(50) | no |  |
+| `unit` | character varying(50) | yes | Only for numbers. |
+| `options` | text[] | no | Only for choices. |
+| `is_required` | boolean | no |  |
+| `position` | integer | no |  |
+| `is_active` | boolean | no | False when it was removed while assets still have a value. |
+
+`tenant_id, category_id` refers to `org.asset_categories`.
+
+## org.asset_attribute_values
+
+One row for each asset and attribute. A change of the category never deletes one.
+
+API: read. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `asset_id` (key) | uuid | no |  |
+| `definition_id` (key) | uuid | no |  |
+| `value` | character varying(2000) | no | Numbers with a point, dates as yyyy-MM-dd, true or false. |
+
+`tenant_id, definition_id` refers to `org.asset_attribute_definitions`.
+
+## org.asset_categories
+
+The kinds of assets. A category belongs to the whole organization.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `code` | character varying(50) | no | Unique in the organization. |
+| `name` | character varying(200) | no |  |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.department_members
 

@@ -1,0 +1,26 @@
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, unwrap } from '../../api/client';
+import type { components } from '../../api/schema';
+import { PAGE_SIZE, type StateFilter } from '../../shell/useAddressFilter';
+import { useSignedIn } from '../../shell/useSignedIn';
+
+export type CategoryItem = components['schemas']['CategoryItem'];
+export type AttributeItem = components['schemas']['AttributeItem'];
+
+const root = (orgId: string) => ['orgs', orgId, 'asset-categories'] as const;
+
+export function useCategories({ search, state, page }: { search: string; state: StateFilter; page: number }) {
+  const orgId = useSignedIn().organization.id;
+  const query = { ...(search.trim() && { search: search.trim() }), ...(state && { active: state === 'active' }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/asset-categories', { params: { path: { orgId }, query }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useRefreshCategories() {
+  const orgId = useSignedIn().organization.id;
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: root(orgId) });
+}

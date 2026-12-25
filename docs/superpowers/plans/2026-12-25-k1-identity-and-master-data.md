@@ -164,9 +164,9 @@ and `Technician`. API-007 to API-009, API-167 to API-172.
 groups `physical` and `functional`, types `text`, `number`, `boolean`, `date`, `choice`;
 `AttributeValues.Validate(definitions, values) : IReadOnlyList<AttributeError>`. API-023 to API-029.
 
-- [ ] Failing tests: number with a wrong unit, unknown choice, missing required value; a removed definition with stored
+- [x] Failing tests: number with a wrong unit, unknown choice, missing required value; a removed definition with stored
   values becomes inactive and keeps them; the type of a used definition cannot change (`category.attribute_in_use`).
-- [ ] Implement, check, review, commit.
+- [x] Implement, check, review, commit.
 
 ### Task 8: Assets
 

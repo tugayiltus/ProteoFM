@@ -557,7 +557,7 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
             api, await ProviderAdmin.SignInAsync(api, left), left, issuer, email);
         using var admin = await api.SignInAsync(right);
         var invited = await new OrganizationClient(admin, right).PostAsync(
-            "invitations", new { email, grants = new[] { new { role = Role.Requester, facilityId = right.FacilityId } } });
+            "invitations", new { email, grants = new[] { new { role = nameof(Role.Requester), facilityId = right.FacilityId } } });
         var code = $"{Guid.NewGuid()}";
         await right.ExecuteAsync(
             "UPDATE identity.invitations SET code_hash = $1 WHERE id = $2",
@@ -583,7 +583,7 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
             api, await ProviderAdmin.SignInAsync(api, left), left, issuer, email);
         using var admin = await api.SignInAsync(right);
         var created = await new OrganizationClient(admin, right).PostAsync(
-            "join-links", new { facilityId = right.FacilityId, role = Role.Requester, validDays = 1, maxUses = 1 });
+            "join-links", new { facilityId = right.FacilityId, role = nameof(Role.Requester), validDays = 1, maxUses = 1 });
         var request = new { code = created.Body.GetProperty("address").GetString()!.Split("#code=")[1] };
 
         using var refused = await federated.PostAsync("/api/v1/join/request", request);

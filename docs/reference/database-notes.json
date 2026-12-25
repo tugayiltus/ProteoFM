@@ -73,5 +73,14 @@
   "identity.external_identities": "Which person signs in with which identity of a provider.",
   "identity.external_identities.subject_id": "The permanent identifier at the provider.",
   "identity.identity_link_requests": "Unknown identities that wait for an administrator.",
-  "identity.identity_link_requests.email": "As the provider reports it. It proves nothing."
+  "identity.identity_link_requests.email": "As the provider reports it. It proves nothing.",
+  "org.asset_categories": "The kinds of assets. A category belongs to the whole organization.",
+  "org.asset_categories.code": "Unique in the organization.",
+  "org.asset_attribute_definitions": "The attributes that the assets of a category have.",
+  "org.asset_attribute_definitions.key": "Names the attribute for good. Unique in the category, also among inactive ones.",
+  "org.asset_attribute_definitions.is_active": "False when it was removed while assets still have a value.",
+  "org.asset_attribute_definitions.unit": "Only for numbers.",
+  "org.asset_attribute_definitions.options": "Only for choices.",
+  "org.asset_attribute_values": "One row for each asset and attribute. A change of the category never deletes one.",
+  "org.asset_attribute_values.value": "Numbers with a point, dates as yyyy-MM-dd, true or false."
 }

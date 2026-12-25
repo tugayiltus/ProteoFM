@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -167,6 +168,58 @@ internal sealed class DepartmentMemberConfiguration : IEntityTypeConfiguration<D
         builder.HasOne<Department>().WithMany().HasForeignKey(row => new { row.TenantId, row.DepartmentId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class AssetCategoryConfiguration : IEntityTypeConfiguration<AssetCategory>
+{
+    public void Configure(EntityTypeBuilder<AssetCategory> builder)
+    {
+        builder.ToTable("asset_categories", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Code).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Code }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class AttributeDefinitionConfiguration : IEntityTypeConfiguration<AttributeDefinition>
+{
+    public void Configure(EntityTypeBuilder<AttributeDefinition> builder)
+    {
+        builder.ToTable("asset_attribute_definitions", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_asset_attribute_definitions_group", "\"group\" IN ('Physical', 'Functional')");
+            table.HasCheckConstraint(
+                "ck_asset_attribute_definitions_type", "type IN ('Text', 'Number', 'Boolean', 'Date', 'Choice')");
+            table.HasCheckConstraint("ck_asset_attribute_definitions_unit", "unit IS NULL OR type = 'Number'");
+            table.HasCheckConstraint(
+                "ck_asset_attribute_definitions_options", "(type = 'Choice') = (cardinality(options) > 0)");
+        });
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Key).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Group).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Label).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Type).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Unit).HasMaxLength(Lengths.Code);
+        builder.HasIndex(row => new { row.TenantId, row.CategoryId, row.Key }).IsUnique();
+        builder.HasOne<AssetCategory>().WithMany().HasForeignKey(row => new { row.TenantId, row.CategoryId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class AssetAttributeValueConfiguration : IEntityTypeConfiguration<AssetAttributeValue>
+{
+    public void Configure(EntityTypeBuilder<AssetAttributeValue> builder)
+    {
+        builder.ToTable("asset_attribute_values", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.AssetId, row.DefinitionId });
+        builder.Property(row => row.Value).HasMaxLength(AttributeValues.LongestText);
+        builder.HasIndex(row => new { row.TenantId, row.DefinitionId });
+        builder.HasOne<AttributeDefinition>().WithMany().HasForeignKey(row => new { row.TenantId, row.DefinitionId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

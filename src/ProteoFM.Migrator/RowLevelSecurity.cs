@@ -255,4 +255,26 @@ internal static class RowLevelSecurity
                     WHERE r.tenant_id = memberships.tenant_id AND r.user_id = memberships.user_id
                     AND r.status = 'Pending')));
         """;
+
+    public const string AssetCategories =
+        """
+        ALTER TABLE org.asset_categories ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_categories FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.asset_categories
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (code, name, is_active, version) ON org.asset_categories TO proteofm_api;
+
+        ALTER TABLE org.asset_attribute_definitions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_attribute_definitions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.asset_attribute_definitions
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE,
+            UPDATE ("group", label, type, unit, options, is_required, position, is_active) ON org.asset_attribute_definitions TO proteofm_api;
+
+        ALTER TABLE org.asset_attribute_values ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.asset_attribute_values FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.asset_attribute_values
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT ON org.asset_attribute_values TO proteofm_api;
+        """;
 }
