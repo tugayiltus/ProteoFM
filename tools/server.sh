@@ -37,6 +37,40 @@ compose() {
     docker compose --file deploy/compose.yaml --env-file "$settings" "$@"
 }
 
+# Every build leaves the images of its steps behind, without a name. The next build reuses some of them as its cache.
+# Those it no longer uses would fill the disk, so they go. Only images that an earlier build here wrote down are
+# removed, and never one that has a name or belongs to a container. BuildKit prints no such ids and cleans up by itself.
+build() {
+  local log list=artifacts/images.txt id stale removed=1
+  mkdir -p artifacts
+  touch "$list"
+  log="$(mktemp)"
+  if ! compose build 2>&1 | tee "$log"; then
+    sed -nE 's/^ ---> ([0-9a-f]{12})$/\1/p' "$log" >> "$list"
+    rm -f "$log"
+    return 1
+  fi
+  sed -nE 's/^ ---> ([0-9a-f]{12})$/\1/p' "$log" | sort -u > "$list.new"
+  rm -f "$log"
+
+  stale="$(sort -u "$list" | comm -23 - "$list.new")"
+  # An image goes only after those built on it, so the list is walked until nothing more can be removed.
+  while [[ "$removed" == 1 ]]; do
+    removed=0
+    for id in $stale; do
+      if [[ "$(docker image inspect --format '{{len .RepoTags}}' "$id" 2> /dev/null)" == 0 ]] \
+        && docker image rm "$id" > /dev/null 2>&1; then
+        removed=1
+      fi
+    done
+  done
+  # What is still there is in use and gets another chance after the next build.
+  for id in $stale; do
+    if docker image inspect "$id" > /dev/null 2>&1; then echo "$id" >> "$list.new"; fi
+  done
+  mv "$list.new" "$list"
+}
+
 write_secret() {
   # The containers read these files as other users. The folder around them is closed to everybody else.
   if [[ ! -f "$STATE/$1" ]]; then
@@ -133,10 +167,13 @@ command="${1:-}"
 shift || true
 case "$command" in
   setup) setup ;;
-  build) setup && compose build ;;
+  build)
+    setup
+    build
+    ;;
   start)
     setup
-    compose build
+    build
     up
     ;;
   stop) compose down ;;
