@@ -93,6 +93,7 @@ export function CommentDialog({ workOrder: { id, title }, onSaved, onClose }: Pr
       {sent === null && (
         <CandidatePicker
           workOrderId={id}
+          purpose="mention"
           label={t('workPage.mentions')}
           help={t('workPage.mentionsHelp')}
           chosen={people}

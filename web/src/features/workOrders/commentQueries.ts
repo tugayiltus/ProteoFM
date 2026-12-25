@@ -21,15 +21,21 @@ export function useComments(id: string, page: number) {
   });
 }
 
-/** The other people who see the work. */
-export function useCandidates(id: string, { search, page }: PeopleQuestion) {
+/** What people are chosen for: to be named in a comment, or to get the PDF by mail. */
+export type CandidatePurpose = 'mention' | 'pdf';
+
+/** The people who see the work. A comment names only others; the PDF goes to everybody with an address, also to the sender. */
+export function useCandidates(id: string, purpose: CandidatePurpose, { search, page }: PeopleQuestion) {
   const orgId = useOrgId();
   const query = { ...(search.trim() && { search: search.trim() }), page, pageSize: PEOPLE_PAGE_SIZE };
   return useQuery({
-    queryKey: [...workOrderRoot(orgId), 'candidates', id, query],
-    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders/{id}/mention-candidates', {
-      params: { path: { orgId, id }, query }, signal,
-    })),
+    queryKey: [...workOrderRoot(orgId), 'candidates', id, purpose, query],
+    queryFn: ({ signal }) => {
+      const options = { params: { path: { orgId, id }, query }, signal };
+      return unwrap(purpose === 'pdf'
+        ? api.GET('/api/v1/orgs/{orgId}/work-orders/{id}/pdf/recipients', options)
+        : api.GET('/api/v1/orgs/{orgId}/work-orders/{id}/mention-candidates', options));
+    },
     placeholderData: keepPreviousData,
   });
 }
