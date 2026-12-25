@@ -1268,6 +1268,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAssets"];
+        put?: never;
+        post: operations["CreateAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LookupAssets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/critical": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCriticalAssets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAsset"];
+        put: operations["UpdateAsset"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{id}/children": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListAssetChildren"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssetHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{id}/operating-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SetAssetOperatingStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1317,6 +1445,118 @@ export interface components {
         ApproveLinkRequest: {
             email: string;
         };
+        AssetAttributeItem: {
+            /** Format: uuid */
+            definitionId: string;
+            group: components["schemas"]["AttributeGroup"];
+            label: string;
+            type: components["schemas"]["AttributeType"];
+            unit: null | string;
+            value: string;
+        };
+        AssetChange: {
+            /** Format: int32 */
+            version: number;
+            code: string;
+            name: string;
+            /** Format: uuid */
+            categoryId: string;
+            brand?: null | string;
+            model?: null | string;
+            serialNumber?: null | string;
+            /** Format: uuid */
+            locationId?: null | string;
+            /** Format: uuid */
+            parentId?: null | string;
+            criticality: components["schemas"]["Criticality"];
+            /** Format: date */
+            installedOn?: null | string;
+            /** Format: date */
+            warrantyStartsOn?: null | string;
+            /** Format: date */
+            warrantyEndsOn?: null | string;
+            /** Format: uuid */
+            departmentId?: null | string;
+            /** Format: uuid */
+            responsibleId?: null | string;
+            /** Format: uuid */
+            maintainerId?: null | string;
+            /** Format: uuid */
+            inspectorId?: null | string;
+            attributes?: components["schemas"]["AttributeValue"][];
+        };
+        AssetDetails: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** Format: uuid */
+            categoryId: string;
+            categoryName: string;
+            brand: null | string;
+            model: null | string;
+            serialNumber: null | string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            locationId: null | string;
+            path: string[];
+            parent: null | components["schemas"]["AssetReference"];
+            criticality: components["schemas"]["Criticality"];
+            operatingStatus: components["schemas"]["OperatingStatus"];
+            /** Format: date */
+            installedOn: null | string;
+            /** Format: date */
+            warrantyStartsOn: null | string;
+            /** Format: date */
+            warrantyEndsOn: null | string;
+            /** Format: uuid */
+            departmentId: null | string;
+            departmentName: null | string;
+            responsible: null | components["schemas"]["PersonItem"];
+            maintainer: null | components["schemas"]["PersonItem"];
+            inspector: null | components["schemas"]["PersonItem"];
+            attributes: components["schemas"]["AssetAttributeItem"][];
+            otherAttributes: components["schemas"]["AssetAttributeItem"][];
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        AssetHistoryItem: {
+            /** Format: uuid */
+            id: string;
+            action: string;
+            actorName: null | string;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        AssetItem: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** Format: uuid */
+            categoryId: string;
+            categoryName: string;
+            serialNumber: null | string;
+            criticality: components["schemas"]["Criticality"];
+            operatingStatus: components["schemas"]["OperatingStatus"];
+            path: string[];
+            isActive: boolean;
+        };
+        AssetName: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            path: string[];
+        };
+        AssetReference: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+        };
         /** @enum {unknown} */
         AttributeGroup: "Physical" | "Functional";
         AttributeInput: {
@@ -1348,6 +1588,12 @@ export interface components {
         };
         /** @enum {unknown} */
         AttributeType: "Text" | "Number" | "Boolean" | "Date" | "Choice";
+        AttributeValue: {
+            /** Format: uuid */
+            definitionId: string;
+            value: null | string;
+            unit?: null | string;
+        };
         /** @enum {unknown} */
         AuthProviderKind: "Ldap" | "Oidc";
         CategoryChange: {
@@ -1388,6 +1634,8 @@ export interface components {
             code: null | string;
             recoveryCode: null | string;
         };
+        /** @enum {unknown} */
+        Criticality: "Low" | "Medium" | "High" | "Critical";
         DeactivationImpact: {
             /** Format: int32 */
             activeLocations: number;
@@ -1657,6 +1905,39 @@ export interface components {
             key: string;
             uri: string;
         };
+        NewAsset: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            copyOf?: null | string;
+            code: string;
+            name: string;
+            /** Format: uuid */
+            categoryId: string;
+            brand?: null | string;
+            model?: null | string;
+            serialNumber?: null | string;
+            /** Format: uuid */
+            locationId?: null | string;
+            /** Format: uuid */
+            parentId?: null | string;
+            criticality: components["schemas"]["Criticality"];
+            /** Format: date */
+            installedOn?: null | string;
+            /** Format: date */
+            warrantyStartsOn?: null | string;
+            /** Format: date */
+            warrantyEndsOn?: null | string;
+            /** Format: uuid */
+            departmentId?: null | string;
+            /** Format: uuid */
+            responsibleId?: null | string;
+            /** Format: uuid */
+            maintainerId?: null | string;
+            /** Format: uuid */
+            inspectorId?: null | string;
+            attributes?: components["schemas"]["AttributeValue"][];
+        };
         NewCategory: {
             code: string;
             name: string;
@@ -1704,6 +1985,28 @@ export interface components {
         OidcSettings: {
             issuer: string;
             clientId: string;
+        };
+        /** @enum {unknown} */
+        OperatingStatus: "NotTracked" | "Running" | "Down" | "Faulty" | "InMaintenance";
+        OperatingStatusChange: {
+            /** Format: int32 */
+            version: number;
+            status: components["schemas"]["OperatingStatus"];
+        };
+        PageOfAssetHistoryItem: {
+            items: components["schemas"]["AssetHistoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfAssetItem: {
+            items: components["schemas"]["AssetItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfAssetName: {
+            items: components["schemas"]["AssetName"][];
+            /** Format: int32 */
+            total: number;
         };
         PageOfCategoryItem: {
             items: components["schemas"]["CategoryItem"][];
@@ -4113,6 +4416,271 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryItem"];
+                };
+            };
+        };
+    };
+    ListAssets: {
+        parameters: {
+            query?: {
+                search?: string;
+                categoryId?: string;
+                facilityId?: string;
+                operatingStatus?: components["schemas"]["OperatingStatus"];
+                criticality?: components["schemas"]["Criticality"];
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfAssetItem"];
+                };
+            };
+        };
+    };
+    CreateAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAsset"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetails"];
+                };
+            };
+        };
+    };
+    LookupAssets: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfAssetName"];
+                };
+            };
+        };
+    };
+    ListCriticalAssets: {
+        parameters: {
+            query?: {
+                search?: string;
+                categoryId?: string;
+                facilityId?: string;
+                operatingStatus?: components["schemas"]["OperatingStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfAssetItem"];
+                };
+            };
+        };
+    };
+    GetAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetails"];
+                };
+            };
+        };
+    };
+    UpdateAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetails"];
+                };
+            };
+        };
+    };
+    ListAssetChildren: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetItem"][];
+                };
+            };
+        };
+    };
+    GetAssetHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfAssetHistoryItem"];
+                };
+            };
+        };
+    };
+    SetAssetOperatingStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OperatingStatusChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetails"];
+                };
+            };
+        };
+    };
+    DeactivateAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetails"];
                 };
             };
         };

@@ -29,6 +29,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
 
+    public DbSet<Asset> Assets => Set<Asset>();
+
     public DbSet<AssetCategory> AssetCategories => Set<AssetCategory>();
 
     public DbSet<AttributeDefinition> AttributeDefinitions => Set<AttributeDefinition>();
@@ -93,6 +95,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<LocationNode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Department>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<DepartmentMember>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Asset>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetCategory>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AttributeDefinition>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetAttributeValue>().HasQueryFilter(row => row.TenantId == TenantId);

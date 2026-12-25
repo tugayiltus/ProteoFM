@@ -277,4 +277,17 @@ internal static class RowLevelSecurity
             USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
         GRANT SELECT ON org.asset_attribute_values TO proteofm_api;
         """;
+
+    public const string Assets =
+        """
+        ALTER TABLE org.assets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.assets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.assets
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT,
+            UPDATE (location_id, parent_id, category_id, code, name, brand, model, serial_number, criticality,
+                operating_status, installed_on, warranty_starts_on, warranty_ends_on, department_id, responsible_id,
+                maintainer_id, inspector_id, is_active, version) ON org.assets TO proteofm_api;
+        GRANT INSERT, DELETE, UPDATE (value) ON org.asset_attribute_values TO proteofm_api;
+        """;
 }

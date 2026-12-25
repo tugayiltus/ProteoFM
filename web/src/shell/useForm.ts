@@ -18,6 +18,8 @@ interface Options<K extends string> {
 
 const isFieldError = (code: string | undefined): code is FieldError => code !== undefined && code in en.fieldError;
 
+const textOf = <K extends string>(source: Partial<Record<K, string>>, name: K): string => source[name] ?? '';
+
 /** The values of a form with the errors of the browser and of the server beside the fields. */
 export function useForm<K extends string>({ initial, required = [], serverNames = {}, submit }: Options<K>) {
   const { t } = useTranslation();
@@ -26,8 +28,9 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
   const [errors, setErrors] = useState<Errors<K>>({});
   const [refusals, setRefusals] = useState(0);
   const mutation = useMutation({ mutationFn: submit });
-  const names = Object.keys(initial) as K[];
   const mandatory: readonly K[] = typeof required === 'function' ? required(values) : required;
+  // Fields that depend on another choice come later and have no value at first.
+  const names = [...new Set([...Object.keys(values) as K[], ...mandatory])];
 
   // Only a refused form moves the focus. A person who corrects one field must not be taken to the next one.
   useEffect(() => {
@@ -41,7 +44,8 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
 
   const fromServer = (error: ApiError): Errors<K> => Object.fromEntries(names.flatMap((name) => {
     const code = error.fields[serverNames[name] ?? name]?.[0];
-    return code === undefined ? [] : [[name, isFieldError(code) ? code : 'invalid']];
+    const key = code?.replaceAll('.', '_');
+    return key === undefined ? [] : [[name, isFieldError(key) ? key : 'invalid']];
   })) as Errors<K>;
 
   const send = async () => {
@@ -49,7 +53,7 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
       return;
     }
 
-    const empty = mandatory.filter((name) => values[name].trim() === '');
+    const empty = mandatory.filter((name) => textOf(values, name).trim() === '');
     mutation.reset();
     if (empty.length > 0) {
       refuse(Object.fromEntries(empty.map((name) => [name, 'required'])) as Errors<K>);
@@ -80,7 +84,7 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
     isPending: mutation.isPending,
     isDone: mutation.isSuccess,
     /** Whether something would be lost by leaving. While the form is being saved nothing is. */
-    isUnsaved: !mutation.isPending && names.some((name) => values[name] !== initial[name]),
+    isUnsaved: !mutation.isPending && names.some((name) => textOf(values, name) !== textOf(initial, name)),
     formProps: {
       ref: form,
       noValidate: true,
@@ -95,7 +99,7 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
       const error: FieldError | undefined = errors[name];
       return {
         htmlName: name as string,
-        value: values[name],
+        value: textOf(values, name),
         onChange: (value: string) => set(name, value),
         isRequired: mandatory.includes(name),
         ...(error && { status: { type: 'error' as const, message: t(`fieldError.${error}`) } }),

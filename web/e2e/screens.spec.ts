@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { BOOSTER, SCRAPPED } from '../test/assets';
 import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
 import { CODE } from '../test/invitations';
@@ -19,6 +20,9 @@ const PRIVATE = [
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
   `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/admin/members', '/admin/members?role=Planner&page=2', '/admin/roles',
   '/admin/departments', '/admin/departments?search=el&state=active', '/admin/teams', '/admin/teams?page=2',
+  '/assets', '/assets?search=pump&status=Running&criticality=High&state=active&page=2', '/assets/critical', '/assets/new',
+  `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}?tab=service`, `/assets/${BOOSTER.id}?tab=parts`,
+  `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',

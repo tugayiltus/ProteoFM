@@ -179,6 +179,36 @@ connection shows.
 - **Refused:** a department below itself, a code or a team name that is in use, links to an inactive department, team or site.
 - **Tests:** `departments.test.tsx`, `teams.test.tsx`, `teams.spec.ts`, `screens.spec.ts`.
 
+## `/assets` Assets, `/assets/critical` Critical assets
+
+- **Who:** the navigation shows it with `ViewAssets` in at least one site. The list has only assets of the sites that the
+  person can see.
+- **Filters:** search, category, site, operating status, criticality and state stand in the address. A value that is
+  unknown is left out. The critical list has only assets in use, so it has no filter for criticality and state.
+- **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
+
+## `/assets/:id` One asset
+
+- **Sections:** technical data, service and warranty, parts, history. The open one stands in the address.
+- **Who:** editing, copying, adding a part, the operating status and taking out of use need `ManageAssets` in the site.
+- **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
+  an asset out of use cannot change.
+- **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
+
+## `/assets/new` New asset, `/assets/:id/edit` Edit an asset
+
+- **Addresses:** `/assets/new?copyOf=<id>` starts as a copy without code and serial number, and `/assets/new?parent=<id>`
+  starts at the place of the asset that gets the part.
+- **Fields:** the category decides the technical fields. A number is written the way the language writes it. Days are
+  calendar days, without a time zone. The site cannot change later.
+- **Another category:** the form shows the values that do not fit before it saves. An existing asset keeps them, and they
+  are back in the form when the earlier category is chosen again.
+- **People:** choosing them needs `ViewMembers`. Others see the present people, and can take off a person who lost the role
+  at the site, because the server refuses the card with this person.
+- **Unsaved choice:** leaving a changed form asks first. When another person changed the asset meanwhile, saving is refused
+  and the current version can be loaded.
+- **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
+
 ## `/admin/categories`
 
 - **Who:** the navigation shows it with `ManageCategories`, which only an administrator of the organization has. The list

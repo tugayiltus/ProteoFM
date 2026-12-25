@@ -211,6 +211,49 @@ internal sealed class AttributeDefinitionConfiguration : IEntityTypeConfiguratio
     }
 }
 
+internal sealed class AssetConfiguration : IEntityTypeConfiguration<Asset>
+{
+    public void Configure(EntityTypeBuilder<Asset> builder)
+    {
+        builder.ToTable("assets", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_assets_parent", "parent_id <> id");
+            table.HasCheckConstraint("ck_assets_warranty", "warranty_ends_on >= warranty_starts_on");
+        });
+
+        // The facility is part of the key, so a parent or a location in another facility is impossible.
+        builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Code).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Brand).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Model).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.SerialNumber).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Criticality).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.OperatingStatus).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Code }).IsUnique();
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.LocationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.ParentId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<AssetCategory>().WithMany().HasForeignKey(row => new { row.TenantId, row.CategoryId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Department>().WithMany().HasForeignKey(row => new { row.TenantId, row.DepartmentId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.ResponsibleId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MaintainerId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.InspectorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class AssetAttributeValueConfiguration : IEntityTypeConfiguration<AssetAttributeValue>
 {
     public void Configure(EntityTypeBuilder<AssetAttributeValue> builder)
@@ -220,6 +263,8 @@ internal sealed class AssetAttributeValueConfiguration : IEntityTypeConfiguratio
         builder.Property(row => row.Value).HasMaxLength(AttributeValues.LongestText);
         builder.HasIndex(row => new { row.TenantId, row.DefinitionId });
         builder.HasOne<AttributeDefinition>().WithMany().HasForeignKey(row => new { row.TenantId, row.DefinitionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

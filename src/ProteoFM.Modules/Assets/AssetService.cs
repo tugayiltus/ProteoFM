@@ -1,0 +1,363 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.Assets;
+
+/// <summary>What a person enters for an asset.</summary>
+public abstract record AssetInput
+{
+    /// <summary>Unique in the organization.</summary>
+    public required string Code { get; init; }
+
+    public required string Name { get; init; }
+
+    public required Guid CategoryId { get; init; }
+
+    public string? Brand { get; init; }
+
+    public string? Model { get; init; }
+
+    public string? SerialNumber { get; init; }
+
+    /// <summary>A building, floor or area of the facility. Null means directly in the facility.</summary>
+    public Guid? LocationId { get; init; }
+
+    /// <summary>The asset of the same facility that this one is a part of.</summary>
+    public Guid? ParentId { get; init; }
+
+    public required Criticality Criticality { get; init; }
+
+    public DateOnly? InstalledOn { get; init; }
+
+    public DateOnly? WarrantyStartsOn { get; init; }
+
+    /// <summary>Not before the start.</summary>
+    public DateOnly? WarrantyEndsOn { get; init; }
+
+    public Guid? DepartmentId { get; init; }
+
+    /// <summary>A membership with a role at the facility, like the maintainer and the inspector.</summary>
+    public Guid? ResponsibleId { get; init; }
+
+    public Guid? MaintainerId { get; init; }
+
+    public Guid? InspectorId { get; init; }
+
+    /// <summary>The values for the category. An attribute that is missing here loses its value.</summary>
+    public IReadOnlyList<AttributeValue> Attributes { get; init; } = [];
+}
+
+public sealed record NewAsset : AssetInput
+{
+    /// <summary>Cannot change later.</summary>
+    public required Guid FacilityId { get; init; }
+
+    /// <summary>The asset whose card was the template. It only goes into the history.</summary>
+    public Guid? CopyOf { get; init; }
+}
+
+public sealed record AssetChange : AssetInput
+{
+    public required int Version { get; init; }
+}
+
+public sealed record OperatingStatusChange
+{
+    public required int Version { get; init; }
+
+    public required OperatingStatus Status { get; init; }
+}
+
+/// <summary>Changes assets. Writes in one organization wait for each other, so the tree stays a tree.</summary>
+public sealed class AssetService(
+    ProteoDbContext context, OrganizationAccess access, AssetReader reader, PersonDirectory people,
+    IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+{
+    private const string CodeTaken = "asset.code_taken";
+
+    public Task<AssetDetails> CreateAsync(
+        ActiveSession active, NewAsset request, WriteKey? key, string collection, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(request);
+        Validate(request);
+        return WriteAsync(active, key, collection, async (scope, token) =>
+        {
+            if (!scope.Includes(request.FacilityId))
+            {
+                throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+            }
+
+            if (!await context.Facilities.AnyAsync(row => row.Id == request.FacilityId && row.IsActive, token))
+            {
+                throw FieldChecks.NotSupported("facilityId");
+            }
+
+            if (request.CopyOf is { } original && !await IsVisibleAsync(scope, original, token))
+            {
+                throw FieldChecks.NotSupported("copyOf");
+            }
+
+            var asset = new Asset
+            {
+                Id = Guid.CreateVersion7(),
+                TenantId = active.TenantId,
+                FacilityId = request.FacilityId,
+                CreatedAt = clock.GetUtcNow(),
+            };
+            await ApplyAsync(asset, request, token);
+            context.Add(asset);
+            events.Audit("asset.created", AssetReader.Subject, asset.Id, active.UserId, new { request.CopyOf });
+            return asset;
+        }, cancellationToken);
+    }
+
+    /// <summary>Replaces the card. Values that do not belong to the category stay as they are.</summary>
+    public Task<AssetDetails> UpdateAsync(
+        ActiveSession active, Guid id, AssetChange change, WriteKey? key, string collection,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(change);
+        Validate(change);
+        return WriteAsync(active, key, collection, async (scope, token) =>
+        {
+            var asset = await FindAsync(scope, id, change.Version, token);
+            var oldCategoryId = asset.CategoryId;
+            await ApplyAsync(asset, change, token);
+            asset.Version++;
+            events.Audit(
+                "asset.updated", AssetReader.Subject, id, active.UserId,
+                new { OldCategoryId = oldCategoryId, change.CategoryId, asset.Version });
+            return asset;
+        }, cancellationToken);
+    }
+
+    public Task<AssetDetails> SetOperatingStatusAsync(
+        ActiveSession active, Guid id, OperatingStatusChange change, WriteKey? key, string collection,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(change);
+        return WriteAsync(active, key, collection, async (scope, token) =>
+        {
+            var asset = await FindAsync(scope, id, change.Version, token);
+            if (asset.OperatingStatus != change.Status)
+            {
+                events.Audit(
+                    "asset.status_changed", AssetReader.Subject, id, active.UserId,
+                    new { Old = asset.OperatingStatus.ToString(), New = change.Status.ToString() });
+                asset.OperatingStatus = change.Status;
+                asset.Version++;
+            }
+
+            return asset;
+        }, cancellationToken);
+    }
+
+    /// <summary>Takes an asset out of use. Its active parts have to go first.</summary>
+    public Task<AssetDetails> DeactivateAsync(
+        ActiveSession active, Guid id, int version, WriteKey? key, string collection,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return WriteAsync(active, key, collection, async (scope, token) =>
+        {
+            var asset = await FindAsync(scope, id, version, token);
+            if (await context.Assets.AnyAsync(row => row.ParentId == id && row.IsActive, token))
+            {
+                throw new RejectedException(RejectionKind.Conflict, "asset.has_children");
+            }
+
+            if (asset.IsActive)
+            {
+                asset.IsActive = false;
+                asset.Version++;
+                events.Audit("asset.deactivated", AssetReader.Subject, id, active.UserId);
+            }
+
+            return asset;
+        }, cancellationToken);
+    }
+
+    private static void Validate(AssetInput input)
+    {
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("code", input.Code, Lengths.Code);
+        errors.CheckText("name", input.Name, Lengths.Name);
+        foreach (var (field, text) in new[]
+        {
+            ("brand", input.Brand), ("model", input.Model), ("serialNumber", input.SerialNumber),
+        })
+        {
+            if (Clean(text)?.Length > Lengths.Name)
+            {
+                errors[field] = ["too_long"];
+            }
+        }
+
+        if (input.WarrantyEndsOn < input.WarrantyStartsOn)
+        {
+            errors["warrantyEndsOn"] = ["asset.warranty_range"];
+        }
+
+        if (input.Attributes is null || input.Attributes.Any(value => value is null))
+        {
+            errors["attributes"] = ["not_supported"];
+        }
+
+        RejectedException.ThrowIfAny(errors);
+    }
+
+    private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    private Task<AssetDetails> WriteAsync(
+        ActiveSession active, WriteKey? key, string collection,
+        Func<AccessScope, CancellationToken, Task<Asset>> change, CancellationToken cancellationToken) =>
+        access.ExecuteAsync(active, Permission.ManageAssets, async (_, token) =>
+        {
+            await idempotency.EnterAsync(key, token);
+            var scope = await access.LockAsync(active, Permission.ManageAssets, token);
+            var asset = await change(scope, token);
+            idempotency.Complete(key, $"{collection}/{asset.Id}");
+            await context.SaveOrRejectAsync(CodeTaken, token);
+            return await reader.DescribeAsync(asset, token);
+        }, cancellationToken);
+
+    private async Task<bool> IsVisibleAsync(AccessScope scope, Guid id, CancellationToken cancellationToken) =>
+        await context.Assets.Where(row => row.Id == id).Select(row => (Guid?)row.FacilityId)
+            .SingleOrDefaultAsync(cancellationToken) is { } facilityId && scope.Includes(facilityId);
+
+    private async Task<Asset> FindAsync(AccessScope scope, Guid id, int version, CancellationToken cancellationToken)
+    {
+        var asset = await context.Assets.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);
+        if (asset is null || !scope.Includes(asset.FacilityId))
+        {
+            throw new RejectedException(RejectionKind.NotFound, "not_found");
+        }
+
+        return asset.Version == version
+            ? asset
+            : throw new RejectedException(RejectionKind.Conflict, "version.conflict");
+    }
+
+    private async Task ApplyAsync(Asset asset, AssetInput input, CancellationToken cancellationToken)
+    {
+        await CheckReferencesAsync(asset, input, cancellationToken);
+        await StoreValuesAsync(asset, input, cancellationToken);
+        asset.Code = input.Code.Trim();
+        asset.Name = input.Name.Trim();
+        asset.CategoryId = input.CategoryId;
+        asset.Brand = Clean(input.Brand);
+        asset.Model = Clean(input.Model);
+        asset.SerialNumber = Clean(input.SerialNumber);
+        asset.LocationId = input.LocationId;
+        asset.ParentId = input.ParentId;
+        asset.Criticality = input.Criticality;
+        asset.InstalledOn = input.InstalledOn;
+        asset.WarrantyStartsOn = input.WarrantyStartsOn;
+        asset.WarrantyEndsOn = input.WarrantyEndsOn;
+        asset.DepartmentId = input.DepartmentId;
+        asset.ResponsibleId = input.ResponsibleId;
+        asset.MaintainerId = input.MaintainerId;
+        asset.InspectorId = input.InspectorId;
+    }
+
+    /// <summary>Something inactive can stay where it is, but cannot be chosen.</summary>
+    private async Task CheckReferencesAsync(Asset asset, AssetInput input, CancellationToken cancellationToken)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (!await context.AssetCategories.AnyAsync(
+            row => row.Id == input.CategoryId && (row.IsActive || row.Id == asset.CategoryId), cancellationToken))
+        {
+            errors["categoryId"] = ["not_supported"];
+        }
+
+        if (input.LocationId is { } locationId && !await context.Locations.AnyAsync(
+            row => row.Id == locationId && row.FacilityId == asset.FacilityId
+                && (row.IsActive || row.Id == asset.LocationId), cancellationToken))
+        {
+            errors["locationId"] = ["not_supported"];
+        }
+
+        if (input.ParentId is { } parentId && !await CanBePartOfAsync(asset, parentId, cancellationToken))
+        {
+            errors["parentId"] = ["not_supported"];
+        }
+
+        if (input.DepartmentId is { } departmentId && !await context.Departments.AnyAsync(
+            row => row.Id == departmentId && (row.IsActive || row.Id == asset.DepartmentId), cancellationToken))
+        {
+            errors["departmentId"] = ["not_supported"];
+        }
+
+        foreach (var (field, person) in new[]
+        {
+            ("responsibleId", input.ResponsibleId), ("maintainerId", input.MaintainerId),
+            ("inspectorId", input.InspectorId),
+        })
+        {
+            if (person is { } id && !await people.WorkInAsync([id], asset.FacilityId, cancellationToken))
+            {
+                errors[field] = ["asset.person_scope"];
+            }
+        }
+
+        RejectedException.ThrowIfAny(errors);
+    }
+
+    private async Task<bool> CanBePartOfAsync(Asset asset, Guid parentId, CancellationToken cancellationToken)
+    {
+        if (!await context.Assets.AnyAsync(
+            row => row.Id == parentId && row.FacilityId == asset.FacilityId
+                && (row.IsActive || row.Id == asset.ParentId), cancellationToken))
+        {
+            return false;
+        }
+
+        var above = await context.Database.SqlQuery<Guid>(
+            $"""
+            WITH RECURSIVE up AS (
+                SELECT id, parent_id FROM org.assets WHERE id = {parentId}
+                UNION ALL
+                SELECT asset.id, asset.parent_id FROM org.assets asset JOIN up ON asset.id = up.parent_id)
+            SELECT id AS "Value" FROM up
+            """).ToListAsync(cancellationToken);
+        return !above.Contains(asset.Id);
+    }
+
+    private async Task StoreValuesAsync(Asset asset, AssetInput input, CancellationToken cancellationToken)
+    {
+        var definitions = await context.AttributeDefinitions
+            .Where(row => row.CategoryId == input.CategoryId && row.IsActive).ToListAsync(cancellationToken);
+        RejectedException.ThrowIfAny(AttributeValues.Validate(definitions, input.Attributes)
+            .ToDictionary(error => $"attributes.{error.DefinitionId}", error => new[] { error.Code }));
+
+        var ids = definitions.Select(definition => definition.Id).ToArray();
+        var stored = await context.AssetAttributeValues
+            .Where(row => row.AssetId == asset.Id && ids.Contains(row.DefinitionId))
+            .ToDictionaryAsync(row => row.DefinitionId, cancellationToken);
+        foreach (var (definitionId, value, _) in input.Attributes.Where(value => !string.IsNullOrWhiteSpace(value.Value)))
+        {
+            if (stored.Remove(definitionId, out var row))
+            {
+                row.Value = value!;
+            }
+            else
+            {
+                context.Add(new AssetAttributeValue
+                {
+                    TenantId = asset.TenantId,
+                    AssetId = asset.Id,
+                    DefinitionId = definitionId,
+                    Value = value!,
+                });
+            }
+        }
+
+        context.RemoveRange(stored.Values);
+    }
+}

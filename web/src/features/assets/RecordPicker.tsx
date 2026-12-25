@@ -1,0 +1,58 @@
+import { Typeahead, type SearchSource } from '@astryxdesign/core/Typeahead';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { api, unwrap } from '../../api/client';
+import type { Form } from '../../shell/useForm';
+import { fullName } from '../departments/departments';
+import { assetEntry, useOrgId, type Entry } from './assets';
+
+const LARGEST_ANSWER = 20;
+
+interface Props {
+  value: Entry | null;
+  onChange: (entry: Entry | null) => void;
+  status: ReturnType<Form<string>['field']>['status'];
+}
+
+function RecordPicker({ label, placeholder, none, find, value, onChange, status }: Props & {
+  label: string; placeholder: string; none: string; find: (search: string) => Promise<Entry[]>;
+}) {
+  const source = useMemo((): SearchSource<Entry> => ({ search: (text) => find(text), bootstrap: () => find('') }), [find]);
+  return (
+    <Typeahead
+      label={label}
+      placeholder={placeholder}
+      searchSource={source}
+      value={value}
+      onChange={onChange}
+      maxMenuItems={LARGEST_ANSWER}
+      emptySearchText={none}
+      hasEntriesOnFocus
+      hasClear
+      {...(status && { status })}
+    />
+  );
+}
+
+/** Finds the asset that this one is a part of, in the same site. */
+export function ParentPicker({ site, ownId, ...props }: Props & { site: string; ownId: string | undefined }) {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const find = useMemo(() => async (search: string) => {
+    const query = { ...(search.trim() && { search: search.trim() }), facilityId: site, active: true, pageSize: LARGEST_ANSWER };
+    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/assets', { params: { path: { orgId }, query } }));
+    return items.filter(({ id }) => id !== ownId).map(assetEntry);
+  }, [orgId, site, ownId]);
+  return <RecordPicker {...props} label={t('assets.parent')} placeholder={t('assets.noParent')} none={t('assets.none')} find={find} />;
+}
+
+export function DepartmentPicker(props: Props) {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const find = useMemo(() => async (search: string) => {
+    const query = { ...(search.trim() && { search: search.trim() }), active: true, pageSize: LARGEST_ANSWER };
+    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/departments', { params: { path: { orgId }, query } }));
+    return items.map(({ id, path, name }) => ({ id, label: fullName(path, name) }));
+  }, [orgId]);
+  return <RecordPicker {...props} label={t('departments.department')} placeholder={t('assets.noDepartment')} none={t('departments.none')} find={find} />;
+}

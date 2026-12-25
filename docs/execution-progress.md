@@ -266,3 +266,30 @@ Task 7, categories and attributes:
   of the asset has to choose again.
 - Found by the full check: two sign-in tests sent a role as a number and send its name now. A browser test pressed an
   arrow key before the open menu had the focus, and waits for it now. Shown by delaying the focus on purpose.
+
+Task 7 is committed as `955e55e`. The full check ended with exit code 0: 57 unit, 234 server, 186 web and 132 browser
+tests, and the installation.
+
+Task 8, assets. Server and screens are written.
+
+- Server: API-122 to API-131, migration `Assets`. Reading needs `ViewAssets`, changing needs `ManageAssets`, and the
+  lookup needs `ViewAssetNames` and gives name, code and path only.
+- Seen failing first: 12 server tests. The isolation test failed with the rule for `org.assets` taken out. The test for
+  wrong and removed values was written after the code and was not seen failing.
+- Ruling: the facility of an asset never changes, like the facility of a team. If a move is needed later, it needs its
+  own action.
+- Ruling: an asset with active parts cannot be deactivated (`asset.has_children`), so nothing below changes unseen.
+- Ruling: the server keeps the values of an earlier category and returns them as `otherAttributes`. The web form shows
+  the preview before it saves.
+- Open: the specification has no way to activate an asset again. Deactivating a location does not look at its assets.
+- Screens: list, critical list, card, new, copy, part and edit, in five languages. 17 of the first 18 web tests were seen
+  failing before the pages existed; the one for numbers was added together with the pages and failed once before its fix.
+- Found by the tests: the language of the account can arrive after the form, so a number stays in its stored form and is
+  only shown in the way of the language. A planner without `ViewMembers` could not save a card with a person who lost the
+  role, and did not see why. The message is shown now, and the person can be taken off.
+- Days are the same in `Pacific/Auckland` and `America/Los_Angeles`, in Chromium and WebKit.
+- Open: a planner has `ManageAssets` but not `ViewMembers`, so this role cannot choose people for an asset.
+- Open: the reminder before a warranty ends needs the notifications of a later card.
+
+The full check of Task 8 ended with exit code 0: 57 unit, 247 server, 205 web and 160 browser tests, and the
+installation. Next: Task 9, files, logo and settings.

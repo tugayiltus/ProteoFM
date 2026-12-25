@@ -179,13 +179,13 @@ criticality (`low`, `medium`, `high`, `critical`), operating status (`running`, 
 `not_tracked`), dates, department, responsible person, maintainer, inspector, `IsActive`, `Version`. A copy is a create
 request with `copyOf`. API-122 to API-131.
 
-- [ ] Failing tests: duplicate code gives `asset.code_taken`; end before start gives `asset.warranty_range`; dates are
+- [x] Failing tests: duplicate code gives `asset.code_taken`; end before start gives `asset.warranty_range`; dates are
   equal in `Pacific/Auckland` and `America/Los_Angeles`; parent cycle and parent of another facility are refused;
   a responsible person without a grant at the facility gives `asset.person_scope`; a category change previews the
   values that no longer fit and keeps them; a copy needs a new code and takes no label, file, history or plan; a
   requester gets name, code and path only; filters stay in the URL; leaving a changed form asks first; a disabled
   control writes nothing.
-- [ ] Implement, check, review, commit.
+- [x] Implement, check, review, commit.
 
 ### Task 9: Files, logo and settings
 

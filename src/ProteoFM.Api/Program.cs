@@ -113,5 +113,6 @@ organization.MapJoinAdministration();
 organization.MapDepartments();
 organization.MapTeams();
 organization.MapAssetCategories();
+organization.MapAssets();
 
 await app.RunAsync();

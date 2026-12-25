@@ -81,6 +81,13 @@
   "org.asset_attribute_definitions.is_active": "False when it was removed while assets still have a value.",
   "org.asset_attribute_definitions.unit": "Only for numbers.",
   "org.asset_attribute_definitions.options": "Only for choices.",
+  "org.assets": "The things that are looked after.",
+  "org.assets.code": "Unique in the organization.",
+  "org.assets.facility_id": "Never changes. The parent and the location belong to the same facility.",
+  "org.assets.location_id": "Null means directly in the facility.",
+  "org.assets.parent_id": "The asset that this one is a part of.",
+  "org.assets.installed_on": "A calendar day without a time zone, like the days of the warranty.",
+  "org.assets.responsible_id": "A membership. It gives no right to take over work orders.",
   "org.asset_attribute_values": "One row for each asset and attribute. A change of the category never deletes one.",
   "org.asset_attribute_values.value": "Numbers with a point, dates as yyyy-MM-dd, true or false."
 }

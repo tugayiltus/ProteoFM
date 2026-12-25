@@ -33,8 +33,15 @@ erDiagram
   identity_users ||--o{ identity_user_logins : ""
   identity_users ||--o{ identity_user_tokens : ""
   org_asset_categories ||--o{ org_asset_attribute_definitions : ""
+  org_assets ||--o{ org_asset_attribute_values : ""
   org_asset_attribute_definitions ||--o{ org_asset_attribute_values : ""
   platform_tenants ||--o{ org_asset_categories : ""
+  org_asset_categories ||--o{ org_assets : ""
+  org_assets ||--o{ org_assets : ""
+  org_departments ||--o{ org_assets : ""
+  org_facilities ||--o{ org_assets : ""
+  org_locations ||--o{ org_assets : ""
+  identity_memberships ||--o{ org_assets : ""
   org_departments ||--o{ org_department_members : ""
   identity_memberships ||--o{ org_department_members : ""
   org_departments ||--o{ org_departments : ""
@@ -404,7 +411,7 @@ API: read, add, change, delete. Worker: nothing.
 
 One row for each asset and attribute. A change of the category never deletes one.
 
-API: read. Worker: nothing.
+API: read, add, change, delete. Worker: nothing.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -412,6 +419,8 @@ API: read. Worker: nothing.
 | `asset_id` (key) | uuid | no |  |
 | `definition_id` (key) | uuid | no |  |
 | `value` | character varying(2000) | no | Numbers with a point, dates as yyyy-MM-dd, true or false. |
+
+`tenant_id, asset_id` refers to `org.assets`.
 
 `tenant_id, definition_id` refers to `org.asset_attribute_definitions`.
 
@@ -432,6 +441,54 @@ API: read, add, change. Worker: nothing.
 | `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.assets
+
+The things that are looked after.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no | Never changes. The parent and the location belong to the same facility. |
+| `location_id` | uuid | yes | Null means directly in the facility. |
+| `parent_id` | uuid | yes | The asset that this one is a part of. |
+| `category_id` | uuid | no |  |
+| `code` | character varying(50) | no | Unique in the organization. |
+| `name` | character varying(200) | no |  |
+| `brand` | character varying(200) | yes |  |
+| `model` | character varying(200) | yes |  |
+| `serial_number` | character varying(200) | yes |  |
+| `criticality` | character varying(50) | no |  |
+| `operating_status` | character varying(50) | no |  |
+| `installed_on` | date | yes | A calendar day without a time zone, like the days of the warranty. |
+| `warranty_starts_on` | date | yes |  |
+| `warranty_ends_on` | date | yes |  |
+| `department_id` | uuid | yes |  |
+| `responsible_id` | uuid | yes | A membership. It gives no right to take over work orders. |
+| `maintainer_id` | uuid | yes |  |
+| `inspector_id` | uuid | yes |  |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, category_id` refers to `org.asset_categories`.
+
+`tenant_id, facility_id, parent_id` refers to `org.assets`.
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id, inspector_id` refers to `identity.memberships`.
+
+`tenant_id, maintainer_id` refers to `identity.memberships`.
+
+`tenant_id, responsible_id` refers to `identity.memberships`.
 
 ## org.department_members
 

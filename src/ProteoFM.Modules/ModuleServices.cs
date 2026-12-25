@@ -118,6 +118,8 @@ public static class ModuleServices
             .AddScoped<DepartmentService>()
             .AddScoped<TeamService>()
             .AddScoped<CategoryService>()
+            .AddScoped<AssetReader>()
+            .AddScoped<AssetService>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
             .AddScoped<FederatedSignIn>()

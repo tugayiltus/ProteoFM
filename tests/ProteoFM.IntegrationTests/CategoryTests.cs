@@ -243,9 +243,14 @@ public sealed class CategoryTests(DatabaseFixture database) : IDisposable
 
     private static Task<object?> StoreValueAsync(TestOrganization organization, Guid definition) => organization.ExecuteAsync(
         """
+        WITH asset AS (
+            INSERT INTO org.assets (tenant_id, id, facility_id, category_id, code, name, criticality, operating_status,
+                is_active, created_at, version)
+            SELECT $1, gen_random_uuid(), $3, category_id, 'A', 'A', 'Low', 'NotTracked', true, now(), 1
+            FROM org.asset_attribute_definitions WHERE id = $2 RETURNING id)
         INSERT INTO org.asset_attribute_values (tenant_id, asset_id, definition_id, value)
-        VALUES ($1, gen_random_uuid(), $2, '5')
-        """, organization.Id, definition);
+        SELECT $1, asset.id, $2, '5' FROM asset
+        """, organization.Id, definition, organization.FacilityId);
 
     private static Task<object?> CountValuesAsync(TestOrganization organization) => organization.ExecuteAsync(
         "SELECT count(*) FROM org.asset_attribute_values WHERE tenant_id = $1", organization.Id);

@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR } from '../test/assets';
 import { CATEGORIES } from '../test/categories';
 import { LDAP, OIDC } from '../test/connections';
 import { FakeApi } from '../test/fakeApi';
@@ -53,6 +54,21 @@ export function server(locale = 'en') {
     api.on({
       [`GET ${LOCATIONS}/${item.id}`]: () => details(item),
       [`GET ${LOCATIONS}/${item.id}/deactivation-impact`]: () => ({ activeLocations: 2 }),
+    });
+  }
+  for (const category of CATEGORIES) {
+    api.on({ [`GET /orgs/${NORTH.id}/asset-categories/${category.id}`]: () => category });
+  }
+  const assets = `/orgs/${NORTH.id}/assets`;
+  api.on({
+    [`GET ${assets}`]: () => ({ items: ASSETS.map(itemOf), total: 60 }),
+    [`GET ${assets}/critical`]: () => ({ items: [itemOf(BOOSTER)], total: 60 }),
+  });
+  for (const asset of ASSETS) {
+    api.on({
+      [`GET ${assets}/${asset.id}`]: () => asset,
+      [`GET ${assets}/${asset.id}/children`]: () => (asset === BOOSTER ? [itemOf(MOTOR)] : []),
+      [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
   return api;
