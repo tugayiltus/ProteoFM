@@ -507,4 +507,19 @@ internal static class RowLevelSecurity
         CREATE TRIGGER check_policy_on_insert BEFORE INSERT ON org.sla_periods FOR EACH ROW
             EXECUTE FUNCTION org.check_sla_period_policy();
         """;
+
+    /// <summary>Takes back <see cref="Integrity"/> and restores the policies as they were before.</summary>
+    public const string IntegrityDown =
+        """
+        DROP TRIGGER check_policy_on_insert ON org.sla_periods;
+        DROP FUNCTION org.check_sla_period_policy();
+        DROP TRIGGER check_asset_on_update ON org.work_orders;
+        DROP TRIGGER check_asset_on_insert ON org.work_orders;
+        DROP FUNCTION org.check_work_order_asset();
+
+        ALTER POLICY worker_escalations ON org.sla_periods USING (next_escalation_at IS NOT NULL);
+        ALTER POLICY worker_postponed ON org.work_orders USING (status = 'Postponed');
+        ALTER POLICY worker_lease_update ON platform.outbox USING (true) WITH CHECK (true);
+        ALTER POLICY worker_lease ON platform.outbox USING (true);
+        """;
 }

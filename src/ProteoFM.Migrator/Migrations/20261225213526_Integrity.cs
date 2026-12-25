@@ -86,6 +86,8 @@ namespace ProteoFM.Migrator.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql(RowLevelSecurity.IntegrityDown);
+
             migrationBuilder.DropForeignKey(
                 name: "fk_join_requests_join_links_tenant_id_facility_id_join_link_id",
                 schema: "identity",
