@@ -51,6 +51,17 @@ export function useClosureCodes({ search, state, page }: Filter) {
   });
 }
 
+/** Every closure code that finished work can get. */
+export function useActiveClosureCodes() {
+  const orgId = useSignedIn().organization.id;
+  return useQuery({
+    queryKey: [...closureCodes(orgId), 'active'],
+    queryFn: ({ signal }) => readAll((page) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/closure-codes', { params: { path: { orgId }, query: { active: true, ...page } }, signal }))
+    )),
+  });
+}
+
 /** Every category, also the inactive ones, for a filter. The address of the page holds only the id, so the choice needs them all. */
 export function useAllRequestCategories() {
   const orgId = useSignedIn().organization.id;

@@ -1,5 +1,5 @@
 import { Button } from '@astryxdesign/core/Button';
-import { DateTimeInput, type DateTimeInputProps } from '@astryxdesign/core/DateTimeInput';
+import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -16,7 +16,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { clockTime, instantOf } from '../../shell/zonedTime';
+import { clockTime, instantOf, isClockTime } from '../../shell/zonedTime';
 import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, oneOf, type Entry } from '../assets/assets';
 import { placesIn, type LocationItem } from '../locations/locations';
@@ -29,11 +29,8 @@ import { useTarget } from './useTarget';
 import type { WorkOrderDetails } from './workOrders';
 
 type NewWorkOrder = components['schemas']['NewWorkOrder'];
-type ClockTime = NonNullable<DateTimeInputProps['value']>;
 
 const BAD_REQUEST = 400;
-
-const isClockTime = (text: string): text is ClockTime => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(text);
 
 interface Props {
   tree: LocationItem[];
