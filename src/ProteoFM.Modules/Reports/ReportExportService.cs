@@ -59,9 +59,10 @@ public sealed class ReportExportService(
                 facility = null;
             }
 
+            var zone = facility?.TimeZone ?? await context.Tenants.Where(row => row.Id == active.TenantId)
+                .Select(row => row.TimeZone).SingleAsync(token);
             var now = clock.GetUtcNow();
-            var day = TimeZoneInfo.ConvertTime(
-                now, TimeZoneInfo.FindSystemTimeZoneById(facility?.TimeZone ?? TimeZoneInfo.Utc.Id));
+            var day = TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById(zone));
             var name = $"work-orders-{day.ToString(DayFormat, CultureInfo.InvariantCulture)}";
             return format is ExportFormat.Csv
                 ? new ExportedFile(CsvFile.Write(texts.Columns, cells), CsvType, $"{name}.csv")

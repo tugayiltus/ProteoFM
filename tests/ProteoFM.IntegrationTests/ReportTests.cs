@@ -176,6 +176,37 @@ public sealed class ReportTests(DatabaseFixture database) : ReportTestBase(datab
     }
 
     [Fact]
+    public async Task EveryStateThatThePageOffersFindsItsWork()
+    {
+        string[] states =
+        [
+            "Open", "Assigned", "Viewed", "InProgress", "OnHold", "Postponed", "PendingReview", "Closed", "Cancelled",
+        ];
+        var work = new Dictionary<string, Guid>();
+        foreach (var state in states)
+        {
+            var id = work[state] = await AddWorkAsync(Organization.FacilityId, state);
+            await Organization.ExecuteAsync(
+                "UPDATE org.work_orders SET status = $2, "
+                + "assignee_id = CASE WHEN $2 = 'Open' THEN NULL ELSE $3::uuid END, "
+                + "postponed_until = CASE WHEN $2 = 'Postponed' THEN now() + interval '1 day' END, "
+                + "solution = CASE WHEN $2 = 'PendingReview' THEN 'Done.' END, "
+                + "submitted_by = CASE WHEN $2 = 'PendingReview' THEN $3::uuid END, "
+                + "submitted_at = CASE WHEN $2 = 'PendingReview' THEN now() END, "
+                + "closed_at = CASE WHEN $2 = 'Closed' THEN now() END WHERE id = $1",
+                id, state, Member);
+        }
+
+        foreach (var state in states)
+        {
+            var report = await Admin.ReadAsync($"{Report}?status={state}");
+
+            Assert.Equal([work[state]], Ids(report.GetProperty("rows")));
+            Assert.Equal(1, Number(report.GetProperty("totals"), "total"));
+        }
+    }
+
+    [Fact]
     public async Task APeriodWithoutWorkIsEmptyAndNotAnError()
     {
         await CreateAsync();
@@ -195,18 +226,30 @@ public sealed class ReportTests(DatabaseFixture database) : ReportTestBase(datab
     }
 
     [Fact]
-    public async Task TheNameOfAFileHasTheDayOfItsSite()
+    public async Task TheNameOfAFileHasTheDayOfItsSiteOrOfTheOrganization()
     {
         // One of the two is always on another day than UTC.
-        var zone = Now.Hour < 10 ? "Pacific/Pago_Pago" : "Pacific/Kiritimati";
+        const string west = "Pacific/Pago_Pago";
+        const string east = "Pacific/Kiritimati";
+        var (zone, otherZone) = Now.Hour < 10 ? (west, east) : (east, west);
         var site = await AddSiteAsync("FAR", zone);
-        var local = TimeZoneInfo.ConvertTime(Now, TimeZoneInfo.FindSystemTimeZoneById(zone));
 
         using var one = await DownloadAsync($"format=Csv&facilityId={site}");
         using var all = await DownloadAsync("format=Csv");
+        await SetZoneAsync(otherZone);
+        using var siteFirst = await DownloadAsync($"format=Csv&facilityId={site}");
+        await SetZoneAsync(zone);
+        using var organization = await DownloadAsync("format=Csv");
 
-        Assert.Equal($"work-orders-{local:yyyy-MM-dd}.csv", NameOf(one));
+        Assert.Equal(NameIn(zone), NameOf(one));
         Assert.Equal($"work-orders-{Now:yyyy-MM-dd}.csv", NameOf(all));
+        Assert.Equal(NameIn(zone), NameOf(siteFirst));
+        Assert.Equal(NameIn(zone), NameOf(organization));
+
+        Task<object?> SetZoneAsync(string name) => Organization.ExecuteAsync(
+            "UPDATE platform.tenants SET time_zone = $2 WHERE id = $1", Organization.Id, name);
+        string NameIn(string name) =>
+            $"work-orders-{TimeZoneInfo.ConvertTime(Now, TimeZoneInfo.FindSystemTimeZoneById(name)):yyyy-MM-dd}.csv";
     }
 
     [Theory]
