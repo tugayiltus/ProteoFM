@@ -45,6 +45,11 @@ export default function EscalationsPage() {
       return refresh();
     },
   });
+  // The answer to an earlier delete says nothing about what is opened now.
+  const show = (next: Open) => {
+    remove.reset();
+    setOpen(next);
+  };
   const sites = (locations ?? []).filter(({ kind }) => kind === 'Facility');
   const isFree = (facilityId: string | null) => !data?.some((item) => item.facilityId === facilityId);
   const freeSites = sites.filter(({ id, isActive }) => isActive && isFree(id)).map(({ id, name }) => ({ value: id, label: name }));
@@ -62,7 +67,7 @@ export default function EscalationsPage() {
           label={t('escalations.add')}
           variant="primary"
           isDisabled={!isReady || (!isFree(null) && freeSites.length === 0)}
-          onClick={() => setOpen({ what: 'add' })}
+          onClick={() => show({ what: 'add' })}
         />
       )}
     >
@@ -104,8 +109,8 @@ export default function EscalationsPage() {
                 <MoreMenu
                   label={t('people.actionsFor', { name: nameOf(item) })}
                   items={[
-                    { label: t('departments.edit'), onClick: () => setOpen({ what: 'edit', item }) },
-                    { label: t('calendars.delete'), onClick: () => setOpen({ what: 'delete', item }) },
+                    { label: t('departments.edit'), onClick: () => show({ what: 'edit', item }) },
+                    { label: t('calendars.delete'), onClick: () => show({ what: 'delete', item }) },
                   ]}
                 />
               ),

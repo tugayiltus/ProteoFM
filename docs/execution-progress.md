@@ -631,6 +631,8 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
   second list of levels.
 - Ruling: a level that passed while the work waited for its review is recorded when the work is returned. Cost if wrong:
   one condition.
+- Ruling: a level that nobody recorded before the work was closed or cancelled is not recorded later. It happens only when
+  no worker ran meanwhile; the breach of the target stays visible. Cost if wrong: recording before the change.
 - Ruling: escalation by time does not raise the version of the work, so nobody loses an entry because of it. Cost if
   wrong: one line.
 - Ruling: escalation by hand goes to planners and administrators of the site, needs no policy, and does not count as a

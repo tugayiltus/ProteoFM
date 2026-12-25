@@ -51,3 +51,6 @@ The rules change more often than the promise and are not a promise themselves.
 
 ### Risks
 - An action that forgets to call the clock leaves the moment behind. The worker checks the state again before it records.
+
+Amendment 2026-12-26: the worker does not check the state again before it records. Every action that changes the state
+calls the clock in the same transaction, and the database refuses a moment on an ended or paused period.
