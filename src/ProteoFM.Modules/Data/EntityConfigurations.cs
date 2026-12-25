@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
+using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
@@ -277,6 +278,63 @@ internal sealed class InvitationGrantConfiguration : IEntityTypeConfiguration<In
         builder.HasIndex(row => new { row.TenantId, row.InvitationId, row.FacilityId, row.Role })
             .IsUnique().AreNullsDistinct(false);
         builder.HasOne<Invitation>().WithMany().HasForeignKey(row => new { row.TenantId, row.InvitationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class JoiningConfiguration : IEntityTypeConfiguration<JoinLink>, IEntityTypeConfiguration<JoinProof>,
+    IEntityTypeConfiguration<JoinRequest>
+{
+    private const string RoleCheck = "role IN ('Requester', 'Technician')";
+
+    public void Configure(EntityTypeBuilder<JoinLink> builder)
+    {
+        builder.ToTable("join_links", Schemas.Identity, table =>
+        {
+            table.HasCheckConstraint("ck_join_links_role", RoleCheck);
+            table.HasCheckConstraint("ck_join_links_uses", "uses BETWEEN 0 AND max_uses");
+        });
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Role).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.CodeHash).HasMaxLength(Lengths.Hash);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => row.CodeHash).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    public void Configure(EntityTypeBuilder<JoinProof> builder)
+    {
+        builder.ToTable("join_proofs", Schemas.Identity);
+        builder.Property(row => row.Email).HasMaxLength(Lengths.Email);
+        builder.Property(row => row.NormalizedEmail).HasMaxLength(Lengths.Email);
+        builder.Property(row => row.CodeHash).HasMaxLength(Lengths.Hash);
+        builder.HasIndex(row => row.CodeHash).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.NormalizedEmail }).IsUnique();
+        builder.HasOne<JoinLink>().WithMany().HasForeignKey(row => new { row.TenantId, row.JoinLinkId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    public void Configure(EntityTypeBuilder<JoinRequest> builder)
+    {
+        builder.ToTable("join_requests", Schemas.Identity, table =>
+        {
+            table.HasCheckConstraint("ck_join_requests_role", RoleCheck);
+            table.HasCheckConstraint("ck_join_requests_status", "status IN ('Pending', 'Approved', 'Rejected')");
+        });
+        builder.Property(row => row.Role).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Email).HasMaxLength(Lengths.Email);
+        builder.Property(row => row.DisplayName).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.UserId }).IsUnique().HasFilter("status = 'Pending'");
+        builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
+        builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<JoinLink>().WithMany().HasForeignKey(row => new { row.TenantId, row.JoinLinkId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);

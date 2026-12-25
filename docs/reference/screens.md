@@ -205,6 +205,33 @@ connection shows.
 - A used, expired, withdrawn, replaced or unknown code gives one and the same answer.
 - **Tests:** `invitations.test.tsx`, `invitations.spec.ts`, `screens.spec.ts`, `InvitationTests`.
 
+## `/admin/join-requests` Requests to join
+
+- **Who:** `AssignRoles`. A site administrator sees and decides only requests and links of the own sites.
+  **API:** `GET /orgs/{orgId}/join-requests`, `POST .../{id}/approve`, `POST .../{id}/reject`,
+  `GET` and `POST /orgs/{orgId}/join-links`, `POST .../{id}/revoke`.
+- **Requests:** name, address and state, the role and site asked for, time. Search by name or address, filter for the
+  state, 25 rows on each page. All three stand in the address of the page.
+- **Actions:** approve or reject an open request, each after a question.
+- **Links:** role and site, state, end of validity, how often used. Their page does not stand in the address.
+- **Create a link:** site and role (required, only `Requester` or `Technician`), 1 to 90 days, 1 to 1000 requests. The
+  link and its QR code are shown once, because the server keeps only a hash of the code.
+- Withdrawing a link asks first. Requests that were already sent stay open.
+- Side effect: a mail to the person after an approval, none after a rejection.
+- **Refused:** a request that somebody else has decided, a changed version, an inactive site.
+- **Tests:** `join.test.tsx`, `join.spec.ts`, `screens.spec.ts`, `JoinTests`.
+
+## `/join` and `/join/request` Ask to join
+
+- **Who:** everybody who holds the link. **API:** `POST /join/preview`, `POST /join/account`, `POST /join/request`.
+- **`/join`** is what the link and the QR code open. It names the organization and the site, nothing else. A guest gives
+  an address and gets a mail. The answer is the same for every address. A signed-in person asks at once.
+- **`/join/request`** is what the mail opens. A new person gives name and password, a known one only confirms.
+- The code gives no access. An administrator has to approve first.
+- Both codes stand behind the `#`, like the code of an invitation.
+- **Refused:** a used, expired, withdrawn or unknown code with one and the same answer; a second open request; a member.
+- **Tests:** `join.test.tsx`, `join.spec.ts`, `screens.spec.ts`, `JoinTests`.
+
 ## Not found, not allowed, broken
 
 - **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each

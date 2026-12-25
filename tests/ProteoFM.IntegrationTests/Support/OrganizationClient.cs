@@ -36,11 +36,11 @@ public sealed class OrganizationClient(BrowserClient browser, TestOrganization o
         return created.Id;
     }
 
-    private static async Task<Answer> AnswerAsync(Task<HttpResponseMessage> request)
+    public static async Task<Answer> AnswerAsync(Task<HttpResponseMessage> request)
     {
         using var response = await request;
         var text = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        return new Answer(response.StatusCode, JsonSerializer.Deserialize<JsonElement>(text));
+        return new Answer(response.StatusCode, text.Length == 0 ? default : JsonSerializer.Deserialize<JsonElement>(text));
     }
 
     private string Address(string path) => $"/api/v1/orgs/{organization.Id}/{path}";

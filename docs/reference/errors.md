@@ -36,6 +36,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `invitation.other_account` | 409 | This invitation is for another person. Sign out and open the link in the email again. | The signed-in account has another address than the invitation. |
 | `invitation.pending` | 409 | There is already an open invitation for this address. Send it again instead. | One address has one open invitation in an organization. |
 | `invitation.sign_in_required` | 409 | There is already an account with this address. Sign in to accept the invitation. | Only who holds the code gets this answer. |
+| `join.address_required` | 409 | Confirm your email address first, or sign in. | The code of a link proves no address. A guest needs the code from the message. |
+| `join.already_member` | 409 | This person is already a member. Closed access can be opened again under Members. | The answer does not tell whether the access is closed. |
+| `join.closed` | 409 | This was already decided or withdrawn. | Only an open request can be decided, and a link is withdrawn once. |
+| `join.facility_inactive` | 409 | The site of this request is inactive. Reject the request. | An inactive site takes no new member. |
+| `join.invalid` | 400 | This link is not valid any more. Ask for a new one. | The answer is the same for an unknown, used, expired, withdrawn or full code, and for an inactive site. |
+| `join.not_found` | 404 | This does not exist, or you may not see it. | Also the answer for a link or a request outside of the own sites. |
+| `join.pending` | 409 | You have already asked to join. An administrator will decide. | One person has one open request in an organization. |
 | `location.code_taken` | 409 | This code is already in use. | A code is unique in its site, the code of a site in the organization. |
 | `location.cycle` | 409 | A location cannot be below itself. | The new parent is the location or something below it. |
 | `location.facility_fixed` | 400 | A location cannot move to another site. |  |

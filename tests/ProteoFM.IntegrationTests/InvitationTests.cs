@@ -7,7 +7,8 @@ using ProteoFM.Worker;
 
 namespace ProteoFM.IntegrationTests;
 
-public sealed class InvitationTests(DatabaseFixture database, MailFixture mail) : IClassFixture<MailFixture>, IDisposable
+[Collection(nameof(SendsMail))]
+public sealed class InvitationTests(DatabaseFixture database, MailFixture mail) : IDisposable
 {
     private const string Accept = "/api/v1/invitations/accept";
     private const string Password = "another-long-pass-phrase";

@@ -230,3 +230,22 @@ StartTLS repair, found by the gate of Task 5:
 - `StartTlsWaitsForAServerThatIsStillBusy` uses a small server that refuses once. It was red before the repair.
 - The next run failed once in WebKit: axe measured the colors of a dialog that was still fading in. `expectAccessible`
   now waits for animations that end. Shown with a slowed animation: red without the wait, green with it.
+
+Task 6, joining by link:
+
+- Server: API-007 to API-009 and API-167 to API-172, migration `Joining`. An administrator makes a link with a QR code
+  for one site and one role. A guest proves an address by mail first. Nobody gets access before an approval.
+- The table keeps only the hash of a code. The link and its QR code (`QRCoder`) are shown once.
+- Security repair of Task 5: a session of the external provider of one organization could accept an invitation of
+  another one. It is refused now, and the same rule holds for joining (`RequireVouchedFor`).
+- Web: `/join`, `/join/request` and `/admin/join-requests`.
+- Seen failing first: the server tests, the test of the repair (200 instead of 403) and 15 web tests. Without the guards,
+  exactly the 5 tests for them fail. The browser tests were not seen failing first.
+- Found on the way: coming back to the page after the request checked the used code again and replaced the result with a
+  refusal. The page asks only once now; the test for it was red before.
+- Open: after a rejection the new account stays, without a membership, and keeps name and address. A person without any
+  active membership cannot sign in. The limit on mails counts for each address, not for each link.
+- Found by the browser tests: `/admin/join-requests` had two page bars with the same name. The one of the links now
+  has the name of its section.
+- `tools/verify.sh` ended with exit code 0 on 2026-12-25: 220 integration, 170 web and 124 browser tests, and the
+  clean installation. The security review of the server code, the policies and the messages found nothing that blocks.

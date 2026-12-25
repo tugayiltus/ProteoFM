@@ -23,6 +23,8 @@ export const routes: RouteObject[] = [
       { path: '/verify-email', lazy: page(() => import('./features/auth/VerifyEmailPage')) },
       { path: '/invitations', lazy: page(() => import('./features/invitations/OpenInvitationPage')) },
       { path: '/invitations/accept', lazy: page(() => import('./features/invitations/AcceptInvitationPage')) },
+      { path: '/join', lazy: page(() => import('./features/joining/JoinPage')) },
+      { path: '/join/request', lazy: page(() => import('./features/joining/JoinRequestPage')) },
       {
         element: <SignedIn />,
         children: [
@@ -36,6 +38,7 @@ export const routes: RouteObject[] = [
           { path: '/admin/members', lazy: page(() => import('./features/members/MembersPage')) },
           { path: '/admin/roles', lazy: page(() => import('./features/members/RolesPage')) },
           { path: '/admin/invitations', lazy: page(() => import('./features/invitations/InvitationsPage')) },
+          { path: '/admin/join-requests', lazy: page(() => import('./features/joining/JoinRequestsPage')) },
           { path: '/admin/departments', lazy: page(() => import('./features/departments/DepartmentsPage')) },
           { path: '/admin/teams', lazy: page(() => import('./features/teams/TeamsPage')) },
           { path: '/profile/security', lazy: page(() => import('./features/profile/SecurityPage')) },

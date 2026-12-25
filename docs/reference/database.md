@@ -17,6 +17,12 @@ erDiagram
   identity_invitations ||--o{ identity_invitation_grants : ""
   identity_memberships ||--o{ identity_invitations : ""
   platform_tenants ||--o{ identity_invitations : ""
+  org_facilities ||--o{ identity_join_links : ""
+  platform_tenants ||--o{ identity_join_links : ""
+  identity_join_links ||--o{ identity_join_proofs : ""
+  org_facilities ||--o{ identity_join_requests : ""
+  identity_join_links ||--o{ identity_join_requests : ""
+  identity_users ||--o{ identity_join_requests : ""
   platform_tenants ||--o{ identity_memberships : ""
   identity_users ||--o{ identity_memberships : ""
   org_facilities ||--o{ identity_role_assignments : ""
@@ -163,6 +169,75 @@ API: read, add, change. Worker: read, change.
 `tenant_id, invited_by_membership_id` refers to `identity.memberships`.
 
 `tenant_id` refers to `platform.tenants`.
+
+## identity.join_links
+
+Links and QR codes through which people ask for one role at one site. A link gives no access.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `role` | character varying(50) | no |  |
+| `code_hash` | bytea | no | The hash of the code in the link. The code itself is shown once and not stored. |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no |  |
+| `max_uses` | integer | no |  |
+| `uses` | integer | no | How many requests were filed, whatever became of them. |
+| `revoked_at` | timestamp with time zone | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## identity.join_proofs
+
+Guests who have to prove an email address. Filing the request deletes the row, and the next guest's message deletes expired rows.
+
+API: read, add, delete. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `join_link_id` | uuid | no |  |
+| `email` | character varying(254) | no |  |
+| `normalized_email` | character varying(254) | no |  |
+| `code_hash` | bytea | yes | The hash of the code in the mail. The code itself is not stored. Empty until the mail is written. |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no |  |
+
+`tenant_id, join_link_id` refers to `identity.join_links`.
+
+## identity.join_requests
+
+People who ask to join. An administrator decides.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `join_link_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `role` | character varying(50) | no |  |
+| `email` | character varying(254) | no | A copy from the account, because the organization cannot read the account of a person who is not a member. |
+| `display_name` | character varying(200) | no | A copy from the account, for the same reason. |
+| `status` | character varying(50) | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, join_link_id` refers to `identity.join_links`.
+
+`user_id` refers to `identity.users`.
 
 ## identity.memberships
 

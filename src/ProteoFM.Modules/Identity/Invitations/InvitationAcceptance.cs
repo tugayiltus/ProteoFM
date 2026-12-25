@@ -1,6 +1,4 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
 
@@ -17,7 +15,7 @@ public sealed record AcceptedInvitation(Guid OrganizationId, string? SessionKey)
 
 /// <summary>Turns an invitation into a membership. Every unusable code gets the same answer.</summary>
 public sealed class InvitationAcceptance(
-    ProteoDbContext context, ITenantSession session, UserManager<User> users, SessionService sessions,
+    ProteoDbContext context, ITenantSession session, NewAccounts accounts, SessionService sessions,
     EventRecorder events, TimeProvider clock)
 {
     private const string SignInRequired = "invitation.sign_in_required";
@@ -26,13 +24,14 @@ public sealed class InvitationAcceptance(
         InvitationAnswer answer, ActiveSession? active, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(answer);
-        var hash = InvitationCode.Hash(answer.Code ?? string.Empty);
+        var hash = LinkCode.Hash(answer.Code ?? string.Empty);
         var found = await FindAsync(hash, cancellationToken);
         if (active is null && found.HasAccount)
         {
             throw new RejectedException(RejectionKind.Conflict, SignInRequired);
         }
 
+        active?.RequireVouchedFor(found.TenantId);
         var userId = active?.UserId ?? Guid.CreateVersion7();
         return await session.ExecuteAsync(new TenantScope(found.TenantId, userId), async token =>
         {
@@ -45,7 +44,8 @@ public sealed class InvitationAcceptance(
 
             if (active is null)
             {
-                await CreateAccountAsync(userId, invitation.Email, answer);
+                await accounts.CreateAsync(
+                    userId, invitation.Email, answer.DisplayName, answer.Password, SignInRequired);
             }
             else
             {
@@ -76,38 +76,6 @@ public sealed class InvitationAcceptance(
     private bool IsOpen(Invitation invitation, byte[] hash) =>
         invitation.Status == InvitationStatus.Pending && invitation.ExpiresAt > clock.GetUtcNow()
         && invitation.CodeHash is { } stored && stored.AsSpan().SequenceEqual(hash);
-
-    /// <summary>The message proves the address, so the account needs no further confirmation.</summary>
-    private async Task CreateAccountAsync(Guid userId, string email, InvitationAnswer answer)
-    {
-        var errors = new Dictionary<string, string[]>();
-        errors.CheckText("displayName", answer.DisplayName, Lengths.Name);
-        if (string.IsNullOrEmpty(answer.Password))
-        {
-            errors["password"] = ["required"];
-        }
-
-        RejectedException.ThrowIfAny(errors);
-        var user = new User
-        {
-            Id = userId,
-            UserName = email,
-            Email = email,
-            EmailConfirmed = true,
-            DisplayName = answer.DisplayName!.Trim(),
-            CreatedAt = clock.GetUtcNow(),
-        };
-        try
-        {
-            AccountChanges.RequireAccepted(await users.CreateAsync(user, answer.Password!));
-        }
-        catch (DbUpdateException exception)
-            when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
-        {
-            // The account came into being through another invitation a moment ago.
-            throw new RejectedException(RejectionKind.Conflict, SignInRequired);
-        }
-    }
 
     /// <summary>A federated account has no user name here, so an equal address never joins two people.</summary>
     private async Task RequireSamePersonAsync(

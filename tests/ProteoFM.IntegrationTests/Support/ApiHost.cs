@@ -54,6 +54,7 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
         }
 
         builder.UseSetting("DataProtection:KeysPath", keysPath);
+        builder.UseSetting("Mail:PublicUrl", "https://fm.example.test");
         builder.UseSetting("SignIn:AttemptsPerMinute", $"{signInsPerMinute}");
         builder.UseSetting("Gateway:Network", "10.20.0.0/24");
         foreach (var (index, issuer) in Issuers.Index())

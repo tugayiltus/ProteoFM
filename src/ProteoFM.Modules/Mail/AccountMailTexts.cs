@@ -2,11 +2,18 @@ using System.Text.Json;
 
 namespace ProteoFM.Modules.Mail;
 
-public sealed record MailText(string Subject, string Body);
+public sealed record MailText(string Subject, string Body)
+{
+    /// <summary>Puts the name of the organization and a link in.</summary>
+    public MailText Fill(string organization, string link) => new(
+        Subject.Replace(AccountMailTexts.OrganizationPlaceholder, organization, StringComparison.Ordinal),
+        Body.Replace(AccountMailTexts.LinkPlaceholder, link, StringComparison.Ordinal)
+            .Replace(AccountMailTexts.OrganizationPlaceholder, organization, StringComparison.Ordinal));
+}
 
 public sealed record AccountMailTexts(
     MailText PasswordReset, MailText EmailConfirmation, MailText SecurityChanged, MailText IdentityLinked,
-    MailText Invitation)
+    MailText Invitation, MailText JoinProof, MailText JoinApproved)
 {
     public const string LinkPlaceholder = "{link}";
     public const string OrganizationPlaceholder = "{organization}";

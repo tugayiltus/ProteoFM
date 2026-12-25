@@ -37,8 +37,14 @@ public sealed class MailOptions
     /// Creates a link to a page of the web client. Browsers do not send the part behind the hash sign, so a secret in
     /// it stays out of server logs and referrers.
     /// </summary>
-    public string CreateLink(string page, string fragment) =>
+    public string CreateLink(string page, string fragment) => $"{CreateAddress(page)}#{fragment}";
+
+    /// <summary>Creates a link to the sign-in page that already names the organization.</summary>
+    public string CreateSignInLink(string organization) =>
+        CreateAddress($"/sign-in?organization={Uri.EscapeDataString(organization)}");
+
+    private string CreateAddress(string page) =>
         PublicUrl is { } address
-            ? $"{new Uri(address, page).AbsoluteUri}#{fragment}"
+            ? new Uri(address, page).AbsoluteUri
             : throw new InvalidOperationException("Mail:PublicUrl is not configured.");
 }

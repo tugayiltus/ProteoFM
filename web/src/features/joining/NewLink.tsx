@@ -1,0 +1,31 @@
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { useTranslation } from 'react-i18next';
+import { Done } from '../../shell/Done';
+import type { CreatedJoinLink } from './joining';
+
+const QR_SIZE = 200;
+
+/** The server keeps only a hash of the code, so this is the one time that the link can be seen. */
+export function NewLink({ created, onClose }: { created: CreatedJoinLink; onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Card padding={4}>
+      <VStack gap={4}>
+        <Done text={t('join.newLink')} />
+        <Text type="body">{t('join.newLinkHelp')}</Text>
+        <TextInput label={t('join.address')} value={created.address} onChange={() => undefined} isReadOnly />
+        <img
+          src={`data:image/svg+xml,${encodeURIComponent(created.qrCode)}`}
+          alt={t('join.qrCode')}
+          width={QR_SIZE}
+          height={QR_SIZE}
+        />
+        <HStack><Button label={t('join.close')} onClick={onClose} /></HStack>
+      </VStack>
+    </Card>
+  );
+}

@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Npgsql;
 using ProteoFM.IntegrationTests.Support;
@@ -543,6 +545,54 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         Assert.Equal(0L, await organization.ExecuteAsync(
             "SELECT count(*) FROM identity.sessions WHERE tenant_id = $1 AND provider_id IS NOT NULL",
             organization.Id));
+    }
+
+    [Fact]
+    public async Task ProviderOfOneOrganizationCannotAcceptAnInvitationToAnother()
+    {
+        await using var api = CreateApi();
+        var (left, right) = (await TestOrganization.CreateAsync(database), await TestOrganization.CreateAsync(database));
+        var email = $"shared@{left.Slug}.test";
+        using var federated = await LinkAsync(
+            api, await ProviderAdmin.SignInAsync(api, left), left, issuer, email);
+        using var admin = await api.SignInAsync(right);
+        var invited = await new OrganizationClient(admin, right).PostAsync(
+            "invitations", new { email, grants = new[] { new { role = Role.Requester, facilityId = right.FacilityId } } });
+        var code = $"{Guid.NewGuid()}";
+        await right.ExecuteAsync(
+            "UPDATE identity.invitations SET code_hash = $1 WHERE id = $2",
+            SHA256.HashData(Encoding.UTF8.GetBytes(code)), invited.Id);
+        var answer = new { code };
+
+        using var refused = await federated.PostAsync("/api/v1/invitations/accept", answer);
+        using var local = await api.SignInAsync(left, email);
+        using var accepted = await local.PostAsync("/api/v1/invitations/accept", answer);
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal("auth.reauthentication_required", await BrowserClient.ReadCodeAsync(refused));
+        Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+    }
+
+    [Fact]
+    public async Task ProviderOfOneOrganizationCannotAskToJoinAnother()
+    {
+        await using var api = CreateApi();
+        var (left, right) = (await TestOrganization.CreateAsync(database), await TestOrganization.CreateAsync(database));
+        var email = $"shared@{left.Slug}.test";
+        using var federated = await LinkAsync(
+            api, await ProviderAdmin.SignInAsync(api, left), left, issuer, email);
+        using var admin = await api.SignInAsync(right);
+        var created = await new OrganizationClient(admin, right).PostAsync(
+            "join-links", new { facilityId = right.FacilityId, role = Role.Requester, validDays = 1, maxUses = 1 });
+        var request = new { code = created.Body.GetProperty("address").GetString()!.Split("#code=")[1] };
+
+        using var refused = await federated.PostAsync("/api/v1/join/request", request);
+        using var local = await api.SignInAsync(left, email);
+        using var filed = await local.PostAsync("/api/v1/join/request", request);
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal("auth.reauthentication_required", await BrowserClient.ReadCodeAsync(refused));
+        Assert.Equal(HttpStatusCode.NoContent, filed.StatusCode);
     }
 
     [Fact]

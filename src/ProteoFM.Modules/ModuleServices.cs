@@ -9,6 +9,7 @@ using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
+using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
@@ -51,6 +52,8 @@ public static class ModuleServices
         services.AddScoped<AccountReader>();
         services.AddScoped<ProfileService>();
         services.AddScoped<DomainVerifier>();
+        services.AddOptions<MailOptions>().BindConfiguration(MailOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
         services.AddIdentityCore<User>(LocalAccountPolicy.Configure)
@@ -106,6 +109,10 @@ public static class ModuleServices
             .AddScoped<MemberService>()
             .AddScoped<InvitationService>()
             .AddScoped<InvitationAcceptance>()
+            .AddScoped<NewAccounts>()
+            .AddScoped<JoinLinkService>()
+            .AddScoped<JoinRequestService>()
+            .AddScoped<JoinService>()
             .AddScoped<PersonDirectory>()
             .AddScoped<DepartmentService>()
             .AddScoped<TeamService>()
@@ -119,8 +126,6 @@ public static class ModuleServices
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
     {
-        services.AddOptions<MailOptions>().BindConfiguration(MailOptions.Section)
-            .ValidateDataAnnotations().ValidateOnStart();
         return services
             .AddSingleton<OutboxProcessor>()
             .AddSingleton<SmtpMailSender>()
@@ -130,7 +135,9 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, EmailConfirmationMail>()
             .AddScoped<IOutboxConsumer, SecurityChangedMail>()
             .AddScoped<IOutboxConsumer, IdentityLinkedMail>()
-            .AddScoped<IOutboxConsumer, InvitationMail>();
+            .AddScoped<IOutboxConsumer, InvitationMail>()
+            .AddScoped<IOutboxConsumer, JoinProofMail>()
+            .AddScoped<IOutboxConsumer, JoinApprovedMail>();
     }
 
     public static DbContextOptionsBuilder ConfigureDatabase(

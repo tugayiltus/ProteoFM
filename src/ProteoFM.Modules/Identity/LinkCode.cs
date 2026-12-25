@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace ProteoFM.Modules.Identity.Invitations;
+namespace ProteoFM.Modules.Identity;
 
-/// <summary>Creates the secret of an invitation link. Only its hash is stored.</summary>
-internal static class InvitationCode
+/// <summary>Creates the secret of a link to invite or to join. Only its hash is stored.</summary>
+internal static class LinkCode
 {
     private const int Size = 32;
 

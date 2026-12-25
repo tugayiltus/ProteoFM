@@ -210,4 +210,49 @@ internal static class RowLevelSecurity
             WITH CHECK (user_id = platform.current_user_id() AND NOT is_emergency_admin);
         GRANT INSERT ON identity.users, identity.memberships TO proteofm_api;
         """;
+
+    public const string Joining =
+        """
+        ALTER TABLE identity.join_links ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.join_links FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.join_links
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        -- The link carries a code before the tenant is known. The caller must hold the full hash of the code.
+        CREATE POLICY join_link_by_code ON identity.join_links FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT, UPDATE (uses, revoked_at, version) ON identity.join_links TO proteofm_api;
+
+        ALTER TABLE identity.join_proofs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.join_proofs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.join_proofs
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY join_proof_by_code ON identity.join_proofs FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT, DELETE ON identity.join_proofs TO proteofm_api;
+        GRANT SELECT, UPDATE (code_hash) ON identity.join_proofs TO proteofm_worker;
+
+        ALTER TABLE identity.join_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.join_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.join_requests
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        -- Nobody files a request in the name of another person.
+        CREATE POLICY own_new_request ON identity.join_requests AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (user_id = platform.current_user_id() AND status = 'Pending');
+        GRANT SELECT, INSERT, UPDATE (status, version) ON identity.join_requests TO proteofm_api;
+        GRANT SELECT ON identity.join_requests TO proteofm_worker;
+
+        -- Only who holds the code from the message learns whether the address has an account.
+        CREATE POLICY proven_user ON identity.users FOR SELECT TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM identity.join_proofs p
+                WHERE p.normalized_email = users.normalized_user_name
+                AND p.code_hash = decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex')));
+
+        -- A membership comes into being through its person, or while that person's own request is open.
+        DROP POLICY own_new_membership ON identity.memberships;
+        CREATE POLICY own_new_membership ON identity.memberships AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (NOT is_emergency_admin AND (user_id = platform.current_user_id()
+                OR EXISTS (SELECT 1 FROM identity.join_requests r
+                    WHERE r.tenant_id = memberships.tenant_id AND r.user_id = memberships.user_id
+                    AND r.status = 'Pending')));
+        """;
 }

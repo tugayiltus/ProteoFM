@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
+using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
@@ -30,6 +31,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<Invitation> Invitations => Set<Invitation>();
 
     public DbSet<InvitationGrant> InvitationGrants => Set<InvitationGrant>();
+
+    public DbSet<JoinLink> JoinLinks => Set<JoinLink>();
+
+    public DbSet<JoinProof> JoinProofs => Set<JoinProof>();
+
+    public DbSet<JoinRequest> JoinRequests => Set<JoinRequest>();
 
     public DbSet<User> Users => Set<User>();
 
@@ -83,6 +90,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<TeamMember>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Invitation>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InvitationGrant>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<JoinLink>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<JoinProof>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<JoinRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);

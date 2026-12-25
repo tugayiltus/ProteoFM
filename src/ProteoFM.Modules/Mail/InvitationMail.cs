@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Platform;
 
@@ -30,18 +31,13 @@ public sealed class InvitationMail(
 
         var tenant = await context.Tenants.Select(row => new { row.Name, row.DefaultLocale })
             .SingleAsync(cancellationToken);
-        var text = AccountMailTexts.In(tenant.DefaultLocale).Invitation;
-        var code = InvitationCode.Create();
-        invitation.CodeHash = InvitationCode.Hash(code);
+        var code = LinkCode.Create();
+        invitation.CodeHash = LinkCode.Hash(code);
         await context.SaveChangesAsync(cancellationToken);
         await sender.SendAsync(
-            message.Id, invitation.Email, WithName(text.Subject, tenant.Name),
-            WithName(text.Body, tenant.Name).Replace(
-                AccountMailTexts.LinkPlaceholder, options.Value.CreateLink("/invitations/accept", $"code={code}"),
-                StringComparison.Ordinal),
+            message.Id, invitation.Email,
+            AccountMailTexts.In(tenant.DefaultLocale).Invitation
+                .Fill(tenant.Name, options.Value.CreateLink("/invitations/accept", $"code={code}")),
             cancellationToken);
     }
-
-    private static string WithName(string text, string organization) =>
-        text.Replace(AccountMailTexts.OrganizationPlaceholder, organization, StringComparison.Ordinal);
 }

@@ -149,11 +149,11 @@ rule of Task 3 is reused. API-006, API-163 to API-166.
 **Interfaces:** `JoinLink(Id, FacilityId, Role, CodeHash, ExpiresAt, MaxUses, Uses, RevokedAt?)`, only for `Requester`
 and `Technician`. API-007 to API-009, API-167 to API-172.
 
-- [ ] Failing tests: the preview shows the names of organization and facility and nothing else; a request gives no
+- [x] Failing tests: the preview shows the names of organization and facility and nothing else; a request gives no
   access before approval; revoked, expired and used-up links give `join.invalid`; one open request per person and
   organization; two parallel approvals create one membership; a rejection creates none; a new account needs a
   confirmed address before the request reaches the administrator; requests are limited per address.
-- [ ] Implement, check, security review, commit.
+- [x] Implement, check, security review, commit.
 
 ### Task 7: Categories and attributes
 

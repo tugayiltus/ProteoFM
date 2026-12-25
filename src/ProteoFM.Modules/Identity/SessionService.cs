@@ -5,7 +5,17 @@ using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity;
 
-public sealed record ActiveSession(Guid Id, Guid TenantId, Guid UserId, Guid? ProviderId, DateTimeOffset ExpiresAt);
+public sealed record ActiveSession(Guid Id, Guid TenantId, Guid UserId, Guid? ProviderId, DateTimeOffset ExpiresAt)
+{
+    /// <summary>One organization's identity provider does not vouch for a person in another organization.</summary>
+    internal void RequireVouchedFor(Guid tenantId)
+    {
+        if (ProviderId is not null && tenantId != TenantId)
+        {
+            throw new RejectedException(RejectionKind.Forbidden, "auth.reauthentication_required");
+        }
+    }
+}
 
 public enum SwitchOutcome
 {

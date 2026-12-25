@@ -16,6 +16,12 @@ public sealed class SmtpMailSender(IOptions<MailOptions> options)
     /// <param name="subject">The subject line.</param>
     /// <param name="text">The body.</param>
     /// <param name="cancellationToken">Stops the attempt.</param>
+    public Task SendAsync(Guid id, string recipient, MailText text, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return SendAsync(id, recipient, text.Subject, text.Body, cancellationToken);
+    }
+
     public async Task SendAsync(
         Guid id, string recipient, string subject, string text, CancellationToken cancellationToken)
     {

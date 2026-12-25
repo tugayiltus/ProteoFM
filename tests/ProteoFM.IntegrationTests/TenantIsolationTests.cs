@@ -204,6 +204,89 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task JoiningOpensOnlyToItsTenantAndItsCode()
+    {
+        var own = await CreateTenantAsync();
+        var other = await TestOrganization.CreateAsync(database);
+        var (linkHash, proofHash) = (RandomNumberGenerator.GetBytes(32), RandomNumberGenerator.GetBytes(32));
+        await FileRequestAsync(other, linkHash);
+        await other.ExecuteAsync(
+            """
+            INSERT INTO identity.join_proofs (tenant_id, id, join_link_id, email, normalized_email, code_hash, created_at,
+                expires_at)
+            SELECT $1, gen_random_uuid(), id, $2, upper($2), $3, now(), now()
+            FROM identity.join_links WHERE tenant_id = $1
+            """, other.Id, other.AdminEmail, proofHash);
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+
+        await SelectTenantAsync(connection, other.Id);
+        var inside = await CountJoiningAsync(connection, []);
+        await SelectTenantAsync(connection, own);
+        var outside = await CountJoiningAsync(connection, []);
+        var guessed = await CountJoiningAsync(connection, RandomNumberGenerator.GetBytes(32));
+        var withLink = await CountJoiningAsync(connection, linkHash);
+        var withProof = await CountJoiningAsync(connection, proofHash);
+
+        Assert.Equal(new long[] { 1, 1, 1, 0 }, inside);
+        Assert.Equal(new long[] { 0, 0, 0, 0 }, outside);
+        Assert.Equal(new long[] { 0, 0, 0, 0 }, guessed);
+        Assert.Equal(new long[] { 1, 0, 0, 0 }, withLink);
+        Assert.Equal(new long[] { 0, 1, 0, 1 }, withProof);
+    }
+
+    [Theory]
+    [InlineData("Pending", false, true)]
+    [InlineData("Pending", true, false)]
+    [InlineData("Approved", false, false)]
+    [InlineData("Rejected", false, false)]
+    public async Task OnlyAnOpenRequestLetsAnAdministratorAddItsPerson(string status, bool emergency, bool allowed)
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        var person = await FileRequestAsync(organization, RandomNumberGenerator.GetBytes(32), status);
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await SelectTenantAsync(connection, organization.Id);
+        await using var command = new NpgsqlCommand(
+            """
+            INSERT INTO identity.memberships (id, tenant_id, user_id, is_active, is_emergency_admin, created_at, version)
+            VALUES (gen_random_uuid(), $1, $2, true, $3, now(), 1)
+            """, connection);
+        command.Parameters.AddWithValue(organization.Id);
+        command.Parameters.AddWithValue(person);
+        command.Parameters.AddWithValue(emergency);
+
+        var refused = await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(Token));
+
+        Assert.Equal(allowed ? null : PostgresErrorCodes.InsufficientPrivilege, (refused as PostgresException)?.SqlState);
+        Assert.Equal(allowed, refused is null);
+    }
+
+    [Fact]
+    public async Task NobodyFilesARequestForSomebodyElse()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        var person = await FileRequestAsync(organization, RandomNumberGenerator.GetBytes(32), "Rejected");
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await SelectTenantAsync(connection, organization.Id);
+        await using var command = new NpgsqlCommand(
+            """
+            INSERT INTO identity.join_requests (tenant_id, id, join_link_id, user_id, facility_id, role, email,
+                display_name, status, created_at, version)
+            SELECT tenant_id, gen_random_uuid(), join_link_id, $1, facility_id, role, email, display_name, 'Pending',
+                now(), 1
+            FROM identity.join_requests
+            """, connection);
+        command.Parameters.AddWithValue(person);
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync(Token));
+
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+        Assert.Contains("own_new_request", refused.MessageText, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task DepartmentsAndTeamsStayInTheirTenant()
     {
         var own = await CreateTenantAsync();
@@ -240,6 +323,20 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         Assert.Equal([0L, 0L, 0L, 0L], hidden);
     }
 
+    /// <summary>Counts links, proofs, requests and accounts that are visible to who presents this code.</summary>
+    private static async Task<long[]> CountJoiningAsync(NpgsqlConnection connection, byte[] hash)
+    {
+        await using var present = new NpgsqlCommand("SELECT set_config('app.join_code_hash', $1, true)", connection);
+        present.Parameters.AddWithValue(Convert.ToHexString(hash));
+        await present.ExecuteNonQueryAsync(Token);
+        await using var read = new NpgsqlCommand(
+            """
+            SELECT array[(SELECT count(*) FROM identity.join_links), (SELECT count(*) FROM identity.join_proofs),
+                (SELECT count(*) FROM identity.join_requests), (SELECT count(*) FROM identity.users)]
+            """, connection);
+        return (long[])(await read.ExecuteScalarAsync(Token))!;
+    }
+
     private static async Task SelectTenantAsync(NpgsqlConnection connection, Guid tenantId)
     {
         await using var command = new NpgsqlCommand("SELECT set_config('app.tenant_id', $1, true)", connection);
@@ -251,6 +348,24 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
     {
         await using var command = new NpgsqlCommand("SELECT count(*) FROM org.facilities", connection);
         return (long)(await command.ExecuteScalarAsync(Token))!;
+    }
+
+    /// <summary>Files a request of a person who belongs to another organization only.</summary>
+    private async Task<Guid> FileRequestAsync(TestOrganization organization, byte[] linkHash, string status = "Pending")
+    {
+        var home = await TestOrganization.CreateAsync(database);
+        return (Guid)(await organization.ExecuteAsync(
+            """
+            WITH link AS (
+                INSERT INTO identity.join_links (tenant_id, id, facility_id, role, code_hash, created_at, expires_at,
+                    max_uses, uses, version)
+                VALUES ($1, gen_random_uuid(), $2, 'Requester', $3, now(), now(), 1, 1, 1) RETURNING id)
+            INSERT INTO identity.join_requests (tenant_id, id, join_link_id, user_id, facility_id, role, email,
+                display_name, status, created_at, version)
+            SELECT $1, gen_random_uuid(), link.id, users.id, $2, 'Requester', users.email, users.display_name, $5,
+                now(), 1
+            FROM link, identity.users WHERE users.email = $4 RETURNING user_id
+            """, organization.Id, organization.FacilityId, linkHash, home.AdminEmail, status))!;
     }
 
     private async Task<Guid> CreateTenantAsync()

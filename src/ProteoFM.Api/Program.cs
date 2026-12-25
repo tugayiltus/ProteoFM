@@ -97,6 +97,7 @@ var api = app.MapGroup("/api/v1");
 api.MapAuth();
 api.MapAccountRecovery();
 api.MapInvitationAcceptance();
+api.MapJoining();
 api.MapProfile();
 api.MapAccountSecurity();
 api.MapOidc();
@@ -107,6 +108,7 @@ organization.MapOrganization();
 organization.MapLocations();
 organization.MapMembers();
 organization.MapInvitations();
+organization.MapJoinAdministration();
 organization.MapDepartments();
 organization.MapTeams();
 

@@ -19,6 +19,14 @@
     "invitation": {
       "subject": "Invitation to {organization}",
       "body": "{organization} invites you to ProteoFM. Open this link to accept:\n\n{link}\n\nThe link works once and for 7 days. If you do not know this organization, ignore this message.\n"
+    },
+    "joinProof": {
+      "subject": "Confirm your address for {organization}",
+      "body": "You asked to join {organization} on ProteoFM. Open this link to confirm your address and send the request:\n\n{link}\n\nThe link works once and for 1 day. If you did not ask for this, ignore this message.\n"
+    },
+    "joinApproved": {
+      "subject": "{organization} approved your request",
+      "body": "{organization} approved your request to join on ProteoFM. Sign in here:\n\n{link}\n"
     }
   },
   "tr": {
@@ -41,6 +49,14 @@
     "invitation": {
       "subject": "{organization} sizi davet ediyor",
       "body": "{organization} sizi ProteoFM'e davet ediyor. Daveti kabul etmek için bu bağlantıyı açın:\n\n{link}\n\nBağlantı bir kez kullanılabilir ve 7 gün geçerlidir. Bu kurumu tanımıyorsanız bu iletiyi dikkate almayın.\n"
+    },
+    "joinProof": {
+      "subject": "{organization} için adresinizi doğrulayın",
+      "body": "ProteoFM'de {organization} kurumuna katılmak istediniz. Adresinizi doğrulayıp isteği göndermek için bu bağlantıyı açın:\n\n{link}\n\nBağlantı bir kez kullanılabilir ve 1 gün geçerlidir. Bunu siz istemediyseniz bu iletiyi dikkate almayın.\n"
+    },
+    "joinApproved": {
+      "subject": "{organization} isteğinizi onayladı",
+      "body": "{organization}, ProteoFM'deki katılma isteğinizi onayladı. Buradan oturum açın:\n\n{link}\n"
     }
   },
   "de": {
@@ -63,6 +79,14 @@
     "invitation": {
       "subject": "Einladung zu {organization}",
       "body": "{organization} lädt Sie zu ProteoFM ein. Öffnen Sie diesen Link, um die Einladung anzunehmen:\n\n{link}\n\nDer Link funktioniert einmal und gilt 7 Tage. Wenn Sie diese Organisation nicht kennen, ignorieren Sie diese Nachricht.\n"
+    },
+    "joinProof": {
+      "subject": "Bestätigen Sie Ihre Adresse für {organization}",
+      "body": "Sie möchten {organization} bei ProteoFM beitreten. Öffnen Sie diesen Link, um Ihre Adresse zu bestätigen und die Anfrage zu senden:\n\n{link}\n\nDer Link funktioniert einmal und gilt 1 Tag. Wenn Sie das nicht angefordert haben, ignorieren Sie diese Nachricht.\n"
+    },
+    "joinApproved": {
+      "subject": "{organization} hat Ihre Anfrage genehmigt",
+      "body": "{organization} hat Ihre Beitrittsanfrage auf ProteoFM genehmigt. Melden Sie sich hier an:\n\n{link}\n"
     }
   },
   "fr": {
@@ -85,6 +109,14 @@
     "invitation": {
       "subject": "Invitation à rejoindre {organization}",
       "body": "{organization} vous invite sur ProteoFM. Ouvrez ce lien pour accepter :\n\n{link}\n\nLe lien fonctionne une seule fois et reste valable 7 jours. Si vous ne connaissez pas cette organisation, ignorez ce message.\n"
+    },
+    "joinProof": {
+      "subject": "Confirmez votre adresse pour {organization}",
+      "body": "Vous avez demandé à rejoindre {organization} sur ProteoFM. Ouvrez ce lien pour confirmer votre adresse et envoyer la demande :\n\n{link}\n\nLe lien fonctionne une seule fois et reste valable 1 jour. Si vous n'avez rien demandé, ignorez ce message.\n"
+    },
+    "joinApproved": {
+      "subject": "{organization} a approuvé votre demande",
+      "body": "{organization} a approuvé votre demande d'adhésion sur ProteoFM. Connectez-vous ici :\n\n{link}\n"
     }
   },
   "es": {
@@ -107,6 +139,14 @@
     "invitation": {
       "subject": "Invitación a {organization}",
       "body": "{organization} le invita a ProteoFM. Abra este enlace para aceptar:\n\n{link}\n\nEl enlace funciona una sola vez y es válido durante 7 días. Si no conoce esta organización, ignore este mensaje.\n"
+    },
+    "joinProof": {
+      "subject": "Confirme su dirección para {organization}",
+      "body": "Ha pedido unirse a {organization} en ProteoFM. Abra este enlace para confirmar su dirección y enviar la solicitud:\n\n{link}\n\nEl enlace funciona una sola vez y es válido durante 1 día. Si no lo ha pedido, ignore este mensaje.\n"
+    },
+    "joinApproved": {
+      "subject": "{organization} ha aprobado su solicitud",
+      "body": "{organization} ha aprobado su solicitud para unirse en ProteoFM. Inicie sesión aquí:\n\n{link}\n"
     }
   }
 }
