@@ -46,15 +46,16 @@ public sealed class MemberService(
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(change);
         var wanted = Validate(change);
-        return access.ExecuteAsync(active, Permission.AssignRoles, async (scope, token) =>
+        return access.ExecuteAsync(active, Permission.AssignRoles, async (_, token) =>
         {
+            await idempotency.EnterAsync(key, token);
+            var scope = await LockScopeAsync(active, Permission.AssignRoles, token);
             if (!wanted.All(grant => IsWithin(scope, grant.FacilityId)))
             {
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
-            await idempotency.EnterAsync(key, token);
-            var member = await LockAsync(active, scope, id, change.Version, token);
+            var member = await FindAsync(scope, id, change.Version, token);
             var present = (await context.RoleAssignments.Where(row => row.MembershipId == id).ToListAsync(token))
                 .Where(row => IsWithin(scope, row.FacilityId)).ToList();
             var before = present.Select(ToGrant).ToHashSet();
@@ -86,10 +87,11 @@ public sealed class MemberService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
-        return access.ExecuteAsync(active, Permission.ManageMembers, async (scope, token) =>
+        return access.ExecuteAsync(active, Permission.ManageMembers, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
-            var member = await LockAsync(active, scope, id, version, token);
+            var scope = await LockScopeAsync(active, Permission.ManageMembers, token);
+            var member = await FindAsync(scope, id, version, token);
             if (member.IsActive != isActive)
             {
                 if (!isActive)
@@ -177,13 +179,20 @@ public sealed class MemberService(
 
     /// <summary>
     /// Changes of members in one organization wait for each other. Otherwise two administrators could remove each
-    /// other at the same time.
+    /// other at the same time. The rights are read after the wait, because the change before may have ended them.
     /// </summary>
-    private async Task<Membership> LockAsync(
-        ActiveSession active, AccessScope scope, Guid id, int version, CancellationToken cancellationToken)
+    private async Task<AccessScope> LockScopeAsync(
+        ActiveSession active, Permission permission, CancellationToken cancellationToken)
     {
         await context.Database.ExecuteSqlAsync(
             $"SELECT 1 FROM platform.tenants WHERE id = {active.TenantId} FOR NO KEY UPDATE", cancellationToken);
+        return AccessRules.ScopeOf(await context.ReadGrantsAsync(active.UserId, cancellationToken), permission)
+            ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+    }
+
+    private async Task<Membership> FindAsync(
+        AccessScope scope, Guid id, int version, CancellationToken cancellationToken)
+    {
         var member = await context.Memberships.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);
         if (member is null || !(scope.IsWholeOrganization
             || await Visible(scope).AnyAsync(row => row.MembershipId == id, cancellationToken)))
