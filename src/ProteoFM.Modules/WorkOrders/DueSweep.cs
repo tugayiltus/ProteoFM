@@ -1,14 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 
 namespace ProteoFM.Modules.WorkOrders;
 
 /// <summary>Does what has to happen at a certain time, in every organization. Several workers can run it at once.</summary>
-public sealed partial class DueSweep(IServiceScopeFactory scopes, TimeProvider clock, ILogger<DueSweep> logger)
+public sealed partial class DueSweep(
+    IServiceScopeFactory scopes, TimeProvider clock, IOptions<ImportOptions> imports, ILogger<DueSweep> logger)
 {
     private const int BatchSize = 100;
 
@@ -16,7 +19,8 @@ public sealed partial class DueSweep(IServiceScopeFactory scopes, TimeProvider c
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         return await HandleAsync(await FindPostponedAsync(cancellationToken), BringBackAsync, cancellationToken)
-            + await HandleAsync(await FindEscalationsAsync(cancellationToken), EscalateAsync, cancellationToken);
+            + await HandleAsync(await FindEscalationsAsync(cancellationToken), EscalateAsync, cancellationToken)
+            + await HandleAsync(await FindOldImportsAsync(cancellationToken), EndImportAsync, cancellationToken);
     }
 
     private async Task<int> HandleAsync(
@@ -58,6 +62,49 @@ public sealed partial class DueSweep(IServiceScopeFactory scopes, TimeProvider c
         return await context.SlaPeriods.IgnoreQueryFilters().Where(row => row.NextEscalationAt <= now)
             .OrderBy(row => row.NextEscalationAt).ThenBy(row => row.Id).Take(BatchSize)
             .Select(row => new DueRow(row.TenantId, row.WorkOrderId)).ToListAsync(cancellationToken);
+    }
+
+    private async Task<List<DueRow>> FindOldImportsAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        var latest = clock.GetUtcNow() - TimeSpan.FromHours(imports.Value.PreviewHours);
+        return await context.ImportBatches.IgnoreQueryFilters()
+            .Where(row => (row.Status == ImportStatus.Ready || row.Status == ImportStatus.Blocked)
+                && row.CreatedAt <= latest)
+            .OrderBy(row => row.CreatedAt).ThenBy(row => row.Id).Take(BatchSize)
+            .Select(row => new DueRow(row.TenantId, row.Id)).ToListAsync(cancellationToken);
+    }
+
+    /// <summary>Removes the rows of a preview that nobody confirmed. The counts stay.</summary>
+    /// <returns>False when another worker or a person was faster.</returns>
+    private async Task<bool> EndImportAsync(DueRow due, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        var events = scope.ServiceProvider.GetRequiredService<EventRecorder>();
+        return await scope.ServiceProvider.GetRequiredService<ITenantSession>().ExecuteAsync(
+            new TenantScope(due.TenantId, null),
+            async token =>
+            {
+                var changed = await context.ImportBatches
+                    .Where(row => row.Id == due.Id
+                        && (row.Status == ImportStatus.Ready || row.Status == ImportStatus.Blocked))
+                    .ExecuteUpdateAsync(
+                        set => set.SetProperty(row => row.Status, ImportStatus.Expired)
+                            .SetProperty(row => row.Version, row => row.Version + 1),
+                        token);
+                if (changed == 0)
+                {
+                    return false;
+                }
+
+                await context.ImportRows.Where(row => row.BatchId == due.Id).ExecuteDeleteAsync(token);
+                events.Audit("import.expired", ImportBatch.Subject, due.Id, null);
+                await context.SaveChangesAsync(token);
+                return true;
+            },
+            cancellationToken);
     }
 
     /// <summary>The version of the work stays, so that a person who works on it is not interrupted.</summary>
