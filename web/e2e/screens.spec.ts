@@ -5,10 +5,11 @@ import { problem } from '../test/fakeApi';
 import { CODE } from '../test/invitations';
 import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
-import { BUILDING, FLOOR, ROOM } from '../test/locations';
+import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
+import { BORA } from '../test/members';
 import { LEAK, REFUSED } from '../test/requests';
 import { INSPECTION } from '../test/workCatalog';
-import { DRIP, PUMP_CHECK } from '../test/workOrders';
+import { CAN, DRIP, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const NARROW = { width: 360, height: 740 };
@@ -37,6 +38,9 @@ const PRIVATE = [
   '/work-orders', '/work-orders?show=MyTeams&dueFrom=2027-01-04&page=2',
   `/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`, '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`,
   `/work-orders/${PUMP_CHECK.id}`, `/work-orders/${PUMP_CHECK.id}/edit`, `/work-orders/${DRIP.id}`,
+  '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
+  '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
+  '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
   '/admin/organization',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
