@@ -29,7 +29,7 @@ export const workOrderAddress = (id: string) => `${WORK_ORDERS_ADDRESS}/${id}`;
 export const editWorkOrderAddress = (id: string) => `${workOrderAddress(id)}/edit`;
 export const newWorkOrderAddress = (assetId?: string) => `${WORK_ORDERS_ADDRESS}/new${assetId ? `?asset=${assetId}` : ''}`;
 
-const workOrderRoot = (orgId: string) => ['orgs', orgId, 'work-orders'] as const;
+export const workOrderRoot = (orgId: string) => ['orgs', orgId, 'work-orders'] as const;
 
 interface Filter {
   search: string;

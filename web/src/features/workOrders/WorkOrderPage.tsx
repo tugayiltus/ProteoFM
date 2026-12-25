@@ -23,6 +23,9 @@ import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
 import { CancelDialog } from './CancelDialog';
 import { ClaimButton } from './ClaimButton';
+import { ReviewActions } from './ReviewActions';
+import { WorkProgress } from './WorkProgress';
+import { myJobAddress } from './fulfilment';
 import {
   editWorkOrderAddress, STATUS_COLORS, useWorkOrder, useWorkOrderHistory, WORK_ORDERS_ADDRESS,
   type WorkOrderDetails, type WorkOrderHistoryItem,
@@ -36,11 +39,14 @@ const ACTIONS = {
   'work_order.assigned': 'assigned', 'work_order.claimed': 'claimed',
   'work_order.viewed': 'viewed', 'work_order.started': 'started', 'work_order.held': 'held',
   'work_order.resumed': 'resumed', 'work_order.time_added': 'timeAdded',
-  'work_order.file_added': 'fileAdded', 'work_order.submitted': 'submitted',
+  'work_order.commented': 'commented', 'work_order.file_added': 'fileAdded', 'work_order.pdf_sent': 'pdfSent',
+  'work_order.submitted': 'submitted',
   'work_order.postponed': 'postponed', 'work_order.postponement_ended': 'postponementEnded',
   'work_order.closed': 'closed', 'work_order.returned': 'returned', 'work_order.reopened': 'reopened',
   'sla.recalculated': 'slaRecalculated',
   'work_order.escalated': 'escalated',
+  'work_order.recurrence_set': 'recurrenceSet', 'work_order.recurrence_stopped': 'recurrenceStopped',
+  'work_order.recurrence_ended': 'recurrenceEnded', 'work_order.recurred': 'recurred',
 } as const;
 const isKnown = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 
@@ -97,7 +103,8 @@ function History({ id }: { id: string }) {
   );
 }
 
-function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
+/** Everything that is known about one work order. The page of the technician shows it too. */
+export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { t } = useTranslation();
   const { dateTime, dateTimeIn } = useDates();
   const account = useSignedIn();
@@ -142,6 +149,7 @@ function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           {workOrder.internalNote && <MetadataListItem label={t('approvals.note')}>{workOrder.internalNote}</MetadataListItem>}
         </MetadataList>
       </SettingsGroup>
+      <WorkProgress workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
       <History id={workOrder.id} />
     </VStack>
@@ -163,6 +171,7 @@ export default function WorkOrderPage() {
           {data?.canAssign && <Button label={t('workOrders.assign')} onClick={() => setOpen('assign')} />}
           {data?.canEdit && <Button label={t('departments.edit')} href={editWorkOrderAddress(id)} />}
           {data?.canCancel && <Button label={t('workOrders.cancel')} onClick={() => setOpen('cancel')} />}
+          {data?.canWork && <Button label={t('fieldWork.open')} href={myJobAddress(id)} />}
           <Link href={WORK_ORDERS_ADDRESS}>{t('workOrders.all')}</Link>
         </>
       )}
@@ -170,6 +179,7 @@ export default function WorkOrderPage() {
       <ProblemBanner error={error} />
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data && <ClaimButton workOrder={data} isOffered={data.canClaim && !error} />}
+      {data && <ReviewActions workOrder={data} isCurrent={!error} />}
       {data && <Details workOrder={data} />}
       {data && open === 'assign' && <AssignDialog workOrder={data} onClose={close} />}
       {data && open === 'cancel' && <CancelDialog workOrder={data} onClose={close} />}

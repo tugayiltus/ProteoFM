@@ -46,6 +46,12 @@ public sealed class MailOptions
     /// <summary>Creates the address behind a printed label. Its code is no secret.</summary>
     public string CreateLabelLink(string code) => CreateAddress($"/q/{code}");
 
+    /// <summary>Creates a link to a piece of work. The page checks the rights of whoever opens it.</summary>
+    public string CreateWorkOrderLink(Guid id) => CreateAddress($"/work-orders/{id}");
+
+    /// <summary>Creates a link to a request in the portal of the person who asked.</summary>
+    public string CreateRequestLink(Guid id) => CreateAddress($"/portal/requests/{id}");
+
     private string CreateAddress(string page) =>
         PublicUrl is { } address
             ? new Uri(address, page).AbsoluteUri

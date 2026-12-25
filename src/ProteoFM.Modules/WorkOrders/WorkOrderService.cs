@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 
@@ -13,18 +14,21 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <param name="AssetId">An active asset of the facility.</param>
 /// <param name="DueAt">When it has to be done.</param>
 /// <param name="EstimateMinutes">How long it takes, 1 to 10,080 minutes.</param>
+/// <param name="RemindAt">When the assigned person, or else the planner, is reminded.</param>
 /// <param name="Assignment">Who does it. Without a person the work is open.</param>
 public sealed record NewWorkOrder(
     [property: JsonRequired] Guid FacilityId, Guid? LocationId, Guid? AssetId, Guid? CategoryId,
     [property: JsonRequired] Guid WorkTypeId, [property: JsonRequired] WorkPriority Priority, string Title,
-    string Description, DateTimeOffset? DueAt, int? EstimateMinutes, Assignment? Assignment);
+    string Description, DateTimeOffset? DueAt, int? EstimateMinutes, DateTimeOffset? RemindAt,
+    Assignment? Assignment);
 
 /// <param name="Version">The version the change is based on.</param>
 /// <param name="CategoryId">Work that came from a request keeps a category.</param>
+/// <param name="RemindAt">A new time gives a new reminder.</param>
 public sealed record WorkOrderChange(
     [property: JsonRequired] int Version, Guid? LocationId, Guid? AssetId, Guid? CategoryId,
     [property: JsonRequired] Guid WorkTypeId, [property: JsonRequired] WorkPriority Priority, string Title,
-    string Description, DateTimeOffset? DueAt, int? EstimateMinutes);
+    string Description, DateTimeOffset? DueAt, int? EstimateMinutes, DateTimeOffset? RemindAt);
 
 /// <param name="Version">The version the decision is based on.</param>
 /// <param name="Reason">Why the work is not done.</param>
@@ -34,7 +38,7 @@ public sealed record WorkOrderCancellation([property: JsonRequired] int Version,
 public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
-    WorkTimer timer, SlaClock slaClock, TimeProvider clock)
+    WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences, TimeProvider clock)
 {
     private const int LongestEstimate = 7 * 24 * 60;
 
@@ -77,6 +81,7 @@ public sealed class WorkOrderService(
                 Description = work.Description.Trim(),
                 DueAt = work.DueAt?.ToUniversalTime(),
                 EstimateMinutes = work.EstimateMinutes,
+                RemindAt = work.RemindAt?.ToUniversalTime(),
                 AssigneeId = assignment.AssigneeId,
                 TeamId = assignment.TeamId,
                 DepartmentId = assignment.DepartmentId,
@@ -86,6 +91,7 @@ public sealed class WorkOrderService(
             context.Add(created);
             await slaClock.StartAsync(created, isReopened: false, token);
             events.Audit("work_order.created", WorkOrder.Subject, created.Id, active.UserId, assignment);
+            await notifier.NotifyFirstAssigneeAsync(created, active.UserId, token);
             idempotency.Complete(key, $"{collection}/{created.Id}");
             await context.SaveChangesAsync(token);
             return await reader.DescribeAsync(created, grants, active.UserId, token);
@@ -115,6 +121,12 @@ public sealed class WorkOrderService(
             row.Description = change.Description.Trim();
             row.DueAt = change.DueAt?.ToUniversalTime();
             row.EstimateMinutes = change.EstimateMinutes;
+            if (row.RemindAt != change.RemindAt)
+            {
+                row.RemindAt = change.RemindAt?.ToUniversalTime();
+                row.RemindedAt = null;
+            }
+
             events.Audit("work_order.updated", WorkOrder.Subject, id, active.UserId);
         }, cancellationToken);
     }
@@ -134,6 +146,7 @@ public sealed class WorkOrderService(
             row.PostponedUntil = null;
             await timer.StopAsync(id, token);
             events.Audit("work_order.cancelled", WorkOrder.Subject, id, active.UserId);
+            await notifier.NotifyAssigneeAsync(row, NotificationKind.Cancelled, active.UserId, token);
         }, cancellationToken);
     }
 
@@ -180,6 +193,7 @@ public sealed class WorkOrderService(
 
             await change(row, token);
             await slaClock.FollowAsync(row, token);
+            await recurrences.FollowAsync(row, token);
             row.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);

@@ -10,6 +10,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
@@ -775,6 +776,72 @@ internal sealed class TimeEntryConfiguration : IEntityTypeConfiguration<TimeEntr
     }
 }
 
+internal sealed class WorkOrderCommentConfiguration : IEntityTypeConfiguration<WorkOrderComment>
+{
+    public void Configure(EntityTypeBuilder<WorkOrderComment> builder)
+    {
+        builder.ToTable("work_order_comments", Schemas.Organization);
+        builder.Property(row => row.Text).HasMaxLength(Lengths.Comment);
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId, row.CreatedAt });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class RecurrenceConfiguration : IEntityTypeConfiguration<Recurrence>
+{
+    public void Configure(EntityTypeBuilder<Recurrence> builder)
+    {
+        builder.ToTable("work_order_recurrences", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_work_order_recurrences_every", "every BETWEEN 1 AND 365");
+            table.HasCheckConstraint("ck_work_order_recurrences_minute",
+                "(mode = 'Calendar') = (local_minute IS NOT NULL) AND local_minute BETWEEN 0 AND 1439");
+            table.HasCheckConstraint("ck_work_order_recurrences_next", "(next_on IS NULL) = (next_at IS NULL)");
+            table.HasCheckConstraint("ck_work_order_recurrences_end",
+                "(ended_at IS NULL) = (outcome IS NULL) AND (ended_at IS NULL OR next_at IS NULL)");
+        });
+        builder.Property(row => row.Mode).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Unit).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Outcome).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.HasIndex(row => new { row.TenantId, row.SourceId, row.Number }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.SourceId }).IsUnique().HasFilter("ended_at IS NULL");
+        builder.HasIndex(row => new { row.TenantId, row.LatestId });
+        builder.HasIndex(row => row.NextAt).HasFilter("next_at IS NOT NULL");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.SourceId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.LatestId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notification>
+{
+    public void Configure(EntityTypeBuilder<Notification> builder)
+    {
+        builder.ToTable("notifications", Schemas.Organization);
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.EventKey).HasMaxLength(Lengths.Key);
+        builder.HasIndex(row => new { row.TenantId, row.EventKey, row.UserId }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.UserId, row.CreatedAt });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class NotificationPreferenceConfiguration : IEntityTypeConfiguration<NotificationPreference>
+{
+    public void Configure(EntityTypeBuilder<NotificationPreference> builder)
+    {
+        builder.ToTable("notification_preferences", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.UserId });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrder>
 {
     public void Configure(EntityTypeBuilder<WorkOrder> builder)
@@ -807,6 +874,9 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
         builder.HasIndex(row => new { row.TenantId, row.Year, row.Sequence }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Status });
         builder.HasIndex(row => row.PostponedUntil).HasFilter("postponed_until IS NOT NULL");
+        builder.HasIndex(row => row.RemindAt).HasFilter("remind_at IS NOT NULL AND reminded_at IS NULL");
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.RecursFromId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(row => new { row.TenantId, row.CreatedBy });
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);

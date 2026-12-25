@@ -461,4 +461,96 @@ internal static class RowLevelSecurity
             USING (next_escalation_at IS NOT NULL);
         GRANT UPDATE (escalated_level, next_escalation_at) ON org.sla_periods TO proteofm_api, proteofm_worker;
         """;
+
+    /// <summary>
+    /// A comment never changes. A person reads and marks only their own notifications and keeps only their own
+    /// preferences. The worker writes the notifications, finds the reminders of every tenant and handles each one
+    /// inside its own tenant.
+    /// </summary>
+    public const string Notifications =
+        """
+        ALTER TABLE org.work_order_comments ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_comments FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_comments
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.work_order_comments TO proteofm_api;
+
+        ALTER TABLE org.notifications ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.notifications TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, UPDATE (read_at) ON org.notifications TO proteofm_api;
+        GRANT SELECT, INSERT ON org.notifications TO proteofm_worker;
+
+        ALTER TABLE org.notification_preferences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.notification_preferences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.notification_preferences TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.notification_preferences FOR SELECT TO proteofm_worker
+            USING (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (comments, mentions, overdue, status, email)
+            ON org.notification_preferences TO proteofm_api;
+        GRANT SELECT ON org.notification_preferences TO proteofm_worker;
+
+        CREATE POLICY worker_reminders ON org.work_orders FOR SELECT TO proteofm_worker
+            USING (remind_at IS NOT NULL AND reminded_at IS NULL);
+        GRANT UPDATE (remind_at, reminded_at) ON org.work_orders TO proteofm_api;
+        GRANT UPDATE (reminded_at) ON org.work_orders TO proteofm_worker;
+        GRANT SELECT ON org.team_members, org.department_members TO proteofm_worker;
+        GRANT INSERT ON platform.outbox TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// A version that no longer counts stays as it is. The worker reads the due rules of every organization, and makes
+    /// the work inside the organization of the rule. The clock of that work copies the escalation levels.
+    /// </summary>
+    public const string Recurrence =
+        """
+        ALTER TABLE org.work_order_recurrences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_recurrences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_recurrences
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_rules_in_force_change ON org.work_order_recurrences AS RESTRICTIVE FOR UPDATE
+            USING (ended_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.work_order_recurrences FOR SELECT TO proteofm_worker
+            USING (next_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (latest_id, next_on, next_at, ended_at, outcome)
+            ON org.work_order_recurrences TO proteofm_api;
+        GRANT SELECT, UPDATE (latest_id, next_on, next_at, ended_at, outcome)
+            ON org.work_order_recurrences TO proteofm_worker;
+
+        GRANT INSERT ON org.work_orders, org.sla_periods TO proteofm_worker;
+        GRANT SELECT, INSERT, UPDATE (last) ON org.work_order_counters TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, is_active) ON org.locations, org.assets, org.teams, org.departments
+            TO proteofm_worker;
+        GRANT SELECT ON org.escalation_rule_sets TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The worker notes the last day that was made. It leaves out a category out of use, and takes the present place of
+    /// an asset.
+    /// </summary>
+    public const string RecurrenceDays =
+        """
+        GRANT UPDATE (last_on) ON org.work_order_recurrences TO proteofm_worker;
+        GRANT SELECT (facility_id, location_id) ON org.assets TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, is_active) ON org.request_categories TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The worker checks again who sees a work order and writes its PDF. It reads the names that stand on the page,
+    /// and no more of those records.
+    /// </summary>
+    public const string PdfMail =
+        """
+        GRANT SELECT ON org.locations, org.location_nodes, org.team_members, org.department_members TO proteofm_worker;
+        GRANT SELECT (id, tenant_id, name) ON org.teams, org.departments, org.closure_codes, org.request_categories
+            TO proteofm_worker;
+        GRANT SELECT (id, tenant_id, key, name) ON org.work_types TO proteofm_worker;
+        GRANT SELECT (id, tenant_id, code, name) ON org.assets TO proteofm_worker;
+        """;
 }

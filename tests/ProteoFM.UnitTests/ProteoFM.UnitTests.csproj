@@ -4,6 +4,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="PdfPig" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/ProteoFM.Modules/ProteoFM.Modules.csproj" />
   </ItemGroup>
