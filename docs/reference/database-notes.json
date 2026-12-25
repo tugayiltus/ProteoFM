@@ -89,5 +89,10 @@
   "org.assets.installed_on": "A calendar day without a time zone, like the days of the warranty.",
   "org.assets.responsible_id": "A membership. It gives no right to take over work orders.",
   "org.asset_attribute_values": "One row for each asset and attribute. A change of the category never deletes one.",
-  "org.asset_attribute_values.value": "Numbers with a point, dates as yyyy-MM-dd, true or false."
+  "org.asset_attribute_values.value": "Numbers with a point, dates as yyyy-MM-dd, true or false.",
+  "org.files": "Photos and documents of assets, and the logo of the organization. The content is in the object store.",
+  "org.files.purpose": "`Asset` or `Logo`. An organization has at most one logo.",
+  "org.files.asset_id": "Set exactly when the purpose is `Asset`.",
+  "org.files.size": "The bytes that are stored. An image is encoded again, so it differs from the upload.",
+  "org.files.created_by": "The user who added the file. It has no foreign key, like in the audit log."
 }

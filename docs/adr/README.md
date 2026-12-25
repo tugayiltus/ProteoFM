@@ -18,5 +18,7 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0012](0012-api-contract.md) | One API contract with stable codes | accepted | 2026-12-24 |
 | [0013](0013-measurements-in-logs.md) | Measurements as log lines | accepted | 2026-12-25 |
 | [0014](0014-brand-ownership.md) | One manifest owns the brand | accepted | 2026-12-25 |
+| [0015](0015-object-storage-client.md) | Files in an S3 store, sent through the API | accepted | 2026-12-25 |
+| [0016](0016-images-with-skiasharp.md) | Images are decoded and encoded again with SkiaSharp | accepted | 2026-12-25 |
 
-Images (SkiaSharp), report export (OpenXML) and QR codes get their records with the cards that introduce them.
+Report export (OpenXML) and QR codes get their records with the cards that introduce them.

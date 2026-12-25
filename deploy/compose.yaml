@@ -16,6 +16,11 @@ x-database: &database
   Database__Host: database
   Database__Name: proteofm
 
+x-storage: &storage
+  Storage__ServiceUrl: http://storage:8333
+  Storage__Bucket: proteofm
+  Storage__CredentialsFile: /run/secrets/storage
+
 services:
   gateway:
     <<: *hardened
@@ -52,7 +57,7 @@ services:
     image: proteofm/api
     build: { context: .., dockerfile: deploy/app.Dockerfile, target: api }
     environment:
-      <<: *database
+      <<: [*database, *storage]
       Database__User: proteofm_api
       Database__PasswordFile: /run/secrets/database_api
       DataProtection__KeysPath: /keys
@@ -60,7 +65,7 @@ services:
       # "localhost" is the health check inside the container.
       AllowedHosts: ${PROTEOFM_DOMAIN};localhost
       Federation__TrustedCertificatesPath: ${DIRECTORY_CERTIFICATES:-}
-    secrets: [database_api]
+    secrets: [database_api, storage]
     volumes: ["keys:/keys", "${STATE}/certificates:/certificates:ro"]
     networks: [edge, data]
     depends_on:
@@ -76,12 +81,12 @@ services:
     image: proteofm/worker
     build: { context: .., dockerfile: deploy/app.Dockerfile, target: worker }
     environment:
-      <<: *database
+      <<: [*database, *storage]
       Database__User: proteofm_worker
       Database__PasswordFile: /run/secrets/database_worker
       DataProtection__KeysPath: /keys
       Worker__HeartbeatPath: /tmp/heartbeat
-    secrets: [database_worker]
+    secrets: [database_worker, storage]
     volumes: ["keys:/keys"]
     networks: [data, mail]
     depends_on:

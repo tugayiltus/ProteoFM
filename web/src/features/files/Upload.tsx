@@ -1,0 +1,40 @@
+import { Button } from '@astryxdesign/core/Button';
+import { FileInput } from '@astryxdesign/core/FileInput';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Done } from '../../shell/Done';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { MAX_FILE_SIZE } from './files';
+
+interface Props { label: string; help: string; accept: string; send: (file: File) => Promise<unknown> }
+
+/** Chooses one file and sends it. A file that was refused stays chosen, so that it can be sent again. */
+export function Upload({ label, help, accept, send }: Props) {
+  const { t } = useTranslation();
+  const [file, setFile] = useState<File | null>(null);
+  const upload = useMutation({ mutationFn: send, onSuccess: () => setFile(null) });
+  const choose = (chosen: File | File[] | null) => {
+    upload.reset();
+    setFile(Array.isArray(chosen) ? chosen[0] ?? null : chosen);
+  };
+  return (
+    <VStack gap={3}>
+      <ProblemBanner error={upload.error} />
+      {upload.isSuccess && <Done text={t('files.saved')} />}
+      <FileInput
+        label={label}
+        description={help}
+        accept={accept}
+        maxSize={MAX_FILE_SIZE}
+        value={file}
+        onChange={choose}
+        isDisabled={upload.isPending}
+      />
+      <HStack>
+        <Button label={t('files.upload')} isDisabled={!file} isLoading={upload.isPending} onClick={() => file && upload.mutate(file)} />
+      </HStack>
+    </VStack>
+  );
+}

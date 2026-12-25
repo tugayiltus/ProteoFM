@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -36,6 +37,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<AttributeDefinition> AttributeDefinitions => Set<AttributeDefinition>();
 
     public DbSet<AssetAttributeValue> AssetAttributeValues => Set<AssetAttributeValue>();
+
+    public DbSet<StoredFile> Files => Set<StoredFile>();
 
     public DbSet<Invitation> Invitations => Set<Invitation>();
 

@@ -74,7 +74,8 @@
     "categories": "Anlagenkategorien",
     "invitations": "Einladungen",
     "joinRequests": "Beitrittsanfragen",
-    "assets": "Anlagen"
+    "assets": "Anlagen",
+    "organization": "Organisation"
   },
   "home": {
     "title": "Übersicht",
@@ -83,7 +84,8 @@
     "next": "Ihr Konto",
     "profileHint": "Legen Sie Name, Sprache und Zeitzone fest.",
     "securityHint": "Ändern Sie Ihr Passwort und schalten Sie die Anmeldung in zwei Schritten ein.",
-    "authenticationHint": "Verbinden Sie die Organisation mit ihrem eigenen Verzeichnis oder Identitätsanbieter."
+    "authenticationHint": "Verbinden Sie die Organisation mit ihrem eigenen Verzeichnis oder Identitätsanbieter.",
+    "organizationHint": "Legen Sie Name, Logo, Sprache und Zeitzone der Organisation fest."
   },
   "menu": {
     "title": "Menü"
@@ -621,7 +623,11 @@
     "join_facility_inactive": "Der Standort dieser Anfrage ist inaktiv. Lehnen Sie die Anfrage ab.",
     "join_invalid": "Dieser Link ist nicht mehr gültig. Bitten Sie um einen neuen.",
     "join_not_found": "Das gibt es nicht, oder Sie dürfen es nicht sehen.",
-    "join_pending": "Sie haben den Beitritt schon angefragt. Die Administration entscheidet darüber."
+    "join_pending": "Sie haben den Beitritt schon angefragt. Die Administration entscheidet darüber.",
+    "file_dimensions": "Dieses Bild ist zu groß. Möglich sind höchstens 50 Megapixel.",
+    "file_too_large": "Diese Datei ist zu groß. Möglich sind höchstens 20 MB.",
+    "file_type": "Diese Datei kann nicht verwendet werden. Wählen Sie ein JPEG-, PNG- oder WebP-Bild oder ein PDF-Dokument.",
+    "storage_unavailable": "Dateien sind im Moment nicht verfügbar. Versuchen Sie es später erneut."
   },
   "assets": {
     "title": "Anlagen",
@@ -698,6 +704,46 @@
     "created": "Angelegt",
     "updated": "Karte geändert",
     "statusChanged": "Zustand geändert",
-    "deactivated": "Außer Betrieb genommen"
+    "deactivated": "Außer Betrieb genommen",
+    "files": "Dateien",
+    "fileAdded": "Datei hinzugefügt",
+    "fileDeleted": "Datei gelöscht"
+  },
+  "files": {
+    "choose": "Foto oder Dokument",
+    "help": "JPEG, PNG, WebP oder PDF, höchstens {{size}}. Orte und andere verborgene Angaben werden aus Fotos entfernt.",
+    "upload": "Hochladen",
+    "saved": "Die Datei ist gespeichert.",
+    "none": "Noch keine Dateien",
+    "name": "Datei",
+    "size": "Größe",
+    "by": "Hinzugefügt von",
+    "delete": "{{name}} löschen",
+    "question": "Die Datei wird für alle gelöscht. Das lässt sich nicht rückgängig machen."
+  },
+  "organization": {
+    "title": "Organisation",
+    "general": "Name",
+    "generalHelp": "Der Name steht in der Navigation und in Nachrichten.",
+    "name": "Name",
+    "slug": "Kurzname",
+    "slugHelp": "Er wird bei der Anmeldung eingegeben und lässt sich nicht ändern.",
+    "regional": "Sprache und Zeitzone",
+    "regionalHelp": "Sie gelten für alle, die nichts Eigenes gewählt haben.",
+    "logo": "Logo",
+    "logoHelp": "JPEG, PNG oder WebP, höchstens {{size}}.",
+    "logoWhere": "Das Logo steht in der Navigation neben dem Namen.",
+    "currentLogo": "Aktuelles Logo",
+    "removeLogo": "Logo entfernen",
+    "removeQuestion": "Die Navigation zeigt wieder das allgemeine Symbol.",
+    "steps": "Erste Schritte",
+    "stepsHelp": "Was eine neue Organisation braucht, bevor die Arbeit beginnt.",
+    "done": "Erledigt",
+    "open": "Offen",
+    "Logo": "Logo hinzufügen",
+    "Locations": "Standorte hinzufügen",
+    "Members": "Mitglieder einladen",
+    "Categories": "Anlagenkategorien hinzufügen",
+    "Assets": "Anlagen hinzufügen"
   }
 }

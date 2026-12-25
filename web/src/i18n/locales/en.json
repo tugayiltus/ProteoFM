@@ -74,7 +74,8 @@
     "categories": "Asset categories",
     "invitations": "Invitations",
     "joinRequests": "Requests to join",
-    "assets": "Assets"
+    "assets": "Assets",
+    "organization": "Organization"
   },
   "home": {
     "title": "Overview",
@@ -83,7 +84,8 @@
     "next": "Your account",
     "profileHint": "Set your name, language and time zone.",
     "securityHint": "Change your password and turn on two-step sign-in.",
-    "authenticationHint": "Connect the organization to its own directory or identity provider."
+    "authenticationHint": "Connect the organization to its own directory or identity provider.",
+    "organizationHint": "Set the name, logo, language and time zone of the organization."
   },
   "menu": {
     "title": "Menu"
@@ -621,7 +623,11 @@
     "join_facility_inactive": "The site of this request is inactive. Reject the request.",
     "join_invalid": "This link is not valid any more. Ask for a new one.",
     "join_not_found": "This does not exist, or you may not see it.",
-    "join_pending": "You have already asked to join. An administrator will decide."
+    "join_pending": "You have already asked to join. An administrator will decide.",
+    "file_dimensions": "This image is too large. At most 50 megapixels are possible.",
+    "file_too_large": "This file is too large. At most 20 MB are possible.",
+    "file_type": "This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document.",
+    "storage_unavailable": "Files are not available at the moment. Try again later."
   },
   "assets": {
     "title": "Assets",
@@ -698,6 +704,46 @@
     "created": "Created",
     "updated": "Card changed",
     "statusChanged": "Status changed",
-    "deactivated": "Taken out of use"
+    "deactivated": "Taken out of use",
+    "files": "Files",
+    "fileAdded": "File added",
+    "fileDeleted": "File deleted"
+  },
+  "files": {
+    "choose": "Photo or document",
+    "help": "JPEG, PNG, WebP or PDF, at most {{size}}. Places and other hidden details are removed from photos.",
+    "upload": "Upload",
+    "saved": "The file is saved.",
+    "none": "No files yet",
+    "name": "File",
+    "size": "Size",
+    "by": "Added by",
+    "delete": "Delete {{name}}",
+    "question": "The file is deleted for everybody. This cannot be undone."
+  },
+  "organization": {
+    "title": "Organization",
+    "general": "Name",
+    "generalHelp": "People see the name in the navigation and in messages.",
+    "name": "Name",
+    "slug": "Short name",
+    "slugHelp": "People type it at the sign-in. It cannot be changed.",
+    "regional": "Language and time zone",
+    "regionalHelp": "They apply to everybody who has not chosen their own.",
+    "logo": "Logo",
+    "logoHelp": "JPEG, PNG or WebP, at most {{size}}.",
+    "logoWhere": "The logo stands beside the name in the navigation.",
+    "currentLogo": "Current logo",
+    "removeLogo": "Remove the logo",
+    "removeQuestion": "The navigation shows the general symbol again.",
+    "steps": "First steps",
+    "stepsHelp": "What a new organization needs before the work starts.",
+    "done": "Done",
+    "open": "Open",
+    "Logo": "Add a logo",
+    "Locations": "Add the locations",
+    "Members": "Invite the members",
+    "Categories": "Add asset categories",
+    "Assets": "Add the assets"
   }
 }

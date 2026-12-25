@@ -189,11 +189,14 @@ connection shows.
 
 ## `/assets/:id` One asset
 
-- **Sections:** technical data, service and warranty, parts, history. The open one stands in the address.
-- **Who:** editing, copying, adding a part, the operating status and taking out of use need `ManageAssets` in the site.
+- **Sections:** technical data, service and warranty, parts, files, history. The open one stands in the address.
+- **Files:** JPEG, PNG, WebP and PDF up to 20 MB. Photos have a preview. A file is always downloaded, never opened as a
+  page. A file that was refused stays chosen, so that it can be sent again. Deleting asks first.
+- **Who:** editing, copying, adding a part, the operating status, taking out of use, and adding or deleting a file need
+  `ManageAssets` in the site.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
   an asset out of use cannot change.
-- **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
+- **Tests:** `assets.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/new` New asset, `/assets/:id/edit` Edit an asset
 
@@ -208,6 +211,15 @@ connection shows.
 - **Unsaved choice:** leaving a changed form asks first. When another person changed the asset meanwhile, saving is refused
   and the current version can be loaded.
 - **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
+
+## `/admin/organization` Organization
+
+- **Who:** `ManageOrgSettings`. Every member sees the name and the logo in the navigation.
+- **Settings:** name, language and time zone. The language and the time zone apply to people who have not chosen their
+  own. The short name cannot change. A change by somebody else in the meantime is not overwritten.
+- **Logo:** JPEG, PNG or WebP up to 20 MB. A new one replaces the one before.
+- **First steps:** logo, locations, members, categories and assets, each with a link and whether it is done.
+- **Tests:** `organization.test.tsx`, `files.spec.ts`, `screens.spec.ts`, and the installation test for the logo.
 
 ## `/admin/categories`
 

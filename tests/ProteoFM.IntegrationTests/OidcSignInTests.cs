@@ -559,8 +559,10 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         var invited = await new OrganizationClient(admin, right).PostAsync(
             "invitations", new { email, grants = new[] { new { role = nameof(Role.Requester), facilityId = right.FacilityId } } });
         var code = $"{Guid.NewGuid()}";
+
+        // The new version makes the waiting mail outdated. Otherwise the worker of another test could change the code.
         await right.ExecuteAsync(
-            "UPDATE identity.invitations SET code_hash = $1 WHERE id = $2",
+            "UPDATE identity.invitations SET code_hash = $1, version = version + 1 WHERE id = $2",
             SHA256.HashData(Encoding.UTF8.GetBytes(code)), invited.Id);
         var answer = new { code };
 

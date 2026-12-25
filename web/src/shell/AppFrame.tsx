@@ -10,8 +10,11 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { useSession, type Account } from '../api/session';
+import { OrganizationLogo } from './OrganizationLogo';
 import { ProblemBanner } from './ProblemBanner';
 import { navigationFor } from './navigation';
+
+const LOGO_SIZE = 32;
 
 /** The side navigation around every page of a signed-in person. */
 export function AppFrame({ account, children }: { account: Account; children: ReactNode }) {
@@ -29,7 +32,9 @@ export function AppFrame({ account, children }: { account: Account; children: Re
             <SideNavHeading
               heading={account.organization.name}
               headingHref="/"
-              icon={<NavIcon icon={<Icon icon={BuildingOffice2Icon} size="sm" />} />}
+              icon={account.logoId
+                ? <OrganizationLogo organizationId={account.organization.id} logoId={account.logoId} size={LOGO_SIZE} />
+                : <NavIcon icon={<Icon icon={BuildingOffice2Icon} size="sm" />} />}
             />
           }
           footer={

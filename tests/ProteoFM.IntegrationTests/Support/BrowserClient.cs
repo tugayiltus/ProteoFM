@@ -91,7 +91,7 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
             request.Headers.Add("Idempotency-Key", idempotencyKey);
         }
 
-        request.Content = body is null ? null : JsonContent.Create(body);
+        request.Content = body is null ? null : body as HttpContent ?? JsonContent.Create(body);
         var response = await http.SendAsync(request, Token);
         if (response.Headers.TryGetValues("Set-Cookie", out var values))
         {

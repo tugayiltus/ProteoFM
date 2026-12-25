@@ -1,5 +1,5 @@
 import {
-  Bars3Icon, BuildingOffice2Icon, CubeIcon, EnvelopeIcon, HomeIcon, IdentificationIcon, KeyIcon, MapPinIcon, QrCodeIcon, RectangleGroupIcon, ShieldCheckIcon,
+  Bars3Icon, BuildingOffice2Icon, Cog6ToothIcon, CubeIcon, EnvelopeIcon, HomeIcon, IdentificationIcon, KeyIcon, MapPinIcon, QrCodeIcon, RectangleGroupIcon, ShieldCheckIcon,
   TagIcon, UserCircleIcon, UserGroupIcon, UsersIcon,
 } from '@heroicons/react/24/outline';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
@@ -53,6 +53,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
   }
 
   if (isAllowed(account, 'ManageOrgSettings')) {
+    administration.push({ href: '/admin/organization', text: 'organization', icon: Cog6ToothIcon });
     administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });
   }
 

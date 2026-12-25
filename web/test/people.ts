@@ -13,6 +13,7 @@ export function account(more: Partial<Account> = {}): Account {
     organizations: [NORTH],
     permissions: [],
     provider: null,
+    logoId: null,
     ...more,
   };
 }

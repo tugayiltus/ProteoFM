@@ -48,6 +48,8 @@ erDiagram
   identity_memberships ||--o{ org_departments : ""
   platform_tenants ||--o{ org_departments : ""
   platform_tenants ||--o{ org_facilities : ""
+  org_assets ||--o{ org_files : ""
+  platform_tenants ||--o{ org_files : ""
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
   identity_memberships ||--o{ org_team_members : ""
@@ -546,6 +548,28 @@ API: read, add, change. Worker: read.
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 | `is_active` | boolean | no | An inactive site keeps its history but takes no new entries. |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.files
+
+Photos and documents of assets, and the logo of the organization. The content is in the object store.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `purpose` | character varying(50) | no | `Asset` or `Logo`. An organization has at most one logo. |
+| `asset_id` | uuid | yes | Set exactly when the purpose is `Asset`. |
+| `name` | character varying(205) | no |  |
+| `content_type` | character varying(50) | no |  |
+| `size` | bigint | no | The bytes that are stored. An image is encoded again, so it differs from the upload. |
+| `created_by` | uuid | no | The user who added the file. It has no foreign key, like in the audit log. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
 
 `tenant_id` refers to `platform.tenants`.
 

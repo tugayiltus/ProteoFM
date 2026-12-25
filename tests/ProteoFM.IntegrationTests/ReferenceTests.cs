@@ -148,6 +148,8 @@ public sealed partial class ReferenceTests(DatabaseFixture database)
             ["NotFound"] = "404",
             ["Conflict"] = "409",
             ["Mismatch"] = "422",
+            ["TooLarge"] = "413",
+            ["Unavailable"] = "503",
         };
         var sources = SourceFolders
             .SelectMany(folder => Directory.EnumerateFiles(

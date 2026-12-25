@@ -32,6 +32,8 @@ internal sealed class RejectionHandler : IExceptionHandler
                 RejectionKind.Mismatch => StatusCodes.Status422UnprocessableEntity,
                 RejectionKind.Forbidden => StatusCodes.Status403Forbidden,
                 RejectionKind.NotFound => StatusCodes.Status404NotFound,
+                RejectionKind.TooLarge => StatusCodes.Status413PayloadTooLarge,
+                RejectionKind.Unavailable => StatusCodes.Status503ServiceUnavailable,
                 _ => StatusCodes.Status400BadRequest,
             },
             extensions: extensions).ExecuteAsync(httpContext);

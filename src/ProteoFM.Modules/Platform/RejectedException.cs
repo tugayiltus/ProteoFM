@@ -7,6 +7,10 @@ public enum RejectionKind
     Mismatch,
     Forbidden,
     NotFound,
+    TooLarge,
+
+    /// <summary>Something that the server needs is out of order. The same request can succeed later.</summary>
+    Unavailable,
 }
 
 /// <summary>Refuses a request and rolls its transaction back. The code is part of the API contract.</summary>

@@ -45,7 +45,9 @@ export class FakeApi {
     const path = url.pathname.replace(API, '');
     const route = `${request.method} ${path}`;
     const text = await request.text();
-    const body: unknown = text === '' ? undefined : JSON.parse(text);
+    const type = request.headers.get('Content-Type');
+    // A file is sent as it is. Its text and type are enough to recognize it.
+    const body: unknown = text === '' ? undefined : type === 'application/json' ? JSON.parse(text) : { type, text };
     this.calls.push({ route, query: url.search.slice(1), body, headers: request.headers });
     const handler = this.routes.get(route);
     if (!handler) {

@@ -81,7 +81,19 @@ http://{$PROTEOFM_DOMAIN} {
 	}
 
 	handle /api/* {
-		request_body {
+		# A file has at most 20 MB. The API checks that too, and this is a little more so that the API can answer.
+		@upload {
+			method POST
+			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|settings/logo)/*$
+		}
+		@other not {
+			method POST
+			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|settings/logo)/*$
+		}
+		request_body @upload {
+			max_size 21MB
+		}
+		request_body @other {
 			max_size 1MB
 		}
 		reverse_proxy api:8080
@@ -103,6 +115,10 @@ http://{$PROTEOFM_DOMAIN} {
 		}
 	}
 
+	handle_errors 413 {
+		header Content-Type application/problem+json
+		respond `{"status":413,"title":"Content Too Large","code":"file.too_large"}`
+	}
 	handle_errors 429 {
 		header Content-Type application/problem+json
 		respond `{"status":429,"title":"Too Many Requests","code":"rate_limited"}`

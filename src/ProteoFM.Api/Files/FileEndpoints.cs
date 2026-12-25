@@ -1,0 +1,102 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using ProteoFM.Api.Auth;
+using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Api.Files;
+
+/// <summary>The body of an upload is the file itself. Its name is in the query and its type in the header.</summary>
+internal static class FileEndpoints
+{
+    private const string AnyType = "application/octet-stream";
+
+    // The service refuses the types it does not know, with a code that the pages can explain.
+    private const string EveryType = "*/*";
+
+    public static void MapFiles(this IEndpointRouteBuilder organization)
+    {
+        var assetFiles = organization.MapGroup("/assets/{id:guid}/files");
+        assetFiles.MapGet("", ListAsync).WithName("ListAssetFiles");
+        assetFiles.MapPost("", UploadAsync).WithName("UploadAssetFile")
+            .Accepts<Stream>(EveryType);
+        var files = organization.MapGroup("/files/{id:guid}");
+        files.MapGet("/content", ReadContentAsync).WithName("GetFileContent")
+            .Produces<Stream>(StatusCodes.Status200OK, AnyType);
+        files.MapGet("/thumbnail", ReadThumbnailAsync).WithName("GetFileThumbnail")
+            .Produces<Stream>(StatusCodes.Status200OK, AnyType);
+        files.MapDelete("", DeleteAsync).WithName("DeleteFile");
+        organization.MapPost("/settings/logo", UploadLogoAsync).WithName("UploadOrganizationLogo")
+            .Accepts<Stream>(EveryType);
+        organization.MapGet("/settings/logo", ReadLogoAsync).WithName("GetOrganizationLogo")
+            .Produces<Stream>(StatusCodes.Status200OK, AnyType);
+    }
+
+    private static async Task<Ok<Page<FileItem>>> ListAsync(
+        Guid id, HttpContext http, FileService files, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await files.ListForAssetAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<FileItem>> UploadAsync(
+        Guid id, string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var root = $"/api/v1/orgs/{session.TenantId}";
+        var created = await files.AddToAssetAsync(
+            session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadAssetFile:{id}", name),
+            $"{root}/assets/{id}/files", cancellationToken);
+        return TypedResults.Created($"{root}/files/{created.Id}/content", created);
+    }
+
+    private static async Task<Created<FileItem>> UploadLogoAsync(
+        string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var location = $"/api/v1/orgs/{session.TenantId}/settings/logo";
+        return TypedResults.Created(location, await files.SetLogoAsync(
+            session, ReadUpload(http.Request, name), ReadKey(http.Request, "UploadOrganizationLogo", name), location,
+            cancellationToken));
+    }
+
+    private static async Task<FileStreamHttpResult> ReadContentAsync(
+        Guid id, HttpContext http, FileService files, CancellationToken cancellationToken) =>
+        Send(http, await files.OpenAsync(http.GetSession(), id, isThumbnail: false, cancellationToken));
+
+    private static async Task<FileStreamHttpResult> ReadThumbnailAsync(
+        Guid id, HttpContext http, FileService files, CancellationToken cancellationToken) =>
+        Send(http, await files.OpenAsync(http.GetSession(), id, isThumbnail: true, cancellationToken));
+
+    private static async Task<FileStreamHttpResult> ReadLogoAsync(
+        HttpContext http, FileService files, CancellationToken cancellationToken) =>
+        Send(http, await files.OpenLogoAsync(http.GetSession(), cancellationToken));
+
+    private static async Task<NoContent> DeleteAsync(
+        Guid id, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        await files.DeleteAsync(http.GetSession(), id, cancellationToken);
+        return TypedResults.NoContent();
+    }
+
+    private static Upload ReadUpload(HttpRequest request, string name)
+    {
+        // The service counts too, because a body can come without its length.
+        return request.ContentLength > FileService.LargestSize
+            ? throw new RejectedException(RejectionKind.TooLarge, "file.too_large")
+            : new Upload(name, request.ContentType, request.Body);
+    }
+
+    // The key is checked against the description of the file. Its content is too large to read twice.
+    private static WriteKey? ReadKey(HttpRequest request, string operation, string name) =>
+        WriteKeys.Read(request, operation, new { name, request.ContentType, request.ContentLength });
+
+    /// <summary>
+    /// Always a download, so a file never runs as a page of this address, and never kept by the browser, so every
+    /// view asks for the rights again.
+    /// </summary>
+    private static FileStreamHttpResult Send(HttpContext http, FileContent file)
+    {
+        http.Response.Headers.CacheControl = "private, no-store";
+        http.Response.Headers.XContentTypeOptions = "nosniff";
+        return TypedResults.Stream(file.Content, file.ContentType, file.Name);
+    }
+}

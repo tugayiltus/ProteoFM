@@ -39,6 +39,7 @@ export const routes: RouteObject[] = [
           { path: '/assets/:id', lazy: page(() => import('./features/assets/AssetPage')) },
           { path: '/assets/:id/edit', lazy: page(() => import('./features/assets/EditAssetPage')) },
           { path: '/profile', lazy: page(() => import('./features/profile/ProfilePage')) },
+          { path: '/admin/organization', lazy: page(() => import('./features/organization/OrganizationPage')) },
           { path: '/admin/authentication', lazy: page(() => import('./features/admin/AuthenticationPage')) },
           { path: '/admin/members', lazy: page(() => import('./features/members/MembersPage')) },
           { path: '/admin/roles', lazy: page(() => import('./features/members/RolesPage')) },

@@ -74,7 +74,8 @@
     "categories": "Catégories d’équipements",
     "invitations": "Invitations",
     "joinRequests": "Demandes d’adhésion",
-    "assets": "Équipements"
+    "assets": "Équipements",
+    "organization": "Organisation"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -83,7 +84,8 @@
     "next": "Votre compte",
     "profileHint": "Réglez votre nom, votre langue et votre fuseau horaire.",
     "securityHint": "Changez votre mot de passe et activez la connexion en deux étapes.",
-    "authenticationHint": "Reliez l’organisation à son annuaire ou à son fournisseur d’identité."
+    "authenticationHint": "Reliez l’organisation à son annuaire ou à son fournisseur d’identité.",
+    "organizationHint": "Définissez le nom, le logo, la langue et le fuseau horaire de l’organisation."
   },
   "menu": {
     "title": "Menu"
@@ -626,7 +628,11 @@
     "join_facility_inactive": "Le site de cette demande est inactif. Refusez la demande.",
     "join_invalid": "Ce lien n’est plus valable. Demandez-en un nouveau.",
     "join_not_found": "Cela n’existe pas, ou vous ne pouvez pas le voir.",
-    "join_pending": "Vous avez déjà demandé à rejoindre. Un administrateur décidera."
+    "join_pending": "Vous avez déjà demandé à rejoindre. Un administrateur décidera.",
+    "file_dimensions": "Cette image est trop grande. Le maximum est de 50 mégapixels.",
+    "file_too_large": "Ce fichier est trop volumineux. Le maximum est de 20 Mo.",
+    "file_type": "Ce fichier ne peut pas être utilisé. Choisissez une image JPEG, PNG ou WebP ou un document PDF.",
+    "storage_unavailable": "Les fichiers ne sont pas disponibles pour le moment. Réessayez plus tard."
   },
   "assets": {
     "title": "Équipements",
@@ -704,6 +710,46 @@
     "updated": "Fiche modifiée",
     "statusChanged": "État modifié",
     "deactivated": "Mis hors service",
-    "partsFirst_many": "{{count}} éléments actifs doivent d’abord être mis hors service."
+    "partsFirst_many": "{{count}} éléments actifs doivent d’abord être mis hors service.",
+    "files": "Fichiers",
+    "fileAdded": "Fichier ajouté",
+    "fileDeleted": "Fichier supprimé"
+  },
+  "files": {
+    "choose": "Photo ou document",
+    "help": "JPEG, PNG, WebP ou PDF, {{size}} au maximum. Les lieux et autres données cachées sont retirés des photos.",
+    "upload": "Envoyer",
+    "saved": "Le fichier est enregistré.",
+    "none": "Aucun fichier pour le moment",
+    "name": "Fichier",
+    "size": "Taille",
+    "by": "Ajouté par",
+    "delete": "Supprimer {{name}}",
+    "question": "Le fichier est supprimé pour tout le monde. Cette action est définitive."
+  },
+  "organization": {
+    "title": "Organisation",
+    "general": "Nom",
+    "generalHelp": "Le nom apparaît dans la navigation et dans les messages.",
+    "name": "Nom",
+    "slug": "Nom court",
+    "slugHelp": "Il est saisi à la connexion. Il ne peut pas être modifié.",
+    "regional": "Langue et fuseau horaire",
+    "regionalHelp": "Ils s’appliquent à toutes les personnes qui n’ont rien choisi.",
+    "logo": "Logo",
+    "logoHelp": "JPEG, PNG ou WebP, {{size}} au maximum.",
+    "logoWhere": "Le logo se trouve à côté du nom dans la navigation.",
+    "currentLogo": "Logo actuel",
+    "removeLogo": "Retirer le logo",
+    "removeQuestion": "La navigation affiche de nouveau le symbole général.",
+    "steps": "Premières étapes",
+    "stepsHelp": "Ce dont une nouvelle organisation a besoin avant de commencer.",
+    "done": "Terminé",
+    "open": "À faire",
+    "Logo": "Ajouter un logo",
+    "Locations": "Ajouter les lieux",
+    "Members": "Inviter les membres",
+    "Categories": "Ajouter des catégories d’équipements",
+    "Assets": "Ajouter les équipements"
   }
 }

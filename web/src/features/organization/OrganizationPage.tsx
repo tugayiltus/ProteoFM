@@ -1,0 +1,174 @@
+import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { Selector } from '@astryxdesign/core/Selector';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { api, unwrap } from '../../api/client';
+import { accountKey, isConflict } from '../../api/queries';
+import type { components } from '../../api/schema';
+import { LOCALES } from '../../i18n';
+import { ConfirmButton } from '../../shell/ConfirmButton';
+import { Done } from '../../shell/Done';
+import { OrganizationLogo } from '../../shell/OrganizationLogo';
+import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SettingsGroup } from '../../shell/SettingsGroup';
+import { useForm } from '../../shell/useForm';
+import { useSignedIn } from '../../shell/useSignedIn';
+import { Upload } from '../files/Upload';
+import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, useFileSize } from '../files/files';
+
+type Settings = components['schemas']['OrganizationSettings'];
+type Step = components['schemas']['SetupStep'];
+
+const LOGO_SIZE = 96;
+
+/** Where a step is done. The logo is on this page. */
+const STEP_PAGES: Record<Step, string | undefined> = {
+  Logo: undefined, Locations: '/locations', Members: '/admin/invitations', Categories: '/admin/categories', Assets: '/assets',
+};
+
+const settingsKey = (orgId: string) => ['orgs', orgId, 'settings'] as const;
+const stepsKey = (orgId: string) => ['orgs', orgId, 'setup-steps'] as const;
+
+const useOrgId = () => useSignedIn().organization.id;
+
+/** Reads the settings again, and the name and the logo in the frame of the app with them. */
+function useRefresh() {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  return () => Promise.all([
+    client.invalidateQueries({ queryKey: settingsKey(orgId) }),
+    client.invalidateQueries({ queryKey: stepsKey(orgId) }),
+    client.invalidateQueries({ queryKey: accountKey }),
+  ]);
+}
+
+function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () => void }) {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const refresh = useRefresh();
+  const form = useForm({
+    initial: { name: settings.name, defaultLocale: settings.defaultLocale, timeZone: settings.timeZone },
+    required: ['name'],
+    submit: async (values) => {
+      await unwrap(api.PUT('/api/v1/orgs/{orgId}/settings', {
+        params: { path: { orgId } }, body: { ...values, name: values.name.trim(), version: settings.version },
+      }));
+      onSaved();
+      await refresh();
+    },
+  });
+  const reload = <Button label={t('common.reload')} onClick={() => void refresh()} />;
+  return (
+    <form {...form.formProps}>
+      <VStack gap={6}>
+        <ProblemBanner error={form.error} endContent={isConflict(form.error) ? reload : undefined} />
+        <SettingsGroup title={t('organization.general')} help={t('organization.generalHelp')}>
+          <TextInput {...form.field('name')} label={t('organization.name')} />
+          <TextInput
+            label={t('organization.slug')} value={settings.slug} description={t('organization.slugHelp')} onChange={() => undefined} isReadOnly
+          />
+        </SettingsGroup>
+        <SettingsGroup title={t('organization.regional')} help={t('organization.regionalHelp')}>
+          <Selector
+            {...form.field('defaultLocale')}
+            label={t('language.label')}
+            options={LOCALES.map((value) => ({ value, label: t(`language.${value}`) }))}
+          />
+          <Selector
+            {...form.field('timeZone')}
+            label={t('field.timeZone')}
+            hasSearch
+            options={[...new Set([settings.timeZone, ...Intl.supportedValuesOf('timeZone')])]}
+          />
+        </SettingsGroup>
+        <HStack><Button label={t('common.save')} type="submit" variant="primary" isLoading={form.isPending} /></HStack>
+      </VStack>
+    </form>
+  );
+}
+
+function Logo({ logoId }: { logoId: string | null }) {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const refresh = useRefresh();
+  const writeSize = useFileSize();
+  const send = (file: File) => unwrap(api.POST('/api/v1/orgs/{orgId}/settings/logo', {
+    params: { path: { orgId }, query: { name: file.name } }, ...fileBody(file),
+  })).finally(refresh);
+  const remove = (id: string) => unwrap(api.DELETE('/api/v1/orgs/{orgId}/files/{id}', { params: { path: { orgId, id } } })).finally(refresh);
+  return (
+    <SettingsGroup title={t('organization.logo')} help={t('organization.logoWhere')}>
+      {logoId && <OrganizationLogo organizationId={orgId} logoId={logoId} size={LOGO_SIZE} alt={t('organization.currentLogo')} />}
+      <Upload
+        label={t('organization.logo')} help={t('organization.logoHelp', { size: writeSize(MAX_FILE_SIZE) })} accept={IMAGE_TYPES} send={send}
+      />
+      {logoId && (
+        <HStack>
+          <ConfirmButton label={t('organization.removeLogo')} question={t('organization.removeQuestion')} onConfirm={() => remove(logoId)} />
+        </HStack>
+      )}
+    </SettingsGroup>
+  );
+}
+
+function SetupSteps() {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const { data, error } = useQuery({
+    queryKey: stepsKey(orgId),
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/settings/setup-steps', { params: { path: { orgId } } })),
+  });
+  return (
+    <VStack gap={2}>
+      <Heading level={3} accessibilityLevel={2}>{t('organization.steps')}</Heading>
+      <Text type="supporting" color="secondary">{t('organization.stepsHelp')}</Text>
+      <ProblemBanner error={error} />
+      {data && (
+        <List aria-label={t('organization.steps')} hasDividers>
+          {data.map(({ step, isDone }) => (
+            <ListItem
+              key={step}
+              label={t(`organization.${step}`)}
+              href={STEP_PAGES[step]}
+              endContent={<Badge variant={isDone ? 'success' : 'neutral'} label={t(isDone ? 'organization.done' : 'organization.open')} />}
+            />
+          ))}
+        </List>
+      )}
+    </VStack>
+  );
+}
+
+/** The name, logo, language and time zone of the organization, and what is left to set up. */
+export default function OrganizationPage() {
+  const { t } = useTranslation();
+  const orgId = useOrgId();
+  const [savedVersion, setSavedVersion] = useState<number>();
+  const { data: settings, error } = useQuery({
+    queryKey: settingsKey(orgId),
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/settings', { params: { path: { orgId } } })),
+  });
+  return (
+    <Page title={t('organization.title')}>
+      <ProblemBanner error={error} />
+      {!settings && !error && <Spinner label={t('common.loading')} />}
+      {settings && (
+        <>
+          <SetupSteps />
+          {savedVersion !== undefined && savedVersion !== settings.version && <Done text={t('common.saved')} />}
+          <SettingsForm key={settings.version} settings={settings} onSaved={() => setSavedVersion(settings.version)} />
+          <Logo logoId={settings.logoId} />
+        </>
+      )}
+    </Page>
+  );
+}

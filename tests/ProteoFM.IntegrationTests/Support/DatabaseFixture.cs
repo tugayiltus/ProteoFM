@@ -45,9 +45,9 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     public Dictionary<string, string?> OwnerSettings => SettingsFor("proteofm_owner", ownerPassword);
 
-    public Dictionary<string, string?> ApiSettings => SettingsFor("proteofm_api", apiPassword);
+    public Dictionary<string, string?> ApiSettings => ProcessSettingsFor("proteofm_api", apiPassword);
 
-    public Dictionary<string, string?> WorkerSettings => SettingsFor("proteofm_worker", workerPassword);
+    public Dictionary<string, string?> WorkerSettings => ProcessSettingsFor("proteofm_worker", workerPassword);
 
     public async ValueTask InitializeAsync()
     {
@@ -69,6 +69,10 @@ public sealed class DatabaseFixture : IAsyncLifetime
     }
 
     private static string RandomPassword() => Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+
+    // The API and the worker do not start without a store, even in a test that has no files.
+    private Dictionary<string, string?> ProcessSettingsFor(string user, string password) =>
+        new(SettingsFor(user, password).Concat(StorageFixture.Unreachable));
 
     private Dictionary<string, string?> SettingsFor(string role, string password) => new()
     {

@@ -74,7 +74,8 @@
     "categories": "Categorías de activos",
     "invitations": "Invitaciones",
     "joinRequests": "Solicitudes de ingreso",
-    "assets": "Activos"
+    "assets": "Activos",
+    "organization": "Organización"
   },
   "home": {
     "title": "Resumen",
@@ -83,7 +84,8 @@
     "next": "Su cuenta",
     "profileHint": "Ajuste su nombre, idioma y zona horaria.",
     "securityHint": "Cambie su contraseña y active el acceso en dos pasos.",
-    "authenticationHint": "Conecte la organización con su propio directorio o proveedor de identidad."
+    "authenticationHint": "Conecte la organización con su propio directorio o proveedor de identidad.",
+    "organizationHint": "Defina el nombre, el logotipo, el idioma y la zona horaria de la organización."
   },
   "menu": {
     "title": "Menú"
@@ -626,7 +628,11 @@
     "join_facility_inactive": "El centro de esta solicitud está inactivo. Rechace la solicitud.",
     "join_invalid": "Este enlace ya no es válido. Pida uno nuevo.",
     "join_not_found": "Esto no existe o no puede verlo.",
-    "join_pending": "Ya ha solicitado el ingreso. Un administrador decidirá."
+    "join_pending": "Ya ha solicitado el ingreso. Un administrador decidirá.",
+    "file_dimensions": "Esta imagen es demasiado grande. El máximo es de 50 megapíxeles.",
+    "file_too_large": "Este archivo es demasiado grande. El máximo es de 20 MB.",
+    "file_type": "Este archivo no se puede usar. Elija una imagen JPEG, PNG o WebP o un documento PDF.",
+    "storage_unavailable": "Los archivos no están disponibles en este momento. Inténtelo más tarde."
   },
   "assets": {
     "title": "Activos",
@@ -704,6 +710,46 @@
     "updated": "Ficha modificada",
     "statusChanged": "Estado modificado",
     "deactivated": "Puesto fuera de uso",
-    "partsFirst_many": "Primero hay que poner fuera de uso {{count}} partes activas."
+    "partsFirst_many": "Primero hay que poner fuera de uso {{count}} partes activas.",
+    "files": "Archivos",
+    "fileAdded": "Archivo añadido",
+    "fileDeleted": "Archivo eliminado"
+  },
+  "files": {
+    "choose": "Foto o documento",
+    "help": "JPEG, PNG, WebP o PDF, {{size}} como máximo. Los lugares y otros datos ocultos se eliminan de las fotos.",
+    "upload": "Subir",
+    "saved": "El archivo está guardado.",
+    "none": "Aún no hay archivos",
+    "name": "Archivo",
+    "size": "Tamaño",
+    "by": "Añadido por",
+    "delete": "Eliminar {{name}}",
+    "question": "El archivo se elimina para todos. Esta acción no se puede deshacer."
+  },
+  "organization": {
+    "title": "Organización",
+    "general": "Nombre",
+    "generalHelp": "El nombre aparece en la navegación y en los mensajes.",
+    "name": "Nombre",
+    "slug": "Nombre corto",
+    "slugHelp": "Se escribe al iniciar sesión. No se puede cambiar.",
+    "regional": "Idioma y zona horaria",
+    "regionalHelp": "Se aplican a todas las personas que no han elegido los suyos.",
+    "logo": "Logotipo",
+    "logoHelp": "JPEG, PNG o WebP, {{size}} como máximo.",
+    "logoWhere": "El logotipo está junto al nombre en la navegación.",
+    "currentLogo": "Logotipo actual",
+    "removeLogo": "Quitar el logotipo",
+    "removeQuestion": "La navegación vuelve a mostrar el símbolo general.",
+    "steps": "Primeros pasos",
+    "stepsHelp": "Lo que necesita una organización nueva antes de empezar.",
+    "done": "Hecho",
+    "open": "Pendiente",
+    "Logo": "Añadir un logotipo",
+    "Locations": "Añadir las ubicaciones",
+    "Members": "Invitar a los miembros",
+    "Categories": "Añadir categorías de activos",
+    "Assets": "Añadir los activos"
   }
 }

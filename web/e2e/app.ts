@@ -4,6 +4,7 @@ import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR } from '../test/assets';
 import { CATEGORIES } from '../test/categories';
 import { LDAP, OIDC } from '../test/connections';
 import { FakeApi } from '../test/fakeApi';
+import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
 import { INVITATIONS } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { details, SITE, TREE } from '../test/locations';
@@ -14,6 +15,11 @@ import { DEPARTMENTS, TEAMS } from '../test/teams';
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
 const LOCATIONS = `/orgs/${NORTH.id}/locations`;
+
+const picture = () => new Response(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="teal"/></svg>',
+  { headers: { 'Content-Type': 'image/svg+xml' } },
+);
 
 /** An organization with data on every page. */
 export function server(locale = 'en') {
@@ -34,6 +40,10 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/join-requests`]: () => ({ items: REQUESTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-links`]: () => ({ items: LINKS, total: 60 }),
     'POST /join/preview': { organization: NORTH.name, facility: SITE.name, hasAccount: false },
+    [`GET /orgs/${NORTH.id}/settings`]: () => SETTINGS,
+    [`GET /orgs/${NORTH.id}/settings/setup-steps`]: () => STEPS,
+    [`GET /orgs/${NORTH.id}/settings/logo`]: picture,
+    [`GET /orgs/${NORTH.id}/files/${PHOTO.id}/thumbnail`]: picture,
     [`GET /orgs/${NORTH.id}/link-requests`]: () => [{
       id: '0199b3a0-0000-7000-8000-0000000000e1', providerId: OIDC.id, providerName: OIDC.name, subjectId: 's-1',
       email: 'c.demir@north.test', displayName: 'Can Demir', expiresAt: '2026-12-31T08:00:00Z',
@@ -68,6 +78,7 @@ export function server(locale = 'en') {
     api.on({
       [`GET ${assets}/${asset.id}`]: () => asset,
       [`GET ${assets}/${asset.id}/children`]: () => (asset === BOOSTER ? [itemOf(MOTOR)] : []),
+      [`GET ${assets}/${asset.id}/files`]: () => ({ items: FILES, total: 60 }),
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }

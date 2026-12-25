@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -78,6 +79,14 @@ public static class ModuleServices
         return services;
     }
 
+    /// <summary>Registers the store for the content of files. The migrator does not need one.</summary>
+    public static IServiceCollection AddFileStorage(this IServiceCollection services)
+    {
+        services.AddOptions<StorageOptions>().BindConfiguration(StorageOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        return services.AddSingleton<IObjectStorage, S3ObjectStorage>();
+    }
+
     /// <summary>Registers sign-in through the identity providers of organizations. Only the API calls this.</summary>
     public static IServiceCollection AddFederation(this IServiceCollection services)
     {
@@ -120,6 +129,8 @@ public static class ModuleServices
             .AddScoped<CategoryService>()
             .AddScoped<AssetReader>()
             .AddScoped<AssetService>()
+            .AddScoped<FileService>()
+            .AddScoped<SettingsService>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
             .AddScoped<FederatedSignIn>()
@@ -141,7 +152,8 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, IdentityLinkedMail>()
             .AddScoped<IOutboxConsumer, InvitationMail>()
             .AddScoped<IOutboxConsumer, JoinProofMail>()
-            .AddScoped<IOutboxConsumer, JoinApprovedMail>();
+            .AddScoped<IOutboxConsumer, JoinApprovedMail>()
+            .AddScoped<IOutboxConsumer, FileContentRemoval>();
     }
 
     public static DbContextOptionsBuilder ConfigureDatabase(

@@ -24,6 +24,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { AssetFiles } from './AssetFiles';
 import { AssetTable } from './AssetList';
 import { Waiting } from './Waiting';
 import {
@@ -35,8 +36,11 @@ import { useWriteValue } from './useWriteValue';
 type Value = components['schemas']['AssetAttributeItem'];
 type HistoryItem = components['schemas']['AssetHistoryItem'];
 
-const TABS = ['technical', 'service', 'parts', 'history'] as const;
-const ACTIONS = { 'asset.created': 'created', 'asset.updated': 'updated', 'asset.status_changed': 'statusChanged', 'asset.deactivated': 'deactivated' } as const;
+const TABS = ['technical', 'service', 'parts', 'files', 'history'] as const;
+const ACTIONS = {
+  'asset.created': 'created', 'asset.updated': 'updated', 'asset.status_changed': 'statusChanged', 'asset.deactivated': 'deactivated',
+  'asset.file_added': 'fileAdded', 'asset.file_deleted': 'fileDeleted',
+} as const;
 const isKnown = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 
 const CELL_WIDTH = 160;
@@ -239,6 +243,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
         {tab === 'technical' && <Technical asset={asset} canManage={canManage} />}
         {tab === 'service' && <Service asset={asset} />}
         {tab === 'parts' && <Parts asset={asset} canManage={canManage} />}
+        {tab === 'files' && <AssetFiles id={id} canManage={canManage} />}
         {tab === 'history' && <History id={id} />}
       </VStack>
     </Page>

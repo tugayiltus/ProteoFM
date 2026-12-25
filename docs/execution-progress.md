@@ -296,3 +296,20 @@ Task 8, assets. Server and screens are written.
 
 The full check of Task 8 ended with exit code 0: 57 unit, 247 server, 205 web and 160 browser tests, and the
 installation. Next: Task 9, files, logo and settings.
+
+Task 9, files, logo and settings. Server and screens are written.
+
+- Server: migration `Files`, ten operations for files, the logo, the settings and the first steps. The object store and
+  the image library have their records in ADR-0015 and ADR-0016.
+- `GET /me` has `logoId` now, because the frame shows the logo to every member.
+- Seen failing first: 10 server tests and 9 web tests. The isolation test failed with the rule for `org.files` taken out.
+  The browser tests and the new steps of the installation test were written after the screens and were not.
+- Ruling: files pass through the API, and always arrive as a download with `no-store` and `nosniff`.
+- Ruling: the first steps show what is done. They are not an assistant that has to be finished.
+- Vitest cannot send a file of jsdom, so the web tests use the one of Node. Playwright does not see the content of a file
+  in WebKit, so the installation test uploads a real picture in both browsers.
+- Security check of the own changes, without a second reader: rights before reading, size, type, name, place data in
+  photos, headers and the limits at the gateway. Nothing was found.
+- Open: scanning, quarantine and cleaning up content without a record belong to card C2.
+- Found by the full check: the worker in `OutboxTests` had no file storage, so it delivered nothing. An invitation test
+  wrote its own code while the worker of another test could replace it. Both were faults of the tests.

@@ -1,0 +1,313 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.Files;
+
+/// <summary>A file on its way in. The type is what the sender claims.</summary>
+public sealed record Upload(string? Name, string? ContentType, Stream Content);
+
+public sealed record FileItem(
+    Guid Id, string Name, string ContentType, long Size, bool HasThumbnail, string? CreatedByName,
+    DateTimeOffset CreatedAt);
+
+/// <summary>What a person downloads. The receiver closes the stream.</summary>
+public sealed record FileContent(Stream Content, string ContentType, string Name);
+
+/// <summary>Keeps the photos and documents of assets and the logo of the organization.</summary>
+public sealed class FileService(
+    ProteoDbContext context, OrganizationAccess access, AssetReader assets, IObjectStorage storage,
+    IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+{
+    public const string DeletedEvent = "file.deleted";
+    public const int LargestSize = 20 * 1024 * 1024;
+    private const int LongestName = 200;
+    private const string Pdf = "application/pdf";
+    private const string LogoSubject = "organization";
+    private static readonly byte[] PdfStart = "%PDF-"u8.ToArray();
+
+    // The first ending is added to a name that has none of them. A file never gets the ending of another type.
+    private static readonly Dictionary<string, string[]> Endings = new()
+    {
+        ["image/jpeg"] = [".jpg", ".jpeg"],
+        ["image/png"] = [".png"],
+        ["image/webp"] = [".webp"],
+        [Pdf] = [".pdf"],
+    };
+
+    public Task<Page<FileItem>> ListForAssetAsync(
+        ActiveSession active, Guid assetId, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteAsync(active, Permission.ViewAssets, async (scope, token) =>
+        {
+            var asset = await assets.FindAsync(scope, assetId, token);
+            var rows = context.Files.AsNoTracking().Where(row => row.AssetId == asset.Id);
+            var found = await rows.OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
+                .Skip(page.Offset).Take(page.Size)
+                .Select(row => new FileItem(
+                    row.Id, row.Name, row.ContentType, row.Size, row.ContentType != Pdf,
+                    context.MemberProfiles.Where(profile => profile.UserId == row.CreatedBy)
+                        .Select(profile => profile.DisplayName).FirstOrDefault(),
+                    row.CreatedAt))
+                .ToListAsync(token);
+            return new Page<FileItem>(found, await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    public async Task<FileItem> AddToAssetAsync(
+        ActiveSession active, Guid assetId, Upload upload, WriteKey? key, string collection,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+
+        // Nobody makes the server read and decode a file without the right to add it.
+        await access.ExecuteAsync(
+            active, Permission.ManageAssets, (scope, token) => assets.FindAsync(scope, assetId, token),
+            cancellationToken);
+        return await StoreAsync(active, FilePurpose.Asset, assetId, upload, (file, token) => access.ExecuteAsync(
+            active, Permission.ManageAssets, async (scope, inner) =>
+            {
+                await idempotency.EnterAsync(key, inner);
+                await assets.FindAsync(scope, assetId, inner);
+                context.Add(file);
+                events.Audit("asset.file_added", AssetReader.Subject, assetId, active.UserId, new { fileId = file.Id });
+                idempotency.Complete(key, collection);
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
+
+    /// <summary>Replaces the logo of the organization. The one before is deleted.</summary>
+    public async Task<FileItem> SetLogoAsync(
+        ActiveSession active, Upload upload, WriteKey? key, string location, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+        await access.ExecuteAsync(
+            active, Permission.ManageOrgSettings, _ => Task.FromResult(true), cancellationToken);
+        return await StoreAsync(active, FilePurpose.Logo, null, upload, (file, token) => access.ExecuteAsync(
+            active, Permission.ManageOrgSettings, async inner =>
+            {
+                await idempotency.EnterAsync(key, inner);
+
+                // Two logos at once would both see no logo before them.
+                await access.LockAsync(active, Permission.ManageOrgSettings, inner);
+                if (await context.Files.SingleOrDefaultAsync(row => row.Purpose == FilePurpose.Logo, inner) is { } old)
+                {
+                    Remove(old);
+                    await context.SaveChangesAsync(inner);
+                }
+
+                context.Add(file);
+                events.Audit(
+                    "organization.logo_changed", LogoSubject, active.TenantId, active.UserId, new { fileId = file.Id });
+                idempotency.Complete(key, location);
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
+
+    public async Task<FileContent> OpenAsync(
+        ActiveSession active, Guid id, bool isThumbnail, CancellationToken cancellationToken)
+    {
+        var file = await access.ExecuteAsync(
+            active, Permission.ViewAssets, (scope, token) => FindOfAssetAsync(scope, id, token), cancellationToken);
+        return isThumbnail && file.ContentType == Pdf
+            ? throw NotFound()
+            : await OpenAsync(file, isThumbnail, cancellationToken);
+    }
+
+    /// <summary>Every member sees the logo. It comes in a size for the screen.</summary>
+    public async Task<FileContent> OpenLogoAsync(ActiveSession active, CancellationToken cancellationToken)
+    {
+        var file = await access.ExecuteForMemberAsync(
+            active,
+            async (_, token) => await context.Files.AsNoTracking()
+                .SingleOrDefaultAsync(row => row.Purpose == FilePurpose.Logo, token) ?? throw NotFound(),
+            cancellationToken);
+        return await OpenAsync(file, isThumbnail: true, cancellationToken);
+    }
+
+    /// <summary>Deletes the record now. The worker deletes the content, so an outage of the store loses nothing.</summary>
+    public Task<bool> DeleteAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return access.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            await context.LockTenantAsync(active.TenantId, token);
+            var grants = await context.ReadGrantsAsync(active.UserId, token);
+            var file = await context.Files.SingleOrDefaultAsync(row => row.Id == id, token) ?? throw NotFound();
+            if (file.AssetId is { } assetId)
+            {
+                await FindOfAssetAsync(AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token);
+                await assets.FindAsync(
+                    AccessRules.ScopeOf(grants, Permission.ManageAssets) ?? throw Forbidden(), assetId, token);
+                events.Audit("asset.file_deleted", AssetReader.Subject, assetId, active.UserId, new { fileId = id });
+            }
+            else
+            {
+                if (!AccessRules.IsAllowed(grants, Permission.ManageOrgSettings, facilityId: null))
+                {
+                    throw Forbidden();
+                }
+
+                events.Audit("organization.logo_deleted", LogoSubject, active.TenantId, active.UserId);
+            }
+
+            Remove(file);
+            await context.SaveChangesAsync(token);
+            return true;
+        }, cancellationToken);
+    }
+
+    internal static string KeyOf(Guid tenantId, Guid fileId) => $"{tenantId}/{fileId}";
+
+    internal static string ThumbnailKeyOf(Guid tenantId, Guid fileId) => $"{KeyOf(tenantId, fileId)}-thumbnail";
+
+    private static RejectedException NotFound() => new(RejectionKind.NotFound, "not_found");
+
+    private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
+
+    private static string CheckName(string? name, string contentType)
+    {
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("name", name, LongestName);
+        RejectedException.ThrowIfAny(errors);
+
+        // Marks that change the reading direction can make "gpj.exe" look like "exe.jpg".
+        var trimmed = name!.Trim();
+        if (trimmed.Any(letter => char.IsControl(letter) || letter is '/' or '\\'
+            || char.GetUnicodeCategory(letter) == UnicodeCategory.Format))
+        {
+            throw FieldChecks.NotSupported("name");
+        }
+
+        var endings = Endings[contentType];
+        return endings.Any(ending => trimmed.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
+            ? trimmed
+            : trimmed + endings[0];
+    }
+
+    private static async Task<byte[]> ReadAsync(Stream content, CancellationToken cancellationToken)
+    {
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int count;
+        while ((count = await content.ReadAsync(chunk, cancellationToken)) > 0)
+        {
+            if (buffer.Length + count > LargestSize)
+            {
+                throw new RejectedException(RejectionKind.TooLarge, "file.too_large");
+            }
+
+            buffer.Write(chunk, 0, count);
+        }
+
+        return buffer.ToArray();
+    }
+
+    private async Task<FileItem> StoreAsync(
+        ActiveSession active, FilePurpose purpose, Guid? assetId, Upload upload,
+        Func<StoredFile, CancellationToken, Task<FileItem>> save, CancellationToken cancellationToken)
+    {
+        var contentType = upload.ContentType ?? string.Empty;
+        if (!Endings.ContainsKey(contentType) || (purpose == FilePurpose.Logo && contentType == Pdf))
+        {
+            throw WrongType();
+        }
+
+        var name = CheckName(upload.Name, contentType);
+        var content = await ReadAsync(upload.Content, cancellationToken);
+        byte[]? thumbnail = null;
+        if (contentType != Pdf)
+        {
+            (content, thumbnail) = await Thumbnails.PrepareAsync(content, contentType, cancellationToken);
+        }
+        else if (!content.AsSpan().StartsWith(PdfStart))
+        {
+            throw WrongType();
+        }
+
+        var file = new StoredFile
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = active.TenantId,
+            Purpose = purpose,
+            AssetId = assetId,
+            Name = name,
+            ContentType = contentType,
+            Size = content.Length,
+            CreatedBy = active.UserId,
+            CreatedAt = clock.GetUtcNow(),
+        };
+
+        // The content goes first: a record without content would be a broken file, content without a record is only
+        // waste. No transaction is open meanwhile. After any other error than a refusal the record may exist, so
+        // the content stays.
+        try
+        {
+            await storage.PutAsync(KeyOf(file.TenantId, file.Id), content, contentType, cancellationToken);
+            if (thumbnail is not null)
+            {
+                await storage.PutAsync(
+                    ThumbnailKeyOf(file.TenantId, file.Id), thumbnail, Thumbnails.ContentType, cancellationToken);
+            }
+
+            return await save(file, cancellationToken);
+        }
+        catch (RejectedException)
+        {
+            await DiscardAsync(file);
+            throw;
+        }
+    }
+
+    private async Task DiscardAsync(StoredFile file)
+    {
+        try
+        {
+            await storage.DeleteAsync(KeyOf(file.TenantId, file.Id), CancellationToken.None);
+            await storage.DeleteAsync(ThumbnailKeyOf(file.TenantId, file.Id), CancellationToken.None);
+        }
+        catch (RejectedException)
+        {
+            // The store has logged its outage. The first error is the one that the person has to see.
+        }
+    }
+
+    private async Task<FileContent> OpenAsync(StoredFile file, bool isThumbnail, CancellationToken cancellationToken)
+    {
+        var key = isThumbnail ? ThumbnailKeyOf(file.TenantId, file.Id) : KeyOf(file.TenantId, file.Id);
+        var content = await storage.OpenAsync(key, cancellationToken) ?? throw NotFound();
+        return isThumbnail
+            ? new FileContent(content, Thumbnails.ContentType, $"{file.Id}.webp")
+            : new FileContent(content, file.ContentType, file.Name);
+    }
+
+    private async Task<StoredFile> FindOfAssetAsync(AccessScope scope, Guid id, CancellationToken cancellationToken)
+    {
+        var file = await context.Files.SingleOrDefaultAsync(
+            row => row.Id == id && row.AssetId != null, cancellationToken) ?? throw NotFound();
+        await assets.FindAsync(scope, file.AssetId!.Value, cancellationToken);
+        return file;
+    }
+
+    private void Remove(StoredFile file)
+    {
+        context.Remove(file);
+        events.Publish(DeletedEvent, $"{file.Id}", new { schema = 1, fileId = file.Id });
+    }
+
+    private async Task<FileItem> DescribeAsync(StoredFile file, CancellationToken cancellationToken) => new(
+        file.Id, file.Name, file.ContentType, file.Size, file.ContentType != Pdf,
+        await context.MemberProfiles.Where(profile => profile.UserId == file.CreatedBy)
+            .Select(profile => profile.DisplayName).FirstOrDefaultAsync(cancellationToken),
+        file.CreatedAt);
+
+    private static RejectedException WrongType() => new(RejectionKind.Invalid, "file.type");
+}

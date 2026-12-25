@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -30,6 +31,9 @@ internal static class Lengths
     public const int Authority = 500;
     public const int Hash = 32;
     public const int Error = 1000;
+
+    // An ending can be added to a name of 200.
+    public const int FileName = 205;
 }
 
 internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
@@ -251,6 +255,24 @@ internal sealed class AssetConfiguration : IEntityTypeConfiguration<Asset>
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.InspectorId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredFile>
+{
+    public void Configure(EntityTypeBuilder<StoredFile> builder)
+    {
+        builder.ToTable("files", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_files_owner", "(purpose = 'Asset') = (asset_id IS NOT NULL)"));
+        builder.Property(row => row.Purpose).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.FileName);
+        builder.Property(row => row.ContentType).HasMaxLength(Lengths.Code);
+        builder.HasIndex(row => new { row.TenantId, row.AssetId, row.CreatedAt });
+        builder.HasIndex(row => row.TenantId).IsUnique().HasFilter("purpose = 'Logo'");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

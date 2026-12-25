@@ -74,7 +74,8 @@
     "categories": "Varlık kategorileri",
     "invitations": "Davetler",
     "joinRequests": "Katılma istekleri",
-    "assets": "Varlıklar"
+    "assets": "Varlıklar",
+    "organization": "Kuruluş"
   },
   "home": {
     "title": "Genel bakış",
@@ -83,7 +84,8 @@
     "next": "Hesabınız",
     "profileHint": "Adınızı, dilinizi ve saat diliminizi ayarlayın.",
     "securityHint": "Parolanızı değiştirin ve iki adımlı girişi açın.",
-    "authenticationHint": "Kuruluşu kendi dizinine veya kimlik sağlayıcısına bağlayın."
+    "authenticationHint": "Kuruluşu kendi dizinine veya kimlik sağlayıcısına bağlayın.",
+    "organizationHint": "Kuruluşun adını, logosunu, dilini ve saat dilimini ayarlayın."
   },
   "menu": {
     "title": "Menü"
@@ -621,7 +623,11 @@
     "join_facility_inactive": "Bu isteğin tesisi etkin değil. İsteği reddedin.",
     "join_invalid": "Bu bağlantı artık geçerli değil. Yeni bir bağlantı isteyin.",
     "join_not_found": "Bu kayıt yok veya görme yetkiniz yok.",
-    "join_pending": "Zaten katılmak istediniz. Kararı bir yönetici verecek."
+    "join_pending": "Zaten katılmak istediniz. Kararı bir yönetici verecek.",
+    "file_dimensions": "Bu görsel çok büyük. En fazla 50 megapiksel olabilir.",
+    "file_too_large": "Bu dosya çok büyük. En fazla 20 MB olabilir.",
+    "file_type": "Bu dosya kullanılamaz. JPEG, PNG veya WebP görsel ya da PDF belge seçin.",
+    "storage_unavailable": "Dosyalara şu anda ulaşılamıyor. Daha sonra yeniden deneyin."
   },
   "assets": {
     "title": "Varlıklar",
@@ -698,6 +704,46 @@
     "created": "Oluşturuldu",
     "updated": "Kart değişti",
     "statusChanged": "Durum değişti",
-    "deactivated": "Kullanım dışı bırakıldı"
+    "deactivated": "Kullanım dışı bırakıldı",
+    "files": "Dosyalar",
+    "fileAdded": "Dosya eklendi",
+    "fileDeleted": "Dosya silindi"
+  },
+  "files": {
+    "choose": "Fotoğraf veya belge",
+    "help": "JPEG, PNG, WebP veya PDF, en fazla {{size}}. Konum ve diğer gizli bilgiler fotoğraflardan silinir.",
+    "upload": "Yükle",
+    "saved": "Dosya kaydedildi.",
+    "none": "Henüz dosya yok",
+    "name": "Dosya",
+    "size": "Boyut",
+    "by": "Ekleyen",
+    "delete": "Sil: {{name}}",
+    "question": "Dosya herkes için silinir. Bu işlem geri alınamaz."
+  },
+  "organization": {
+    "title": "Kuruluş",
+    "general": "Ad",
+    "generalHelp": "Bu ad menüde ve iletilerde görünür.",
+    "name": "Ad",
+    "slug": "Kısa ad",
+    "slugHelp": "Giriş yaparken yazılır. Değiştirilemez.",
+    "regional": "Dil ve saat dilimi",
+    "regionalHelp": "Kendi seçimini yapmamış herkes için geçerlidir.",
+    "logo": "Logo",
+    "logoHelp": "JPEG, PNG veya WebP, en fazla {{size}}.",
+    "logoWhere": "Logo, menüde adın yanında durur.",
+    "currentLogo": "Şu anki logo",
+    "removeLogo": "Logoyu kaldır",
+    "removeQuestion": "Menüde yeniden genel simge görünür.",
+    "steps": "İlk adımlar",
+    "stepsHelp": "Yeni bir kuruluşun işe başlamadan önce ihtiyaç duyduğu şeyler.",
+    "done": "Tamam",
+    "open": "Bekliyor",
+    "Logo": "Logo ekleyin",
+    "Locations": "Konumları ekleyin",
+    "Members": "Üyeleri davet edin",
+    "Categories": "Varlık kategorileri ekleyin",
+    "Assets": "Varlıkları ekleyin"
   }
 }

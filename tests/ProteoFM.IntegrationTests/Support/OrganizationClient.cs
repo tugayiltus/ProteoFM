@@ -14,6 +14,8 @@ public sealed class OrganizationClient(BrowserClient browser, TestOrganization o
 
     public Task<Answer> PutAsync(string path, object body) => AnswerAsync(browser.PutAsync(Address(path), body));
 
+    public Task<Answer> DeleteAsync(string path) => AnswerAsync(browser.DeleteAsync(Address(path)));
+
     /// <summary>Finds the membership of a person by the email address.</summary>
     public async Task<Guid> MemberAsync(string email)
     {

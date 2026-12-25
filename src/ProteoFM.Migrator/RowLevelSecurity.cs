@@ -278,6 +278,15 @@ internal static class RowLevelSecurity
         GRANT SELECT ON org.asset_attribute_values TO proteofm_api;
         """;
 
+    public const string Files =
+        """
+        ALTER TABLE org.files ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.files
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.files TO proteofm_api;
+        """;
+
     public const string Assets =
         """
         ALTER TABLE org.assets ENABLE ROW LEVEL SECURITY;

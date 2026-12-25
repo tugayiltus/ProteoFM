@@ -16,7 +16,6 @@ public sealed class ProfileService(
     public const string UpdatedEvent = "profile.updated";
     private const int LongestName = 200;
     private const string NotSupported = "not_supported";
-    private static readonly HashSet<string> Locales = ["en", "tr", "de", "fr", "es"];
 
     public Task<Profile> ReadAsync(ActiveSession active, CancellationToken cancellationToken)
     {
@@ -82,7 +81,7 @@ public sealed class ProfileService(
             errors["displayName"] = ["too_long"];
         }
 
-        if (change.Locale is not null && !Locales.Contains(change.Locale))
+        if (change.Locale is not null && !Languages.IsSupported(change.Locale))
         {
             errors["locale"] = [NotSupported];
         }

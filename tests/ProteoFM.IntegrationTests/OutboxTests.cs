@@ -232,6 +232,7 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
             .AddLogging()
             .AddSingleton<TimeProvider>(clock)
             .AddProteoModules()
+            .AddFileStorage()
             .AddOutboxProcessing();
         foreach (var consumer in consumers)
         {

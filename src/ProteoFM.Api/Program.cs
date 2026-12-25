@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using ProteoFM.Api.Assets;
 using ProteoFM.Api;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Files;
 using ProteoFM.Api.Locations;
 using ProteoFM.Api.Members;
 using ProteoFM.Api.Organizations;
@@ -19,7 +20,8 @@ const string ReadyTag = "ready";
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
 
-builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration).AddFederation();
+builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration).AddFileStorage()
+    .AddFederation();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<OidcSchemes>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblem.AddDefaultCode);
@@ -114,5 +116,7 @@ organization.MapDepartments();
 organization.MapTeams();
 organization.MapAssetCategories();
 organization.MapAssets();
+organization.MapFiles();
+organization.MapSettings();
 
 await app.RunAsync();

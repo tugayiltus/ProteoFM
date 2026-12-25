@@ -342,7 +342,11 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                 INSERT INTO org.assets (tenant_id, id, facility_id, category_id, code, name, criticality,
                     operating_status, is_active, created_at, version)
                 SELECT $1, gen_random_uuid(), $2, category.id, 'A', 'A', 'Low', 'NotTracked', true, now(), 1
-                FROM category RETURNING id)
+                FROM category RETURNING id),
+            file AS (
+                INSERT INTO org.files (tenant_id, id, purpose, asset_id, name, content_type, size, created_by, created_at)
+                SELECT $1, gen_random_uuid(), 'Asset', asset.id, 'F', 'application/pdf', 1, gen_random_uuid(), now()
+                FROM asset)
             INSERT INTO org.asset_attribute_values (tenant_id, asset_id, definition_id, value)
             SELECT $1, asset.id, definition.id, 'v' FROM definition, asset
             """, other.Id, other.FacilityId);
@@ -352,7 +356,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
             """
             SELECT array[(SELECT count(*) FROM org.asset_categories),
                 (SELECT count(*) FROM org.asset_attribute_definitions),
-                (SELECT count(*) FROM org.asset_attribute_values), (SELECT count(*) FROM org.assets)]
+                (SELECT count(*) FROM org.asset_attribute_values), (SELECT count(*) FROM org.assets),
+                (SELECT count(*) FROM org.files)]
             """, connection);
 
         await SelectTenantAsync(connection, other.Id);
@@ -360,8 +365,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         await SelectTenantAsync(connection, own);
         var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
 
-        Assert.Equal([1L, 1L, 1L, 1L], seen);
-        Assert.Equal([0L, 0L, 0L, 0L], hidden);
+        Assert.Equal([1L, 1L, 1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L, 0L, 0L], hidden);
     }
 
     /// <summary>Counts links, proofs, requests and accounts that are visible to who presents this code.</summary>

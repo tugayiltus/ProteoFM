@@ -110,3 +110,13 @@ export function useRefreshAssets() {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: root(orgId) });
 }
+
+export function useAssetFiles(id: string, page: number) {
+  const orgId = useOrgId();
+  const query = { page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'files', id, page],
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}/files', { params: { path: { orgId, id }, query } })),
+    placeholderData: keepPreviousData,
+  });
+}

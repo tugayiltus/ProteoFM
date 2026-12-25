@@ -22,6 +22,9 @@ export default function HomePage() {
           <ListItem label={t('nav.profile')} description={t('home.profileHint')} href="/profile" />
           <ListItem label={t('nav.security')} description={t('home.securityHint')} href="/profile/security" />
           {isAllowed(account, 'ManageOrgSettings') && (
+            <ListItem label={t('nav.organization')} description={t('home.organizationHint')} href="/admin/organization" />
+          )}
+          {isAllowed(account, 'ManageOrgSettings') && (
             <ListItem label={t('nav.authentication')} description={t('home.authenticationHint')} href="/admin/authentication" />
           )}
         </List>

@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
-import { administrator, mailbox, password, sessionFile, signIn, test } from './installation';
+import { administrator, expectLogo, mailbox, password, picture, sessionFile, signIn, test } from './installation';
 
-test('a person resets the password by mail, signs in and changes the profile', async ({ page, request }, { project }) => {
+test('a person resets the password by mail, signs in and changes the profile and the logo', async ({ page, request }, { project }) => {
   const organization = project.name;
   const newPassword = `${password}-${organization}`;
   await request.delete(`${mailbox}/api/v1/messages`);
@@ -30,5 +30,11 @@ test('a person resets the password by mail, signs in and changes the profile', a
   await page.getByRole('textbox', { name: /^Name/ }).fill(`Ada ${organization}`);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Your changes are saved.')).toBeVisible();
+
+  await page.goto('/admin/organization');
+  await page.locator('input[type=file]').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: picture() });
+  await page.getByRole('button', { name: 'Upload' }).click();
+  await expect(page.getByText('The file is saved.')).toBeVisible();
+  await expectLogo(page);
   await page.context().storageState({ path: sessionFile(organization) });
 });
