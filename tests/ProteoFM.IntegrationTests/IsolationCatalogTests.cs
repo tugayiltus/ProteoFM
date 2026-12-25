@@ -40,7 +40,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.files.created_by", // The same.
         "org.notification_preferences.user_id", // The person. The rows open only for that person.
-        "org.notifications.user_id", // The same.
+        "org.notifications.actor_id", // History. Only the name is shown, and only of a member.
+        "org.notifications.user_id", // The person. The rows open only for that person.
         "org.time_entries.user_id", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
         "org.work_order_comments.author_id", // History.
