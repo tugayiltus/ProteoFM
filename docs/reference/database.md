@@ -58,6 +58,11 @@ erDiagram
   org_assets ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
   org_work_orders ||--o{ org_files : ""
+  org_facilities ||--o{ org_import_batches : ""
+  identity_memberships ||--o{ org_import_batches : ""
+  platform_tenants ||--o{ org_import_batches : ""
+  org_import_batches ||--o{ org_import_rows : ""
+  platform_tenants ||--o{ org_import_rows : ""
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
   platform_tenants ||--o{ org_request_categories : ""
@@ -684,6 +689,58 @@ API: read, add, delete. Worker: nothing.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.import_batches
+
+One checked CSV file. The file itself is never kept.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no | The site that the whole file is for. |
+| `created_by_membership_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `file_hash` | bytea | no | SHA-256 of the file. With the mapping it recognizes content that was applied before. |
+| `mapping_hash` | bytea | no | SHA-256 of the fields that the columns were given. |
+| `source_hash` | bytea | no | SHA-256 of the results and of the versions of the records that the check used. |
+| `status` | character varying(50) | no | Ready can be applied. Blocked has a faulty row. Expired was cleared by the worker. |
+| `row_count` | integer | no |  |
+| `valid_count` | integer | no | Rows that become a new record. |
+| `invalid_count` | integer | no |  |
+| `skipped_count` | integer | no | Rows whose record existed already. It stays as it is. |
+| `error_count` | integer | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `applied_at` | timestamp with time zone | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, created_by_membership_id` refers to `identity.memberships`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.import_rows
+
+One row of a file until it is used. A blocked batch has only the rows that are reported.
+
+API: read, add, change. Worker: read, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `batch_id` (key) | uuid | no |  |
+| `position` (key) | integer | no | The number of the row in the file. The first one below the headers is 1. |
+| `status` | character varying(50) | no |  |
+| `data` | jsonb | no | The values, only while the batch is ready. |
+| `issues` | jsonb | no | Fields and reasons, without any value of the file. |
+| `created_id` | uuid | yes | The location, asset or invitation that the row became. |
+
+`tenant_id, batch_id` refers to `org.import_batches`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.locations
 
