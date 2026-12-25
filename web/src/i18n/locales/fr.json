@@ -1230,7 +1230,13 @@
     "formerMember": "Ancien membre",
     "commentUnconfirmed": "Il n’est pas certain que ce commentaire soit enregistré. Envoyez-le de nouveau tel quel : il n’est pas enregistré deux fois.",
     "commentUnconfirmedHelp": "Pour écrire autre chose, regardez d’abord les commentaires. Un commentaire qui y figure ne peut pas être supprimé.",
-    "commentDiscard": "Écrire un autre commentaire"
+    "commentDiscard": "Écrire un autre commentaire",
+    "clockEnded": "Décompte terminé",
+    "noEscalations": "Pas encore escaladé",
+    "levelReached": "Niveau {{level}} atteint",
+    "escalatedBy": "Escaladé par {{name}}",
+    "escalate": "Escalader le travail",
+    "escalateHelp": "Toutes les personnes qui planifient ou administrent sur ce site sont prévenues et lisent ce texte."
   },
   "notifications": {
     "title": "Notifications",

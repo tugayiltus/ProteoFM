@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NORTH } from '../test/people';
-import { COMMENTS, ECE, PUMP_CHECK } from '../test/workOrders';
+import { COMMENTS, ECE, LATE, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ONE = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}`;
@@ -35,5 +35,22 @@ test('on a phone a comment is written with the keyboard only', async ({ page }) 
   await press(page, dialog.getByRole('button', { name: 'Send the comment' }));
   await expect(dialog).toBeHidden();
   expect(api.sent(send)).toEqual([{ text: 'The filter is here.', mentions: [ECE.id] }]);
+  await expect(opener).toBeFocused();
+});
+
+test('on a phone the work is escalated with a reason', async ({ page }) => {
+  const escalate = `POST ${ONE}/escalate`;
+  const late = { ...PUMP_CHECK, ...LATE };
+  const api = server().on({ [`GET ${ONE}`]: () => late, [escalate]: () => ({ ...late, version: late.version + 1 }) });
+  await open(page, PAGE, api);
+  await expect(page.getByRole('list', { name: 'Escalations' }).getByRole('listitem')).toHaveCount(2);
+  const opener = page.getByRole('button', { name: 'Escalate the work' });
+  await press(page, opener);
+  const dialog = page.getByRole('dialog', { name: 'Escalate the work' });
+  await dialog.getByRole('textbox', { name: /^Reason/ }).fill('Nobody has a key.');
+  await expectUsable(page);
+  await press(page, dialog.getByRole('button', { name: 'Escalate the work' }));
+  await expect(dialog).toBeHidden();
+  expect(api.sent(escalate)).toEqual([{ version: late.version, reason: 'Nobody has a key.' }]);
   await expect(opener).toBeFocused();
 });

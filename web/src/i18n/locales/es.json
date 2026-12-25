@@ -1230,7 +1230,13 @@
     "formerMember": "Antiguo miembro",
     "commentUnconfirmed": "No es seguro que este comentario se haya guardado. Envíelo de nuevo tal como está: no se guarda dos veces.",
     "commentUnconfirmedHelp": "Para escribir otra cosa, mire primero los comentarios. Un comentario que aparece allí no se puede eliminar.",
-    "commentDiscard": "Escribir otro comentario"
+    "commentDiscard": "Escribir otro comentario",
+    "clockEnded": "Reloj terminado",
+    "noEscalations": "Todavía sin escalar",
+    "levelReached": "Nivel {{level}} alcanzado",
+    "escalatedBy": "Escalado por {{name}}",
+    "escalate": "Escalar el trabajo",
+    "escalateHelp": "Se avisa a todas las personas que planifican o administran en este sitio, y leen esto."
   },
   "notifications": {
     "title": "Notificaciones",

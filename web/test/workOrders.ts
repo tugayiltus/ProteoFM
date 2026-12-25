@@ -77,6 +77,15 @@ export const COMMENTS: CommentItem[] = [
   { id: id('e2c1'), authorName: null, text: 'The door is locked.', mentions: [], createdAt: '2026-12-24T11:30:00Z' },
 ];
 
+/** Work that ran late and that a person escalated after that. */
+export const LATE: Pick<WorkOrderDetails, 'escalations' | 'canEscalate'> = {
+  escalations: [
+    { id: id('e2d1'), level: 1, reason: null, actorName: null, createdAt: '2026-12-24T10:15:00Z' },
+    { id: id('e2d2'), level: null, reason: 'The part is missing.', actorName: 'Can Demir', createdAt: '2026-12-24T11:00:00Z' },
+  ],
+  canEscalate: true,
+};
+
 /** What the page of a work order asks for beside the work, its times and its files. */
 export const sideRoutes = (path: string) => ({
   [`GET ${path}/comments`]: () => ({ items: COMMENTS, total: COMMENTS.length }),

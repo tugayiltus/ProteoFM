@@ -1216,7 +1216,13 @@
     "formerMember": "Former member",
     "commentUnconfirmed": "It is not certain that this comment was saved. Send it again as it is: it is not saved twice.",
     "commentUnconfirmedHelp": "To write something else instead, look into the comments first. A comment that stands there cannot be removed.",
-    "commentDiscard": "Write another comment"
+    "commentDiscard": "Write another comment",
+    "clockEnded": "Clock ended",
+    "noEscalations": "Not escalated yet",
+    "levelReached": "Level {{level}} reached",
+    "escalatedBy": "Escalated by {{name}}",
+    "escalate": "Escalate the work",
+    "escalateHelp": "Everybody who plans or administers at this site is told and reads this."
   },
   "notifications": {
     "title": "Notifications",

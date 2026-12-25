@@ -1216,7 +1216,13 @@
     "formerMember": "Eski üye",
     "commentUnconfirmed": "Bu yorumun kaydedildiği kesin değil. Olduğu gibi yeniden gönderin: iki kez kaydedilmez.",
     "commentUnconfirmedHelp": "Başka bir şey yazmak için önce yorumlara bakın. Orada duran yorum silinemez.",
-    "commentDiscard": "Başka yorum yaz"
+    "commentDiscard": "Başka yorum yaz",
+    "clockEnded": "Süre bitti",
+    "noEscalations": "Henüz yükseltilmedi",
+    "levelReached": "{{level}}. kademeye ulaşıldı",
+    "escalatedBy": "Yükselten: {{name}}",
+    "escalate": "İşi yükselt",
+    "escalateHelp": "Bu tesiste planlama veya yönetim yapan herkese haber verilir ve bunu okurlar."
   },
   "notifications": {
     "title": "Bildirimler",

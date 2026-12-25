@@ -440,8 +440,11 @@ connection shows.
 - **Comments:** whoever sees the work reads and writes them, in every state, also on the page of the technician. A comment can
   mention up to 20 people who see the work. It cannot be changed or removed. When the answer to a comment is missing, the page
   keeps it and sends it again as the same request.
-- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workOrders.spec.ts`, `workPage.spec.ts`, `screens.spec.ts`,
-  `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
+- **Promised times:** first response and closing with their targets, the pause and the end of the clock, and what came late.
+- **Escalations:** every level that was reached, and who escalated by hand, with the reason. The button shows only when the
+  server allows it. A reason is required. Planners and administrators of the site are told.
+- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `workOrders.spec.ts`, `workPage.spec.ts`,
+  `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 

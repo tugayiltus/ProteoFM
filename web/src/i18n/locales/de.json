@@ -1216,7 +1216,13 @@
     "formerMember": "Früheres Mitglied",
     "commentUnconfirmed": "Es ist nicht sicher, dass dieser Kommentar gespeichert wurde. Senden Sie ihn unverändert noch einmal: Er wird nicht doppelt gespeichert.",
     "commentUnconfirmedHelp": "Um etwas anderes zu schreiben, sehen Sie zuerst in den Kommentaren nach. Ein Kommentar, der dort steht, kann nicht entfernt werden.",
-    "commentDiscard": "Anderen Kommentar schreiben"
+    "commentDiscard": "Anderen Kommentar schreiben",
+    "clockEnded": "Uhr beendet",
+    "noEscalations": "Noch nicht eskaliert",
+    "levelReached": "Stufe {{level}} erreicht",
+    "escalatedBy": "Eskaliert von {{name}}",
+    "escalate": "Arbeit eskalieren",
+    "escalateHelp": "Alle, die an diesem Standort planen oder verwalten, werden benachrichtigt und lesen dies."
   },
   "notifications": {
     "title": "Benachrichtigungen",
