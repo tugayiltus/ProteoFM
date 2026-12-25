@@ -16917,10 +16917,10 @@
       "name": "WorkOrderEndpoints"
     },
     {
-      "name": "ImportEndpoints"
+      "name": "RecurrenceEndpoints"
     },
     {
-      "name": "RecurrenceEndpoints"
+      "name": "ImportEndpoints"
     },
     {
       "name": "SettingsEndpoints"
