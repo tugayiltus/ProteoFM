@@ -30,6 +30,11 @@ public static class XlsxFile
     /// <summary>The number of the built-in format for a date with a time, which follows the language of the program.</summary>
     private const string DateFormat = "22";
 
+    // Widths in characters. A date with a time takes at most 19 of them in the five languages.
+    private const int DateLength = 19;
+    private const int Padding = 2;
+    private const int WidestColumn = 60;
+
     public static byte[] Write(IReadOnlyList<XlsxSheet> sheets)
     {
         ArgumentNullException.ThrowIfNull(sheets);
@@ -131,6 +136,7 @@ public static class XlsxFile
     private static void WriteSheet(XmlWriter xml, XlsxSheet sheet)
     {
         xml.WriteStartElement("worksheet", Main);
+        WriteWidths(xml, sheet);
         xml.WriteStartElement("sheetData", Main);
         WriteRow(xml, sheet.Headers, HeaderStyle);
         foreach (var row in sheet.Rows)
@@ -141,6 +147,32 @@ public static class XlsxFile
         xml.WriteEndElement();
         xml.WriteEndElement();
     }
+
+    /// <summary>A program shows a date as signs when its column is too narrow.</summary>
+    private static void WriteWidths(XmlWriter xml, XlsxSheet sheet)
+    {
+        xml.WriteStartElement("cols", Main);
+        for (var column = 0; column < sheet.Headers.Count; column++)
+        {
+            var longest = sheet.Rows.Select(row => LengthOf(row[column])).Append(sheet.Headers[column].Length).Max();
+            xml.WriteStartElement("col", Main);
+            xml.WriteAttributeString("min", Number(column + 1));
+            xml.WriteAttributeString("max", Number(column + 1));
+            xml.WriteAttributeString("width", Number(Math.Min(longest + Padding, WidestColumn)));
+            xml.WriteAttributeString("customWidth", "1");
+            xml.WriteEndElement();
+        }
+
+        xml.WriteEndElement();
+    }
+
+    private static int LengthOf(object? cell) => cell switch
+    {
+        DateTime => DateLength,
+        string text => text.Length,
+        int number => Number(number).Length,
+        _ => 0,
+    };
 
     private static void WriteRow(XmlWriter xml, IReadOnlyList<object?> cells, string? textStyle)
     {

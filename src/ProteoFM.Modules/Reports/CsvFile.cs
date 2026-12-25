@@ -1,19 +1,17 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace ProteoFM.Modules.Reports;
 
 /// <summary>Writes a table as CSV that a spreadsheet program opens without questions and without risk.</summary>
-public static class CsvFile
+public static partial class CsvFile
 {
     private const char Separator = ';';
     private const char Quote = '"';
     private const string LineEnd = "\r\n";
 
-    /// <summary>A spreadsheet program takes text that begins with one of these for a formula.</summary>
-    private static readonly char[] FormulaStarts = ['=', '+', '-', '@', '＝', '＋', '－', '＠'];
-
-    private static readonly char[] Quoted = [Separator, Quote, '\r', '\n'];
+    private static readonly char[] Quoted = [Separator, ',', '\t', Quote, '\r', '\n'];
 
     /// <param name="headers">The first line.</param>
     /// <param name="rows">Cells with a text, a number, a local time or nothing.</param>
@@ -35,16 +33,15 @@ public static class CsvFile
         null => string.Empty,
         int number => number.ToString(CultureInfo.InvariantCulture),
         DateTime time => time.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
-        string text => Escape(IsFormula(text) ? $"'{text}" : text),
+        string text => Escape(FormulaStart().Replace(text, "'")),
         _ => throw new ArgumentException($"A cell cannot hold {cell.GetType()}.", nameof(cell)),
     };
 
-    // Spaces and control characters before the sign do not stop every program from reading a formula.
-    private static bool IsFormula(string text)
-    {
-        var first = text.FirstOrDefault(letter => !char.IsWhiteSpace(letter) && !char.IsControl(letter));
-        return FormulaStarts.Contains(first) || text.StartsWith('\t') || text.StartsWith('\r');
-    }
+    // A spreadsheet program takes text that begins with one of these signs for a formula, also after spaces and control
+    // characters. A program that splits at another separator begins a new cell inside of the text, so the place after
+    // each possible separator counts as a beginning too. A tab or a line break at the beginning is never left bare.
+    [GeneratedRegex(@"(?<=^|[,;\t\r\n""])(?=[\s\p{C}-[\t\r\n]]*[=+\-@＝＋－＠]|(?<=^)[\t\r\n])", RegexOptions.CultureInvariant)]
+    private static partial Regex FormulaStart();
 
     private static string Escape(string text) => text.IndexOfAny(Quoted) < 0
         ? text

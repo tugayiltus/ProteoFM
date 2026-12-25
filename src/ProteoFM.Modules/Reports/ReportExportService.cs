@@ -51,8 +51,18 @@ public sealed class ReportExportService(
 
             var found = await reports.ReadRowsAsync(rows, filter.Period, 0, LargestExport, token);
             var cells = found.Select(row => Cells(row, texts)).ToList();
+            var scope = AccessRules.ScopeOf(grants, Permission.ViewReports)!;
+            var facility = await context.Facilities.AsNoTracking()
+                .SingleOrDefaultAsync(row => row.Id == filter.FacilityId, token);
+            if (facility is not null && !scope.Includes(facility.Id))
+            {
+                facility = null;
+            }
+
             var now = clock.GetUtcNow();
-            var name = $"work-orders-{now.ToString(DayFormat, CultureInfo.InvariantCulture)}";
+            var day = TimeZoneInfo.ConvertTime(
+                now, TimeZoneInfo.FindSystemTimeZoneById(facility?.TimeZone ?? TimeZoneInfo.Utc.Id));
+            var name = $"work-orders-{day.ToString(DayFormat, CultureInfo.InvariantCulture)}";
             return format is ExportFormat.Csv
                 ? new ExportedFile(CsvFile.Write(texts.Columns, cells), CsvType, $"{name}.csv")
                 : new ExportedFile(
@@ -61,7 +71,7 @@ public sealed class ReportExportService(
                         new XlsxSheet(texts.Sheet, texts.Columns, cells),
                         new XlsxSheet(
                             texts.FilterSheet, [texts.Filter, texts.Value],
-                            await DescribeAsync(filter, found.Count, now, texts, token)),
+                            await DescribeAsync(scope, filter, facility?.Name, found.Count, now, texts, token)),
                     ]),
                     XlsxType, $"{name}.xlsx");
         }, cancellationToken);
@@ -83,21 +93,32 @@ public sealed class ReportExportService(
     private static string? NameOf(WorkTypeReference type, ExportTexts texts) =>
         type.Key is { } key ? texts.WorkTypes[key] : type.Name;
 
-    /// <summary>Every filter with its value, so that a file says by itself what it covers.</summary>
+    /// <summary>
+    /// Every filter with its value, so that a file says by itself what it covers. A name outside of the scope for reports
+    /// stays an id, because anybody may write any id into the address.
+    /// </summary>
     private async Task<IReadOnlyList<IReadOnlyList<object?>>> DescribeAsync(
-        WorkOrderFilter filter, int records, DateTimeOffset now, ExportTexts texts, CancellationToken cancellationToken)
+        AccessScope scope, WorkOrderFilter filter, string? facility, int records, DateTimeOffset now,
+        ExportTexts texts, CancellationToken cancellationToken)
     {
-        var facility = await context.Facilities.Where(row => row.Id == filter.FacilityId).Select(row => row.Name)
-            .SingleOrDefaultAsync(cancellationToken);
-        var team = await context.Teams.Where(row => row.Id == filter.TeamId).Select(row => row.Name)
-            .SingleOrDefaultAsync(cancellationToken);
-        var person = filter.AssigneeId is { } assignee
+        var seesAll = scope.IsWholeOrganization;
+        var sites = scope.FacilityIds ?? [];
+        var team = await context.Teams
+            .Where(row => row.Id == filter.TeamId && (seesAll || sites.Contains(row.FacilityId)))
+            .Select(row => row.Name).SingleOrDefaultAsync(cancellationToken);
+
+        // With this filter every record of the file names the person, so one record is enough to know the name.
+        var person = filter.AssigneeId is { } assignee && (records > 0 || seesAll
+            || await context.RoleAssignments.AnyAsync(
+                grant => grant.MembershipId == assignee && grant.FacilityId != null
+                    && sites.Contains(grant.FacilityId.Value),
+                cancellationToken))
             ? (await people.ReadAsync([assignee], cancellationToken)).SingleOrDefault()?.Name
             : null;
         var type = await context.WorkTypes.Where(row => row.Id == filter.WorkTypeId)
             .Select(row => new WorkTypeReference(row.Id, row.Key, row.Name)).SingleOrDefaultAsync(cancellationToken);
 
-        // An unknown record leaves the file empty. Its id shows that a filter was set.
+        // Without a name, the id shows that a filter was set.
         string Named(Guid? id, string? name) => id is null ? texts.All : name ?? id.Value.ToString();
         string Day(DateOnly? day) => filter.Period is { IsToday: true } ? texts.Today
             : day?.ToString(DayFormat, CultureInfo.InvariantCulture) ?? texts.All;

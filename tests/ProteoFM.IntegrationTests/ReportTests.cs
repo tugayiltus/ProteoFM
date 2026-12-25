@@ -134,6 +134,94 @@ public sealed class ReportTests(DatabaseFixture database) : ReportTestBase(datab
     }
 
     [Fact]
+    public async Task AFileNamesOnlyWhatThePersonMayRead()
+    {
+        var site = await AddSiteAsync("SECRET-SITE");
+        var team = (await Admin.PostAsync("teams", new { facilityId = site, name = "SECRET-TEAM" })).Id;
+        var person = await Admin.AddMemberAsync("secret", Role.Technician);
+        await Organization.ExecuteAsync(
+            "UPDATE identity.role_assignments SET facility_id = $2 WHERE membership_id = $1", person, site);
+        var planner = $"planner@{Organization.Slug}.test";
+        await Organization.AddMemberAsync(planner, Role.Planner);
+        var query = $"format=Xlsx&language=en&facilityId={site}&teamId={team}&assigneeId={person}";
+
+        var own = Filters(await ExportAsync(query));
+        var foreign = Filters(await ExportAsync(query, planner));
+        var worker = Filters(await ExportAsync($"format=Xlsx&language=en&assigneeId={Member}", planner));
+
+        Assert.Equal("SECRET-SITE", own["Site"]);
+        Assert.Equal("SECRET-TEAM", own["Team"]);
+        Assert.StartsWith("secret@", own["Person"], StringComparison.Ordinal);
+        Assert.Equal(site.ToString(), foreign["Site"]);
+        Assert.Equal(team.ToString(), foreign["Team"]);
+        Assert.Equal(person.ToString(), foreign["Person"]);
+        Assert.NotEqual(Member.ToString(), worker["Person"]);
+    }
+
+    [Fact]
+    public async Task ARequestThatNeverWasApprovedIsInNoFigureOfAReport()
+    {
+        var (_, _, cancelled) = await EndRequestsAsync();
+
+        foreach (var period in new[] { string.Empty, "today=true" })
+        {
+            var report = await Admin.ReadAsync($"{Report}?{period}");
+            var lines = Lines(await ExportAsync($"format=Csv&{period}"));
+
+            Assert.Equal([cancelled], Ids(report.GetProperty("rows")));
+            Assert.Equal(1, Number(report.GetProperty("totals"), "total"));
+            Assert.Equal(1, Number(report.GetProperty("totals"), "cancelled"));
+            Assert.Contains("Cancelled", Assert.Single(lines.Skip(1)), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task APeriodWithoutWorkIsEmptyAndNotAnError()
+    {
+        await CreateAsync();
+        const string Period = "from=2001-01-01&to=2001-01-01";
+
+        var report = await Admin.ReadAsync($"{Report}?{Period}");
+        var totals = report.GetProperty("totals");
+
+        Assert.Equal(0, Number(totals, "total"));
+        Assert.Equal(0, Number(totals, "workMinutes"));
+        Assert.Equal(0, Number(totals.GetProperty("sla"), "resolutionEligible"));
+        Assert.Equal(0, Number(totals.GetProperty("repairTime"), "count"));
+        Assert.Null(totals.GetProperty("repairTime").GetProperty("averageHours").GetString());
+        Assert.Empty(Ids(report.GetProperty("rows")));
+        Assert.Equal(0, report.GetProperty("byTeam").GetArrayLength());
+        Assert.Single(Lines(await ExportAsync($"format=Csv&{Period}")));
+    }
+
+    [Fact]
+    public async Task TheNameOfAFileHasTheDayOfItsSite()
+    {
+        // One of the two is always on another day than UTC.
+        var zone = Now.Hour < 10 ? "Pacific/Pago_Pago" : "Pacific/Kiritimati";
+        var site = await AddSiteAsync("FAR", zone);
+        var local = TimeZoneInfo.ConvertTime(Now, TimeZoneInfo.FindSystemTimeZoneById(zone));
+
+        using var one = await DownloadAsync($"format=Csv&facilityId={site}");
+        using var all = await DownloadAsync("format=Csv");
+
+        Assert.Equal($"work-orders-{local:yyyy-MM-dd}.csv", NameOf(one));
+        Assert.Equal($"work-orders-{Now:yyyy-MM-dd}.csv", NameOf(all));
+    }
+
+    [Theory]
+    [InlineData("?measure=99", "measure")]
+    [InlineData("?status=99", "status")]
+    [InlineData("/export?format=99", "format")]
+    public async Task AnUnknownNumberForANameIsRefused(string query, string field)
+    {
+        var refused = await Admin.GetAsync($"{Report}{query}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
+        Assert.Equal([field], refused.Fields);
+    }
+
+    [Fact]
     public async Task ACsvIsSafeToOpen()
     {
         await AddWorkAsync(Organization.FacilityId, "=1+1");
@@ -157,7 +245,7 @@ public sealed class ReportTests(DatabaseFixture database) : ReportTestBase(datab
 
         var file = await ExportAsync("format=Xlsx&priority=High&language=en");
         var rows = Read(file, "sheet1");
-        var filters = Read(file, "sheet2").ToDictionary(row => row[0].Value, row => row[1].Value);
+        var filters = Filters(file);
 
         Assert.Equal(2, rows.Count);
         Assert.Equal("=1+1", Assert.Single(rows[1], cell => cell.Value == "=1+1").Value);
@@ -199,23 +287,27 @@ public sealed class ReportTests(DatabaseFixture database) : ReportTestBase(datab
         var browser = await Api.SignInAsync(other);
         var stranger = new OrganizationClient(browser, other);
 
-        using var file = await browser.GetAsync($"/api/v1/orgs/{other.Id}/{Report}/export?format=Csv");
+        using var file = await browser.GetAsync($"/api/v1/orgs/{other.Id}/{Report}/export?format=Csv&language=en");
         var foreign = await stranger.ReadAsync($"{Report}?facilityId={Organization.FacilityId}");
 
         Assert.Equal(0, Number((await stranger.ReadAsync(Report)).GetProperty("totals"), "total"));
         Assert.Equal(0, Number(foreign.GetProperty("totals"), "total"));
-        Assert.Single(Lines(await file.Content.ReadAsByteArrayAsync(Token)));
+        Assert.Equal(HttpStatusCode.OK, file.StatusCode);
+        Assert.StartsWith(
+            "Number;Status;", Assert.Single(Lines(await file.Content.ReadAsByteArrayAsync(Token))), StringComparison.Ordinal);
     }
 
-    private async Task<HttpResponseMessage> DownloadAsync(string query)
+    private async Task<HttpResponseMessage> DownloadAsync(string query, string? email = null)
     {
-        using var browser = await Api.SignInAsync(Organization);
+        using var browser = email is null
+            ? await Api.SignInAsync(Organization)
+            : await Api.SignInAsync(Organization, email);
         return await browser.GetAsync($"/api/v1/orgs/{Organization.Id}/{Report}/export?{query}");
     }
 
-    private async Task<byte[]> ExportAsync(string query)
+    private async Task<byte[]> ExportAsync(string query, string? email = null)
     {
-        using var response = await DownloadAsync(query);
+        using var response = await DownloadAsync(query, email);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return await response.Content.ReadAsByteArrayAsync(Token);
     }
@@ -226,6 +318,12 @@ public sealed class ReportTests(DatabaseFixture database) : ReportTestBase(datab
         + "CROSS JOIN LATERAL jsonb_populate_record(source, jsonb_build_object("
         + "'id', gen_random_uuid(), 'sequence', source.sequence + number)) copy WHERE source.id = $1",
         id, first, last);
+
+    private static string? NameOf(HttpResponseMessage file) =>
+        file.Content.Headers.ContentDisposition?.FileName?.Trim('"');
+
+    private static Dictionary<string, string> Filters(byte[] file) =>
+        Read(file, "sheet2").ToDictionary(row => row[0].Value, row => row[1].Value);
 
     private static string[] Lines(byte[] file) =>
         Encoding.UTF8.GetString(file[3..]).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
