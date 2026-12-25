@@ -10,6 +10,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
     : IClassFixture<StorageFixture>, IAsyncLifetime
 {
     private static readonly (HttpStatusCode, string?) NotFound = (HttpStatusCode.NotFound, "not_found");
+    private static readonly (HttpStatusCode, string?) NoSuchJoin = (HttpStatusCode.NotFound, "join.not_found");
     private static readonly (HttpStatusCode, string?) Forbidden = (HttpStatusCode.Forbidden, "auth.forbidden");
 
     private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
@@ -90,8 +91,10 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
             "UPDATE identity.join_requests SET status = 'Pending' WHERE tenant_id = $1 RETURNING id", owner.Id))!;
         using var browser = await SignInStrangerAsync(role);
 
-        foreach (var client in new[] { new OrganizationClient(browser, stranger), new OrganizationClient(browser, owner) })
+        // In the own organization the record is missing, in the other one the organization itself.
+        foreach (var (address, missing) in new[] { (stranger, NoSuchJoin), (owner, NotFound) })
         {
+            var client = new OrganizationClient(browser, address);
             Answer[] answers =
             [
                 await client.PostAsync($"join-links/{present}/revoke", new { version = 1 }),
@@ -99,7 +102,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
                 await client.PostAsync($"join-requests/{request}/reject", new { version = 1 }),
             ];
 
-            Assert.All(answers, answer => AssertRefused(role, answer));
+            Assert.All(answers, answer => AssertRefused(role, answer, missing));
         }
 
         // The site in a body is a wrong value and not a wrong address. Only somebody for all sites gets as far as that.
@@ -365,15 +368,16 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
     }
 
     /// <summary>A role without the right hears that. Whoever has the right hears that the record does not exist.</summary>
-    private static void AssertRefused(Role role, Answer answer)
+    private static void AssertRefused(Role role, Answer answer, (HttpStatusCode, string?)? missing = null)
     {
+        var absent = missing ?? NotFound;
         if (role == Role.OrgAdmin)
         {
-            Assert.Equal(NotFound, answer.Refusal);
+            Assert.Equal(absent, answer.Refusal);
         }
         else
         {
-            Assert.Contains(answer.Refusal, new[] { NotFound, Forbidden });
+            Assert.Contains(answer.Refusal, new[] { absent, Forbidden });
         }
     }
 
