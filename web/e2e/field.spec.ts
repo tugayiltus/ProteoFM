@@ -92,7 +92,10 @@ test('on a phone the work is paused with a reason, with the keyboard only', asyn
 test('on a phone the finished work is submitted', async ({ page }) => {
   const submit = `POST ${WORK}/${JOB.id}/submit`;
   const [code] = CLOSURE_CODES;
-  const api = server().on({ [submit]: () => ({ ...JOB, status: 'PendingReview', version: JOB.version + 1 }) });
+  const api = server().on({
+    [`GET /orgs/${NORTH.id}/closure-codes`]: () => ({ items: CLOSURE_CODES, total: CLOSURE_CODES.length }),
+    [submit]: () => ({ ...JOB, status: 'PendingReview', version: JOB.version + 1 }),
+  });
   await open(page, PAGE, api);
   await page.getByRole('button', { name: 'Submit for review' }).click();
   const dialog = page.getByRole('dialog', { name: 'Submit for review' });
@@ -101,7 +104,7 @@ test('on a phone the finished work is submitted', async ({ page }) => {
   await expectUsable(page);
   await dialog.getByRole('textbox', { name: /^What was done\?/ }).fill('New filter');
   await dialog.getByRole('button', { name: /^Closure code/ }).click();
-  await page.getByRole('option', { name: code?.name ?? '', exact: true }).click();
+  await page.getByRole('option', { name: code?.name ?? '' }).click();
   await dialog.getByRole('button', { name: 'Submit for review' }).click();
 
   await expect(dialog).toBeHidden();
