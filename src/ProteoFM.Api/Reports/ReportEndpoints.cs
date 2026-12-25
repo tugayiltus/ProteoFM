@@ -1,0 +1,80 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using ProteoFM.Api.Auth;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Reports;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Api.Reports;
+
+/// <summary>Figures of the work: the start page, the activity, the report and its files.</summary>
+internal static class ReportEndpoints
+{
+    private const string DefaultLanguage = "en";
+
+    public static void MapReports(this IEndpointRouteBuilder organization)
+    {
+        organization.MapGet("/work-orders/summary", ReadSummaryAsync).WithName("GetWorkOrderSummary");
+        organization.MapGet("/activities", ListActivitiesAsync).WithName("ListActivities");
+        organization.MapGet("/dashboard", ReadDashboardAsync).WithName("GetDashboard");
+        organization.MapGet("/reports/work-orders", ReadReportAsync).WithName("GetWorkOrderReport");
+        organization.MapGet("/reports/work-orders/export", ExportAsync).WithName("ExportWorkOrderReport")
+            .Produces<Stream>(StatusCodes.Status200OK, ReportExportService.CsvType, ReportExportService.XlsxType);
+    }
+
+    private static async Task<Ok<WorkOrderSummary>> ReadSummaryAsync(
+        HttpContext http, DashboardService service, CancellationToken cancellationToken, Guid? facilityId = null,
+        Guid? teamId = null, Guid? workTypeId = null, bool? today = null, DateOnly? from = null, DateOnly? to = null) =>
+        TypedResults.Ok(await service.ReadSummaryAsync(
+            http.GetSession(),
+            new WorkOrderFilter(
+                FacilityId: facilityId, TeamId: teamId, WorkTypeId: workTypeId,
+                Period: WorkPeriod.Read(today, from, to)),
+            cancellationToken));
+
+    private static async Task<Ok<Page<ActivityItem>>> ListActivitiesAsync(
+        HttpContext http, ActivityService service, CancellationToken cancellationToken, Guid? actorId = null,
+        Guid? facilityId = null, bool? today = null, DateOnly? from = null, DateOnly? to = null, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await service.ListAsync(
+            http.GetSession(), new ActivityFilter(actorId, facilityId, WorkPeriod.Read(today, from, to)),
+            new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<Dashboard>> ReadDashboardAsync(
+        HttpContext http, DashboardService service, CancellationToken cancellationToken, Guid? facilityId = null,
+        bool? today = null, DateOnly? from = null, DateOnly? to = null) =>
+        TypedResults.Ok(await service.ReadAsync(
+            http.GetSession(), facilityId, WorkPeriod.Read(today, from, to), cancellationToken));
+
+    private static async Task<Ok<WorkOrderReport>> ReadReportAsync(
+        HttpContext http, WorkOrderReportService service, CancellationToken cancellationToken, Guid? facilityId = null,
+        Guid? teamId = null, Guid? assigneeId = null, Guid? workTypeId = null, WorkOrderStatus? status = null,
+        WorkPriority? priority = null, WorkMeasure? measure = null, bool? today = null, DateOnly? from = null,
+        DateOnly? to = null, int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await service.ReadAsync(
+            http.GetSession(),
+            FilterOf(facilityId, teamId, assigneeId, workTypeId, status, priority, measure, today, from, to),
+            new PageRequest(page, pageSize), cancellationToken));
+
+    /// <summary>Never kept by the browser, so every download asks for the rights again.</summary>
+    private static async Task<FileContentHttpResult> ExportAsync(
+        ExportFormat format, HttpContext http, ReportExportService service, CancellationToken cancellationToken,
+        string? language = null, Guid? facilityId = null, Guid? teamId = null, Guid? assigneeId = null,
+        Guid? workTypeId = null, WorkOrderStatus? status = null, WorkPriority? priority = null,
+        WorkMeasure? measure = null, bool? today = null, DateOnly? from = null, DateOnly? to = null)
+    {
+        var file = await service.ExportAsync(
+            http.GetSession(),
+            FilterOf(facilityId, teamId, assigneeId, workTypeId, status, priority, measure, today, from, to), format,
+            language ?? DefaultLanguage, cancellationToken);
+        http.Response.Headers.CacheControl = "private, no-store";
+        http.Response.Headers.XContentTypeOptions = "nosniff";
+        return TypedResults.File(file.Content, file.ContentType, file.Name);
+    }
+
+    private static WorkOrderFilter FilterOf(
+        Guid? facilityId, Guid? teamId, Guid? assigneeId, Guid? workTypeId, WorkOrderStatus? status,
+        WorkPriority? priority, WorkMeasure? measure, bool? today, DateOnly? from, DateOnly? to) =>
+        new(
+            Status: status, Priority: priority, FacilityId: facilityId, TeamId: teamId, AssigneeId: assigneeId,
+            WorkTypeId: workTypeId, Measure: measure, Period: WorkPeriod.Read(today, from, to));
+}

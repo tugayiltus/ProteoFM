@@ -94,18 +94,18 @@ Every task: tests together with the code, build and lint here, tests only on Git
 **Files:** `WorkOrders/WorkMeasures.cs`, `WorkOrders/WorkPeriod.cs`, `WorkOrderReader.cs`, `Reports/DashboardService.cs`,
 `WorkOrderEndpoints.cs`; unit `WorkPeriodTests`; integration `DashboardTests`. API-114.
 
-- [ ] Tests: one second before and at midnight of a site; day with 23 hours; card and list give the same records; states
+- [x] Tests written, first run open: one second before and at midnight of a site; day with 23 hours; card and list give the same records; states
   and date fields of each measure; overdue work is still open; invalid periods.
-- [ ] Implement.
+- [x] Implement.
 
 ### Task 2: Activity and dashboard
 
 **Files:** `Reports/ActivityService.cs`, `Reports/DashboardService.cs`, `Api/Reports/ReportEndpoints.cs`;
 `ActivityTests`, `DashboardTests`. API-115, API-116.
 
-- [ ] Tests: filters by person, site and day; a technician sees no event of work they cannot open; shortcuts by role; a
+- [x] Tests written, first run open: filters by person, site and day; a technician sees no event of work they cannot open; shortcuts by role; a
   right taken away narrows shortcut, count and detail with the next request; two organizations stay apart.
-- [ ] Implement.
+- [x] Implement.
 
 ### Task 3: Report and export
 
@@ -113,10 +113,10 @@ Every task: tests together with the code, build and lint here, tests only on Git
 `Reports/XlsxFile.cs`, `Reports/export-texts.json`, `errors.md`, five locales, ADR-0024; unit `ExportFileTests`,
 `ExportTextsTests`; integration `ReportTests`. API-117, API-118.
 
-- [ ] Tests: totals and SLA denominators against figures computed by hand; one record once in the total; the technician
+- [x] Tests written, first run open: totals and SLA denominators against figures computed by hand; one record once in the total; the technician
   gets 403; 10,000 rows pass and 10,001 give 422 `report.export_too_large`; byte order mark, semicolons and safe text;
   cell types and filters of the XLSX; report and file show the same records; two organizations stay apart.
-- [ ] Implement.
+- [x] Implement.
 
 ### Task 4: Contract and pages
 

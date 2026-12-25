@@ -17,6 +17,7 @@ using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
 
@@ -144,7 +145,12 @@ public static class ModuleServices
             .AddScoped<AssignmentRules>()
             .AddScoped<ApprovalService>()
             .AddScoped<PlaceRules>()
+            .AddScoped<WorkMeasures>()
             .AddScoped<WorkOrderReader>()
+            .AddScoped<DashboardService>()
+            .AddScoped<ActivityService>()
+            .AddScoped<WorkOrderReportService>()
+            .AddScoped<ReportExportService>()
             .AddScoped<WorkTimer>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
             .AddScoped<ExecutionService>()
