@@ -15,7 +15,7 @@ export const PUMP_CHECK: WorkOrderDetails = {
   id: id('e201'), number: '2026-00021', isRequest: false, status: 'Open', facilityId: SITE.id, timeZone: 'Europe/Istanbul', locationId: BUILDING.id,
   place: [SITE.name, BUILDING.name], asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name }, category: null,
   workType: { id: INSPECTION.id, key: INSPECTION.key, name: INSPECTION.name }, priority: 'High', title: 'Check the pump',
-  description: 'Measure the pressure.', dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45, assignee: null, team: { id: NIGHT.id, name: NIGHT.name },
+  description: 'Measure the pressure.', dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45, remindAt: null, assignee: null, team: { id: NIGHT.id, name: NIGHT.name },
   department: null, createdByName: 'Ada Yılmaz', createdAt: '2026-12-24T09:00:00Z', decidedAt: null, requesterMessage: null, internalNote: null,
   cancelReason: null, holdReason: null, holdNote: null, solution: null, closureCode: null, submittedAt: null, reviewNote: null, postponedUntil: null, closedAt: null, sla: null,
   escalations: [], canEscalate: false,
@@ -44,3 +44,27 @@ export const WORK_HISTORY: WorkOrderHistoryItem[] = [
 /** A technician of the site. */
 export const CAN = { id: id('e301'), name: 'Can Demir', isActive: true };
 export const ECE = { id: id('e302'), name: 'Ece Arslan', isActive: true };
+
+type TimeEntryItem = components['schemas']['TimeEntryItem'];
+
+/** Work of the signed-in technician, with a target and proofs that its category asks for. */
+export const JOB: WorkOrderDetails = {
+  ...PUMP_CHECK, id: id('e203'), number: '2026-00022', status: 'InProgress', title: 'Replace the filter', category: { id: WATER.id, name: WATER.name },
+  assignee: { id: id('00a1'), name: 'Ada Yılmaz', isActive: true }, team: null,
+  sla: {
+    startedAt: '2026-12-24T09:00:00Z', responseDueAt: '2026-12-24T10:00:00Z', respondedAt: '2026-12-24T10:30:00Z',
+    resolutionDueAt: '2027-01-04T21:30:00Z', pausedAt: null, endedAt: null, isResponseLate: true, isResolutionLate: false,
+  },
+  evidence: { requiresPhoto: true, requiresClosureCode: true, leastMinutes: 30 },
+  canEdit: false, canCancel: false, canAssign: false, canWork: true, version: 7,
+};
+export const MEASURED: TimeEntryItem = {
+  id: id('e2b1'), kind: 'Timer', personName: 'Ada Yılmaz', startedAt: '2026-12-24T10:30:00Z', endedAt: '2026-12-24T10:55:00Z', minutes: 25, note: null,
+};
+export const RUNNING: TimeEntryItem = {
+  id: id('e2b2'), kind: 'Timer', personName: 'Ada Yılmaz', startedAt: '2026-12-24T11:00:00Z', endedAt: null, minutes: null, note: null,
+};
+export const BY_HAND: TimeEntryItem = {
+  id: id('e2b3'), kind: 'Manual', personName: 'Ada Yılmaz', startedAt: '2026-12-24T08:00:00Z', endedAt: '2026-12-24T08:20:00Z', minutes: 20,
+  note: 'Fetched the filter',
+};

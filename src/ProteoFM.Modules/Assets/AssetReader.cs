@@ -210,7 +210,7 @@ public sealed class AssetReader(
             || EF.Functions.ILike(row.SerialNumber!, pattern, SearchPattern.Escape));
     }
 
-    private IQueryable<Asset> Within(AccessScope scope)
+    internal IQueryable<Asset> Within(AccessScope scope)
     {
         var rows = context.Assets.AsNoTracking();
         return scope.FacilityIds is { } ids ? rows.Where(row => ids.Contains(row.FacilityId)) : rows;

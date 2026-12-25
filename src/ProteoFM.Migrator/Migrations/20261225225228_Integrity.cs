@@ -21,6 +21,16 @@ namespace ProteoFM.Migrator.Migrations
                 schema: "org",
                 table: "work_orders");
 
+            migrationBuilder.DropForeignKey(
+                name: "fk_work_orders_work_orders_tenant_id_recurs_from_id",
+                schema: "org",
+                table: "work_orders");
+
+            migrationBuilder.DropIndex(
+                name: "ix_work_orders_tenant_id_recurs_from_id",
+                schema: "org",
+                table: "work_orders");
+
             migrationBuilder.DropIndex(
                 name: "ix_join_requests_tenant_id_facility_id",
                 schema: "identity",
@@ -37,6 +47,12 @@ namespace ProteoFM.Migrator.Migrations
                 table: "join_links");
 
             migrationBuilder.AddUniqueConstraint(
+                name: "ak_work_orders_tenant_id_facility_id_id",
+                schema: "org",
+                table: "work_orders",
+                columns: new[] { "tenant_id", "facility_id", "id" });
+
+            migrationBuilder.AddUniqueConstraint(
                 name: "ak_teams_tenant_id_facility_id_id",
                 schema: "org",
                 table: "teams",
@@ -47,6 +63,12 @@ namespace ProteoFM.Migrator.Migrations
                 schema: "identity",
                 table: "join_links",
                 columns: new[] { "tenant_id", "facility_id", "id" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_work_orders_tenant_id_facility_id_recurs_from_id",
+                schema: "org",
+                table: "work_orders",
+                columns: new[] { "tenant_id", "facility_id", "recurs_from_id" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_work_orders_tenant_id_facility_id_team_id",
@@ -80,6 +102,16 @@ namespace ProteoFM.Migrator.Migrations
                 principalColumns: new[] { "tenant_id", "facility_id", "id" },
                 onDelete: ReferentialAction.Restrict);
 
+            migrationBuilder.AddForeignKey(
+                name: "fk_work_orders_work_orders_tenant_id_facility_id_recurs_from_id",
+                schema: "org",
+                table: "work_orders",
+                columns: new[] { "tenant_id", "facility_id", "recurs_from_id" },
+                principalSchema: "org",
+                principalTable: "work_orders",
+                principalColumns: new[] { "tenant_id", "facility_id", "id" },
+                onDelete: ReferentialAction.Restrict);
+
             migrationBuilder.Sql(RowLevelSecurity.Integrity);
         }
 
@@ -95,6 +127,21 @@ namespace ProteoFM.Migrator.Migrations
 
             migrationBuilder.DropForeignKey(
                 name: "fk_work_orders_teams_tenant_id_facility_id_team_id",
+                schema: "org",
+                table: "work_orders");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_work_orders_work_orders_tenant_id_facility_id_recurs_from_id",
+                schema: "org",
+                table: "work_orders");
+
+            migrationBuilder.DropUniqueConstraint(
+                name: "ak_work_orders_tenant_id_facility_id_id",
+                schema: "org",
+                table: "work_orders");
+
+            migrationBuilder.DropIndex(
+                name: "ix_work_orders_tenant_id_facility_id_recurs_from_id",
                 schema: "org",
                 table: "work_orders");
 
@@ -117,6 +164,12 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ak_join_links_tenant_id_facility_id_id",
                 schema: "identity",
                 table: "join_links");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_work_orders_tenant_id_recurs_from_id",
+                schema: "org",
+                table: "work_orders",
+                columns: new[] { "tenant_id", "recurs_from_id" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_join_requests_tenant_id_facility_id",
@@ -153,6 +206,16 @@ namespace ProteoFM.Migrator.Migrations
                 columns: new[] { "tenant_id", "team_id" },
                 principalSchema: "org",
                 principalTable: "teams",
+                principalColumns: new[] { "tenant_id", "id" },
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "fk_work_orders_work_orders_tenant_id_recurs_from_id",
+                schema: "org",
+                table: "work_orders",
+                columns: new[] { "tenant_id", "recurs_from_id" },
+                principalSchema: "org",
+                principalTable: "work_orders",
                 principalColumns: new[] { "tenant_id", "id" },
                 onDelete: ReferentialAction.Restrict);
         }

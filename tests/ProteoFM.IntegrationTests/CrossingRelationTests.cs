@@ -25,6 +25,8 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             "org.locations", ChangedWork("location_id"), "fk_work_orders_locations_tenant_id_facility_id_location_id"),
         ["asset of work"] = new(
             "org.assets", ChangedWork("asset_id"), "tr_work_orders_asset_facility", "fk_work_orders_assets_tenant_id_asset_id"),
+        ["source of repeated work"] = new(
+            "org.work_orders", NewWork("recurs_from_id"), "fk_work_orders_work_orders_tenant_id_facility_id_recurs_from_id"),
         ["parent of a location"] = new(
             "org.locations",
             """
@@ -125,7 +127,8 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         var own = await TestOrganization.CreateAsync(database);
         await FillAsync(own);
         var asset = await TargetAsync(own, "org.assets", own.FacilityId);
-        await own.ExecuteAsync("UPDATE org.work_orders SET asset_id = $2 WHERE tenant_id = $1", own.Id, asset);
+        await own.ExecuteAsync(
+            "UPDATE org.work_orders SET asset_id = $2 WHERE facility_id = $1", own.FacilityId, asset);
         await own.ExecuteAsync(
             "UPDATE org.assets SET facility_id = $2 WHERE id = $1", asset, await SecondSiteAsync(own));
 
@@ -184,6 +187,12 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
                     operating_status, is_active, created_at, version)
                 SELECT $1, gen_random_uuid(), site.id, category.id, 'S', 'S', 'Low', 'NotTracked', true, now(), 1
                 FROM site, org.asset_categories category WHERE category.tenant_id = $1),
+            work AS (
+                INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id,
+                    work_type_id, priority, title, description, created_by, created_at, version)
+                SELECT $1, gen_random_uuid(), 2026, 3, false, 'Open', site.id, type.id, 'Low', 'S', 'S',
+                    gen_random_uuid(), now(), 1
+                FROM site, org.work_types type WHERE type.tenant_id = $1 AND type.key = 'inspection'),
             link AS (
                 INSERT INTO identity.join_links (tenant_id, id, facility_id, role, code_hash, created_at, expires_at,
                     max_uses, uses, version)

@@ -1,0 +1,89 @@
+import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Link } from '@astryxdesign/core/Link';
+import { Pagination } from '@astryxdesign/core/Pagination';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { VStack } from '@astryxdesign/core/Stack';
+import { Switch } from '@astryxdesign/core/Switch';
+import { proportional, Table } from '@astryxdesign/core/Table';
+import { Text } from '@astryxdesign/core/Text';
+import { useTranslation } from 'react-i18next';
+import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
+import { useDates } from '../../shell/useDates';
+import { notificationAddress, useMarkRead, useNotifications, type NotificationItem } from './notifications';
+
+/** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
+const TEXT_WIDTH = 200;
+const CELL_WIDTH = 140;
+
+/** What the signed-in person was told, the newest first. */
+export default function NotificationsPage() {
+  const { t } = useTranslation();
+  const { dateTime } = useDates();
+  const { page, text, change } = useAddressFilter();
+  const isUnreadOnly = text('unread') === 'true';
+  const { data, error } = useNotifications(page, isUnreadOnly);
+  const mark = useMarkRead();
+  return (
+    <Page
+      title={t('notifications.title')}
+      actions={<Button label={t('notifications.readAll')} onClick={() => mark.mutate(null)} isDisabled={mark.isPending} />}
+    >
+      <ProblemBanner error={error ?? mark.error} />
+      <Switch label={t('notifications.unreadOnly')} value={isUnreadOnly} onChange={(value) => change('unread', value ? 'true' : null)} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
+      {data?.items.length === 0 && <EmptyState title={t('notifications.none')} />}
+      {data && data.items.length > 0 && (
+        <Table<NotificationItem & Record<string, unknown>>
+          aria-label={t('notifications.title')}
+          idKey="id"
+          data={data.items}
+          columns={[
+            {
+              key: 'kind', header: t('notifications.what'), width: proportional(2, { minWidth: TEXT_WIDTH }),
+              renderCell: ({ kind, actorName }) => (
+                <VStack gap={0}>
+                  <Text>{t(`notifications.kind.${kind}`)}</Text>
+                  {actorName && <Text type="supporting" color="secondary">{actorName}</Text>}
+                </VStack>
+              ),
+            },
+            {
+              key: 'title', header: t('notifications.work'), width: proportional(2, { minWidth: TEXT_WIDTH }),
+              renderCell: (item) => {
+                const address = notificationAddress(item);
+                return address ? (
+                  <VStack gap={0}>
+                    <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{item.title}</Link>
+                    <Text type="supporting" color="secondary">{item.number}</Text>
+                  </VStack>
+                ) : <Text color="secondary">{t('notifications.hidden')}</Text>;
+              },
+            },
+            {
+              key: 'createdAt', header: t('notifications.when'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              renderCell: ({ createdAt }) => <Text>{dateTime(createdAt)}</Text>,
+            },
+            {
+              key: 'readAt', header: t('notifications.state'), width: proportional(1, { minWidth: CELL_WIDTH }),
+              renderCell: ({ id, readAt }) => (readAt
+                ? <Text color="secondary">{t('notifications.read')}</Text>
+                : (
+                  <VStack gap={1}>
+                    <Badge variant="info" label={t('notifications.unread')} />
+                    <Button size="sm" label={t('notifications.markRead')} onClick={() => mark.mutate(id)} isDisabled={mark.isPending} />
+                  </VStack>
+                )),
+            },
+          ]}
+        />
+      )}
+      {data && data.total > PAGE_SIZE && (
+        <Pagination page={page} onChange={(next) => change('page', String(next))} totalItems={data.total} pageSize={PAGE_SIZE} />
+      )}
+    </Page>
+  );
+}

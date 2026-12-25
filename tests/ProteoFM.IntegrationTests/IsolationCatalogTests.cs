@@ -13,8 +13,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     private const string Worker = "proteofm_worker";
     private const string OwnSchemas = "n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'";
 
-    /// <summary>What the worker looks over while no organization is chosen: waiting events, due work and due periods.</summary>
-    private static readonly string[] Discovery = ["org.sla_periods", "org.work_orders", "platform.outbox"];
+    /// <summary>What the worker looks over while no organization is chosen: waiting events, due work, periods and rules.</summary>
+    private static readonly string[] Discovery =
+        ["org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox"];
+
+    /// <summary>The API reaches only the rows of the signed-in person there. The general rule holds for the worker.</summary>
+    private static readonly string[] Personal = ["org.notification_preferences", "org.notifications"];
 
     /// <summary>The tables without a tenant_id. Each has a reason; every other table belongs to organizations.</summary>
     private static readonly string[] Shared =
@@ -35,8 +39,13 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     [
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.files.created_by", // The same.
-        "org.time_entries.user_id", // The same.
+        "org.notification_preferences.user_id", // The person. The rows open only for that person.
+        "org.notifications.user_id", // The same.
+        "org.time_entries.user_id", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
+        "org.work_order_comments.author_id", // History.
+        "org.work_order_comments.mentioned_ids", // Checked when the comment is written. Only the notifications use them.
+        "org.work_order_recurrences.created_by", // History.
         "org.work_orders.created_by", // History.
         "org.work_orders.submitted_by", // History.
         "platform.audit_events.actor_user_id", // History.
@@ -98,6 +107,16 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY worker_member_users ON identity.users FOR SELECT TO proteofm_worker USING (EXISTS (SELECT 1
             FROM identity.memberships m WHERE m.user_id = users.id AND m.tenant_id =
             platform.current_tenant_id()));
+        CREATE POLICY own_rows ON org.notification_preferences TO proteofm_api USING (tenant_id =
+            platform.current_tenant_id() AND user_id = platform.current_user_id()) WITH CHECK (tenant_id =
+            platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.notification_preferences FOR SELECT TO proteofm_worker USING (tenant_id =
+            platform.current_tenant_id());
+        CREATE POLICY own_rows ON org.notifications TO proteofm_api USING (tenant_id = platform.current_tenant_id()
+            AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
+            user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker USING (tenant_id =
+            platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
         CREATE POLICY only_open_periods_change ON org.sla_periods AS RESTRICTIVE FOR UPDATE USING (ended_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY worker_escalations ON org.sla_periods FOR SELECT TO proteofm_worker USING
@@ -108,6 +127,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY only_drafts_change ON org.work_calendars AS RESTRICTIVE FOR UPDATE USING (published_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY only_drafts_go ON org.work_calendars AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);
+        CREATE POLICY only_rules_in_force_change ON org.work_order_recurrences AS RESTRICTIVE FOR UPDATE USING
+            (ended_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.work_order_recurrences FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
+        CREATE POLICY worker_reminders ON org.work_orders FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND remind_at IS NOT NULL AND reminded_at IS NULL);
         CREATE POLICY worker_postponed ON org.work_orders FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND status = 'Postponed');
         CREATE POLICY worker_lease ON platform.outbox FOR SELECT TO proteofm_worker USING
@@ -240,7 +265,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     {
         await using var connection = await DatabaseFixture.OpenAsync(database.OwnerConnection);
 
-        Assert.Empty(await TablesAsync(
+        Assert.Equal(Personal, await TablesAsync(
             connection,
             $"""
             c.relkind = 'r' AND {HasTenant} AND NOT EXISTS (
@@ -274,9 +299,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     [Fact]
     public async Task TheFurtherPoliciesAreExactlyTheNamedOnes()
     {
-        // A policy with the general name counts too, unless it is the general rule word for word.
+        // A policy with the general name counts too, unless it is the general rule word for word and for everybody.
         const string Further =
-            "FROM pg_policies WHERE policyname <> 'tenant_rows' OR qual <> '(tenant_id = platform.current_tenant_id())'";
+            """
+            FROM pg_policies WHERE policyname <> 'tenant_rows' OR qual <> '(tenant_id = platform.current_tenant_id())'
+                OR roles <> ARRAY['public']::name[]
+            """;
         const string Policies =
             $"""
             SELECT format('%s.%s %s %s %s %s USING %s CHECK %s', schemaname, tablename, policyname, permissive,

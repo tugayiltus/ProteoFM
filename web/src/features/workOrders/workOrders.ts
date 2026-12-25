@@ -3,12 +3,14 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
+import { periodAddress, periodQuery, type Period } from '../reports/period';
 import type { WorkPriority } from '../workCatalog/workCatalog';
 
 export type WorkOrderItem = components['schemas']['WorkOrderItem'];
 export type WorkOrderDetails = components['schemas']['WorkOrderDetails'];
 export type WorkOrderHistoryItem = components['schemas']['WorkOrderHistoryItem'];
 export type WorkOrderStatus = components['schemas']['WorkOrderStatus'];
+export type WorkMeasure = components['schemas']['WorkMeasure'];
 export type TargetName = 'assigneeId' | 'teamId' | 'departmentId';
 
 /** The states that work in the list can have. A request that waits for a decision is no work yet. */
@@ -20,16 +22,49 @@ export const STATUS_COLORS = {
   PendingReview: 'warning', Closed: 'success', Rejected: 'error', Cancelled: 'neutral',
 } as const satisfies Record<WorkOrderStatus, string>;
 
+/** What a figure counts. The figures overlap, so nobody adds them up. */
+export const MEASURES = [
+  'Open', 'Unassigned', 'Overdue', 'DueToday', 'WaitingForApproval', 'Completed', 'Cancelled',
+] as const satisfies readonly WorkMeasure[];
+
 /** Whose work the list shows. The last one is no group for the server, but a person looks for it in the same place. */
 export const SHOWN = ['AssignedToMe', 'MyTeams', 'MyDepartments', 'MyRequests', 'CreatedByMe', 'Unassigned'] as const;
 export type Shown = (typeof SHOWN)[number];
+
+/** The texts of the actions that the history of work and the list of activities name. */
+const ACTIONS = {
+  'request.created': 'requested', 'request.approved': 'approved', 'request.rejected': 'rejected', 'request.cancelled': 'withdrawn',
+  'work_order.created': 'entered', 'work_order.updated': 'updated', 'work_order.cancelled': 'cancelled',
+  'work_order.assigned': 'assigned', 'work_order.claimed': 'claimed',
+  'work_order.viewed': 'viewed', 'work_order.started': 'started', 'work_order.held': 'held',
+  'work_order.resumed': 'resumed', 'work_order.time_added': 'timeAdded',
+  'work_order.commented': 'commented', 'work_order.file_added': 'fileAdded', 'work_order.pdf_sent': 'pdfSent',
+  'work_order.submitted': 'submitted',
+  'work_order.postponed': 'postponed', 'work_order.postponement_ended': 'postponementEnded',
+  'work_order.closed': 'closed', 'work_order.returned': 'returned', 'work_order.reopened': 'reopened',
+  'sla.recalculated': 'slaRecalculated',
+  'work_order.escalated': 'escalated',
+  'work_order.recurrence_set': 'recurrenceSet', 'work_order.recurrence_stopped': 'recurrenceStopped',
+  'work_order.recurrence_ended': 'recurrenceEnded', 'work_order.recurred': 'recurred',
+} as const;
+const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
+/** The text of an action. One that this client does not know yet reads as a change. */
+export const workOrderAction = (action: string) => (isKnownAction(action) ? ACTIONS[action] : 'updated');
 
 export const WORK_ORDERS_ADDRESS = '/work-orders';
 export const workOrderAddress = (id: string) => `${WORK_ORDERS_ADDRESS}/${id}`;
 export const editWorkOrderAddress = (id: string) => `${workOrderAddress(id)}/edit`;
 export const newWorkOrderAddress = (assetId?: string) => `${WORK_ORDERS_ADDRESS}/new${assetId ? `?asset=${assetId}` : ''}`;
 
-const workOrderRoot = (orgId: string) => ['orgs', orgId, 'work-orders'] as const;
+interface CountedWork { period: Period; site: string | null; measure?: WorkMeasure; type?: string; team?: string }
+
+/** The list with the work that a figure has counted. */
+export function countedWorkAddress({ period, site, measure, type, team }: CountedWork) {
+  const filters = Object.entries({ measure, type, team, site, ...periodAddress(period) }).filter((entry): entry is [string, string] => Boolean(entry[1]));
+  return filters.length > 0 ? `${WORK_ORDERS_ADDRESS}?${new URLSearchParams(filters)}` : WORK_ORDERS_ADDRESS;
+}
+
+export const workOrderRoot = (orgId: string) => ['orgs', orgId, 'work-orders'] as const;
 
 interface Filter {
   search: string;
@@ -40,10 +75,13 @@ interface Filter {
   team: string | null;
   dueFrom: string | null;
   dueTo: string | null;
+  measure: WorkMeasure | null;
+  type: string | null;
+  period: Period;
   page: number;
 }
 
-export function useWorkOrders({ search, shown, status, priority, site, team, dueFrom, dueTo, page }: Filter) {
+export function useWorkOrders({ search, shown, status, priority, site, team, dueFrom, dueTo, measure, type, period, page }: Filter) {
   const orgId = useOrgId();
   const query = {
     ...(search.trim() && { search: search.trim() }),
@@ -54,6 +92,9 @@ export function useWorkOrders({ search, shown, status, priority, site, team, due
     ...(team && { teamId: team }),
     ...(dueFrom && { dueFrom }),
     ...(dueTo && { dueTo }),
+    ...(measure && { measure }),
+    ...(type && { workTypeId: type }),
+    ...periodQuery(period),
     page,
     pageSize: PAGE_SIZE,
   };

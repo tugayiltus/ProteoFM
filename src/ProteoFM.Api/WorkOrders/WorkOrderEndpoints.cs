@@ -34,6 +34,12 @@ internal static class WorkOrderEndpoints
         group.MapPost("/{id:guid}/reopen", ReopenAsync).WithName("ReopenWorkOrder");
         group.MapGet("/{id:guid}/time-entries", ListTimeAsync).WithName("ListWorkOrderTimeEntries");
         group.MapPost("/{id:guid}/time-entries", AddTimeAsync).WithName("AddWorkOrderTimeEntry");
+        group.MapGet("/{id:guid}/comments", ListCommentsAsync).WithName("ListWorkOrderComments");
+        group.MapPost("/{id:guid}/comments", AddCommentAsync).WithName("AddWorkOrderComment");
+        group.MapGet("/{id:guid}/mention-candidates", ListCandidatesAsync).WithName("ListWorkOrderMentionCandidates");
+        group.MapGet("/{id:guid}/pdf", DownloadPdfAsync).WithName("DownloadWorkOrderPdf")
+            .Produces<byte[]>(contentType: WorkOrderPdf.ContentType);
+        group.MapPost("/{id:guid}/pdf/email", EmailPdfAsync).WithName("EmailWorkOrderPdf");
         group.MapPost("/bulk/assign", BulkAssignAsync).WithName("BulkAssignWorkOrders");
         group.MapPost("/bulk/cancel", BulkCancelAsync).WithName("BulkCancelWorkOrders");
     }
@@ -45,13 +51,18 @@ internal static class WorkOrderEndpoints
         WorkOrderStatus? status = null, WorkPriority? priority = null, Guid? facilityId = null, Guid? assetId = null,
         Guid? teamId = null, Guid? departmentId = null, Guid? assigneeId = null, Guid? workTypeId = null,
         Guid? categoryId = null, DateTimeOffset? dueFrom = null, DateTimeOffset? dueTo = null, bool? unassigned = null,
-        bool? isRequest = null, WorkOrderGroup? group = null, int? page = null, int? pageSize = null) =>
-        TypedResults.Ok(await reader.ListAsync(
+        bool? isRequest = null, WorkOrderGroup? group = null, WorkMeasure? measure = null, bool? today = null,
+        DateOnly? from = null, DateOnly? to = null, int? page = null, int? pageSize = null)
+    {
+        QueryValues.Check(("status", status), ("priority", priority), ("group", group), ("measure", measure));
+        return TypedResults.Ok(await reader.ListAsync(
             http.GetSession(),
             new WorkOrderFilter(
                 search, status, priority, facilityId, assetId, teamId, departmentId, assigneeId, workTypeId, categoryId,
-                dueFrom?.ToUniversalTime(), dueTo?.ToUniversalTime(), unassigned, isRequest, group),
+                dueFrom?.ToUniversalTime(), dueTo?.ToUniversalTime(), unassigned, isRequest, group, measure,
+                WorkPeriod.Read(today, from, to)),
             new PageRequest(page, pageSize), cancellationToken));
+    }
 
     private static async Task<Created<WorkOrderDetails>> CreateAsync(
         NewWorkOrder work, HttpContext http, WorkOrderService service, CancellationToken cancellationToken)
@@ -163,6 +174,23 @@ internal static class WorkOrderEndpoints
             WriteKeys.Read(http.Request, $"PostponeWorkOrder:{id}", postponement), $"{Collection(http)}/{id}",
             cancellationToken));
 
+    private static async Task<FileContentHttpResult> DownloadPdfAsync(
+        Guid id, HttpContext http, WorkOrderPdfService service, CancellationToken cancellationToken)
+    {
+        var file = await service.CreateAsync(http.GetSession(), id, cancellationToken);
+        return TypedResults.File(file.Content, WorkOrderPdf.ContentType, file.Name);
+    }
+
+    /// <summary>The worker sends the messages, so a mail server that is down does not hold up the answer.</summary>
+    private static async Task<Accepted> EmailPdfAsync(
+        Guid id, PdfRecipients recipients, HttpContext http, PdfMailService service, CancellationToken cancellationToken)
+    {
+        await service.RequestAsync(
+            http.GetSession(), id, recipients, WriteKeys.Read(http.Request, $"EmailWorkOrderPdf:{id}", recipients),
+            $"{Collection(http)}/{id}", cancellationToken);
+        return TypedResults.Accepted((string?)null);
+    }
+
     private static async Task<Ok<WorkOrderDetails>> CloseAsync(
         Guid id, WorkOrderStep step, HttpContext http, ClosureService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.CloseAsync(
@@ -195,4 +223,25 @@ internal static class WorkOrderEndpoints
             http.GetSession(), id, time, WriteKeys.Read(http.Request, $"AddWorkOrderTimeEntry:{id}", time), location,
             cancellationToken));
     }
+
+    private static async Task<Ok<Page<CommentItem>>> ListCommentsAsync(
+        Guid id, HttpContext http, CommentService service, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await service.ListAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<CommentItem>> AddCommentAsync(
+        Guid id, NewComment comment, HttpContext http, CommentService service, CancellationToken cancellationToken)
+    {
+        var location = $"{Collection(http)}/{id}/comments";
+        return TypedResults.Created(location, await service.AddAsync(
+            http.GetSession(), id, comment, WriteKeys.Read(http.Request, $"AddWorkOrderComment:{id}", comment),
+            location, cancellationToken));
+    }
+
+    private static async Task<Ok<Page<PersonItem>>> ListCandidatesAsync(
+        Guid id, HttpContext http, CommentService service, CancellationToken cancellationToken, string? search = null,
+        int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await service.ListCandidatesAsync(
+            http.GetSession(), id, search, new PageRequest(page, pageSize), cancellationToken));
 }

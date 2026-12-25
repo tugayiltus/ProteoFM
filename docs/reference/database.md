@@ -60,6 +60,9 @@ erDiagram
   org_work_orders ||--o{ org_files : ""
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
+  platform_tenants ||--o{ org_notification_preferences : ""
+  platform_tenants ||--o{ org_notifications : ""
+  org_work_orders ||--o{ org_notifications : ""
   platform_tenants ||--o{ org_request_categories : ""
   org_sla_policies ||--o{ org_sla_periods : ""
   platform_tenants ||--o{ org_sla_periods : ""
@@ -75,7 +78,11 @@ erDiagram
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
   platform_tenants ||--o{ org_work_calendars : ""
+  platform_tenants ||--o{ org_work_order_comments : ""
+  org_work_orders ||--o{ org_work_order_comments : ""
   platform_tenants ||--o{ org_work_order_counters : ""
+  platform_tenants ||--o{ org_work_order_recurrences : ""
+  org_work_orders ||--o{ org_work_order_recurrences : ""
   platform_tenants ||--o{ org_work_order_templates : ""
   org_work_types ||--o{ org_work_order_templates : ""
   org_assets ||--o{ org_work_orders : ""
@@ -86,6 +93,7 @@ erDiagram
   identity_memberships ||--o{ org_work_orders : ""
   org_request_categories ||--o{ org_work_orders : ""
   org_teams ||--o{ org_work_orders : ""
+  org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
   platform_tenants ||--o{ org_work_types : ""
   platform_tenants ||--o{ platform_audit_events : ""
@@ -497,7 +505,7 @@ API: read, add, change. Worker: nothing.
 
 The things that are looked after.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -545,7 +553,7 @@ API: read, add, change. Worker: nothing.
 
 How work ended, chosen when it is delivered.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -562,7 +570,7 @@ API: read, add, change. Worker: nothing.
 
 Which members belong to a department. A person can belong to several.
 
-API: read, add, delete. Worker: nothing.
+API: read, add, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -578,7 +586,7 @@ API: read, add, delete. Worker: nothing.
 
 The departments of an organization, as a tree.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -602,7 +610,7 @@ API: read, add, change. Worker: nothing.
 
 The levels at which late work reaches other people. One set for the organization and one for each site that has its own.
 
-API: read, add, change, delete. Worker: nothing.
+API: read, add, change, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -689,7 +697,7 @@ API: read, add, delete. Worker: nothing.
 
 Buildings, floors and areas of a site.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -708,11 +716,51 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, facility_id, parent_id` refers to `org.locations`.
 
+## org.notification_preferences
+
+What a person wants to be told in one organization. Without a row everything is on. A person reads only their own row.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `user_id` (key) | uuid | no |  |
+| `comments` | boolean | no |  |
+| `mentions` | boolean | no |  |
+| `overdue` | boolean | no | Reminders, and promised times that come near or are over. |
+| `status` | boolean | no |  |
+| `email` | boolean | no | Whether each notification also goes out by mail. |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.notifications
+
+One row for each person and event. It holds no text, because the text is made from the present state and rights. A person reads only their own rows.
+
+API: read, change. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `kind` | character varying(50) | no | Why the person is told. It decides about the text, the preference and the link. |
+| `event_key` | character varying(200) | no | Names the event. Unique for each person, so a second delivery adds nothing. |
+| `actor_id` | uuid | yes | The user who caused the event. Empty for the system. |
+| `created_at` | timestamp with time zone | no |  |
+| `read_at` | timestamp with time zone | yes |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.request_categories
 
 What requests are about. A category belongs to the whole organization.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -733,7 +781,7 @@ API: read, add, change. Worker: nothing.
 
 The clock of one piece of work, from its beginning or its reopening to its end. An ended period never changes.
 
-API: read, add, change. Worker: read, change.
+API: read, add, change. Worker: read, add, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -793,7 +841,7 @@ API: read, add, change, delete. Worker: read.
 
 Which members belong to a team. A person can belong to several.
 
-API: read, add, delete. Worker: nothing.
+API: read, add, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -809,7 +857,7 @@ API: read, add, delete. Worker: nothing.
 
 The teams of a site.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -870,11 +918,31 @@ API: read, add, change, delete. Worker: read.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.work_order_comments
+
+What people wrote about a work order. A comment never changes and never reaches the portal.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `author_id` | uuid | no |  |
+| `text` | character varying(2000) | no |  |
+| `mentioned_ids` | uuid[] | no | The memberships of the people the comment names, at most 20. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.work_order_counters
 
 The last number of an organization in a year. The row lock makes numbers wait for each other.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read, add, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -883,6 +951,39 @@ API: read, add, change. Worker: nothing.
 | `last` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.work_order_recurrences
+
+The rules by which work is made again. A changed rule is a new version, and a version that no longer counts never changes.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `source_id` | uuid | no | The work whose fields are copied. At most one version for it is in force. |
+| `number` | integer | no | 1, 2, 3 and so on for one source. |
+| `mode` | character varying(50) | no | Calendar, or Closing for a distance after the closing of the latest work. |
+| `unit` | character varying(50) | no |  |
+| `every` | integer | no | 1 to 365 days, weeks or months. |
+| `local_minute` | integer | yes | The minute of the day at the site. Set exactly for a rule by calendar. |
+| `ends_on` | date | yes | The last day on which work is made. |
+| `anchor_on` | date | no | The day from which a rule by calendar counts. A 31st comes back after a short month. |
+| `latest_id` | uuid | no | The source, or what the rule made last. |
+| `last_on` | date | yes | The last day at the site for which this or an earlier version made work. No version makes it or an earlier day again. |
+| `next_on` | date | yes | The day at the site that names the next period. |
+| `next_at` | timestamp with time zone | yes | Empty while the rule waits for a closing, and after its end. |
+| `ended_at` | timestamp with time zone | yes | Set exactly together with the outcome. |
+| `outcome` | character varying(50) | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, latest_id` refers to `org.work_orders`.
+
+`tenant_id, source_id` refers to `org.work_orders`.
 
 ## org.work_order_templates
 
@@ -912,7 +1013,7 @@ API: read, add, change. Worker: nothing.
 
 Requests of the portal and work. An approved request stays the same row, with the same number.
 
-API: read, add, change. Worker: read, change.
+API: read, add, change. Worker: read, add, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -952,6 +1053,9 @@ API: read, add, change. Worker: read, change.
 | `closed_at` | timestamp with time zone | yes | Set exactly while the work is closed. |
 | `review_note` | character varying(1000) | yes | Why the work was returned or reopened. Empty again with the next delivery. |
 | `postponed_until` | timestamp with time zone | yes | When postponed work comes back. Set exactly while the work is postponed. |
+| `remind_at` | timestamp with time zone | yes | When the worker reminds the assigned person, or else the planners. |
+| `reminded_at` | timestamp with time zone | yes | When the reminder was handled. A new time for the reminder empties it. |
+| `recurs_from_id` | uuid | yes | The source, when a rule made this work. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -969,13 +1073,15 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, facility_id, team_id` refers to `org.teams`.
 
+`tenant_id, recurs_from_id` refers to `org.work_orders`.
+
 `tenant_id, work_type_id` refers to `org.work_types`.
 
 ## org.work_types
 
 The kinds of work: eight of the system and those that the organization added.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1031,7 +1137,7 @@ API: read, add. Worker: nothing.
 
 Events that were stored with a change and wait for the worker.
 
-API: read, add. Worker: read, change.
+API: read, add. Worker: read, add, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |

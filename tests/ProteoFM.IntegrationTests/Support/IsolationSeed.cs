@@ -96,6 +96,20 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), work.id, policy.id, calendar.id, now(), false, 'Low', interval '0',
                 '2099-01-01Z'
             FROM work, policy, calendar),
+        comment AS (
+            INSERT INTO org.work_order_comments (tenant_id, id, work_order_id, author_id, text, mentioned_ids, created_at)
+            SELECT $1, gen_random_uuid(), id, gen_random_uuid(), 'T', '{}', now() FROM work),
+        notification AS (
+            INSERT INTO org.notifications (tenant_id, id, user_id, work_order_id, kind, event_key, created_at)
+            SELECT $1, gen_random_uuid(), {{Person}}, id, 'Assigned', 'E', now() FROM work),
+        preference AS (
+            INSERT INTO org.notification_preferences (tenant_id, user_id, comments, mentions, overdue, status, email)
+            VALUES ($1, {{Person}}, true, true, true, true, false)),
+        recurrence AS (
+            INSERT INTO org.work_order_recurrences (tenant_id, id, source_id, number, mode, unit, every, anchor_on,
+                local_minute, latest_id, next_on, next_at, created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 1, 'Calendar', 'Day', 1, '2099-01-01', 0, id, '2099-01-01', '2099-01-01Z',
+                gen_random_uuid(), now() FROM work),
         escalation AS (
             INSERT INTO org.escalations (tenant_id, id, work_order_id, recipients, reason, actor_user_id, created_at)
             SELECT $1, gen_random_uuid(), id, '{}', 'R', gen_random_uuid(), now() FROM work)

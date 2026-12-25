@@ -16,5 +16,11 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Mail/account-mails.json" LogicalName="ProteoFM.Modules.Mail.account-mails.json" />
+    <EmbeddedResource Include="Mail/notification-mails.json" LogicalName="ProteoFM.Modules.Mail.notification-mails.json" />
+    <EmbeddedResource Include="WorkOrders/work-order-pdf.json" LogicalName="ProteoFM.Modules.WorkOrders.work-order-pdf.json" />
+    <EmbeddedResource Include="Fonts/NotoSans-Regular.ttf" LogicalName="ProteoFM.Modules.Fonts.NotoSans-Regular.ttf" />
+    <EmbeddedResource Include="Fonts/NotoSans-Bold.ttf" LogicalName="ProteoFM.Modules.Fonts.NotoSans-Bold.ttf" />
+    <EmbeddedResource Include="Fonts/OFL.txt" LogicalName="ProteoFM.Modules.Fonts.OFL.txt" />
+    <EmbeddedResource Include="Reports/export-texts.json" LogicalName="ProteoFM.Modules.Reports.export-texts.json" />
   </ItemGroup>
 </Project>

@@ -788,6 +788,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetUnreadNotificationCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MarkNotificationRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MarkAllNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/notification-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetNotificationPreferences"];
+        put: operations["UpdateNotificationPreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListActivities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/work-orders/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExportWorkOrderReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/labels": {
         parameters: {
             query?: never;
@@ -2324,6 +2484,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderComments"];
+        put?: never;
+        post: operations["AddWorkOrderComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/mention-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderMentionCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DownloadWorkOrderPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/pdf/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EmailWorkOrderPdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/bulk/assign": {
         parameters: {
             query?: never;
@@ -2350,6 +2574,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["BulkCancelWorkOrders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/recurrence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderRecurrence"];
+        put: operations["SetWorkOrderRecurrence"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/recurrence/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StopWorkOrderRecurrence"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2513,6 +2769,24 @@ export interface components {
             locale: null | string;
             timeZone: null | string;
         };
+        ActivityItem: {
+            /** Format: uuid */
+            id: string;
+            action: string;
+            subject: components["schemas"]["ActivitySubject"];
+            /** Format: uuid */
+            subjectId: string;
+            label: string;
+            title: string;
+            /** Format: uuid */
+            facilityId: string;
+            timeZone: string;
+            actorName: null | string;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        /** @enum {unknown} */
+        ActivitySubject: "WorkOrder" | "Asset";
         AntiforgeryResponse: {
             token: string;
         };
@@ -2804,6 +3078,15 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        CommentItem: {
+            /** Format: uuid */
+            id: string;
+            authorName: null | string;
+            text: string;
+            mentions: string[];
+            /** Format: date-time */
+            createdAt: string;
+        };
         ConfirmEmailRequest: {
             organization: string;
             /** Format: uuid */
@@ -2820,8 +3103,33 @@ export interface components {
             code: null | string;
             recoveryCode: null | string;
         };
+        CriticalAsset: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            operatingStatus: components["schemas"]["OperatingStatus"];
+        };
+        CriticalAssetSummary: {
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            notRunning: number;
+            assets: components["schemas"]["CriticalAsset"][];
+        };
         /** @enum {unknown} */
         Criticality: "Low" | "Medium" | "High" | "Critical";
+        Dashboard: {
+            summary: null | components["schemas"]["WorkOrderSummary"];
+            dueToday: components["schemas"]["WorkOrderItem"][];
+            openByWorkType: components["schemas"]["WorkTypeCount"][];
+            criticalAssets: null | components["schemas"]["CriticalAssetSummary"];
+            repairTime: null | components["schemas"]["RepairTime"];
+            activities: components["schemas"]["ActivityItem"][];
+            shortcuts: components["schemas"]["DashboardShortcut"][];
+        };
+        /** @enum {unknown} */
+        DashboardShortcut: "TodaysWork" | "AllWork" | "NewWorkOrder" | "Approvals" | "NewRequest" | "InviteMember" | "Reports" | "Activity" | "ScanLabel";
         /** @enum {unknown} */
         DayOfWeek: "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
         DeactivationImpact: {
@@ -2913,6 +3221,8 @@ export interface components {
             /** Format: int32 */
             leastMinutes: null | number;
         };
+        /** @enum {unknown} */
+        ExportFormat: "Csv" | "Xlsx";
         FileItem: {
             /** Format: uuid */
             id: string;
@@ -3212,6 +3522,10 @@ export interface components {
         NewClosureCode: {
             name: string;
         };
+        NewComment: {
+            text: string;
+            mentions: null | string[];
+        };
         NewDepartment: {
             code: string;
             name: string;
@@ -3312,6 +3626,8 @@ export interface components {
             dueAt: null | string;
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: date-time */
+            remindAt: null | string;
             assignment: null | components["schemas"]["Assignment"];
         };
         NewWorkOrderTemplate: {
@@ -3326,6 +3642,29 @@ export interface components {
         };
         NewWorkType: {
             name: string;
+        };
+        NotificationItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["NotificationKind"];
+            actorName: null | string;
+            /** Format: uuid */
+            workOrderId: null | string;
+            number: null | string;
+            title: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            readAt: null | string;
+        };
+        /** @enum {unknown} */
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated";
+        NotificationPreferences: {
+            comments: boolean;
+            mentions: boolean;
+            overdue: boolean;
+            status: boolean;
+            email: boolean;
         };
         OidcSettings: {
             issuer: string;
@@ -3354,6 +3693,11 @@ export interface components {
             timeZone: null | string;
             /** Format: int32 */
             version: number;
+        };
+        PageOfActivityItem: {
+            items: components["schemas"]["ActivityItem"][];
+            /** Format: int32 */
+            total: number;
         };
         PageOfApprovalItem: {
             items: components["schemas"]["ApprovalItem"][];
@@ -3387,6 +3731,11 @@ export interface components {
         };
         PageOfClosureCodeItem: {
             items: components["schemas"]["ClosureCodeItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfCommentItem: {
+            items: components["schemas"]["CommentItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -3427,6 +3776,11 @@ export interface components {
         };
         PageOfMemberItem: {
             items: components["schemas"]["MemberItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfNotificationItem: {
+            items: components["schemas"]["NotificationItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -3475,6 +3829,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfWorkOrderReportRow: {
+            items: components["schemas"]["WorkOrderReportRow"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfWorkOrderTemplateItem: {
             items: components["schemas"]["WorkOrderTemplateItem"][];
             /** Format: int32 */
@@ -3484,6 +3843,9 @@ export interface components {
             items: components["schemas"]["WorkTypeItem"][];
             /** Format: int32 */
             total: number;
+        };
+        PdfRecipients: {
+            recipientIds: string[];
         };
         /** @enum {unknown} */
         Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports";
@@ -3636,11 +3998,57 @@ export interface components {
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
+        RecurrenceChange: {
+            /** Format: int32 */
+            version: number;
+            mode: components["schemas"]["RecurrenceMode"];
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: int32 */
+            localMinute: null | number;
+            /** Format: date */
+            endsOn: null | string;
+        };
+        /** @enum {unknown} */
+        RecurrenceMode: "Calendar" | "Closing";
+        /** @enum {unknown} */
+        RecurrenceOutcome: "Replaced" | "Stopped" | "Finished" | null;
+        RecurrenceRule: {
+            mode: components["schemas"]["RecurrenceMode"];
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: int32 */
+            localMinute: null | number;
+            /** Format: date */
+            endsOn: null | string;
+        };
+        RecurrenceState: {
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: int32 */
+            version: number;
+            rule: null | components["schemas"]["RecurrenceRule"];
+            /** Format: date-time */
+            nextAt: null | string;
+            /** Format: uuid */
+            latestId: string;
+            outcome: null | components["schemas"]["RecurrenceOutcome"];
+        };
+        /** @enum {unknown} */
+        RecurrenceUnit: "Day" | "Week" | "Month";
         Rejection: {
             /** Format: int32 */
             version: number;
             reason: string;
             internalNote: null | string;
+        };
+        RepairTime: {
+            /** Format: double */
+            averageHours: null | number;
+            /** Format: int32 */
+            count: number;
         };
         RequestAsset: {
             /** Format: uuid */
@@ -3714,6 +4122,16 @@ export interface components {
             title: string;
             status: components["schemas"]["WorkOrderStatus"];
         };
+        SlaAttainment: {
+            /** Format: int32 */
+            responseMet: number;
+            /** Format: int32 */
+            responseEligible: number;
+            /** Format: int32 */
+            resolutionMet: number;
+            /** Format: int32 */
+            resolutionEligible: number;
+        };
         SlaSummary: {
             /** Format: date-time */
             startedAt: string;
@@ -3779,6 +4197,10 @@ export interface components {
         };
         /** @enum {unknown} */
         TimeEntryKind: "Timer" | "Manual";
+        UnreadCount: {
+            /** Format: int32 */
+            count: number;
+        };
         UpstreamLogoutResponse: {
             logoutUrl: null | string;
         };
@@ -3793,6 +4215,8 @@ export interface components {
             /** Format: int32 */
             toMinute: number;
         };
+        /** @enum {unknown} */
+        WorkMeasure: "Open" | "Unassigned" | "Overdue" | "DueToday" | "WaitingForApproval" | "Completed" | "Cancelled" | null;
         WorkOrderCancellation: {
             /** Format: int32 */
             version: number;
@@ -3816,6 +4240,8 @@ export interface components {
             dueAt: null | string;
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: date-time */
+            remindAt: null | string;
         };
         WorkOrderClaim: {
             /** Format: int32 */
@@ -3843,6 +4269,8 @@ export interface components {
             dueAt: null | string;
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: date-time */
+            remindAt: null | string;
             assignee: null | components["schemas"]["PersonItem"];
             team: null | components["schemas"]["NamedReference"];
             department: null | components["schemas"]["NamedReference"];
@@ -3931,6 +4359,66 @@ export interface components {
             /** Format: date-time */
             until: string;
         };
+        WorkOrderReport: {
+            /** Format: date-time */
+            asOf: string;
+            totals: components["schemas"]["WorkOrderReportTotals"];
+            byTeam: components["schemas"]["WorkOrderReportGroup"][];
+            byPerson: components["schemas"]["WorkOrderReportGroup"][];
+            rows: components["schemas"]["PageOfWorkOrderReportRow"];
+        };
+        WorkOrderReportGroup: {
+            /** Format: uuid */
+            id: null | string;
+            name: null | string;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            completed: number;
+        };
+        WorkOrderReportRow: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["WorkOrderStatus"];
+            priority: components["schemas"]["WorkPriority"];
+            workType: components["schemas"]["WorkTypeReference"];
+            title: string;
+            facilityName: string;
+            queueName: null | string;
+            assigneeName: null | string;
+            timeZone: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: date-time */
+            submittedAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: date-time */
+            cancelledAt: null | string;
+            /** Format: int32 */
+            workMinutes: number;
+        };
+        WorkOrderReportTotals: {
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            open: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            cancelled: number;
+            /** Format: int32 */
+            workMinutes: number;
+            sla: components["schemas"]["SlaAttainment"];
+            repairTime: components["schemas"]["RepairTime"];
+        };
         WorkOrderReturn: {
             /** Format: int32 */
             version: number;
@@ -3956,6 +4444,24 @@ export interface components {
             solution: string;
             /** Format: uuid */
             closureCodeId: null | string;
+        };
+        WorkOrderSummary: {
+            /** Format: int32 */
+            open: number;
+            /** Format: int32 */
+            unassigned: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            dueToday: number;
+            /** Format: int32 */
+            waitingForApproval: null | number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            cancelled: number;
+            /** Format: date-time */
+            asOf: string;
         };
         WorkOrderTemplateChange: {
             /** Format: int32 */
@@ -3989,6 +4495,11 @@ export interface components {
             /** Format: int32 */
             version: number;
             name: string;
+        };
+        WorkTypeCount: {
+            workType: components["schemas"]["WorkTypeReference"];
+            /** Format: int32 */
+            count: number;
         };
         WorkTypeItem: {
             /** Format: uuid */
@@ -5226,6 +5737,300 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOrderState"];
+                };
+            };
+        };
+    };
+    ListNotifications: {
+        parameters: {
+            query?: {
+                unreadOnly?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfNotificationItem"];
+                };
+            };
+        };
+    };
+    GetUnreadNotificationCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadCount"];
+                };
+            };
+        };
+    };
+    MarkNotificationRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MarkAllNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferences"];
+                };
+            };
+        };
+    };
+    UpdateNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationPreferences"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferences"];
+                };
+            };
+        };
+    };
+    GetWorkOrderSummary: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                teamId?: string;
+                workTypeId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderSummary"];
+                };
+            };
+        };
+    };
+    ListActivities: {
+        parameters: {
+            query?: {
+                actorId?: string;
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfActivityItem"];
+                };
+            };
+        };
+    };
+    GetDashboard: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
+    GetWorkOrderReport: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                teamId?: string;
+                assigneeId?: string;
+                workTypeId?: string;
+                status?: components["schemas"]["WorkOrderStatus"];
+                priority?: components["schemas"]["WorkPriority"];
+                measure?: components["schemas"]["WorkMeasure"];
+                today?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderReport"];
+                };
+            };
+        };
+    };
+    ExportWorkOrderReport: {
+        parameters: {
+            query: {
+                format: components["schemas"]["ExportFormat"];
+                language?: string;
+                facilityId?: string;
+                teamId?: string;
+                assigneeId?: string;
+                workTypeId?: string;
+                status?: components["schemas"]["WorkOrderStatus"];
+                priority?: components["schemas"]["WorkPriority"];
+                measure?: components["schemas"]["WorkMeasure"];
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": components["schemas"]["Stream"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["Stream"];
                 };
             };
         };
@@ -7874,6 +8679,10 @@ export interface operations {
                 unassigned?: boolean;
                 isRequest?: boolean;
                 group?: components["schemas"]["WorkOrderGroup"];
+                measure?: components["schemas"]["WorkMeasure"];
+                today?: boolean;
+                from?: string;
+                to?: string;
                 page?: number;
                 pageSize?: number;
             };
@@ -8429,6 +9238,134 @@ export interface operations {
             };
         };
     };
+    ListWorkOrderComments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfCommentItem"];
+                };
+            };
+        };
+    };
+    AddWorkOrderComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewComment"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommentItem"];
+                };
+            };
+        };
+    };
+    ListWorkOrderMentionCandidates: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPersonItem"];
+                };
+            };
+        };
+    };
+    DownloadWorkOrderPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    EmailWorkOrderPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PdfRecipients"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     BulkAssignWorkOrders: {
         parameters: {
             query?: never;
@@ -8477,6 +9414,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResult"][];
+                };
+            };
+        };
+    };
+    GetWorkOrderRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceState"];
+                };
+            };
+        };
+    };
+    SetWorkOrderRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecurrenceChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceState"];
+                };
+            };
+        };
+    };
+    StopWorkOrderRecurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurrenceState"];
                 };
             };
         };

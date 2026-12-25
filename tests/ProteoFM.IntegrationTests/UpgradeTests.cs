@@ -39,13 +39,13 @@ public sealed class UpgradeTests(DatabaseFixture database)
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
         await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
-        await context.Database.MigrateAsync("Escalations", Token);
+        await context.Database.MigrateAsync("PdfMail", Token);
         await using var connection = await DatabaseFixture.OpenAsync(superuser);
         var before = await DescribeAsync(connection);
 
         await context.Database.MigrateAsync("Integrity", Token);
         var after = await DescribeAsync(connection);
-        await context.Database.MigrateAsync("Escalations", Token);
+        await context.Database.MigrateAsync("PdfMail", Token);
         Assert.Equal(before, await DescribeAsync(connection));
         await context.Database.MigrateAsync("Integrity", Token);
 
