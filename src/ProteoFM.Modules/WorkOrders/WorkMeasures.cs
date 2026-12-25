@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -19,7 +20,6 @@ public enum WorkMeasure
 public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
 {
     private const string WorkCancelled = "work_order.cancelled";
-    private const string RequestCancelled = "request.cancelled";
 
     private static readonly WorkOrderStatus[] OpenStates =
     [
@@ -29,26 +29,37 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
 
     /// <summary>
     /// Leaves the work that a figure counts. With a period, only work that was there on at least one of its days, and
-    /// for completed and cancelled work only what ended on one of them.
+    /// for completed and cancelled work only what ended on one of them. Without both, nothing is left out.
     /// </summary>
     internal async Task<IQueryable<WorkOrder>> ApplyAsync(
         IQueryable<WorkOrder> rows, WorkMeasure? measure, WorkPeriod? period, CancellationToken cancellationToken)
     {
-        var open = rows.Where(row => OpenStates.Contains(row.Status));
+        if (measure is null && period is null)
+        {
+            return rows;
+        }
+
+        var work = Worked(rows);
+        var open = work.Where(row => OpenStates.Contains(row.Status));
         var counted = measure switch
         {
-            null => rows,
+            null => work,
             WorkMeasure.Open => open,
             WorkMeasure.Unassigned => open.Where(row => row.AssigneeId == null),
             WorkMeasure.Overdue => Overdue(open),
             WorkMeasure.DueToday => await DueTodayAsync(open, cancellationToken),
             WorkMeasure.WaitingForApproval => rows.Where(row => row.Status == WorkOrderStatus.PendingApproval),
-            WorkMeasure.Completed => rows.Where(row => row.Status == WorkOrderStatus.Closed),
-            WorkMeasure.Cancelled => rows.Where(row => row.Status == WorkOrderStatus.Cancelled),
+            WorkMeasure.Completed => work.Where(row => row.Status == WorkOrderStatus.Closed),
+            WorkMeasure.Cancelled => work.Where(row => row.Status == WorkOrderStatus.Cancelled),
             _ => throw new ArgumentOutOfRangeException(nameof(measure), measure, null),
         };
         return period is null ? counted : await DuringAsync(counted, measure, period, cancellationToken);
     }
+
+    /// <summary>A request that was rejected, or withdrawn before anybody approved it, never was work.</summary>
+    internal static IQueryable<WorkOrder> Worked(IQueryable<WorkOrder> rows) => rows.Where(row =>
+        row.Status != WorkOrderStatus.Rejected
+        && (row.Status != WorkOrderStatus.Cancelled || !row.IsRequest || row.DecidedAt != null));
 
     /// <summary>The first moment of a period and the first one after it, for each facility.</summary>
     internal async Task<IQueryable<FacilityWindow>> WindowsAsync(
@@ -67,12 +78,11 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
             """);
     }
 
-    /// <summary>When work was cancelled. The state and its audit event are written in one transaction.</summary>
-    internal IQueryable<Cancellation> Cancellations() => context.AuditEvents
-        .Where(row => row.SubjectType == WorkOrder.Subject
-            && (row.Action == WorkCancelled || row.Action == RequestCancelled))
-        .GroupBy(row => row.SubjectId)
-        .Select(rows => new Cancellation { WorkOrderId = rows.Key, At = rows.Max(row => row.OccurredAt) });
+    /// <summary>
+    /// When work was cancelled. The state and its audit event are written in one transaction, and the state is final, so
+    /// there is one event. The action stands in the condition of an index.
+    /// </summary>
+    internal IQueryable<AuditEvent> Cancellations() => context.AuditEvents.Where(row => row.Action == WorkCancelled);
 
     /// <summary>The date that a planner has set goes before the target of the policy.</summary>
     internal IQueryable<DueWork> WithDue(IQueryable<WorkOrder> rows) => rows.Select(row => new DueWork
@@ -108,30 +118,29 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
         IQueryable<WorkOrder> rows, WorkMeasure? measure, WorkPeriod period, CancellationToken cancellationToken)
     {
         var windows = await WindowsAsync(period, cancellationToken);
-        var isCompleted = measure is WorkMeasure.Completed;
-        var isCancelled = measure is WorkMeasure.Cancelled;
-        return from row in rows
-               join window in windows on row.FacilityId equals window.FacilityId
-               join cancellation in Cancellations() on row.Id equals cancellation.WorkOrderId into ends
-               from end in ends.DefaultIfEmpty()
-               where row.Status != WorkOrderStatus.Rejected && row.CreatedAt < window.EndAt
-                   && (row.Status != WorkOrderStatus.Closed || row.ClosedAt >= window.StartAt)
-                   && (row.Status != WorkOrderStatus.Cancelled || end!.At >= window.StartAt)
-                   && (!isCompleted || row.ClosedAt < window.EndAt)
-                   && (!isCancelled || end!.At < window.EndAt)
-               select row;
+        var cancellations = Cancellations();
+        var placed = from row in rows
+                     join window in windows on row.FacilityId equals window.FacilityId
+                     where row.CreatedAt < window.EndAt
+                     select new { Work = row, window.StartAt, window.EndAt };
+        placed = measure switch
+        {
+            null => placed.Where(row =>
+                (row.Work.Status != WorkOrderStatus.Closed || row.Work.ClosedAt >= row.StartAt)
+                && (row.Work.Status != WorkOrderStatus.Cancelled || cancellations.Any(end =>
+                    end.SubjectId == row.Work.Id && end.OccurredAt >= row.StartAt))),
+            WorkMeasure.Completed => placed.Where(row =>
+                row.Work.ClosedAt >= row.StartAt && row.Work.ClosedAt < row.EndAt),
+            WorkMeasure.Cancelled => placed.Where(row => cancellations.Any(end =>
+                end.SubjectId == row.Work.Id && end.OccurredAt >= row.StartAt && end.OccurredAt < row.EndAt)),
+            _ => placed,
+        };
+        return placed.Select(row => row.Work);
     }
 }
 
 /// <summary>The days of a period at one facility, from the first moment to the first one after it.</summary>
 internal sealed record FacilityWindow(Guid FacilityId, DateTimeOffset StartAt, DateTimeOffset EndAt);
-
-internal sealed class Cancellation
-{
-    public required Guid WorkOrderId { get; init; }
-
-    public required DateTimeOffset At { get; init; }
-}
 
 internal sealed class DueWork
 {

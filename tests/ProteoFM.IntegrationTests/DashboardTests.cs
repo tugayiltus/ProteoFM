@@ -114,6 +114,107 @@ public sealed class DashboardTests(DatabaseFixture database) : ReportTestBase(da
     }
 
     [Theory]
+    [InlineData("Overdue", "overdue")]
+    [InlineData("Unassigned", "unassigned")]
+    [InlineData("Cancelled", "cancelled")]
+    public async Task ACardOfTodayAndItsListShowTheSameWork(string measure, string card)
+    {
+        var late = await CreateAsync(Member);
+        await SetDueAsync(late, Now.AddHours(-1));
+        var free = await CreateAsync();
+        var ended = await CreateAsync(Member);
+        await MoveAsync(Admin, ended, "cancel", version => new { version, reason = "Not needed." });
+        var expected = measure switch { "Overdue" => late, "Unassigned" => free, _ => ended };
+
+        var summary = await Admin.ReadAsync("work-orders/summary?today=true");
+        var list = await Admin.ReadAsync($"work-orders?measure={measure}&today=true");
+
+        Assert.Equal([expected], Ids(list));
+        Assert.Equal(1, Number(summary, card));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("&today=true")]
+    public async Task ARequestThatNeverWasApprovedIsNotCancelledWork(string period)
+    {
+        var (_, _, cancelled) = await EndRequestsAsync();
+
+        var summary = await Admin.ReadAsync($"work-orders/summary?facilityId={Organization.FacilityId}{period}");
+        var list = await Admin.ReadAsync($"work-orders?measure=Cancelled{period}");
+
+        Assert.Equal(1, Number(summary, "cancelled"));
+        Assert.Equal([cancelled], Ids(list));
+    }
+
+    [Fact]
+    public async Task ThePlainListKeepsRequestsThatWereNeverApproved()
+    {
+        var (rejected, withdrawn, cancelled) = await EndRequestsAsync();
+
+        Assert.Equal(new[] { rejected, withdrawn, cancelled }.Order(), Ids(await Admin.ReadAsync("work-orders")));
+    }
+
+    [Fact]
+    public async Task ADayOfAClockChangeHasTwentyThreeHours()
+    {
+        var site = await AddSiteAsync("BER", "Europe/Berlin");
+        var begin = new DateTimeOffset(2026, 3, 28, 23, 0, 0, TimeSpan.Zero);
+        var end = begin.AddHours(23);
+        await CloseAtAsync(await AddWorkAsync(site), begin.AddSeconds(-1));
+        var first = await AddWorkAsync(site);
+        await CloseAtAsync(first, begin);
+        var last = await AddWorkAsync(site);
+        await CloseAtAsync(last, end.AddSeconds(-1));
+        await CloseAtAsync(await AddWorkAsync(site), end);
+
+        var list = await Admin.ReadAsync("work-orders?measure=Completed&from=2026-03-29&to=2026-03-29");
+
+        Assert.Equal(new[] { first, last }.Order(), Ids(list));
+    }
+
+    [Fact]
+    public async Task EachSiteHasItsOwnDayInOneQuery()
+    {
+        var east = await AddSiteAsync("EAST", "Pacific/Kiritimati");
+        var west = await AddSiteAsync("WEST", "Pacific/Pago_Pago");
+        var noon = new DateTimeOffset(2026, 3, 10, 12, 0, 0, TimeSpan.Zero);
+        var expected = new List<Guid>();
+        foreach (var (site, closedAt, isInside) in new[]
+        {
+            (east, noon.AddDays(-1), true), (west, noon.AddDays(-1), false),
+            (east, noon, false), (west, noon, true),
+        })
+        {
+            var id = await AddWorkAsync(site);
+            await CloseAtAsync(id, closedAt);
+            if (isInside)
+            {
+                expected.Add(id);
+            }
+        }
+
+        var list = await Admin.ReadAsync("work-orders?measure=Completed&from=2026-03-10&to=2026-03-10");
+        var summary = await Admin.ReadAsync("work-orders/summary?from=2026-03-10&to=2026-03-10");
+
+        Assert.Equal(expected.Order(), Ids(list));
+        Assert.Equal(2, Number(summary, "completed"));
+    }
+
+    [Theory]
+    [InlineData("status=99", "status")]
+    [InlineData("priority=99", "priority")]
+    [InlineData("measure=99", "measure")]
+    [InlineData("group=99", "group")]
+    public async Task AnUnknownNumberForANameIsRefused(string query, string field)
+    {
+        var refused = await Admin.GetAsync($"work-orders?{query}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
+        Assert.Equal([field], refused.Fields);
+    }
+
+    [Theory]
     [InlineData("today=true&from=2026-12-01", "from")]
     [InlineData("from=2026-12-02&to=2026-12-01", "to")]
     public async Task APeriodWithAMistakeIsRefused(string query, string field)

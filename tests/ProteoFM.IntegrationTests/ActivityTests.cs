@@ -25,6 +25,38 @@ public sealed class ActivityTests(DatabaseFixture database) : ReportTestBase(dat
     }
 
     [Fact]
+    public async Task TheListHoldsAssetsAndNarrowsToAPersonAndASite()
+    {
+        var category = await Admin.PostAsync("asset-categories", new { code = "PUMP", name = "Pumps" });
+        var asset = await Admin.PostAsync("assets", new
+        {
+            code = "P-1",
+            name = "Pump",
+            categoryId = category.Id,
+            facilityId = Organization.FacilityId,
+            criticality = "Low",
+        });
+        Assert.Equal(HttpStatusCode.Created, asset.Status);
+        var other = await Admin.AddFacilityAsync("OTHER");
+        var work = await CreateAsync(Member);
+        await MoveAsync(Technician, work, "start", version => new { version });
+
+        foreach (var period in new[] { string.Empty, "&today=true" })
+        {
+            var here = await Admin.ReadAsync($"activities?facilityId={Organization.FacilityId}{period}");
+            var elsewhere = await Admin.ReadAsync($"activities?facilityId={other}{period}");
+            var person = await Admin.ReadAsync($"activities?actorId={Member}{period}");
+
+            var item = Assert.Single(
+                here.GetProperty("items").EnumerateArray(), row => row.GetProperty("subject").GetString() == "Asset");
+            Assert.Equal(asset.Id, item.GetProperty("subjectId").GetGuid());
+            Assert.Contains(work, Subjects(here));
+            Assert.Empty(Subjects(elsewhere));
+            Assert.Equal([work], Subjects(person));
+        }
+    }
+
+    [Fact]
     public async Task ADayOfTheListIsADayOfTheSite()
     {
         var site = await AddSiteAsync("FAR");

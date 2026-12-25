@@ -65,29 +65,36 @@ public sealed class ActivityService(
     private async Task<IQueryable<AuditEvent>> QueryAsync(
         IReadOnlyCollection<Grant> grants, Guid userId, ActivityFilter filter, CancellationToken cancellationToken)
     {
-        var windows = await measures.WindowsAsync(filter.Period ?? WorkPeriod.Always, cancellationToken);
         var seenWork = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is null
             ? context.WorkOrders.Where(row => false)
             : works.Visible(grants, userId);
         var seenAssets = AccessRules.ScopeOf(grants, Permission.ViewAssets) is { } scope
             ? assets.Within(scope)
             : context.Assets.Where(row => false);
+        seenWork = seenWork.Where(row => filter.FacilityId == null || row.FacilityId == filter.FacilityId);
+        seenAssets = seenAssets.Where(row => filter.FacilityId == null || row.FacilityId == filter.FacilityId);
+        var events = context.AuditEvents.AsNoTracking()
+            .Where(row => filter.ActorId == null || context.Memberships.Any(member =>
+                member.Id == filter.ActorId && member.UserId == row.ActorUserId));
+        if (filter.Period is not { } period)
+        {
+            return events.Where(row =>
+                (row.SubjectType == WorkOrder.Subject && seenWork.Any(found => found.Id == row.SubjectId))
+                || (row.SubjectType == AssetReader.Subject && seenAssets.Any(found => found.Id == row.SubjectId)));
+        }
+
+        var windows = await measures.WindowsAsync(period, cancellationToken);
         var work = from row in seenWork
                    join window in windows on row.FacilityId equals window.FacilityId
-                   where filter.FacilityId == null || row.FacilityId == filter.FacilityId
                    select new { row.Id, window.StartAt, window.EndAt };
         var things = from row in seenAssets
                      join window in windows on row.FacilityId equals window.FacilityId
-                     where filter.FacilityId == null || row.FacilityId == filter.FacilityId
                      select new { row.Id, window.StartAt, window.EndAt };
-        return context.AuditEvents.AsNoTracking()
-            .Where(row => filter.ActorId == null || context.Memberships.Any(member =>
-                member.Id == filter.ActorId && member.UserId == row.ActorUserId))
-            .Where(row =>
-                (row.SubjectType == WorkOrder.Subject && work.Any(found => found.Id == row.SubjectId
-                    && row.OccurredAt >= found.StartAt && row.OccurredAt < found.EndAt))
-                || (row.SubjectType == AssetReader.Subject && things.Any(found => found.Id == row.SubjectId
-                    && row.OccurredAt >= found.StartAt && row.OccurredAt < found.EndAt)));
+        return events.Where(row =>
+            (row.SubjectType == WorkOrder.Subject && work.Any(found => found.Id == row.SubjectId
+                && row.OccurredAt >= found.StartAt && row.OccurredAt < found.EndAt))
+            || (row.SubjectType == AssetReader.Subject && things.Any(found => found.Id == row.SubjectId
+                && row.OccurredAt >= found.StartAt && row.OccurredAt < found.EndAt)));
     }
 
     private async Task<IReadOnlyList<ActivityItem>> ReadAsync(
