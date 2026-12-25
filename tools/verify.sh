@@ -55,4 +55,7 @@ run_together \
 run_together web "tools/test.sh web"
 run_together browser "tools/test.sh browser"
 run_together deployment "env SKIP_BUILD=0 tools/test-deployment.sh"
+# The builds and the containers above leave empty space in the disk of Docker. It says nothing about the code, so a
+# failure here is only told.
+tools/free-docker-disk.sh || echo "WARN the space that Docker no longer uses was not given back" >&2
 exit "$status"
