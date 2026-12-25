@@ -149,5 +149,19 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<MemberProfile>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Membership>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<UserSession>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<StoredFile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<AssetLabel>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestCategory>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<TimeEntry>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SlaPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SlaPeriod>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<EscalationRuleSet>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Escalation>().HasQueryFilter(row => row.TenantId == TenantId);
     }
 }

@@ -461,4 +461,50 @@ internal static class RowLevelSecurity
             USING (next_escalation_at IS NOT NULL);
         GRANT UPDATE (escalated_level, next_escalation_at) ON org.sla_periods TO proteofm_api, proteofm_worker;
         """;
+
+    /// <summary>
+    /// The worker looks over every organization only while it has chosen none. A later policy of this kind needs the same
+    /// condition. The triggers guard relations between facilities that a foreign key cannot express.
+    /// </summary>
+    public const string Integrity =
+        """
+        ALTER POLICY worker_lease ON platform.outbox USING (platform.current_tenant_id() IS NULL);
+        ALTER POLICY worker_lease_update ON platform.outbox
+            USING (platform.current_tenant_id() IS NULL) WITH CHECK (platform.current_tenant_id() IS NULL);
+        ALTER POLICY worker_postponed ON org.work_orders
+            USING (platform.current_tenant_id() IS NULL AND status = 'Postponed');
+        ALTER POLICY worker_escalations ON org.sla_periods
+            USING (platform.current_tenant_id() IS NULL AND next_escalation_at IS NOT NULL);
+
+        -- An asset can move later, and the work keeps its facility. So only writing the relation is checked.
+        CREATE FUNCTION org.check_work_order_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.assets a WHERE a.tenant_id = NEW.tenant_id AND a.id = NEW.asset_id
+                AND a.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The asset stands in another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_work_orders_asset_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.work_orders FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL) EXECUTE FUNCTION org.check_work_order_asset();
+        CREATE TRIGGER check_asset_on_update BEFORE UPDATE ON org.work_orders FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL AND (NEW.asset_id, NEW.facility_id) IS DISTINCT FROM
+                (OLD.asset_id, OLD.facility_id))
+            EXECUTE FUNCTION org.check_work_order_asset();
+
+        -- A policy without a facility counts everywhere.
+        CREATE FUNCTION org.check_sla_period_policy() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.sla_policies p JOIN org.work_orders w ON w.tenant_id = p.tenant_id
+                WHERE p.tenant_id = NEW.tenant_id AND p.id = NEW.policy_id AND w.id = NEW.work_order_id
+                AND p.facility_id <> w.facility_id) THEN
+                RAISE EXCEPTION 'The policy belongs to another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_sla_periods_policy_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_policy_on_insert BEFORE INSERT ON org.sla_periods FOR EACH ROW
+            EXECUTE FUNCTION org.check_sla_period_policy();
+        """;
 }
