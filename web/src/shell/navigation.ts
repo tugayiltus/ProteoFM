@@ -1,5 +1,6 @@
 import {
   Bars3Icon,
+  BellAlertIcon,
   BuildingOffice2Icon,
   CalendarDaysIcon,
   ChatBubbleLeftEllipsisIcon,
@@ -98,6 +99,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
   if (isAllowed(account, 'ManageSla')) {
     administration.push({ href: '/admin/calendars', text: 'calendars', icon: CalendarDaysIcon });
     administration.push({ href: '/admin/sla', text: 'policies', icon: ClockIcon });
+    administration.push({ href: '/admin/escalations', text: 'escalations', icon: BellAlertIcon });
   }
 
   if (isAllowed(account, 'ManageOrgSettings')) {

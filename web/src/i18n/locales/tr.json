@@ -64,7 +64,9 @@
     "sla_policy_wrong_targets": "Her öncelik için, ilk yanıttan kısa olmayan bir kapanış süresi gerekir.",
     "sla_policy_wrong_duration": "Saat ve dakika yazın, örneğin 4:30.",
     "calendar_too_many_holidays": "En fazla 400 gün girin.",
-    "calendar_wrong_holidays": "Her satıra bir gün yazın, örneğin 2026-12-25."
+    "calendar_wrong_holidays": "Her satıra bir gün yazın, örneğin 2026-12-25.",
+    "escalation_rule_set_wrong_levels": "1 ile 1000 arasında tam yüzdeler yazın. Her biri öncekinden yüksek olmalı.",
+    "escalation_rule_set_no_recipients": "Her kademe için en az bir alıcı seçin."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -86,6 +88,7 @@
     "closureCodes": "Kapanış kodları",
     "calendars": "Çalışma saatleri",
     "policies": "Hedef süreler",
+    "escalations": "Yükseltmeler",
     "workTypes": "İş tipleri",
     "templates": "Şablonlar",
     "invitations": "Davetler",
@@ -671,7 +674,8 @@
     "file_too_large": "Bu dosya çok büyük. En fazla 20 MB olabilir.",
     "file_type": "Bu dosya kullanılamaz. JPEG, PNG veya WebP görsel ya da PDF belge seçin.",
     "storage_unavailable": "Dosyalara şu anda ulaşılamıyor. Daha sonra yeniden deneyin.",
-    "label_revoked": "Bu etiket artık geçerli değil. Yenisini isteyin."
+    "label_revoked": "Bu etiket artık geçerli değil. Yenisini isteyin.",
+    "escalation_rule_set_exists": "Bu kapsam için zaten kural var."
   },
   "assets": {
     "title": "Varlıklar",
@@ -899,6 +903,23 @@
     "calendarFirst": "Önce çalışma saatlerini yayımlayın.",
     "publishQuestion": "Yeni işler artık bu hedefleri izler. Devam eden işler kendi hedefini korur. Yayımlanan sürüm artık değiştirilemez ve silinemez."
   },
+  "escalations": {
+    "title": "Yükseltmeler",
+    "help": "Değişiklik, sonradan başlayan işler için geçerlidir. Süren işler kendi kurallarını korur.",
+    "add": "Kural ekle",
+    "edit": "{{name}} kurallarını düzenle",
+    "scopeHelp": "Kendi kuralları olan tesis, tüm kuruluşun kurallarını kullanmaz.",
+    "levels": "Kademeler",
+    "levelsHelp": "Kapanış süresinin bu kadarı geçince kademeye bir kez ulaşılır. Yüzde 100’den fazlası hedeften sonradır. Gerekmeyen kademeyi boş bırakın.",
+    "level": "{{number}}. kademe: sürenin yüzdesi",
+    "recipientOf": "{{number}}. kademe: {{recipient}}",
+    "summary": "{{number}}. kademe: %{{percent}} olunca {{recipients}}",
+    "none": "Henüz kural yok",
+    "noneHelp": "Kural yoksa süre dolarken kimseye haber verilmez.",
+    "deleteTitle": "{{name}} kuralları silinsin mi?",
+    "deleteQuestion": "Sonradan başlayan işler artık bu kurallara uymaz. Süren işler kurallarını korur.",
+    "assignee": "Atanan kişi"
+  },
   "holdReason": {
     "Parts": "Parça bekleniyor",
     "Access": "Erişim yok",
@@ -1096,6 +1117,7 @@
     "bulkRefused_one": "{{count}} kayıt değişmedi.",
     "bulkRefused_other": "{{count}} kayıt değişmedi.",
     "oneSite": "Atamak için tek tesisin işlerini seçin.",
-    "slaRecalculated": "Hedef yeniden hesaplandı"
+    "slaRecalculated": "Hedef yeniden hesaplandı",
+    "escalated": "Yükseltildi"
   }
 }

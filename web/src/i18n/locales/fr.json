@@ -64,7 +64,9 @@
     "sla_policy_wrong_targets": "Chaque priorité a besoin d’un délai de clôture qui n’est pas plus court que la première réponse.",
     "sla_policy_wrong_duration": "Écrivez des heures et des minutes, par exemple 4:30.",
     "calendar_too_many_holidays": "Saisissez au plus 400 jours.",
-    "calendar_wrong_holidays": "Écrivez un jour par ligne, par exemple 2026-12-25."
+    "calendar_wrong_holidays": "Écrivez un jour par ligne, par exemple 2026-12-25.",
+    "escalation_rule_set_wrong_levels": "Saisissez des pourcentages entiers de 1 à 1000, chacun plus élevé que le précédent.",
+    "escalation_rule_set_no_recipients": "Choisissez au moins un destinataire pour chaque niveau."
   },
   "nav": {
     "main": "Navigation principale",
@@ -86,6 +88,7 @@
     "closureCodes": "Codes de clôture",
     "calendars": "Heures de travail",
     "policies": "Délais cibles",
+    "escalations": "Escalades",
     "workTypes": "Types de travaux",
     "templates": "Modèles",
     "invitations": "Invitations",
@@ -677,7 +680,8 @@
     "file_too_large": "Ce fichier est trop volumineux. Le maximum est de 20 Mo.",
     "file_type": "Ce fichier ne peut pas être utilisé. Choisissez une image JPEG, PNG ou WebP ou un document PDF.",
     "storage_unavailable": "Les fichiers ne sont pas disponibles pour le moment. Réessayez plus tard.",
-    "label_revoked": "Cette étiquette n'est plus valable. Demandez-en une nouvelle."
+    "label_revoked": "Cette étiquette n'est plus valable. Demandez-en une nouvelle.",
+    "escalation_rule_set_exists": "Il existe déjà des règles pour ce périmètre."
   },
   "assets": {
     "title": "Équipements",
@@ -907,6 +911,23 @@
     "calendarFirst": "Publiez d’abord des heures de travail.",
     "publishQuestion": "Les nouveaux travaux suivent ces délais dès maintenant. Les travaux en cours gardent les leurs. Une version publiée ne peut plus être modifiée ni supprimée."
   },
+  "escalations": {
+    "title": "Escalades",
+    "help": "Une modification vaut pour les travaux qui commencent plus tard. Les travaux en cours gardent leurs règles.",
+    "add": "Ajouter des règles",
+    "edit": "Modifier les règles pour {{name}}",
+    "scopeHelp": "Un site qui a ses propres règles n’utilise pas celles de toute l’organisation.",
+    "levels": "Niveaux",
+    "levelsHelp": "Chaque niveau est atteint une fois, quand cette part du délai de clôture est écoulée. Plus de 100 pour cent se situe après l’échéance. Laissez vide un niveau dont vous n’avez pas besoin.",
+    "level": "Niveau {{number}} : pourcentage du délai",
+    "recipientOf": "Niveau {{number}} : {{recipient}}",
+    "summary": "Niveau {{number}} : à {{percent}} % pour {{recipients}}",
+    "none": "Aucune règle pour le moment",
+    "noneHelp": "Sans règles, personne n’est prévenu quand le délai s’écoule.",
+    "deleteTitle": "Supprimer les règles pour {{name}} ?",
+    "deleteQuestion": "Les travaux qui commencent plus tard ne les suivent plus. Les travaux en cours les gardent.",
+    "assignee": "Personne affectée"
+  },
   "holdReason": {
     "Parts": "En attente de pièces",
     "Access": "Pas d’accès",
@@ -1109,6 +1130,7 @@
     "bulkRefused_many": "{{count}} enregistrements n’ont pas été modifiés.",
     "bulkRefused_other": "{{count}} enregistrements n’ont pas été modifiés.",
     "oneSite": "Pour attribuer, choisissez les travaux d’un seul site.",
-    "slaRecalculated": "Délai recalculé"
+    "slaRecalculated": "Délai recalculé",
+    "escalated": "Escaladé"
   }
 }

@@ -3,7 +3,13 @@ namespace ProteoFM.Modules.Sla;
 /// <summary>Counts only the time in which an organization works.</summary>
 public static class WorkingTime
 {
-    /// <returns>The moment at which this much working time has passed.</returns>
+    /// <summary>
+    /// No target lies further ahead. Without this limit, a calendar with one minute per week and a long target would
+    /// walk through thousands of years for every new piece of work.
+    /// </summary>
+    public static readonly TimeSpan Horizon = TimeSpan.FromDays(3653);
+
+    /// <returns>The moment at which this much working time has passed, at the latest at the horizon.</returns>
     public static DateTimeOffset Add(DateTimeOffset from, TimeSpan working, CalendarVersion calendar)
     {
         ArgumentNullException.ThrowIfNull(calendar);
@@ -14,8 +20,14 @@ public static class WorkingTime
         }
 
         var left = working;
+        var last = from.ToUniversalTime() + Horizon;
         foreach (var (start, end) in Periods(from, calendar))
         {
+            if (start >= last)
+            {
+                return last;
+            }
+
             if (left <= end - start)
             {
                 return start + left;

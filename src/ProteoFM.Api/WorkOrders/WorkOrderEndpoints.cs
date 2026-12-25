@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Api.WorkOrders;
@@ -27,6 +28,7 @@ internal static class WorkOrderEndpoints
         group.MapPost("/{id:guid}/resume", ResumeAsync).WithName("ResumeWorkOrder");
         group.MapPost("/{id:guid}/submit", SubmitAsync).WithName("SubmitWorkOrder");
         group.MapPost("/{id:guid}/postpone", PostponeAsync).WithName("PostponeWorkOrder");
+        group.MapPost("/{id:guid}/escalate", EscalateAsync).WithName("EscalateWorkOrder");
         group.MapPost("/{id:guid}/close", CloseAsync).WithName("CloseWorkOrder");
         group.MapPost("/{id:guid}/return", ReturnAsync).WithName("ReturnWorkOrder");
         group.MapPost("/{id:guid}/reopen", ReopenAsync).WithName("ReopenWorkOrder");
@@ -144,6 +146,14 @@ internal static class WorkOrderEndpoints
         TypedResults.Ok(await service.SubmitAsync(
             http.GetSession(), id, submission, WriteKeys.Read(http.Request, $"SubmitWorkOrder:{id}", submission),
             $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> EscalateAsync(
+        Guid id, WorkOrderEscalation escalation, HttpContext http, EscalationService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.EscalateAsync(
+            http.GetSession(), id, escalation,
+            WriteKeys.Read(http.Request, $"EscalateWorkOrder:{id}", escalation), $"{Collection(http)}/{id}",
+            cancellationToken));
 
     private static async Task<Ok<WorkOrderDetails>> PostponeAsync(
         Guid id, WorkOrderPostponement postponement, HttpContext http, PostponeService service,

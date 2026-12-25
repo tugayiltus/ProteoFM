@@ -64,7 +64,9 @@
     "sla_policy_wrong_targets": "Cada prioridad necesita un plazo de cierre que no sea más corto que la primera respuesta.",
     "sla_policy_wrong_duration": "Escriba horas y minutos, por ejemplo 4:30.",
     "calendar_too_many_holidays": "Introduzca como máximo 400 días.",
-    "calendar_wrong_holidays": "Escriba un día por línea, por ejemplo 2026-12-25."
+    "calendar_wrong_holidays": "Escriba un día por línea, por ejemplo 2026-12-25.",
+    "escalation_rule_set_wrong_levels": "Escriba porcentajes enteros de 1 a 1000, cada uno mayor que el anterior.",
+    "escalation_rule_set_no_recipients": "Elija al menos un destinatario para cada nivel."
   },
   "nav": {
     "main": "Navegación principal",
@@ -86,6 +88,7 @@
     "closureCodes": "Códigos de cierre",
     "calendars": "Horario laboral",
     "policies": "Plazos objetivo",
+    "escalations": "Escalaciones",
     "workTypes": "Tipos de trabajo",
     "templates": "Plantillas",
     "invitations": "Invitaciones",
@@ -677,7 +680,8 @@
     "file_too_large": "Este archivo es demasiado grande. El máximo es de 20 MB.",
     "file_type": "Este archivo no se puede usar. Elija una imagen JPEG, PNG o WebP o un documento PDF.",
     "storage_unavailable": "Los archivos no están disponibles en este momento. Inténtelo más tarde.",
-    "label_revoked": "Esta etiqueta ya no es válida. Pida una nueva."
+    "label_revoked": "Esta etiqueta ya no es válida. Pida una nueva.",
+    "escalation_rule_set_exists": "Ya hay reglas para este ámbito."
   },
   "assets": {
     "title": "Activos",
@@ -907,6 +911,23 @@
     "calendarFirst": "Publique primero un horario laboral.",
     "publishQuestion": "El trabajo nuevo sigue estos plazos desde ahora. El trabajo en curso conserva los suyos. Una versión publicada ya no se puede cambiar ni eliminar."
   },
+  "escalations": {
+    "title": "Escalaciones",
+    "help": "Un cambio vale para el trabajo que empieza después. El trabajo en curso conserva sus reglas.",
+    "add": "Añadir reglas",
+    "edit": "Editar las reglas de {{name}}",
+    "scopeHelp": "Un sitio con reglas propias no usa las de toda la organización.",
+    "levels": "Niveles",
+    "levelsHelp": "Cada nivel se alcanza una vez, cuando ha pasado esta parte del plazo de cierre. Más del 100 por ciento es después del plazo. Deje vacío un nivel que no necesite.",
+    "level": "Nivel {{number}}: porcentaje del plazo",
+    "recipientOf": "Nivel {{number}}: {{recipient}}",
+    "summary": "Nivel {{number}}: al {{percent}} % para {{recipients}}",
+    "none": "Todavía no hay reglas",
+    "noneHelp": "Sin reglas no se avisa a nadie cuando se agota el plazo.",
+    "deleteTitle": "¿Eliminar las reglas de {{name}}?",
+    "deleteQuestion": "El trabajo que empieza después ya no las sigue. El trabajo en curso las conserva.",
+    "assignee": "Persona asignada"
+  },
   "holdReason": {
     "Parts": "A la espera de piezas",
     "Access": "Sin acceso",
@@ -1109,6 +1130,7 @@
     "bulkRefused_many": "No se cambiaron {{count}} registros.",
     "bulkRefused_other": "No se cambiaron {{count}} registros.",
     "oneSite": "Para asignar, elija trabajos de un solo sitio.",
-    "slaRecalculated": "Plazo calculado de nuevo"
+    "slaRecalculated": "Plazo calculado de nuevo",
+    "escalated": "Escalado"
   }
 }

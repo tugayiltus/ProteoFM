@@ -621,3 +621,23 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
   written before or with the code but not run before it.
 - Open: the page of a piece of work does not show its targets yet. That belongs to task 12.
 - Full check: `tools/verify.sh` ended with 0.
+
+### Task 8: escalation
+
+- Decision: ADR-0020. Closed: API-077 and API-090 to API-093, and the page `/admin/escalations`.
+- Ruling: the rules have no drafts. A change holds for work that begins later. Cost if wrong: a series of versions, as
+  for policies.
+- Ruling: escalation by time follows the time for the resolution, not the one for the first response. Cost if wrong: a
+  second list of levels.
+- Ruling: a level that passed while the work waited for its review is recorded when the work is returned. Cost if wrong:
+  one condition.
+- Ruling: a level that nobody recorded before the work was closed or cancelled is not recorded later. It happens only when
+  no worker ran meanwhile; the breach of the target stays visible. Cost if wrong: recording before the change.
+- Ruling: escalation by time does not raise the version of the work, so nobody loses an entry because of it. Cost if
+  wrong: one line.
+- Ruling: escalation by hand goes to planners and administrators of the site, needs no policy, and does not count as a
+  level. Cost if wrong: one list.
+- Also fixed: a target in a calendar with almost no hours was computed over thousands of years and stopped new work
+  with an error. A target now lies at most ten years ahead.
+- Open: the records are kept, but nobody is told yet. That comes with the notifications of task 9. The button for
+  escalation by hand comes with the pages of task 12.

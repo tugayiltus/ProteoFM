@@ -35,7 +35,7 @@ public static class ModuleServices
     {
         services.AddOptions<DatabaseOptions>().BindConfiguration(DatabaseOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
-        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<TimeProvider, DatabaseClock>();
         services.AddScoped<TenantContext>();
         services.AddDbContext<ProteoDbContext>((provider, options) => ConfigureDatabase(
             options, provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ToConnectionString(),
@@ -136,6 +136,7 @@ public static class ModuleServices
             .AddScoped<PostponeService>()
             .AddScoped<CalendarService>()
             .AddScoped<PolicyService>()
+            .AddScoped<EscalationService>()
             .AddScoped<SlaClock>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkOrderNumbers>()

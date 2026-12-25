@@ -42,6 +42,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<SlaPolicy> SlaPolicies => Set<SlaPolicy>();
 
+    public DbSet<EscalationRuleSet> EscalationRuleSets => Set<EscalationRuleSet>();
+
+    public DbSet<Escalation> Escalations => Set<Escalation>();
+
     public DbSet<SlaPeriod> SlaPeriods => Set<SlaPeriod>();
 
     public DbSet<ClosureCode> ClosureCodes => Set<ClosureCode>();

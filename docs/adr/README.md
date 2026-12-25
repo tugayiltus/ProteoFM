@@ -23,5 +23,6 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0017](0017-qr-codes-for-labels.md) | QR codes with QRCoder and qr-scanner, and labels that give no right | accepted | 2026-12-25 |
 | [0018](0018-one-record-for-requests-and-work.md) | One record for requests and work, with one count per organization and year | accepted | 2026-12-25 |
 | [0019](0019-versions-and-periods-for-service-targets.md) | Service targets as published versions, with one period per run of the clock | accepted | 2026-12-25 |
+| [0020](0020-escalation-levels-copied-into-the-period.md) | Escalation levels copied into the period, and one stored moment for the next one | accepted | 2026-12-25 |
 
 Report export (OpenXML) gets its record with the card that introduces it.

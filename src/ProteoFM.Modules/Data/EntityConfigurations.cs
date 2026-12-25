@@ -658,23 +658,11 @@ internal sealed class WorkCalendarConfiguration : IEntityTypeConfiguration<WorkC
 
 internal sealed class SlaPolicyConfiguration : IEntityTypeConfiguration<SlaPolicy>
 {
-    /// <summary>With names, so that a new priority never changes the meaning of a published version.</summary>
-    private static readonly JsonSerializerOptions Names = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new JsonStringEnumConverter() },
-    };
-
     public void Configure(EntityTypeBuilder<SlaPolicy> builder)
     {
         builder.ToTable("sla_policies", Schemas.Organization);
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
-        builder.Property(row => row.Targets).HasColumnType("jsonb").HasConversion(
-            targets => JsonSerializer.Serialize(targets, Names),
-            text => JsonSerializer.Deserialize<List<SlaTarget>>(text, Names)!,
-            new ValueComparer<List<SlaTarget>>(
-                (left, right) => left!.SequenceEqual(right!),
-                targets => targets.Aggregate(0, (hash, row) => HashCode.Combine(hash, row)),
-                targets => targets.ToList()));
+        builder.Property(row => row.Targets).IsJsonList();
         builder.PrimitiveCollection(row => row.PausingReasons).ElementType().HasConversion<string>();
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Number }).IsUnique().AreNullsDistinct(false);
@@ -696,12 +684,17 @@ internal sealed class SlaPeriodConfiguration : IEntityTypeConfiguration<SlaPerio
         {
             table.HasCheckConstraint("ck_sla_periods_end",
                 "(ended_at IS NULL) = (outcome IS NULL) AND ended_at >= started_at");
+            table.HasCheckConstraint("ck_sla_periods_escalation",
+                "next_escalation_at IS NULL OR (ended_at IS NULL AND paused_at IS NULL)");
             table.HasCheckConstraint("ck_sla_periods_pause", "ended_at IS NULL OR paused_at IS NULL");
             table.HasCheckConstraint("ck_sla_periods_reopened",
                 "NOT is_reopened OR (response_due_at IS NULL AND responded_at IS NULL)");
         });
         builder.Property(row => row.Priority).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Outcome).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.EscalationLevels).IsJsonList().HasDefaultValueSql("'[]'::jsonb");
+        builder.HasAlternateKey(row => new { row.TenantId, row.WorkOrderId, row.Id });
+        builder.HasIndex(row => row.NextEscalationAt).HasFilter("next_escalation_at IS NOT NULL");
         builder.HasIndex(row => new { row.TenantId, row.WorkOrderId }).IsUnique().HasFilter("ended_at IS NULL");
         builder.HasIndex(row => new { row.TenantId, row.WorkOrderId, row.StartedAt });
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
@@ -847,4 +840,61 @@ internal sealed class WorkOrderCounterConfiguration : IEntityTypeConfiguration<W
         builder.HasKey(row => new { row.TenantId, row.Year });
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
+}
+
+internal sealed class EscalationRuleSetConfiguration : IEntityTypeConfiguration<EscalationRuleSet>
+{
+    public void Configure(EntityTypeBuilder<EscalationRuleSet> builder)
+    {
+        builder.ToTable("escalation_rule_sets", Schemas.Organization);
+        builder.Property(row => row.Levels).IsJsonList();
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId }).IsUnique().AreNullsDistinct(false);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class EscalationConfiguration : IEntityTypeConfiguration<Escalation>
+{
+    public void Configure(EntityTypeBuilder<Escalation> builder)
+    {
+        builder.ToTable("escalations", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_escalations_level", "level BETWEEN 1 AND 3");
+            table.HasCheckConstraint("ck_escalations_origin",
+                "(level IS NULL) = (period_id IS NULL) AND (level IS NULL) = (reason IS NOT NULL) "
+                + "AND (level IS NULL) = (actor_user_id IS NOT NULL)");
+        });
+        builder.PrimitiveCollection(row => row.Recipients).ElementType().HasConversion<string>();
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.HasIndex(row => new { row.TenantId, row.PeriodId, row.Level }).IsUnique()
+            .HasFilter("level IS NOT NULL");
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId, row.CreatedAt });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<SlaPeriod>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.WorkOrderId, row.PeriodId })
+            .HasPrincipalKey(row => new { row.TenantId, row.WorkOrderId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal static class JsonColumns
+{
+    /// <summary>With names, so that a new value of an enumeration never changes the meaning of a stored one.</summary>
+    private static readonly JsonSerializerOptions Names = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    public static PropertyBuilder<List<T>> IsJsonList<T>(this PropertyBuilder<List<T>> property) =>
+        property.HasColumnType("jsonb").HasConversion(
+            rows => JsonSerializer.Serialize(rows, Names),
+            text => JsonSerializer.Deserialize<List<T>>(text, Names)!,
+            new ValueComparer<List<T>>(
+                (left, right) => JsonSerializer.Serialize(left, Names) == JsonSerializer.Serialize(right, Names),
+                rows => JsonSerializer.Serialize(rows, Names).GetHashCode(StringComparison.Ordinal),
+                rows => rows.ToList()));
 }

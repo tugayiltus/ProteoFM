@@ -15,12 +15,19 @@ public sealed partial class DueSweep(IServiceScopeFactory scopes, TimeProvider c
     /// <returns>The number of records that this run changed.</returns>
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
+        return await HandleAsync(await FindPostponedAsync(cancellationToken), BringBackAsync, cancellationToken)
+            + await HandleAsync(await FindEscalationsAsync(cancellationToken), EscalateAsync, cancellationToken);
+    }
+
+    private async Task<int> HandleAsync(
+        List<DueRow> rows, Func<DueRow, CancellationToken, Task<bool>> handle, CancellationToken cancellationToken)
+    {
         var count = 0;
-        foreach (var due in await FindAsync(cancellationToken))
+        foreach (var due in rows)
         {
             try
             {
-                count += await BringBackAsync(due, cancellationToken) ? 1 : 0;
+                count += await handle(due, cancellationToken) ? 1 : 0;
             }
             catch (Exception error) when (!cancellationToken.IsCancellationRequested)
             {
@@ -32,7 +39,7 @@ public sealed partial class DueSweep(IServiceScopeFactory scopes, TimeProvider c
         return count;
     }
 
-    private async Task<List<DueRow>> FindAsync(CancellationToken cancellationToken)
+    private async Task<List<DueRow>> FindPostponedAsync(CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
@@ -40,6 +47,41 @@ public sealed partial class DueSweep(IServiceScopeFactory scopes, TimeProvider c
         return await context.WorkOrders.IgnoreQueryFilters().Where(row => row.PostponedUntil <= now)
             .OrderBy(row => row.PostponedUntil).ThenBy(row => row.Id).Take(BatchSize)
             .Select(row => new DueRow(row.TenantId, row.Id)).ToListAsync(cancellationToken);
+    }
+
+    /// <summary>The id is the one of the work, not of its period.</summary>
+    private async Task<List<DueRow>> FindEscalationsAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        var now = clock.GetUtcNow();
+        return await context.SlaPeriods.IgnoreQueryFilters().Where(row => row.NextEscalationAt <= now)
+            .OrderBy(row => row.NextEscalationAt).ThenBy(row => row.Id).Take(BatchSize)
+            .Select(row => new DueRow(row.TenantId, row.WorkOrderId)).ToListAsync(cancellationToken);
+    }
+
+    /// <summary>The version of the work stays, so that a person who works on it is not interrupted.</summary>
+    /// <returns>False when another worker or a person was faster.</returns>
+    private async Task<bool> EscalateAsync(DueRow due, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        var slaClock = scope.ServiceProvider.GetRequiredService<SlaClock>();
+        return await scope.ServiceProvider.GetRequiredService<ITenantSession>().ExecuteAsync(
+            new TenantScope(due.TenantId, null),
+            async token =>
+            {
+                var rows = await context.WorkOrders.FromSql(
+                    $"SELECT * FROM org.work_orders WHERE id = {due.Id} FOR UPDATE SKIP LOCKED").ToListAsync(token);
+                if (rows is not [var row] || !await slaClock.EscalateAsync(row, token))
+                {
+                    return false;
+                }
+
+                await context.SaveChangesAsync(token);
+                return true;
+            },
+            cancellationToken);
     }
 
     /// <summary>Gives postponed work back to its person, or to the queue when that person can no longer do it.</summary>

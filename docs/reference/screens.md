@@ -284,6 +284,15 @@ connection shows.
 - **Empty:** without published working hours nothing can be added, and the screen says so.
 - **Tests:** `policies.test.tsx`, `screens.spec.ts`.
 
+## `/admin/escalations`
+
+- **Who:** `ManageSla`, so only an administrator of the organization.
+- **Use:** up to three levels, each with a percentage of the time for closing and the people who hear about it. A site
+  can have levels of its own, and they replace those of the organization.
+- **Running work:** keeps the levels that were in force when it began. The screen says so.
+- **Refused:** percentages that do not rise, a level without recipients, and a second set for the same scope.
+- **Tests:** `escalations.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/closure-codes`
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody with `ViewWorkOrders` reads the list.

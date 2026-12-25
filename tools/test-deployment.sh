@@ -30,10 +30,11 @@ check() {
 equals() { [[ "$1" == "$2" ]] || { echo "        expected '$1', got '$2'" >&2; return 1; }; }
 contains() { grep -qiF -- "$1" <<< "$2" || { echo "        '$1' is missing" >&2; return 1; }; }
 lacks() { if grep -qiF -- "$1" <<< "$2"; then echo "        '$1' must not appear" >&2; return 1; fi; }
+# A container is unhealthy after three failed checks: up to 45 seconds with an interval of 10 and a limit of 5.
 eventually() {
   local expected="$1" i
   shift
-  for ((i = 0; i < 40; i++)); do
+  for ((i = 0; i < 60; i++)); do
     if [[ "$("$@" 2> /dev/null)" == "$expected" ]]; then return 0; fi
     sleep 1
   done
@@ -71,9 +72,10 @@ browser_tests() { # <spec> <project>...
   local spec="$1" project projects=()
   shift
   for project in "$@"; do projects+=("--project=$project"); done
+  # The filter is compared with the whole path, and a folder above the project can have the name of a test.
   PROTEOFM_URL="$url" PROTEOFM_MAILBOX="$mailbox" PROTEOFM_PASSWORD="$password" \
     PROTEOFM_SESSIONS="$work" \
-    npm --prefix web exec -- playwright test --config web/playwright.live.config.ts "$spec" "${projects[@]}"
+    npm --prefix web exec -- playwright test --config web/playwright.live.config.ts "/live/$spec.spec.ts" "${projects[@]}"
 }
 
 remove
@@ -89,7 +91,12 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=Directory authority
 if [[ "${SKIP_BUILD:-0}" != 1 ]]; then server build > "$work/build.log" 2>&1 || { tail -30 "$work/build.log" >&2; exit 1; }; fi
 
 echo "# Cold start on empty volumes"
-server restart > "$work/start.log" 2>&1 || { tail -30 "$work/start.log" >&2; exit 1; }
+server restart > "$work/start.log" 2>&1 || {
+  tail -30 "$work/start.log" >&2
+  compose ps --all >&2
+  compose logs --no-color --tail 25 >&2
+  exit 1
+}
 server certificate > "$work/authority.crt"
 check "the web client is served over HTTPS" equals 200 "$(status "$url/")"
 check "HTTP leads to HTTPS" equals "$url/" "$(curl -s -o /dev/null -w '%{redirect_url}' http://localhost:9080/)"
