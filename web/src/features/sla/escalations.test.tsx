@@ -2,7 +2,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
-import { expectAlert } from '../../../test/alerts';
+import { alertText, expectAlert } from '../../../test/alerts';
 import { FOR_ALL, FOR_SITE, RULE_SETS } from '../../../test/escalations';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
@@ -126,6 +126,17 @@ test('rules are deleted with their version, only after a question', async () => 
   expect(api.asked(remove)).toEqual([]);
   await app.user.click(question.getByRole('button', { name: 'Delete' }));
   await waitFor(() => expect(api.asked(remove)).toEqual(['version=2']));
+});
+
+test('the refusal of a delete goes away when something else is opened', async () => {
+  const api = server({ [`DELETE ${LIST}/${FOR_ALL.id}`]: () => problem(409, 'version.conflict') });
+  const app = await openApp(PAGE, api);
+  await choose(app.user, ALL, 'Delete');
+  await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+  await expectAlert('Someone else has changed this in the meantime.');
+  await choose(app.user, SITE.name, 'Edit');
+  await screen.findByRole('dialog', { name: `Edit rules for ${SITE.name}` });
+  expect(alertText()).toBe('');
 });
 
 test('nothing can be added when every scope has rules', async () => {

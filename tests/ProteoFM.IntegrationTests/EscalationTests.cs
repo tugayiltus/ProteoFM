@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 
 namespace ProteoFM.IntegrationTests;
@@ -11,6 +12,8 @@ public sealed class EscalationTests(DatabaseFixture database) : SlaTestBase(data
     private const string Rules = "escalation-rule-sets";
 
     private static readonly string[] Planner = ["Planner"];
+
+    private static readonly string[] PlannersAndAdministrators = ["Planner", "FacilityAdmin", "OrgAdmin"];
 
     [Fact]
     public async Task ThreeLevelsFollowTheWorkingTimeAcrossAPauseAndAHoliday()
@@ -57,12 +60,40 @@ public sealed class EscalationTests(DatabaseFixture database) : SlaTestBase(data
         var id = await CreateAsync();
         Api.Clock.Advance(TimeSpan.FromDays(3));
 
+        // Read from the database: the sessions of the people ended during these days.
+        const string readVersion = "SELECT version FROM org.work_orders WHERE id = $1";
+        var version = await Organization.ExecuteAsync(readVersion, id);
+        Assert.NotNull(version);
+
         await Task.WhenAll(SweepAsync(), SweepAsync());
         await SweepAsync();
 
         Assert.Equal([1, 2, 3], await LevelsAsync(id));
+        Assert.Equal(version, await Organization.ExecuteAsync(readVersion, id));
         Assert.Equal(3L, await Organization.ExecuteAsync(
             "SELECT count(*) FROM platform.audit_events WHERE subject_id = $1 AND action = 'work_order.escalated'", id));
+    }
+
+    /// <summary>Somebody changes the work at this moment. The worker leaves it alone and takes it the next time.</summary>
+    [Fact]
+    public async Task TheWorkerDoesNotWaitForWorkThatSomebodyHolds()
+    {
+        await PublishAsync();
+        await PromiseAsync(50);
+        var id = await CreateAsync();
+        Api.Clock.Advance(TimeSpan.FromDays(3));
+        await using var person = await DatabaseFixture.OpenAsync(Database.SuperuserConnection);
+        await using var transaction = await person.BeginTransactionAsync(Token);
+        await using var hold = new NpgsqlCommand("SELECT 1 FROM org.work_orders WHERE id = $1 FOR UPDATE", person);
+        hold.Parameters.AddWithValue(id);
+        await hold.ExecuteNonQueryAsync(Token);
+
+        await SweepAsync().WaitAsync(TimeSpan.FromSeconds(20), Token);
+        Assert.Empty(await LevelsAsync(id));
+
+        await transaction.CommitAsync(Token);
+        await SweepAsync();
+        Assert.Equal([1], await LevelsAsync(id));
     }
 
     [Theory]
@@ -158,6 +189,7 @@ public sealed class EscalationTests(DatabaseFixture database) : SlaTestBase(data
         await AtAsync(Now.AddMinutes(121));
 
         Assert.Equal([1], await LevelsAsync(early));
+        Assert.Equal(Planner, await RecipientsAsync(early));
         Assert.Empty(await LevelsAsync(late));
     }
 
@@ -178,6 +210,7 @@ public sealed class EscalationTests(DatabaseFixture database) : SlaTestBase(data
         var row = Assert.Single(done.Body.GetProperty("escalations").EnumerateArray());
         Assert.Equal("Water in the lift.", row.GetProperty("reason").GetString());
         Assert.Equal(JsonValueKind.Null, row.GetProperty("level").ValueKind);
+        Assert.Equal(PlannersAndAdministrators, await RecipientsAsync(id));
 
         await DeliverAsync(id);
         var review = await MoveAsync(Admin, id, "escalate", version => new { version, reason = "Late." });
@@ -239,6 +272,10 @@ public sealed class EscalationTests(DatabaseFixture database) : SlaTestBase(data
         Api.Clock.Advance(moment - Now);
         await SweepAsync();
     }
+
+    /// <summary>The recipients of the only record.</summary>
+    private async Task<string[]> RecipientsAsync(Guid id) => (string[])(await Organization.ExecuteAsync(
+        "SELECT recipients FROM org.escalations WHERE work_order_id = $1", id))!;
 
     private async Task<List<int>> LevelsAsync(Guid id) => [.. (int[])(await Organization.ExecuteAsync(
         "SELECT coalesce(array_agg(level ORDER BY created_at, level), '{}') FROM org.escalations WHERE work_order_id = $1",
