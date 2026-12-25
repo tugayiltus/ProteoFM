@@ -740,6 +740,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListApprovals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApproveWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RejectWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/labels": {
         parameters: {
             query?: never;
@@ -1876,6 +1924,38 @@ export interface components {
         AntiforgeryResponse: {
             token: string;
         };
+        Approval: {
+            /** Format: int32 */
+            version: number;
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: uuid */
+            workTypeId: string;
+            assignment: components["schemas"]["Assignment"];
+            message: null | string;
+            internalNote: null | string;
+        };
+        ApprovalItem: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            description: string;
+            /** Format: uuid */
+            facilityId: string;
+            place: string[];
+            asset: null | components["schemas"]["AssetReference"];
+            categoryName: string;
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: uuid */
+            workTypeId: string;
+            requesterName: string;
+            /** Format: date-time */
+            createdAt: string;
+            files: components["schemas"]["PortalFile"][];
+            similar: components["schemas"]["SimilarWork"][];
+            /** Format: int32 */
+            version: number;
+        };
         ApproveLinkRequest: {
             email: string;
         };
@@ -1990,6 +2070,14 @@ export interface components {
             id: string;
             code: string;
             name: string;
+        };
+        Assignment: {
+            /** Format: uuid */
+            assigneeId: null | string;
+            /** Format: uuid */
+            teamId: null | string;
+            /** Format: uuid */
+            departmentId: null | string;
         };
         /** @enum {unknown} */
         AttributeGroup: "Physical" | "Functional";
@@ -2490,6 +2578,11 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        PageOfApprovalItem: {
+            items: components["schemas"]["ApprovalItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfAssetHistoryItem: {
             items: components["schemas"]["AssetHistoryItem"][];
             /** Format: int32 */
@@ -2697,6 +2790,12 @@ export interface components {
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
+        Rejection: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+            internalNote: null | string;
+        };
         RequestAsset: {
             /** Format: uuid */
             id: string;
@@ -2754,6 +2853,13 @@ export interface components {
             step: components["schemas"]["SetupStep"];
             isDone: boolean;
         };
+        SimilarWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            status: components["schemas"]["WorkOrderStatus"];
+        };
         /** Format: binary */
         Stream: string;
         SwitchOrganizationRequest: {
@@ -2788,6 +2894,16 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        WorkOrderState: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["WorkOrderStatus"];
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        WorkOrderStatus: "PendingApproval" | "Open" | "Assigned" | "Viewed" | "InProgress" | "OnHold" | "Postponed" | "PendingReview" | "Closed" | "Rejected" | "Cancelled";
         /** @enum {unknown} */
         WorkPriority: "None" | "Low" | "Medium" | "High" | "VeryHigh";
         WorkTypeChange: {
@@ -3942,6 +4058,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionScope"][];
+                };
+            };
+        };
+    };
+    ListApprovals: {
+        parameters: {
+            query?: {
+                search?: string;
+                facilityId?: string;
+                categoryId?: string;
+                createdBefore?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfApprovalItem"];
+                };
+            };
+        };
+    };
+    ApproveWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Approval"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderState"];
+                };
+            };
+        };
+    };
+    RejectWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Rejection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderState"];
                 };
             };
         };

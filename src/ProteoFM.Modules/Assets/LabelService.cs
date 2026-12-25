@@ -101,7 +101,7 @@ public sealed class LabelService(
     public Task<LabelTarget> ResolveAsync(ActiveSession active, string code, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(code);
-        return access.ExecuteAsync(active, Permission.ViewAssets, async (scope, token) =>
+        return access.ExecuteAsync(active, Permission.ViewAssetNames, async (scope, token) =>
         {
             var wanted = LabelCode.Read(code);
             var label = await context.AssetLabels.AsNoTracking().SingleOrDefaultAsync(row => row.Code == wanted, token)

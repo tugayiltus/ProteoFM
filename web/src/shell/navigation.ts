@@ -1,5 +1,5 @@
 import {
-  Bars3Icon, BuildingOffice2Icon, Cog6ToothIcon, CubeIcon, EnvelopeIcon, HomeIcon, IdentificationIcon, InboxStackIcon, KeyIcon, MapPinIcon, QrCodeIcon, RectangleGroupIcon, ShieldCheckIcon,
+  Bars3Icon, ChatBubbleLeftEllipsisIcon, ClipboardDocumentCheckIcon, BuildingOffice2Icon, Cog6ToothIcon, CubeIcon, EnvelopeIcon, HomeIcon, IdentificationIcon, InboxStackIcon, KeyIcon, MapPinIcon, QrCodeIcon, RectangleGroupIcon, ShieldCheckIcon,
   TagIcon, UserCircleIcon, UserGroupIcon, UsersIcon, WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
@@ -26,7 +26,19 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/assets', text: 'assets', icon: CubeIcon });
+  }
+
+  // The label of an asset leads to the asset, or to a request about it.
+  if (isAllowedSomewhere(account, 'ViewAssets') || isAllowedSomewhere(account, 'CreateRequests')) {
     groups[0]?.items.push({ href: '/scan', text: 'scan', icon: QrCodeIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'CreateRequests')) {
+    groups[0]?.items.push({ href: '/portal/requests', text: 'requests', icon: ChatBubbleLeftEllipsisIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ManageWorkOrders')) {
+    groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
   }
 
   if (account.organizations.length > 1) {

@@ -6,18 +6,20 @@ import type { Form } from '../../shell/useForm';
 import { fullName } from '../departments/departments';
 import { assetEntry, useOrgId, type Entry } from './assets';
 
-const LARGEST_ANSWER = 20;
+/** So many records does a picker show at once. */
+export const LARGEST_ANSWER = 20;
 
-interface Props {
-  value: Entry | null;
-  onChange: (entry: Entry | null) => void;
+interface Props<T extends Entry = Entry> {
+  value: T | null;
+  onChange: (entry: T | null) => void;
   status: ReturnType<Form<string>['field']>['status'];
 }
 
-function RecordPicker({ label, placeholder, none, find, value, onChange, status }: Props & {
-  label: string; placeholder: string; none: string; find: (search: string) => Promise<Entry[]>;
+/** Finds one record on the server while the person types. */
+export function RecordPicker<T extends Entry>({ label, placeholder, none, find, value, onChange, status, isRequired = false }: Props<T> & {
+  label: string; placeholder: string; none: string; find: (search: string) => Promise<T[]>; isRequired?: boolean;
 }) {
-  const source = useMemo((): SearchSource<Entry> => ({ search: (text) => find(text), bootstrap: () => find('') }), [find]);
+  const source = useMemo((): SearchSource<T> => ({ search: (text) => find(text), bootstrap: () => find('') }), [find]);
   return (
     <Typeahead
       label={label}
@@ -28,6 +30,7 @@ function RecordPicker({ label, placeholder, none, find, value, onChange, status 
       maxMenuItems={LARGEST_ANSWER}
       emptySearchText={none}
       hasEntriesOnFocus
+      isRequired={isRequired}
       hasClear
       {...(status && { status })}
     />

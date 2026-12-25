@@ -400,3 +400,21 @@ The first full check of Task 3 had one red test, in Chromium: the camera reads a
 ended with exit code 0, with a fresh installation. The cause is open: 270 more runs of that test, idle, under load and
 between the other tests, were all green. Measured: Chromium on this computer reads the code with the barcode service of
 macOS and never starts the worker of the library. Next: Task 4, approvals and the pages of the portal.
+
+### Task 4, approvals and the pages of the portal
+
+- Server: the queue of approvals, approve and reject. `AssignmentRules` checks person, team and department.
+- Pages: my requests, one request, new request, approvals. The page of an asset has "Report a problem".
+- Seen failing first: 8 server tests of the approvals, the label test, the test of the link on the asset page and the
+  one of the category filter. The other page tests were written with the pages and were not seen failing.
+- Four rules were broken on purpose, and four server tests noticed it: the role of the person, the site of the request,
+  the internal note shown to the person who asked, and the order of the queue.
+- Ruling: a code is resolved with `ViewAssetNames` instead of `ViewAssets`, because a person who only asks for work scans
+  labels too. The answer holds the id of the asset. The card and the label itself stay closed, and an asset of another
+  site is still "not found". An earlier test had expected "forbidden" and was changed.
+- Found by the review: the category filter offered only the first 25 categories. It reads all of them now.
+- Review by the author, without a second reader.
+- Open: people without `ViewMembers`, so also planners, cannot choose a person yet. Task 6 closes this.
+
+The full check of Task 4 ended with exit code 0, with a fresh installation. Next: Task 5, the list, the page, changes and
+cancellation of work orders.

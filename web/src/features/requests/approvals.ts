@@ -1,0 +1,43 @@
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, unwrap } from '../../api/client';
+import type { components } from '../../api/schema';
+import { PAGE_SIZE } from '../../shell/useAddressFilter';
+import { useOrgId } from '../assets/assets';
+
+export type ApprovalItem = components['schemas']['ApprovalItem'];
+
+const DAY_MS = 86_400_000;
+
+/** For how many days a request has waited at least. */
+export const AGES = ['1', '3', '7'] as const;
+export type Age = (typeof AGES)[number];
+
+const approvalRoot = (orgId: string) => ['orgs', orgId, 'approvals'] as const;
+
+interface Filter { search: string; site: string | null; category: string | null; age: Age | null; page: number }
+
+export function useApprovals({ search, site, category, age, page }: Filter) {
+  const orgId = useOrgId();
+  const query = {
+    ...(search.trim() && { search: search.trim() }),
+    ...(site && { facilityId: site }),
+    ...(category && { categoryId: category }),
+    page,
+    pageSize: PAGE_SIZE,
+  };
+  return useQuery({
+    // The age stands in the key, because the time that it means changes with every reading.
+    queryKey: [...approvalRoot(orgId), query, age],
+    queryFn: ({ signal }) => {
+      const before = age && { createdBefore: new Date(Date.now() - Number(age) * DAY_MS).toISOString() };
+      return unwrap(api.GET('/api/v1/orgs/{orgId}/approvals', { params: { path: { orgId }, query: { ...query, ...before } }, signal }));
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useRefreshApprovals() {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: approvalRoot(orgId) });
+}

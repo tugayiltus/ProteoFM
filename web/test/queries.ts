@@ -1,5 +1,6 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
+import { expect } from 'vitest';
 
 /** The table row that has a cell with this text. */
 export async function rowOf(name: string) {
@@ -29,4 +30,11 @@ export async function chooseAction(user: UserEvent, name: string, action: string
   await user.click(trigger);
   // jsdom knows no popover, so the open menu still counts as hidden.
   await user.click(await listOf(trigger).findByRole('menuitem', { name: action, hidden: true }));
+}
+
+/** Chooses an entry in a field that searches. A moment later the focus moves to the choice, and keys typed before that would be lost. */
+export async function chooseEntry(user: UserEvent, field: HTMLElement, option: string) {
+  await user.click(field);
+  await user.click(await screen.findByRole('option', { name: option, hidden: true }));
+  await waitFor(() => expect(screen.getByRole('button', { name: new RegExp(option) })).toHaveFocus());
 }

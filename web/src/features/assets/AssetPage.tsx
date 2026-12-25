@@ -24,6 +24,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { newRequestAddress } from '../requests/requests';
 import { AssetFiles } from './AssetFiles';
 import { AssetTable } from './AssetList';
 import { Waiting } from './Waiting';
@@ -223,6 +224,9 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
           {canManage && <Button label={t('departments.edit')} href={editAddress(id)} />}
           {canManage && <Button label={t('assets.copy')} href={copyAddress(id)} />}
           <Button label={t('labels.label')} href={labelAddress(id)} />
+          {isActive && isAllowedIn(account, 'CreateRequests', asset.facilityId) && (
+            <Button label={t('requests.report')} href={newRequestAddress(id)} />
+          )}
           <Link href="/assets">{t('assets.all')}</Link>
         </>
       )}

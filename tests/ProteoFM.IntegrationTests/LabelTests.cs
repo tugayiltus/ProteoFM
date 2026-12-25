@@ -120,14 +120,13 @@ public sealed class LabelTests(DatabaseFixture database) : IDisposable
         var technician = new OrganizationClient(technicianBrowser, organization);
 
         // Whether a label was revoked is a fact about an asset that these people do not see.
-        foreach (var person in new[] { siteBrowser, technicianBrowser, strangerBrowser })
+        foreach (var person in new[] { siteBrowser, technicianBrowser, requesterBrowser, strangerBrowser })
         {
             Assert.Equal(NotFound, (await ResolveAsync(person, old)).Refusal);
             Assert.Equal(NotFound, (await ResolveAsync(person, CodeOf(valid))).Refusal);
         }
 
-        Assert.Equal(Forbidden, (await ResolveAsync(requesterBrowser, CodeOf(valid))).Refusal);
-        Assert.Equal(Forbidden, (await ResolveAsync(requesterBrowser, "2222222222")).Refusal);
+        Assert.Equal(NotFound, (await ResolveAsync(requesterBrowser, "2222222222")).Refusal);
         Assert.Equal(HttpStatusCode.Unauthorized, (await ResolveAsync(nobody, CodeOf(valid))).Status);
         Assert.Equal(NotFound, (await site.PostAsync($"assets/{hidden}/labels", new { })).Refusal);
         Assert.Equal(NotFound, (await site.PostAsync($"labels/{valid.Id}/revoke", new { })).Refusal);
@@ -137,6 +136,12 @@ public sealed class LabelTests(DatabaseFixture database) : IDisposable
         var seen = await CreateAssetAsync(client, organization.FacilityId, "SEEN");
         var label = await client.PostAsync($"assets/{seen}/labels", new { });
         Assert.Equal(HttpStatusCode.OK, (await ResolveAsync(technicianBrowser, CodeOf(label))).Status);
+
+        // People who ask for work may name the asset, but still not open it.
+        Assert.Equal(HttpStatusCode.OK, (await ResolveAsync(requesterBrowser, CodeOf(label))).Status);
+        var requester = new OrganizationClient(requesterBrowser, organization);
+        Assert.Equal(Forbidden, (await requester.GetAsync($"assets/{seen}")).Refusal);
+        Assert.Equal(Forbidden, (await requester.GetAsync($"assets/{seen}/labels/current")).Refusal);
         Assert.Equal(Forbidden, (await technician.PostAsync($"assets/{seen}/labels", new { })).Refusal);
         Assert.Equal(Forbidden, (await technician.PostAsync($"labels/{label.Id}/revoke", new { })).Refusal);
     }

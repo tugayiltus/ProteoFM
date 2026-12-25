@@ -16,6 +16,8 @@ interface Props {
   error: Error | null;
   isUnsaved: boolean;
   isSaving: boolean;
+  /** What the save button says when it does more than save. */
+  saveLabel?: string;
   /** Saves without a form. */
   onSave?: () => void;
   /** The id of the form that the save button sends. */
@@ -27,7 +29,7 @@ interface Props {
 }
 
 /** A dialog that changes one record and never throws a change away without a question. */
-export function EditDialog({ title, subtitle, error, isUnsaved, isSaving, onSave, form, onReload, onClose, children }: Props) {
+export function EditDialog({ title, subtitle, error, isUnsaved, isSaving, saveLabel, onSave, form, onReload, onClose, children }: Props) {
   const { t } = useTranslation();
   const reload = () => {
     onReload();
@@ -55,7 +57,7 @@ export function EditDialog({ title, subtitle, error, isUnsaved, isSaving, onSave
             <HStack gap={2} hAlign="end">
               <Button label={t('common.cancel')} onClick={onClose} />
               <Button
-                label={t('common.save')}
+                label={saveLabel ?? t('common.save')}
                 variant="primary"
                 isLoading={isSaving}
                 {...(form ? { type: 'submit' as const, form } : { onClick: onSave })}

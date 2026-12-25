@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
+import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { SITE, TREE } from '../../../test/locations';
+import { openApp } from '../../../test/openApp';
+import { account, NORTH } from '../../../test/people';
+import { chooseEntry, rowOf } from '../../../test/queries';
+import { WAITING } from '../../../test/requests';
+import { TEAMS } from '../../../test/teams';
+import { INSPECTION, SERVICE_REQUEST, WATER, WORK_TYPES } from '../../../test/workCatalog';
+
+const ORG = `/orgs/${NORTH.id}`;
+const LIST = `GET ${ORG}/approvals`;
+const APPROVE = `POST ${ORG}/work-orders/${WAITING.id}/approve`;
+const REJECT = `POST ${ORG}/work-orders/${WAITING.id}/reject`;
+const PLANNER = ['ViewLocations', 'ViewTeams', 'ViewWorkOrders', 'ManageWorkOrders', 'CreateRequests'] as const;
+
+const queue = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
+  'GET /me': account({ permissions: PLANNER.map((permission) => ({ permission, facilityIds: null })) }),
+  [LIST]: () => ({ items: [WAITING], total: 1 }),
+  [`GET ${ORG}/locations/tree`]: () => TREE,
+  [`GET ${ORG}/request-categories`]: () => ({ items: [WATER], total: 1 }),
+  [`GET ${ORG}/work-types`]: () => ({ items: WORK_TYPES, total: WORK_TYPES.length }),
+  [`GET ${ORG}/teams`]: () => ({ items: TEAMS, total: TEAMS.length }),
+  [`GET ${ORG}/departments`]: () => ({ items: [], total: 0 }),
+  ...more,
+});
+
+type App = Awaited<ReturnType<typeof openApp>>;
+
+async function decide({ user }: App) {
+  await user.click((await rowOf(WAITING.title)).getByRole('button', { name: `Decide on ${WAITING.title}` }));
+  return within(await screen.findByRole('dialog', { name: WAITING.title }));
+}
+
+test('the filters go to the server, and the age becomes a time', async () => {
+  const server = queue();
+  await openApp(`/operations/approvals?search=water&site=${SITE.id}&category=${WATER.id}&age=3`, server);
+  expect((await rowOf(WAITING.title)).getByText('Bora Kaya')).toBeInTheDocument();
+  const asked = new URLSearchParams(server.asked(LIST)[0]);
+  expect(asked.get('search')).toBe('water');
+  expect(asked.get('facilityId')).toBe(SITE.id);
+  expect(asked.get('categoryId')).toBe(WATER.id);
+  const waited = Date.now() - Date.parse(asked.get('createdBefore') ?? '');
+  expect(Math.round(waited / 3_600_000)).toBe(72);
+});
+
+test('the filter offers every category, also those of a later answer', async () => {
+  const many = Array.from({ length: 101 }, (_, index) => ({ ...WATER, id: `category-${index}`, name: `Category ${index}` }));
+  const categories = `GET ${ORG}/request-categories`;
+  const server = queue();
+  server.on({
+    [categories]: () => {
+      const asked = new URLSearchParams(server.asked(categories).at(-1));
+      const page = Number(asked.get('page'));
+      const size = Number(asked.get('pageSize'));
+      return { items: many.slice((page - 1) * size, page * size), total: many.length };
+    },
+  });
+  const app = await openApp('/operations/approvals', server);
+  await app.user.click(await screen.findByRole('button', { name: /^Category/ }));
+  await app.user.click(await screen.findByRole('option', { name: 'Category 100', hidden: true }));
+  await waitFor(() => expect(app.address()).toBe('/operations/approvals?category=category-100'));
+});
+
+test('the decision shows similar records and approves with priority, type and team', async () => {
+  const server = queue({ [APPROVE]: () => ({ id: WAITING.id, number: WAITING.number, status: 'Open', version: 2 }) });
+  const app = await openApp('/operations/approvals', server);
+  const dialog = await decide(app);
+  expect(within(dialog.getByRole('list', { name: 'Similar records' })).getByText('Pump is loud')).toBeInTheDocument();
+  expect(dialog.queryByText('Person')).toBeNull();
+  const type = dialog.getByRole('combobox', { name: /^Work type/ });
+  await app.user.clear(type);
+  await app.user.type(type, 'Inspection');
+  await app.user.click(await screen.findByRole('option', { name: 'Inspection', hidden: true }));
+  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Team/ }), TEAMS[0]?.name ?? '');
+  await app.user.type(dialog.getByRole('textbox', { name: /^Message/ }), 'Tomorrow');
+  await app.user.click(dialog.getByRole('button', { name: 'Approve' }));
+  await waitFor(() => expect(server.sent(APPROVE)).toEqual([{
+    version: 1, priority: 'VeryHigh', workTypeId: INSPECTION.id, assignment: { assigneeId: null, teamId: TEAMS[0]?.id, departmentId: null },
+    message: 'Tomorrow', internalNote: null,
+  }]));
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: WAITING.title })).toBeNull());
+  expect(server.asked(LIST)).toHaveLength(2);
+});
+
+test('a rejection needs a reason', async () => {
+  const server = queue({ [REJECT]: () => ({ id: WAITING.id, number: WAITING.number, status: 'Rejected', version: 2 }) });
+  const app = await openApp('/operations/approvals', server);
+  const dialog = await decide(app);
+  await app.user.click(dialog.getByRole('radio', { name: 'Reject' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Reject' }));
+  expect(await dialog.findByText('Fill in this field.')).toBeInTheDocument();
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Not ours');
+  await app.user.type(dialog.getByRole('textbox', { name: /^Internal note/ }), 'Sent twice');
+  await app.user.click(dialog.getByRole('button', { name: 'Reject' }));
+  await waitFor(() => expect(server.sent(REJECT)).toEqual([{ version: 1, reason: 'Not ours', internalNote: 'Sent twice' }]));
+});
+
+test('a decision that came too late is told and loads the list again', async () => {
+  const server = queue({ [APPROVE]: () => problem(409, 'work_order.wrong_status') });
+  const app = await openApp('/operations/approvals', server);
+  const dialog = await decide(app);
+  await app.user.click(dialog.getByRole('button', { name: 'Approve' }));
+  await expectAlert('already been decided');
+  expect(server.sent(APPROVE)).toEqual([expect.objectContaining({ workTypeId: SERVICE_REQUEST.id })]);
+  server.on({ [LIST]: () => ({ items: [], total: 0 }) });
+  await app.user.click(dialog.getByRole('button', { name: 'Load the current version' }));
+  expect(await screen.findByText('No request waits for a decision here.')).toBeInTheDocument();
+});

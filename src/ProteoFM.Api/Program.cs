@@ -120,6 +120,7 @@ organization.MapAssets();
 organization.MapRequestCategories();
 organization.MapWorkTypes();
 organization.MapRequests();
+organization.MapApprovals();
 api.MapLabels(organization);
 organization.MapFiles();
 organization.MapSettings();

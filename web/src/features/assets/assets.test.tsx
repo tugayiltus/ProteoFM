@@ -285,10 +285,18 @@ test('taking an asset out of use asks first', async () => {
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: 3 }]));
 });
 
+test('a problem is reported from the page of an asset in use, with the right to ask for work', async () => {
+  const app = await openApp(`/assets/${BOOSTER.id}`, assets({}, ['ViewAssets', 'CreateRequests']));
+  expect(await screen.findByRole('link', { name: 'Report a problem' })).toHaveAttribute('href', `/portal/requests/new?asset=${BOOSTER.id}`);
+  await app.router.navigate(`/assets/${SCRAPPED.id}`);
+  await screen.findByRole('heading', { level: 1, name: 'Old pump' });
+  expect(screen.queryByRole('link', { name: 'Report a problem' })).toBeNull();
+});
+
 test('a technician reads the card and its history, and changes nothing', async () => {
   const app = await openApp(`/assets/${BOOSTER.id}`, assets({}, ['ViewAssets', 'ViewLocations']));
   expect(await screen.findByText('5.5 kW')).toBeInTheDocument();
-  for (const name of ['Edit', 'Copy']) {
+  for (const name of ['Edit', 'Copy', 'Report a problem']) {
     expect(screen.queryByRole('link', { name })).toBeNull();
   }
   for (const name of ['Save the status', 'Take out of use']) {

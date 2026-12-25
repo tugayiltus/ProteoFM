@@ -191,6 +191,7 @@ connection shows.
 ## `/assets/:id` One asset
 
 - **Sections:** technical data, service and warranty, parts, files, history. The open one stands in the address.
+- **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
 - **Files:** JPEG, PNG, WebP and PDF up to 20 MB. Photos have a preview. A file is always downloaded, never opened as a
   page. A file that was refused stays chosen, so that it can be sent again. Deleting asks first.
 - **Who:** editing, copying, adding a part, the operating status, taking out of use, and adding or deleting a file need
@@ -209,11 +210,12 @@ connection shows.
 
 ## `/scan` Scan a label, `/q/:code` Address of a label
 
-- **Who:** the navigation shows `/scan` with `ViewAssets` in at least one site.
+- **Who:** the navigation shows `/scan` with `ViewAssets` or `CreateRequests` in at least one site.
 - **Camera:** it starts only with a button. The pictures stay on the device. Without a camera, or without permission, the
   page says so, and the code can always be typed, in any case and with spaces or hyphens.
 - **Foreign codes:** only a code of a label is taken from what the camera reads. An address in a QR code is never opened.
 - **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset opens.
+  People without `ViewAssets` get a new request about the asset instead.
 - **Refused:** a revoked label is named as such only to people who see the asset. Everyone else gets the answer for an
   unknown code. The code is looked up in the organization that is open.
 - **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
@@ -321,6 +323,32 @@ connection shows.
 - Both codes stand behind the `#`, like the code of an invitation.
 - **Refused:** a used, expired, withdrawn or unknown code with one and the same answer; a second open request; a member.
 - **Tests:** `join.test.tsx`, `join.spec.ts`, `screens.spec.ts`, `JoinTests`.
+
+## `/portal/requests` My requests, `/portal/requests/:id` One request
+
+- **Who:** everyone with `CreateRequests`. A person sees only the own requests, and gets "not found" for all others.
+- **Shows:** number, place, state, the message of the decision and the photos. It never shows the internal note.
+- **Photos:** JPEG, PNG and WebP, at most ten, as long as nobody has decided.
+- **Withdraw:** asks first, and is refused after a decision. The page then loads the current state.
+- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`.
+
+## `/portal/requests/new` New request
+
+- **Addresses:** `/portal/requests/new?asset=<id>` takes the asset and its place from a label or from the asset page.
+- **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
+- **Unsaved:** leaving a filled form asks first.
+- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`.
+
+## `/operations/approvals` Approvals
+
+- **Who:** the navigation shows it with `ManageWorkOrders`. The list has only requests of the sites of the person.
+- **Filters:** search, site, category and age stand in the address. The oldest request comes first.
+- **Decision:** the dialog shows the request, its photos and unfinished work about the same thing. Approving sets priority,
+  type, and a person, a team or a department. Rejecting needs a reason, which the person who asked can read.
+- **Person:** the field shows only with `ViewMembers`. Without it, work goes to a team, a department or to nobody yet.
+- **Refused:** a person who is no technician of the site, a team of another site, and a decision that came too late. The
+  list then loads again.
+- **Tests:** `approvals.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
 
 ## Not found, not allowed, broken
 

@@ -1,0 +1,134 @@
+import { Button } from '@astryxdesign/core/Button';
+import { Link } from '@astryxdesign/core/Link';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { TextArea } from '@astryxdesign/core/TextArea';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate, useSearchParams } from 'react-router';
+import { api, unwrap } from '../../api/client';
+import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SettingsGroup } from '../../shell/SettingsGroup';
+import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { useForm } from '../../shell/useForm';
+import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
+import { assetEntry, placeName, useOrgId, type Entry } from '../assets/assets';
+import { requestAddress, REQUESTS_ADDRESS, useRefreshRequests, useRequestAsset, type RequestAsset } from './requests';
+
+type Place = Entry & { facilityId: string };
+
+function RequestForm({ scanned }: { scanned: RequestAsset | null }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const orgId = useOrgId();
+  const refresh = useRefreshRequests();
+  const [asset, setAsset] = useState(scanned);
+  const [place, setPlace] = useState<Place | null>(scanned && {
+    id: scanned.locationId ?? scanned.facilityId, facilityId: scanned.facilityId, label: placeName(scanned.path),
+  });
+  const [category, setCategory] = useState<Entry | null>(null);
+  const form = useForm({
+    initial: { place: place?.id ?? '', categoryId: '', title: '', description: '' },
+    required: ['place', 'categoryId', 'title', 'description'],
+    serverNames: { place: 'locationId' },
+    submit: async (values) => {
+      const { id } = await unwrap(api.POST('/api/v1/orgs/{orgId}/requests', {
+        params: { path: { orgId } },
+        body: {
+          facilityId: place?.facilityId ?? '',
+          // The place of an asset is known to the server.
+          locationId: asset || values.place === place?.facilityId ? null : values.place,
+          assetId: asset?.id ?? null,
+          categoryId: values.categoryId,
+          title: values.title.trim(),
+          description: values.description.trim(),
+        },
+      }));
+      await refresh();
+      await navigate(requestAddress(id), { replace: true });
+    },
+  });
+  const findPlaces = useMemo(() => async (search: string): Promise<Place[]> => {
+    const query = { ...(search.trim() && { search: search.trim() }), pageSize: LARGEST_ANSWER };
+    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/requests/locations', { params: { path: { orgId }, query } }));
+    return items.map(({ id, facilityId, path }) => ({ id, facilityId, label: placeName(path) }));
+  }, [orgId]);
+  const findCategories = useMemo(() => async (search: string): Promise<Entry[]> => {
+    const query = { ...(search.trim() && { search: search.trim() }), active: true, pageSize: LARGEST_ANSWER };
+    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/request-categories', { params: { path: { orgId }, query } }));
+    return items.map(({ id, name }) => ({ id, label: name }));
+  }, [orgId]);
+  return (
+    <>
+      <UnsavedChanges isUnsaved={form.isUnsaved} />
+      <ProblemBanner error={form.error} />
+      <form {...form.formProps}>
+        <VStack gap={6}>
+          <SettingsGroup title={t('requests.where')} help={t(asset ? 'requests.assetHelp' : 'requests.whereHelp')}>
+            {asset ? (
+              <>
+                <MetadataList>
+                  <MetadataListItem label={t('requests.asset')}>{assetEntry(asset).label}</MetadataListItem>
+                  <MetadataListItem label={t('requests.place')}>{placeName(asset.path)}</MetadataListItem>
+                </MetadataList>
+                <HStack><Button label={t('requests.otherPlace')} onClick={() => setAsset(null)} /></HStack>
+              </>
+            ) : (
+              <RecordPicker
+                label={t('requests.place')}
+                placeholder={t('requests.findPlace')}
+                none={t('requests.noPlace')}
+                find={findPlaces}
+                value={place}
+                onChange={(next) => {
+                  setPlace(next);
+                  form.set('place', next?.id ?? '');
+                }}
+                status={form.field('place').status}
+                isRequired
+              />
+            )}
+          </SettingsGroup>
+          <SettingsGroup title={t('requests.what')} help={t('requests.whatHelp')}>
+            <RecordPicker
+              label={t('requests.category')}
+              placeholder={t('requests.findCategory')}
+              none={t('requestCategories.none')}
+              find={findCategories}
+              value={category}
+              onChange={(next) => {
+                setCategory(next);
+                form.set('categoryId', next?.id ?? '');
+              }}
+              status={form.field('categoryId').status}
+              isRequired
+            />
+            <TextInput {...form.field('title')} label={t('requests.subject')} />
+            <TextArea {...form.field('description')} label={t('requests.description')} />
+            <Text type="supporting" color="secondary">{t('requests.photosLater')}</Text>
+          </SettingsGroup>
+          <HStack><Button type="submit" variant="primary" label={t('requests.send')} isLoading={form.isPending} /></HStack>
+        </VStack>
+      </form>
+    </>
+  );
+}
+
+/** A new request. The address of a scanned label fills in the asset and its place. */
+export default function NewRequestPage() {
+  const { t } = useTranslation();
+  const [address] = useSearchParams();
+  const assetId = address.get('asset');
+  const { data, error } = useRequestAsset(assetId);
+  return (
+    <Page title={t('requests.new')} actions={<Link href={REQUESTS_ADDRESS}>{t('requests.all')}</Link>}>
+      <ProblemBanner error={error} />
+      {assetId && !data && !error && <Spinner label={t('common.loading')} />}
+      {(!assetId || data) && <RequestForm key={assetId ?? ''} scanned={data ?? null} />}
+    </Page>
+  );
+}

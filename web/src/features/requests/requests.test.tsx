@@ -1,0 +1,125 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
+import { BOOSTER } from '../../../test/assets';
+import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { LABEL_CODE } from '../../../test/labels';
+import { BUILDING, SITE } from '../../../test/locations';
+import { openApp } from '../../../test/openApp';
+import { account, NORTH } from '../../../test/people';
+import { chooseEntry, rowOf } from '../../../test/queries';
+import { LEAK, REFUSED, requestItem, SCANNED } from '../../../test/requests';
+import { WATER } from '../../../test/workCatalog';
+
+const ORG = `/orgs/${NORTH.id}`;
+const MINE = `${ORG}/requests/mine`;
+const NEW = '/portal/requests/new';
+
+const portal = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
+  'GET /me': account({ permissions: (['CreateRequests', 'ViewAssetNames'] as const).map((permission) => ({ permission, facilityIds: null })) }),
+  [`GET ${MINE}`]: () => ({ items: [LEAK, REFUSED].map(requestItem), total: 2 }),
+  [`GET ${MINE}/${LEAK.id}`]: () => LEAK,
+  [`GET ${MINE}/${REFUSED.id}`]: () => REFUSED,
+  [`GET ${ORG}/requests/assets/${BOOSTER.id}`]: () => SCANNED,
+  [`GET ${ORG}/requests/locations`]: () => ({
+    items: [
+      { id: SITE.id, facilityId: SITE.id, kind: 'Facility', path: ['Main site'] },
+      { id: BUILDING.id, facilityId: SITE.id, kind: 'Building', path: ['Main site', 'Laboratory'] },
+    ],
+    total: 2,
+  }),
+  [`GET ${ORG}/request-categories`]: () => ({ items: [WATER], total: 1 }),
+  ...more,
+});
+
+type App = Awaited<ReturnType<typeof openApp>>;
+
+async function choose({ user }: App, name: RegExp, option: string) {
+  await chooseEntry(user, await screen.findByRole('combobox', { name }), option);
+}
+
+async function describe({ user }: App) {
+  await user.type(screen.getByRole('textbox', { name: /^Subject/ }), ' Water on the floor ');
+  await user.type(screen.getByRole('textbox', { name: /^Description/ }), 'It drips.');
+}
+
+const send = ({ user }: App) => user.click(screen.getByRole('button', { name: 'Send the request' }));
+
+test('the list shows number, place and state of the own requests', async () => {
+  await openApp('/portal/requests', portal());
+  const row = await rowOf('Water on the floor');
+  expect(row.getByText('2026-00012')).toBeInTheDocument();
+  expect(row.getByText('Main site › Laboratory')).toBeInTheDocument();
+  expect(row.getByText('Waiting for a decision')).toBeInTheDocument();
+  expect((await rowOf('New chairs')).getByText('Rejected')).toBeInTheDocument();
+});
+
+test('the address of a scanned asset fills the form, and the server keeps its place', async () => {
+  const server = portal({ [`POST ${ORG}/requests`]: () => Response.json(LEAK, { status: 201 }) });
+  const app = await openApp(`${NEW}?asset=${BOOSTER.id}`, server);
+  expect(await screen.findByText(`${BOOSTER.name} (${BOOSTER.code})`)).toBeInTheDocument();
+  expect(screen.queryByRole('combobox', { name: /^Place/ })).toBeNull();
+  await choose(app, /^Category/, 'Water');
+  await describe(app);
+  await send(app);
+  await waitFor(() => expect(app.address()).toBe(`/portal/requests/${LEAK.id}`));
+  expect(server.sent(`POST ${ORG}/requests`)).toEqual([{
+    facilityId: SITE.id, locationId: null, assetId: BOOSTER.id, categoryId: WATER.id, title: 'Water on the floor', description: 'It drips.',
+  }]);
+});
+
+test('a request without an asset names a place, and missing answers are told', async () => {
+  const server = portal({ [`POST ${ORG}/requests`]: () => Response.json(LEAK, { status: 201 }) });
+  const app = await openApp(NEW, server);
+  await screen.findByRole('combobox', { name: /^Place/ });
+  await send(app);
+  for (const [role, name] of [['combobox', /^Place/], ['combobox', /^Category/], ['textbox', /^Subject/], ['textbox', /^Description/]] as const) {
+    await waitFor(() => expect(screen.getByRole(role, { name })).toHaveAccessibleDescription(/Fill in this field\./));
+  }
+
+  expect(server.sent(`POST ${ORG}/requests`)).toEqual([]);
+  await choose(app, /^Place/, 'Main site › Laboratory');
+  await choose(app, /^Category/, 'Water');
+  await describe(app);
+  await send(app);
+  await waitFor(() => expect(server.sent(`POST ${ORG}/requests`)).toEqual([{
+    facilityId: SITE.id, locationId: BUILDING.id, assetId: null, categoryId: WATER.id, title: 'Water on the floor', description: 'It drips.',
+  }]));
+});
+
+test('leaving a filled form asks first', async () => {
+  const app = await openApp(NEW, portal());
+  await app.user.type(await screen.findByRole('textbox', { name: /^Subject/ }), 'Water');
+  await app.user.click(screen.getByRole('link', { name: 'All my requests' }));
+  const question = within(await screen.findByRole('alertdialog'));
+  expect(app.address()).toBe(NEW);
+  await app.user.click(question.getByRole('button', { name: 'Leave' }));
+  await waitFor(() => expect(app.address()).toBe('/portal/requests'));
+});
+
+test('a decided request shows the message and its photos, and can no longer be changed', async () => {
+  await openApp(`/portal/requests/${REFUSED.id}`, portal());
+  expect(await screen.findByText('Please ask the purchasing team.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'chair.jpg' })).toHaveAttribute('href', `/api/v1${ORG}/files/${REFUSED.files[0]?.id}/content`);
+  expect(screen.queryByRole('button', { name: 'Withdraw the request' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Upload' })).toBeNull();
+});
+
+test('a request is withdrawn after a question, and a decision that came first is told', async () => {
+  const route = `POST ${MINE}/${LEAK.id}/cancel`;
+  const server = portal({ [route]: () => problem(409, 'work_order.wrong_status') });
+  const app = await openApp(`/portal/requests/${LEAK.id}`, server);
+  await app.user.click(await screen.findByRole('button', { name: 'Withdraw the request' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Withdraw the request' }));
+  server.on({ [`GET ${MINE}/${LEAK.id}`]: () => ({ ...LEAK, status: 'Accepted', canChange: true, version: 2 }) });
+  await app.user.click(question.getByRole('button', { name: 'Withdraw the request' }));
+  await expectAlert('already been decided');
+  expect(await screen.findByText('Accepted')).toBeInTheDocument();
+  expect(server.sent(route)).toEqual([{ version: 1 }]);
+});
+
+test('a label leads a person without the right to see assets to a new request', async () => {
+  const app = await openApp(`/q/${LABEL_CODE}`, portal({ [`GET /labels/${LABEL_CODE}`]: () => ({ assetId: BOOSTER.id }) }));
+  await waitFor(() => expect(app.address()).toBe(`${NEW}?asset=${BOOSTER.id}`));
+});

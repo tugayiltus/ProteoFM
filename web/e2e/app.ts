@@ -11,6 +11,7 @@ import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { details, SITE, TREE } from '../test/locations';
 import { MEMBERS } from '../test/members';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
+import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 
@@ -72,6 +73,19 @@ export function server(locale = 'en') {
   }
   for (const category of CATEGORIES) {
     api.on({ [`GET /orgs/${NORTH.id}/asset-categories/${category.id}`]: () => category });
+  }
+  const requests = `/orgs/${NORTH.id}/requests`;
+  api.on({
+    [`GET ${requests}/mine`]: () => ({ items: [LEAK, REFUSED].map(requestItem), total: 60 }),
+    [`GET ${requests}/locations`]: () => ({ items: [{ id: SITE.id, facilityId: SITE.id, kind: 'Facility', path: [SITE.name] }], total: 1 }),
+    [`GET ${requests}/assets/${BOOSTER.id}`]: () => SCANNED,
+    [`GET /orgs/${NORTH.id}/approvals`]: () => ({ items: [WAITING], total: 60 }),
+  });
+  for (const request of [LEAK, REFUSED]) {
+    api.on({ [`GET ${requests}/mine/${request.id}`]: () => request });
+    for (const { id } of request.files) {
+      api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
+    }
   }
   const assets = `/orgs/${NORTH.id}/assets`;
   api.on({

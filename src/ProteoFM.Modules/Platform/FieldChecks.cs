@@ -15,6 +15,16 @@ internal static class FieldChecks
         }
     }
 
+    /// <summary>Notes an error when a text that may be left out is too long.</summary>
+    public static void CheckOptionalText(
+        this Dictionary<string, string[]> errors, string field, string? text, int longest)
+    {
+        if (text?.Trim().Length > longest)
+        {
+            errors[field] = ["too_long"];
+        }
+    }
+
     /// <summary>Refuses one field because its value cannot be used.</summary>
     public static RejectedException NotSupported(string field)
     {

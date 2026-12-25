@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
@@ -12,6 +13,9 @@ export type WorkPriority = components['schemas']['WorkPriority'];
 
 /** From the least urgent to the most urgent. */
 export const PRIORITIES = ['None', 'Low', 'Medium', 'High', 'VeryHigh'] as const satisfies readonly WorkPriority[];
+
+/** So many records does the server give at most in one answer. */
+const LARGEST_PAGE = 100;
 
 const SYSTEM_TYPES = [
   'preventive', 'corrective', 'predictive', 'calibration', 'inspection', 'compliance', 'emergency', 'service_request',
@@ -38,14 +42,40 @@ export function useRequestCategories({ search, state, page }: Filter) {
   });
 }
 
-export function useWorkTypes({ search, state, page }: Filter) {
-  const { t, i18n } = useTranslation();
+/** Every category, also the inactive ones, for a filter. The address of the page holds only the id, so the choice needs them all. */
+export function useAllRequestCategories() {
   const orgId = useSignedIn().organization.id;
-  const text = search.trim();
-  const inLanguage = (value: string) => value.toLocaleLowerCase(i18n.language);
-  // The server does not know the translated names, so it gets the keys of those that match.
-  const key = SYSTEM_TYPES.filter((one) => inLanguage(t(`workTypes.system.${one}`)).includes(inLanguage(text)));
-  const query = { ...(text && { search: text, key }), ...(state && { active: state === 'active' }), page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...categories(orgId), 'all'],
+    queryFn: async ({ signal }) => {
+      const all: RequestCategoryItem[] = [];
+      for (let page = 1; ; page++) {
+        const query = { page, pageSize: LARGEST_PAGE };
+        const { items, total } = await unwrap(api.GET('/api/v1/orgs/{orgId}/request-categories', { params: { path: { orgId }, query }, signal }));
+        all.push(...items);
+        if (items.length === 0 || all.length >= total) {
+          return all;
+        }
+      }
+    },
+  });
+}
+
+/** Turns a search text into the question for work types. The server does not know the translated names, so it gets the keys of those that match. */
+export function useTypeSearch() {
+  const { t, i18n } = useTranslation();
+  return useCallback((search: string) => {
+    const text = search.trim();
+    const inLanguage = (value: string) => value.toLocaleLowerCase(i18n.language);
+    const key = SYSTEM_TYPES.filter((one) => inLanguage(t(`workTypes.system.${one}`)).includes(inLanguage(text)));
+    return text ? { search: text, key } : {};
+  }, [t, i18n.language]);
+}
+
+export function useWorkTypes({ search, state, page }: Filter) {
+  const searchTypes = useTypeSearch();
+  const orgId = useSignedIn().organization.id;
+  const query = { ...searchTypes(search), ...(state && { active: state === 'active' }), page, pageSize: PAGE_SIZE };
   return useQuery({
     queryKey: [...types(orgId), query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/work-types', { params: { path: { orgId }, query }, signal })),
