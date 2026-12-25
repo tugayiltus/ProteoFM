@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using ProteoFM.Api;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Locations;
+using ProteoFM.Api.Members;
 using ProteoFM.Api.Organizations;
 using ProteoFM.Api.Profile;
 using ProteoFM.Modules;
@@ -103,5 +104,6 @@ var organization = api.MapGroup("/orgs/{orgId:guid}").AddEndpointFilter<Organiza
 api.MapProviders(organization);
 organization.MapOrganization();
 organization.MapLocations();
+organization.MapMembers();
 
 await app.RunAsync();

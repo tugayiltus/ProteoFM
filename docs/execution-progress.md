@@ -183,3 +183,14 @@ Task 2, locations:
   a deactivation deleted text that was not saved. Each now has a test.
 - The Astryx `TreeList` was replaced by a table with tree rows, because axe reports a name mismatch for nested items.
 - Open: the form of a sign-in connection still restarts when another person saves a newer revision.
+
+Task 3, members and roles:
+
+- Server: API-146 to API-149. Role changes and closing an access wait for each other in one organization, so two
+  administrators cannot remove each other. Closing an access deletes the sessions of this organization only.
+- Web: `/admin/members` and `/admin/roles`, with filters and page in the address and one dialog for all roles of a person.
+- Seen failing first: all 8 server tests and all 11 web tests. Without the lock, without the deletion of sessions and
+  without the scope check, one server test each fails.
+- Found on the way: the buttons of the dialog were cut off at 360 px. The dialog purpose `required` turns a form into an
+  alert, so the page itself keeps the dialog open while a choice is not saved.
+- Open: no function gives the emergency flag to another person, so the first administrator cannot be removed yet.

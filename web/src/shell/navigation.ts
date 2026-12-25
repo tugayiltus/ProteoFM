@@ -1,5 +1,5 @@
 import {
-  Bars3Icon, BuildingOffice2Icon, HomeIcon, KeyIcon, MapPinIcon, ShieldCheckIcon, UserCircleIcon,
+  Bars3Icon, BuildingOffice2Icon, HomeIcon, IdentificationIcon, KeyIcon, MapPinIcon, ShieldCheckIcon, UserCircleIcon, UsersIcon,
 } from '@heroicons/react/24/outline';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import type en from '../i18n/locales/en.json';
@@ -27,8 +27,21 @@ export function navigationFor(account: Account): NavigationGroup[] {
     groups[1]?.items.push({ href: '/organizations/select', text: 'organizations', icon: BuildingOffice2Icon });
   }
 
+  const administration: NavigationItem[] = [];
+  if (isAllowedSomewhere(account, 'ViewMembers')) {
+    administration.push({ href: '/admin/members', text: 'members', icon: UsersIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'AssignRoles')) {
+    administration.push({ href: '/admin/roles', text: 'roles', icon: IdentificationIcon });
+  }
+
   if (isAllowed(account, 'ManageOrgSettings')) {
-    groups.push({ title: 'administration', items: [{ href: '/admin/authentication', text: 'authentication', icon: KeyIcon }] });
+    administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });
+  }
+
+  if (administration.length > 0) {
+    groups.push({ title: 'administration', items: administration });
   }
 
   return groups;

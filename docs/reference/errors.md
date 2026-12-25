@@ -30,6 +30,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `location.facility_fixed` | 400 | A location cannot move to another site. |  |
 | `location.inactive` | 409 | The location above is inactive. Activate it first. |  |
 | `location.parent_kind` | 400 | This kind of location does not fit there. | A building belongs to a site, a floor to a site or building, an area to any location. |
+| `member.grant_scope` | 400 | An administrator role belongs to the whole organization, every other role to one site. |  |
+| `member.last_admin` | 409 | The organization needs at least one administrator. | Changing roles or closing the access would leave no active administrator. |
+| `member.last_emergency_admin` | 409 | This is the last emergency administrator. Without them nobody can sign in when the sign-in provider is down. | The person is the last active local administrator for emergencies. |
 | `member.not_found` | 400 | No member has this email address. |  |
 | `mfa.already_enabled` | 409 | Two-step sign-in is already on. |  |
 | `mfa.not_enabled` | 409 | Two-step sign-in is off. |  |

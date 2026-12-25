@@ -1,7 +1,7 @@
 /** What a request gets back: a body for status 200, or a complete response. Undefined means "no content". */
 export type Reply = object | undefined;
 export type Handler = (body: unknown, path: string) => Reply;
-export interface Call { route: string; body: unknown; headers: Headers }
+export interface Call { route: string; query: string; body: unknown; headers: Headers }
 
 const API = '/api/v1';
 
@@ -34,13 +34,19 @@ export class FakeApi {
     return this.calls.filter((call) => call.route === route).map((call) => call.body);
   }
 
+  /** The query strings that a route has received. */
+  asked(route: string) {
+    return this.calls.filter((call) => call.route === route).map((call) => call.query);
+  }
+
   handle = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const request = new Request(input, init);
-    const path = new URL(request.url).pathname.replace(API, '');
+    const url = new URL(request.url);
+    const path = url.pathname.replace(API, '');
     const route = `${request.method} ${path}`;
     const text = await request.text();
     const body: unknown = text === '' ? undefined : JSON.parse(text);
-    this.calls.push({ route, body, headers: request.headers });
+    this.calls.push({ route, query: url.search.slice(1), body, headers: request.headers });
     const handler = this.routes.get(route);
     if (!handler) {
       throw new Error(`The test has no answer for ${route}`);

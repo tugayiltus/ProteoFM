@@ -31,6 +31,8 @@ export const routes: RouteObject[] = [
           { path: '/locations/:id', lazy: page(() => import('./features/locations/LocationPage')) },
           { path: '/profile', lazy: page(() => import('./features/profile/ProfilePage')) },
           { path: '/admin/authentication', lazy: page(() => import('./features/admin/AuthenticationPage')) },
+          { path: '/admin/members', lazy: page(() => import('./features/members/MembersPage')) },
+          { path: '/admin/roles', lazy: page(() => import('./features/members/RolesPage')) },
           { path: '/profile/security', lazy: page(() => import('./features/profile/SecurityPage')) },
           ...trialRoutes,
           { path: '*', element: <NotFoundPage /> },

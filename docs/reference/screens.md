@@ -146,6 +146,21 @@ connection shows.
 - **Without the right to change:** the values stand as text.
 - **Tests:** `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
 
+## `/admin/members` and `/admin/roles`
+
+- **Who:** members with `ViewMembers`, roles with `AssignRoles`. A site administrator sees only the people with a role in
+  the own sites, and only those roles.
+- **List:** search by name or email address, filters for role, site and access, 25 people on each page. Filters and page
+  stand in the address, so the view can be shared. On a phone the table scrolls inside its own frame.
+- **Close access:** asks first, ends the sessions of the person in this organization at once and keeps the history.
+  **Open access** works without a question. Both need `ManageMembers`.
+- **Change roles:** one dialog with all roles of a person, saved in one step. Only sites that the person at the screen
+  manages are offered. The organization administrator is offered only with rights in the whole organization.
+- **Unsaved choice:** Escape does not close the dialog, and leaving the page asks first. When another person changed the
+  roles meanwhile, saving is refused and the list can be read again.
+- **Refused:** removing the last organization administrator or the last emergency administrator.
+- **Tests:** `members.test.tsx`, `members.spec.ts`, `screens.spec.ts`.
+
 ## Not found, not allowed, broken
 
 - **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each

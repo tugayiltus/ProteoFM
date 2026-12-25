@@ -106,11 +106,11 @@ API-009, API-013 to API-029, API-122 to API-172.
 
 **Interfaces:** `PUT members/{id}/roles` takes `{ version, grants: [{ role, facilityId? }] }`. API-146 to API-149.
 
-- [ ] Failing tests: `OrgAdmin` with a facility and another role without one give `member.grant_scope`; removing or
+- [x] Failing tests: `OrgAdmin` with a facility and another role without one give `member.grant_scope`; removing or
   deactivating the last `OrgAdmin` gives `member.last_admin`, also in parallel and for oneself; the last emergency
   administrator gives `member.last_emergency_admin`; a facility administrator who sends grants of another facility or
   `OrgAdmin` gets 403; deactivation ends the sessions in that organization only; search and pages reach the last member.
-- [ ] Implement, check, review, commit.
+- [x] Implement, check, review, commit.
 
 ### Task 4: Departments and teams
 

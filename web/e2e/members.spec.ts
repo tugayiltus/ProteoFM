@@ -1,0 +1,46 @@
+import { expect, test, type Page } from '@playwright/test';
+import { OTHER_SITE, SITE } from '../test/locations';
+import { BORA } from '../test/members';
+import { NORTH } from '../test/people';
+import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+
+const ROLES = `PUT /orgs/${NORTH.id}/members/${BORA.id}/roles`;
+const row = (page: Page) => page.getByRole('row', { name: new RegExp(BORA.displayName) });
+
+test('a role is given for a further site with the keyboard only', async ({ page }) => {
+  const api = server().on({ [ROLES]: () => BORA });
+  await open(page, '/admin/roles', api);
+  await row(page).getByRole('button', { name: 'Change roles' }).focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: `Roles of ${BORA.displayName}` });
+  await expect(dialog).toBeVisible();
+  await expectAccessible(page);
+
+  await dialog.getByRole('combobox', { name: 'Planner' }).focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Save' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  const planner = [{ role: 'Planner', facilityId: SITE.id }, { role: 'Planner', facilityId: OTHER_SITE.id }];
+  expect(api.sent(ROLES)).toEqual([{ version: BORA.version, grants: [...planner, { role: 'Technician', facilityId: OTHER_SITE.id }] }]);
+  await expect(row(page).getByRole('button', { name: 'Change roles' })).toBeFocused();
+});
+
+test('the dialog fits a phone, and Escape does not lose a choice', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, '/admin/roles', server());
+  await row(page).getByRole('button', { name: 'Change roles' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('checkbox', { name: /Organization administrator/ }).check();
+  await page.keyboard.press('Escape');
+  await expect(dialog.getByRole('checkbox', { name: /Organization administrator/ })).toBeChecked();
+  await expectNoSidewaysScroll(page);
+  await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport();
+  await page.screenshot({ path: process.env.SHOT ?? 'test-results/roles.png' });
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+});

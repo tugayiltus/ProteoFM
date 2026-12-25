@@ -102,6 +102,7 @@ public static class ModuleServices
             .AddScoped<OrganizationReader>()
             .AddScoped<LocationReader>()
             .AddScoped<LocationService>()
+            .AddScoped<MemberService>()
             .AddScoped<ProviderDirectory>()
             .AddScoped<ProviderAdministration>()
             .AddScoped<FederatedSignIn>()

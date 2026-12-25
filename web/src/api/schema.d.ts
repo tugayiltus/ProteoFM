@@ -756,6 +756,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/members/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SetMemberRoles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/members/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/members/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -847,6 +911,11 @@ export interface components {
         EndedSessionsResponse: {
             /** Format: int32 */
             ended: number;
+        };
+        Grant: {
+            role: components["schemas"]["Role"];
+            /** Format: uuid */
+            facilityId: null | string;
         };
         /** @enum {unknown} */
         LdapSecurity: "Ldaps" | "StartTls";
@@ -956,6 +1025,19 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        MemberItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            displayName: string;
+            email: null | string;
+            isActive: boolean;
+            isEmergencyAdmin: boolean;
+            /** Format: int32 */
+            version: number;
+            grants: components["schemas"]["Grant"][];
+        };
         MfaSetup: {
             key: string;
             uri: string;
@@ -980,6 +1062,11 @@ export interface components {
         };
         PageOfLocationItem: {
             items: components["schemas"]["LocationItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMemberItem: {
+            items: components["schemas"]["MemberItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -1071,6 +1158,13 @@ export interface components {
             userId: string;
             token: string;
             newPassword: string;
+        };
+        /** @enum {unknown} */
+        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester";
+        RoleChange: {
+            /** Format: int32 */
+            version: number;
+            grants: components["schemas"]["Grant"][];
         };
         SetDomainRequest: {
             isDefault: boolean;
@@ -2317,6 +2411,116 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeactivationImpact"];
+                };
+            };
+        };
+    };
+    ListMembers: {
+        parameters: {
+            query?: {
+                search?: string;
+                role?: components["schemas"]["Role"];
+                facilityId?: string;
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMemberItem"];
+                };
+            };
+        };
+    };
+    SetMemberRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberItem"];
+                };
+            };
+        };
+    };
+    DeactivateMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberItem"];
+                };
+            };
+        };
+    };
+    ActivateMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberItem"];
                 };
             };
         };
