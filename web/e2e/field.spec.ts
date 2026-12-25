@@ -77,7 +77,7 @@ test('on a phone the work is paused with a reason, with the keyboard only', asyn
   const dialog = page.getByRole('dialog', { name: 'Pause the work' });
   await expect(dialog).toBeVisible();
   await expectUsable(page);
-  await dialog.getByRole('button', { name: /^Reason/ }).focus();
+  await dialog.getByRole('combobox', { name: /^Reason/ }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('option', { name: 'Waiting for parts' })).toBeVisible();
   await page.keyboard.press('Home');
@@ -101,7 +101,7 @@ test('on a phone the finished work is submitted', async ({ page }) => {
   await expectUsable(page);
   await dialog.getByRole('textbox', { name: /^What was done\?/ }).fill('New filter');
   await dialog.getByRole('button', { name: /^Closure code/ }).click();
-  await page.getByRole('option', { name: code?.name ?? '' }).click();
+  await page.getByRole('option', { name: code?.name ?? '', exact: true }).click();
   await dialog.getByRole('button', { name: 'Submit for review' }).click();
 
   await expect(dialog).toBeHidden();
