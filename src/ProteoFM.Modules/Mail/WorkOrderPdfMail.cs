@@ -21,13 +21,16 @@ public sealed class WorkOrderPdfMail(
             JsonSerializer.Deserialize<PdfMailEvent>(message.Payload, JsonSerializerOptions.Web)!;
         var address = await context.MemberProfiles.Where(profile => profile.UserId == recipientId)
             .Select(profile => profile.Email).SingleOrDefaultAsync(cancellationToken);
-        if (address is null || !await access.CanSeeAsync(recipientId, workOrderId, cancellationToken))
+        // The policies of the worker also show postponed work of other organizations.
+        var work = await context.WorkOrders.AsNoTracking().SingleOrDefaultAsync(
+            row => row.TenantId == message.TenantId && row.Id == workOrderId, cancellationToken);
+        if (address is null || work is null
+            || !await access.CanSeeAsync(recipientId, workOrderId, cancellationToken))
         {
             // The recipient left, or lost the work, since the planner sent it.
             return;
         }
 
-        var work = await context.WorkOrders.AsNoTracking().SingleAsync(row => row.Id == workOrderId, cancellationToken);
         var sheet = await pdf.ReadAsync(work, cancellationToken);
         var locale = await pdf.ReadLocaleAsync(recipientId, cancellationToken);
         var from = await context.MemberProfiles.Where(profile => profile.UserId == senderId)

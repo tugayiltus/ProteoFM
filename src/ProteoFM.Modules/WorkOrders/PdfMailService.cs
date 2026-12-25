@@ -38,7 +38,7 @@ public sealed class PdfMailService(
                 }
 
                 await idempotency.EnterAsync(key, token);
-                var members = recipients.RecipientIds.Distinct().ToList();
+                var members = (recipients.RecipientIds ?? []).Distinct().ToList();
                 if (members.Count is 0 or > MostRecipients)
                 {
                     throw Refuse("work_order.pdf_recipient_count");

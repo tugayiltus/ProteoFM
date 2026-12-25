@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.Extensions.Hosting;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
@@ -33,8 +34,7 @@ public sealed class PdfTests(DatabaseFixture database, MailFixture mail) : IClas
         organization = await TestOrganization.CreateAsync(database);
         browser = await api.SignInAsync(organization);
         admin = new OrganizationClient(browser, organization);
-        workType = (Guid)(await organization.ExecuteAsync(
-            "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'corrective'", organization.Id))!;
+        workType = await WorkTypeAsync(organization);
     }
 
     public async ValueTask DisposeAsync()
@@ -93,15 +93,125 @@ public sealed class PdfTests(DatabaseFixture database, MailFixture mail) : IClas
         var refused = await new OrganizationClient(technician, organization).PostAsync(path, To(planner));
         var many = await admin.PostAsync(path, To([.. Enumerable.Range(0, 11).Select(_ => Guid.NewGuid())]));
         var nobody = await admin.PostAsync(path, To());
+        var missing = await admin.PostAsync(path, new { });
+        var empty = await admin.PostAsync(path, new { recipientIds = (Guid[]?)null });
         var blind = await admin.PostAsync(path, To(planner, idle));
         var stranger = await admin.PostAsync(path, To(Guid.NewGuid()));
 
         Assert.Equal(HttpStatusCode.Forbidden, refused.Status);
         Assert.Equal("work_order.pdf_recipient_count", Error(many));
         Assert.Equal("work_order.pdf_recipient_count", Error(nobody));
+        Assert.Equal("work_order.pdf_recipient_count", Error(missing));
+        Assert.Equal("work_order.pdf_recipient_count", Error(empty));
         Assert.Equal("work_order.pdf_recipient_access", Error(blind));
         Assert.Equal("work_order.pdf_recipient_access", Error(stranger));
         Assert.Equal(0L, await CountAsync(Requested));
+    }
+
+    [Fact]
+    public async Task APlannerOfAnotherSiteWhoSeesTheWorkMayNotSendIt()
+    {
+        using var visitor = await SignInAsync("visitor", Role.Technician);
+        var membership = await admin.MemberAsync(EmailOf("visitor"));
+        var other = await admin.AddFacilityAsync("OTHER");
+        await organization.ExecuteAsync(
+            "INSERT INTO identity.role_assignments (id, tenant_id, membership_id, facility_id, role, created_at) "
+            + "VALUES (gen_random_uuid(), $1, $2, $3, $4, now())",
+            organization.Id, membership, other, nameof(Role.Planner));
+        var work = await CreateAsync(membership);
+        using var visible = await visitor.GetAsync(Address(work.Id));
+
+        var refused = await new OrganizationClient(visitor, organization)
+            .PostAsync($"work-orders/{work.Id}/pdf/email", To(membership));
+
+        Assert.Equal(HttpStatusCode.OK, visible.StatusCode);
+        Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), refused.Refusal);
+        Assert.Equal(0L, await CountAsync(Requested));
+    }
+
+    [Fact]
+    public async Task ARecipientNeedsAnAddressAndAMembershipInThisOrganization()
+    {
+        var silent = await admin.AddMemberAsync("silent", Role.Planner);
+        await organization.ExecuteAsync("UPDATE identity.users SET email = NULL WHERE email = $1", EmailOf("silent"));
+        var other = await TestOrganization.CreateAsync(database);
+        var foreign = (Guid)(await other.ExecuteAsync(
+            "SELECT id FROM identity.memberships WHERE tenant_id = $1", other.Id))!;
+        var work = await CreateAsync();
+        var path = $"work-orders/{work.Id}/pdf/email";
+
+        var withoutAddress = await admin.PostAsync(path, To(silent));
+        var fromElsewhere = await admin.PostAsync(path, To(foreign));
+
+        Assert.Equal("work_order.pdf_recipient_access", Error(withoutAddress));
+        Assert.Equal("work_order.pdf_recipient_access", Error(fromElsewhere));
+        Assert.Equal(0L, await CountAsync(Requested));
+    }
+
+    [Fact]
+    public async Task TenPeopleAreNotTooMany()
+    {
+        var planners = new List<Guid>();
+        for (var number = 0; number < 10; number++)
+        {
+            planners.Add(await admin.AddMemberAsync($"planner{number}", Role.Planner));
+        }
+
+        var work = await CreateAsync();
+
+        var sent = await admin.PostAsync($"work-orders/{work.Id}/pdf/email", To([.. planners]));
+
+        Assert.Equal(HttpStatusCode.Accepted, sent.Status);
+        Assert.Equal(10L, await CountAsync(Requested));
+    }
+
+    [Fact]
+    public async Task NotesForPeopleInTheApplicationAreNotOnThePage()
+    {
+        var work = await CreateAsync();
+        await organization.ExecuteAsync(
+            "UPDATE org.work_orders SET requester_message = 'For the requester', hold_reason = 'Parts', "
+            + "hold_note = 'Seal is missing', review_note = 'Still leaks' WHERE id = $1", work.Id);
+
+        using var response = await browser.GetAsync(Address(work.Id));
+
+        var text = ReadText(await response.Content.ReadAsByteArrayAsync(Token));
+        Assert.Contains(Title, text, StringComparison.Ordinal);
+        Assert.All(
+            ["Only for us", "For the requester", "Parts", "Seal is missing", "Still leaks"],
+            note => Assert.DoesNotContain(note, text, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The worker may read postponed work of every organization, so the event itself is not enough.</summary>
+    [Fact]
+    public async Task PostponedWorkOfAnotherOrganizationIsNotSent()
+    {
+        var other = await TestOrganization.CreateAsync(database);
+        using var otherBrowser = await api.SignInAsync(other);
+        var foreign = await new OrganizationClient(otherBrowser, other).PostAsync("work-orders", new
+        {
+            facilityId = other.FacilityId,
+            workTypeId = await WorkTypeAsync(other),
+            priority = "Low",
+            title = Title,
+            description = "Su damlıyor.",
+        });
+        Assert.Equal(HttpStatusCode.Created, foreign.Status);
+        await other.ExecuteAsync(
+            "UPDATE org.work_orders SET status = 'Postponed', postponed_until = now() + interval '1 day' WHERE id = $1",
+            foreign.Id);
+        var user = (Guid)(await organization.ExecuteAsync(
+            "SELECT id FROM identity.users WHERE email = $1", organization.AdminEmail))!;
+        await organization.ExecuteAsync(
+            "INSERT INTO platform.outbox (id, tenant_id, type, payload, deduplication_key, occurred_at, available_at, "
+            + "attempts) VALUES (gen_random_uuid(), $1, 'work_order.pdf_requested', $2::jsonb, 'foreign', now(), now(), 0)",
+            organization.Id,
+            JsonSerializer.Serialize(new { workOrderId = foreign.Id, senderId = user, recipientId = user }));
+
+        using var worker = await StartWorkerAsync();
+        await WaitForWorkerAsync();
+
+        Assert.Empty(await mail.ReadAsync(organization.AdminEmail));
     }
 
     [Fact]
@@ -152,6 +262,9 @@ public sealed class PdfTests(DatabaseFixture database, MailFixture mail) : IClas
         Assert.Empty(await mail.ReadAsync(EmailOf("leaves")));
         Assert.Empty(await mail.ReadAsync(EmailOf("loses")));
     }
+
+    private static async Task<Guid> WorkTypeAsync(TestOrganization owner) => (Guid)(await owner.ExecuteAsync(
+        "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'corrective'", owner.Id))!;
 
     private static object To(params Guid[] recipientIds) => new { recipientIds };
 
