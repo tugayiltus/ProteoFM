@@ -58,6 +58,15 @@ erDiagram
   org_teams ||--o{ org_team_members : ""
   org_facilities ||--o{ org_teams : ""
   identity_memberships ||--o{ org_teams : ""
+  platform_tenants ||--o{ org_work_order_counters : ""
+  org_assets ||--o{ org_work_orders : ""
+  org_departments ||--o{ org_work_orders : ""
+  org_facilities ||--o{ org_work_orders : ""
+  org_locations ||--o{ org_work_orders : ""
+  identity_memberships ||--o{ org_work_orders : ""
+  org_request_categories ||--o{ org_work_orders : ""
+  org_teams ||--o{ org_work_orders : ""
+  org_work_types ||--o{ org_work_orders : ""
   platform_tenants ||--o{ org_work_types : ""
   platform_tenants ||--o{ platform_audit_events : ""
   platform_tenants ||--o{ platform_idempotency_records : ""
@@ -670,6 +679,71 @@ API: read, add, change. Worker: nothing.
 `tenant_id, facility_id` refers to `org.facilities`.
 
 `tenant_id, leader_membership_id` refers to `identity.memberships`.
+
+## org.work_order_counters
+
+The last number of an organization in a year. The row lock makes numbers wait for each other.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `year` (key) | integer | no |  |
+| `last` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.work_orders
+
+Requests of the portal and work. An approved request stays the same row, with the same number.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `year` | integer | no | The year of the number, in the time zone of the organization. |
+| `sequence` | integer | no | The count within the year. Shown as `2026-00042`. |
+| `is_request` | boolean | no | True when somebody asked for it in the portal. It stays true after the approval. |
+| `status` | character varying(50) | no |  |
+| `facility_id` | uuid | no |  |
+| `location_id` | uuid | yes |  |
+| `asset_id` | uuid | yes | The asset can move to another facility later. The work keeps its own. |
+| `category_id` | uuid | yes | Set for every request. |
+| `work_type_id` | uuid | no |  |
+| `priority` | character varying(50) | no |  |
+| `title` | character varying(200) | no |  |
+| `description` | character varying(4000) | no |  |
+| `due_at` | timestamp with time zone | yes |  |
+| `estimate_minutes` | integer | yes |  |
+| `assignee_id` | uuid | yes | The member who does the work. Set in `Assigned`, empty in `Open`. |
+| `team_id` | uuid | yes | The queue. It is a team or a department, never both. |
+| `department_id` | uuid | yes |  |
+| `created_by` | uuid | no | The user who asked for it or planned it. It has no foreign key, like in the audit log. |
+| `created_at` | timestamp with time zone | no |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `requester_message` | character varying(2000) | yes | What the requester reads about the decision. |
+| `internal_note` | character varying(2000) | yes | The portal never shows it. |
+| `cancel_reason` | character varying(1000) | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id, assignee_id` refers to `identity.memberships`.
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id, team_id` refers to `org.teams`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
 
 ## org.work_types
 

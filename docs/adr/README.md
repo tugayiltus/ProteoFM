@@ -21,5 +21,6 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0015](0015-object-storage-client.md) | Files in an S3 store, sent through the API | accepted | 2026-12-25 |
 | [0016](0016-images-with-skiasharp.md) | Images are decoded and encoded again with SkiaSharp | accepted | 2026-12-25 |
 | [0017](0017-qr-codes-for-labels.md) | QR codes with QRCoder and qr-scanner, and labels that give no right | accepted | 2026-12-25 |
+| [0018](0018-one-record-for-requests-and-work.md) | One record for requests and work, with one count per organization and year | accepted | 2026-12-25 |
 
 Report export (OpenXML) gets its record with the card that introduces it.

@@ -367,3 +367,16 @@ button was checked while it still faded. Traces are recorded only in CI. The sui
 - Review by the author, without a second reader. Nothing was found.
 
 The full check of Task 1 ended with exit code 0, with a fresh installation. Next: Task 2, the record and its number.
+
+### Task 2, the record, its number and its rules
+
+- `org.work_orders`, `org.work_order_counters`, `WorkOrderRules` and `WorkOrderNumbers`. The decision is ADR-0018.
+- The number tests were red without the migration. With a count read from the table instead of the locked row, and with
+  the year of UTC, two of them were red. A wrong state in the rules made the table of all states and actions red.
+- Ruling: `created_by` holds the user, not the membership, and has no foreign key, like the files and the audit log.
+- Ruling: only `Open` work can be claimed. Every other state has a person or is finished.
+- Review by the author, without a second reader. Nothing was found.
+
+The full check of Task 2 was green except for the installation test, which stopped because the disk of the computer was
+full. After space was made, the installation test ran again on the same code and ended with exit code 0. Next: Task 3,
+requests of the portal on the server.

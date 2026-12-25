@@ -1,0 +1,69 @@
+using ProteoFM.Modules.Data;
+
+namespace ProteoFM.Modules.WorkOrders;
+
+/// <summary>A request of the portal or a piece of work. An approved request stays the same record.</summary>
+public sealed class WorkOrder : ITenantOwned
+{
+    public required Guid Id { get; init; }
+
+    public required Guid TenantId { get; init; }
+
+    /// <summary>The year of the number, in the time zone of the organization.</summary>
+    public required int Year { get; init; }
+
+    /// <summary>The count within the year.</summary>
+    public required int Sequence { get; init; }
+
+    /// <summary>True when somebody asked for it in the portal. It stays true after the approval.</summary>
+    public required bool IsRequest { get; init; }
+
+    public required WorkOrderStatus Status { get; set; }
+
+    public required Guid FacilityId { get; init; }
+
+    public Guid? LocationId { get; set; }
+
+    public Guid? AssetId { get; set; }
+
+    /// <summary>Set for every request.</summary>
+    public Guid? CategoryId { get; set; }
+
+    public required Guid WorkTypeId { get; set; }
+
+    public required WorkPriority Priority { get; set; }
+
+    public required string Title { get; set; }
+
+    public required string Description { get; set; }
+
+    public DateTimeOffset? DueAt { get; set; }
+
+    public int? EstimateMinutes { get; set; }
+
+    /// <summary>The member who does the work.</summary>
+    public Guid? AssigneeId { get; set; }
+
+    /// <summary>The queue. It is a team or a department, never both.</summary>
+    public Guid? TeamId { get; set; }
+
+    public Guid? DepartmentId { get; set; }
+
+    /// <summary>The user who asked for it or planned it.</summary>
+    public required Guid CreatedBy { get; init; }
+
+    public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <summary>When a request was approved or rejected.</summary>
+    public DateTimeOffset? DecidedAt { get; set; }
+
+    /// <summary>What the requester reads about the decision.</summary>
+    public string? RequesterMessage { get; set; }
+
+    /// <summary>Only for people who see the work. The portal never shows it.</summary>
+    public string? InternalNote { get; set; }
+
+    public string? CancelReason { get; set; }
+
+    public int Version { get; set; } = 1;
+}

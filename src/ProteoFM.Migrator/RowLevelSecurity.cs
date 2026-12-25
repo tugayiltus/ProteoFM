@@ -329,4 +329,22 @@ internal static class RowLevelSecurity
             USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
         GRANT SELECT, INSERT, UPDATE (name, is_active, version) ON org.work_types TO proteofm_api;
         """;
+
+    public const string WorkOrders =
+        """
+        ALTER TABLE org.work_orders ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_orders FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_orders
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT,
+            UPDATE (status, location_id, asset_id, category_id, work_type_id, priority, title, description, due_at,
+                estimate_minutes, assignee_id, team_id, department_id, decided_at, requester_message, internal_note,
+                cancel_reason, version) ON org.work_orders TO proteofm_api;
+
+        ALTER TABLE org.work_order_counters ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_counters FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_counters
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (last) ON org.work_order_counters TO proteofm_api;
+        """;
 }

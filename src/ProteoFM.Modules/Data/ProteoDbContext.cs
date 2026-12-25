@@ -39,6 +39,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkType> WorkTypes => Set<WorkType>();
 
+    public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
+
+    public DbSet<WorkOrderCounter> WorkOrderCounters => Set<WorkOrderCounter>();
+
     public DbSet<AttributeDefinition> AttributeDefinitions => Set<AttributeDefinition>();
 
     public DbSet<AssetAttributeValue> AssetAttributeValues => Set<AssetAttributeValue>();

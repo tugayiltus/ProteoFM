@@ -32,6 +32,9 @@ internal static class Lengths
     public const int Authority = 500;
     public const int Hash = 32;
     public const int Error = 1000;
+    public const int Reason = 1000;
+    public const int Comment = 2000;
+    public const int Description = 4000;
 
     // An ending can be added to a name of 200.
     public const int FileName = 205;
@@ -632,6 +635,62 @@ internal sealed class WorkTypeConfiguration : IEntityTypeConfiguration<WorkType>
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Key }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrder>
+{
+    public void Configure(EntityTypeBuilder<WorkOrder> builder)
+    {
+        builder.ToTable("work_orders", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_work_orders_queue", "team_id IS NULL OR department_id IS NULL");
+            table.HasCheckConstraint("ck_work_orders_assignee",
+                "(status <> 'Assigned' OR assignee_id IS NOT NULL) AND (status <> 'Open' OR assignee_id IS NULL)");
+            table.HasCheckConstraint("ck_work_orders_category", "NOT is_request OR category_id IS NOT NULL");
+            table.HasCheckConstraint("ck_work_orders_estimate", "estimate_minutes BETWEEN 1 AND 10080");
+        });
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Priority).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Title).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.RequesterMessage).HasMaxLength(Lengths.Comment);
+        builder.Property(row => row.InternalNote).HasMaxLength(Lengths.Comment);
+        builder.Property(row => row.CancelReason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Year, row.Sequence }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Status });
+        builder.HasIndex(row => new { row.TenantId, row.CreatedBy });
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.LocationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+
+        // Without the facility in the key, so that the work stays where it was when the asset moves.
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<RequestCategory>().WithMany().HasForeignKey(row => new { row.TenantId, row.CategoryId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkTypeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssigneeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Team>().WithMany().HasForeignKey(row => new { row.TenantId, row.TeamId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Department>().WithMany().HasForeignKey(row => new { row.TenantId, row.DepartmentId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class WorkOrderCounterConfiguration : IEntityTypeConfiguration<WorkOrderCounter>
+{
+    public void Configure(EntityTypeBuilder<WorkOrderCounter> builder)
+    {
+        builder.ToTable("work_order_counters", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.Year });
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }
