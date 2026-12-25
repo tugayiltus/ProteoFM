@@ -20,6 +20,7 @@ import { OrganizationLogo } from '../../shell/OrganizationLogo';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { Upload } from '../files/Upload';
@@ -69,6 +70,7 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
   const reload = <Button label={t('common.reload')} onClick={() => void refresh()} />;
   return (
     <form {...form.formProps}>
+      <UnsavedChanges isUnsaved={form.isUnsaved} />
       <VStack gap={6}>
         <ProblemBanner error={form.error} endContent={isConflict(form.error) ? reload : undefined} />
         <SettingsGroup title={t('organization.general')} help={t('organization.generalHelp')}>

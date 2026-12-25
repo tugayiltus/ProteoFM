@@ -129,7 +129,10 @@ function Deactivate({ location }: { location: LocationDetails }) {
         <HStack>
           <ConfirmButton
             label={t('locations.deactivate')}
-            question={t('locations.impact', { count: impact.activeLocations })}
+            question={[
+              t('locations.impact', { count: impact.activeLocations }),
+              t('locations.assetsStay', { count: impact.activeAssets }),
+            ].join(' ')}
             onConfirm={deactivate}
           />
         </HStack>

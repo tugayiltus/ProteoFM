@@ -331,3 +331,20 @@ Task 10, labels and scanning. Server and screens are written.
   still expected the camera to be forbidden.
 
 The full check of Task 10 ended with exit code 0, with a fresh installation. Next: Task 11, acceptance of card K1.
+
+### Task 11, acceptance of card K1
+
+- `ProblemBanner` offers "Try again" when a query failed because of the network or the server. It asks only the failed
+  query again. A refused or missing item has no such button. `problems.test.tsx` opens 17 pages with each of the three
+  failures; the 17 offline cases were red before.
+- `k1.spec.ts` switches the organization while the list of assets still loads. Red when the key of the list had no
+  organization and the switch kept the data.
+- Found by comparing with the card: the profile and the settings of the organization did not ask before changes got
+  lost, and the list of assets had no button for scanning. Both were seen red first.
+- Final review of the card, by the author and not by a second person. It read the services of files, joining, assets,
+  labels and settings. Two findings, both seen red first: the server let the status of an asset out of use change, and
+  the effect of deactivating a location did not name the assets there. The assets stay in use and keep their place.
+- The author read the services of members, invitations, teams and departments again. Nothing was found.
+
+The full check of Task 11 ended with exit code 0: 265 server, 286 web and 188 browser tests, the unit tests, and the
+installation test with a fresh installation. Card K1 is complete. Next: card K2, requests and work orders.

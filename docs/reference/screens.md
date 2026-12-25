@@ -139,8 +139,8 @@ connection shows.
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
   location are offered, never the location itself or something below it.
-- **State:** **Deactivate** first tells how many active locations below become inactive too. **Activate** changes only
-  this location and needs an active one above. A whole site is switched only with rights in the whole organization.
+- **State:** **Deactivate** first tells how many active locations below become inactive too, and how many assets
+  there stay in use. **Activate** changes only this location and needs an active one above. A whole site is switched only with rights in the whole organization.
 - **Unsaved text:** leaving the page asks first. A new state keeps the text. When another person changed the location
   meanwhile, saving is refused instead of overwriting.
 - **Without the right to change:** the values stand as text.
@@ -185,6 +185,7 @@ connection shows.
   person can see.
 - **Filters:** search, category, site, operating status, criticality and state stand in the address. A value that is
   unknown is left out. The critical list has only assets in use, so it has no filter for criticality and state.
+- **Actions:** scan a label, open the critical list, and add an asset with `ManageAssets`.
 - **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id` One asset

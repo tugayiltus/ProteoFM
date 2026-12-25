@@ -1,12 +1,16 @@
 import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { useQueryClient, type Query } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../api/client';
+import { isPassing } from '../api/queries';
 import { problemText } from './problemText';
 
-/** Tells at once why something did not work. */
+/** Tells at once why something did not work. What could not be read because of a passing failure can be read again. */
 export function ProblemBanner({ error, endContent }: { error: unknown; endContent?: ReactNode }) {
   const { t } = useTranslation();
+  const client = useQueryClient();
   if (!error) {
     return null;
   }
@@ -16,5 +20,17 @@ export function ProblemBanner({ error, endContent }: { error: unknown; endConten
     sentences.push(t('error.wait', { count: error.retryAfter }));
   }
 
-  return <Banner role="alert" status="error" container="card" title={sentences.join(' ')} endContent={endContent} />;
+  // Only a query is asked again. A change is sent again with its own button.
+  const failed = { predicate: (query: Query) => query.state.error === error };
+  const canRetry = isPassing(error) && client.getQueryCache().findAll(failed).length > 0;
+  const retry = <Button label={t('common.retry')} onClick={() => void client.refetchQueries(failed)} />;
+  return (
+    <Banner
+      role="alert"
+      status="error"
+      container="card"
+      title={sentences.join(' ')}
+      endContent={endContent ?? (canRetry && retry)}
+    />
+  );
 }

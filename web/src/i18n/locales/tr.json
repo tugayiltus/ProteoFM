@@ -331,6 +331,9 @@
     "deactivate": "Pasifleştir",
     "activate": "Etkinleştir",
     "path": "Bu konumun yolu",
+    "assetsStay_zero": "Orada kullanımda olan varlık yok.",
+    "assetsStay_one": "Oradaki {{count}} etkin varlık kullanımda kalır.",
+    "assetsStay_other": "Oradaki {{count}} etkin varlık kullanımda kalır.",
     "impact_zero": "Altında etkin konum yok.",
     "impact_one": "Altındaki {{count}} etkin konum da pasifleşir.",
     "impact_other": "Altındaki {{count}} etkin konum da pasifleşir."
@@ -603,6 +606,7 @@
     "category_code_taken": "Bu kod zaten kullanılıyor.",
     "asset_code_taken": "Bu kod zaten kullanılıyor.",
     "asset_has_children": "Bu varlığın etkin parçaları var. Önce onları devre dışı bırakın.",
+    "asset_inactive": "Bu varlık kullanım dışı. Durumu değiştirilemez.",
     "department_code_taken": "Bu kod zaten kullanılıyor.",
     "department_cycle": "Bir departman kendi altına taşınamaz.",
     "department_inactive": "Bu departman veya üstündeki pasif. Önce onu etkinleştirin.",

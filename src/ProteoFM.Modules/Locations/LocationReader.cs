@@ -19,7 +19,9 @@ public sealed record LocationDetails(
 public sealed record LocationFilter(string? Search, Guid? FacilityId, LocationKind? Kind, bool? Active);
 
 /// <summary>What else becomes inactive.</summary>
-public sealed record DeactivationImpact(int ActiveLocations);
+/// <param name="ActiveLocations">The locations below, which are deactivated as well.</param>
+/// <param name="ActiveAssets">The assets there and below. They stay in use and keep their place.</param>
+public sealed record DeactivationImpact(int ActiveLocations, int ActiveAssets);
 
 /// <summary>Reads the locations of the facilities that the person may see.</summary>
 public sealed class LocationReader(ProteoDbContext context, OrganizationAccess access)
@@ -58,7 +60,14 @@ public sealed class LocationReader(ProteoDbContext context, OrganizationAccess a
         {
             var node = await FindAsync(scope, id, token);
             var below = await Below(node, token);
-            return new DeactivationImpact(await below.CountAsync(row => row.IsActive, token));
+            var assets = context.Assets.Where(row => row.FacilityId == node.FacilityId && row.IsActive);
+            if (node.Kind != LocationKind.Facility)
+            {
+                assets = assets.Where(row => row.LocationId == id || below.Any(place => place.Id == row.LocationId));
+            }
+
+            return new DeactivationImpact(
+                await below.CountAsync(row => row.IsActive, token), await assets.CountAsync(token));
         }, cancellationToken);
 
     /// <summary>The names from the facility down to each of the locations.</summary>

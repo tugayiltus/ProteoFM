@@ -21,7 +21,7 @@ function locations(more: Record<string, Handler | Reply> = {}, who = person(null
     [`GET ${ROOT}/tree`]: () => TREE,
     ...Object.fromEntries<Handler>(TREE.flatMap((item) => [
       [`GET ${ROOT}/${item.id}`, () => details(item)],
-      [`GET ${ROOT}/${item.id}/deactivation-impact`, () => ({ activeLocations: 2 })],
+      [`GET ${ROOT}/${item.id}/deactivation-impact`, () => ({ activeLocations: 2, activeAssets: 1 })],
     ])),
     ...more,
   });
@@ -140,6 +140,7 @@ test('the effect of deactivating is shown before it happens', async () => {
   await app.user.click(await screen.findByRole('button', { name: 'Deactivate' }));
   const question = await screen.findByRole('alertdialog');
   expect(question).toHaveTextContent('2 active locations below it are deactivated as well.');
+  expect(question).toHaveTextContent('1 active asset stays in use there.');
   expect(server.sent(`POST ${BUILDING_ROUTE}/deactivate`)).toEqual([]);
   await app.user.click(within(question).getByRole('button', { name: 'Deactivate' }));
   await waitFor(() => expect(server.sent(`POST ${BUILDING_ROUTE}/deactivate`)).toEqual([{ version: 1 }]));

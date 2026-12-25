@@ -9,7 +9,8 @@ const RETRY_DELAY_MS = 500;
 
 export const isSessionEnd = (error: unknown) => error instanceof ApiError && SESSION_ENDED.has(error.code);
 
-const isPassing = (error: unknown) =>
+/** A failure that can be over at the next try. */
+export const isPassing = (error: unknown) =>
   error instanceof ApiError && (error.code === 'network' || error.status >= FIRST_SERVER_ERROR);
 
 /** A request that finds no session signs the person out of the whole app. */

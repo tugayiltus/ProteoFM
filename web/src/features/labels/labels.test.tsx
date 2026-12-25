@@ -136,3 +136,9 @@ test('without a camera the code is typed', async () => {
   await user.type(field, ' 9xq4t{Enter}');
   await waitFor(() => expect(address()).toBe(`/assets/${BOOSTER.id}`));
 });
+
+test('the list of assets leads to the camera', async () => {
+  await openApp('/assets', server().on({ [`GET ${ORG}/assets`]: () => ({ items: [], total: 0 }), [`GET ${ORG}/asset-categories`]: () => ({ items: [], total: 0 }) }));
+  await screen.findByRole('heading', { name: 'Assets' });
+  expect(within(screen.getByRole('main')).getByRole('link', { name: 'Scan a label' })).toHaveAttribute('href', '/scan');
+});

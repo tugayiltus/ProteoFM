@@ -331,6 +331,9 @@
     "deactivate": "Deaktivieren",
     "activate": "Aktivieren",
     "path": "Pfad zu diesem Ort",
+    "assetsStay_zero": "Dort ist keine Anlage in Betrieb.",
+    "assetsStay_one": "{{count}} aktive Anlage dort bleibt in Betrieb.",
+    "assetsStay_other": "{{count}} aktive Anlagen dort bleiben in Betrieb.",
     "impact_zero": "Darunter gibt es keinen aktiven Ort.",
     "impact_one": "{{count}} aktiver Ort darunter wird ebenfalls deaktiviert.",
     "impact_other": "{{count}} aktive Orte darunter werden ebenfalls deaktiviert."
@@ -603,6 +606,7 @@
     "category_code_taken": "Dieser Code wird bereits verwendet.",
     "asset_code_taken": "Dieser Code wird bereits verwendet.",
     "asset_has_children": "Diese Anlage hat aktive Teile. Deaktivieren Sie zuerst diese Teile.",
+    "asset_inactive": "Diese Anlage ist außer Betrieb genommen. Ihr Zustand kann nicht geändert werden.",
     "department_code_taken": "Dieser Code wird bereits verwendet.",
     "department_cycle": "Eine Abteilung kann nicht unter sich selbst liegen.",
     "department_inactive": "Diese Abteilung oder die darüber ist inaktiv. Aktivieren Sie sie zuerst.",

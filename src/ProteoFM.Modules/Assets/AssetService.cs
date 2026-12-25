@@ -144,6 +144,11 @@ public sealed class AssetService(
         return WriteAsync(active, key, collection, async (scope, token) =>
         {
             var asset = await FindAsync(scope, id, change.Version, token);
+            if (!asset.IsActive)
+            {
+                throw new RejectedException(RejectionKind.Conflict, "asset.inactive");
+            }
+
             if (asset.OperatingStatus != change.Status)
             {
                 events.Audit(

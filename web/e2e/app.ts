@@ -64,7 +64,7 @@ export function server(locale = 'en') {
   for (const item of TREE) {
     api.on({
       [`GET ${LOCATIONS}/${item.id}`]: () => details(item),
-      [`GET ${LOCATIONS}/${item.id}/deactivation-impact`]: () => ({ activeLocations: 2 }),
+      [`GET ${LOCATIONS}/${item.id}/deactivation-impact`]: () => ({ activeLocations: 2, activeAssets: 1 }),
     });
   }
   for (const category of CATEGORIES) {

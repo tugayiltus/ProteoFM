@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { expectAlert } from '../../test/alerts';
+import { BOOSTER } from '../../test/assets';
+import { FakeApi, problem } from '../../test/fakeApi';
+import { LABEL_CODE } from '../../test/labels';
+import { ROOM } from '../../test/locations';
+import { openApp } from '../../test/openApp';
+import { administrator, WHOLE_ORGANIZATION } from '../../test/people';
+
+/** Every page of the organization that reads something when it opens. */
+const PAGES = [
+  '/locations', `/locations/${ROOM.id}`, '/assets', '/assets/critical', `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}/edit`,
+  `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}/label`, `/q/${LABEL_CODE}`, '/admin/members', '/admin/roles', '/admin/invitations',
+  '/admin/join-requests', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/organization',
+];
+
+/** The person is signed in, and every other question gets the same answer. */
+function refusing(refuse: () => Response): FakeApi {
+  const api = new FakeApi({ 'GET /me': administrator({ permissions: WHOLE_ORGANIZATION }) });
+  const answer = api.handle;
+  api.handle = async (input, init) =>
+    (new URL(new Request(input, init).url).pathname.endsWith('/me') ? await answer(input, init) : refuse());
+  return api;
+}
+
+const offline = () => {
+  throw new TypeError('Failed to fetch');
+};
+
+test.each(PAGES)('%s says that something is forbidden and leaves a way back', async (path) => {
+  await openApp(path, refusing(() => problem(403, 'auth.forbidden')));
+
+  await expectAlert('You are not allowed to do this.');
+  expect(within(screen.getByRole('main')).queryByRole('button', { name: 'Try again' })).toBeNull();
+  expect(screen.getAllByRole('link', { name: 'Overview' })[0]).toHaveAttribute('href', '/');
+});
+
+test.each(PAGES)('%s says that something does not exist', async (path) => {
+  await openApp(path, refusing(() => problem(404, 'not_found')));
+
+  await expectAlert('This item does not exist any more.');
+});
+
+test.each(PAGES)('%s asks again after a lost connection', async (path) => {
+  let isOnline = false;
+  const { user } = await openApp(path, refusing(() => (isOnline ? problem(404, 'not_found') : offline())));
+
+  await screen.findAllByRole('button', { name: 'Try again' });
+  isOnline = true;
+  // A page can read several things, and each of them has its own button.
+  await waitFor(async () => {
+    const buttons = screen.queryAllByRole('button', { name: 'Try again' });
+    await Promise.all(buttons.map((button) => user.click(button)));
+    expect(buttons).toHaveLength(0);
+  });
+
+  await expectAlert('This item does not exist any more.');
+});

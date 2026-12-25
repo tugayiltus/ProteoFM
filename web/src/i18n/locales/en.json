@@ -331,6 +331,9 @@
     "deactivate": "Deactivate",
     "activate": "Activate",
     "path": "Path to this location",
+    "assetsStay_zero": "No asset is in use there.",
+    "assetsStay_one": "{{count}} active asset stays in use there.",
+    "assetsStay_other": "{{count}} active assets stay in use there.",
     "impact_zero": "There is no active location below it.",
     "impact_one": "{{count}} active location below it is deactivated as well.",
     "impact_other": "{{count}} active locations below it are deactivated as well."
@@ -603,6 +606,7 @@
     "category_code_taken": "This code is already in use.",
     "asset_code_taken": "This code is already in use.",
     "asset_has_children": "This asset has active parts. Take them out of use first.",
+    "asset_inactive": "This asset is out of use. Its status cannot change.",
     "department_code_taken": "This code is already in use.",
     "department_cycle": "A department cannot be below itself.",
     "department_inactive": "This department or the one above is inactive. Activate it first.",

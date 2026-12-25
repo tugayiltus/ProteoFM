@@ -14,6 +14,7 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 
 type Profile = components['schemas']['Profile'];
@@ -48,6 +49,7 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
   const reload = <Button label={t('common.reload')} onClick={() => void client.invalidateQueries({ queryKey: profileKey, exact: true })} />;
   return (
     <form {...form.formProps}>
+      <UnsavedChanges isUnsaved={form.isUnsaved} />
       <VStack gap={6}>
         <ProblemBanner error={form.error} endContent={isConflict(form.error) ? reload : undefined} />
         <SettingsGroup title={t('profile.personal')} help={t('profile.personalHelp')}>

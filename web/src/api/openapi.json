@@ -5769,11 +5769,16 @@
       },
       "DeactivationImpact": {
         "required": [
-          "activeLocations"
+          "activeLocations",
+          "activeAssets"
         ],
         "type": "object",
         "properties": {
           "activeLocations": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "activeAssets": {
             "type": "integer",
             "format": "int32"
           }

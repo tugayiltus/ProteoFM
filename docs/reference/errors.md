@@ -7,6 +7,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | Code | Status | Text in English | Note |
 | --- | --- | --- | --- |
 | `asset.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
+| `asset.inactive` | 409 | This asset is out of use. Its status cannot change. | The operating status of a deactivated asset is changed. |
 | `asset.has_children` | 409 | This asset has active parts. Take them out of use first. | An asset with active parts cannot be deactivated. |
 | `antiforgery.invalid` | 400 | Your session has changed. Load the page again. | The `X-CSRF-TOKEN` header is missing or belongs to another session. Get a new one from `GET /api/v1/antiforgery`. |
 | `auth.access_revoked` | 403, redirect | Your access has ended. Sign in again. | The identity is known, but its membership has ended. |

@@ -32,11 +32,30 @@ that the card covers.
 | Clean installation, restart, outage and recovery, limits | `tools/test-deployment.sh`, `journey.spec.ts`, `restart.spec.ts`, `leave.spec.ts` | Passed on macOS with Colima |
 | F0-T: clean installation twice on empty databases | `tools/test-clean-install.sh` | Passed on macOS, 2026-12-25, commit `679c8bf` |
 
+## K1, identity and master data
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| Rights with a scope: a facility administrator stays in the own sites | `AssetScopeTests`, `MemberTests`, `OrganizationAccessTests` | Passed |
+| Members, roles, departments, teams with a leader | `MemberTests`, `DepartmentTests`, `TeamTests`, `members.spec.ts`, `teams.spec.ts` | Passed |
+| Invitations, joining by link and QR code with approval | `InvitationTests`, `JoinTests`, `invitations.spec.ts`, `join.spec.ts` | Passed with a test mail server |
+| Tree of sites, buildings, floors and rooms | `LocationTests`, `locations.spec.ts` | Passed |
+| Categories with attributes, assets, copy, parts, history | `CategoryTests`, `AssetTests`, `categories.spec.ts`, `assets.spec.ts` | Passed |
+| U07: warranty dates and documents of an asset, photos, logo | `AssetTests`, `FileTests`, `files.spec.ts` | Passed |
+| U06: label as SVG, scanning, typing the code | `LabelTests`, `labels.test.tsx`, `labels.spec.ts` | Passed with a drawn picture as the camera. No printed label and no phone was used. |
+| K1-T: an earlier organization never shows after a switch | `k1.spec.ts`, `SessionTests`, `TenantIsolationTests` | Passed |
+| K1-T: a revoked label is refused | `LabelTests`, `labels.test.tsx` | Passed |
+| K1-T: a cycle is refused | `LocationTests`, `DepartmentTests`, `AssetTests` | Passed |
+| K1-T: reversed dates are refused | `AssetTests`, `assets.test.tsx` | Passed |
+| K1-T: the last administrator stays | `MemberTests`, `members.test.tsx` | Passed |
+| K1-T: another category deletes no data | `AssetTests`, `assets.test.tsx` | Passed |
+| F1-25: forbidden, missing and offline, with a way back | `problems.test.tsx` on every page that reads data | Passed |
+| A warning before changes get lost | `unsaved.test.tsx`, `locations.test.tsx`, `assets.test.tsx` | Passed |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
 | --- | --- | --- | --- |
-| K1 (F1) | Identity and master data | K1-T, U06, U07 | Planned |
 | K2 (F1) | Requests and work orders | K2-T | Planned |
 | K3 (F1) | Field work, closing and SLA | K3-T, U03, U04 | Planned |
 | K4 (F1) | Dashboard and reports | K4-T | Planned |

@@ -1833,6 +1833,8 @@ export interface components {
         DeactivationImpact: {
             /** Format: int32 */
             activeLocations: number;
+            /** Format: int32 */
+            activeAssets: number;
         };
         DepartmentChange: {
             /** Format: int32 */
