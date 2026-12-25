@@ -199,7 +199,7 @@ public sealed class ImportApplyTests(DatabaseFixture database) : IAsyncLifetime
 
     [Theory]
     [InlineData("UPDATE org.asset_categories SET is_active = false, version = version + 1 WHERE tenant_id = $1")]
-    [InlineData("UPDATE org.attribute_definitions SET unit = 'W' WHERE tenant_id = $1")]
+    [InlineData("UPDATE org.asset_attribute_definitions SET unit = 'W' WHERE tenant_id = $1")]
     public async Task AChangedCategoryNeedsAnotherPreview(string change)
     {
         await ImportTests.CategoryAsync(admin, "PUMP", "power");
