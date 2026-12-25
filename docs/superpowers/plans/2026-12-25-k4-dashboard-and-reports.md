@@ -36,8 +36,10 @@ group and format what that query returns. Rights are read in the transaction of 
   midnight. Two sites with different time zones have different moments for the same day.
 - Work belongs to a period when it was created before the end and was not closed or cancelled before the beginning.
   Every measure narrows this set, so each record counts once in the total, however many measures, teams or persons show it.
-- Rejected requests and requests that wait are not work and never part of a period without the measure
-  `WaitingForApproval`.
+- Requests that wait are not work and only part of the measure `WaitingForApproval`.
+- A request that was rejected, or withdrawn before anybody approved it, never was work. It is in no figure, no report and
+  no export, with and without a period. The plain list of work still shows it. A list that is opened with a measure or a
+  period shows the same records as the card.
 - Days outside 1900 to 2999, `from` after `to`, and `today` together with a day give 400 `validation.failed`.
 
 ## Endpoints
@@ -63,7 +65,8 @@ All below `/api/v1/orgs/{orgId}`.
 
 ## Decisions
 
-- The time of a cancellation comes from the audit event, written in the same transaction. No column, no migration.
+- The time of a cancellation comes from the audit event, written in the same transaction. No column. A partial
+  index on the audit events holds only the cancellations, and only figures that need the time read it.
 - MTTR is the average of `SubmittedAt - (DecidedAt ?? CreatedAt)` in hours over completed work of the kinds `corrective`
   and `emergency`. The model has no separate moment of activation: a request becomes active with its approval, direct
   work with its creation.
@@ -75,7 +78,19 @@ All below `/api/v1/orgs/{orgId}`.
 - Without a period, the dashboard uses today. The page sends the same parameters to the list as to the card.
 - A site outside of the rights gives an empty result, as in the list of work, and does not tell that it exists.
 - The text of the exports comes from the server, in the five languages, because the file is written there.
-- CSV puts an apostrophe before text that begins like a formula. XLSX has typed text cells, which are never formulas, so
+- The second sheet of an XLSX names a site or a team only inside of the scope for reports, and a person only when a record
+  of the file names them or they have a role at a site of that scope. Otherwise it shows the id from the address.
+- The date in the name of a file is the day at the chosen site, and the day in UTC without a site or with one that the
+  person may not read.
+- The answers of one report come from several queries. The session reads committed data and does not hold one state of the
+  database, so a change between two of them can make the total differ from the rows for that one answer. The next reading
+  is right again. One state for all would need another isolation level in the session that every module uses.
+- A number instead of a name in the address, such as `measure=99`, gives 400 `validation.failed` with the field.
+- The activity list has no index of its own for the subject. It is sorted by time, its two kinds of records are joined
+  by OR, and the index by organization and time serves that. The plans and times on a large database were not measured.
+- CSV puts an apostrophe before text that begins like a formula, also behind a comma, semicolon, tab, line break or
+  quote, because a program may split there. White space before the sign does not matter. `Pump,=1+1` becomes
+  `Pump,'=1+1`; `Pump, -5 C` gets one too, while `Pump, 2-3 m` and numbers stay as they are. XLSX has typed text cells, which are never formulas, so
   the text stays as it is.
 
 ## Review Focus

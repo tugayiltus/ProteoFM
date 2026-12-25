@@ -20,9 +20,10 @@ public abstract class ReportTestBase(DatabaseFixture database) : SlaTestBase(dat
         }
     }
 
-    protected async Task<Guid> AddSiteAsync(string code)
+    protected async Task<Guid> AddSiteAsync(string code, string? timeZone = null)
     {
-        var created = await Admin.PostAsync("locations", new { kind = "Facility", code, name = code, timeZone = Zone });
+        var created = await Admin.PostAsync(
+            "locations", new { kind = "Facility", code, name = code, timeZone = timeZone ?? Zone });
         Assert.Equal(HttpStatusCode.Created, created.Status);
         return created.Id;
     }
@@ -62,6 +63,42 @@ public abstract class ReportTestBase(DatabaseFixture database) : SlaTestBase(dat
         var member = await Admin.MemberAsync($"{name}@{Organization.Slug}.test");
         await Organization.ExecuteAsync(
             "UPDATE identity.role_assignments SET role = $2 WHERE membership_id = $1", member, role.ToString());
+    }
+
+    /// <summary>One request that is rejected, one that its author withdraws and one that is approved and then cancelled.</summary>
+    protected async Task<(Guid Rejected, Guid Withdrawn, Guid Cancelled)> EndRequestsAsync()
+    {
+        var category = await Admin.PostAsync("request-categories", new { name = "Heating", priority = "High" });
+        var requester = await AddPersonAsync("author", Role.Requester);
+        var ids = new List<Guid>();
+        foreach (var title in new[] { "Rejected", "Withdrawn", "Cancelled" })
+        {
+            var sent = await requester.PostAsync("requests", new
+            {
+                facilityId = Organization.FacilityId,
+                categoryId = category.Id,
+                title,
+                description = "The room stays cold.",
+            });
+            Assert.Equal(HttpStatusCode.Created, sent.Status);
+            ids.Add(sent.Id);
+        }
+
+        Answer[] answers =
+        [
+            await MoveAsync(Admin, ids[0], "reject", version => new { version, reason = "Not ours." }),
+            await requester.PostAsync($"requests/mine/{ids[1]}/cancel", new { version = 1 }),
+            await MoveAsync(Admin, ids[2], "approve", version => new
+            {
+                version,
+                workTypeId = WorkType,
+                priority = "Low",
+                assignment = new { },
+            }),
+            await MoveAsync(Admin, ids[2], "cancel", version => new { version, reason = "Not needed." }),
+        ];
+        Assert.All(answers, answer => Assert.Equal(HttpStatusCode.OK, answer.Status));
+        return (ids[0], ids[1], ids[2]);
     }
 
     protected static IEnumerable<Guid> Ids(JsonElement page) =>

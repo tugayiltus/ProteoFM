@@ -92,7 +92,7 @@ public sealed class WorkOrderReportService(
     {
         var scope = AccessRules.ScopeOf(grants, Permission.ViewReports)
             ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
-        var rows = await works.QueryAsync(grants, userId, filter, cancellationToken);
+        var rows = WorkMeasures.Worked(await works.QueryAsync(grants, userId, filter, cancellationToken));
         return scope.FacilityIds is { } ids ? rows.Where(row => ids.Contains(row.FacilityId)) : rows;
     }
 
@@ -108,8 +108,10 @@ public sealed class WorkOrderReportService(
             .Select(row => new WorkTypeReference(row.Id, row.Key, row.Name))
             .ToDictionaryAsync(row => row.Id, cancellationToken);
         var facilities = await context.Facilities.ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
-        var cancelled = await measures.Cancellations().Where(row => ids.Contains(row.WorkOrderId))
-            .ToDictionaryAsync(row => row.WorkOrderId, row => row.At, cancellationToken);
+        var cancelled = await measures.Cancellations().Where(row => ids.Contains(row.SubjectId))
+            .GroupBy(row => row.SubjectId)
+            .Select(group => new { group.Key, At = group.Max(row => row.OccurredAt) })
+            .ToDictionaryAsync(group => group.Key, group => group.At, cancellationToken);
         var minutes = await (await EntriesAsync(
                 context.WorkOrders.Where(row => ids.Contains(row.Id)), period, cancellationToken))
             .GroupBy(row => row.WorkOrderId)
@@ -134,13 +136,13 @@ public sealed class WorkOrderReportService(
     /// <summary>A request begins to be work with its approval, everything else when it is entered.</summary>
     private async Task<RepairTime> AverageAsync(IQueryable<WorkOrder> completed, CancellationToken cancellationToken)
     {
-        var spans = await completed
+        var repairs = completed
             .Where(row => row.SubmittedAt != null && context.WorkTypes.Any(type =>
                 type.Id == row.WorkTypeId && RepairKeys.Contains(type.Key)))
-            .Select(row => new { Start = row.DecidedAt ?? row.CreatedAt, End = row.SubmittedAt!.Value })
-            .ToListAsync(cancellationToken);
+            .Select(row => (row.SubmittedAt!.Value - (row.DecidedAt ?? row.CreatedAt)).TotalHours);
         return new RepairTime(
-            spans.Count == 0 ? null : spans.Average(span => (span.End - span.Start).TotalHours), spans.Count);
+            await repairs.AverageAsync(hours => (double?)hours, cancellationToken),
+            await repairs.CountAsync(cancellationToken));
     }
 
     private async Task<SlaAttainment> ReadAttainmentAsync(
