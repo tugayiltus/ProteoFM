@@ -25,24 +25,10 @@ import { CancelDialog } from './CancelDialog';
 import { ClaimButton } from './ClaimButton';
 import {
   editWorkOrderAddress, STATUS_COLORS, useWorkOrder, useWorkOrderHistory, WORK_ORDERS_ADDRESS,
-  type WorkOrderDetails, type WorkOrderHistoryItem,
+  workOrderAction, type WorkOrderDetails, type WorkOrderHistoryItem,
 } from './workOrders';
 
 const CELL_WIDTH = 140;
-
-const ACTIONS = {
-  'request.created': 'requested', 'request.approved': 'approved', 'request.rejected': 'rejected', 'request.cancelled': 'withdrawn',
-  'work_order.created': 'entered', 'work_order.updated': 'updated', 'work_order.cancelled': 'cancelled',
-  'work_order.assigned': 'assigned', 'work_order.claimed': 'claimed',
-  'work_order.viewed': 'viewed', 'work_order.started': 'started', 'work_order.held': 'held',
-  'work_order.resumed': 'resumed', 'work_order.time_added': 'timeAdded',
-  'work_order.file_added': 'fileAdded', 'work_order.submitted': 'submitted',
-  'work_order.postponed': 'postponed', 'work_order.postponement_ended': 'postponementEnded',
-  'work_order.closed': 'closed', 'work_order.returned': 'returned', 'work_order.reopened': 'reopened',
-  'sla.recalculated': 'slaRecalculated',
-  'work_order.escalated': 'escalated',
-} as const;
-const isKnown = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 
 /** Who had the work and who got it. Whoever took it out of a queue already stands beside it. */
 function Move({ item: { action, fromName, toName } }: { item: WorkOrderHistoryItem }) {
@@ -74,7 +60,7 @@ function History({ id }: { id: string }) {
               key: 'action', header: t('assets.change'), width: proportional(1, { minWidth: CELL_WIDTH }),
               renderCell: (item) => (
                 <VStack>
-                  <Text>{t(`workOrders.${isKnown(item.action) ? ACTIONS[item.action] : 'updated'}`)}</Text>
+                  <Text>{t(`workOrders.${workOrderAction(item.action)}`)}</Text>
                   <Move item={item} />
                 </VStack>
               ),

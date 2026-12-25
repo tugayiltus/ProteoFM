@@ -3,6 +3,7 @@ import {
   BellAlertIcon,
   BuildingOffice2Icon,
   CalendarDaysIcon,
+  ChartBarIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
   ClipboardDocumentCheckIcon,
@@ -43,6 +44,8 @@ export function navigationFor(account: Account): NavigationGroup[] {
       ],
     },
   ];
+  groups[0]?.items.push({ href: '/dashboard', text: 'dashboard', icon: ChartBarIcon });
+
   if (isAllowedSomewhere(account, 'ViewLocations')) {
     groups[0]?.items.push({ href: '/locations', text: 'locations', icon: MapPinIcon });
   }
