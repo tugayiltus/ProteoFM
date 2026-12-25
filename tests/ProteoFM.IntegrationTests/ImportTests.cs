@@ -440,10 +440,10 @@ public sealed class ImportTests(DatabaseFixture database) : IAsyncLifetime
     public async Task ABodyThatIsTooLongIsRefusedWithoutItsLength()
     {
         using var form = new UnannouncedContent(admin.Form("Locations", new byte[4 * 1024 * 1024]));
+        Assert.Null(form.Headers.ContentLength);
 
         var refused = await admin.Records.PostAsync("imports/preview", form);
 
-        Assert.Null(form.Headers.ContentLength);
         Assert.Equal((HttpStatusCode.RequestEntityTooLarge, "import.file_too_large"), refused.Refusal);
     }
 

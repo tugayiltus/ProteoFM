@@ -93,11 +93,17 @@ public sealed class ImportMappingTests
         Assert.Equal(["code", "name", "type"], mapping.Apply(content.Lines[0].Cells).Select(cell => cell.Field));
     }
 
-    [Fact]
-    public void EqualHeadersThatAreLeftOutDoNotCount()
+    /// <summary>A choice counts for the header as it is written, so two ways of writing it need two choices.</summary>
+    [Theory]
+    [InlineData("Note", "Note")]
+    [InlineData("Note", "note")]
+    public void EqualHeadersThatAreLeftOutDoNotCount(string first, string last)
     {
+        string[] leftOut = [first, last];
         var mapping = ImportMapping.Create(
-            ImportKind.Locations, File("Note", "code", "name", "type", "note"), [new("Note", null)]);
+            ImportKind.Locations,
+            File(first, "code", "name", "type", last),
+            [.. leftOut.Distinct().Select(header => new ColumnChoice(header, null))]);
 
         Assert.Equal(
             ["code", "name", "type"], mapping.Apply(["x", "A", "One", "Area", "y"]).Select(cell => cell.Field));
