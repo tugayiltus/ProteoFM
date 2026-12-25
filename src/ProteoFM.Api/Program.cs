@@ -13,6 +13,7 @@ using ProteoFM.Api.Locations;
 using ProteoFM.Api.Members;
 using ProteoFM.Api.Organizations;
 using ProteoFM.Api.Profile;
+using ProteoFM.Api.WorkOrders;
 using ProteoFM.Modules;
 
 const string ReadyTag = "ready";
@@ -116,6 +117,8 @@ organization.MapDepartments();
 organization.MapTeams();
 organization.MapAssetCategories();
 organization.MapAssets();
+organization.MapRequestCategories();
+organization.MapWorkTypes();
 api.MapLabels(organization);
 organization.MapFiles();
 organization.MapSettings();

@@ -308,4 +308,25 @@ internal static class RowLevelSecurity
                 maintainer_id, inspector_id, is_active, version) ON org.assets TO proteofm_api;
         GRANT INSERT, DELETE, UPDATE (value) ON org.asset_attribute_values TO proteofm_api;
         """;
+
+    // The rows of the present organizations go in first: once the policies are forced, they bind the owner as well.
+    public const string WorkCatalog =
+        """
+        INSERT INTO org.work_types (tenant_id, id, key, is_active, created_at, version)
+            SELECT tenants.id, gen_random_uuid(), keys.key, true, now(), 1
+            FROM platform.tenants, unnest(ARRAY['preventive', 'corrective', 'predictive', 'calibration', 'inspection',
+                'compliance', 'emergency', 'service_request']) AS keys(key);
+
+        ALTER TABLE org.request_categories ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_categories FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_categories
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, priority, is_active, version) ON org.request_categories TO proteofm_api;
+
+        ALTER TABLE org.work_types ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_types FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_types
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (name, is_active, version) ON org.work_types TO proteofm_api;
+        """;
 }

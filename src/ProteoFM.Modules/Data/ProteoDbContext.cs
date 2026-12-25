@@ -8,6 +8,7 @@ using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Data;
 
@@ -33,6 +34,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<Asset> Assets => Set<Asset>();
 
     public DbSet<AssetCategory> AssetCategories => Set<AssetCategory>();
+
+    public DbSet<RequestCategory> RequestCategories => Set<RequestCategory>();
+
+    public DbSet<WorkType> WorkTypes => Set<WorkType>();
 
     public DbSet<AttributeDefinition> AttributeDefinitions => Set<AttributeDefinition>();
 

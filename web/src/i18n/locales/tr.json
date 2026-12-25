@@ -72,6 +72,8 @@
     "departments": "Departmanlar",
     "teams": "Ekipler",
     "categories": "Varlık kategorileri",
+    "requestCategories": "Talep kategorileri",
+    "workTypes": "İş tipleri",
     "invitations": "Davetler",
     "joinRequests": "Katılma istekleri",
     "assets": "Varlıklar",
@@ -604,6 +606,10 @@
     "version_conflict": "Bu arada başka biri bunu değiştirdi.",
     "category_attribute_in_use": "Varlıklarda bu alanın değeri var, bu yüzden türü ve birimi değişemez. Alanı kaldırıp yenisini ekleyin.",
     "category_code_taken": "Bu kod zaten kullanılıyor.",
+    "request_category_name_taken": "Bu ad zaten kullanılıyor.",
+    "work_type_name_taken": "Bu ad zaten kullanılıyor.",
+    "work_type_system": "Hazır bir iş tipinin adı değiştirilemez.",
+    "work_type_needed": "Talepler bu iş tipine ihtiyaç duyar, bu yüzden etkin kalır.",
     "asset_code_taken": "Bu kod zaten kullanılıyor.",
     "asset_has_children": "Bu varlığın etkin parçaları var. Önce onları devre dışı bırakın.",
     "asset_inactive": "Bu varlık kullanım dışı. Durumu değiştirilemez.",
@@ -782,5 +788,39 @@
     "open": "Varlığı aç",
     "resolveTitle": "Etiket",
     "again": "Başka etiket tara"
+  },
+  "requestCategories": {
+    "title": "Talep kategorileri",
+    "add": "Kategori ekle",
+    "category": "Kategori",
+    "priority": "Öncelik",
+    "search": "Ada göre ara",
+    "none": "Bu filtrelere uyan kategori yok.",
+    "question": "Yeni talepler bu kategoriyi artık kullanamaz. Mevcut taleplerde kalır."
+  },
+  "priority": {
+    "None": "Yok",
+    "Low": "Düşük",
+    "Medium": "Orta",
+    "High": "Yüksek",
+    "VeryHigh": "Çok yüksek"
+  },
+  "workTypes": {
+    "title": "İş tipleri",
+    "add": "İş tipi ekle",
+    "type": "İş tipi",
+    "builtIn": "Hazır",
+    "none": "Bu filtrelere uyan iş tipi yok.",
+    "question": "Yeni işler bu tipi artık kullanamaz. Mevcut işlerde kalır.",
+    "system": {
+      "preventive": "Önleyici",
+      "corrective": "Düzeltici",
+      "predictive": "Kestirimci",
+      "calibration": "Kalibrasyon",
+      "inspection": "Denetim",
+      "compliance": "Uygunluk",
+      "emergency": "Acil",
+      "service_request": "Hizmet talebi"
+    }
   }
 }

@@ -13,7 +13,7 @@ import { administrator, WHOLE_ORGANIZATION } from '../../test/people';
 const PAGES = [
   '/locations', `/locations/${ROOM.id}`, '/assets', '/assets/critical', `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}/edit`,
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}/label`, `/q/${LABEL_CODE}`, '/admin/members', '/admin/roles', '/admin/invitations',
-  '/admin/join-requests', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/organization',
+  '/admin/join-requests', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/request-categories', '/admin/work-types', '/admin/organization',
 ];
 
 /** The person is signed in, and every other question gets the same answer. */

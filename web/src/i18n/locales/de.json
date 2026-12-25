@@ -72,6 +72,8 @@
     "departments": "Abteilungen",
     "teams": "Teams",
     "categories": "Anlagenkategorien",
+    "requestCategories": "Anfragekategorien",
+    "workTypes": "Arbeitsarten",
     "invitations": "Einladungen",
     "joinRequests": "Beitrittsanfragen",
     "assets": "Anlagen",
@@ -604,6 +606,10 @@
     "version_conflict": "Jemand anderes hat dies inzwischen geändert.",
     "category_attribute_in_use": "Anlagen haben einen Wert für dieses Feld, daher können Art und Einheit nicht geändert werden. Das Feld entfernen und ein neues hinzufügen.",
     "category_code_taken": "Dieser Code wird bereits verwendet.",
+    "request_category_name_taken": "Dieser Name wird bereits verwendet.",
+    "work_type_name_taken": "Dieser Name wird bereits verwendet.",
+    "work_type_system": "Der Name einer vorgegebenen Arbeitsart kann nicht geändert werden.",
+    "work_type_needed": "Anfragen brauchen diese Arbeitsart, deshalb bleibt sie aktiv.",
     "asset_code_taken": "Dieser Code wird bereits verwendet.",
     "asset_has_children": "Diese Anlage hat aktive Teile. Deaktivieren Sie zuerst diese Teile.",
     "asset_inactive": "Diese Anlage ist außer Betrieb genommen. Ihr Zustand kann nicht geändert werden.",
@@ -782,5 +788,39 @@
     "open": "Anlage öffnen",
     "resolveTitle": "Etikett",
     "again": "Anderes Etikett scannen"
+  },
+  "requestCategories": {
+    "title": "Anfragekategorien",
+    "add": "Kategorie hinzufügen",
+    "category": "Kategorie",
+    "priority": "Priorität",
+    "search": "Nach Namen suchen",
+    "none": "Keine Kategorie passt zu diesen Filtern.",
+    "question": "Neue Anfragen können diese Kategorie nicht mehr verwenden. Vorhandene Anfragen behalten sie."
+  },
+  "priority": {
+    "None": "Keine",
+    "Low": "Niedrig",
+    "Medium": "Mittel",
+    "High": "Hoch",
+    "VeryHigh": "Sehr hoch"
+  },
+  "workTypes": {
+    "title": "Arbeitsarten",
+    "add": "Arbeitsart hinzufügen",
+    "type": "Arbeitsart",
+    "builtIn": "Vorgegeben",
+    "none": "Keine Arbeitsart passt zu diesen Filtern.",
+    "question": "Neue Arbeiten können diese Art nicht mehr verwenden. Vorhandene Arbeiten behalten sie.",
+    "system": {
+      "preventive": "Vorbeugend",
+      "corrective": "Korrektiv",
+      "predictive": "Vorausschauend",
+      "calibration": "Kalibrierung",
+      "inspection": "Inspektion",
+      "compliance": "Vorschriften",
+      "emergency": "Notfall",
+      "service_request": "Serviceanfrage"
+    }
   }
 }

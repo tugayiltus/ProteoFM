@@ -1,0 +1,15 @@
+import type { components } from '../src/api/schema';
+
+type RequestCategoryItem = components['schemas']['RequestCategoryItem'];
+type WorkTypeItem = components['schemas']['WorkTypeItem'];
+
+const id = (last: string) => `0199b3a0-0000-7000-8000-0000000000${last}`;
+
+export const WATER: RequestCategoryItem = { id: id('d1'), name: 'Water', priority: 'VeryHigh', isActive: true, version: 1 };
+export const HEATING: RequestCategoryItem = { id: id('d2'), name: 'Heating', priority: 'None', isActive: false, version: 2 };
+export const REQUEST_CATEGORIES = [WATER, HEATING];
+
+export const INSPECTION: WorkTypeItem = { id: id('d3'), key: 'inspection', name: null, isActive: true, version: 1 };
+export const SERVICE_REQUEST: WorkTypeItem = { id: id('d4'), key: 'service_request', name: null, isActive: true, version: 1 };
+export const CLEANING: WorkTypeItem = { id: id('d5'), key: null, name: 'Cleaning', isActive: true, version: 3 };
+export const WORK_TYPES = [INSPECTION, SERVICE_REQUEST, CLEANING];

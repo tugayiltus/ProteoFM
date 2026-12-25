@@ -348,3 +348,22 @@ The full check of Task 10 ended with exit code 0, with a fresh installation. Nex
 
 The full check of Task 11 ended with exit code 0: 265 server, 286 web and 188 browser tests, the unit tests, and the
 installation test with a fresh installation. Card K1 is complete. Next: card K2, requests and work orders.
+
+## Card K2, requests and work orders
+
+The plan is `docs/superpowers/plans/2026-12-25-k2-requests-and-work-orders.md`.
+
+Before Task 1, two changes of the browser tests: `open()` waits until no answer is outstanding, because the color of a
+button was checked while it still faded. Traces are recorded only in CI. The suite takes 157 seconds.
+
+### Task 1, request categories and work types
+
+- Two tables of the organization, `org.request_categories` and `org.work_types`, with ten operations and two pages.
+- `UpgradeTests` migrates a second database with two organizations. Red without the rows of the migration.
+- Ruling: categories are read with `CreateRequests` alone. Every role with `ViewWorkOrders` has it too.
+- Ruling: the server does not know the translated names of the built-in types, so the client sends the keys of those
+  that match the search. A search by the English key would miss them in four languages.
+- The server tests were written with the code and first ran without the migration. The page tests ran before the pages.
+- Review by the author, without a second reader. Nothing was found.
+
+The full check of Task 1 ended with exit code 0, with a fresh installation. Next: Task 2, the record and its number.

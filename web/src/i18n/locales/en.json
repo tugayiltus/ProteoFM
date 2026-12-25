@@ -72,6 +72,8 @@
     "departments": "Departments",
     "teams": "Teams",
     "categories": "Asset categories",
+    "requestCategories": "Request categories",
+    "workTypes": "Work types",
     "invitations": "Invitations",
     "joinRequests": "Requests to join",
     "assets": "Assets",
@@ -604,6 +606,10 @@
     "version_conflict": "Someone else has changed this in the meantime.",
     "category_attribute_in_use": "Assets have a value for this field, so its type and unit cannot change. Remove the field and add a new one instead.",
     "category_code_taken": "This code is already in use.",
+    "request_category_name_taken": "This name is already in use.",
+    "work_type_name_taken": "This name is already in use.",
+    "work_type_system": "The name of a built-in work type cannot be changed.",
+    "work_type_needed": "Requests need this work type, so it stays active.",
     "asset_code_taken": "This code is already in use.",
     "asset_has_children": "This asset has active parts. Take them out of use first.",
     "asset_inactive": "This asset is out of use. Its status cannot change.",
@@ -782,5 +788,39 @@
     "open": "Open the asset",
     "resolveTitle": "Label",
     "again": "Scan another label"
+  },
+  "requestCategories": {
+    "title": "Request categories",
+    "add": "Add a category",
+    "category": "Category",
+    "priority": "Priority",
+    "search": "Search by name",
+    "none": "No category matches these filters.",
+    "question": "New requests cannot use this category any more. Existing requests keep it."
+  },
+  "priority": {
+    "None": "None",
+    "Low": "Low",
+    "Medium": "Medium",
+    "High": "High",
+    "VeryHigh": "Very high"
+  },
+  "workTypes": {
+    "title": "Work types",
+    "add": "Add a work type",
+    "type": "Work type",
+    "builtIn": "Built in",
+    "none": "No work type matches these filters.",
+    "question": "New work cannot use this type any more. Existing work keeps it.",
+    "system": {
+      "preventive": "Preventive",
+      "corrective": "Corrective",
+      "predictive": "Predictive",
+      "calibration": "Calibration",
+      "inspection": "Inspection",
+      "compliance": "Compliance",
+      "emergency": "Emergency",
+      "service_request": "Service request"
+    }
   }
 }

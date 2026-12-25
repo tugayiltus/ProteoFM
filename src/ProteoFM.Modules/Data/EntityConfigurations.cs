@@ -9,6 +9,7 @@ using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Data;
 
@@ -602,5 +603,35 @@ internal sealed class PlatformConfiguration : IEntityTypeConfiguration<AuditEven
         builder.HasOne<OutboxMessage>().WithMany()
             .HasForeignKey(row => new { row.TenantId, row.MessageId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id });
+    }
+}
+
+internal sealed class RequestCategoryConfiguration : IEntityTypeConfiguration<RequestCategory>
+{
+    public void Configure(EntityTypeBuilder<RequestCategory> builder)
+    {
+        builder.ToTable("request_categories", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Priority).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class WorkTypeConfiguration : IEntityTypeConfiguration<WorkType>
+{
+    public void Configure(EntityTypeBuilder<WorkType> builder)
+    {
+        builder.ToTable("work_types", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_work_types_name", "(key IS NULL) <> (name IS NULL)"));
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Key).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Key }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }

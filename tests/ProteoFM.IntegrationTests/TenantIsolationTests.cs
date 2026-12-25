@@ -372,6 +372,31 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L], hidden);
     }
 
+    [Fact]
+    public async Task TheCatalogsOfWorkStayInTheirTenant()
+    {
+        var own = await CreateTenantAsync();
+        var other = await TestOrganization.CreateAsync(database);
+        await other.ExecuteAsync(
+            """
+            INSERT INTO org.request_categories (tenant_id, id, name, priority, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'C', 'Low', true, now(), 1)
+            """, other.Id);
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await using var read = new NpgsqlCommand(
+            "SELECT array[(SELECT count(*) FROM org.request_categories), (SELECT count(*) FROM org.work_types)]",
+            connection);
+
+        await SelectTenantAsync(connection, other.Id);
+        var seen = (long[])(await read.ExecuteScalarAsync(Token))!;
+        await SelectTenantAsync(connection, own);
+        var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
+
+        Assert.Equal([1L, 8L], seen);
+        Assert.Equal([0L, 0L], hidden);
+    }
+
     /// <summary>Counts links, proofs, requests and accounts that are visible to who presents this code.</summary>
     private static async Task<long[]> CountJoiningAsync(NpgsqlConnection connection, byte[] hash)
     {

@@ -72,6 +72,8 @@
     "departments": "Departamentos",
     "teams": "Equipos",
     "categories": "Categorías de activos",
+    "requestCategories": "Categorías de solicitudes",
+    "workTypes": "Tipos de trabajo",
     "invitations": "Invitaciones",
     "joinRequests": "Solicitudes de ingreso",
     "assets": "Activos",
@@ -610,6 +612,10 @@
     "version_conflict": "Otra persona ha cambiado esto mientras tanto.",
     "category_attribute_in_use": "Hay activos con un valor en este campo, por lo que su tipo y su unidad no pueden cambiar. Quite el campo y añada uno nuevo.",
     "category_code_taken": "Este código ya está en uso.",
+    "request_category_name_taken": "Este nombre ya está en uso.",
+    "work_type_name_taken": "Este nombre ya está en uso.",
+    "work_type_system": "El nombre de un tipo de trabajo predefinido no se puede cambiar.",
+    "work_type_needed": "Las solicitudes necesitan este tipo de trabajo, por eso sigue activo.",
     "asset_code_taken": "Este código ya está en uso.",
     "asset_has_children": "Este activo tiene partes activas. Desactívelas primero.",
     "asset_inactive": "Este activo está fuera de uso. Su estado no se puede cambiar.",
@@ -789,5 +795,39 @@
     "open": "Abrir el activo",
     "resolveTitle": "Etiqueta",
     "again": "Escanear otra etiqueta"
+  },
+  "requestCategories": {
+    "title": "Categorías de solicitudes",
+    "add": "Añadir una categoría",
+    "category": "Categoría",
+    "priority": "Prioridad",
+    "search": "Buscar por nombre",
+    "none": "Ninguna categoría coincide con estos filtros.",
+    "question": "Las solicitudes nuevas ya no pueden usar esta categoría. Las solicitudes existentes la conservan."
+  },
+  "priority": {
+    "None": "Ninguna",
+    "Low": "Baja",
+    "Medium": "Media",
+    "High": "Alta",
+    "VeryHigh": "Muy alta"
+  },
+  "workTypes": {
+    "title": "Tipos de trabajo",
+    "add": "Añadir un tipo de trabajo",
+    "type": "Tipo de trabajo",
+    "builtIn": "Predefinido",
+    "none": "Ningún tipo de trabajo coincide con estos filtros.",
+    "question": "Los trabajos nuevos ya no pueden usar este tipo. Los trabajos existentes lo conservan.",
+    "system": {
+      "preventive": "Preventivo",
+      "corrective": "Correctivo",
+      "predictive": "Predictivo",
+      "calibration": "Calibración",
+      "inspection": "Inspección",
+      "compliance": "Normativa",
+      "emergency": "Emergencia",
+      "service_request": "Solicitud de servicio"
+    }
   }
 }

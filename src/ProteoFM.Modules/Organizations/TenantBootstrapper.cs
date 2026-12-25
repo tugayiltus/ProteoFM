@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Organizations;
 
@@ -107,6 +108,13 @@ public sealed class TenantBootstrapper(
             Role = Role.OrgAdmin,
             CreatedAt = now,
         });
+        context.AddRange(WorkType.SystemKeys.Select(key => new WorkType
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = tenantId,
+            Key = key,
+            CreatedAt = now,
+        }));
         context.Add(new AuditEvent
         {
             Id = Guid.CreateVersion7(),

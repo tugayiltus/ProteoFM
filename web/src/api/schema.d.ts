@@ -1492,6 +1492,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/request-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListRequestCategories"];
+        put?: never;
+        post: operations["CreateRequestCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/request-categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateRequestCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/request-categories/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateRequestCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/request-categories/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateRequestCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkTypes"];
+        put?: never;
+        post: operations["CreateWorkType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateWorkType"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-types/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateWorkType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-types/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateWorkType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -2198,9 +2326,16 @@ export interface components {
             settings: components["schemas"]["ProviderSettings"];
             secret: null | string;
         };
+        NewRequestCategory: {
+            name: string;
+            priority: components["schemas"]["WorkPriority"];
+        };
         NewTeam: {
             /** Format: uuid */
             facilityId: string;
+            name: string;
+        };
+        NewWorkType: {
             name: string;
         };
         OidcSettings: {
@@ -2286,8 +2421,18 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfRequestCategoryItem: {
+            items: components["schemas"]["RequestCategoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfTeamItem: {
             items: components["schemas"]["TeamItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfWorkTypeItem: {
+            items: components["schemas"]["WorkTypeItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -2379,6 +2524,21 @@ export interface components {
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
+        RequestCategoryChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+            priority: components["schemas"]["WorkPriority"];
+        };
+        RequestCategoryItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            priority: components["schemas"]["WorkPriority"];
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
         ResetPasswordRequest: {
             organization: string;
             /** Format: uuid */
@@ -2433,6 +2593,22 @@ export interface components {
             logoutUrl: null | string;
         };
         VersionBody: {
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        WorkPriority: "None" | "Low" | "Medium" | "High" | "VeryHigh";
+        WorkTypeChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+        };
+        WorkTypeItem: {
+            /** Format: uuid */
+            id: string;
+            key: null | string;
+            name: null | string;
+            isActive: boolean;
             /** Format: int32 */
             version: number;
         };
@@ -5103,6 +5279,275 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssetDetails"];
+                };
+            };
+        };
+    };
+    ListRequestCategories: {
+        parameters: {
+            query?: {
+                search?: string;
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfRequestCategoryItem"];
+                };
+            };
+        };
+    };
+    CreateRequestCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRequestCategory"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestCategoryItem"];
+                };
+            };
+        };
+    };
+    UpdateRequestCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCategoryChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestCategoryItem"];
+                };
+            };
+        };
+    };
+    DeactivateRequestCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestCategoryItem"];
+                };
+            };
+        };
+    };
+    ActivateRequestCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestCategoryItem"];
+                };
+            };
+        };
+    };
+    ListWorkTypes: {
+        parameters: {
+            query?: {
+                search?: string;
+                key?: string[];
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWorkTypeItem"];
+                };
+            };
+        };
+    };
+    CreateWorkType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewWorkType"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkTypeItem"];
+                };
+            };
+        };
+    };
+    UpdateWorkType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkTypeChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkTypeItem"];
+                };
+            };
+        };
+    };
+    DeactivateWorkType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkTypeItem"];
+                };
+            };
+        };
+    };
+    ActivateWorkType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkTypeItem"];
                 };
             };
         };

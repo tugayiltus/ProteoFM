@@ -1,6 +1,6 @@
 import {
-  Bars3Icon, BuildingOffice2Icon, Cog6ToothIcon, CubeIcon, EnvelopeIcon, HomeIcon, IdentificationIcon, KeyIcon, MapPinIcon, QrCodeIcon, RectangleGroupIcon, ShieldCheckIcon,
-  TagIcon, UserCircleIcon, UserGroupIcon, UsersIcon,
+  Bars3Icon, BuildingOffice2Icon, Cog6ToothIcon, CubeIcon, EnvelopeIcon, HomeIcon, IdentificationIcon, InboxStackIcon, KeyIcon, MapPinIcon, QrCodeIcon, RectangleGroupIcon, ShieldCheckIcon,
+  TagIcon, UserCircleIcon, UserGroupIcon, UsersIcon, WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import type en from '../i18n/locales/en.json';
@@ -51,6 +51,8 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowed(account, 'ManageCategories')) {
     administration.push({ href: '/admin/categories', text: 'categories', icon: TagIcon });
+    administration.push({ href: '/admin/request-categories', text: 'requestCategories', icon: InboxStackIcon });
+    administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
   }
 
   if (isAllowed(account, 'ManageOrgSettings')) {

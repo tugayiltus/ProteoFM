@@ -53,10 +53,12 @@ erDiagram
   platform_tenants ||--o{ org_files : ""
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
+  platform_tenants ||--o{ org_request_categories : ""
   identity_memberships ||--o{ org_team_members : ""
   org_teams ||--o{ org_team_members : ""
   org_facilities ||--o{ org_teams : ""
   identity_memberships ||--o{ org_teams : ""
+  platform_tenants ||--o{ org_work_types : ""
   platform_tenants ||--o{ platform_audit_events : ""
   platform_tenants ||--o{ platform_idempotency_records : ""
   platform_tenants ||--o{ platform_outbox : ""
@@ -614,6 +616,24 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, facility_id, parent_id` refers to `org.locations`.
 
+## org.request_categories
+
+What requests are about. A category belongs to the whole organization.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no | Unique in the organization. |
+| `priority` | character varying(50) | no | What a new request of this category starts with. |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.team_members
 
 Which members belong to a team. A person can belong to several.
@@ -650,6 +670,24 @@ API: read, add, change. Worker: nothing.
 `tenant_id, facility_id` refers to `org.facilities`.
 
 `tenant_id, leader_membership_id` refers to `identity.memberships`.
+
+## org.work_types
+
+The kinds of work: eight of the system and those that the organization added.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `key` | character varying(50) | yes | Names a type of the system, which the client translates. Empty for an added type. |
+| `name` | character varying(200) | yes | The name of an added type, unique in the organization. Set exactly when there is no key. |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
 
 ## platform.audit_events
 
