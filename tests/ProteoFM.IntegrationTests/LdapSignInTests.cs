@@ -109,6 +109,20 @@ public sealed class LdapSignInTests(DatabaseFixture database, DirectoryFixture d
     }
 
     [Fact]
+    public async Task StartTlsWaitsForAServerThatIsStillBusy()
+    {
+        using var busy = new BusyDirectory();
+        await using var api = CreateApi(busy.Address);
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+
+        var provider = await admin.CreateAsync(directories.First.Describe([busy.Address], security: "StartTls"));
+
+        // The second request is accepted, and this server then fails to encrypt.
+        Assert.Equal("tls_failed", await TestCodeAsync(admin, provider));
+    }
+
+    [Fact]
     public async Task ServerWithoutATrustedCertificateNeverPassesTheTest()
     {
         await using var api = CreateApi();

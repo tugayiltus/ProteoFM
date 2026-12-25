@@ -37,9 +37,11 @@ public sealed partial class LdapDirectory(
     private const string NotApproved = "destination_not_approved";
     private const string TlsFailed = "tls_failed";
     private const string ClientRejected = "client_rejected";
+    private const int StartTlsAttempts = 5;
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan TotalTimeout = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan StartTlsPause = TimeSpan.FromMilliseconds(50);
     private readonly ConcurrentDictionary<Guid, SemaphoreSlim> slots = new();
 
     /// <param name="mayTry">
@@ -274,7 +276,7 @@ public sealed partial class LdapDirectory(
             {
                 // The library opens the connection with the first request, and StartTLS needs an open one.
                 ReadEntry(connection, string.Empty, NamingContextsAttribute);
-                session.StartTransportLayerSecurity(null);
+                StartTls(session);
             }
 
             return connection;
@@ -283,6 +285,27 @@ public sealed partial class LdapDirectory(
         {
             connection.Dispose();
             throw;
+        }
+    }
+
+    /// <summary>
+    /// OpenLDAP answers a search shortly before it closes it, and refuses StartTLS with "operations error" until then.
+    /// Nothing secret was sent yet, so asking again is safe.
+    /// </summary>
+    private static void StartTls(LdapSessionOptions session)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                session.StartTransportLayerSecurity(null);
+                return;
+            }
+            catch (TlsOperationException problem) when (attempt < StartTlsAttempts
+                && problem.Response?.ResultCode == ResultCode.OperationsError)
+            {
+                Thread.Sleep(StartTlsPause);
+            }
         }
     }
 
