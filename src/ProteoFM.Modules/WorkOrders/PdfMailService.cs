@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.WorkOrders;
@@ -21,6 +22,19 @@ public sealed class PdfMailService(
     private const int MostRecipients = 10;
     private const string RecipientsField = "recipientIds";
 
+    /// <summary>Everybody who can get the PDF, by name: people with an address who see the work, also the planner.</summary>
+    public Task<Page<PersonItem>> ListRecipientsAsync(
+        ActiveSession active, Guid id, string? search, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var work = await FindWorkAsync(grants, active, id, token);
+            return await workOrders.ListAsync(WithAddress(workOrders.PeopleWith(work)), search, page, token);
+        }, cancellationToken);
+    }
+
     public Task RequestAsync(
         ActiveSession active, Guid id, PdfRecipients recipients, WriteKey? key, string location,
         CancellationToken cancellationToken)
@@ -31,12 +45,7 @@ public sealed class PdfMailService(
             active,
             async (grants, token) =>
             {
-                var work = await reader.FindAsync(grants, active.UserId, id, token);
-                if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId))
-                {
-                    throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
-                }
-
+                await FindWorkAsync(grants, active, id, token);
                 await idempotency.EnterAsync(key, token);
                 var members = (recipients.RecipientIds ?? []).Distinct().ToList();
                 if (members.Count is 0 or > MostRecipients)
@@ -64,12 +73,25 @@ public sealed class PdfMailService(
         Errors = new Dictionary<string, string[]> { [RecipientsField] = [code] },
     };
 
+    private IQueryable<Membership> WithAddress(IQueryable<Membership> members) =>
+        members.Where(member => context.MemberProfiles.Any(
+            profile => profile.UserId == member.UserId && profile.Email != null));
+
+    /// <summary>The work, when this person sees it and plans work at its site.</summary>
+    private async Task<WorkOrder> FindWorkAsync(
+        IReadOnlyCollection<Grant> grants, ActiveSession active, Guid id, CancellationToken cancellationToken)
+    {
+        var work = await reader.FindAsync(grants, active.UserId, id, cancellationToken);
+        return AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId)
+            ? work
+            : throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+    }
+
     /// <summary>The accounts of the members, when each of them has an address and sees the work.</summary>
     private async Task<List<Guid>> FindAsync(List<Guid> members, Guid workOrderId, CancellationToken cancellationToken)
     {
-        var users = await context.Memberships.Where(member => members.Contains(member.Id) && member.IsActive)
-            .Where(member => context.MemberProfiles.Any(
-                profile => profile.UserId == member.UserId && profile.Email != null))
+        var users = await WithAddress(
+                context.Memberships.Where(member => members.Contains(member.Id) && member.IsActive))
             .Select(member => member.UserId).ToListAsync(cancellationToken);
         var isComplete = users.Count == members.Count;
         foreach (var user in users)
