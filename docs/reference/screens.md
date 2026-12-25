@@ -411,6 +411,8 @@ connection shows.
 - **Taking work:** a technician takes open work out of a queue. Whoever comes second learns that it is gone.
 - **Several records:** a planner chooses rows of the page and assigns or cancels them together. Each record is checked and
   saved by itself. Refused ones stay chosen, with the reason beside their name. Assigning needs work of one site.
+- **Review:** who may review closes finished work, returns it or opens closed work again. Returning and reopening need a
+  reason. The page shows recorded time, files, summary, service target and what the category asks for.
 - **Former technician:** the page says so when the person can no longer do work at the site.
 - **Tests:** `workOrders.test.tsx`, `workOrders.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
@@ -424,6 +426,26 @@ connection shows.
 - **Conflict:** if somebody else has changed the work, the page offers the current version.
 - **Unsaved:** leaving a filled form asks first.
 - **Tests:** as above.
+
+## `/field/my-jobs` My jobs
+
+- **Who:** the navigation shows it with `ViewWorkOrders`. It lists only the unfinished work assigned to the person.
+- **Order:** priority first, then the due date. Work without a due date comes last. The browser sorts, because the server
+  lists the newest first.
+- **Row:** subject, state, priority, number, place, asset and due date in the time zone of the site. Late work says so.
+- **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`.
+
+## `/field/my-jobs/:id` One of my jobs
+
+- **Who:** the technician who has the work. Everybody else gets a way to the work order and no action.
+- **Actions:** only those that the state allows: seen and start, pause and submit, or continue. Returned work can be continued,
+  because no timer runs then.
+- **Pausing:** needs a reason. "Other reason" also needs a note.
+- **Submitting:** needs a summary, and a closure code if the category asks for one. A missing photo is said before.
+- **Time and files:** time by hand uses the clock of the site. A photo or a document is added while the work is unfinished.
+- **Lost connection:** the page says that the change is not confirmed. The next try sends the same key, so the server
+  records it once. "Saved" shows only after an answer of the server.
+- **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
 
 ## Not found, not allowed, broken
 
