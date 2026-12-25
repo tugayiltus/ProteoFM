@@ -744,6 +744,95 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToView("location_nodes", "org");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Organizations.Department", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<Guid?>("ManagerMembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("manager_membership_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("parent_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_departments");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_departments_tenant_id_id");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_departments_tenant_id_code");
+
+                    b.HasIndex("TenantId", "ManagerMembershipId")
+                        .HasDatabaseName("ix_departments_tenant_id_manager_membership_id");
+
+                    b.HasIndex("TenantId", "ParentId")
+                        .HasDatabaseName("ix_departments_tenant_id_parent_id");
+
+                    b.ToTable("departments", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_departments_parent", "parent_id <> id");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Organizations.DepartmentMember", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("membership_id");
+
+                    b.HasKey("TenantId", "DepartmentId", "MembershipId")
+                        .HasName("pk_department_members");
+
+                    b.HasIndex("TenantId", "MembershipId")
+                        .HasDatabaseName("ix_department_members_tenant_id_membership_id");
+
+                    b.ToTable("department_members", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Organizations.Facility", b =>
                 {
                     b.Property<Guid>("Id")
@@ -799,6 +888,83 @@ namespace ProteoFM.Migrator.Migrations
                         .HasDatabaseName("ix_facilities_tenant_id_code");
 
                     b.ToTable("facilities", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Organizations.Team", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<Guid?>("LeaderMembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("leader_membership_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_teams");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_teams_tenant_id_id");
+
+                    b.HasIndex("TenantId", "LeaderMembershipId")
+                        .HasDatabaseName("ix_teams_tenant_id_leader_membership_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_teams_tenant_id_facility_id_name");
+
+                    b.ToTable("teams", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Organizations.TeamMember", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("team_id");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("membership_id");
+
+                    b.HasKey("TenantId", "TeamId", "MembershipId")
+                        .HasName("pk_team_members");
+
+                    b.HasIndex("TenantId", "MembershipId")
+                        .HasDatabaseName("ix_team_members_tenant_id_membership_id");
+
+                    b.ToTable("team_members", "org");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Organizations.Tenant", b =>
@@ -1213,6 +1379,49 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_locations_locations_tenant_id_facility_id_parent_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Organizations.Department", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_departments_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ManagerMembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_departments_memberships_tenant_id_manager_membership_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Department", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ParentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_departments_departments_tenant_id_parent_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Organizations.DepartmentMember", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Department", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DepartmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_department_members_departments_tenant_id_department_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_department_members_memberships_tenant_id_membership_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Organizations.Facility", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -1221,6 +1430,43 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_facilities_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Organizations.Team", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_teams_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "LeaderMembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_teams_memberships_tenant_id_leader_membership_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Organizations.TeamMember", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MembershipId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_team_members_memberships_tenant_id_membership_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TeamId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_team_members_teams_tenant_id_team_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Platform.AuditEvent", b =>

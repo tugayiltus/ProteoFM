@@ -14,7 +14,9 @@
     "never": "Jamais",
     "skip": "Aller au contenu",
     "saved": "Vos modifications sont enregistrées.",
-    "reload": "Charger la version actuelle"
+    "reload": "Charger la version actuelle",
+    "add": "Ajouter",
+    "choose": "Choisir"
   },
   "language": {
     "label": "Langue",
@@ -63,7 +65,9 @@
     "authentication": "Connexions d’authentification",
     "locations": "Lieux",
     "members": "Membres",
-    "roles": "Rôles"
+    "roles": "Rôles",
+    "departments": "Départements",
+    "teams": "Équipes"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -362,6 +366,55 @@
     "RequesterHelp": "Signale des problèmes et suit ses propres demandes.",
     "choose": "Choisir des sites"
   },
+  "departments": {
+    "title": "Départements",
+    "add": "Ajouter un département",
+    "edit": "Modifier",
+    "editTitle": "Modifier {{name}}",
+    "search": "Rechercher par nom ou code",
+    "none": "Aucun département ne correspond à ces filtres.",
+    "department": "Département",
+    "parent": "Appartient à",
+    "noParent": "Aucun département au-dessus",
+    "manager": "Responsable",
+    "managerHelp": "Ce titre ne donne aucun droit supplémentaire.",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "question_zero": "Il n’y a aucun département actif en dessous. L’historique est conservé.",
+    "question_one": "{{count}} département actif en dessous est également désactivé. L’historique est conservé.",
+    "question_many": "{{count}} départements actifs en dessous sont également désactivés. L’historique est conservé.",
+    "question_other": "{{count}} départements actifs en dessous sont également désactivés. L’historique est conservé.",
+    "deactivateTitle": "Désactiver {{name}}"
+  },
+  "teams": {
+    "title": "Équipes",
+    "add": "Ajouter une équipe",
+    "search": "Rechercher par nom",
+    "none": "Aucune équipe ne correspond à ces filtres.",
+    "team": "Équipe",
+    "leader": "Responsable",
+    "leaderHelp": "Un membre de l’équipe. Ce titre ne donne aucun droit supplémentaire.",
+    "leaderTitle": "Responsable de {{name}}",
+    "chooseLeader": "Choisir le responsable",
+    "noLeader": "Aucun responsable",
+    "active": "Active",
+    "inactive": "Inactive",
+    "question": "L’équipe ne reçoit plus de travail. Ses membres et son historique sont conservés."
+  },
+  "people": {
+    "members": "Membres",
+    "membersOf": "Membres de {{name}}",
+    "noMembers": "Aucun membre",
+    "search": "Rechercher une personne",
+    "found": "Personnes disponibles",
+    "none": "Aucune personne ne correspond à cette recherche.",
+    "add": "Ajouter {{name}}",
+    "remove": "Retirer {{name}}",
+    "choose": "Choisir {{name}}",
+    "nobody": "Personne",
+    "closed": "Accès fermé",
+    "actionsFor": "Actions pour {{name}}"
+  },
   "unsaved": {
     "title": "Quitter sans enregistrer ?",
     "text": "Vos modifications sur cette page seront perdues.",
@@ -420,6 +473,13 @@
     "request_rejected": "Le serveur a refusé la demande.",
     "server_error": "Le serveur a un problème. Réessayez plus tard.",
     "validation_failed": "Vérifiez les champs signalés.",
-    "version_conflict": "Quelqu’un d’autre a modifié ceci entre-temps."
+    "version_conflict": "Quelqu’un d’autre a modifié ceci entre-temps.",
+    "department_code_taken": "Ce code est déjà utilisé.",
+    "department_cycle": "Un département ne peut pas se trouver sous lui-même.",
+    "department_inactive": "Ce département ou celui au-dessus est inactif. Activez-le d’abord.",
+    "team_inactive": "Cette équipe est inactive. Activez-la d’abord.",
+    "team_leader_not_member": "Le responsable doit être membre de l’équipe.",
+    "team_name_taken": "Une équipe de ce site porte déjà ce nom.",
+    "team_site_inactive": "Le site est inactif. Activez-le d’abord."
   }
 }

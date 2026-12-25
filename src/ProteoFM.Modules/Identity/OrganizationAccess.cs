@@ -45,6 +45,19 @@ public sealed class OrganizationAccess(ProteoDbContext context, ITenantSession s
             cancellationToken);
     }
 
+    /// <summary>
+    /// Makes changes that span several records of one organization wait for each other. Has to run inside the work of
+    /// this class. The rights are read again after the wait, because the change before may have ended them.
+    /// </summary>
+    internal async Task<AccessScope> LockAsync(
+        ActiveSession active, Permission permission, CancellationToken cancellationToken)
+    {
+        await context.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM platform.tenants WHERE id = {active.TenantId} FOR NO KEY UPDATE", cancellationToken);
+        return AccessRules.ScopeOf(await context.ReadGrantsAsync(active.UserId, cancellationToken), permission)
+            ?? throw Forbidden();
+    }
+
     private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
 }
 

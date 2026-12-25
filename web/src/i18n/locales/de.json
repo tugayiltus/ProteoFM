@@ -14,7 +14,9 @@
     "never": "Nie",
     "skip": "Zum Inhalt springen",
     "saved": "Ihre Änderungen sind gespeichert.",
-    "reload": "Aktuelle Fassung laden"
+    "reload": "Aktuelle Fassung laden",
+    "add": "Hinzufügen",
+    "choose": "Wählen"
   },
   "language": {
     "label": "Sprache",
@@ -63,7 +65,9 @@
     "authentication": "Anmeldeverbindungen",
     "locations": "Standorte",
     "members": "Mitglieder",
-    "roles": "Rollen"
+    "roles": "Rollen",
+    "departments": "Abteilungen",
+    "teams": "Teams"
   },
   "home": {
     "title": "Übersicht",
@@ -359,6 +363,54 @@
     "RequesterHelp": "Meldet Probleme und verfolgt die eigenen Meldungen.",
     "choose": "Standorte wählen"
   },
+  "departments": {
+    "title": "Abteilungen",
+    "add": "Abteilung hinzufügen",
+    "edit": "Bearbeiten",
+    "editTitle": "{{name}} bearbeiten",
+    "search": "Nach Name oder Code suchen",
+    "none": "Keine Abteilung passt zu diesen Filtern.",
+    "department": "Abteilung",
+    "parent": "Gehört zu",
+    "noParent": "Keine Abteilung darüber",
+    "manager": "Leitung",
+    "managerHelp": "Die Bezeichnung gibt kein zusätzliches Recht.",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "question_zero": "Darunter gibt es keine aktive Abteilung. Der Verlauf bleibt erhalten.",
+    "question_one": "{{count}} aktive Abteilung darunter wird ebenfalls deaktiviert. Der Verlauf bleibt erhalten.",
+    "question_other": "{{count}} aktive Abteilungen darunter werden ebenfalls deaktiviert. Der Verlauf bleibt erhalten.",
+    "deactivateTitle": "{{name}} deaktivieren"
+  },
+  "teams": {
+    "title": "Teams",
+    "add": "Team hinzufügen",
+    "search": "Nach Name suchen",
+    "none": "Kein Team passt zu diesen Filtern.",
+    "team": "Team",
+    "leader": "Leitung",
+    "leaderHelp": "Ein Mitglied des Teams. Die Bezeichnung gibt kein zusätzliches Recht.",
+    "leaderTitle": "Leitung von {{name}}",
+    "chooseLeader": "Leitung wählen",
+    "noLeader": "Keine Leitung",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "question": "Das Team bekommt keine neue Arbeit. Mitglieder und Verlauf bleiben erhalten."
+  },
+  "people": {
+    "members": "Mitglieder",
+    "membersOf": "Mitglieder von {{name}}",
+    "noMembers": "Keine Mitglieder",
+    "search": "Person suchen",
+    "found": "Personen zur Auswahl",
+    "none": "Keine Person passt zu dieser Suche.",
+    "add": "{{name}} hinzufügen",
+    "remove": "{{name}} entfernen",
+    "choose": "{{name}} wählen",
+    "nobody": "Niemand",
+    "closed": "Zugang geschlossen",
+    "actionsFor": "Aktionen für {{name}}"
+  },
   "unsaved": {
     "title": "Ohne Speichern verlassen?",
     "text": "Ihre Änderungen auf dieser Seite gehen verloren.",
@@ -416,6 +468,13 @@
     "request_rejected": "Der Server hat die Anfrage abgelehnt.",
     "server_error": "Der Server hat ein Problem. Versuchen Sie es später erneut.",
     "validation_failed": "Prüfen Sie die markierten Felder.",
-    "version_conflict": "Jemand anderes hat dies inzwischen geändert."
+    "version_conflict": "Jemand anderes hat dies inzwischen geändert.",
+    "department_code_taken": "Dieser Code wird bereits verwendet.",
+    "department_cycle": "Eine Abteilung kann nicht unter sich selbst liegen.",
+    "department_inactive": "Diese Abteilung oder die darüber ist inaktiv. Aktivieren Sie sie zuerst.",
+    "team_inactive": "Dieses Team ist inaktiv. Aktivieren Sie es zuerst.",
+    "team_leader_not_member": "Die Leitung muss Mitglied des Teams sein.",
+    "team_name_taken": "Ein Team dieses Standorts hat bereits diesen Namen.",
+    "team_site_inactive": "Der Standort ist inaktiv. Aktivieren Sie ihn zuerst."
   }
 }

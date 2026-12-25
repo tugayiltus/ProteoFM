@@ -194,3 +194,16 @@ Task 3, members and roles:
 - Found on the way: the buttons of the dialog were cut off at 360 px. The dialog purpose `required` turns a form into an
   alert, so the page itself keeps the dialog open while a choice is not saved.
 - Open: no function gives the emergency flag to another person, so the first administrator cannot be removed yet.
+
+Task 4, departments and teams:
+
+- Server: API-150 to API-162. Departments form a tree for the whole organization, teams belong to one site. Manager and
+  leader are titles without any right. The member list got the filter `worksIn`, because `facilityId` leaves out the
+  organization administrators, who may join a team too.
+- Web: `/admin/departments` and `/admin/teams`. The list frame, the edit dialog and the search for people are shared with
+  the pages of Task 3, which use the same parts now.
+- Seen failing first: 14 server tests, 3 cases of the race below, the order of the tree, `worksIn`, and 19 web tests.
+- Found on the way: rights were read before waiting for the lock of the organization, so a right that was taken away in
+  between still counted. `OrganizationAccess.LockAsync` reads them again (`0c0d3bc` for the members).
+- Open: `LocationService` still reads the rights before it waits for the row of the site. Two requests have to meet within
+  the same moment for that, and the next request is refused.

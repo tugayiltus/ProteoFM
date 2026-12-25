@@ -21,6 +21,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `auth.required` | 401 | Your session has ended. Sign in again. | There is no session, or it has ended. |
 | `auth.token_invalid` | 400 | This link has expired or was already used. | A mailed link that is old, used or changed. |
 | `auth.verification_failed` | 400 | The password or the code is not correct. | The current password was not confirmed. |
+| `department.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
+| `department.cycle` | 409 | A department cannot be below itself. | The new parent is the department or something below it. |
+| `department.inactive` | 409 | This department or the one above is inactive. Activate it first. | Nothing new can be linked to an inactive department. |
 | `idempotency.in_progress` | 409 | The same request is still running. Wait a moment. | Send it again a little later. |
 | `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
 | `idempotency.mismatch` | 422 | This request was already sent with other content. Load the page again. | The key was used for other content. |
@@ -45,5 +48,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request.invalid` | 400 | The request is not valid. | The request cannot be read. |
 | `request.rejected` | 4xx | The server has refused the request. | Any other refusal, for example 405 or 415. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
+| `team.inactive` | 409 | This team is inactive. Activate it first. | An inactive team takes no new members and no new leader. |
+| `team.leader_not_member` | 409 | The leader has to be a member of the team. |  |
+| `team.name_taken` | 409 | A team of this site already has this name. | A name is unique in its site. |
+| `team.site_inactive` | 409 | The site is inactive. Activate it first. | An inactive site takes no new or activated team. |
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
 | `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |

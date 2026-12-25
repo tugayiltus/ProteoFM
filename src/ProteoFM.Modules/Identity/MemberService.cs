@@ -10,7 +10,12 @@ public sealed record MemberItem(
     Guid Id, Guid UserId, string DisplayName, string? Email, bool IsActive, bool IsEmergencyAdmin, int Version,
     IReadOnlyList<Grant> Grants);
 
-public sealed record MemberFilter(string? Search, Role? Role, Guid? FacilityId, bool? Active);
+/// <summary>Which members a list shows.</summary>
+/// <param name="Search">A part of the name or of the email address.</param>
+/// <param name="Role">Only people with this role.</param>
+/// <param name="FacilityId">Only people with a role in exactly this site.</param>
+/// <param name="WorksIn">Also people whose role holds in the whole organization: all who may join a team of the site.</param>
+public sealed record MemberFilter(string? Search, Role? Role, Guid? FacilityId, Guid? WorksIn, bool? Active);
 
 /// <param name="Version">The version that the person saw.</param>
 /// <param name="Grants">Replaces all grants that the caller may manage. Grants elsewhere stay.</param>
@@ -49,7 +54,7 @@ public sealed class MemberService(
         return access.ExecuteAsync(active, Permission.AssignRoles, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
-            var scope = await LockScopeAsync(active, Permission.AssignRoles, token);
+            var scope = await access.LockAsync(active, Permission.AssignRoles, token);
             if (!wanted.All(grant => IsWithin(scope, grant.FacilityId)))
             {
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
@@ -90,7 +95,7 @@ public sealed class MemberService(
         return access.ExecuteAsync(active, Permission.ManageMembers, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
-            var scope = await LockScopeAsync(active, Permission.ManageMembers, token);
+            var scope = await access.LockAsync(active, Permission.ManageMembers, token);
             var member = await FindAsync(scope, id, version, token);
             if (member.IsActive != isActive)
             {
@@ -157,6 +162,13 @@ public sealed class MemberService(
                 && (filter.FacilityId == null || grant.FacilityId == filter.FacilityId)));
         }
 
+        if (filter.WorksIn is { } site)
+        {
+            var visible = Visible(scope);
+            rows = rows.Where(row => visible.Any(grant =>
+                grant.MembershipId == row.Member.Id && (grant.FacilityId == null || grant.FacilityId == site)));
+        }
+
         return rows.Where(row => filter.Active == null || row.Member.IsActive == filter.Active);
     }
 
@@ -175,19 +187,6 @@ public sealed class MemberService(
             row.Member.Id, row.Member.UserId, row.Profile.DisplayName, row.Profile.Email, row.Member.IsActive,
             row.Member.IsEmergencyAdmin, row.Member.Version,
             [.. grants[row.Member.Id].OrderBy(grant => grant.Role).ThenBy(grant => grant.FacilityId)]))];
-    }
-
-    /// <summary>
-    /// Changes of members in one organization wait for each other. Otherwise two administrators could remove each
-    /// other at the same time. The rights are read after the wait, because the change before may have ended them.
-    /// </summary>
-    private async Task<AccessScope> LockScopeAsync(
-        ActiveSession active, Permission permission, CancellationToken cancellationToken)
-    {
-        await context.Database.ExecuteSqlAsync(
-            $"SELECT 1 FROM platform.tenants WHERE id = {active.TenantId} FOR NO KEY UPDATE", cancellationToken);
-        return AccessRules.ScopeOf(await context.ReadGrantsAsync(active.UserId, cancellationToken), permission)
-            ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
     }
 
     private async Task<Membership> FindAsync(

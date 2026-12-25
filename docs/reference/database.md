@@ -22,9 +22,18 @@ erDiagram
   identity_users ||--o{ identity_user_claims : ""
   identity_users ||--o{ identity_user_logins : ""
   identity_users ||--o{ identity_user_tokens : ""
+  org_departments ||--o{ org_department_members : ""
+  identity_memberships ||--o{ org_department_members : ""
+  org_departments ||--o{ org_departments : ""
+  identity_memberships ||--o{ org_departments : ""
+  platform_tenants ||--o{ org_departments : ""
   platform_tenants ||--o{ org_facilities : ""
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
+  identity_memberships ||--o{ org_team_members : ""
+  org_teams ||--o{ org_team_members : ""
+  org_facilities ||--o{ org_teams : ""
+  identity_memberships ||--o{ org_teams : ""
   platform_tenants ||--o{ platform_audit_events : ""
   platform_tenants ||--o{ platform_idempotency_records : ""
   platform_tenants ||--o{ platform_outbox : ""
@@ -245,6 +254,46 @@ API: read, change. Worker: read.
 | `lockout_enabled` | boolean | no |  |
 | `access_failed_count` | integer | no |  |
 
+## org.department_members
+
+Which members belong to a department. A person can belong to several.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `department_id` (key) | uuid | no |  |
+| `membership_id` (key) | uuid | no |  |
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+## org.departments
+
+The departments of an organization, as a tree.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `parent_id` | uuid | yes | Empty at the top. |
+| `manager_membership_id` | uuid | yes | A title only. It gives no right. |
+| `code` | character varying(50) | no | Unique in the organization. |
+| `name` | character varying(200) | no |  |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, parent_id` refers to `org.departments`.
+
+`tenant_id, manager_membership_id` refers to `identity.memberships`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.facilities
 
 The sites of an organization.
@@ -286,6 +335,43 @@ API: read, add, change. Worker: nothing.
 `tenant_id, facility_id` refers to `org.facilities`.
 
 `tenant_id, facility_id, parent_id` refers to `org.locations`.
+
+## org.team_members
+
+Which members belong to a team. A person can belong to several.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `team_id` (key) | uuid | no |  |
+| `membership_id` (key) | uuid | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, team_id` refers to `org.teams`.
+
+## org.teams
+
+The teams of a site.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no | Never changes. |
+| `leader_membership_id` | uuid | yes | A member of the team. A title only, it gives no right. |
+| `name` | character varying(200) | no | Unique in the site. |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, leader_membership_id` refers to `identity.memberships`.
 
 ## platform.audit_events
 

@@ -211,26 +211,14 @@ public sealed class LocationService(
             errors["parentId"] = [isFacility ? "not_supported" : "required"];
         }
 
-        CheckText(errors, "code", code, Lengths.Code);
-        CheckText(errors, "name", name, Lengths.Name);
+        errors.CheckText("code", code, Lengths.Code);
+        errors.CheckText("name", name, Lengths.Name);
         if (isFacility ? timeZone is null || !TimeZoneNames.IsSupported(timeZone) : timeZone is not null)
         {
             errors["timeZone"] = ["not_supported"];
         }
 
         RejectedException.ThrowIfAny(errors);
-    }
-
-    private static void CheckText(Dictionary<string, string[]> errors, string field, string? text, int longest)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            errors[field] = ["required"];
-        }
-        else if (text.Trim().Length > longest)
-        {
-            errors[field] = ["too_long"];
-        }
     }
 
     private async Task<LocationNode> FindNewParentAsync(

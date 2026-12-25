@@ -105,5 +105,7 @@ api.MapProviders(organization);
 organization.MapOrganization();
 organization.MapLocations();
 organization.MapMembers();
+organization.MapDepartments();
+organization.MapTeams();
 
 await app.RunAsync();

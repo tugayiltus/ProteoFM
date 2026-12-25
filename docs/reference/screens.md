@@ -161,6 +161,24 @@ connection shows.
 - **Refused:** removing the last organization administrator or the last emergency administrator.
 - **Tests:** `members.test.tsx`, `members.spec.ts`, `screens.spec.ts`.
 
+## `/admin/departments` and `/admin/teams`
+
+- **Who:** both lists with `ViewTeams`. Departments belong to the whole organization, so only a person with `ManageTeams`
+  in the whole organization changes them and sees their members. Teams belong to a site and are changed with `ManageTeams`
+  in that site.
+- **Departments:** in the order of the tree, with the names above. Search by name or code, filter for the state.
+- **Teams:** search by name, filters for site and state. Both lists show 25 rows on each page, and filters and page stand
+  in the address. On a phone the table scrolls inside its own frame.
+- **Actions:** one menu in each row. An inactive record can only be activated.
+- **Members:** chosen from a search on the server with pages, so every member can be reached. For a team only people who
+  may work in its site are offered. All changes are saved in one step.
+- **Manager and leader:** titles only, they give no right. The leader is an active member of the team.
+- **Deactivate:** asks first. For a department the question tells how many active departments below it are deactivated too.
+- **Unsaved choice:** as with the roles. When another person changed the record meanwhile, saving is refused and the list
+  can be read again.
+- **Refused:** a department below itself, a code or a team name that is in use, links to an inactive department, team or site.
+- **Tests:** `departments.test.tsx`, `teams.test.tsx`, `teams.spec.ts`, `screens.spec.ts`.
+
 ## Not found, not allowed, broken
 
 - **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each

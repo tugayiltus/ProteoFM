@@ -120,10 +120,10 @@ API-009, API-013 to API-029, API-122 to API-172.
 **Interfaces:** `Department(Id, ParentId?, ManagerMembershipId?, Code, Name, IsActive, Version)`, organization-wide;
 `Team(Id, FacilityId, LeaderMembershipId?, Name, IsActive, Version)`. API-150 to API-162.
 
-- [ ] Failing tests: department cycle, inactive and foreign parent, manager and member; leader outside the team gives
+- [x] Failing tests: department cycle, inactive and foreign parent, manager and member; leader outside the team gives
   `team.leader_not_member`; leaving members lose the lead; a leader gets no additional permission; a team member must
   have a grant at the facility of the team or in the whole organization.
-- [ ] Implement, check, review, commit.
+- [x] Implement, check, review, commit.
 
 ### Task 5: Invitations
 

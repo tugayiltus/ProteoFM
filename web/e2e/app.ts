@@ -5,6 +5,7 @@ import { FakeApi } from '../test/fakeApi';
 import { details, TREE } from '../test/locations';
 import { MEMBERS } from '../test/members';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
+import { DEPARTMENTS, TEAMS } from '../test/teams';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
@@ -22,6 +23,8 @@ export function server(locale = 'en') {
     [`GET ${PROVIDERS}`]: () => [OIDC, LDAP],
     [`GET ${LOCATIONS}/tree`]: () => TREE,
     [`GET /orgs/${NORTH.id}/members`]: () => ({ items: MEMBERS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/departments`]: () => ({ items: DEPARTMENTS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: 60 }),
     [`GET /orgs/${NORTH.id}/link-requests`]: () => [{
       id: '0199b3a0-0000-7000-8000-0000000000e1', providerId: OIDC.id, providerName: OIDC.name, subjectId: 's-1',
       email: 'c.demir@north.test', displayName: 'Can Demir', expiresAt: '2026-12-31T08:00:00Z',

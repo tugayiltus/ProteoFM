@@ -134,6 +134,43 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         Assert.Equal(1L, await read.ExecuteScalarAsync(Token));
     }
 
+    [Fact]
+    public async Task DepartmentsAndTeamsStayInTheirTenant()
+    {
+        var own = await CreateTenantAsync();
+        var other = await TestOrganization.CreateAsync(database);
+        await other.ExecuteAsync(
+            """
+            WITH person AS (SELECT id FROM identity.memberships WHERE tenant_id = $1),
+            department AS (
+                INSERT INTO org.departments (tenant_id, id, code, name, is_active, created_at, version)
+                VALUES ($1, gen_random_uuid(), 'D', 'D', true, now(), 1) RETURNING id),
+            team AS (
+                INSERT INTO org.teams (tenant_id, id, facility_id, name, is_active, created_at, version)
+                VALUES ($1, gen_random_uuid(), $2, 'T', true, now(), 1) RETURNING id),
+            department_member AS (
+                INSERT INTO org.department_members (tenant_id, department_id, membership_id)
+                SELECT $1, department.id, person.id FROM department, person)
+            INSERT INTO org.team_members (tenant_id, team_id, membership_id)
+            SELECT $1, team.id, person.id FROM team, person
+            """, other.Id, other.FacilityId);
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await using var read = new NpgsqlCommand(
+            """
+            SELECT array[(SELECT count(*) FROM org.departments), (SELECT count(*) FROM org.department_members),
+                (SELECT count(*) FROM org.teams), (SELECT count(*) FROM org.team_members)]
+            """, connection);
+
+        await SelectTenantAsync(connection, other.Id);
+        var seen = (long[])(await read.ExecuteScalarAsync(Token))!;
+        await SelectTenantAsync(connection, own);
+        var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
+
+        Assert.Equal([1L, 1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L, 0L], hidden);
+    }
+
     private static async Task SelectTenantAsync(NpgsqlConnection connection, Guid tenantId)
     {
         await using var command = new NpgsqlCommand("SELECT set_config('app.tenant_id', $1, true)", connection);

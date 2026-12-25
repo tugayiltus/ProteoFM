@@ -14,7 +14,9 @@
     "never": "Hiç",
     "skip": "İçeriğe geç",
     "saved": "Değişiklikleriniz kaydedildi.",
-    "reload": "Güncel sürümü yükle"
+    "reload": "Güncel sürümü yükle",
+    "add": "Ekle",
+    "choose": "Seç"
   },
   "language": {
     "label": "Dil",
@@ -63,7 +65,9 @@
     "authentication": "Giriş bağlantıları",
     "locations": "Konumlar",
     "members": "Üyeler",
-    "roles": "Roller"
+    "roles": "Roller",
+    "departments": "Departmanlar",
+    "teams": "Ekipler"
   },
   "home": {
     "title": "Genel bakış",
@@ -359,6 +363,54 @@
     "RequesterHelp": "Sorun bildirir ve kendi taleplerini izler.",
     "choose": "Tesis seçin"
   },
+  "departments": {
+    "title": "Departmanlar",
+    "add": "Departman ekle",
+    "edit": "Düzenle",
+    "editTitle": "{{name}} bilgilerini düzenle",
+    "search": "Ada veya koda göre ara",
+    "none": "Bu filtrelere uyan departman yok.",
+    "department": "Departman",
+    "parent": "Bağlı olduğu departman",
+    "noParent": "Üstünde departman yok",
+    "manager": "Yönetici",
+    "managerHelp": "Bu unvan ek yetki vermez.",
+    "active": "Etkin",
+    "inactive": "Pasif",
+    "question_zero": "Altında etkin departman yok. Geçmiş korunur.",
+    "question_one": "Altındaki {{count}} etkin departman da pasifleşir. Geçmiş korunur.",
+    "question_other": "Altındaki {{count}} etkin departman da pasifleşir. Geçmiş korunur.",
+    "deactivateTitle": "{{name}} pasifleştirilsin mi?"
+  },
+  "teams": {
+    "title": "Ekipler",
+    "add": "Ekip ekle",
+    "search": "Ada göre ara",
+    "none": "Bu filtrelere uyan ekip yok.",
+    "team": "Ekip",
+    "leader": "Ekip lideri",
+    "leaderHelp": "Ekibin bir üyesi. Bu unvan ek yetki vermez.",
+    "leaderTitle": "{{name}} ekibinin lideri",
+    "chooseLeader": "Lideri seç",
+    "noLeader": "Lider yok",
+    "active": "Etkin",
+    "inactive": "Pasif",
+    "question": "Ekip yeni iş almaz. Üyeleri ve geçmişi korunur."
+  },
+  "people": {
+    "members": "Üyeler",
+    "membersOf": "{{name}} üyeleri",
+    "noMembers": "Üye yok",
+    "search": "Kişi ara",
+    "found": "Seçilebilecek kişiler",
+    "none": "Bu aramaya uyan kişi yok.",
+    "add": "Ekle: {{name}}",
+    "remove": "Çıkar: {{name}}",
+    "choose": "Seç: {{name}}",
+    "nobody": "Kimse yok",
+    "closed": "Erişimi kapalı",
+    "actionsFor": "{{name}} için işlemler"
+  },
   "unsaved": {
     "title": "Kaydetmeden çıkılsın mı?",
     "text": "Bu sayfadaki değişiklikler kaybolur.",
@@ -416,6 +468,13 @@
     "request_rejected": "Sunucu isteği reddetti.",
     "server_error": "Sunucuda bir sorun var. Sonra yeniden deneyin.",
     "validation_failed": "İşaretli alanları kontrol edin.",
-    "version_conflict": "Bu arada başka biri bunu değiştirdi."
+    "version_conflict": "Bu arada başka biri bunu değiştirdi.",
+    "department_code_taken": "Bu kod zaten kullanılıyor.",
+    "department_cycle": "Bir departman kendi altına taşınamaz.",
+    "department_inactive": "Bu departman veya üstündeki pasif. Önce onu etkinleştirin.",
+    "team_inactive": "Bu ekip pasif. Önce onu etkinleştirin.",
+    "team_leader_not_member": "Ekip lideri ekibin üyesi olmalı.",
+    "team_name_taken": "Bu tesiste aynı adda bir ekip var.",
+    "team_site_inactive": "Tesis pasif. Önce onu etkinleştirin."
   }
 }

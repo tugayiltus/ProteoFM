@@ -153,4 +153,31 @@ internal static class RowLevelSecurity
             FROM org.locations;
         GRANT SELECT ON org.location_nodes TO proteofm_api;
         """;
+
+    public const string DepartmentsAndTeams =
+        """
+        ALTER TABLE org.departments ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.departments FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.departments
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE ON org.departments TO proteofm_api;
+
+        ALTER TABLE org.department_members ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.department_members FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.department_members
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.department_members TO proteofm_api;
+
+        ALTER TABLE org.teams ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.teams FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.teams
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE ON org.teams TO proteofm_api;
+
+        ALTER TABLE org.team_members ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.team_members FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.team_members
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.team_members TO proteofm_api;
+        """;
 }

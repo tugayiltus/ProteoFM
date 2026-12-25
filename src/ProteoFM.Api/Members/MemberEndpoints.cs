@@ -21,10 +21,11 @@ internal static class MemberEndpoints
 
     private static async Task<Ok<Page<MemberItem>>> ListAsync(
         HttpContext http, MemberService members, CancellationToken cancellationToken, string? search = null,
-        Role? role = null, Guid? facilityId = null, bool? active = null, int? page = null, int? pageSize = null) =>
+        Role? role = null, Guid? facilityId = null, Guid? worksIn = null, bool? active = null, int? page = null,
+        int? pageSize = null) =>
         TypedResults.Ok(await members.ListAsync(
-            http.GetSession(), new MemberFilter(search, role, facilityId, active), new PageRequest(page, pageSize),
-            cancellationToken));
+            http.GetSession(), new MemberFilter(search, role, facilityId, worksIn, active),
+            new PageRequest(page, pageSize), cancellationToken));
 
     private static async Task<Ok<MemberItem>> SetRolesAsync(
         Guid id, RoleChange change, HttpContext http, MemberService members, CancellationToken cancellationToken) =>

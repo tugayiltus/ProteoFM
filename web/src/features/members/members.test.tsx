@@ -7,6 +7,7 @@ import { OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { ADA, BORA, CEM, MEMBERS } from '../../../test/members';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
+import { listOf, rowOf } from '../../../test/queries';
 import type { Permission } from '../../api/session';
 
 const ROOT = `/orgs/${NORTH.id}/members`;
@@ -27,26 +28,6 @@ function members(more: Record<string, Handler | Reply> = {}, who = person(null))
     [LIST]: () => ({ items: MEMBERS, total: MEMBERS.length }),
     ...more,
   });
-}
-
-const rowOf = async (name: string) => {
-  const cell = await screen.findByRole('cell', { name: new RegExp(name) });
-  const row = cell.closest('tr');
-  if (!row) {
-    throw new Error(`No row for ${name}`);
-  }
-
-  return within(row);
-};
-
-/** Every selector has a list of its own, also while it is closed. */
-function listOf(selector: HTMLElement) {
-  const list = document.getElementById(selector.getAttribute('aria-controls') ?? '');
-  if (!list) {
-    throw new Error('This selector has no list');
-  }
-
-  return within(list);
 }
 
 test('the list shows who has which role where', async () => {

@@ -14,7 +14,9 @@
     "never": "Nunca",
     "skip": "Ir al contenido",
     "saved": "Sus cambios están guardados.",
-    "reload": "Cargar la versión actual"
+    "reload": "Cargar la versión actual",
+    "add": "Añadir",
+    "choose": "Elegir"
   },
   "language": {
     "label": "Idioma",
@@ -63,7 +65,9 @@
     "authentication": "Conexiones de acceso",
     "locations": "Ubicaciones",
     "members": "Miembros",
-    "roles": "Roles"
+    "roles": "Roles",
+    "departments": "Departamentos",
+    "teams": "Equipos"
   },
   "home": {
     "title": "Resumen",
@@ -362,6 +366,55 @@
     "RequesterHelp": "Informa de problemas y sigue sus propias solicitudes.",
     "choose": "Elegir sitios"
   },
+  "departments": {
+    "title": "Departamentos",
+    "add": "Añadir un departamento",
+    "edit": "Editar",
+    "editTitle": "Editar {{name}}",
+    "search": "Buscar por nombre o código",
+    "none": "Ningún departamento coincide con estos filtros.",
+    "department": "Departamento",
+    "parent": "Pertenece a",
+    "noParent": "Ningún departamento superior",
+    "manager": "Responsable",
+    "managerHelp": "El título no concede ningún permiso adicional.",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "question_zero": "No hay ningún departamento activo debajo. El historial se conserva.",
+    "question_one": "También se desactiva {{count}} departamento activo debajo. El historial se conserva.",
+    "question_many": "También se desactivan {{count}} departamentos activos debajo. El historial se conserva.",
+    "question_other": "También se desactivan {{count}} departamentos activos debajo. El historial se conserva.",
+    "deactivateTitle": "Desactivar {{name}}"
+  },
+  "teams": {
+    "title": "Equipos",
+    "add": "Añadir un equipo",
+    "search": "Buscar por nombre",
+    "none": "Ningún equipo coincide con estos filtros.",
+    "team": "Equipo",
+    "leader": "Responsable",
+    "leaderHelp": "Un miembro del equipo. El título no concede ningún permiso adicional.",
+    "leaderTitle": "Responsable de {{name}}",
+    "chooseLeader": "Elegir responsable",
+    "noLeader": "Sin responsable",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "question": "El equipo no recibe trabajo nuevo. Sus miembros y su historial se conservan."
+  },
+  "people": {
+    "members": "Miembros",
+    "membersOf": "Miembros de {{name}}",
+    "noMembers": "Sin miembros",
+    "search": "Buscar una persona",
+    "found": "Personas disponibles",
+    "none": "Ninguna persona coincide con esta búsqueda.",
+    "add": "Añadir a {{name}}",
+    "remove": "Quitar a {{name}}",
+    "choose": "Elegir a {{name}}",
+    "nobody": "Nadie",
+    "closed": "Acceso cerrado",
+    "actionsFor": "Acciones para {{name}}"
+  },
   "unsaved": {
     "title": "¿Salir sin guardar?",
     "text": "Se perderán los cambios de esta página.",
@@ -420,6 +473,13 @@
     "request_rejected": "El servidor ha rechazado la solicitud.",
     "server_error": "El servidor tiene un problema. Inténtelo más tarde.",
     "validation_failed": "Revise los campos marcados.",
-    "version_conflict": "Otra persona ha cambiado esto mientras tanto."
+    "version_conflict": "Otra persona ha cambiado esto mientras tanto.",
+    "department_code_taken": "Este código ya está en uso.",
+    "department_cycle": "Un departamento no puede estar debajo de sí mismo.",
+    "department_inactive": "Este departamento o el superior está inactivo. Actívelo primero.",
+    "team_inactive": "Este equipo está inactivo. Actívelo primero.",
+    "team_leader_not_member": "El responsable debe ser miembro del equipo.",
+    "team_name_taken": "Un equipo de este sitio ya tiene este nombre.",
+    "team_site_inactive": "El sitio está inactivo. Actívelo primero."
   }
 }

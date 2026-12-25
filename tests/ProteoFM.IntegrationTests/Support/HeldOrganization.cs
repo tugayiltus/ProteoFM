@@ -1,0 +1,71 @@
+using Npgsql;
+
+namespace ProteoFM.IntegrationTests.Support;
+
+/// <summary>Holds the row of an organization, so that a request that needs it has to wait.</summary>
+public sealed class HeldOrganization : IAsyncDisposable
+{
+    private readonly NpgsqlConnection connection;
+    private readonly NpgsqlTransaction transaction;
+    private readonly TestOrganization organization;
+
+    private HeldOrganization(NpgsqlConnection connection, NpgsqlTransaction transaction, TestOrganization organization)
+    {
+        this.connection = connection;
+        this.transaction = transaction;
+        this.organization = organization;
+    }
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public static async Task<HeldOrganization> HoldAsync(DatabaseFixture database, TestOrganization organization)
+    {
+        ArgumentNullException.ThrowIfNull(database);
+        ArgumentNullException.ThrowIfNull(organization);
+        var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+        var held = new HeldOrganization(connection, await connection.BeginTransactionAsync(Token), organization);
+        await held.ExecuteAsync("SELECT 1 FROM platform.tenants WHERE id = $1 FOR NO KEY UPDATE", organization.Id);
+        return held;
+    }
+
+    /// <summary>Waits until a request is blocked, takes every role from the person and lets the request go on.</summary>
+    public async Task EndRolesAsync(string email)
+    {
+        await WaitForBlockedRequestAsync();
+        await ExecuteAsync(
+            "DELETE FROM identity.role_assignments a USING identity.memberships m, identity.users u "
+            + "WHERE a.membership_id = m.id AND m.user_id = u.id AND a.tenant_id = $1 AND u.email = $2",
+            organization.Id, email);
+        await transaction.CommitAsync(Token);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await transaction.DisposeAsync();
+        await connection.DisposeAsync();
+    }
+
+    private async Task ExecuteAsync(string sql, params object[] values)
+    {
+        await using var command = new NpgsqlCommand(sql, connection);
+        foreach (var value in values)
+        {
+            command.Parameters.Add(new NpgsqlParameter { Value = value });
+        }
+
+        await command.ExecuteNonQueryAsync(Token);
+    }
+
+    private async Task WaitForBlockedRequestAsync()
+    {
+        await using var command = new NpgsqlCommand(
+            "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))",
+            connection);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        limit.CancelAfter(TimeSpan.FromSeconds(20));
+        while (!(bool)(await command.ExecuteScalarAsync(limit.Token))!)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(50), limit.Token);
+        }
+    }
+}

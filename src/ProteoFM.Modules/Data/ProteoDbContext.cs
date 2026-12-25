@@ -18,6 +18,14 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<LocationNode> LocationNodes => Set<LocationNode>();
 
+    public DbSet<Department> Departments => Set<Department>();
+
+    public DbSet<DepartmentMember> DepartmentMembers => Set<DepartmentMember>();
+
+    public DbSet<Team> Teams => Set<Team>();
+
+    public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
+
     public DbSet<User> Users => Set<User>();
 
     public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
@@ -64,6 +72,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Facility>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Location>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<LocationNode>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Department>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<DepartmentMember>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Team>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<TeamMember>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProviderDomain>().HasQueryFilter(row => row.TenantId == TenantId);

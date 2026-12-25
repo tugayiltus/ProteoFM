@@ -1,22 +1,14 @@
-import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
-import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
-import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout';
 import { MultiSelector } from '@astryxdesign/core/MultiSelector';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
-import { isConflict } from '../../api/queries';
 import { isAllowed, isAllowedIn } from '../../api/session';
-import { ProblemBanner } from '../../shell/ProblemBanner';
-import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { EditDialog } from '../../shell/EditDialog';
 import { useSignedIn } from '../../shell/useSignedIn';
 import type { LocationItem } from '../locations/locations';
 import { SITE_ROLES, useRefreshMembers, type Grant, type MemberItem, type SiteRole } from './members';
-
-const DIALOG_WIDTH = 560;
 
 type Choice = Record<SiteRole, string[]>;
 
@@ -60,59 +52,41 @@ export function RolesDialog({ member, locations, onClose }: Props) {
     },
   });
   const isChanged = isAdministrator !== wasAdministrator || SITE_ROLES.some((role) => !isSame(choice[role], first[role]));
-  const reload = () => {
-    void refresh();
-    onClose();
-  };
   const given = new Set(start.grants.map(({ facilityId }) => facilityId));
   const options = locations
     .filter(({ id, kind, isActive }) => kind === 'Facility' && (isActive || given.has(id)) && isAllowedIn(account, 'AssignRoles', id))
     .map(({ id, name }) => ({ value: id, label: name }));
   return (
-    // Escape must not throw a choice away. The purpose "required" would do that too, but it turns the form into an alert.
-    <Dialog isOpen onOpenChange={() => !isChanged && onClose()} width={DIALOG_WIDTH} purpose="form">
-      <UnsavedChanges isUnsaved={isChanged && !save.isPending && !save.isSuccess} />
-      <Layout
-        header={<DialogHeader title={t('members.editTitle', { name: start.displayName })} subtitle={t('members.editHelp')} />}
-        content={(
-          <LayoutContent>
-            <VStack gap={4}>
-              <ProblemBanner
-                error={save.error}
-                endContent={isConflict(save.error) ? <Button label={t('common.reload')} onClick={reload} /> : undefined}
-              />
-              {isAllowed(account, 'AssignRoles') && (
-                <CheckboxInput
-                  label={t('members.OrgAdmin')}
-                  description={t('members.OrgAdminHelp')}
-                  value={isAdministrator}
-                  onChange={setIsAdministrator}
-                />
-              )}
-              {SITE_ROLES.map((role) => (
-                <MultiSelector
-                  key={role}
-                  label={t(`members.${role}`)}
-                  description={t(`members.${role}Help`)}
-                  placeholder={t('members.choose')}
-                  options={options}
-                  value={choice[role]}
-                  onChange={(sites) => setChoice((current) => ({ ...current, [role]: sites }))}
-                  triggerDisplay="labels"
-                />
-              ))}
-            </VStack>
-          </LayoutContent>
-        )}
-        footer={(
-          <LayoutFooter hasDivider>
-            <HStack gap={2} hAlign="end">
-              <Button label={t('common.cancel')} onClick={onClose} />
-              <Button label={t('common.save')} variant="primary" isLoading={save.isPending} onClick={() => save.mutate()} />
-            </HStack>
-          </LayoutFooter>
-        )}
-      />
-    </Dialog>
+    <EditDialog
+      title={t('members.editTitle', { name: start.displayName })}
+      subtitle={t('members.editHelp')}
+      error={save.error}
+      isUnsaved={isChanged && !save.isPending && !save.isSuccess}
+      isSaving={save.isPending}
+      onSave={() => save.mutate()}
+      onReload={() => void refresh()}
+      onClose={onClose}
+    >
+      {isAllowed(account, 'AssignRoles') && (
+        <CheckboxInput
+          label={t('members.OrgAdmin')}
+          description={t('members.OrgAdminHelp')}
+          value={isAdministrator}
+          onChange={setIsAdministrator}
+        />
+      )}
+      {SITE_ROLES.map((role) => (
+        <MultiSelector
+          key={role}
+          label={t(`members.${role}`)}
+          description={t(`members.${role}Help`)}
+          placeholder={t('members.choose')}
+          options={options}
+          value={choice[role]}
+          onChange={(sites) => setChoice((current) => ({ ...current, [role]: sites }))}
+          triggerDisplay="labels"
+        />
+      ))}
+    </EditDialog>
   );
 }

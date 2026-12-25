@@ -14,7 +14,9 @@
     "never": "Never",
     "skip": "Skip to content",
     "saved": "Your changes are saved.",
-    "reload": "Load the current version"
+    "reload": "Load the current version",
+    "add": "Add",
+    "choose": "Choose"
   },
   "language": {
     "label": "Language",
@@ -63,7 +65,9 @@
     "authentication": "Sign-in connections",
     "locations": "Locations",
     "members": "Members",
-    "roles": "Roles"
+    "roles": "Roles",
+    "departments": "Departments",
+    "teams": "Teams"
   },
   "home": {
     "title": "Overview",
@@ -359,6 +363,54 @@
     "RequesterHelp": "Reports problems and follows the own requests.",
     "choose": "Choose sites"
   },
+  "departments": {
+    "title": "Departments",
+    "add": "Add a department",
+    "edit": "Edit",
+    "editTitle": "Edit {{name}}",
+    "search": "Search by name or code",
+    "none": "No department matches these filters.",
+    "department": "Department",
+    "parent": "Belongs to",
+    "noParent": "No department above",
+    "manager": "Manager",
+    "managerHelp": "The title gives no additional right.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "question_zero": "There is no active department below it. The history stays.",
+    "question_one": "{{count}} active department below it is deactivated as well. The history stays.",
+    "question_other": "{{count}} active departments below it are deactivated as well. The history stays.",
+    "deactivateTitle": "Deactivate {{name}}"
+  },
+  "teams": {
+    "title": "Teams",
+    "add": "Add a team",
+    "search": "Search by name",
+    "none": "No team matches these filters.",
+    "team": "Team",
+    "leader": "Leader",
+    "leaderHelp": "A member of the team. The title gives no additional right.",
+    "leaderTitle": "Leader of {{name}}",
+    "chooseLeader": "Choose the leader",
+    "noLeader": "No leader",
+    "active": "Active",
+    "inactive": "Inactive",
+    "question": "The team gets no new work. Its members and its history stay."
+  },
+  "people": {
+    "members": "Members",
+    "membersOf": "Members of {{name}}",
+    "noMembers": "No members",
+    "search": "Search for a person",
+    "found": "People to choose from",
+    "none": "No person matches this search.",
+    "add": "Add {{name}}",
+    "remove": "Remove {{name}}",
+    "choose": "Choose {{name}}",
+    "nobody": "Nobody",
+    "closed": "Access closed",
+    "actionsFor": "Actions for {{name}}"
+  },
   "unsaved": {
     "title": "Leave without saving?",
     "text": "Your changes on this page will be lost.",
@@ -416,6 +468,13 @@
     "request_rejected": "The server has refused the request.",
     "server_error": "The server has a problem. Try again later.",
     "validation_failed": "Check the marked fields.",
-    "version_conflict": "Someone else has changed this in the meantime."
+    "version_conflict": "Someone else has changed this in the meantime.",
+    "department_code_taken": "This code is already in use.",
+    "department_cycle": "A department cannot be below itself.",
+    "department_inactive": "This department or the one above is inactive. Activate it first.",
+    "team_inactive": "This team is inactive. Activate it first.",
+    "team_leader_not_member": "The leader has to be a member of the team.",
+    "team_name_taken": "A team of this site already has this name.",
+    "team_site_inactive": "The site is inactive. Activate it first."
   }
 }

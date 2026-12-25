@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -224,21 +223,12 @@ public sealed class MemberTests(DatabaseFixture database) : IDisposable
         await organization.AddMemberAsync(second, Role.OrgAdmin);
         using var admin = await api.SignInAsync(organization, second);
         var member = await FindAsync(admin, organization, email);
-        await using var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
-        await using var transaction = await connection.BeginTransactionAsync(Token);
-        await ExecuteAsync(
-            connection, "SELECT 1 FROM platform.tenants WHERE id = $1 FOR NO KEY UPDATE", organization.Id);
+        await using var held = await HeldOrganization.HoldAsync(database, organization);
 
         var request = action == "roles"
             ? SetRolesAsync(admin, organization, member, [("Planner", organization.FacilityId)])
             : SwitchAsync(admin, organization, member, action);
-        await WaitForBlockedRequestAsync(connection);
-        await ExecuteAsync(
-            connection,
-            "DELETE FROM identity.role_assignments a USING identity.memberships m, identity.users u "
-            + "WHERE a.membership_id = m.id AND m.user_id = u.id AND a.tenant_id = $1 AND u.email = $2",
-            organization.Id, second);
-        await transaction.CommitAsync(Token);
+        await held.EndRolesAsync(second);
         using var refused = await request;
 
         Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), await ReadAsync(refused));
@@ -247,31 +237,6 @@ public sealed class MemberTests(DatabaseFixture database) : IDisposable
     public void Dispose() => Directory.Delete(keys, recursive: true);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
-
-    private static async Task ExecuteAsync(NpgsqlConnection connection, string sql, params object[] values)
-    {
-        await using var command = new NpgsqlCommand(sql, connection);
-        foreach (var value in values)
-        {
-            command.Parameters.Add(new NpgsqlParameter { Value = value });
-        }
-
-        await command.ExecuteNonQueryAsync(Token);
-    }
-
-    /// <summary>Waits until a request stands behind the lock that this connection holds.</summary>
-    private static async Task WaitForBlockedRequestAsync(NpgsqlConnection connection)
-    {
-        await using var command = new NpgsqlCommand(
-            "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))",
-            connection);
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
-        limit.CancelAfter(TimeSpan.FromSeconds(20));
-        while (!(bool)(await command.ExecuteScalarAsync(limit.Token))!)
-        {
-            await Task.Delay(TimeSpan.FromMilliseconds(50), limit.Token);
-        }
-    }
 
     private static string Path(TestOrganization organization) => $"/api/v1/orgs/{organization.Id}/members";
 
