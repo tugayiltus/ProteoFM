@@ -25,6 +25,9 @@ public sealed class WorkOrder : ITenantOwned
     /// <summary>True when somebody asked for it in the portal. It stays true after the approval.</summary>
     public required bool IsRequest { get; init; }
 
+    /// <summary>The source, when a rule made this work.</summary>
+    public Guid? RecursFromId { get; init; }
+
     public required WorkOrderStatus Status { get; set; }
 
     public required Guid FacilityId { get; init; }

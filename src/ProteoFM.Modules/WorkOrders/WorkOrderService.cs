@@ -34,7 +34,7 @@ public sealed record WorkOrderCancellation([property: JsonRequired] int Version,
 public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
-    WorkTimer timer, SlaClock slaClock, TimeProvider clock)
+    WorkTimer timer, SlaClock slaClock, RecurrenceService recurrences, TimeProvider clock)
 {
     private const int LongestEstimate = 7 * 24 * 60;
 
@@ -180,6 +180,7 @@ public sealed class WorkOrderService(
 
             await change(row, token);
             await slaClock.FollowAsync(row, token);
+            await recurrences.FollowAsync(row, token);
             row.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);

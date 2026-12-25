@@ -127,6 +127,7 @@ organization.MapWorkTypes();
 organization.MapRequests();
 organization.MapApprovals();
 organization.MapWorkOrders();
+organization.MapWorkOrderRecurrence();
 api.MapLabels(organization);
 organization.MapFiles();
 organization.MapSettings();

@@ -76,7 +76,7 @@ public static class WorkingTime
     /// A local time that is skipped in spring becomes the end of the gap. One that comes twice in autumn is the
     /// first of the two, for the beginning and for the end of a period, so that periods never overlap.
     /// </summary>
-    private static DateTimeOffset ToUtc(DateOnly day, int minute, TimeZoneInfo zone)
+    internal static DateTimeOffset ToUtc(DateOnly day, int minute, TimeZoneInfo zone)
     {
         var local = day.ToDateTime(TimeOnly.MinValue).AddMinutes(minute);
         while (zone.IsInvalidTime(local))

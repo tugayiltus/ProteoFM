@@ -437,4 +437,29 @@ internal static class RowLevelSecurity
         GRANT SELECT, UPDATE (priority, response_due_at, responded_at, resolution_due_at, paused_at, paused_time,
             ended_at, outcome) ON org.sla_periods TO proteofm_worker;
         """;
+
+    /// <summary>
+    /// A version that no longer counts stays as it is. The worker reads the due rules of every organization, and makes
+    /// the work inside the organization of the rule.
+    /// </summary>
+    public const string Recurrence =
+        """
+        ALTER TABLE org.work_order_recurrences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_recurrences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_recurrences
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_rules_in_force_change ON org.work_order_recurrences AS RESTRICTIVE FOR UPDATE
+            USING (ended_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.work_order_recurrences FOR SELECT TO proteofm_worker
+            USING (next_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (latest_id, next_on, next_at, ended_at, outcome)
+            ON org.work_order_recurrences TO proteofm_api;
+        GRANT SELECT, UPDATE (latest_id, next_on, next_at, ended_at, outcome)
+            ON org.work_order_recurrences TO proteofm_worker;
+
+        GRANT INSERT ON org.work_orders, org.sla_periods TO proteofm_worker;
+        GRANT SELECT, INSERT, UPDATE (last) ON org.work_order_counters TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, is_active) ON org.locations, org.assets, org.teams, org.departments
+            TO proteofm_worker;
+        """;
 }

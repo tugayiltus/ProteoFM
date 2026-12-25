@@ -1,0 +1,469 @@
+using System.Net;
+using System.Text.Json;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.IntegrationTests;
+
+/// <summary>Runs alone, because the sweep takes the due rules of every organization.</summary>
+[Collection(nameof(RunsAlone))]
+public sealed class RecurrenceTests(DatabaseFixture database) : IAsyncLifetime
+{
+    private const int Morning = 360;
+    private const string TechnicianName = "tech";
+
+    private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
+    private ApiHost api = null!;
+    private TestOrganization organization = null!;
+    private OrganizationClient admin = null!;
+    private OrganizationClient technician = null!;
+    private Guid member;
+    private Guid workType;
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    private string TechnicianEmail => $"{TechnicianName}@{organization.Slug}.test";
+
+    private DateTimeOffset Today => new(api.Clock.GetUtcNow().Date, TimeSpan.Zero);
+
+    public async ValueTask InitializeAsync()
+    {
+        api = new ApiHost(database, keys);
+        organization = await TestOrganization.CreateAsync(database);
+        await organization.AddMemberAsync(TechnicianEmail, Role.Technician);
+        await SignInAsync();
+        workType = (Guid)(await organization.ExecuteAsync(
+            "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'corrective'", organization.Id))!;
+        member = await admin.MemberAsync(TechnicianEmail);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await api.DisposeAsync();
+        Directory.Delete(keys, recursive: true);
+    }
+
+    [Fact]
+    public async Task ARuleByCalendarMakesWorkOnItsDayWhateverHappensToTheEarlierWork()
+    {
+        var source = await CreateAsync();
+        var set = await SetAsync(source, ByCalendar());
+
+        Assert.Equal(HttpStatusCode.OK, set.Status);
+        Assert.Equal(1, set.Version);
+        Assert.Equal(Today.AddDays(1).AddMinutes(Morning), set.Body.GetProperty("nextAt").GetDateTimeOffset());
+        await SweepAsync();
+        Assert.Empty(await MadeFromAsync(source));
+
+        await GoToAsync(Today.AddDays(1).AddMinutes(Morning));
+        await SweepAsync();
+        await SweepAsync();
+
+        var made = Assert.Single(await MadeFromAsync(source));
+        var work = await admin.ReadAsync($"work-orders/{made}");
+        Assert.Equal("Assigned", work.GetProperty("status").GetString());
+        Assert.Equal("Pump", work.GetProperty("title").GetString());
+        Assert.Equal("What has to be done.", work.GetProperty("description").GetString());
+        Assert.Equal("High", work.GetProperty("priority").GetString());
+        Assert.Equal(45, work.GetProperty("estimateMinutes").GetInt32());
+        Assert.Equal(JsonValueKind.Null, work.GetProperty("dueAt").ValueKind);
+        var rule = await ReadAsync(source);
+        Assert.Equal(Today.AddDays(1).AddMinutes(Morning), rule.GetProperty("nextAt").GetDateTimeOffset());
+        Assert.Equal(made, rule.GetProperty("latestId").GetGuid());
+        Assert.Equal(1L, await CountAsync(
+            "SELECT count(*) FROM platform.audit_events WHERE subject_id = $1 AND actor_user_id IS NULL "
+            + "AND action = 'work_order.recurred'", made));
+    }
+
+    [Fact]
+    public async Task ARuleByClosingWaitsForTheClosing()
+    {
+        var source = await CreateAsync();
+        Assert.Equal(
+            JsonValueKind.Null, (await SetAsync(source, ByClosing())).Body.GetProperty("nextAt").ValueKind);
+        await GoToAsync(Today.AddDays(5));
+        await SweepAsync();
+        Assert.Empty(await MadeFromAsync(source));
+
+        await CloseAsync(source);
+
+        var next = (await ReadAsync(source)).GetProperty("nextAt").GetDateTimeOffset();
+        Assert.Equal(Today.AddDays(2), next);
+        await GoToAsync(next);
+        await SweepAsync();
+        var made = Assert.Single(await MadeFromAsync(source));
+
+        // Only the closing of the latest work counts.
+        await GoToAsync(Today.AddDays(9));
+        await SweepAsync();
+        Assert.Single(await MadeFromAsync(source));
+        await CloseAsync(made);
+        await GoToAsync(Today.AddDays(2));
+        await SweepAsync();
+        Assert.Equal(2, (await MadeFromAsync(source)).Count);
+    }
+
+    [Fact]
+    public async Task ReopeningAndCancellingReachARuleByClosing()
+    {
+        var source = await CreateAsync();
+        await SetAsync(source, ByClosing());
+        await CloseAsync(source);
+        await MoveAsync(admin, source, "reopen", version => new { version, reason = "It leaks again." });
+
+        Assert.Equal(JsonValueKind.Null, (await ReadAsync(source)).GetProperty("nextAt").ValueKind);
+
+        await MoveAsync(admin, source, "cancel", version => new { version, reason = "Gone." });
+        Assert.Equal("Finished", (await ReadAsync(source)).GetProperty("outcome").GetString());
+    }
+
+    [Fact]
+    public async Task ARuleByCalendarGoesOnAfterACancelledWork()
+    {
+        var source = await CreateAsync();
+        await SetAsync(source, ByCalendar());
+        await MoveAsync(admin, source, "cancel", version => new { version, reason = "Not today." });
+
+        await GoToAsync(Today.AddDays(1).AddMinutes(Morning));
+        await SweepAsync();
+
+        Assert.Single(await MadeFromAsync(source));
+    }
+
+    [Fact]
+    public async Task ThreeMissedDaysGiveOnePieceOfWork()
+    {
+        var source = await CreateAsync();
+        await SetAsync(source, ByCalendar());
+
+        await GoToAsync(Today.AddDays(3).AddMinutes(Morning + 1));
+        await SweepAsync();
+        await SweepAsync();
+
+        Assert.Single(await MadeFromAsync(source));
+        Assert.Equal(
+            Today.AddDays(1).AddMinutes(Morning),
+            (await ReadAsync(source)).GetProperty("nextAt").GetDateTimeOffset());
+    }
+
+    [Fact]
+    public async Task TwoWorkersMakeOnePieceOfWork()
+    {
+        var sources = new List<Guid>();
+        for (var number = 0; number < 12; number++)
+        {
+            sources.Add(await CreateAsync());
+            await SetAsync(sources[^1], ByCalendar());
+        }
+
+        await GoToAsync(Today.AddDays(1).AddMinutes(Morning));
+        await Task.WhenAll(SweepAsync(), SweepAsync());
+        await SweepAsync();
+
+        foreach (var source in sources)
+        {
+            Assert.Single(await MadeFromAsync(source));
+        }
+    }
+
+    [Theory]
+    [InlineData("every", 0, 360, "every")]
+    [InlineData("every", 366, 360, "every")]
+    [InlineData("Calendar", 1, null, "localMinute")]
+    [InlineData("Calendar", 1, -1, "localMinute")]
+    [InlineData("Calendar", 1, 1440, "localMinute")]
+    [InlineData("Closing", 1, 360, "localMinute")]
+    public async Task WrongRulesAreRefused(string mode, int every, int? localMinute, string field)
+    {
+        var source = await CreateAsync();
+
+        var answer = await admin.PutAsync($"work-orders/{source}/recurrence", new
+        {
+            version = 0,
+            mode = mode == "every" ? "Calendar" : mode,
+            unit = "Day",
+            every,
+            localMinute,
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, answer.Status);
+        Assert.Equal([field], answer.Fields);
+        Assert.Equal(0, (await ReadAsync(source)).GetProperty("version").GetInt32());
+    }
+
+    [Fact]
+    public async Task TheLimitsAreAllowed()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await SetAsync(await CreateAsync(), ByCalendar(every: 365, minute: 1439))).Status);
+        Assert.Equal(HttpStatusCode.OK, (await SetAsync(await CreateAsync(), ByCalendar(every: 1, minute: 0))).Status);
+    }
+
+    [Fact]
+    public async Task ARuleEndsAfterItsLastDay()
+    {
+        var source = await CreateAsync();
+        var early = await SetAsync(source, ByCalendar(endsOn: Today));
+        Assert.Equal((HttpStatusCode.BadRequest, "endsOn"), (early.Status, Assert.Single(early.Fields)));
+        await SetAsync(source, ByCalendar(endsOn: Today.AddDays(1)));
+
+        await GoToAsync(Today.AddDays(4));
+        await SweepAsync();
+        await GoToAsync(Today.AddDays(2));
+        await SweepAsync();
+
+        Assert.Single(await MadeFromAsync(source));
+        var rule = await ReadAsync(source);
+        Assert.Equal("Finished", rule.GetProperty("outcome").GetString());
+        Assert.Equal(JsonValueKind.Null, rule.GetProperty("nextAt").ValueKind);
+    }
+
+    [Fact]
+    public async Task AStoppedRuleMakesNothingAndCanBeSetAgain()
+    {
+        var source = await CreateAsync();
+        await SetAsync(source, ByCalendar());
+
+        Assert.Equal(
+            (HttpStatusCode.Conflict, "version.conflict"),
+            (await admin.PostAsync($"work-orders/{source}/recurrence/stop", new { version = 2 })).Refusal);
+        var stopped = await admin.PostAsync($"work-orders/{source}/recurrence/stop", new { version = 1 });
+
+        Assert.Equal("Stopped", stopped.Body.GetProperty("outcome").GetString());
+        Assert.Equal(
+            (HttpStatusCode.Conflict, "work_order.wrong_status"),
+            (await admin.PostAsync($"work-orders/{source}/recurrence/stop", new { version = 1 })).Refusal);
+        await GoToAsync(Today.AddDays(2));
+        await SweepAsync();
+        Assert.Empty(await MadeFromAsync(source));
+        Assert.Equal(2, (await SetAsync(source, ByCalendar(), 1)).Version);
+    }
+
+    [Fact]
+    public async Task AChangedRuleIsANewVersion()
+    {
+        var source = await CreateAsync();
+        await SetAsync(source, ByCalendar());
+        var before = await VersionOneAsync(source);
+
+        Assert.Equal((HttpStatusCode.Conflict, "version.conflict"), (await SetAsync(source, ByCalendar(every: 2))).Refusal);
+        var changed = await SetAsync(source, ByCalendar(every: 2), 1);
+
+        Assert.Equal(2, changed.Version);
+        Assert.Equal(
+            Today.AddDays(2).AddMinutes(Morning), changed.Body.GetProperty("nextAt").GetDateTimeOffset());
+        Assert.Equal(before, await VersionOneAsync(source));
+        Assert.Equal(1L, await CountAsync(
+            "SELECT count(*) FROM org.work_order_recurrences WHERE source_id = $1 AND number = 1 AND outcome = 'Replaced'",
+            source));
+        await GoToAsync(Today.AddDays(1).AddMinutes(Morning));
+        await SweepAsync();
+        Assert.Empty(await MadeFromAsync(source));
+    }
+
+    [Fact]
+    public async Task EveryPieceOfWorkLeadsToTheSameRule()
+    {
+        var source = await CreateAsync();
+        await SetAsync(source, ByCalendar());
+        await GoToAsync(Today.AddDays(1).AddMinutes(Morning));
+        await SweepAsync();
+        var made = Assert.Single(await MadeFromAsync(source));
+
+        var changed = await SetAsync(made, ByCalendar(every: 7), 1);
+
+        Assert.Equal((source, 2), (changed.Body.GetProperty("sourceId").GetGuid(), changed.Version));
+        Assert.Equal(1L, await CountAsync(
+            "SELECT count(*) FROM org.work_order_recurrences WHERE tenant_id = $1 AND ended_at IS NULL", organization.Id));
+    }
+
+    [Fact]
+    public async Task OnlyAPlannerSetsARuleAndOnlyForWorkThatExists()
+    {
+        var source = await CreateAsync();
+        Assert.Equal(HttpStatusCode.Forbidden, (await SetAsync(source, ByCalendar(), person: technician)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await technician.GetAsync($"work-orders/{source}/recurrence")).Status);
+        Assert.Equal(HttpStatusCode.NotFound, (await SetAsync(Guid.NewGuid(), ByCalendar())).Status);
+
+        await MoveAsync(admin, source, "cancel", version => new { version, reason = "Gone." });
+        Assert.Equal((HttpStatusCode.Conflict, "work_order.wrong_status"), (await SetAsync(source, ByCalendar())).Refusal);
+    }
+
+    [Fact]
+    public async Task ThePersonWhoLeftGetsNoNewWork()
+    {
+        var source = await CreateAsync();
+        await SetAsync(source, ByCalendar());
+        await organization.DeactivateMemberAsync(TechnicianEmail);
+
+        await GoToAsync(Today.AddDays(1).AddMinutes(Morning), signIn: false);
+        await SweepAsync();
+
+        var made = Assert.Single(await MadeFromAsync(source));
+        Assert.Equal(1L, await CountAsync(
+            "SELECT count(*) FROM org.work_orders WHERE id = $1 AND status = 'Open' AND assignee_id IS NULL", made));
+    }
+
+    [Fact]
+    public async Task ARuleEndsWhenItsSiteIsClosed()
+    {
+        var source = await CreateAsync();
+        await SetAsync(source, ByCalendar());
+        await organization.ExecuteAsync("UPDATE org.facilities SET is_active = false WHERE id = $1", organization.FacilityId);
+
+        await GoToAsync(Today.AddDays(1).AddMinutes(Morning));
+        await SweepAsync();
+
+        Assert.Empty(await MadeFromAsync(source));
+        Assert.Equal("Finished", (await ReadAsync(source)).GetProperty("outcome").GetString());
+    }
+
+    [Fact]
+    public async Task NewWorkStartsItsClock()
+    {
+        await PublishPolicyAsync();
+        var source = await CreateAsync();
+        await SetAsync(source, ByCalendar());
+
+        await GoToAsync(Today.AddDays(1).AddMinutes(Morning));
+        await SweepAsync();
+
+        var made = Assert.Single(await MadeFromAsync(source));
+        Assert.Equal(1L, await CountAsync(
+            "SELECT count(*) FROM org.sla_periods WHERE work_order_id = $1 AND resolution_due_at IS NOT NULL", made));
+    }
+
+    [Fact]
+    public async Task TheWorkerSeesOnlyWaitingRulesOfOtherOrganizations()
+    {
+        await SetAsync(await CreateAsync(), ByClosing());
+        await SetAsync(await CreateAsync(), ByCalendar());
+        await using var source = Npgsql.NpgsqlDataSource.Create(database.WorkerConnection);
+        await using var command = source.CreateCommand(
+            "SELECT count(*) FILTER (WHERE next_at IS NOT NULL), count(*) FILTER (WHERE next_at IS NULL) "
+            + "FROM org.work_order_recurrences");
+
+        await using var reader = await command.ExecuteReaderAsync(Token);
+
+        Assert.True(await reader.ReadAsync(Token));
+        Assert.True(reader.GetInt64(0) >= 1);
+        Assert.Equal(0, reader.GetInt64(1));
+    }
+
+    private static RuleBody ByCalendar(int every = 1, int minute = Morning, DateTimeOffset? endsOn = null) => new(
+        "Calendar", every, minute, endsOn is { } day ? DateOnly.FromDateTime(day.UtcDateTime) : null);
+
+    private static RuleBody ByClosing() => new("Closing", 2, null, null);
+
+    private Task<Answer> SetAsync(Guid id, RuleBody rule, int version = 0, OrganizationClient? person = null) =>
+        (person ?? admin).PutAsync($"work-orders/{id}/recurrence", new
+        {
+            version,
+            mode = rule.Mode,
+            unit = "Day",
+            every = rule.Every,
+            localMinute = rule.LocalMinute,
+            endsOn = rule.EndsOn,
+        });
+
+    private Task<JsonElement> ReadAsync(Guid id) => admin.ReadAsync($"work-orders/{id}/recurrence");
+
+    private async Task<long> CountAsync(string sql, Guid id) => (long)(await organization.ExecuteAsync(sql, id))!;
+
+    private async Task<string> VersionOneAsync(Guid source) => (string)(await organization.ExecuteAsync(
+        "SELECT concat_ws(' ', mode, unit, every, local_minute, ends_on, anchor_on, created_by, created_at) "
+        + "FROM org.work_order_recurrences WHERE source_id = $1 AND number = 1", source))!;
+
+    private async Task<IReadOnlyList<Guid>> MadeFromAsync(Guid source) => (Guid[])(await organization.ExecuteAsync(
+        "SELECT coalesce(array_agg(id ORDER BY created_at), '{}') FROM org.work_orders WHERE recurs_from_id = $1",
+        source))!;
+
+    /// <summary>Sessions do not last that long, so the people sign in again.</summary>
+    private async Task GoToAsync(DateTimeOffset time, bool signIn = true)
+    {
+        api.Clock.Advance(time - api.Clock.GetUtcNow());
+        if (signIn)
+        {
+            await SignInAsync();
+        }
+    }
+
+    private async Task SignInAsync()
+    {
+        admin = new OrganizationClient(await api.SignInAsync(organization), organization);
+        technician = new OrganizationClient(await api.SignInAsync(organization, TechnicianEmail), organization);
+    }
+
+    private async Task CloseAsync(Guid id)
+    {
+        await MoveAsync(technician, id, "start", version => new { version });
+        await MoveAsync(technician, id, "submit", version => new { version, solution = "New seal." });
+        await MoveAsync(admin, id, "close", version => new { version });
+    }
+
+    private async Task MoveAsync(OrganizationClient person, Guid id, string step, Func<int, object> body)
+    {
+        var version = (int)(await organization.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", id))!;
+        Assert.Equal(HttpStatusCode.OK, (await person.PostAsync($"work-orders/{id}/{step}", body(version))).Status);
+    }
+
+    private async Task<Guid> CreateAsync()
+    {
+        var created = await admin.PostAsync("work-orders", new
+        {
+            facilityId = organization.FacilityId,
+            workTypeId = workType,
+            priority = "High",
+            title = "Pump",
+            description = "What has to be done.",
+            dueAt = api.Clock.GetUtcNow(),
+            estimateMinutes = 45,
+            assignment = new { assigneeId = member },
+        });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        return created.Id;
+    }
+
+    private async Task PublishPolicyAsync()
+    {
+        var calendar = (await admin.PostAsync("sla/calendars", new
+        {
+            name = "Always",
+            timeZone = "UTC",
+            hours = Enum.GetNames<DayOfWeek>().Select(day => new { day, fromMinute = 0, toMinute = 1440 }),
+            holidays = Array.Empty<string>(),
+        })).Id;
+        await admin.PostAsync($"sla/calendars/{calendar}/publish", new { version = 1 });
+        var policy = (await admin.PostAsync("sla/policies", new
+        {
+            calendarSeriesId = calendar,
+            targets = new[] { new { priority = "High", responseMinutes = 30, resolutionMinutes = 120 } },
+            pausingReasons = Array.Empty<string>(),
+        })).Id;
+        Assert.Equal(
+            HttpStatusCode.OK, (await admin.PostAsync($"sla/policies/{policy}/publish", new { version = 1 })).Status);
+    }
+
+    private async Task SweepAsync()
+    {
+        await using var worker = new ServiceCollection()
+            .AddSingleton<IConfiguration>(
+                new ConfigurationBuilder().AddInMemoryCollection(database.WorkerSettings).Build())
+            .AddLogging()
+            .AddSingleton<TimeProvider>(api.Clock)
+            .AddProteoModules()
+            .AddFileStorage()
+            .AddDueSweep()
+            .BuildServiceProvider(validateScopes: true);
+        using var logs = new LogRecorder();
+        logs.Listen(worker);
+        await worker.GetRequiredService<RecurrenceSweep>().RunAsync(Token);
+        var failures = logs.Lines.Where(line => line.Contains("could not be repeated", StringComparison.Ordinal)).ToList();
+        Assert.True(failures.Count == 0, string.Join('\n', failures));
+    }
+
+    private sealed record RuleBody(string Mode, int Every, int? LocalMinute, DateOnly? EndsOn);
+}

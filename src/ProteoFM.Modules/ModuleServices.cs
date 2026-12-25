@@ -147,6 +147,7 @@ public static class ModuleServices
             .AddScoped<WorkTimer>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
             .AddScoped<ExecutionService>()
+            .AddScoped<RecurrenceService>()
             .AddScoped<WorkOrderService>()
             .AddScoped<AssignmentService>()
             .AddScoped<BulkService>()
@@ -165,7 +166,8 @@ public static class ModuleServices
 
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
-        services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>();
+        services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
+            .AddScoped<WorkOrderNumbers>().AddSingleton<RecurrenceSweep>();
 
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
