@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NORTH } from '../test/people';
-import { CAN, COMMENTS, ECE, LATE, PUMP_CHECK } from '../test/workOrders';
+import { CAN, COMMENTS, ECE, FORTNIGHTLY, LATE, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const ONE = `/orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}`;
@@ -69,4 +69,36 @@ test('on a phone the PDF is sent by mail', async ({ page }) => {
   await expect(page.getByText('The PDF is on its way by mail to 1 person.')).toBeVisible();
   expect(api.sent(mail)).toEqual([{ recipientIds: [CAN.id] }]);
   await expect(opener).toBeFocused();
+});
+
+test('on a phone a repetition is changed and stopped', async ({ page }) => {
+  const change = `PUT ${ONE}/recurrence`;
+  const stop = `POST ${ONE}/recurrence/stop`;
+  let state = { ...FORTNIGHTLY, sourceId: PUMP_CHECK.id };
+  const api = server().on({
+    [`GET ${ONE}/recurrence`]: () => state,
+    [change]: () => {
+      state = { ...state, version: 4 };
+      return state;
+    },
+    [stop]: () => {
+      state = { ...state, version: 5, nextAt: null, outcome: 'Stopped' };
+      return state;
+    },
+  });
+  await open(page, PAGE, api);
+  await expectUsable(page);
+  await press(page, page.getByRole('button', { name: 'Change the repetition' }));
+  const dialog = page.getByRole('dialog', { name: 'Repetition' });
+  await expect(dialog).toBeVisible();
+  await expectUsable(page);
+  await press(page, dialog.getByRole('button', { name: 'Save' }));
+  await expect(dialog).toBeHidden();
+  expect(api.sent(change)).toEqual([{ version: 3, ...FORTNIGHTLY.rule }]);
+
+  await press(page, page.getByRole('button', { name: 'Stop the repetition' }));
+  await press(page, page.getByRole('alertdialog').getByRole('button', { name: 'Stop the repetition' }));
+  await expect(page.getByText('Stopped', { exact: true })).toBeVisible();
+  expect(api.sent(stop)).toEqual([{ version: 4 }]);
+  await expect(page.getByRole('heading', { level: 1, name: PUMP_CHECK.title })).toBeFocused();
 });

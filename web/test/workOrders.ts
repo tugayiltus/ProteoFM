@@ -70,6 +70,7 @@ export const BY_HAND: TimeEntryItem = {
 };
 
 type CommentItem = components['schemas']['CommentItem'];
+type RecurrenceState = components['schemas']['RecurrenceState'];
 
 /** The latest first, as the server sends them. One was written by somebody who has left. */
 export const COMMENTS: CommentItem[] = [
@@ -86,7 +87,17 @@ export const LATE: Pick<WorkOrderDetails, 'escalations' | 'canEscalate'> = {
   canEscalate: true,
 };
 
+/** Work that no rule repeats. */
+export const ONCE: RecurrenceState = { sourceId: JOB.id, version: 0, rule: null, nextAt: null, latestId: JOB.id, outcome: null };
+
+/** Every two weeks at half past eight at the site. A later piece of work exists already. */
+export const FORTNIGHTLY: RecurrenceState = {
+  sourceId: JOB.id, version: 3, rule: { mode: 'Calendar', unit: 'Week', every: 2, localMinute: 510, endsOn: '2027-06-30' },
+  nextAt: '2027-01-18T05:30:00Z', latestId: id('e204'), outcome: null,
+};
+
 /** What the page of a work order asks for beside the work, its times and its files. */
 export const sideRoutes = (path: string) => ({
   [`GET ${path}/comments`]: () => ({ items: COMMENTS, total: COMMENTS.length }),
+  [`GET ${path}/recurrence`]: () => ONCE,
 });
