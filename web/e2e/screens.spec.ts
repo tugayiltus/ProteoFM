@@ -35,7 +35,7 @@ const PRIVATE = [
   `/portal/requests/${REFUSED.id}`, '/operations/approvals', '/operations/approvals?age=3&page=2',
   '/work-orders', '/work-orders?show=MyTeams&from=2027-01-04&page=2', '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`,
   `/work-orders/${PUMP_CHECK.id}`, `/work-orders/${PUMP_CHECK.id}/edit`, `/work-orders/${DRIP.id}`,
-  '/admin/organization',
+  '/admin/organization', '/admin/imports',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/trial/form', '/trial/table', '/no-such-page',
