@@ -9,7 +9,7 @@ import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { listOf } from '../../../test/queries';
 import { CLOSURE_CODES } from '../../../test/workCatalog';
-import { BY_HAND, JOB, MEASURED, RUNNING, WORK_HISTORY, workItem } from '../../../test/workOrders';
+import { BY_HAND, JOB, MEASURED, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
 import type { WorkOrderDetails } from '../workOrders/workOrders';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -37,6 +37,7 @@ const field = (job: WorkOrderDetails = JOB, more: Record<string, Handler | Reply
   [`GET ${ONE}/history`]: () => items(WORK_HISTORY),
   [`GET ${ONE}/time-entries`]: () => items([RUNNING, MEASURED]),
   [`GET ${ONE}/files`]: () => items([PHOTO]),
+  ...sideRoutes(ONE),
   [`GET ${ORG}/closure-codes`]: () => items(CLOSURE_CODES),
   ...more,
 });

@@ -1201,6 +1201,23 @@
     "paused": "Uhr angehalten seit",
     "late": "verspätet"
   },
+  "workPage": {
+    "comments": "Kommentare",
+    "commentsHelp": "Wer diese Arbeit sieht, kann hier lesen und schreiben. Ein Kommentar kann nicht geändert oder entfernt werden.",
+    "noComments": "Noch keine Kommentare",
+    "commentPages": "Seiten der Kommentare",
+    "addComment": "Kommentar schreiben",
+    "comment": "Kommentar",
+    "commentHelp": "Höchstens 2.000 Zeichen.",
+    "sendComment": "Kommentar senden",
+    "mentions": "Personen erwähnen",
+    "mentionsHelp": "Sie erhalten eine Benachrichtigung. Zur Wahl stehen nur Personen, die diese Arbeit sehen, höchstens 20.",
+    "mentioned": "Erwähnt: {{names}}",
+    "formerMember": "Früheres Mitglied",
+    "commentUnconfirmed": "Es ist nicht sicher, dass dieser Kommentar gespeichert wurde. Senden Sie ihn unverändert noch einmal: Er wird nicht doppelt gespeichert.",
+    "commentUnconfirmedHelp": "Um etwas anderes zu schreiben, sehen Sie zuerst in den Kommentaren nach. Ein Kommentar, der dort steht, kann nicht entfernt werden.",
+    "commentDiscard": "Anderen Kommentar schreiben"
+  },
   "notifications": {
     "title": "Benachrichtigungen",
     "readAll": "Alle als gelesen markieren",

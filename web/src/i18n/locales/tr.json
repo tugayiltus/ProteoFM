@@ -1201,6 +1201,23 @@
     "paused": "Sürenin durduğu an",
     "late": "gecikti"
   },
+  "workPage": {
+    "comments": "Yorumlar",
+    "commentsHelp": "Bu işi gören herkes burada okuyabilir ve yazabilir. Bir yorum değiştirilemez ve silinemez.",
+    "noComments": "Henüz yorum yok",
+    "commentPages": "Yorum sayfaları",
+    "addComment": "Yorum yaz",
+    "comment": "Yorum",
+    "commentHelp": "En fazla 2.000 karakter.",
+    "sendComment": "Yorumu gönder",
+    "mentions": "Kişilerden bahset",
+    "mentionsHelp": "Bildirim alırlar. Yalnızca bu işi gören kişiler seçilebilir, en fazla 20.",
+    "mentioned": "Bahsedilenler: {{names}}",
+    "formerMember": "Eski üye",
+    "commentUnconfirmed": "Bu yorumun kaydedildiği kesin değil. Olduğu gibi yeniden gönderin: iki kez kaydedilmez.",
+    "commentUnconfirmedHelp": "Başka bir şey yazmak için önce yorumlara bakın. Orada duran yorum silinemez.",
+    "commentDiscard": "Başka yorum yaz"
+  },
   "notifications": {
     "title": "Bildirimler",
     "readAll": "Tümünü okundu işaretle",

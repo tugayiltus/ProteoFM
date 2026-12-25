@@ -15,26 +15,49 @@ import { PEOPLE_PAGE_SIZE, usePeople } from './members';
 
 export type PersonItem = components['schemas']['PersonItem'];
 
-interface Props {
+/** What a person looks for, and which part of the answer they see. */
+export interface PeopleQuestion { search: string; page: number }
+
+interface FoundPerson extends PersonItem { email?: string | null }
+
+interface ChoiceProps {
   label: string;
   help?: string;
   chosen: readonly PersonItem[];
   onChange: (people: PersonItem[]) => void;
   /** Whether a new choice takes the place of the one before. */
   isSingle?: boolean;
-  /** Offers only people who may work in this site. */
-  worksIn?: string;
+  /** Says that nobody is chosen yet, where the people are no members of a group. */
+  emptyText?: string;
   /** The reason why the server refused the choice. */
   status?: TextInputProps['status'];
 }
 
+interface Props extends ChoiceProps {
+  /** Offers only people who may work in this site. */
+  worksIn?: string;
+}
+
 /** The chosen people, and a search with pages that reaches every member. */
-export function PeoplePicker({ label, help, chosen, onChange, isSingle = false, worksIn, status }: Props) {
+export function PeoplePicker({ worksIn, ...choice }: Props) {
+  const [question, ask] = useState<PeopleQuestion>({ search: '', page: 1 });
+  const { data, error } = usePeople(useDebounced(question.search), question.page, worksIn);
+  const found = data && {
+    total: data.total,
+    items: data.items.map(({ id, displayName, email, isActive }) => ({ id, name: displayName, email, isActive })),
+  };
+  return <PeopleChoice {...choice} question={question} onAsk={ask} found={found} error={error} />;
+}
+
+/** The chosen people, and a search in a list of people that somebody else reads. */
+export function PeopleChoice({ label, help, chosen, onChange, isSingle = false, emptyText, status, question: { search, page }, onAsk, found, error }: ChoiceProps & {
+  question: PeopleQuestion;
+  onAsk: (question: PeopleQuestion) => void;
+  found: { items: FoundPerson[]; total: number } | undefined;
+  error: Error | null;
+}) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const { data, error } = usePeople(useDebounced(search), page, worksIn);
   const remove = (id: string) => onChange(chosen.filter((person) => person.id !== id));
   return (
     <VStack gap={3}>
@@ -60,27 +83,24 @@ export function PeoplePicker({ label, help, chosen, onChange, isSingle = false, 
           />
         ))}
       </List>
-      {chosen.length === 0 && <Text color="secondary">{t(isSingle ? 'people.nobody' : 'people.noMembers')}</Text>}
+      {chosen.length === 0 && <Text color="secondary">{emptyText ?? t(isSingle ? 'people.nobody' : 'people.noMembers')}</Text>}
       {help && <Text color="secondary">{help}</Text>}
       <TextInput
         ref={input}
         type="search"
         label={t('people.search')}
         value={search}
-        onChange={(text) => {
-          setSearch(text);
-          setPage(1);
-        }}
+        onChange={(text) => onAsk({ search: text, page: 1 })}
         startIcon="search"
         hasClear
         {...(status && { status })}
       />
       <ProblemBanner error={error} />
-      {!data && !error && <Spinner label={t('common.loading')} />}
-      {data?.items.length === 0 && <Text color="secondary">{t('people.none')}</Text>}
-      {data && data.items.length > 0 && (
+      {!found && !error && <Spinner label={t('common.loading')} />}
+      {found?.items.length === 0 && <Text color="secondary">{t('people.none')}</Text>}
+      {found && found.items.length > 0 && (
         <List aria-label={t('people.found')} density="compact" hasDividers>
-          {data.items.map(({ id, displayName: name, email, isActive }) => {
+          {found.items.map(({ id, name, email, isActive }) => {
             const isChosen = chosen.some((person) => person.id === id);
             const action = isChosen ? 'remove' : isSingle ? 'choose' : 'add';
             return (
@@ -102,8 +122,8 @@ export function PeoplePicker({ label, help, chosen, onChange, isSingle = false, 
           })}
         </List>
       )}
-      {data && data.total > PEOPLE_PAGE_SIZE && (
-        <Pagination page={page} onChange={setPage} totalItems={data.total} pageSize={PEOPLE_PAGE_SIZE} />
+      {found && found.total > PEOPLE_PAGE_SIZE && (
+        <Pagination page={page} onChange={(next) => onAsk({ search, page: next })} totalItems={found.total} pageSize={PEOPLE_PAGE_SIZE} />
       )}
     </VStack>
   );

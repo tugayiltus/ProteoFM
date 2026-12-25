@@ -1201,6 +1201,23 @@
     "paused": "Clock paused since",
     "late": "late"
   },
+  "workPage": {
+    "comments": "Comments",
+    "commentsHelp": "Everybody who sees this work can read and write here. A comment cannot be changed or removed.",
+    "noComments": "No comments yet",
+    "commentPages": "Pages of the comments",
+    "addComment": "Write a comment",
+    "comment": "Comment",
+    "commentHelp": "At most 2,000 characters.",
+    "sendComment": "Send the comment",
+    "mentions": "Mention people",
+    "mentionsHelp": "They get a notification. Only people who see this work can be chosen, at most 20.",
+    "mentioned": "Mentioned: {{names}}",
+    "formerMember": "Former member",
+    "commentUnconfirmed": "It is not certain that this comment was saved. Send it again as it is: it is not saved twice.",
+    "commentUnconfirmedHelp": "To write something else instead, look into the comments first. A comment that stands there cannot be removed.",
+    "commentDiscard": "Write another comment"
+  },
   "notifications": {
     "title": "Notifications",
     "readAll": "Mark all as read",

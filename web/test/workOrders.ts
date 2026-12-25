@@ -68,3 +68,16 @@ export const BY_HAND: TimeEntryItem = {
   id: id('e2b3'), kind: 'Manual', personName: 'Ada Yılmaz', startedAt: '2026-12-24T08:00:00Z', endedAt: '2026-12-24T08:20:00Z', minutes: 20,
   note: 'Fetched the filter',
 };
+
+type CommentItem = components['schemas']['CommentItem'];
+
+/** The latest first, as the server sends them. One was written by somebody who has left. */
+export const COMMENTS: CommentItem[] = [
+  { id: id('e2c2'), authorName: 'Can Demir', text: 'The filter is here.\nI bring it at noon.', mentions: ['Ece Arslan'], createdAt: '2026-12-24T12:00:00Z' },
+  { id: id('e2c1'), authorName: null, text: 'The door is locked.', mentions: [], createdAt: '2026-12-24T11:30:00Z' },
+];
+
+/** What the page of a work order asks for beside the work, its times and its files. */
+export const sideRoutes = (path: string) => ({
+  [`GET ${path}/comments`]: () => ({ items: COMMENTS, total: COMMENTS.length }),
+});

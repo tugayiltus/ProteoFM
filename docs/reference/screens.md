@@ -437,7 +437,11 @@ connection shows.
 - **Review:** who may review closes finished work, returns it or opens closed work again. Returning and reopening need a
   reason. The page shows recorded time, files, summary, service target and what the category asks for.
 - **Former technician:** the page says so when the person can no longer do work at the site.
-- **Tests:** `workOrders.test.tsx`, `workOrders.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
+- **Comments:** whoever sees the work reads and writes them, in every state, also on the page of the technician. A comment can
+  mention up to 20 people who see the work. It cannot be changed or removed. When the answer to a comment is missing, the page
+  keeps it and sends it again as the same request.
+- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workOrders.spec.ts`, `workPage.spec.ts`, `screens.spec.ts`,
+  `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 

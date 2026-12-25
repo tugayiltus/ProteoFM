@@ -1215,6 +1215,23 @@
     "paused": "Plazo detenido desde",
     "late": "con retraso"
   },
+  "workPage": {
+    "comments": "Comentarios",
+    "commentsHelp": "Quien ve este trabajo puede leer y escribir aquí. Un comentario no se puede cambiar ni eliminar.",
+    "noComments": "Todavía no hay comentarios",
+    "commentPages": "Páginas de los comentarios",
+    "addComment": "Escribir un comentario",
+    "comment": "Comentario",
+    "commentHelp": "2000 caracteres como máximo.",
+    "sendComment": "Enviar el comentario",
+    "mentions": "Mencionar a personas",
+    "mentionsHelp": "Reciben una notificación. Solo se puede elegir a personas que ven este trabajo, 20 como máximo.",
+    "mentioned": "Se menciona a: {{names}}",
+    "formerMember": "Antiguo miembro",
+    "commentUnconfirmed": "No es seguro que este comentario se haya guardado. Envíelo de nuevo tal como está: no se guarda dos veces.",
+    "commentUnconfirmedHelp": "Para escribir otra cosa, mire primero los comentarios. Un comentario que aparece allí no se puede eliminar.",
+    "commentDiscard": "Escribir otro comentario"
+  },
   "notifications": {
     "title": "Notificaciones",
     "readAll": "Marcar todo como leído",

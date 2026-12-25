@@ -20,7 +20,7 @@ import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { TEMPLATES } from '../test/templates';
 import { CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
-import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, WORK_HISTORY, workItem } from '../test/workOrders';
+import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
@@ -110,6 +110,8 @@ export function server(locale = 'en') {
   api.on({ [`GET ${work}/assignees`]: () => ({ items: [CAN, ECE], total: 2 }) });
   for (const one of [PUMP_CHECK, DRIP, JOB]) {
     api.on({
+      ...sideRoutes(`${work}/${one.id}`),
+      [`GET ${work}/${one.id}/mention-candidates`]: () => ({ items: [CAN, ECE], total: 2 }),
       [`GET ${work}/${one.id}`]: () => one,
       [`GET ${work}/${one.id}/history`]: () => ({ items: WORK_HISTORY, total: 60 }),
       [`GET ${work}/${one.id}/time-entries`]: () => ({ items: [RUNNING, MEASURED, BY_HAND], total: 3 }),
