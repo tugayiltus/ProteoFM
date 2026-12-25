@@ -6,6 +6,7 @@ public enum WorkOrderAction
     Approve,
     Reject,
     CancelRequest,
+    AddRequestPhoto,
     Assign,
     Edit,
     Cancel,
@@ -17,7 +18,8 @@ public static class WorkOrderRules
 {
     public static bool Allows(WorkOrderStatus status, WorkOrderAction action) => action switch
     {
-        WorkOrderAction.Approve or WorkOrderAction.Reject or WorkOrderAction.CancelRequest =>
+        WorkOrderAction.Approve or WorkOrderAction.Reject or WorkOrderAction.CancelRequest
+            or WorkOrderAction.AddRequestPhoto =>
             status is WorkOrderStatus.PendingApproval,
         WorkOrderAction.Assign => IsAssignable(status),
         WorkOrderAction.Edit or WorkOrderAction.Cancel => IsAssignable(status) || status is WorkOrderStatus.Postponed,

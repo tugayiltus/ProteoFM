@@ -51,6 +51,7 @@ erDiagram
   platform_tenants ||--o{ org_facilities : ""
   org_assets ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
+  org_work_orders ||--o{ org_files : ""
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
   platform_tenants ||--o{ org_request_categories : ""
@@ -582,7 +583,7 @@ API: read, add, change. Worker: read.
 
 ## org.files
 
-Photos and documents of assets, and the logo of the organization. The content is in the object store.
+Photos and documents of assets, photos of requests, and the logo of the organization. The content is in the object store.
 
 API: read, add, delete. Worker: nothing.
 
@@ -597,10 +598,13 @@ API: read, add, delete. Worker: nothing.
 | `size` | bigint | no | The bytes that are stored. An image is encoded again, so it differs from the upload. |
 | `created_by` | uuid | no | The user who added the file. It has no foreign key, like in the audit log. |
 | `created_at` | timestamp with time zone | no |  |
+| `work_order_id` | uuid | yes | Set exactly when the purpose is `Request`. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
 `tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
 
 ## org.locations
 

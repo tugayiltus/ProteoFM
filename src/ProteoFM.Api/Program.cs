@@ -119,6 +119,7 @@ organization.MapAssetCategories();
 organization.MapAssets();
 organization.MapRequestCategories();
 organization.MapWorkTypes();
+organization.MapRequests();
 api.MapLabels(organization);
 organization.MapFiles();
 organization.MapSettings();

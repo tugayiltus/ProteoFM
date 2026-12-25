@@ -267,7 +267,9 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
     public void Configure(EntityTypeBuilder<StoredFile> builder)
     {
         builder.ToTable("files", Schemas.Organization, table =>
-            table.HasCheckConstraint("ck_files_owner", "(purpose = 'Asset') = (asset_id IS NOT NULL)"));
+            table.HasCheckConstraint(
+                "ck_files_owner",
+                "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose = 'Request') = (work_order_id IS NOT NULL)"));
         builder.Property(row => row.Purpose).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Name).HasMaxLength(Lengths.FileName);
         builder.Property(row => row.ContentType).HasMaxLength(Lengths.Code);
@@ -275,6 +277,9 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
         builder.HasIndex(row => row.TenantId).IsUnique().HasFilter("purpose = 'Logo'");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }

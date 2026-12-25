@@ -10,7 +10,8 @@ public sealed class OrganizationClient(BrowserClient browser, TestOrganization o
 
     public Task<Answer> GetAsync(string path) => AnswerAsync(browser.GetAsync(Address(path)));
 
-    public Task<Answer> PostAsync(string path, object body) => AnswerAsync(browser.PostAsync(Address(path), body));
+    public Task<Answer> PostAsync(string path, object body, string? idempotencyKey = null) =>
+        AnswerAsync(browser.PostAsync(Address(path), body, idempotencyKey));
 
     public Task<Answer> PutAsync(string path, object body) => AnswerAsync(browser.PutAsync(Address(path), body));
 

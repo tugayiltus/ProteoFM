@@ -36,10 +36,10 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
     public Task<HttpResponseMessage> PostWithoutTokenAsync(string path, object body) =>
         SendAsync(HttpMethod.Post, path, body, null);
 
-    public async Task<HttpResponseMessage> PostAsync(string path, object? body = null)
+    public async Task<HttpResponseMessage> PostAsync(string path, object? body = null, string? idempotencyKey = null)
     {
         var token = (await GetJsonAsync("/api/v1/antiforgery")).GetProperty("token").GetString();
-        return await SendAsync(HttpMethod.Post, path, body, token);
+        return await SendAsync(HttpMethod.Post, path, body, token, idempotencyKey);
     }
 
     public async Task<HttpResponseMessage> PutAsync(string path, object body, string? idempotencyKey = null)

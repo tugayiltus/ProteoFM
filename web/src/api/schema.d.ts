@@ -804,6 +804,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/requests/mine/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UploadRequestPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/settings/logo": {
         parameters: {
             query?: never;
@@ -1620,6 +1636,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/requests/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListRequestLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/requests/assets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetRequestAsset"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/requests/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMyRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/requests/mine/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMyRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/requests/mine/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelMyRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -2326,6 +2438,18 @@ export interface components {
             settings: components["schemas"]["ProviderSettings"];
             secret: null | string;
         };
+        NewRequest: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            locationId: null | string;
+            /** Format: uuid */
+            assetId: null | string;
+            /** Format: uuid */
+            categoryId: string;
+            title: string;
+            description: string;
+        };
         NewRequestCategory: {
             name: string;
             priority: components["schemas"]["WorkPriority"];
@@ -2421,8 +2545,18 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfPortalRequestItem: {
+            items: components["schemas"]["PortalRequestItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfRequestCategoryItem: {
             items: components["schemas"]["RequestCategoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfRequestLocation: {
+            items: components["schemas"]["RequestLocation"][];
             /** Format: int32 */
             total: number;
         };
@@ -2448,6 +2582,45 @@ export interface components {
             name: string;
             isActive: boolean;
         };
+        PortalFile: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int64 */
+            size: number;
+        };
+        PortalRequest: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["PortalStatus"];
+            title: string;
+            description: string;
+            categoryName: string;
+            place: string[];
+            asset: null | components["schemas"]["AssetReference"];
+            message: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            files: components["schemas"]["PortalFile"][];
+            canChange: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        PortalRequestItem: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            status: components["schemas"]["PortalStatus"];
+            title: string;
+            place: string[];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        PortalStatus: "Waiting" | "Accepted" | "InProgress" | "Done" | "Rejected" | "Cancelled";
         Profile: {
             displayName: string;
             email: null | string;
@@ -2524,6 +2697,17 @@ export interface components {
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
+        RequestAsset: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            locationId: null | string;
+            path: string[];
+        };
         RequestCategoryChange: {
             /** Format: int32 */
             version: number;
@@ -2538,6 +2722,14 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             version: number;
+        };
+        RequestLocation: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            kind: components["schemas"]["LocationKind"];
+            path: string[];
         };
         ResetPasswordRequest: {
             organization: string;
@@ -3849,6 +4041,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabelItem"];
+                };
+            };
+        };
+    };
+    UploadRequestPhoto: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileItem"];
                 };
             };
         };
@@ -5548,6 +5769,157 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkTypeItem"];
+                };
+            };
+        };
+    };
+    CreateRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalRequest"];
+                };
+            };
+        };
+    };
+    ListRequestLocations: {
+        parameters: {
+            query?: {
+                search?: string;
+                facilityId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfRequestLocation"];
+                };
+            };
+        };
+    };
+    GetRequestAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestAsset"];
+                };
+            };
+        };
+    };
+    ListMyRequests: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPortalRequestItem"];
+                };
+            };
+        };
+    };
+    GetMyRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalRequest"];
+                };
+            };
+        };
+    };
+    CancelMyRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalRequest"];
                 };
             };
         };

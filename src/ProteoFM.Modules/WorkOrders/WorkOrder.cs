@@ -1,3 +1,4 @@
+using System.Globalization;
 using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.WorkOrders;
@@ -5,6 +6,9 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <summary>A request of the portal or a piece of work. An approved request stays the same record.</summary>
 public sealed class WorkOrder : ITenantOwned
 {
+    /// <summary>What the audit log calls it.</summary>
+    public const string Subject = "work_order";
+
     public required Guid Id { get; init; }
 
     public required Guid TenantId { get; init; }
@@ -14,6 +18,9 @@ public sealed class WorkOrder : ITenantOwned
 
     /// <summary>The count within the year.</summary>
     public required int Sequence { get; init; }
+
+    /// <summary>What people call it.</summary>
+    public string Number => string.Create(CultureInfo.InvariantCulture, $"{Year}-{Sequence:D5}");
 
     /// <summary>True when somebody asked for it in the portal. It stays true after the approval.</summary>
     public required bool IsRequest { get; init; }

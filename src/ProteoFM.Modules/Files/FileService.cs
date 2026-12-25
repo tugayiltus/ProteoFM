@@ -4,6 +4,7 @@ using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Files;
 
@@ -17,7 +18,7 @@ public sealed record FileItem(
 /// <summary>What a person downloads. The receiver closes the stream.</summary>
 public sealed record FileContent(Stream Content, string ContentType, string Name);
 
-/// <summary>Keeps the photos and documents of assets and the logo of the organization.</summary>
+/// <summary>Keeps the photos and documents of assets, the photos of requests and the logo of the organization.</summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, IObjectStorage storage,
     IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
@@ -25,6 +26,7 @@ public sealed class FileService(
     public const string DeletedEvent = "file.deleted";
     public const int LargestSize = 20 * 1024 * 1024;
     private const int LongestName = 200;
+    private const int MostRequestPhotos = 10;
     private const string Pdf = "application/pdf";
     private const string LogoSubject = "organization";
     private static readonly byte[] PdfStart = "%PDF-"u8.ToArray();
@@ -82,6 +84,36 @@ public sealed class FileService(
             }, token), cancellationToken);
     }
 
+    /// <summary>Adds a photo to a request of the person, as long as nobody has decided about it.</summary>
+    public async Task<FileItem> AddToRequestAsync(
+        ActiveSession active, Guid requestId, Upload upload, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+        await access.ExecuteAsync(
+            active, Permission.CreateRequests,
+            (_, token) => context.FindForPhotoAsync(active.UserId, requestId, token), cancellationToken);
+        return await StoreAsync(active, FilePurpose.Request, requestId, upload, (file, token) => access.ExecuteAsync(
+            active, Permission.CreateRequests, async (_, inner) =>
+            {
+                await idempotency.EnterAsync(key, inner);
+                await context.LockWorkOrderAsync(requestId, inner);
+                await context.FindForPhotoAsync(active.UserId, requestId, inner);
+                if (await context.Files.CountAsync(row => row.WorkOrderId == requestId, inner) >= MostRequestPhotos)
+                {
+                    throw new RejectedException(RejectionKind.Conflict, "request.too_many_photos");
+                }
+
+                context.Add(file);
+                events.Audit(
+                    "request.photo_added", WorkOrder.Subject, requestId, active.UserId, new { fileId = file.Id });
+                idempotency.Complete(key, location);
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
+
     /// <summary>Replaces the logo of the organization. The one before is deleted.</summary>
     public async Task<FileItem> SetLogoAsync(
         ActiveSession active, Upload upload, WriteKey? key, string location, CancellationToken cancellationToken)
@@ -115,8 +147,15 @@ public sealed class FileService(
     public async Task<FileContent> OpenAsync(
         ActiveSession active, Guid id, bool isThumbnail, CancellationToken cancellationToken)
     {
-        var file = await access.ExecuteAsync(
-            active, Permission.ViewAssets, (scope, token) => FindOfAssetAsync(scope, id, token), cancellationToken);
+        ArgumentNullException.ThrowIfNull(active);
+        var file = await access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var found = await context.Files.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, token);
+            return found is { Purpose: FilePurpose.Request }
+                ? await CheckRequestAsync(found, grants, active.UserId, token)
+                : await FindOfAssetAsync(
+                    AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw Forbidden(), id, token);
+        }, cancellationToken);
         return isThumbnail && file.ContentType == Pdf
             ? throw NotFound()
             : await OpenAsync(file, isThumbnail, cancellationToken);
@@ -148,6 +187,11 @@ public sealed class FileService(
                 await assets.FindAsync(
                     AccessRules.ScopeOf(grants, Permission.ManageAssets) ?? throw Forbidden(), assetId, token);
                 events.Audit("asset.file_deleted", AssetReader.Subject, assetId, active.UserId, new { fileId = id });
+            }
+            else if (file.Purpose == FilePurpose.Request)
+            {
+                // A photo belongs to what the planner decides about.
+                throw NotFound();
             }
             else
             {
@@ -212,11 +256,11 @@ public sealed class FileService(
     }
 
     private async Task<FileItem> StoreAsync(
-        ActiveSession active, FilePurpose purpose, Guid? assetId, Upload upload,
+        ActiveSession active, FilePurpose purpose, Guid? ownerId, Upload upload,
         Func<StoredFile, CancellationToken, Task<FileItem>> save, CancellationToken cancellationToken)
     {
         var contentType = upload.ContentType ?? string.Empty;
-        if (!Endings.ContainsKey(contentType) || (purpose == FilePurpose.Logo && contentType == Pdf))
+        if (!Endings.ContainsKey(contentType) || (purpose != FilePurpose.Asset && contentType == Pdf))
         {
             throw WrongType();
         }
@@ -238,7 +282,8 @@ public sealed class FileService(
             Id = Guid.CreateVersion7(),
             TenantId = active.TenantId,
             Purpose = purpose,
-            AssetId = assetId,
+            AssetId = purpose == FilePurpose.Asset ? ownerId : null,
+            WorkOrderId = purpose == FilePurpose.Request ? ownerId : null,
             Name = name,
             ContentType = contentType,
             Size = content.Length,
@@ -295,6 +340,18 @@ public sealed class FileService(
             row => row.Id == id && row.AssetId != null, cancellationToken) ?? throw NotFound();
         await assets.FindAsync(scope, file.AssetId!.Value, cancellationToken);
         return file;
+    }
+
+    /// <summary>The person who asked sees the photo, and those who decide about requests of the facility.</summary>
+    private async Task<StoredFile> CheckRequestAsync(
+        StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+    {
+        var request = await context.WorkOrders.AsNoTracking()
+            .SingleAsync(row => row.Id == file.WorkOrderId, cancellationToken);
+        var isOwn = request.CreatedBy == userId && AccessRules.ScopeOf(grants, Permission.CreateRequests) is not null;
+        return isOwn || AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, request.FacilityId)
+            ? file
+            : throw NotFound();
     }
 
     private void Remove(StoredFile file)

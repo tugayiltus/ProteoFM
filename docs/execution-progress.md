@@ -380,3 +380,23 @@ The full check of Task 1 ended with exit code 0, with a fresh installation. Next
 The full check of Task 2 was green except for the installation test, which stopped because the disk of the computer was
 full. After space was made, the installation test ran again on the same code and ended with exit code 0. Next: Task 3,
 requests of the portal on the server.
+
+### Task 3, requests of the portal, server
+
+- `RequestService`, API-056 to API-062, photos of requests in `FileService`, migration `RequestFiles`.
+- The eight tests were red without the migration. With the filter by person, the facility of the place, the limit of
+  photos and the right to a photo broken on purpose, the matching tests were red.
+- Ruling: a target that does not fit gives 422 `work_order.wrong_target` and names the field. A text that is missing or
+  too long gives 400 `validation.failed`, and a PDF gives 400 `file.type`, as everywhere else in the project. The plan
+  asked for 422 for the PDF.
+- Ruling: title and description are both required. Without a chosen place the place of the asset counts.
+- Ruling: a photo is open to the person who asked and to those with `ManageWorkOrders` at the facility. Task 5 decides
+  about technicians. A photo of a request cannot be deleted.
+- Review by the author, without a second reader. Nothing was found.
+- Beside the card: `tools/server.sh` now removes the unnamed images of earlier builds that the new build no longer uses.
+  They had filled the disk of the computer.
+
+The first full check of Task 3 had one red test, in Chromium: the camera reads a label. The second, on the same code,
+ended with exit code 0, with a fresh installation. The cause is open: 270 more runs of that test, idle, under load and
+between the other tests, were all green. Measured: Chromium on this computer reads the code with the barcode service of
+macOS and never starts the worker of the library. Next: Task 4, approvals and the pages of the portal.

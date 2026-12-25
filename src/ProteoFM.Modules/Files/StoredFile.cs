@@ -7,6 +7,7 @@ public enum FilePurpose
 {
     Asset,
     Logo,
+    Request,
 }
 
 /// <summary>Describes a file. Its content is in the object store.</summary>
@@ -20,6 +21,9 @@ public sealed class StoredFile : ITenantOwned
 
     /// <summary>Set exactly when the purpose is an asset.</summary>
     public Guid? AssetId { get; init; }
+
+    /// <summary>Set exactly when the purpose is a request.</summary>
+    public Guid? WorkOrderId { get; init; }
 
     public required string Name { get; init; }
 

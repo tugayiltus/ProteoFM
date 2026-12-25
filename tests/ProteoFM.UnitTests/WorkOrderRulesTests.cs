@@ -4,10 +4,11 @@ namespace ProteoFM.UnitTests;
 
 public sealed class WorkOrderRulesTests
 {
-    // One letter for each action that is possible: Approve, Reject, cancel a reQuest, aSsign, Edit, Cancel, cLaim.
+    // One letter for each action that is possible: Approve, Reject, cancel a reQuest, add a Photo, aSsign, Edit,
+    // Cancel, cLaim.
     public static readonly TheoryData<WorkOrderStatus, string> Table = new()
     {
-        { WorkOrderStatus.PendingApproval, "ARQ" },
+        { WorkOrderStatus.PendingApproval, "ARQP" },
         { WorkOrderStatus.Open, "SECL" },
         { WorkOrderStatus.Assigned, "SEC" },
         { WorkOrderStatus.Viewed, "SEC" },
@@ -25,6 +26,7 @@ public sealed class WorkOrderRulesTests
         ['A'] = WorkOrderAction.Approve,
         ['R'] = WorkOrderAction.Reject,
         ['Q'] = WorkOrderAction.CancelRequest,
+        ['P'] = WorkOrderAction.AddRequestPhoto,
         ['S'] = WorkOrderAction.Assign,
         ['E'] = WorkOrderAction.Edit,
         ['C'] = WorkOrderAction.Cancel,

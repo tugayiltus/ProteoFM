@@ -502,6 +502,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
 
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
                     b.HasKey("Id")
                         .HasName("pk_files");
 
@@ -510,12 +514,15 @@ namespace ProteoFM.Migrator.Migrations
                         .HasDatabaseName("ix_files_tenant_id")
                         .HasFilter("purpose = 'Logo'");
 
+                    b.HasIndex("TenantId", "WorkOrderId")
+                        .HasDatabaseName("ix_files_tenant_id_work_order_id");
+
                     b.HasIndex("TenantId", "AssetId", "CreatedAt")
                         .HasDatabaseName("ix_files_tenant_id_asset_id_created_at");
 
                     b.ToTable("files", "org", t =>
                         {
-                            t.HasCheckConstraint("ck_files_owner", "(purpose = 'Asset') = (asset_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_files_owner", "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose = 'Request') = (work_order_id IS NOT NULL)");
                         });
                 });
 
@@ -2432,6 +2439,13 @@ namespace ProteoFM.Migrator.Migrations
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_files_assets_tenant_id_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_files_work_orders_tenant_id_work_order_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Identity.AuthProvider", b =>
