@@ -432,9 +432,10 @@ connection shows.
 - **Who:** everybody who is signed in. The server decides which figures and short cuts a person gets. Without any figure the
   page shows only the short cuts.
 - **Short cuts:** inviting needs `ManageMembers`, new work `ManageWorkOrders`, and a request `CreateRequests`.
+  The chosen site goes along to every page that has a filter for it.
 - **Filters:** period and site stand in the address. Without a period the page is about today.
-- **Figures:** each one opens the work orders with the same figure, site and period. What this person may not know is left
-  out, not shown as zero. An average of nothing is said in words.
+- **Figures:** each one opens the work orders with the same figure, site and period. What this person may not know at
+  the chosen site is left out, not shown as zero. An average of nothing is said in words.
 - **Now:** critical assets do not follow the period, only the site.
 - **Pictures:** the bars of the open work by type stand in a table under their numbers, so nothing is only a picture.
 - **Period changed:** old figures are not shown under a new period.
@@ -444,10 +445,14 @@ connection shows.
 
 - **Who:** the navigation shows it with `ViewReports`. The report covers the sites in which the person has this right.
 - **Filters:** period, site, team, work type, figure, state, priority and person stand in the address. The team filter shows
-  only with `ViewTeams`. A person is chosen in the table "By person" and can be removed above.
+  only with `ViewTeams`. A person is chosen in the table "By person" and can be removed above. Requests that wait for a
+  decision or were rejected never were work, so their states are no choice.
 - **Content:** totals, work by team, work by person, and the work itself in pages. Without any target there is no share, and
-  that is not zero percent.
+  that is not zero percent. 100% means all, and 0% means nothing.
+- **Figures:** open, overdue, completed and cancelled lead to the same report with that figure, in the groups also with the
+  team or the person. Old figures are not shown under a new filter.
 - **Files:** CSV and Excel hold all the work of the filters, not only the page, in the language of the interface.
+  The day in the name follows the site, or the organization when no site is chosen.
 - **Too large:** above the limit of the server nothing is saved, and the page asks for a shorter period or more filters.
 - **Tests:** `report.test.tsx`, `reports.spec.ts`, `screens.spec.ts`.
 
