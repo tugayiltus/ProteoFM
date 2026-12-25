@@ -48,3 +48,15 @@ may give two pieces of work, and a long pause must not give a pile of them. Comm
 ### Risks
 - A new action that closes work has to go through `WorkOrderService.ChangeAsync`. Otherwise a rule by closing never hears
   of it.
+
+## Amendment 2026-12-26
+
+A review found gaps in these rules.
+
+- A rule remembers the last day for which work was made, and hands it to the next version. No version makes that day or
+  an earlier one again, also after a stop.
+- When the latest work is cancelled, a new rule by closing follows the work on which the planner sets it.
+- Work on an asset takes the present place of the asset. An asset in another site ends the rule, like an asset out of use.
+- A category out of use is left out. A work type out of use is still copied, because work needs one and maintenance must
+  not stop.
+- The fixed day lies at most ten years before or after the day on which the rule is set.
