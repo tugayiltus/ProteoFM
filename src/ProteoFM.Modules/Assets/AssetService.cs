@@ -96,10 +96,9 @@ public sealed class AssetService(
                 throw FieldChecks.NotSupported("facilityId");
             }
 
-            if (request.CopyOf is { } original && !await IsVisibleAsync(scope, original, token))
-            {
-                throw FieldChecks.NotSupported("copyOf");
-            }
+            var original = request.CopyOf is { } copyOf
+                ? await FindVisibleAsync(scope, copyOf, token) ?? throw FieldChecks.NotSupported("copyOf")
+                : null;
 
             var asset = new Asset
             {
@@ -108,7 +107,7 @@ public sealed class AssetService(
                 FacilityId = request.FacilityId,
                 CreatedAt = clock.GetUtcNow(),
             };
-            await ApplyAsync(asset, request, token);
+            await ApplyAsync(active, asset, original, request, token);
             context.Add(asset);
             events.Audit("asset.created", AssetReader.Subject, asset.Id, active.UserId, new { request.CopyOf });
             return asset;
@@ -127,7 +126,7 @@ public sealed class AssetService(
         {
             var asset = await FindAsync(scope, id, change.Version, token);
             var oldCategoryId = asset.CategoryId;
-            await ApplyAsync(asset, change, token);
+            await ApplyAsync(active, asset, asset, change, token);
             asset.Version++;
             events.Audit(
                 "asset.updated", AssetReader.Subject, id, active.UserId,
@@ -227,26 +226,25 @@ public sealed class AssetService(
             return await reader.DescribeAsync(asset, token);
         }, cancellationToken);
 
-    private async Task<bool> IsVisibleAsync(AccessScope scope, Guid id, CancellationToken cancellationToken) =>
-        await context.Assets.Where(row => row.Id == id).Select(row => (Guid?)row.FacilityId)
-            .SingleOrDefaultAsync(cancellationToken) is { } facilityId && scope.Includes(facilityId);
+    private async Task<Asset?> FindVisibleAsync(AccessScope scope, Guid id, CancellationToken cancellationToken) =>
+        await context.Assets.SingleOrDefaultAsync(row => row.Id == id, cancellationToken) is { } asset
+            && scope.Includes(asset.FacilityId) ? asset : null;
 
     private async Task<Asset> FindAsync(AccessScope scope, Guid id, int version, CancellationToken cancellationToken)
     {
-        var asset = await context.Assets.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);
-        if (asset is null || !scope.Includes(asset.FacilityId))
-        {
-            throw new RejectedException(RejectionKind.NotFound, "not_found");
-        }
-
+        var asset = await FindVisibleAsync(scope, id, cancellationToken)
+            ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
         return asset.Version == version
             ? asset
             : throw new RejectedException(RejectionKind.Conflict, "version.conflict");
     }
 
-    private async Task ApplyAsync(Asset asset, AssetInput input, CancellationToken cancellationToken)
+    /// <param name="known">The asset whose people the caller has seen: the present card, or the original of a copy.</param>
+    private async Task ApplyAsync(
+        ActiveSession active, Asset asset, Asset? known, AssetInput input, CancellationToken cancellationToken)
     {
         await CheckReferencesAsync(asset, input, cancellationToken);
+        await CheckPeopleAsync(active, asset.FacilityId, known, input, cancellationToken);
         await StoreValuesAsync(asset, input, cancellationToken);
         asset.Code = input.Code.Trim();
         asset.Name = input.Name.Trim();
@@ -294,13 +292,37 @@ public sealed class AssetService(
             errors["departmentId"] = ["not_supported"];
         }
 
-        foreach (var (field, person) in new[]
+        RejectedException.ThrowIfAny(errors);
+    }
+
+    /// <summary>
+    /// The card shows the names of its people. So only someone who may see the members chooses them. Others leave them
+    /// as they are, or take them off.
+    /// </summary>
+    private async Task CheckPeopleAsync(
+        ActiveSession active, Guid facilityId, Asset? known, AssetInput input, CancellationToken cancellationToken)
+    {
+        var grants = await context.ReadGrantsAsync(active.UserId, cancellationToken);
+        var canChoose = AccessRules.ScopeOf(grants, Permission.ViewMembers)?.Includes(facilityId) == true;
+        var errors = new Dictionary<string, string[]>();
+        foreach (var (field, person, present) in new[]
         {
-            ("responsibleId", input.ResponsibleId), ("maintainerId", input.MaintainerId),
-            ("inspectorId", input.InspectorId),
+            ("responsibleId", input.ResponsibleId, known?.ResponsibleId),
+            ("maintainerId", input.MaintainerId, known?.MaintainerId),
+            ("inspectorId", input.InspectorId, known?.InspectorId),
         })
         {
-            if (person is { } id && !await people.WorkInAsync([id], asset.FacilityId, cancellationToken))
+            if (person is not { } id)
+            {
+                continue;
+            }
+
+            if (!canChoose && id != present)
+            {
+                // Says nothing about the person, not even whether there is one.
+                errors[field] = ["not_supported"];
+            }
+            else if (!await people.WorkInAsync([id], facilityId, cancellationToken))
             {
                 errors[field] = ["asset.person_scope"];
             }

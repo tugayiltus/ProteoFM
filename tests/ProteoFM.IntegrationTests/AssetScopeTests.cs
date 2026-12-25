@@ -94,6 +94,59 @@ public sealed class AssetScopeTests(DatabaseFixture database) : IDisposable
 
     public void Dispose() => Directory.Delete(keys, recursive: true);
 
+    [Fact]
+    public async Task OnlySomeoneWhoSeesTheMembersChoosesPeople()
+    {
+        await using var api = new ApiHost(database, keys);
+        var organization = await TestOrganization.CreateAsync(database);
+        using var browser = await api.SignInAsync(organization);
+        var client = new OrganizationClient(browser, organization);
+        var category = await client.PostAsync("asset-categories", new { code = "PUMP", name = "Pumps" });
+        var present = await client.AddMemberAsync("present", Role.Technician);
+        var other = await client.AddMemberAsync("other", Role.Technician);
+        await client.AddMemberAsync("planner", Role.Planner);
+        using var plannerBrowser = await api.SignInAsync(organization, $"planner@{organization.Slug}.test");
+        var planner = new OrganizationClient(plannerBrowser, organization);
+        object New(string code, Guid? responsibleId, Guid? inspectorId = null, Guid? copyOf = null) => new
+        {
+            code,
+            name = code,
+            categoryId = category.Id,
+            facilityId = organization.FacilityId,
+            criticality = "Low",
+            responsibleId,
+            inspectorId,
+            copyOf,
+        };
+        object Change(int version, Guid? responsibleId, Guid? inspectorId = null) => new
+        {
+            version,
+            code = "P-1",
+            name = "Pump",
+            categoryId = category.Id,
+            criticality = "Low",
+            responsibleId,
+            inspectorId,
+        };
+        var asset = await client.PostAsync("assets", New("P-1", present));
+
+        var created = await planner.PostAsync("assets", New("P-2", other));
+        var changed = await planner.PutAsync($"assets/{asset.Id}", Change(1, other));
+        var moved = await planner.PutAsync($"assets/{asset.Id}", Change(1, present, present));
+        var copiedOther = await planner.PostAsync("assets", New("P-3", other, copyOf: asset.Id));
+        var copied = await planner.PostAsync("assets", New("P-4", present, copyOf: asset.Id));
+        var kept = await planner.PutAsync($"assets/{asset.Id}", Change(1, present));
+        var cleared = await planner.PutAsync($"assets/{asset.Id}", Change(2, null));
+
+        Assert.Equal(["responsibleId"], created.Fields);
+        Assert.Equal(["responsibleId"], changed.Fields);
+        Assert.Equal(["inspectorId"], moved.Fields);
+        Assert.Equal(["responsibleId"], copiedOther.Fields);
+        Assert.Equal(HttpStatusCode.Created, copied.Status);
+        Assert.Equal(HttpStatusCode.OK, kept.Status);
+        Assert.Equal(HttpStatusCode.OK, cleared.Status);
+    }
+
     private static JsonElement.ArrayEnumerator Items(JsonElement page) => page.GetProperty("items").EnumerateArray();
 
     private static async Task<IEnumerable<Guid>> IdsAsync(OrganizationClient client, string path) =>

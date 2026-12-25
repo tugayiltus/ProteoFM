@@ -290,6 +290,9 @@ Task 8, assets. Server and screens are written.
 - Days are the same in `Pacific/Auckland` and `America/Los_Angeles`, in Chromium and WebKit.
 - Open: a planner has `ManageAssets` but not `ViewMembers`, so this role cannot choose people for an asset.
 - Open: the reminder before a warranty ends needs the notifications of a later card.
+- Found by the security check of `6ab3df3`: only the form kept someone without `ViewMembers` from choosing people. The
+  server refuses it now, on a new asset too. The present people and those of the original of a copy can stay, and taking a
+  person off is always possible. The test was seen failing first.
 
 The full check of Task 8 ended with exit code 0: 57 unit, 247 server, 205 web and 160 browser tests, and the
 installation. Next: Task 9, files, logo and settings.
