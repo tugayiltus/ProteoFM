@@ -884,7 +884,7 @@
     "InProgress": "Sürüyor",
     "Done": "Tamamlandı",
     "Rejected": "Reddedildi",
-    "Cancelled": "Geri çekildi",
+    "Cancelled": "İptal edildi",
     "report": "Sorun bildir"
   },
   "approvals": {

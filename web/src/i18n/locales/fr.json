@@ -891,7 +891,7 @@
     "InProgress": "En cours",
     "Done": "Terminée",
     "Rejected": "Refusée",
-    "Cancelled": "Retirée",
+    "Cancelled": "Annulée",
     "report": "Signaler un problème"
   },
   "approvals": {

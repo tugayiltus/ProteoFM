@@ -84,11 +84,11 @@ http://{$PROTEOFM_DOMAIN} {
 		# A file has at most 20 MB. The API checks that too, and this is a little more so that the API can answer.
 		@upload {
 			method POST
-			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|settings/logo)/*$
+			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|settings/logo)/*$
 		}
 		@other not {
 			method POST
-			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|settings/logo)/*$
+			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|settings/logo)/*$
 		}
 		request_body @upload {
 			max_size 21MB

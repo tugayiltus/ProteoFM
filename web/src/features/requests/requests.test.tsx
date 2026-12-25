@@ -119,6 +119,12 @@ test('a request is withdrawn after a question, and a decision that came first is
   expect(server.sent(route)).toEqual([{ version: 1 }]);
 });
 
+test('a request that the planner cancelled is not shown as withdrawn by the person', async () => {
+  const cancelled = { ...REFUSED, status: 'Cancelled' };
+  await openApp(`/portal/requests/${REFUSED.id}`, portal({ [`GET ${MINE}/${REFUSED.id}`]: () => cancelled }));
+  expect(await screen.findByText('Cancelled')).toBeInTheDocument();
+});
+
 test('a label leads a person without the right to see assets to a new request', async () => {
   const app = await openApp(`/q/${LABEL_CODE}`, portal({ [`GET /labels/${LABEL_CODE}`]: () => ({ assetId: BOOSTER.id }) }));
   await waitFor(() => expect(app.address()).toBe(`${NEW}?asset=${BOOSTER.id}`));

@@ -52,11 +52,29 @@ that the card covers.
 | F1-25: forbidden, missing and offline, with a way back | `problems.test.tsx` on every page that reads data | Passed |
 | A warning before changes get lost | `unsaved.test.tsx`, `locations.test.tsx`, `assets.test.tsx` | Passed |
 
+## K2, requests and work orders
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| F1-07, SRC-L039: a request with place, asset, category and photos, and a label that fills it in | `RequestTests`, `requests.test.tsx`, `requests.spec.ts`, `work.spec.ts` | Passed |
+| F1-08, SRC-L038: own requests with state, message and photos, and withdrawal before the decision | `RequestTests`, `requests.test.tsx` | Passed. Comments follow with card K3. |
+| F1-09: approvals with filters, similar records, internal note, rejection with a reason | `ApprovalTests`, `approvals.test.tsx`, `requests.spec.ts` | Passed |
+| F1-10, SRC-L016, SRC-L017: entry, list and filters of work orders | `WorkOrderTests`, `workOrders.test.tsx`, `workOrders.spec.ts` | Passed. Reminders follow with the notifications, vendors and the other filters with card M10. |
+| F1-11, SRC-L029: assignment to a person, team or department, taking work from a queue, history | `AssignmentTests`, `WorkOrderTests`, `workOrders.test.tsx` | Passed. SLA and comments follow with card K3. |
+| SRC-L015: work assigned to me, with my teams and departments, from my requests, entered by me | `WorkOrderTests`, `workOrders.test.tsx` | Passed |
+| SRC-L019: eight work types of the start, and own ones | `WorkCatalogTests` | Passed. The other types follow with card M10. |
+| SRC-L020: five priorities | `WorkOrderTests`, `WorkCatalogTests` | Passed |
+| Templates that fill in new work | `TemplateTests`, `templates.test.tsx` | Passed |
+| Assignment and cancellation of up to 50 records, with a result for each | `BulkTests`, `workOrders.test.tsx` | Passed |
+| One number per organization and year, without a double | `WorkOrderNumbersTests` | Passed |
+| K2-T: two approvals of one request keep one record | `ApprovalTests`, `work.spec.ts` | Passed |
+| K2-T: internal notes and the work file never reach the portal | `RequestTests`, `ApprovalTests`, `work.spec.ts` | Passed |
+| K2-T: an assignment to another site is refused | `ApprovalTests`, `BulkTests` | Passed |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
 | --- | --- | --- | --- |
-| K2 (F1) | Requests and work orders | K2-T | Planned |
 | K3 (F1) | Field work, closing and SLA | K3-T, U03, U04 | Planned |
 | K4 (F1) | Dashboard and reports | K4-T | Planned |
 | D0 (F1) | Tests of the core behavior | D0-T | Planned |

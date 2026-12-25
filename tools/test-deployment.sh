@@ -166,6 +166,7 @@ done
 
 echo "# A person in a browser"
 check "mail, password, profile" browser_tests journey chromium webkit
+check "a request becomes work" browser_tests work chromium webkit
 check "every event is delivered" eventually 0 database \
   'select count(*) from platform.outbox where processed_at is null'
 

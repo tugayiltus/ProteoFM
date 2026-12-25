@@ -884,7 +884,7 @@
     "InProgress": "In progress",
     "Done": "Done",
     "Rejected": "Rejected",
-    "Cancelled": "Withdrawn",
+    "Cancelled": "Cancelled",
     "report": "Report a problem"
   },
   "approvals": {

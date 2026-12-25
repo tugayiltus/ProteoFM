@@ -488,3 +488,25 @@ Full check of task 7: `tools/verify.sh` ended with exit code 0, with a fresh ins
   `ManageWorkOrders` in the whole organization instead of `ManageCategories` is not noticed: the database allows only an
   administrator there, who has both.
 - Review by the author, without a second reader. The full check passed.
+
+Full check of task 8: `tools/verify.sh` ended with exit code 0, with a fresh installation. Next: Task 9, acceptance.
+
+### Task 9, acceptance K2-T and review of the card
+
+- Ruling: the acceptance test runs against the fresh installation (`web/live/work.spec.ts`, part of
+  `tools/test-deployment.sh`), not against pretended answers as the plan says. It uses real people, mail, storage and
+  gateway, in Chromium and WebKit.
+- Found by it and fixed: the gateway refused photos of requests above 1 MB with 413, because its rule for uploads named
+  only assets and the logo. The acceptance test failed on this first and passes now.
+- Found in the review and fixed: when a planner cancelled an approved request, the portal told the person that they had
+  withdrawn it. The state is now called "Cancelled" in all five languages. The page test failed first.
+- Open: a reminder for a work order (part of SRC-L017) waits for the notifications of a later card. The requester does
+  not read the reason when a planner cancels approved work.
+- Review by the author, without a second reader: server code of the card, choice of targets, bulk selection and the
+  rules for photos.
+- The acceptance test itself was unsteady in Chromium: a search field of Astryx takes the focus back one frame after a
+  choice, and the test already typed into the next field, whose list then closed. Repeated 120 times it failed 22 times.
+  It now waits for the focus, and 240 of 240 repeats passed in both browsers. A person cannot be that fast.
+
+Full check of task 9: `tools/verify.sh` ended with exit code 0, with a fresh installation. Card K2 is finished.
+Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and-sla.md`.
