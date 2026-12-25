@@ -91,7 +91,10 @@ public sealed class ImportRow : ITenantOwned
 
     public required ImportRowStatus Status { get; init; }
 
-    /// <summary>Only while the batch waits for its confirmation, else empty.</summary>
+    /// <summary>
+    /// Only while the batch waits for its confirmation, else empty. It has no name of a person, and a skipped row has
+    /// only the field that names its record.
+    /// </summary>
     public List<ImportCell> Data { get; set; } = [];
 
     public required List<RowIssue> Issues { get; init; }

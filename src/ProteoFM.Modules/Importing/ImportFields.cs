@@ -1,3 +1,5 @@
+using ProteoFM.Modules.Data;
+
 namespace ProteoFM.Modules.Importing;
 
 /// <summary>The fields that a column can stand for. The templates use the same names as headers.</summary>
@@ -49,6 +51,9 @@ public static class ImportFields
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
+    /// <summary>The field that tells whether a record exists already.</summary>
+    public static string KeyOf(ImportKind kind) => kind == ImportKind.People ? Email : Code;
+
     /// <summary>The proper spelling of a field, or null when there is none with this name.</summary>
     public static string? Find(ImportKind kind, string name)
     {
@@ -60,7 +65,8 @@ public static class ImportFields
                 : null);
     }
 
-    /// <summary>The name of a field goes into reports, so it holds no other text of the file.</summary>
+    /// <summary>The name of a field goes into reports, so it holds no other text of the file and is short.</summary>
     private static bool IsKey(string text) =>
-        text.Length > 0 && text.All(sign => char.IsAsciiLetterLower(sign) || char.IsAsciiDigit(sign) || sign == '_');
+        text.Length is > 0 and <= Lengths.Code
+        && text.All(sign => char.IsAsciiLetterLower(sign) || char.IsAsciiDigit(sign) || sign == '_');
 }

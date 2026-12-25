@@ -10,7 +10,7 @@ public sealed class ImportMappingTests
     [Fact]
     public void AHeaderThatIsAFieldNeedsNoChoice()
     {
-        var mapping = ImportMapping.Create(ImportKind.Locations, [" CODE ", "Name", "type"], []);
+        var mapping = ImportMapping.Create(ImportKind.Locations, File(" CODE ", "Name", "type"), []);
 
         Assert.Equal(
             [new ImportCell("code", "A"), new ImportCell("name", "One")], mapping.Apply([" A ", "One", "  "]));
@@ -23,7 +23,7 @@ public sealed class ImportMappingTests
 
         var refused = Refuse(ImportKind.Locations, header);
         var mapping = ImportMapping.Create(
-            ImportKind.Locations, header, [new("Kennung", "code"), new("Notiz", null)]);
+            ImportKind.Locations, File(header), [new("Kennung", "code"), new("Notiz", null)]);
 
         Assert.Equal(["columns.1", "columns.4", "fields.code"], refused.Keys.Order());
         Assert.Equal("import.column_unknown", Assert.Single(refused["columns.1"]));
@@ -70,16 +70,63 @@ public sealed class ImportMappingTests
     }
 
     [Fact]
-    public void AnEmptyHeaderIsRefused() =>
+    public void AnEmptyHeaderAboveAValueIsRefusedUntilItIsLeftOut()
+    {
+        string[] header = ["code", "name", "type", " "];
+        var content = new CsvFile(header, [new(1, ["A", "One", "Area", " "]), new(2, ["B", "Two", "Area", "x"])]);
+
+        var refused = Assert.Throws<RejectedException>(() => ImportMapping.Create(ImportKind.Locations, content, []));
+        var mapping = ImportMapping.Create(ImportKind.Locations, content, [new("", null)]);
+
+        Assert.Equal("required", Assert.Single(refused.Errors!["columns.4"]));
+        Assert.Equal(["code", "name", "type"], mapping.Apply(content.Lines[1].Cells).Select(cell => cell.Field));
+    }
+
+    [Fact]
+    public void EmptyColumnsOfASpreadsheetDoNotCount()
+    {
+        var content = new CsvFile(
+            ["code", "name", "type", "", " "], [new(1, ["A", "One", "Area", "", "  "]), new(2, ["B", "Two"])]);
+
+        var mapping = ImportMapping.Create(ImportKind.Locations, content, []);
+
+        Assert.Equal(["code", "name", "type"], mapping.Apply(content.Lines[0].Cells).Select(cell => cell.Field));
+    }
+
+    [Fact]
+    public void EqualHeadersThatAreLeftOutDoNotCount()
+    {
+        var mapping = ImportMapping.Create(
+            ImportKind.Locations, File("Note", "code", "name", "type", "note"), [new("Note", null)]);
+
         Assert.Equal(
-            "required", Assert.Single(Refuse(ImportKind.Locations, ["code", "name", "type", " "])["columns.4"]));
+            ["code", "name", "type"], mapping.Apply(["x", "A", "One", "Area", "y"]).Select(cell => cell.Field));
+    }
+
+    [Theory]
+    [InlineData(50, true)]
+    [InlineData(51, false)]
+    public void TheKeyOfAnAttributeIsNotLongerThanAKeyCanBe(int length, bool isKnown)
+    {
+        string[] header =
+            ["code", "name", "locationCode", "categoryCode", "criticality", $"attribute.{new string('k', length)}"];
+
+        if (isKnown)
+        {
+            Assert.Equal(header[^1], ImportMapping.Create(ImportKind.Assets, File(header), []).Apply(header)[^1].Field);
+        }
+        else
+        {
+            Assert.Equal("import.column_unknown", Assert.Single(Refuse(ImportKind.Assets, header)["columns.6"]));
+        }
+    }
 
     [Fact]
     public void OnlyAssetsHaveColumnsForAttributes()
     {
         string[] assets = ["code", "name", "locationCode", "categoryCode", "criticality", "attribute.power"];
 
-        var cells = ImportMapping.Create(ImportKind.Assets, assets, []).Apply(["A", "One", "L", "C", "High", "5"]);
+        var cells = ImportMapping.Create(ImportKind.Assets, File(assets), []).Apply(["A", "One", "L", "C", "High", "5"]);
 
         Assert.Equal("attribute.power", cells[^1].Field);
         Assert.Contains("columns.5", Refuse(ImportKind.Locations, [.. Template, "attribute.power"]).Keys);
@@ -93,19 +140,22 @@ public sealed class ImportMappingTests
     [Fact]
     public void TheHashDependsOnTheFieldsOnly()
     {
-        var plain = ImportMapping.Create(ImportKind.Locations, Template, []);
+        var plain = ImportMapping.Create(ImportKind.Locations, File(Template), []);
         var chosen = ImportMapping.Create(
-            ImportKind.Locations, ["a", "name", "type", "parentCode"], [new("a", "code")]);
-        var shorter = ImportMapping.Create(ImportKind.Locations, Template, [new("parentCode", null)]);
+            ImportKind.Locations, File("a", "name", "type", "parentCode"), [new("a", "code")]);
+        var shorter = ImportMapping.Create(ImportKind.Locations, File(Template), [new("parentCode", null)]);
 
         Assert.Equal(plain.Hash, chosen.Hash);
         Assert.NotEqual(plain.Hash, shorter.Hash);
     }
 
+    /// <summary>One row with a value in every column.</summary>
+    private static CsvFile File(params string[] header) => new(header, [new(1, [.. header.Select(_ => "x")])]);
+
     private static IReadOnlyDictionary<string, string[]> Refuse(
         ImportKind kind, string[] header, params ColumnChoice[] choices)
     {
-        var refused = Assert.Throws<RejectedException>(() => ImportMapping.Create(kind, header, choices));
+        var refused = Assert.Throws<RejectedException>(() => ImportMapping.Create(kind, File(header), choices));
         Assert.Equal("import.mapping", refused.Code);
         return refused.Errors!;
     }

@@ -46,9 +46,24 @@ public sealed class ImportService(
         [ImportKind.Assets] = new AssetImport(context, assets),
     };
 
+    /// <summary>Refuses a preview that is not possible, before anybody reads the file.</summary>
+    public Task RequirePreviewAsync(ActiveSession active, CancellationToken cancellationToken) =>
+        access.ExecuteAsync(active, Permission.ImportData, _ =>
+        {
+            RequireOpen();
+            return Task.FromResult(true);
+        }, cancellationToken);
+
     /// <summary>A file with nothing but the headers. Assets get a column for each attribute as well.</summary>
-    public Task<byte[]> WriteTemplateAsync(ActiveSession active, ImportKind kind, CancellationToken cancellationToken) =>
-        access.ExecuteAsync(active, Permission.ImportData, async token =>
+    public Task<byte[]> WriteTemplateAsync(ActiveSession active, ImportKind kind, CancellationToken cancellationToken)
+    {
+        // An address can hold a number that is no kind.
+        if (!Enum.IsDefined(kind))
+        {
+            throw FieldChecks.NotSupported("kind");
+        }
+
+        return access.ExecuteAsync(active, Permission.ImportData, async token =>
         {
             var headers = ImportFields.Of(kind).ToList();
             if (kind == ImportKind.Assets)
@@ -62,6 +77,7 @@ public sealed class ImportService(
 
             return CsvOutput.Write([headers]);
         }, cancellationToken);
+    }
 
     /// <summary>Checks a file and keeps the result for the confirmation. It creates no record of the file.</summary>
     /// <returns>The result, and false when the same content was imported before.</returns>
@@ -77,7 +93,7 @@ public sealed class ImportService(
             var content = CsvFile.Read(
                 file.Content.Span, options.MostColumns,
                 file.Kind == ImportKind.People ? Math.Min(options.MostPeopleInFile, options.MostRows) : options.MostRows);
-            var mapping = ImportMapping.Create(file.Kind, content.Header, file.Choices);
+            var mapping = ImportMapping.Create(file.Kind, content, file.Choices);
             var fileHash = SHA256.HashData(file.Content.Span);
             if (await FindAppliedAsync(site.Id, file.Kind, fileHash, mapping.Hash, token) is { } earlier)
             {
@@ -107,15 +123,16 @@ public sealed class ImportService(
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(batch);
-            context.AddRange((isBlocked ? Reported(rows) : rows).Select(row => new ImportRow
-            {
-                TenantId = batch.TenantId,
-                BatchId = batch.Id,
-                Position = row.Position,
-                Status = row.Status,
-                Data = isBlocked ? [] : row.Data,
-                Issues = [.. row.Issues.Take(options.MostReportedErrors)],
-            }));
+            context.AddRange((isBlocked ? Reported(rows) : rows.Select(row => (Row: row, row.Issues))).Select(
+                kept => new ImportRow
+                {
+                    TenantId = batch.TenantId,
+                    BatchId = batch.Id,
+                    Position = kept.Row.Position,
+                    Status = kept.Row.Status,
+                    Data = isBlocked ? [] : NeededLater(kept.Row, batch.Kind),
+                    Issues = [.. kept.Issues],
+                }));
             await context.SaveChangesAsync(token);
             return (await DescribeAsync(batch, FirstPage, token), true);
         }, cancellationToken);
@@ -189,7 +206,8 @@ public sealed class ImportService(
     private async Task CreateRecordsAsync(
         ActiveSession active, ImportBatch batch, int version, CancellationToken cancellationToken)
     {
-        if (batch.Status == ImportStatus.Expired)
+        // The worker can be late, and the values must not wait longer than was promised.
+        if (batch.Status == ImportStatus.Expired || batch.CreatedAt <= options.OldestPreview(clock.GetUtcNow()))
         {
             throw Expired();
         }
@@ -226,12 +244,32 @@ public sealed class ImportService(
             row.CreatedId = ids.TryGetValue(row.Position, out var id) ? id : null;
         }
 
+        await EmptyOtherPreviewsAsync(batch, cancellationToken);
+
         batch.Status = ImportStatus.Applied;
         batch.AppliedAt = clock.GetUtcNow();
         batch.Version++;
         events.Audit(
             "import.applied", ImportBatch.Subject, batch.Id, active.UserId,
             new { batch.Kind, batch.FacilityId, Created = ids.Count, Skipped = batch.SkippedCount });
+    }
+
+    /// <summary>Other previews of the same content only lead to this result now, so nobody needs their values.</summary>
+    private async Task EmptyOtherPreviewsAsync(ImportBatch batch, CancellationToken cancellationToken)
+    {
+        // The worker takes the batch before its rows as well, so neither waits for the other without an end.
+        var others = await context.Database.SqlQuery<Guid>(
+            $"""
+            SELECT id AS "Value" FROM org.import_batches
+            WHERE tenant_id = {batch.TenantId} AND facility_id = {batch.FacilityId} AND kind = {batch.Kind.ToString()}
+                AND file_hash = {batch.FileHash} AND mapping_hash = {batch.MappingHash}
+                AND status = 'Ready' AND id <> {batch.Id}
+            ORDER BY id FOR UPDATE
+            """).ToListAsync(cancellationToken);
+        await context.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE org.import_rows SET data = '[]' WHERE tenant_id = {batch.TenantId} AND batch_id = ANY({others.ToArray()})
+            """, cancellationToken);
     }
 
     /// <summary>Counts applied files and not open invitations, so taking one back returns nothing.</summary>
@@ -280,11 +318,32 @@ public sealed class ImportService(
     private static List<CheckedRow> Readable(List<CheckedRow> rows) =>
         rows.FindAll(row => row.Status != ImportRowStatus.Invalid);
 
-    /// <summary>The first rows with a reason, errors before skipped rows, up to the limit.</summary>
-    private IEnumerable<CheckedRow> Reported(List<CheckedRow> rows) => rows
-        .Where(row => row.Status != ImportRowStatus.New)
-        .OrderBy(row => row.Status != ImportRowStatus.Invalid).ThenBy(row => row.Position)
-        .Take(options.MostReportedErrors);
+    /// <summary>The first reasons with their rows, errors before skipped rows, up to the limit for all rows.</summary>
+    private IEnumerable<(CheckedRow Row, IReadOnlyList<RowIssue> Issues)> Reported(List<CheckedRow> rows)
+    {
+        var left = options.MostReportedErrors;
+        foreach (var row in rows.Where(row => row.Status != ImportRowStatus.New)
+            .OrderBy(row => row.Status != ImportRowStatus.Invalid).ThenBy(row => row.Position))
+        {
+            if (left == 0)
+            {
+                yield break;
+            }
+
+            RowIssue[] issues = [.. row.Issues.Take(left)];
+            left -= issues.Length;
+            yield return (row, issues);
+        }
+    }
+
+    /// <summary>
+    /// What the second check and the record need. A name of a person is needed by neither, and of a skipped row only
+    /// the field that finds the record.
+    /// </summary>
+    private static List<ImportCell> NeededLater(CheckedRow row, ImportKind kind) => row.Data.FindAll(
+        cell => row.Status == ImportRowStatus.Skipped
+            ? cell.Field == ImportFields.KeyOf(kind)
+            : cell.Field != ImportFields.DisplayName);
 
     private Task<Facility?> FindSiteAsync(Guid id, CancellationToken cancellationToken) =>
         context.Facilities.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id && row.IsActive, cancellationToken);

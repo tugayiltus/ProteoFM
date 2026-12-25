@@ -25,15 +25,16 @@ public sealed class ImportMapping
 
     /// <summary>
     /// A header that is the name of a field needs no choice. Every other one has to be mapped or left out by a person,
-    /// and nothing is guessed. The errors name columns by their number.
+    /// and nothing is guessed. A column without a header and without any value does not count, because spreadsheets add
+    /// them. The errors name columns by their number.
     /// </summary>
     public static ImportMapping Create(
-        ImportKind kind, IReadOnlyList<string> header, IReadOnlyList<ColumnChoice> choices)
+        ImportKind kind, CsvFile content, IReadOnlyList<ColumnChoice> choices)
     {
-        ArgumentNullException.ThrowIfNull(header);
+        ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(choices);
         var errors = new Dictionary<string, string[]>();
-        var names = header.Select(name => name.Trim()).ToArray();
+        var names = content.Header.Select(name => name.Trim()).ToArray();
         var chosen = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var choice in choices)
         {
@@ -44,17 +45,24 @@ public sealed class ImportMapping
             }
         }
 
+        var isLeftOut = names.Select((name, index) =>
+            (chosen.TryGetValue(name, out var field) && field is null)
+            || (name.Length == 0 && !HasValues(content, index))).ToArray();
         var fields = new string?[names.Length];
         for (var index = 0; index < names.Length; index++)
         {
+            if (isLeftOut[index])
+            {
+                continue;
+            }
+
             var name = names[index];
-            var isChosen = chosen.TryGetValue(name, out var field);
-            fields[index] = field is null && isChosen ? null : ImportFields.Find(kind, field ?? name);
+            fields[index] = ImportFields.Find(kind, chosen.GetValueOrDefault(name) ?? name);
             var error = name.Length == 0 ? "required"
-                : names.Count(other => other.Equals(name, StringComparison.OrdinalIgnoreCase)) > 1
-                    ? "import.column_duplicate"
-                : fields[index] is null && (!isChosen || field is not null) ? "import.column_unknown"
-                : fields[index] is { } found && Array.IndexOf(fields, found) < index ? "import.column_duplicate"
+                : names.Where((other, at) => !isLeftOut[at] && other.Equals(name, StringComparison.OrdinalIgnoreCase))
+                    .Count() > 1 ? "import.column_duplicate"
+                : fields[index] is not { } found ? "import.column_unknown"
+                : Array.IndexOf(fields, found) < index ? "import.column_duplicate"
                 : null;
             if (error is not null)
             {
@@ -80,4 +88,7 @@ public sealed class ImportMapping
             .Where(pair => pair.First is not null && !string.IsNullOrWhiteSpace(pair.Second))
             .Select(pair => new ImportCell(pair.First!, pair.Second.Trim()))];
     }
+
+    private static bool HasValues(CsvFile content, int column) => content.Lines.Any(
+        line => line.Cells.Count > column && !string.IsNullOrWhiteSpace(line.Cells[column]));
 }
