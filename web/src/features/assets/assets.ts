@@ -19,6 +19,7 @@ export const oneOf = <T extends string>(all: readonly T[], text: string | null):
 export const assetAddress = (id: string) => `/assets/${id}`;
 export const editAddress = (id: string) => `/assets/${id}/edit`;
 export const copyAddress = (id: string) => `/assets/new?copyOf=${id}`;
+export const labelAddress = (id: string) => `/assets/${id}/label`;
 export const partAddress = (id: string) => `/assets/new?parent=${id}`;
 
 export const placeName = (path: readonly string[]) => path.join(' › ');
@@ -32,7 +33,8 @@ export const assetEntry = ({ id, code, name }: { id: string; code: string; name:
 export type AttributeName = `attributes.${string}`;
 export const attributeName = (id: string): AttributeName => `attributes.${id}`;
 
-const root = (orgId: string) => ['orgs', orgId, 'assets'] as const;
+/** The start of the keys of everything that belongs to assets. */
+export const assetRoot = (orgId: string) => ['orgs', orgId, 'assets'] as const;
 
 export const useOrgId = () => useSignedIn().organization.id;
 
@@ -59,7 +61,7 @@ export function useAssets({ search, category, site, status, criticality, state, 
   const query = { ...shared, ...(criticality && { criticality }), ...(state && { active: state === 'active' }), ...paging };
   const critical = { ...shared, ...paging };
   return useQuery({
-    queryKey: [...root(orgId), isCritical ? 'critical' : 'list', isCritical ? critical : query],
+    queryKey: [...assetRoot(orgId), isCritical ? 'critical' : 'list', isCritical ? critical : query],
     queryFn: ({ signal }) => unwrap(isCritical
       ? api.GET('/api/v1/orgs/{orgId}/assets/critical', { params: { path: { orgId }, query: critical }, signal })
       : api.GET('/api/v1/orgs/{orgId}/assets', { params: { path: { orgId }, query }, signal })),
@@ -71,7 +73,7 @@ export function useAssets({ search, category, site, status, criticality, state, 
 export function useAsset(id: string | null) {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: [...root(orgId), 'one', id],
+    queryKey: [...assetRoot(orgId), 'one', id],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}', { params: { path: { orgId, id: id ?? '' } } })),
     enabled: id !== null,
   });
@@ -80,7 +82,7 @@ export function useAsset(id: string | null) {
 export function useParts(id: string) {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: [...root(orgId), 'parts', id],
+    queryKey: [...assetRoot(orgId), 'parts', id],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}/children', { params: { path: { orgId, id } } })),
   });
 }
@@ -89,7 +91,7 @@ export function useAssetHistory(id: string, page: number) {
   const orgId = useOrgId();
   const query = { page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...root(orgId), 'history', id, page],
+    queryKey: [...assetRoot(orgId), 'history', id, page],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}/history', { params: { path: { orgId, id }, query } })),
     placeholderData: keepPreviousData,
   });
@@ -108,14 +110,14 @@ export function useCategory(id: string | null) {
 export function useRefreshAssets() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: root(orgId) });
+  return () => client.invalidateQueries({ queryKey: assetRoot(orgId) });
 }
 
 export function useAssetFiles(id: string, page: number) {
   const orgId = useOrgId();
   const query = { page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...root(orgId), 'files', id, page],
+    queryKey: [...assetRoot(orgId), 'files', id, page],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}/files', { params: { path: { orgId, id }, query } })),
     placeholderData: keepPreviousData,
   });

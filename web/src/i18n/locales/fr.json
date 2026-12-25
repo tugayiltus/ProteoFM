@@ -75,7 +75,8 @@
     "invitations": "Invitations",
     "joinRequests": "Demandes d’adhésion",
     "assets": "Équipements",
-    "organization": "Organisation"
+    "organization": "Organisation",
+    "scan": "Scanner une étiquette"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -632,7 +633,8 @@
     "file_dimensions": "Cette image est trop grande. Le maximum est de 50 mégapixels.",
     "file_too_large": "Ce fichier est trop volumineux. Le maximum est de 20 Mo.",
     "file_type": "Ce fichier ne peut pas être utilisé. Choisissez une image JPEG, PNG ou WebP ou un document PDF.",
-    "storage_unavailable": "Les fichiers ne sont pas disponibles pour le moment. Réessayez plus tard."
+    "storage_unavailable": "Les fichiers ne sont pas disponibles pour le moment. Réessayez plus tard.",
+    "label_revoked": "Cette étiquette n'est plus valable. Demandez-en une nouvelle."
   },
   "assets": {
     "title": "Équipements",
@@ -713,7 +715,9 @@
     "partsFirst_many": "{{count}} éléments actifs doivent d’abord être mis hors service.",
     "files": "Fichiers",
     "fileAdded": "Fichier ajouté",
-    "fileDeleted": "Fichier supprimé"
+    "fileDeleted": "Fichier supprimé",
+    "labelCreated": "Étiquette créée",
+    "labelRevoked": "Étiquette révoquée"
   },
   "files": {
     "choose": "Photo ou document",
@@ -751,5 +755,34 @@
     "Members": "Inviter les membres",
     "Categories": "Ajouter des catégories d’équipements",
     "Assets": "Ajouter les équipements"
+  },
+  "labels": {
+    "label": "Étiquette",
+    "title": "Étiquette de {{name}}",
+    "help": "L'étiquette mène à l'équipement. Seules les personnes autorisées à le voir peuvent l'ouvrir.",
+    "code": "Code",
+    "createdAt": "Créée le",
+    "print": "Imprimer",
+    "create": "Créer une étiquette",
+    "renew": "Nouvelle étiquette",
+    "renewQuestion": "L'étiquette actuelle cesse aussitôt de fonctionner, même celle posée sur l'équipement. La nouvelle doit être imprimée et posée.",
+    "revoke": "Révoquer l'étiquette",
+    "revokeQuestion": "L'étiquette cesse aussitôt de fonctionner. Cette action est définitive.",
+    "none": "Cet équipement n'a pas d'étiquette.",
+    "scanTitle": "Scanner une étiquette",
+    "camera": "Caméra",
+    "cameraHelp": "Les images restent sur cet appareil.",
+    "startCamera": "Démarrer la caméra",
+    "stopCamera": "Arrêter la caméra",
+    "picture": "Image de la caméra",
+    "noCamera": "La caméra ne peut pas être utilisée. Autorisez-la dans le navigateur ou saisissez le code ci-dessous.",
+    "foreign": "Ce code QR n'appartient pas à l'étiquette d'un équipement.",
+    "type": "Saisir le code",
+    "typeHelp": "Le code se trouve sous le code QR de l'étiquette.",
+    "typed": "Code de l'étiquette",
+    "wrong": "Ce n'est pas le code d'une étiquette. Il comporte 10 lettres et chiffres.",
+    "open": "Ouvrir l'équipement",
+    "resolveTitle": "Étiquette",
+    "again": "Scanner une autre étiquette"
   }
 }

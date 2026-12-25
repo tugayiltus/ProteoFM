@@ -75,7 +75,8 @@
     "invitations": "Invitaciones",
     "joinRequests": "Solicitudes de ingreso",
     "assets": "Activos",
-    "organization": "Organización"
+    "organization": "Organización",
+    "scan": "Escanear una etiqueta"
   },
   "home": {
     "title": "Resumen",
@@ -632,7 +633,8 @@
     "file_dimensions": "Esta imagen es demasiado grande. El máximo es de 50 megapíxeles.",
     "file_too_large": "Este archivo es demasiado grande. El máximo es de 20 MB.",
     "file_type": "Este archivo no se puede usar. Elija una imagen JPEG, PNG o WebP o un documento PDF.",
-    "storage_unavailable": "Los archivos no están disponibles en este momento. Inténtelo más tarde."
+    "storage_unavailable": "Los archivos no están disponibles en este momento. Inténtelo más tarde.",
+    "label_revoked": "Esta etiqueta ya no es válida. Pida una nueva."
   },
   "assets": {
     "title": "Activos",
@@ -713,7 +715,9 @@
     "partsFirst_many": "Primero hay que poner fuera de uso {{count}} partes activas.",
     "files": "Archivos",
     "fileAdded": "Archivo añadido",
-    "fileDeleted": "Archivo eliminado"
+    "fileDeleted": "Archivo eliminado",
+    "labelCreated": "Etiqueta creada",
+    "labelRevoked": "Etiqueta anulada"
   },
   "files": {
     "choose": "Foto o documento",
@@ -751,5 +755,34 @@
     "Members": "Invitar a los miembros",
     "Categories": "Añadir categorías de activos",
     "Assets": "Añadir los activos"
+  },
+  "labels": {
+    "label": "Etiqueta",
+    "title": "Etiqueta de {{name}}",
+    "help": "La etiqueta lleva al activo. Solo pueden abrirlo las personas que tienen permiso para verlo.",
+    "code": "Código",
+    "createdAt": "Creada",
+    "print": "Imprimir",
+    "create": "Crear una etiqueta",
+    "renew": "Nueva etiqueta",
+    "renewQuestion": "La etiqueta actual deja de funcionar enseguida, también la que está en el activo. Hay que imprimir y colocar la nueva.",
+    "revoke": "Anular la etiqueta",
+    "revokeQuestion": "La etiqueta deja de funcionar enseguida. Esta acción no se puede deshacer.",
+    "none": "Este activo no tiene etiqueta.",
+    "scanTitle": "Escanear una etiqueta",
+    "camera": "Cámara",
+    "cameraHelp": "Las imágenes se quedan en este dispositivo.",
+    "startCamera": "Iniciar la cámara",
+    "stopCamera": "Detener la cámara",
+    "picture": "Imagen de la cámara",
+    "noCamera": "No se puede usar la cámara. Permítala en el navegador o escriba el código abajo.",
+    "foreign": "Este código QR no pertenece a la etiqueta de un activo.",
+    "type": "Escribir el código",
+    "typeHelp": "El código está debajo del código QR de la etiqueta.",
+    "typed": "Código de la etiqueta",
+    "wrong": "Este no es el código de una etiqueta. Tiene 10 letras y cifras.",
+    "open": "Abrir el activo",
+    "resolveTitle": "Etiqueta",
+    "again": "Escanear otra etiqueta"
   }
 }

@@ -4,6 +4,7 @@ import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
 import { CODE } from '../test/invitations';
 import { LINK_CODE, PROOF_CODE } from '../test/joining';
+import { REVOKED_CODE } from '../test/labels';
 import { BUILDING, FLOOR, ROOM } from '../test/locations';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -23,6 +24,7 @@ const PRIVATE = [
   '/assets', '/assets?search=pump&status=Running&criticality=High&state=active&page=2', '/assets/critical', '/assets/new',
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}?tab=service`, `/assets/${BOOSTER.id}?tab=parts`,
   `/assets/${BOOSTER.id}?tab=files`, `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
+  `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2', '/admin/organization',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',

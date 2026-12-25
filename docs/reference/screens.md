@@ -198,6 +198,25 @@ connection shows.
   an asset out of use cannot change.
 - **Tests:** `assets.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`, `screens.spec.ts`.
 
+## `/assets/:id/label` Label of an asset
+
+- **Shows:** the label with its QR code, the code to type and the day it was created. Printing puts only the label on the
+  paper, 50 mm wide.
+- **Who:** everyone who sees the asset can print. Creating and revoking need `ManageLabels` in the site.
+- **One valid label:** a new label revokes the one before. Both this and revoking ask first.
+- **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
+
+## `/scan` Scan a label, `/q/:code` Address of a label
+
+- **Who:** the navigation shows `/scan` with `ViewAssets` in at least one site.
+- **Camera:** it starts only with a button. The pictures stay on the device. Without a camera, or without permission, the
+  page says so, and the code can always be typed, in any case and with spaces or hyphens.
+- **Foreign codes:** only a code of a label is taken from what the camera reads. An address in a QR code is never opened.
+- **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset opens.
+- **Refused:** a revoked label is named as such only to people who see the asset. Everyone else gets the answer for an
+  unknown code. The code is looked up in the organization that is open.
+- **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
+
 ## `/assets/new` New asset, `/assets/:id/edit` Edit an asset
 
 - **Addresses:** `/assets/new?copyOf=<id>` starts as a copy without code and serial number, and `/assets/new?parent=<id>`

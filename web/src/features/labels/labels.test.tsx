@@ -1,0 +1,138 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { BOOSTER } from '../../../test/assets';
+import { FakeApi, problem } from '../../../test/fakeApi';
+import { drawing, LABEL, LABEL_CODE, NEXT_LABEL } from '../../../test/labels';
+import { openApp } from '../../../test/openApp';
+import { account, NORTH } from '../../../test/people';
+import { readLabelCode } from './labels';
+
+const ORG = `/orgs/${NORTH.id}`;
+const ASSET = `${ORG}/assets/${BOOSTER.id}`;
+const CURRENT = `GET ${ASSET}/labels/current`;
+const DRAWING = `GET ${ASSET}/labels/current/svg`;
+const CREATE = `POST ${ASSET}/labels`;
+const RESOLVE = `GET /labels/${LABEL_CODE}`;
+const PAGE = `/assets/${BOOSTER.id}/label`;
+
+function server(permissions: ('ViewAssets' | 'ManageLabels')[] = ['ViewAssets', 'ManageLabels']) {
+  return new FakeApi({
+    'GET /me': account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) }),
+    [`GET ${ASSET}`]: () => BOOSTER,
+    [CURRENT]: () => LABEL,
+    [DRAWING]: drawing,
+    [RESOLVE]: () => ({ assetId: BOOSTER.id }),
+  });
+}
+
+test.each([
+  ['the address of a label', `https://fm.example.test/q/${LABEL_CODE}`, LABEL_CODE],
+  ['an address with more behind it', `https://fm.example.test/q/${LABEL_CODE}/?from=print#top`, LABEL_CODE],
+  ['a typed code in groups', ' k7m2p 9xq4t ', LABEL_CODE],
+  ['a typed code with a hyphen', 'K7M2P-9XQ4T', LABEL_CODE],
+  ['another address', 'https://evil.example/assets/K7M2P9XQ4T', null],
+  ['an address with a wrong code', 'https://fm.example.test/q/../admin', null],
+  ['a letter that no label has', 'K7M2P9XQ4O', null],
+  ['a script', 'javascript:alert(1)', null],
+  ['nothing', '', null],
+])('%s is read as a code or refused', (_, text, code) => {
+  expect(readLabelCode(text)).toBe(code);
+});
+
+test('the label is shown with its code and printed', async () => {
+  const print = vi.fn();
+  vi.stubGlobal('print', print);
+  const { user } = await openApp(PAGE, server());
+
+  expect(await screen.findByRole('img', { name: 'Label of Booster pump' })).toHaveAttribute('src', expect.stringMatching(/^data:image\/svg\+xml,/));
+  expect(screen.getByText('K7M2P 9XQ4T')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Print' }));
+  expect(print).toHaveBeenCalledOnce();
+});
+
+test('an asset without a label gets its first one without a question', async () => {
+  let label: typeof LABEL | undefined;
+  const api = server().on({ [CURRENT]: () => label, [CREATE]: () => (label = LABEL) });
+  const { user } = await openApp(PAGE, api);
+
+  expect(await screen.findByText('This asset has no label.')).toBeInTheDocument();
+  expect(api.asked(DRAWING)).toHaveLength(0);
+  await user.click(screen.getByRole('button', { name: 'Create a label' }));
+
+  expect(await screen.findByText('K7M2P 9XQ4T')).toBeInTheDocument();
+});
+
+test('a new label replaces the old one only after a question', async () => {
+  let label = LABEL;
+  const api = server().on({ [CURRENT]: () => label, [CREATE]: () => (label = NEXT_LABEL) });
+  const { user } = await openApp(PAGE, api);
+
+  await user.click(await screen.findByRole('button', { name: 'New label' }));
+  const dialog = await screen.findByRole('alertdialog');
+  expect(api.sent(CREATE)).toHaveLength(0);
+  await user.click(within(dialog).getByRole('button', { name: 'New label' }));
+
+  expect(await screen.findByText('B4C5D 6E7F8')).toBeInTheDocument();
+  expect(screen.queryByText('K7M2P 9XQ4T')).toBeNull();
+});
+
+test('a lost label is revoked after a question', async () => {
+  let label: typeof LABEL | undefined = LABEL;
+  const revoke = `POST ${ORG}/labels/${LABEL.id}/revoke`;
+  const api = server().on({
+    [CURRENT]: () => label,
+    [revoke]: () => {
+      label = undefined;
+      return { ...LABEL, revokedAt: '2026-12-02T08:00:00Z' };
+    },
+  });
+  const { user } = await openApp(PAGE, api);
+
+  await user.click(await screen.findByRole('button', { name: 'Revoke the label' }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Revoke the label' }));
+
+  expect(await screen.findByText('This asset has no label.')).toBeInTheDocument();
+  expect(api.sent(revoke)).toHaveLength(1);
+});
+
+test('a technician prints the label and changes nothing', async () => {
+  await openApp(PAGE, server(['ViewAssets']));
+
+  expect(await screen.findByRole('button', { name: 'Print' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /label/i })).toBeNull();
+});
+
+test('the address of a label leads to its asset, and going back does not return to it', async () => {
+  const { address, router } = await openApp('/scan', server());
+  await screen.findByRole('heading', { level: 1, name: 'Scan a label' });
+
+  await router.navigate(`/q/${LABEL_CODE}`);
+  await waitFor(() => expect(address()).toBe(`/assets/${BOOSTER.id}`));
+  await router.navigate(-1);
+  await waitFor(() => expect(address()).toBe('/scan'));
+});
+
+test.each([
+  [409, 'label.revoked', 'This label is no longer valid. Ask for a new one.'],
+  [404, 'not_found', 'This item does not exist any more.'],
+])('a label that leads nowhere is explained (%s)', async (status, code, text) => {
+  await openApp(`/q/${LABEL_CODE}`, server().on({ [RESOLVE]: () => problem(status, code) }));
+
+  expect(await screen.findByText(text)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Scan another label' })).toHaveAttribute('href', '/scan');
+});
+
+test('without a camera the code is typed', async () => {
+  const { user, address } = await openApp('/scan', server());
+
+  await user.click(await screen.findByRole('button', { name: 'Start the camera' }));
+  expect(await screen.findByText(/^The camera cannot be used/)).toBeInTheDocument();
+
+  const field = screen.getByLabelText(/^Code of the label/);
+  await user.type(field, 'k7m2p{Enter}');
+  expect(await screen.findByText(/^This is not the code of a label/)).toBeInTheDocument();
+  expect(address()).toBe('/scan');
+  await user.type(field, ' 9xq4t{Enter}');
+  await waitFor(() => expect(address()).toBe(`/assets/${BOOSTER.id}`));
+});

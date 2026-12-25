@@ -276,6 +276,21 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
     }
 }
 
+internal sealed class AssetLabelConfiguration : IEntityTypeConfiguration<AssetLabel>
+{
+    public void Configure(EntityTypeBuilder<AssetLabel> builder)
+    {
+        builder.ToTable("asset_labels", Schemas.Organization);
+        builder.Property(row => row.Code).HasMaxLength(LabelCode.Length);
+
+        // Over all organizations, so that a printed code never means two things.
+        builder.HasIndex(row => row.Code).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.AssetId }).IsUnique().HasFilter("revoked_at IS NULL");
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class AssetAttributeValueConfiguration : IEntityTypeConfiguration<AssetAttributeValue>
 {
     public void Configure(EntityTypeBuilder<AssetAttributeValue> builder)

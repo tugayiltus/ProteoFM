@@ -28,7 +28,7 @@ import { AssetFiles } from './AssetFiles';
 import { AssetTable } from './AssetList';
 import { Waiting } from './Waiting';
 import {
-  assetAddress, copyAddress, editAddress, oneOf, partAddress, placeName, STATUSES, useAsset, useAssetHistory, useOrgId, useParts, useRefreshAssets,
+  assetAddress, copyAddress, editAddress, labelAddress, oneOf, partAddress, placeName, STATUSES, useAsset, useAssetHistory, useOrgId, useParts, useRefreshAssets,
   type AssetDetails,
 } from './assets';
 import { useWriteValue } from './useWriteValue';
@@ -40,6 +40,7 @@ const TABS = ['technical', 'service', 'parts', 'files', 'history'] as const;
 const ACTIONS = {
   'asset.created': 'created', 'asset.updated': 'updated', 'asset.status_changed': 'statusChanged', 'asset.deactivated': 'deactivated',
   'asset.file_added': 'fileAdded', 'asset.file_deleted': 'fileDeleted',
+  'asset.label_created': 'labelCreated', 'asset.label_revoked': 'labelRevoked',
 } as const;
 const isKnown = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 
@@ -221,6 +222,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
         <>
           {canManage && <Button label={t('departments.edit')} href={editAddress(id)} />}
           {canManage && <Button label={t('assets.copy')} href={copyAddress(id)} />}
+          <Button label={t('labels.label')} href={labelAddress(id)} />
           <Link href="/assets">{t('assets.all')}</Link>
         </>
       )}

@@ -330,6 +330,50 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("asset_categories", "org");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AssetLabel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_labels");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asset_labels_code");
+
+                    b.HasIndex("TenantId", "AssetId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asset_labels_tenant_id_asset_id")
+                        .HasFilter("revoked_at IS NULL");
+
+                    b.ToTable("asset_labels", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Assets.AttributeDefinition", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2058,6 +2102,17 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_asset_categories_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Assets.AssetLabel", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_labels_assets_tenant_id_asset_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Assets.AttributeDefinition", b =>

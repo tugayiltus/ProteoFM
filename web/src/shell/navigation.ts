@@ -26,6 +26,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowedSomewhere(account, 'ViewAssets')) {
     groups[0]?.items.push({ href: '/assets', text: 'assets', icon: CubeIcon });
+    groups[0]?.items.push({ href: '/scan', text: 'scan', icon: QrCodeIcon });
   }
 
   if (account.organizations.length > 1) {

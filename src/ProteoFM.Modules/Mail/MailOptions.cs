@@ -43,6 +43,9 @@ public sealed class MailOptions
     public string CreateSignInLink(string organization) =>
         CreateAddress($"/sign-in?organization={Uri.EscapeDataString(organization)}");
 
+    /// <summary>Creates the address behind a printed label. Its code is no secret.</summary>
+    public string CreateLabelLink(string code) => CreateAddress($"/q/{code}");
+
     private string CreateAddress(string page) =>
         PublicUrl is { } address
             ? new Uri(address, page).AbsoluteUri

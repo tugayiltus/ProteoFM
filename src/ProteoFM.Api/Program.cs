@@ -116,6 +116,7 @@ organization.MapDepartments();
 organization.MapTeams();
 organization.MapAssetCategories();
 organization.MapAssets();
+api.MapLabels(organization);
 organization.MapFiles();
 organization.MapSettings();
 

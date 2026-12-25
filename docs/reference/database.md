@@ -36,6 +36,7 @@ erDiagram
   org_assets ||--o{ org_asset_attribute_values : ""
   org_asset_attribute_definitions ||--o{ org_asset_attribute_values : ""
   platform_tenants ||--o{ org_asset_categories : ""
+  org_assets ||--o{ org_asset_labels : ""
   org_asset_categories ||--o{ org_assets : ""
   org_assets ||--o{ org_assets : ""
   org_departments ||--o{ org_assets : ""
@@ -443,6 +444,23 @@ API: read, add, change. Worker: nothing.
 | `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.asset_labels
+
+Printed codes that lead to an asset. A code gives no right.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `code` | character varying(10) | no | Ten letters and digits without look-alikes. Unique over all organizations. |
+| `created_at` | timestamp with time zone | no |  |
+| `revoked_at` | timestamp with time zone | yes | Empty while the label is valid. An asset has at most one valid label. A revoked one stays, so that its code is refused. |
+
+`tenant_id, asset_id` refers to `org.assets`.
 
 ## org.assets
 

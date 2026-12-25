@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Platform;
-using QRCoder;
 
 namespace ProteoFM.Modules.Identity.Joining;
 
@@ -38,7 +37,6 @@ public sealed class JoinLinkService(
     internal const string NotFoundCode = "join.not_found";
     private const int MaxValidDays = 90;
     private const int MostUses = 1000;
-    private const int QrModuleSize = 8;
 
     public Task<Page<JoinLinkItem>> ListAsync(
         ActiveSession active, PageRequest page, CancellationToken cancellationToken)
@@ -93,7 +91,7 @@ public sealed class JoinLinkService(
             idempotency.Complete(key, $"{collection}/{link.Id}");
             await context.SaveChangesAsync(token);
             var address = options.Value.CreateLink("/join", $"code={code}");
-            return new CreatedJoinLink(Describe(link), address, Draw(address));
+            return new CreatedJoinLink(Describe(link), address, QrDrawing.ToSvg(address));
         }, cancellationToken);
     }
 
@@ -150,14 +148,6 @@ public sealed class JoinLinkService(
     }
 
     /// <summary>A poster gets dirty and torn, so the image can lose a quarter of its area.</summary>
-    private static string Draw(string address)
-    {
-        using var data = QRCodeGenerator.GenerateQrCode(address, QRCodeGenerator.ECCLevel.Q);
-        using var image = new SvgQRCode(data);
-        return image.GetGraphic(
-            QrModuleSize, "#000000", "#ffffff", drawQuietZones: true, SvgQRCode.SizingMode.ViewBoxAttribute);
-    }
-
     private IQueryable<JoinLink> Visible(AccessScope scope) => scope.FacilityIds is { } facilities
         ? context.JoinLinks.Where(row => facilities.Contains(row.FacilityId))
         : context.JoinLinks;

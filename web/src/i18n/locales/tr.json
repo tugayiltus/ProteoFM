@@ -75,7 +75,8 @@
     "invitations": "Davetler",
     "joinRequests": "Katılma istekleri",
     "assets": "Varlıklar",
-    "organization": "Kuruluş"
+    "organization": "Kuruluş",
+    "scan": "Etiket tara"
   },
   "home": {
     "title": "Genel bakış",
@@ -627,7 +628,8 @@
     "file_dimensions": "Bu görsel çok büyük. En fazla 50 megapiksel olabilir.",
     "file_too_large": "Bu dosya çok büyük. En fazla 20 MB olabilir.",
     "file_type": "Bu dosya kullanılamaz. JPEG, PNG veya WebP görsel ya da PDF belge seçin.",
-    "storage_unavailable": "Dosyalara şu anda ulaşılamıyor. Daha sonra yeniden deneyin."
+    "storage_unavailable": "Dosyalara şu anda ulaşılamıyor. Daha sonra yeniden deneyin.",
+    "label_revoked": "Bu etiket artık geçerli değil. Yenisini isteyin."
   },
   "assets": {
     "title": "Varlıklar",
@@ -707,7 +709,9 @@
     "deactivated": "Kullanım dışı bırakıldı",
     "files": "Dosyalar",
     "fileAdded": "Dosya eklendi",
-    "fileDeleted": "Dosya silindi"
+    "fileDeleted": "Dosya silindi",
+    "labelCreated": "Etiket oluşturuldu",
+    "labelRevoked": "Etiket iptal edildi"
   },
   "files": {
     "choose": "Fotoğraf veya belge",
@@ -745,5 +749,34 @@
     "Members": "Üyeleri davet edin",
     "Categories": "Varlık kategorileri ekleyin",
     "Assets": "Varlıkları ekleyin"
+  },
+  "labels": {
+    "label": "Etiket",
+    "title": "{{name}} etiketi",
+    "help": "Etiket varlığa götürür. Yalnızca varlığı görebilen kişiler açabilir.",
+    "code": "Kod",
+    "createdAt": "Oluşturulma",
+    "print": "Yazdır",
+    "create": "Etiket oluştur",
+    "renew": "Yeni etiket",
+    "renewQuestion": "Şimdiki etiket, varlığın üzerindeki de dahil, hemen geçersiz olur. Yenisini yazdırıp takmak gerekir.",
+    "revoke": "Etiketi iptal et",
+    "revokeQuestion": "Etiket hemen geçersiz olur. Bu işlem geri alınamaz.",
+    "none": "Bu varlığın etiketi yok.",
+    "scanTitle": "Etiket tara",
+    "camera": "Kamera",
+    "cameraHelp": "Görüntüler bu cihazda kalır.",
+    "startCamera": "Kamerayı aç",
+    "stopCamera": "Kamerayı kapat",
+    "picture": "Kamera görüntüsü",
+    "noCamera": "Kamera kullanılamıyor. Tarayıcıda izin verin ya da kodu aşağıya yazın.",
+    "foreign": "Bu QR kod bir varlık etiketine ait değil.",
+    "type": "Kodu yazın",
+    "typeHelp": "Kod, etikette QR kodun altında yazar.",
+    "typed": "Etiketin kodu",
+    "wrong": "Bu bir etiket kodu değil. Kod 10 harf ve rakamdan oluşur.",
+    "open": "Varlığı aç",
+    "resolveTitle": "Etiket",
+    "again": "Başka etiket tara"
   }
 }

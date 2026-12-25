@@ -129,6 +129,7 @@ public static class ModuleServices
             .AddScoped<CategoryService>()
             .AddScoped<AssetReader>()
             .AddScoped<AssetService>()
+            .AddScoped<LabelService>()
             .AddScoped<FileService>()
             .AddScoped<SettingsService>()
             .AddScoped<ProviderDirectory>()

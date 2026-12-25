@@ -38,6 +38,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<AssetAttributeValue> AssetAttributeValues => Set<AssetAttributeValue>();
 
+    public DbSet<AssetLabel> AssetLabels => Set<AssetLabel>();
+
     public DbSet<StoredFile> Files => Set<StoredFile>();
 
     public DbSet<Invitation> Invitations => Set<Invitation>();

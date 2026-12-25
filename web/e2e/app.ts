@@ -3,10 +3,11 @@ import { expect, type Page } from '@playwright/test';
 import { ASSETS, BOOSTER, HISTORY, itemOf, MOTOR } from '../test/assets';
 import { CATEGORIES } from '../test/categories';
 import { LDAP, OIDC } from '../test/connections';
-import { FakeApi } from '../test/fakeApi';
+import { FakeApi, problem } from '../test/fakeApi';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
 import { INVITATIONS } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
+import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { details, SITE, TREE } from '../test/locations';
 import { MEMBERS } from '../test/members';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
@@ -72,6 +73,8 @@ export function server(locale = 'en') {
   const assets = `/orgs/${NORTH.id}/assets`;
   api.on({
     [`GET ${assets}`]: () => ({ items: ASSETS.map(itemOf), total: 60 }),
+    [`GET /labels/${LABEL_CODE}`]: () => ({ assetId: BOOSTER.id }),
+    [`GET /labels/${REVOKED_CODE}`]: () => problem(409, 'label.revoked'),
     [`GET ${assets}/critical`]: () => ({ items: [itemOf(BOOSTER)], total: 60 }),
   });
   for (const asset of ASSETS) {
@@ -79,6 +82,8 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}`]: () => asset,
       [`GET ${assets}/${asset.id}/children`]: () => (asset === BOOSTER ? [itemOf(MOTOR)] : []),
       [`GET ${assets}/${asset.id}/files`]: () => ({ items: FILES, total: 60 }),
+      [`GET ${assets}/${asset.id}/labels/current`]: () => (asset === BOOSTER ? LABEL : undefined),
+      [`GET ${assets}/${asset.id}/labels/current/svg`]: drawing,
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }

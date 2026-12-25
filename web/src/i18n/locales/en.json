@@ -75,7 +75,8 @@
     "invitations": "Invitations",
     "joinRequests": "Requests to join",
     "assets": "Assets",
-    "organization": "Organization"
+    "organization": "Organization",
+    "scan": "Scan a label"
   },
   "home": {
     "title": "Overview",
@@ -627,7 +628,8 @@
     "file_dimensions": "This image is too large. At most 50 megapixels are possible.",
     "file_too_large": "This file is too large. At most 20 MB are possible.",
     "file_type": "This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document.",
-    "storage_unavailable": "Files are not available at the moment. Try again later."
+    "storage_unavailable": "Files are not available at the moment. Try again later.",
+    "label_revoked": "This label is no longer valid. Ask for a new one."
   },
   "assets": {
     "title": "Assets",
@@ -707,7 +709,9 @@
     "deactivated": "Taken out of use",
     "files": "Files",
     "fileAdded": "File added",
-    "fileDeleted": "File deleted"
+    "fileDeleted": "File deleted",
+    "labelCreated": "Label created",
+    "labelRevoked": "Label revoked"
   },
   "files": {
     "choose": "Photo or document",
@@ -745,5 +749,34 @@
     "Members": "Invite the members",
     "Categories": "Add asset categories",
     "Assets": "Add the assets"
+  },
+  "labels": {
+    "label": "Label",
+    "title": "Label of {{name}}",
+    "help": "The label leads to the asset. Only people who may see the asset can open it.",
+    "code": "Code",
+    "createdAt": "Created",
+    "print": "Print",
+    "create": "Create a label",
+    "renew": "New label",
+    "renewQuestion": "The present label stops working at once, also on the asset itself. The new one has to be printed and attached.",
+    "revoke": "Revoke the label",
+    "revokeQuestion": "The label stops working at once. This cannot be undone.",
+    "none": "This asset has no label.",
+    "scanTitle": "Scan a label",
+    "camera": "Camera",
+    "cameraHelp": "The pictures stay on this device.",
+    "startCamera": "Start the camera",
+    "stopCamera": "Stop the camera",
+    "picture": "Picture of the camera",
+    "noCamera": "The camera cannot be used. Allow it in the browser, or type the code below.",
+    "foreign": "This QR code does not belong to a label of an asset.",
+    "type": "Type the code",
+    "typeHelp": "The code stands below the QR code on the label.",
+    "typed": "Code of the label",
+    "wrong": "This is not the code of a label. It has 10 letters and digits.",
+    "open": "Open the asset",
+    "resolveTitle": "Label",
+    "again": "Scan another label"
   }
 }

@@ -75,7 +75,8 @@
     "invitations": "Einladungen",
     "joinRequests": "Beitrittsanfragen",
     "assets": "Anlagen",
-    "organization": "Organisation"
+    "organization": "Organisation",
+    "scan": "Etikett scannen"
   },
   "home": {
     "title": "Übersicht",
@@ -627,7 +628,8 @@
     "file_dimensions": "Dieses Bild ist zu groß. Möglich sind höchstens 50 Megapixel.",
     "file_too_large": "Diese Datei ist zu groß. Möglich sind höchstens 20 MB.",
     "file_type": "Diese Datei kann nicht verwendet werden. Wählen Sie ein JPEG-, PNG- oder WebP-Bild oder ein PDF-Dokument.",
-    "storage_unavailable": "Dateien sind im Moment nicht verfügbar. Versuchen Sie es später erneut."
+    "storage_unavailable": "Dateien sind im Moment nicht verfügbar. Versuchen Sie es später erneut.",
+    "label_revoked": "Dieses Etikett ist nicht mehr gültig. Bitten Sie um ein neues."
   },
   "assets": {
     "title": "Anlagen",
@@ -707,7 +709,9 @@
     "deactivated": "Außer Betrieb genommen",
     "files": "Dateien",
     "fileAdded": "Datei hinzugefügt",
-    "fileDeleted": "Datei gelöscht"
+    "fileDeleted": "Datei gelöscht",
+    "labelCreated": "Etikett erstellt",
+    "labelRevoked": "Etikett gesperrt"
   },
   "files": {
     "choose": "Foto oder Dokument",
@@ -745,5 +749,34 @@
     "Members": "Mitglieder einladen",
     "Categories": "Anlagenkategorien hinzufügen",
     "Assets": "Anlagen hinzufügen"
+  },
+  "labels": {
+    "label": "Etikett",
+    "title": "Etikett von {{name}}",
+    "help": "Das Etikett führt zur Anlage. Nur wer die Anlage sehen darf, kann sie öffnen.",
+    "code": "Code",
+    "createdAt": "Erstellt",
+    "print": "Drucken",
+    "create": "Etikett erstellen",
+    "renew": "Neues Etikett",
+    "renewQuestion": "Das jetzige Etikett wird sofort ungültig, auch das an der Anlage. Das neue muss gedruckt und angebracht werden.",
+    "revoke": "Etikett sperren",
+    "revokeQuestion": "Das Etikett wird sofort ungültig. Das kann nicht rückgängig gemacht werden.",
+    "none": "Diese Anlage hat kein Etikett.",
+    "scanTitle": "Etikett scannen",
+    "camera": "Kamera",
+    "cameraHelp": "Die Bilder bleiben auf diesem Gerät.",
+    "startCamera": "Kamera starten",
+    "stopCamera": "Kamera stoppen",
+    "picture": "Bild der Kamera",
+    "noCamera": "Die Kamera kann nicht verwendet werden. Erlauben Sie sie im Browser oder geben Sie den Code unten ein.",
+    "foreign": "Dieser QR-Code gehört nicht zum Etikett einer Anlage.",
+    "type": "Code eingeben",
+    "typeHelp": "Der Code steht auf dem Etikett unter dem QR-Code.",
+    "typed": "Code des Etiketts",
+    "wrong": "Das ist kein Code eines Etiketts. Er hat 10 Buchstaben und Ziffern.",
+    "open": "Anlage öffnen",
+    "resolveTitle": "Etikett",
+    "again": "Anderes Etikett scannen"
   }
 }

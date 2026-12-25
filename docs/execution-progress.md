@@ -313,3 +313,21 @@ Task 9, files, logo and settings. Server and screens are written.
 - Open: scanning, quarantine and cleaning up content without a record belong to card C2.
 - Found by the full check: the worker in `OutboxTests` had no file storage, so it delivered nothing. An invitation test
   wrote its own code while the worker of another test could replace it. Both were faults of the tests.
+
+Task 10, labels and scanning. Server and screens are written.
+
+- Server: migration `AssetLabels`, five operations. The libraries and the rules of a label have their record in ADR-0017.
+- Seen failing first: 5 server tests. The isolation test failed with the rule for `org.asset_labels` opened. The web and
+  browser tests were written before the pages, but first run together with them.
+- The camera test reads a real QR code from a picture in Chromium and WebKit, under the headers of `deploy/Caddyfile`. It
+  failed in WebKit without `worker-src blob:`, and in Chromium with the camera forbidden.
+- Ruling: `GET /labels/{code}` answers only with the id of the asset. The page of the asset reads the rest with its own
+  rights.
+- Ruling: the camera starts only with a button, so that nobody is asked for permission without wanting to scan.
+- Security check of the own changes, without a second reader: rights, other sites and organizations, texts in the drawing,
+  foreign QR codes and the headers. Nothing was found.
+- Not tested: a printed label on paper and the camera of a real phone.
+- Found by the full check: a wrong order of headings on the page of an asset without a label, and the installation test
+  still expected the camera to be forbidden.
+
+The full check of Task 10 ended with exit code 0, with a fresh installation. Next: Task 11, acceptance of card K1.
