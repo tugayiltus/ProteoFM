@@ -71,9 +71,10 @@ browser_tests() { # <spec> <project>...
   local spec="$1" project projects=()
   shift
   for project in "$@"; do projects+=("--project=$project"); done
+  # The filter is compared with the whole path, and a folder above the project can have the name of a test.
   PROTEOFM_URL="$url" PROTEOFM_MAILBOX="$mailbox" PROTEOFM_PASSWORD="$password" \
     PROTEOFM_SESSIONS="$work" \
-    npm --prefix web exec -- playwright test --config web/playwright.live.config.ts "$spec" "${projects[@]}"
+    npm --prefix web exec -- playwright test --config web/playwright.live.config.ts "/live/$spec.spec.ts" "${projects[@]}"
 }
 
 remove
