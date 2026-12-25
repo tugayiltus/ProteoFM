@@ -127,6 +127,21 @@ public sealed class SubmissionTests(DatabaseFixture database, StorageFixture sto
     }
 
     [Fact]
+    public async Task AFileThatArrivesAfterTheDeliveryIsRefused()
+    {
+        var id = await StartedAsync(category: null);
+        Answer? delivered = null;
+
+        // The upload passes the first check, and the work is delivered before its content is complete.
+        var late = await technician.PostAsync(
+            $"work-orders/{id}/files?name=evidence", new SlowPdf(async () => delivered = await SubmitAsync(id)));
+
+        Assert.Equal(HttpStatusCode.OK, delivered?.Status);
+        Assert.Equal(WrongStatus, late.Refusal);
+        Assert.Equal(0, await CountAsync("org.files", "work_order_id = $1", id));
+    }
+
+    [Fact]
     public async Task OnlyTheAssigneeSubmits()
     {
         var id = await StartedAsync(category: null);
@@ -299,5 +314,34 @@ public sealed class SubmissionTests(DatabaseFixture database, StorageFixture sto
         var email = $"{name}@{organization.Slug}.test";
         await organization.AddMemberAsync(email, role);
         return new OrganizationClient(await api.SignInAsync(organization, email), organization);
+    }
+
+    /// <summary>A PDF that lets something happen after the server has read a part of it.</summary>
+    private sealed class SlowPdf : HttpContent
+    {
+        // More than the test server keeps unread, so that the first part is only sent once the server reads.
+        private static readonly byte[] Padding = new byte[1024 * 1024];
+        private readonly Func<Task> meanwhile;
+
+        public SlowPdf(Func<Task> meanwhile)
+        {
+            this.meanwhile = meanwhile;
+            Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        }
+
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+        {
+            await stream.WriteAsync(TestImages.Pdf);
+            await stream.WriteAsync(Padding);
+            await stream.FlushAsync();
+            await meanwhile();
+            await stream.WriteAsync(Padding);
+        }
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
     }
 }

@@ -391,7 +391,10 @@ public sealed class FileService(
         ActiveSession active, IReadOnlyCollection<Grant> grants, Guid workOrderId, CancellationToken cancellationToken)
     {
         RequireWorkAccess(grants);
-        var work = await workOrders.FindAsync(grants, active.UserId, workOrderId, cancellationToken);
+
+        // Not tracked: the check runs again after the upload, and has to see the state of that moment.
+        var work = await workOrders.Visible(grants, active.UserId).AsNoTracking()
+            .SingleOrDefaultAsync(row => row.Id == workOrderId, cancellationToken) ?? throw NotFound();
         if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId)
             && !await workOrders.IsWorkerAsync(work, grants, active.UserId, cancellationToken))
         {
