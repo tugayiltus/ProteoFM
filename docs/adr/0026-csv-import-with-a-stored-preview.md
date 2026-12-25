@@ -24,6 +24,12 @@ The rules for each kind of record exist already in their services.
   they use for a single one.
 - `org.import_batches` keeps the counts. `org.import_rows` keeps the values until the apply, or until the worker clears an
   old preview after a day. The file itself is never stored.
+- Only values that the second check needs are stored: the name of a person is checked and not stored, and a skipped row
+  keeps only its code or its email address. An apply also empties the other open previews with the same content.
+- A preview can be applied for 24 hours. The apply checks this itself and does not depend on the worker.
+- Values have the form that the present API uses, in every language: `true` and `false`, a point as the decimal sign, and
+  dates as `2030-01-31`.
+- A column without a header and without any value is ignored, because spreadsheets add them.
 - A small parser of our own reads UTF-8 with commas or semicolons. A file that is not clear is refused and not guessed.
 - Answers, reports and logs name rows, fields and reasons, and no value of the file. A person maps headers that are not
   known.
@@ -63,5 +69,5 @@ The rules for each kind of record exist already in their services.
 
 ### Risks
 - Values of a preview, also addresses of people, wait in the database for up to a day. The worker can delete them and
-  cannot read them. A stopped worker leaves them there longer.
+  cannot read them. A stopped worker leaves them there longer, but nobody can apply them any more.
 - The limit of files per account counts in each instance of the API, so more instances allow more files.
