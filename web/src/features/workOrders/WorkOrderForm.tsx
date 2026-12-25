@@ -16,7 +16,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { clockTime, instantOf, isClockTime } from '../../shell/zonedTime';
+import { clockTime, isClockTime, onlyInstantOf } from '../../shell/zonedTime';
 import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, oneOf, type Entry } from '../assets/assets';
 import { placesIn, type LocationItem } from '../locations/locations';
@@ -80,7 +80,12 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
       }
 
       // An unchanged due date goes back as it came, because the field knows no seconds.
-      const changedDue = values.dueAt ? instantOf(values.dueAt, zoneOf(values.facilityId)) : null;
+      const isDueKept = edited !== undefined && values.dueAt === startsDue;
+      const changedDue = values.dueAt ? onlyInstantOf(values.dueAt, zoneOf(values.facilityId)) : null;
+      if (values.dueAt && !isDueKept && changedDue === null) {
+        throw new ApiError(BAD_REQUEST, 'validation.failed', { dueAt: ['clock_change'] });
+      }
+
       await onSave({
         facilityId: values.facilityId,
         locationId: values.locationId || null,
@@ -90,7 +95,7 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
         priority: oneOf(PRIORITIES, values.priority) ?? 'None',
         title: values.title.trim(),
         description: values.description.trim(),
-        dueAt: edited && values.dueAt === startsDue ? edited.dueAt : changedDue,
+        dueAt: isDueKept ? edited.dueAt : changedDue,
         estimateMinutes: values.estimateMinutes === '' ? null : Number(values.estimateMinutes),
         assignment: { assigneeId: values.assigneeId || null, teamId: values.teamId || null, departmentId: values.departmentId || null },
       });
