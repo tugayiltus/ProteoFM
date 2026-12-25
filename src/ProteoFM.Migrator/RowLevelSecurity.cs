@@ -539,4 +539,17 @@ internal static class RowLevelSecurity
         GRANT SELECT (facility_id, location_id) ON org.assets TO proteofm_worker;
         GRANT SELECT (tenant_id, id, is_active) ON org.request_categories TO proteofm_worker;
         """;
+
+    /// <summary>
+    /// The worker checks again who sees a work order and writes its PDF. It reads the names that stand on the page,
+    /// and no more of those records.
+    /// </summary>
+    public const string PdfMail =
+        """
+        GRANT SELECT ON org.locations, org.location_nodes, org.team_members, org.department_members TO proteofm_worker;
+        GRANT SELECT (id, tenant_id, name) ON org.teams, org.departments, org.closure_codes, org.request_categories
+            TO proteofm_worker;
+        GRANT SELECT (id, tenant_id, key, name) ON org.work_types TO proteofm_worker;
+        GRANT SELECT (id, tenant_id, code, name) ON org.assets TO proteofm_worker;
+        """;
 }

@@ -5,7 +5,10 @@ using MimeKit;
 
 namespace ProteoFM.Modules.Mail;
 
-/// <summary>Sends plain text over SMTP.</summary>
+/// <summary>A file that goes with a message.</summary>
+public sealed record MailAttachment(string Name, string ContentType, byte[] Content);
+
+/// <summary>Sends plain text over SMTP, with a file when there is one.</summary>
 public sealed class SmtpMailSender(IOptions<MailOptions> options)
 {
     // Shorter than the lease of an outbox event, so that a silent server does not cause a second message.
@@ -22,8 +25,22 @@ public sealed class SmtpMailSender(IOptions<MailOptions> options)
         return SendAsync(id, recipient, text.Subject, text.Body, cancellationToken);
     }
 
-    public async Task SendAsync(
-        Guid id, string recipient, string subject, string text, CancellationToken cancellationToken)
+    public Task SendAsync(
+        Guid id, string recipient, string subject, string text, CancellationToken cancellationToken) =>
+        DeliverAsync(id, recipient, subject, new TextPart("plain") { Text = text }, cancellationToken);
+
+    public Task SendAsync(
+        Guid id, string recipient, MailText text, MailAttachment attachment, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(attachment);
+        var body = new BodyBuilder { TextBody = text.Body };
+        body.Attachments.Add(attachment.Name, attachment.Content, ContentType.Parse(attachment.ContentType));
+        return DeliverAsync(id, recipient, text.Subject, body.ToMessageBody(), cancellationToken);
+    }
+
+    private async Task DeliverAsync(
+        Guid id, string recipient, string subject, MimeEntity body, CancellationToken cancellationToken)
     {
         var settings = options.Value;
         if (settings.Host is null || settings.From is null)
@@ -43,7 +60,7 @@ public sealed class SmtpMailSender(IOptions<MailOptions> options)
         message.Subject = subject;
         message.MessageId = $"{id}@{sender.Domain}";
         message.Headers.Add(HeaderId.AutoSubmitted, "auto-generated");
-        message.Body = new TextPart("plain") { Text = text };
+        message.Body = body;
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(Patience);

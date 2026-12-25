@@ -553,7 +553,7 @@ API: read, add, change. Worker: read.
 
 How work ended, chosen when it is delivered.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1081,7 +1081,7 @@ API: read, add, change. Worker: read, add, change.
 
 The kinds of work: eight of the system and those that the organization added.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
