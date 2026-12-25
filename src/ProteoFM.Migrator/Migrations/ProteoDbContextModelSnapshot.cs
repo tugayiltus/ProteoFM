@@ -2248,6 +2248,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("location_id");
 
+                    b.Property<DateTimeOffset?>("PostponedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("postponed_until");
+
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -2324,6 +2328,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("ak_work_orders_tenant_id_id");
 
+                    b.HasIndex("PostponedUntil")
+                        .HasDatabaseName("ix_work_orders_postponed_until")
+                        .HasFilter("postponed_until IS NOT NULL");
+
                     b.HasIndex("TenantId", "AssetId")
                         .HasDatabaseName("ix_work_orders_tenant_id_asset_id");
 
@@ -2367,6 +2375,8 @@ namespace ProteoFM.Migrator.Migrations
                             t.HasCheckConstraint("ck_work_orders_closed", "(status = 'Closed') = (closed_at IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_work_orders_estimate", "estimate_minutes BETWEEN 1 AND 10080");
+
+                            t.HasCheckConstraint("ck_work_orders_postponed", "(status = 'Postponed') = (postponed_until IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_work_orders_queue", "team_id IS NULL OR department_id IS NULL");
 

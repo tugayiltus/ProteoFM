@@ -57,7 +57,8 @@
     "number": "Saisissez un nombre.",
     "work_order_estimate_range": "Saisissez de 1 à 10 080 minutes.",
     "work_order_time_range": "Saisissez au moins 1 minute et au plus 24 heures.",
-    "work_order_time_future": "L’heure ne doit pas être dans le futur."
+    "work_order_time_future": "L’heure ne doit pas être dans le futur.",
+    "work_order_postpone_past": "Le moment doit être dans le futur."
   },
   "nav": {
     "main": "Navigation principale",
@@ -1020,6 +1021,8 @@
     "timeAdded": "Temps ajouté",
     "fileAdded": "Fichier ajouté",
     "submitted": "Travail envoyé pour vérification",
+    "postponed": "Travail reporté",
+    "postponementEnded": "Travail reporté de retour",
     "closed": "Travail clôturé",
     "returned": "Travail renvoyé",
     "reopened": "Travail rouvert",

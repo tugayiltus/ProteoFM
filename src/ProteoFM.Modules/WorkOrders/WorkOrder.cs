@@ -96,6 +96,9 @@ public sealed class WorkOrder : ITenantOwned
     /// <summary>Why the work was returned or reopened. Empty again with the next delivery.</summary>
     public string? ReviewNote { get; set; }
 
+    /// <summary>When postponed work comes back. Set exactly while the work is postponed.</summary>
+    public DateTimeOffset? PostponedUntil { get; set; }
+
     /// <summary>Set exactly while the work is closed.</summary>
     public DateTimeOffset? ClosedAt { get; set; }
 

@@ -52,12 +52,14 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="ClosureCode">How the work ended.</param>
 /// <param name="SubmittedAt">When the work was delivered last.</param>
 /// <param name="ReviewNote">Why the work was returned or reopened.</param>
+/// <param name="PostponedUntil">When postponed work comes back.</param>
 /// <param name="ClosedAt">Set while the work is closed.</param>
 /// <param name="Evidence">What the category asks for before the work is delivered.</param>
 /// <param name="Files">The photos of the request. The files of the work have a list of their own.</param>
 /// <param name="CanEdit">True when this person may change it in its present state.</param>
 /// <param name="CanCancel">True when this person may cancel it in its present state.</param>
 /// <param name="CanAssign">True when this person may give it to somebody else in its present state.</param>
+/// <param name="CanPostpone">True when this person may put it aside until a later time.</param>
 /// <param name="CanClaim">True when this person may take it out of the queue.</param>
 /// <param name="CanWork">True when this person is assigned and may work on it. The state decides what is next.</param>
 /// <param name="CanReview">True when this person may close, return or reopen it. The state decides which.</param>
@@ -69,8 +71,9 @@ public sealed record WorkOrderDetails(
     PersonItem? Assignee, NamedReference? Team, NamedReference? Department, string? CreatedByName,
     DateTimeOffset CreatedAt, DateTimeOffset? DecidedAt, string? RequesterMessage, string? InternalNote,
     string? CancelReason, HoldReason? HoldReason, string? HoldNote, string? Solution, NamedReference? ClosureCode,
-    DateTimeOffset? SubmittedAt, string? ReviewNote, DateTimeOffset? ClosedAt, EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, bool CanEdit,
-    bool CanCancel, bool CanAssign, bool CanClaim, bool CanWork, bool CanReview, int Version);
+    DateTimeOffset? SubmittedAt, string? ReviewNote, DateTimeOffset? PostponedUntil, DateTimeOffset? ClosedAt,
+    EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, bool CanEdit,
+    bool CanCancel, bool CanAssign, bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version);
 
 /// <summary>One event in the life of a work order. The name is null when the person is not a member any more.</summary>
 /// <param name="FromName">Who had the work before an assignment.</param>
@@ -237,10 +240,11 @@ public sealed class WorkOrderReader(
             [.. paths[place].Select(step => step.Name)], asset, category, type, row.Priority, row.Title, row.Description,
             row.DueAt, row.EstimateMinutes, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
             row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote,
-            row.Solution, closureCode, row.SubmittedAt, row.ReviewNote, row.ClosedAt, evidence, files,
+            row.Solution, closureCode, row.SubmittedAt, row.ReviewNote, row.PostponedUntil, row.ClosedAt, evidence, files,
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),
-            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign), claims,
+            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign),
+            plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Postpone), claims,
             await IsWorkerAsync(row, grants, userId, cancellationToken), reviews, row.Version);
     }
 

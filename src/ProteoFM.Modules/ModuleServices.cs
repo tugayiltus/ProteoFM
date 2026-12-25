@@ -132,6 +132,7 @@ public static class ModuleServices
             .AddScoped<ClosureCodeService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
+            .AddScoped<PostponeService>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkOrderNumbers>()
             .AddScoped<RequestService>()
@@ -157,6 +158,10 @@ public static class ModuleServices
             .AddScoped<DirectorySignIn>()
             .AddScoped<IdentityLinks>();
     }
+
+    /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
+    public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
+        services.AddScoped<AssignmentRules>().AddSingleton<DueSweep>();
 
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)

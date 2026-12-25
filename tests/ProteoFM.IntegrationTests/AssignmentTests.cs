@@ -215,7 +215,8 @@ public sealed class AssignmentTests(DatabaseFixture database) : IAsyncLifetime
 
     private Task<object?> SetStatusAsync(Guid id, string status) => organization.ExecuteAsync(
         "UPDATE org.work_orders SET status = $1, solution = 'Done.', submitted_by = created_by, submitted_at = now(), "
-        + "closed_at = CASE WHEN $1 = 'Closed' THEN now() END WHERE id = $2", status, id);
+        + "closed_at = CASE WHEN $1 = 'Closed' THEN now() END, "
+        + "postponed_until = CASE WHEN $1 = 'Postponed' THEN now() + interval '1 day' END WHERE id = $2", status, id);
 
     private async Task<Guid> AddDepartmentAsync(Guid member)
     {

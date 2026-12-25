@@ -774,7 +774,7 @@ API: read, add, change. Worker: nothing.
 
 Requests of the portal and work. An approved request stays the same row, with the same number.
 
-API: read, add, change. Worker: nothing.
+API: read, add, change. Worker: read, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -813,6 +813,7 @@ API: read, add, change. Worker: nothing.
 | `submitted_by` | uuid | yes | The user who delivered the work last. |
 | `closed_at` | timestamp with time zone | yes | Set exactly while the work is closed. |
 | `review_note` | character varying(1000) | yes | Why the work was returned or reopened. Empty again with the next delivery. |
+| `postponed_until` | timestamp with time zone | yes | When postponed work comes back. Set exactly while the work is postponed. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 

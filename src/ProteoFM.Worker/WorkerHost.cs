@@ -12,7 +12,8 @@ public static class WorkerHost
         var builder = Host.CreateApplicationBuilder(args);
         builder.Services.AddOptions<WorkerOptions>().BindConfiguration(WorkerOptions.Section);
         builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration).AddFileStorage()
-            .AddOutboxProcessing().AddHostedService<OutboxWorker>().AddHostedService<OutboxMonitor>();
+            .AddOutboxProcessing().AddHostedService<OutboxWorker>().AddHostedService<OutboxMonitor>()
+            .AddDueSweep().AddHostedService<SweepWorker>();
         return builder.Build();
     }
 }

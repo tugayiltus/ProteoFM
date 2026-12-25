@@ -6837,6 +6837,56 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/postpone": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "PostponeWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkOrderPostponement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/{id}/close": {
       "post": {
         "tags": [
@@ -12249,12 +12299,14 @@
           "closureCode",
           "submittedAt",
           "reviewNote",
+          "postponedUntil",
           "closedAt",
           "evidence",
           "files",
           "canEdit",
           "canCancel",
           "canAssign",
+          "canPostpone",
           "canClaim",
           "canWork",
           "canReview",
@@ -12451,6 +12503,13 @@
               "string"
             ]
           },
+          "postponedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
           "closedAt": {
             "type": [
               "null",
@@ -12474,6 +12533,9 @@
             "type": "boolean"
           },
           "canAssign": {
+            "type": "boolean"
+          },
+          "canPostpone": {
             "type": "boolean"
           },
           "canClaim": {
@@ -12654,6 +12716,23 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "WorkOrderPostponement": {
+        "required": [
+          "version",
+          "until"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

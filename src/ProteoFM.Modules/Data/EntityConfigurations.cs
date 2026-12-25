@@ -710,6 +710,7 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
             table.HasCheckConstraint("ck_work_orders_estimate", "estimate_minutes BETWEEN 1 AND 10080");
             table.HasCheckConstraint("ck_work_orders_submission",
                 "status <> 'PendingReview' OR (solution IS NOT NULL AND submitted_by IS NOT NULL AND submitted_at IS NOT NULL)");
+            table.HasCheckConstraint("ck_work_orders_postponed", "(status = 'Postponed') = (postponed_until IS NOT NULL)");
             table.HasCheckConstraint("ck_work_orders_closed", "(status = 'Closed') = (closed_at IS NOT NULL)");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
@@ -727,6 +728,7 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Year, row.Sequence }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Status });
+        builder.HasIndex(row => row.PostponedUntil).HasFilter("postponed_until IS NOT NULL");
         builder.HasIndex(row => new { row.TenantId, row.CreatedBy });
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);

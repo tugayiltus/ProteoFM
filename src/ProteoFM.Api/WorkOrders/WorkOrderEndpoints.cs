@@ -26,6 +26,7 @@ internal static class WorkOrderEndpoints
         group.MapPost("/{id:guid}/hold", HoldAsync).WithName("HoldWorkOrder");
         group.MapPost("/{id:guid}/resume", ResumeAsync).WithName("ResumeWorkOrder");
         group.MapPost("/{id:guid}/submit", SubmitAsync).WithName("SubmitWorkOrder");
+        group.MapPost("/{id:guid}/postpone", PostponeAsync).WithName("PostponeWorkOrder");
         group.MapPost("/{id:guid}/close", CloseAsync).WithName("CloseWorkOrder");
         group.MapPost("/{id:guid}/return", ReturnAsync).WithName("ReturnWorkOrder");
         group.MapPost("/{id:guid}/reopen", ReopenAsync).WithName("ReopenWorkOrder");
@@ -143,6 +144,14 @@ internal static class WorkOrderEndpoints
         TypedResults.Ok(await service.SubmitAsync(
             http.GetSession(), id, submission, WriteKeys.Read(http.Request, $"SubmitWorkOrder:{id}", submission),
             $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> PostponeAsync(
+        Guid id, WorkOrderPostponement postponement, HttpContext http, PostponeService service,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.PostponeAsync(
+            http.GetSession(), id, postponement,
+            WriteKeys.Read(http.Request, $"PostponeWorkOrder:{id}", postponement), $"{Collection(http)}/{id}",
+            cancellationToken));
 
     private static async Task<Ok<WorkOrderDetails>> CloseAsync(
         Guid id, WorkOrderStep step, HttpContext http, ClosureService service, CancellationToken cancellationToken) =>

@@ -385,4 +385,12 @@ internal static class RowLevelSecurity
 
     public const string Closing =
         "GRANT UPDATE (review_note, closed_at) ON org.work_orders TO proteofm_api;";
+
+    /// <summary>The worker finds postponed work of every tenant, then handles each one inside its own tenant.</summary>
+    public const string Postponement =
+        """
+        CREATE POLICY worker_postponed ON org.work_orders FOR SELECT TO proteofm_worker USING (status = 'Postponed');
+        GRANT UPDATE (postponed_until) ON org.work_orders TO proteofm_api;
+        GRANT SELECT, UPDATE (status, assignee_id, postponed_until, version) ON org.work_orders TO proteofm_worker;
+        """;
 }

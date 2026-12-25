@@ -564,3 +564,20 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
 - Proof: with each guard removed alone (own work, former workers, both new rounds, the cleared note, the cleared person, the
   asset history) a test of `ClosureTests` failed. All nine tests were red before the code existed.
 - Full check: `tools/verify.sh` ended with 0.
+
+### Task 5: postponing and the sweep of the worker
+
+- Ruling: a planner of the facility postpones, without a reason, because the specification names none. Cost if wrong: one field.
+- Ruling: a wrong time uses the new field code `work_order.postpone_past`. Cost if wrong: one text in five languages.
+- Ruling: the person is checked when the time comes, not when the work is postponed. Someone who is no technician of the
+  facility any more loses the work, and it goes to the queue. Cost if wrong: one condition.
+- Ruling: the worker may read postponed work of every organization, and nothing else of `org.work_orders`. It changes each
+  one in its own transaction inside its own organization. Cost if wrong: one policy.
+- Ruling: the worker looks every 15 seconds. A record that fails is logged without its message, and the next run tries it
+  again. If 100 records fail for good, they hold up later ones. Cost if wrong: one column for the next attempt.
+- Found by the tests: the worker had no registration of `AssignmentRules`, so no work would have come back.
+- Proof: with each guard removed alone (lock, right of the person, past time, cleared time after a cancellation, policy of
+  the worker) a test of `PostponeTests` failed. The due time is checked twice, so the first check alone can go without a
+  red test. The tests were written together with the code, so only three of the seven were seen red before the fix.
+- Full check: `tools/verify.sh` ended with 0.
+- Open: the clock of the service level does not stop yet. That comes with tasks 7 and 8.

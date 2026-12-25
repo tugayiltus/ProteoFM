@@ -2100,6 +2100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/postpone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PostponeWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/close": {
         parameters: {
             query?: never;
@@ -3555,12 +3571,15 @@ export interface components {
             submittedAt: null | string;
             reviewNote: null | string;
             /** Format: date-time */
+            postponedUntil: null | string;
+            /** Format: date-time */
             closedAt: null | string;
             evidence: components["schemas"]["EvidenceRule"];
             files: components["schemas"]["PortalFile"][];
             canEdit: boolean;
             canCancel: boolean;
             canAssign: boolean;
+            canPostpone: boolean;
             canClaim: boolean;
             canWork: boolean;
             canReview: boolean;
@@ -3606,6 +3625,12 @@ export interface components {
             facilityId: string;
             /** Format: int32 */
             version: number;
+        };
+        WorkOrderPostponement: {
+            /** Format: int32 */
+            version: number;
+            /** Format: date-time */
+            until: string;
         };
         WorkOrderReturn: {
             /** Format: int32 */
@@ -7546,6 +7571,33 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["WorkOrderSubmission"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    PostponeWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkOrderPostponement"];
             };
         };
         responses: {

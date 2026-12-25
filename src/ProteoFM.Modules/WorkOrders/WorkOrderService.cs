@@ -129,6 +129,7 @@ public sealed class WorkOrderService(
         {
             row.Status = WorkOrderStatus.Cancelled;
             row.CancelReason = cancellation.Reason.Trim();
+            row.PostponedUntil = null;
             await timer.StopAsync(id, token);
             events.Audit("work_order.cancelled", WorkOrder.Subject, id, active.UserId);
         }, cancellationToken);

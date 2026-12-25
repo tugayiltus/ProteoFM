@@ -57,7 +57,8 @@
     "number": "Bir sayı girin.",
     "work_order_estimate_range": "1 ile 10.080 arasında dakika girin.",
     "work_order_time_range": "En az 1 dakika, en çok 24 saat girin.",
-    "work_order_time_future": "Zaman gelecekte olamaz."
+    "work_order_time_future": "Zaman gelecekte olamaz.",
+    "work_order_postpone_past": "Zaman ileride olmalı."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -1011,6 +1012,8 @@
     "timeAdded": "Süre eklendi",
     "fileAdded": "Dosya eklendi",
     "submitted": "İş incelemeye gönderildi",
+    "postponed": "İş ertelendi",
+    "postponementEnded": "Ertelenen iş geri geldi",
     "closed": "İş kapatıldı",
     "returned": "İş geri gönderildi",
     "reopened": "İş yeniden açıldı",

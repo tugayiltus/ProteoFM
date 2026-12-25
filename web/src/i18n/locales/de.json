@@ -57,7 +57,8 @@
     "number": "Geben Sie eine Zahl ein.",
     "work_order_estimate_range": "Geben Sie 1 bis 10.080 Minuten ein.",
     "work_order_time_range": "Geben Sie mindestens 1 Minute und höchstens 24 Stunden ein.",
-    "work_order_time_future": "Die Zeit darf nicht in der Zukunft liegen."
+    "work_order_time_future": "Die Zeit darf nicht in der Zukunft liegen.",
+    "work_order_postpone_past": "Der Zeitpunkt muss in der Zukunft liegen."
   },
   "nav": {
     "main": "Hauptnavigation",
@@ -1011,6 +1012,8 @@
     "timeAdded": "Zeit eingetragen",
     "fileAdded": "Datei hinzugefügt",
     "submitted": "Arbeit zur Prüfung eingereicht",
+    "postponed": "Arbeit verschoben",
+    "postponementEnded": "Verschobene Arbeit ist wieder fällig",
     "closed": "Arbeit abgeschlossen",
     "returned": "Arbeit zurückgegeben",
     "reopened": "Arbeit wieder geöffnet",

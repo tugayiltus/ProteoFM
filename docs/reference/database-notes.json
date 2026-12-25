@@ -120,6 +120,7 @@
   "org.work_orders.submitted_by": "The user who delivered the work last.",
   "org.work_orders.submitted_at": "When the work was delivered last.",
   "org.work_orders.review_note": "Why the work was returned or reopened. Empty again with the next delivery.",
+  "org.work_orders.postponed_until": "When postponed work comes back. Set exactly while the work is postponed.",
   "org.work_orders.closed_at": "Set exactly while the work is closed.",
   "org.work_orders.year": "The year of the number, in the time zone of the organization.",
   "org.work_orders.sequence": "The count within the year. Shown as `2026-00042`.",

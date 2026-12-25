@@ -57,7 +57,8 @@
     "number": "Enter a number.",
     "work_order_estimate_range": "Enter 1 to 10,080 minutes.",
     "work_order_time_range": "Enter at least 1 minute and at most 24 hours.",
-    "work_order_time_future": "The time must not be in the future."
+    "work_order_time_future": "The time must not be in the future.",
+    "work_order_postpone_past": "The time must be in the future."
   },
   "nav": {
     "main": "Main navigation",
@@ -1011,6 +1012,8 @@
     "timeAdded": "Time added",
     "fileAdded": "File added",
     "submitted": "Work submitted for review",
+    "postponed": "Work postponed",
+    "postponementEnded": "Postponed work came back",
     "closed": "Work closed",
     "returned": "Work returned",
     "reopened": "Work reopened",
