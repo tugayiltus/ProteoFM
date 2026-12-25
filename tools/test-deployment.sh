@@ -30,10 +30,11 @@ check() {
 equals() { [[ "$1" == "$2" ]] || { echo "        expected '$1', got '$2'" >&2; return 1; }; }
 contains() { grep -qiF -- "$1" <<< "$2" || { echo "        '$1' is missing" >&2; return 1; }; }
 lacks() { if grep -qiF -- "$1" <<< "$2"; then echo "        '$1' must not appear" >&2; return 1; fi; }
+# A container is unhealthy after three failed checks: up to 45 seconds with an interval of 10 and a limit of 5.
 eventually() {
   local expected="$1" i
   shift
-  for ((i = 0; i < 40; i++)); do
+  for ((i = 0; i < 60; i++)); do
     if [[ "$("$@" 2> /dev/null)" == "$expected" ]]; then return 0; fi
     sleep 1
   done
