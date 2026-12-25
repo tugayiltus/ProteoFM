@@ -4,6 +4,7 @@ using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -14,7 +15,8 @@ public sealed record WorkOrderReturn([property: JsonRequired] int Version, strin
 
 /// <summary>Decides about delivered work. Nobody decides about work in which they had a part.</summary>
 public sealed class ClosureService(
-    WorkOrderService workOrders, WorkOrderReader reader, AssignmentRules rules, EventRecorder events, TimeProvider clock)
+    WorkOrderService workOrders, WorkOrderReader reader, AssignmentRules rules, EventRecorder events,
+    SlaClock slaClock, TimeProvider clock)
 {
     public Task<WorkOrderDetails> CloseAsync(
         ActiveSession active, Guid id, WorkOrderStep step, WriteKey? key, string location,
@@ -63,6 +65,7 @@ public sealed class ClosureService(
             row.ReviewNote = reason;
             row.RoundStartedAt = clock.GetUtcNow();
             row.ClosedAt = null;
+            await slaClock.StartAsync(row, isReopened: true, token);
             Record(row, "work_order.reopened", "asset.work_reopened", active.UserId);
         }, cancellationToken);
     }

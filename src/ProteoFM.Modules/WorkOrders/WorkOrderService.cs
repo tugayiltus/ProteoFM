@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -33,7 +34,7 @@ public sealed record WorkOrderCancellation([property: JsonRequired] int Version,
 public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
-    WorkTimer timer, TimeProvider clock)
+    WorkTimer timer, SlaClock slaClock, TimeProvider clock)
 {
     private const int LongestEstimate = 7 * 24 * 60;
 
@@ -83,6 +84,7 @@ public sealed class WorkOrderService(
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(created);
+            await slaClock.StartAsync(created, isReopened: false, token);
             events.Audit("work_order.created", WorkOrder.Subject, created.Id, active.UserId, assignment);
             idempotency.Complete(key, $"{collection}/{created.Id}");
             await context.SaveChangesAsync(token);
@@ -177,6 +179,7 @@ public sealed class WorkOrderService(
             }
 
             await change(row, token);
+            await slaClock.FollowAsync(row, token);
             row.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);

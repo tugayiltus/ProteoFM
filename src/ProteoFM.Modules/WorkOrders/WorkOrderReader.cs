@@ -7,6 +7,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -32,6 +33,7 @@ public sealed record WorkOrderFilter(
     bool? Unassigned = null, bool? IsRequest = null, WorkOrderGroup? Group = null);
 
 /// <param name="TimeZone">The time zone of the facility, in which the due date is shown.</param>
+/// <param name="DueAt">The date that a planner has set, otherwise the target of the policy.</param>
 /// <param name="QueueName">The team or the department that holds the work.</param>
 public sealed record WorkOrderItem(
     Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, WorkPriority Priority, string Title,
@@ -56,6 +58,7 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="ClosedAt">Set while the work is closed.</param>
 /// <param name="Evidence">What the category asks for before the work is delivered.</param>
 /// <param name="Files">The photos of the request. The files of the work have a list of their own.</param>
+/// <param name="Sla">Empty for work that began without a policy.</param>
 /// <param name="CanEdit">True when this person may change it in its present state.</param>
 /// <param name="CanCancel">True when this person may cancel it in its present state.</param>
 /// <param name="CanAssign">True when this person may give it to somebody else in its present state.</param>
@@ -72,8 +75,20 @@ public sealed record WorkOrderDetails(
     DateTimeOffset CreatedAt, DateTimeOffset? DecidedAt, string? RequesterMessage, string? InternalNote,
     string? CancelReason, HoldReason? HoldReason, string? HoldNote, string? Solution, NamedReference? ClosureCode,
     DateTimeOffset? SubmittedAt, string? ReviewNote, DateTimeOffset? PostponedUntil, DateTimeOffset? ClosedAt,
-    EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, bool CanEdit,
+    EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, SlaSummary? Sla, bool CanEdit,
     bool CanCancel, bool CanAssign, bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version);
+
+/// <summary>What was promised for the work since its beginning or its last reopening.</summary>
+/// <param name="ResponseDueAt">Empty without such a target and after a reopening.</param>
+/// <param name="ResolutionDueAt">Empty when the policy has no target for the priority.</param>
+/// <param name="PausedAt">Set while the clock stands still. The targets move when it goes on.</param>
+/// <param name="EndedAt">Set when the work is closed, cancelled or rejected.</param>
+/// <param name="IsResponseLate">True when the response came after its target, or is still missing after it.</param>
+/// <param name="IsResolutionLate">True when the end came after its target, or is still missing after it.</param>
+public sealed record SlaSummary(
+    DateTimeOffset StartedAt, DateTimeOffset? ResponseDueAt, DateTimeOffset? RespondedAt,
+    DateTimeOffset? ResolutionDueAt, DateTimeOffset? PausedAt, DateTimeOffset? EndedAt, bool IsResponseLate,
+    bool IsResolutionLate);
 
 /// <summary>One event in the life of a work order. The name is null when the person is not a member any more.</summary>
 /// <param name="FromName">Who had the work before an assignment.</param>
@@ -84,7 +99,7 @@ public sealed record WorkOrderHistoryItem(
 /// <summary>Reads work orders. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
 public sealed class WorkOrderReader(
     ProteoDbContext context, OrganizationAccess access, LocationReader locations, PersonDirectory people,
-    AssignmentRules rules)
+    AssignmentRules rules, TimeProvider clock)
 {
     public Task<Page<WorkOrderItem>> ListAsync(
         ActiveSession active, WorkOrderFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -97,7 +112,7 @@ public sealed class WorkOrderReader(
             // A request that waits is not work yet. It stands in the approvals.
             var rows = Visible(grants, active.UserId).AsNoTracking()
                 .Where(row => row.Status != WorkOrderStatus.PendingApproval);
-            rows = Search(OfGroup(Matching(rows, filter), filter.Group, active.UserId), filter.Search);
+            rows = Search(OfGroup(DueIn(Matching(rows, filter), filter), filter.Group, active.UserId), filter.Search);
             var found = await rows.OrderByDescending(row => row.Year).ThenByDescending(row => row.Sequence)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<WorkOrderItem>(await ToItemsAsync(found, token), await rows.CountAsync(token));
@@ -241,11 +256,29 @@ public sealed class WorkOrderReader(
             row.DueAt, row.EstimateMinutes, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
             row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote,
             row.Solution, closureCode, row.SubmittedAt, row.ReviewNote, row.PostponedUntil, row.ClosedAt, evidence, files,
+            await ReadSlaAsync(row.Id, cancellationToken),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Postpone), claims,
             await IsWorkerAsync(row, grants, userId, cancellationToken), reviews, row.Version);
+    }
+
+    private async Task<SlaSummary?> ReadSlaAsync(Guid workOrderId, CancellationToken cancellationToken)
+    {
+        var period = await context.SlaPeriods.AsNoTracking().Where(row => row.WorkOrderId == workOrderId)
+            .OrderByDescending(row => row.StartedAt).ThenByDescending(row => row.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (period is null)
+        {
+            return null;
+        }
+
+        var until = period.EndedAt ?? period.PausedAt ?? clock.GetUtcNow();
+        return new SlaSummary(
+            period.StartedAt, period.ResponseDueAt, period.RespondedAt, period.ResolutionDueAt, period.PausedAt,
+            period.EndedAt, SlaPeriod.IsLate(period.ResponseDueAt, period.RespondedAt ?? until),
+            SlaPeriod.IsLate(period.ResolutionDueAt, until));
     }
 
     /// <summary>True for the assigned person, as long as they are a technician of the facility.</summary>
@@ -306,10 +339,23 @@ public sealed class WorkOrderReader(
             && (filter.AssigneeId == null || row.AssigneeId == filter.AssigneeId)
             && (filter.WorkTypeId == null || row.WorkTypeId == filter.WorkTypeId)
             && (filter.CategoryId == null || row.CategoryId == filter.CategoryId)
-            && (filter.DueFrom == null || row.DueAt >= filter.DueFrom)
-            && (filter.DueTo == null || row.DueAt < filter.DueTo)
             && (filter.Unassigned == null || row.AssigneeId == null == filter.Unassigned)
             && (filter.IsRequest == null || row.IsRequest == filter.IsRequest));
+
+    private IQueryable<WorkOrder> DueIn(IQueryable<WorkOrder> rows, WorkOrderFilter filter) =>
+        filter.DueFrom is null && filter.DueTo is null
+            ? rows
+            : WithDue(rows).Where(row => (filter.DueFrom == null || row.DueAt >= filter.DueFrom)
+                && (filter.DueTo == null || row.DueAt < filter.DueTo)).Select(row => row.Work);
+
+    /// <summary>The date that a planner has set goes before the target of the policy.</summary>
+    private IQueryable<DueWork> WithDue(IQueryable<WorkOrder> rows) => rows.Select(row => new DueWork
+    {
+        Work = row,
+        DueAt = row.DueAt ?? context.SlaPeriods.Where(period => period.WorkOrderId == row.Id)
+            .OrderByDescending(period => period.StartedAt).ThenByDescending(period => period.Id)
+            .Select(period => period.ResolutionDueAt).FirstOrDefault(),
+    });
 
     private IQueryable<WorkOrder> OfGroup(IQueryable<WorkOrder> rows, WorkOrderGroup? group, Guid userId)
     {
@@ -352,6 +398,10 @@ public sealed class WorkOrderReader(
             .ToDictionary(person => person.Id, person => person.Name);
         var paths = await locations.PathAsync(
             [.. rows.Select(row => row.LocationId ?? row.FacilityId).Distinct()], cancellationToken);
+        var ids = rows.Select(row => row.Id).ToList();
+        var due = await WithDue(context.WorkOrders.Where(row => ids.Contains(row.Id)))
+            .Select(row => new { row.Work.Id, row.DueAt })
+            .ToDictionaryAsync(row => row.Id, row => row.DueAt, cancellationToken);
         return
         [
             .. rows.Select(row => new WorkOrderItem(
@@ -361,7 +411,14 @@ public sealed class WorkOrderReader(
                 row.AssigneeId is { } assigneeId ? members.GetValueOrDefault(assigneeId) : null,
                 row.TeamId is { } teamId ? teams[teamId]
                     : row.DepartmentId is { } departmentId ? departments[departmentId] : null,
-                row.DueAt, zones[row.FacilityId], row.CreatedAt, row.FacilityId, row.Version)),
+                due[row.Id], zones[row.FacilityId], row.CreatedAt, row.FacilityId, row.Version)),
         ];
+    }
+
+    private sealed class DueWork
+    {
+        public required WorkOrder Work { get; init; }
+
+        public required DateTimeOffset? DueAt { get; init; }
     }
 }

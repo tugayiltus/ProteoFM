@@ -44,4 +44,7 @@ public sealed class WorkCalendar : ITenantOwned
     public required DateTimeOffset CreatedAt { get; init; }
 
     public int Version { get; set; } = 1;
+
+    /// <summary>What the computation of working time needs of this version.</summary>
+    public CalendarVersion Rules => new(TimeZone, Hours, Holidays);
 }

@@ -61,6 +61,8 @@
     "work_order_postpone_past": "Der Zeitpunkt muss in der Zukunft liegen.",
     "calendar_no_hours": "Geben Sie für mindestens einen Tag Zeiten ein.",
     "calendar_wrong_hours": "Schreiben Sie Zeiträume wie 08:00-12:00, 13:00-17:00 ohne Überschneidungen.",
+    "sla_policy_wrong_targets": "Jede Priorität braucht eine Zeit für den Abschluss, die nicht kürzer ist als die erste Reaktion.",
+    "sla_policy_wrong_duration": "Schreiben Sie Stunden und Minuten, zum Beispiel 4:30.",
     "calendar_too_many_holidays": "Geben Sie höchstens 400 Tage ein.",
     "calendar_wrong_holidays": "Schreiben Sie einen Tag pro Zeile, zum Beispiel 2026-12-25."
   },
@@ -83,6 +85,7 @@
     "requestCategories": "Anfragekategorien",
     "closureCodes": "Abschlusscodes",
     "calendars": "Arbeitszeiten",
+    "policies": "Zielzeiten",
     "workTypes": "Arbeitsarten",
     "templates": "Vorlagen",
     "invitations": "Einladungen",
@@ -624,6 +627,8 @@
     "closure_code_name_taken": "Dieser Name wird bereits verwendet.",
     "calendar_draft_exists": "Dieser Kalender hat schon einen Entwurf.",
     "calendar_published": "Diese Version ist veröffentlicht und bleibt, wie sie ist. Beginnen Sie eine neue Version.",
+    "sla_policy_draft_exists": "Für diesen Bereich gibt es schon einen Entwurf.",
+    "sla_policy_published": "Diese Version ist veröffentlicht und bleibt, wie sie ist. Beginnen Sie eine neue Version.",
     "request_category_name_taken": "Dieser Name wird bereits verwendet.",
     "work_order_template_name_taken": "Dieser Name wird bereits verwendet.",
     "work_type_name_taken": "Dieser Name wird bereits verwendet.",
@@ -872,6 +877,35 @@
     "deleteTitle": "Entwurf von {{name}} löschen?",
     "deleteQuestion": "Der Entwurf ist endgültig weg. Veröffentlichte Versionen bleiben."
   },
+  "policies": {
+    "title": "Zielzeiten",
+    "add": "Zielzeiten hinzufügen",
+    "scope": "Gilt für",
+    "scopeHelp": "Ein Standort mit eigenen Zielzeiten nutzt die der ganzen Organisation nicht.",
+    "everywhere": "Ganze Organisation",
+    "calendarHelp": "Nur diese Zeit zählt.",
+    "targets": "Ziele",
+    "targetsHelp": "Stunden und Minuten der Arbeitszeit, zum Beispiel 4:30. Ohne Zeit für den Abschluss hat die Priorität kein Ziel.",
+    "responseOf": "{{priority}}: erste Reaktion",
+    "resolutionOf": "{{priority}}: Abschluss",
+    "target": "{{priority}}: Reaktion in {{response}}, Abschluss in {{resolution}}",
+    "targetWithoutResponse": "{{priority}}: Abschluss in {{resolution}}",
+    "noTargets": "Keine Ziele",
+    "pauses": "Was die Uhr anhält",
+    "pausesHelp": "Verschobene Arbeit hält sie immer an.",
+    "pausedBy": "Angehalten durch: {{reasons}}",
+    "none": "Es gibt noch keine Zielzeiten.",
+    "noneHelp": "Arbeit hat keine berechnete Frist, bis Zielzeiten veröffentlicht sind.",
+    "calendarFirst": "Veröffentlichen Sie zuerst Arbeitszeiten.",
+    "publishQuestion": "Neue Arbeit folgt ab jetzt diesen Zielen. Laufende Arbeit behält ihre eigenen. Eine veröffentlichte Version kann nicht mehr geändert oder gelöscht werden."
+  },
+  "holdReason": {
+    "Parts": "Warten auf Teile",
+    "Access": "Kein Zugang",
+    "Vendor": "Warten auf einen Dienstleister",
+    "Approval": "Warten auf Freigabe",
+    "Other": "Anderer Grund"
+  },
   "closureCodes": {
     "title": "Abschlusscodes",
     "add": "Abschlusscode hinzufügen",
@@ -1061,6 +1095,7 @@
     "bulkDone_other": "{{count}} Einträge wurden geändert.",
     "bulkRefused_one": "{{count}} Eintrag wurde nicht geändert.",
     "bulkRefused_other": "{{count}} Einträge wurden nicht geändert.",
-    "oneSite": "Wählen Sie zum Zuweisen Arbeiten eines einzigen Standorts."
+    "oneSite": "Wählen Sie zum Zuweisen Arbeiten eines einzigen Standorts.",
+    "slaRecalculated": "Ziel neu berechnet"
   }
 }

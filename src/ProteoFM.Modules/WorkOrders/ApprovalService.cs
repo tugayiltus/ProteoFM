@@ -5,6 +5,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -41,7 +42,7 @@ public sealed record WorkOrderState(Guid Id, string Number, WorkOrderStatus Stat
 /// <summary>Decides about requests. The record stays the same one, with its number.</summary>
 public sealed class ApprovalService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, LocationReader locations,
-    IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock, TimeProvider clock)
 {
     private const int MostSimilar = 5;
 
@@ -141,6 +142,7 @@ public sealed class ApprovalService(
             }
 
             await decide(row, token);
+            await slaClock.FollowAsync(row, token);
             row.DecidedAt = clock.GetUtcNow();
             row.Version++;
             idempotency.Complete(key, location);

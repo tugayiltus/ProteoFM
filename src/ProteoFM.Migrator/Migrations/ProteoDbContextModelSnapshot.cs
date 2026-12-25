@@ -1992,6 +1992,170 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("outbox", "platform");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Sla.SlaPeriod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CalendarId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("calendar_id");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<bool>("IsReopened")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_reopened");
+
+                    b.Property<string>("Outcome")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("outcome");
+
+                    b.Property<DateTimeOffset?>("PausedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paused_at");
+
+                    b.Property<TimeSpan>("PausedTime")
+                        .HasColumnType("interval")
+                        .HasColumnName("paused_time");
+
+                    b.Property<Guid>("PolicyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("policy_id");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("priority");
+
+                    b.Property<DateTimeOffset?>("ResolutionDueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolution_due_at");
+
+                    b.Property<DateTimeOffset?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("responded_at");
+
+                    b.Property<DateTimeOffset?>("ResponseDueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("response_due_at");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sla_periods");
+
+                    b.HasIndex("TenantId", "CalendarId")
+                        .HasDatabaseName("ix_sla_periods_tenant_id_calendar_id");
+
+                    b.HasIndex("TenantId", "PolicyId")
+                        .HasDatabaseName("ix_sla_periods_tenant_id_policy_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_sla_periods_tenant_id_work_order_id")
+                        .HasFilter("ended_at IS NULL");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "StartedAt")
+                        .HasDatabaseName("ix_sla_periods_tenant_id_work_order_id_started_at");
+
+                    b.ToTable("sla_periods", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_sla_periods_end", "(ended_at IS NULL) = (outcome IS NULL) AND ended_at >= started_at");
+
+                            t.HasCheckConstraint("ck_sla_periods_pause", "ended_at IS NULL OR paused_at IS NULL");
+
+                            t.HasCheckConstraint("ck_sla_periods_reopened", "NOT is_reopened OR (response_due_at IS NULL AND responded_at IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Sla.SlaPolicy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CalendarSeriesId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("calendar_series_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.PrimitiveCollection<string[]>("PausingReasons")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("pausing_reasons");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Targets")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("targets");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sla_policies");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_sla_policies_tenant_id_id");
+
+                    b.HasIndex("TenantId", "CalendarSeriesId")
+                        .HasDatabaseName("ix_sla_policies_tenant_id_calendar_series_id");
+
+                    b.HasIndex("TenantId", "FacilityId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_sla_policies_tenant_id_facility_id")
+                        .HasFilter("published_at IS NULL");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("TenantId", "FacilityId"), false);
+
+                    b.HasIndex("TenantId", "FacilityId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_sla_policies_tenant_id_facility_id_number");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("TenantId", "FacilityId", "Number"), false);
+
+                    b.ToTable("sla_policies", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Sla.WorkCalendar", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3113,6 +3277,65 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_outbox_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Sla.SlaPeriod", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sla_periods_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Sla.WorkCalendar", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CalendarId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sla_periods_work_calendars_tenant_id_calendar_id");
+
+                    b.HasOne("ProteoFM.Modules.Sla.SlaPolicy", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PolicyId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sla_periods_sla_policies_tenant_id_policy_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sla_periods_work_orders_tenant_id_work_order_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Sla.SlaPolicy", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sla_policies_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Sla.WorkCalendar", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CalendarSeriesId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sla_policies_work_calendars_tenant_id_calendar_series_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_sla_policies_facilities_tenant_id_facility_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Sla.WorkCalendar", b =>

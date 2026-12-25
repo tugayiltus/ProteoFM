@@ -273,6 +273,17 @@ connection shows.
 - **Refused:** a week without hours, periods that overlap, and a line that is no day.
 - **Tests:** `calendars.test.tsx`, `screens.spec.ts`.
 
+## `/admin/sla`
+
+- **Who:** `ManageSla`, so only an administrator of the organization.
+- **Use:** for each priority the time for the first response and for closing, the working hours that count, and the
+  reasons for holding work that stop the clock. A site can have targets of its own.
+- **Versions:** as with the working hours. Work keeps the version that was in force when it began.
+- **Refused:** a time that is not written as hours and minutes, a response without a time for closing, and a closing time
+  that is shorter than the response.
+- **Empty:** without published working hours nothing can be added, and the screen says so.
+- **Tests:** `policies.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/closure-codes`
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody with `ViewWorkOrders` reads the list.

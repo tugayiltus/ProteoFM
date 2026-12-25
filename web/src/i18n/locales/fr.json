@@ -61,6 +61,8 @@
     "work_order_postpone_past": "Le moment doit être dans le futur.",
     "calendar_no_hours": "Saisissez des heures pour au moins un jour.",
     "calendar_wrong_hours": "Écrivez des périodes comme 08:00-12:00, 13:00-17:00, sans chevauchement.",
+    "sla_policy_wrong_targets": "Chaque priorité a besoin d’un délai de clôture qui n’est pas plus court que la première réponse.",
+    "sla_policy_wrong_duration": "Écrivez des heures et des minutes, par exemple 4:30.",
     "calendar_too_many_holidays": "Saisissez au plus 400 jours.",
     "calendar_wrong_holidays": "Écrivez un jour par ligne, par exemple 2026-12-25."
   },
@@ -83,6 +85,7 @@
     "requestCategories": "Catégories de demandes",
     "closureCodes": "Codes de clôture",
     "calendars": "Heures de travail",
+    "policies": "Délais cibles",
     "workTypes": "Types de travaux",
     "templates": "Modèles",
     "invitations": "Invitations",
@@ -630,6 +633,8 @@
     "closure_code_name_taken": "Ce nom est déjà utilisé.",
     "calendar_draft_exists": "Ce calendrier a déjà un brouillon.",
     "calendar_published": "Cette version est publiée et reste telle quelle. Commencez une nouvelle version.",
+    "sla_policy_draft_exists": "Il existe déjà un brouillon pour ce périmètre.",
+    "sla_policy_published": "Cette version est publiée et reste telle quelle. Commencez une nouvelle version.",
     "request_category_name_taken": "Ce nom est déjà utilisé.",
     "work_order_template_name_taken": "Ce nom est déjà utilisé.",
     "work_type_name_taken": "Ce nom est déjà utilisé.",
@@ -880,6 +885,35 @@
     "deleteTitle": "Supprimer le brouillon de {{name}} ?",
     "deleteQuestion": "Le brouillon disparaît définitivement. Les versions publiées restent."
   },
+  "policies": {
+    "title": "Délais cibles",
+    "add": "Ajouter des délais",
+    "scope": "S’applique à",
+    "scopeHelp": "Un site qui a ses propres délais n’utilise pas ceux de toute l’organisation.",
+    "everywhere": "Toute l’organisation",
+    "calendarHelp": "Seul ce temps compte.",
+    "targets": "Délais",
+    "targetsHelp": "Heures et minutes de travail, par exemple 4:30. Sans délai de clôture, la priorité n’a pas de délai cible.",
+    "responseOf": "{{priority}} : première réponse",
+    "resolutionOf": "{{priority}} : clôture",
+    "target": "{{priority}} : réponse en {{response}}, clôture en {{resolution}}",
+    "targetWithoutResponse": "{{priority}} : clôture en {{resolution}}",
+    "noTargets": "Aucun délai",
+    "pauses": "Ce qui arrête le décompte",
+    "pausesHelp": "Un travail reporté l’arrête toujours.",
+    "pausedBy": "Arrêté par : {{reasons}}",
+    "none": "Il n’y a pas encore de délais.",
+    "noneHelp": "Le travail n’a pas d’échéance calculée tant que des délais ne sont pas publiés.",
+    "calendarFirst": "Publiez d’abord des heures de travail.",
+    "publishQuestion": "Les nouveaux travaux suivent ces délais dès maintenant. Les travaux en cours gardent les leurs. Une version publiée ne peut plus être modifiée ni supprimée."
+  },
+  "holdReason": {
+    "Parts": "En attente de pièces",
+    "Access": "Pas d’accès",
+    "Vendor": "En attente d’un prestataire",
+    "Approval": "En attente d’un accord",
+    "Other": "Autre raison"
+  },
   "closureCodes": {
     "title": "Codes de clôture",
     "add": "Ajouter un code de clôture",
@@ -1074,6 +1108,7 @@
     "bulkRefused_one": "{{count}} enregistrement n’a pas été modifié.",
     "bulkRefused_many": "{{count}} enregistrements n’ont pas été modifiés.",
     "bulkRefused_other": "{{count}} enregistrements n’ont pas été modifiés.",
-    "oneSite": "Pour attribuer, choisissez les travaux d’un seul site."
+    "oneSite": "Pour attribuer, choisissez les travaux d’un seul site.",
+    "slaRecalculated": "Délai recalculé"
   }
 }

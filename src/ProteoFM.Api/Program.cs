@@ -121,6 +121,7 @@ organization.MapAssets();
 organization.MapRequestCategories();
 organization.MapClosureCodes();
 organization.MapCalendars();
+organization.MapPolicies();
 organization.MapWorkOrderTemplates();
 organization.MapWorkTypes();
 organization.MapRequests();

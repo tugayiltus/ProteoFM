@@ -5,6 +5,7 @@ import {
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
   ClipboardDocumentCheckIcon,
+  ClockIcon,
   Cog6ToothIcon,
   CubeIcon,
   DocumentDuplicateIcon,
@@ -96,6 +97,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowed(account, 'ManageSla')) {
     administration.push({ href: '/admin/calendars', text: 'calendars', icon: CalendarDaysIcon });
+    administration.push({ href: '/admin/sla', text: 'policies', icon: ClockIcon });
   }
 
   if (isAllowed(account, 'ManageOrgSettings')) {

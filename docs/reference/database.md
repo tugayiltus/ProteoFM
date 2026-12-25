@@ -56,6 +56,13 @@ erDiagram
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
   platform_tenants ||--o{ org_request_categories : ""
+  org_sla_policies ||--o{ org_sla_periods : ""
+  platform_tenants ||--o{ org_sla_periods : ""
+  org_work_calendars ||--o{ org_sla_periods : ""
+  org_work_orders ||--o{ org_sla_periods : ""
+  org_facilities ||--o{ org_sla_policies : ""
+  platform_tenants ||--o{ org_sla_policies : ""
+  org_work_calendars ||--o{ org_sla_policies : ""
   identity_memberships ||--o{ org_team_members : ""
   org_teams ||--o{ org_team_members : ""
   org_facilities ||--o{ org_teams : ""
@@ -674,6 +681,63 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.sla_periods
+
+The clock of one piece of work, from its beginning or its reopening to its end. An ended period never changes.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `policy_id` | uuid | no | The version that was in force when the period began. A later version does not change it. |
+| `calendar_id` | uuid | no | The version of the hours that was in force when the period began. |
+| `started_at` | timestamp with time zone | no |  |
+| `is_reopened` | boolean | no | Such a period has no target for the first response. |
+| `priority` | character varying(50) | no | The priority that the targets were computed with. |
+| `response_due_at` | timestamp with time zone | yes | Empty when there is no such target. |
+| `responded_at` | timestamp with time zone | yes |  |
+| `resolution_due_at` | timestamp with time zone | yes | Empty when the policy has no target for the priority. |
+| `paused_at` | timestamp with time zone | yes | Set exactly while the clock stands still. |
+| `paused_time` | interval | no | The working time of all pauses that are over. |
+| `ended_at` | timestamp with time zone | yes | Set exactly together with the outcome. |
+| `outcome` | character varying(50) | yes |  |
+
+`tenant_id, policy_id` refers to `org.sla_policies`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, calendar_id` refers to `org.work_calendars`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.sla_policies
+
+Versions of the times that an organization promises. A policy lets nobody change or delete a published version.
+
+API: read, add, change, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | yes | Empty for the policy of the whole organization. The policy of a site goes before it. |
+| `number` | integer | no | Counts the versions for one scope from 1. |
+| `calendar_series_id` | uuid | no | The calendar whose hours count. New work takes its newest published version. |
+| `targets` | jsonb | no | Minutes of working time per priority. A priority that is missing has no target. |
+| `pausing_reasons` | text[] | no | The reasons for holding work that stop the clock. Postponed work always stops it. |
+| `created_at` | timestamp with time zone | no |  |
+| `published_at` | timestamp with time zone | yes | Empty while the version is a draft. A scope has at most one draft. |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, calendar_series_id` refers to `org.work_calendars`.
+
 ## org.team_members
 
 Which members belong to a team. A person can belong to several.
@@ -737,7 +801,7 @@ API: read, add, change. Worker: nothing.
 
 Versions of the hours in which an organization works. A policy lets nobody change or delete a published version.
 
-API: read, add, change, delete. Worker: nothing.
+API: read, add, change, delete. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |

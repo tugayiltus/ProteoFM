@@ -407,4 +407,34 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT, DELETE, UPDATE (name, time_zone, hours, holidays, published_at, version)
             ON org.work_calendars TO proteofm_api;
         """;
+
+    /// <summary>
+    /// A published policy and an ended period stay as they are, whoever asks. The worker keeps the clock of work that
+    /// it brings back.
+    /// </summary>
+    public const string Sla =
+        """
+        ALTER TABLE org.sla_policies ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sla_policies FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sla_policies
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_drafts_change ON org.sla_policies AS RESTRICTIVE FOR UPDATE
+            USING (published_at IS NULL) WITH CHECK (true);
+        CREATE POLICY only_drafts_go ON org.sla_policies AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);
+        GRANT SELECT, INSERT, DELETE, UPDATE (calendar_series_id, targets, pausing_reasons, published_at, version)
+            ON org.sla_policies TO proteofm_api;
+
+        ALTER TABLE org.sla_periods ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.sla_periods FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.sla_periods
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_periods_change ON org.sla_periods AS RESTRICTIVE FOR UPDATE
+            USING (ended_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (priority, response_due_at, responded_at, resolution_due_at, paused_at, paused_time,
+            ended_at, outcome) ON org.sla_periods TO proteofm_api;
+
+        GRANT SELECT ON org.sla_policies, org.work_calendars TO proteofm_worker;
+        GRANT SELECT, UPDATE (priority, response_due_at, responded_at, resolution_due_at, paused_at, paused_time,
+            ended_at, outcome) ON org.sla_periods TO proteofm_worker;
+        """;
 }

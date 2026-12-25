@@ -1732,6 +1732,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/sla/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPolicies"];
+        put?: never;
+        post: operations["CreatePolicyDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/sla/policies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdatePolicyDraft"];
+        post?: never;
+        delete: operations["DeletePolicyDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/sla/policies/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublishPolicy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-order-templates": {
         parameters: {
             query?: never;
@@ -2804,7 +2852,7 @@ export interface components {
             facilityId: null | string;
         };
         /** @enum {unknown} */
-        HoldReason: "Parts" | "Access" | "Vendor" | "Approval" | "Other" | null;
+        HoldReason: "Parts" | "Access" | "Vendor" | "Approval" | "Other";
         InvitationAnswer: {
             code: string;
             displayName: null | string;
@@ -3114,6 +3162,14 @@ export interface components {
             name: string;
             timeZone: null | string;
         };
+        NewPolicyDraft: {
+            /** Format: uuid */
+            facilityId: null | string;
+            /** Format: uuid */
+            calendarSeriesId: string;
+            targets: components["schemas"]["SlaTarget"][];
+            pausingReasons: components["schemas"]["HoldReason"][];
+        };
         NewProvider: {
             kind: components["schemas"]["AuthProviderKind"];
             name: string;
@@ -3290,6 +3346,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfPolicyItem: {
+            items: components["schemas"]["PolicyItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfPortalRequestItem: {
             items: components["schemas"]["PortalRequestItem"][];
             /** Format: int32 */
@@ -3346,6 +3407,30 @@ export interface components {
             id: string;
             name: string;
             isActive: boolean;
+        };
+        PolicyDraftChange: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            calendarSeriesId: string;
+            targets: components["schemas"]["SlaTarget"][];
+            pausingReasons: components["schemas"]["HoldReason"][];
+        };
+        PolicyItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: null | string;
+            /** Format: int32 */
+            number: number;
+            /** Format: uuid */
+            calendarSeriesId: string;
+            targets: components["schemas"]["SlaTarget"][];
+            pausingReasons: components["schemas"]["HoldReason"][];
+            /** Format: date-time */
+            publishedAt: null | string;
+            /** Format: int32 */
+            version: number;
         };
         PortalFile: {
             /** Format: uuid */
@@ -3540,6 +3625,29 @@ export interface components {
             title: string;
             status: components["schemas"]["WorkOrderStatus"];
         };
+        SlaSummary: {
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            responseDueAt: null | string;
+            /** Format: date-time */
+            respondedAt: null | string;
+            /** Format: date-time */
+            resolutionDueAt: null | string;
+            /** Format: date-time */
+            pausedAt: null | string;
+            /** Format: date-time */
+            endedAt: null | string;
+            isResponseLate: boolean;
+            isResolutionLate: boolean;
+        };
+        SlaTarget: {
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: int32 */
+            responseMinutes: null | number;
+            /** Format: int32 */
+            resolutionMinutes: number;
+        };
         /** Format: binary */
         Stream: string;
         SwitchOrganizationRequest: {
@@ -3670,6 +3778,7 @@ export interface components {
             closedAt: null | string;
             evidence: components["schemas"]["EvidenceRule"];
             files: components["schemas"]["PortalFile"][];
+            sla: null | components["schemas"]["SlaSummary"];
             canEdit: boolean;
             canCancel: boolean;
             canAssign: boolean;
@@ -6975,6 +7084,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalendarItem"];
+                };
+            };
+        };
+    };
+    ListPolicies: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPolicyItem"];
+                };
+            };
+        };
+    };
+    CreatePolicyDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPolicyDraft"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyItem"];
+                };
+            };
+        };
+    };
+    UpdatePolicyDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyDraftChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyItem"];
+                };
+            };
+        };
+    };
+    DeletePolicyDraft: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublishPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyItem"];
                 };
             };
         };

@@ -61,6 +61,8 @@
     "work_order_postpone_past": "Zaman ileride olmalı.",
     "calendar_no_hours": "En az bir gün için saat girin.",
     "calendar_wrong_hours": "08:00-12:00, 13:00-17:00 gibi, çakışmayan aralıklar yazın.",
+    "sla_policy_wrong_targets": "Her öncelik için, ilk yanıttan kısa olmayan bir kapanış süresi gerekir.",
+    "sla_policy_wrong_duration": "Saat ve dakika yazın, örneğin 4:30.",
     "calendar_too_many_holidays": "En fazla 400 gün girin.",
     "calendar_wrong_holidays": "Her satıra bir gün yazın, örneğin 2026-12-25."
   },
@@ -83,6 +85,7 @@
     "requestCategories": "Talep kategorileri",
     "closureCodes": "Kapanış kodları",
     "calendars": "Çalışma saatleri",
+    "policies": "Hedef süreler",
     "workTypes": "İş tipleri",
     "templates": "Şablonlar",
     "invitations": "Davetler",
@@ -624,6 +627,8 @@
     "closure_code_name_taken": "Bu ad zaten kullanılıyor.",
     "calendar_draft_exists": "Bu takvimin zaten bir taslağı var.",
     "calendar_published": "Bu sürüm yayımlandı ve olduğu gibi kalır. Yeni bir sürüm başlatın.",
+    "sla_policy_draft_exists": "Bu kapsam için zaten bir taslak var.",
+    "sla_policy_published": "Bu sürüm yayımlandı ve olduğu gibi kalır. Yeni bir sürüm başlatın.",
     "request_category_name_taken": "Bu ad zaten kullanılıyor.",
     "work_order_template_name_taken": "Bu ad zaten kullanılıyor.",
     "work_type_name_taken": "Bu ad zaten kullanılıyor.",
@@ -872,6 +877,35 @@
     "deleteTitle": "{{name}} taslağı silinsin mi?",
     "deleteQuestion": "Taslak kalıcı olarak silinir. Yayımlanan sürümler kalır."
   },
+  "policies": {
+    "title": "Hedef süreler",
+    "add": "Hedef süre ekle",
+    "scope": "Geçerli olduğu yer",
+    "scopeHelp": "Kendi hedefleri olan tesis, tüm kuruluşun hedeflerini kullanmaz.",
+    "everywhere": "Tüm kuruluş",
+    "calendarHelp": "Yalnızca bu süre sayılır.",
+    "targets": "Hedefler",
+    "targetsHelp": "Çalışma süresi olarak saat ve dakika, örneğin 4:30. Kapanış süresi boşsa önceliğin hedefi olmaz.",
+    "responseOf": "{{priority}}: ilk yanıt",
+    "resolutionOf": "{{priority}}: kapanış",
+    "target": "{{priority}}: {{response}} içinde yanıt, {{resolution}} içinde kapanış",
+    "targetWithoutResponse": "{{priority}}: {{resolution}} içinde kapanış",
+    "noTargets": "Hedef yok",
+    "pauses": "Süreyi durduranlar",
+    "pausesHelp": "Ertelenen iş süreyi her zaman durdurur.",
+    "pausedBy": "Durduran: {{reasons}}",
+    "none": "Henüz hedef süre yok.",
+    "noneHelp": "Hedefler yayımlanana kadar işlerin hesaplanan son tarihi olmaz.",
+    "calendarFirst": "Önce çalışma saatlerini yayımlayın.",
+    "publishQuestion": "Yeni işler artık bu hedefleri izler. Devam eden işler kendi hedefini korur. Yayımlanan sürüm artık değiştirilemez ve silinemez."
+  },
+  "holdReason": {
+    "Parts": "Parça bekleniyor",
+    "Access": "Erişim yok",
+    "Vendor": "Tedarikçi bekleniyor",
+    "Approval": "Onay bekleniyor",
+    "Other": "Başka neden"
+  },
   "closureCodes": {
     "title": "Kapanış kodları",
     "add": "Kapanış kodu ekle",
@@ -1061,6 +1095,7 @@
     "bulkDone_other": "{{count}} kayıt değişti.",
     "bulkRefused_one": "{{count}} kayıt değişmedi.",
     "bulkRefused_other": "{{count}} kayıt değişmedi.",
-    "oneSite": "Atamak için tek tesisin işlerini seçin."
+    "oneSite": "Atamak için tek tesisin işlerini seçin.",
+    "slaRecalculated": "Hedef yeniden hesaplandı"
   }
 }

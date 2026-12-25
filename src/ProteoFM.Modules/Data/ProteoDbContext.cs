@@ -40,6 +40,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkCalendar> WorkCalendars => Set<WorkCalendar>();
 
+    public DbSet<SlaPolicy> SlaPolicies => Set<SlaPolicy>();
+
+    public DbSet<SlaPeriod> SlaPeriods => Set<SlaPeriod>();
+
     public DbSet<ClosureCode> ClosureCodes => Set<ClosureCode>();
 
     public DbSet<WorkType> WorkTypes => Set<WorkType>();

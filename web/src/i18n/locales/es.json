@@ -61,6 +61,8 @@
     "work_order_postpone_past": "El momento debe estar en el futuro.",
     "calendar_no_hours": "Introduzca horas para al menos un día.",
     "calendar_wrong_hours": "Escriba periodos como 08:00-12:00, 13:00-17:00, sin solapamientos.",
+    "sla_policy_wrong_targets": "Cada prioridad necesita un plazo de cierre que no sea más corto que la primera respuesta.",
+    "sla_policy_wrong_duration": "Escriba horas y minutos, por ejemplo 4:30.",
     "calendar_too_many_holidays": "Introduzca como máximo 400 días.",
     "calendar_wrong_holidays": "Escriba un día por línea, por ejemplo 2026-12-25."
   },
@@ -83,6 +85,7 @@
     "requestCategories": "Categorías de solicitudes",
     "closureCodes": "Códigos de cierre",
     "calendars": "Horario laboral",
+    "policies": "Plazos objetivo",
     "workTypes": "Tipos de trabajo",
     "templates": "Plantillas",
     "invitations": "Invitaciones",
@@ -630,6 +633,8 @@
     "closure_code_name_taken": "Este nombre ya está en uso.",
     "calendar_draft_exists": "Este calendario ya tiene un borrador.",
     "calendar_published": "Esta versión está publicada y se queda como está. Empiece una versión nueva.",
+    "sla_policy_draft_exists": "Ya hay un borrador para este ámbito.",
+    "sla_policy_published": "Esta versión está publicada y se queda como está. Empiece una versión nueva.",
     "request_category_name_taken": "Este nombre ya está en uso.",
     "work_order_template_name_taken": "Este nombre ya está en uso.",
     "work_type_name_taken": "Este nombre ya está en uso.",
@@ -880,6 +885,35 @@
     "deleteTitle": "¿Eliminar el borrador de {{name}}?",
     "deleteQuestion": "El borrador desaparece para siempre. Las versiones publicadas se quedan."
   },
+  "policies": {
+    "title": "Plazos objetivo",
+    "add": "Añadir plazos",
+    "scope": "Se aplica a",
+    "scopeHelp": "Un sitio con plazos propios no usa los de toda la organización.",
+    "everywhere": "Toda la organización",
+    "calendarHelp": "Solo cuenta este tiempo.",
+    "targets": "Plazos",
+    "targetsHelp": "Horas y minutos de trabajo, por ejemplo 4:30. Sin un plazo de cierre, la prioridad no tiene objetivo.",
+    "responseOf": "{{priority}}: primera respuesta",
+    "resolutionOf": "{{priority}}: cierre",
+    "target": "{{priority}}: respuesta en {{response}}, cierre en {{resolution}}",
+    "targetWithoutResponse": "{{priority}}: cierre en {{resolution}}",
+    "noTargets": "Sin plazos",
+    "pauses": "Qué detiene el reloj",
+    "pausesHelp": "El trabajo aplazado siempre lo detiene.",
+    "pausedBy": "Detenido por: {{reasons}}",
+    "none": "Todavía no hay plazos.",
+    "noneHelp": "El trabajo no tiene fecha límite calculada hasta que se publiquen plazos.",
+    "calendarFirst": "Publique primero un horario laboral.",
+    "publishQuestion": "El trabajo nuevo sigue estos plazos desde ahora. El trabajo en curso conserva los suyos. Una versión publicada ya no se puede cambiar ni eliminar."
+  },
+  "holdReason": {
+    "Parts": "A la espera de piezas",
+    "Access": "Sin acceso",
+    "Vendor": "A la espera de un proveedor",
+    "Approval": "A la espera de aprobación",
+    "Other": "Otro motivo"
+  },
   "closureCodes": {
     "title": "Códigos de cierre",
     "add": "Añadir un código de cierre",
@@ -1074,6 +1108,7 @@
     "bulkRefused_one": "No se cambió {{count}} registro.",
     "bulkRefused_many": "No se cambiaron {{count}} registros.",
     "bulkRefused_other": "No se cambiaron {{count}} registros.",
-    "oneSite": "Para asignar, elija trabajos de un solo sitio."
+    "oneSite": "Para asignar, elija trabajos de un solo sitio.",
+    "slaRecalculated": "Plazo calculado de nuevo"
   }
 }

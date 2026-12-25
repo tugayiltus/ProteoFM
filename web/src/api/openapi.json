@@ -5428,6 +5428,232 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/sla/policies": {
+      "get": {
+        "tags": [
+          "PolicyEndpoints"
+        ],
+        "operationId": "ListPolicies",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfPolicyItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "PolicyEndpoints"
+        ],
+        "operationId": "CreatePolicyDraft",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPolicyDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/sla/policies/{id}": {
+      "put": {
+        "tags": [
+          "PolicyEndpoints"
+        ],
+        "operationId": "UpdatePolicyDraft",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyDraftChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "PolicyEndpoints"
+        ],
+        "operationId": "DeletePolicyDraft",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/sla/policies/{id}/publish": {
+      "post": {
+        "tags": [
+          "PolicyEndpoints"
+        ],
+        "operationId": "PublishPolicy",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-order-templates": {
       "get": {
         "tags": [
@@ -9597,8 +9823,7 @@
           "Access",
           "Vendor",
           "Approval",
-          "Other",
-          null
+          "Other"
         ]
       },
       "InvitationAnswer": {
@@ -10728,6 +10953,40 @@
           }
         }
       },
+      "NewPolicyDraft": {
+        "required": [
+          "facilityId",
+          "calendarSeriesId",
+          "targets",
+          "pausingReasons"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "calendarSeriesId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlaTarget"
+            }
+          },
+          "pausingReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldReason"
+            }
+          }
+        }
+      },
       "NewProvider": {
         "required": [
           "kind",
@@ -11386,6 +11645,25 @@
           }
         }
       },
+      "PageOfPolicyItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfPortalRequestItem": {
         "required": [
           "items",
@@ -11619,6 +11897,94 @@
           },
           "isActive": {
             "type": "boolean"
+          }
+        }
+      },
+      "PolicyDraftChange": {
+        "required": [
+          "version",
+          "calendarSeriesId",
+          "targets",
+          "pausingReasons"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "calendarSeriesId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlaTarget"
+            }
+          },
+          "pausingReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldReason"
+            }
+          }
+        }
+      },
+      "PolicyItem": {
+        "required": [
+          "id",
+          "facilityId",
+          "number",
+          "calendarSeriesId",
+          "targets",
+          "pausingReasons",
+          "publishedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "calendarSeriesId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlaTarget"
+            }
+          },
+          "pausingReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldReason"
+            }
+          },
+          "publishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -12382,6 +12748,90 @@
           }
         }
       },
+      "SlaSummary": {
+        "required": [
+          "startedAt",
+          "responseDueAt",
+          "respondedAt",
+          "resolutionDueAt",
+          "pausedAt",
+          "endedAt",
+          "isResponseLate",
+          "isResolutionLate"
+        ],
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "responseDueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "respondedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "resolutionDueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "pausedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "isResponseLate": {
+            "type": "boolean"
+          },
+          "isResolutionLate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SlaTarget": {
+        "required": [
+          "priority",
+          "responseMinutes",
+          "resolutionMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "priority": {
+            "$ref": "#/components/schemas/WorkPriority"
+          },
+          "responseMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "resolutionMinutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "Stream": {
         "type": "string",
         "format": "binary"
@@ -12711,6 +13161,7 @@
           "closedAt",
           "evidence",
           "files",
+          "sla",
           "canEdit",
           "canCancel",
           "canAssign",
@@ -12933,6 +13384,16 @@
             "items": {
               "$ref": "#/components/schemas/PortalFile"
             }
+          },
+          "sla": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SlaSummary"
+              }
+            ]
           },
           "canEdit": {
             "type": "boolean"
@@ -13480,6 +13941,9 @@
     },
     {
       "name": "CalendarEndpoints"
+    },
+    {
+      "name": "PolicyEndpoints"
     },
     {
       "name": "TemplateEndpoints"

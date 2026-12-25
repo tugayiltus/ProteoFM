@@ -5,6 +5,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -29,7 +30,8 @@ internal sealed record AssignmentRecord(Guid? FromId, Guid? ToId)
 /// <summary>Decides who does the work.</summary>
 public sealed class AssignmentService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, WorkOrderService workOrders,
-    AssignmentRules rules, WorkTimer timer, IdempotencyGuard idempotency, EventRecorder events)
+    AssignmentRules rules, WorkTimer timer, IdempotencyGuard idempotency, EventRecorder events,
+    SlaClock slaClock)
 {
     /// <summary>The people who can be given work in a facility, by name.</summary>
     public Task<Page<PersonItem>> ListAssigneesAsync(
@@ -119,6 +121,7 @@ public sealed class AssignmentService(
 
             row.AssigneeId = own;
             row.Status = WorkOrderRules.StatusFor(own);
+            await slaClock.FollowAsync(row, token);
             row.Version++;
             events.Audit("work_order.claimed", WorkOrder.Subject, id, active.UserId, new AssignmentRecord(null, own));
             idempotency.Complete(key, location);

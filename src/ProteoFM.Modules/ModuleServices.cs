@@ -135,6 +135,8 @@ public static class ModuleServices
             .AddScoped<ClosureService>()
             .AddScoped<PostponeService>()
             .AddScoped<CalendarService>()
+            .AddScoped<PolicyService>()
+            .AddScoped<SlaClock>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkOrderNumbers>()
             .AddScoped<RequestService>()
@@ -163,7 +165,7 @@ public static class ModuleServices
 
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
-        services.AddScoped<AssignmentRules>().AddSingleton<DueSweep>();
+        services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>();
 
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)

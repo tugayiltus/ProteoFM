@@ -61,6 +61,8 @@
     "work_order_postpone_past": "The time must be in the future.",
     "calendar_no_hours": "Enter hours for at least one day.",
     "calendar_wrong_hours": "Write periods such as 08:00-12:00, 13:00-17:00, without overlaps.",
+    "sla_policy_wrong_targets": "Each priority needs a time for closing that is not shorter than the first response.",
+    "sla_policy_wrong_duration": "Write hours and minutes, such as 4:30.",
     "calendar_too_many_holidays": "Enter at most 400 days.",
     "calendar_wrong_holidays": "Write one day per line, such as 2026-12-25."
   },
@@ -83,6 +85,7 @@
     "requestCategories": "Request categories",
     "closureCodes": "Closure codes",
     "calendars": "Working hours",
+    "policies": "Service targets",
     "workTypes": "Work types",
     "templates": "Templates",
     "invitations": "Invitations",
@@ -624,6 +627,8 @@
     "closure_code_name_taken": "This name is already in use.",
     "calendar_draft_exists": "This calendar already has a draft.",
     "calendar_published": "This version is published and stays as it is. Begin a new version.",
+    "sla_policy_draft_exists": "There is already a draft for this scope.",
+    "sla_policy_published": "This version is published and stays as it is. Begin a new version.",
     "request_category_name_taken": "This name is already in use.",
     "work_order_template_name_taken": "This name is already in use.",
     "work_type_name_taken": "This name is already in use.",
@@ -872,6 +877,35 @@
     "deleteTitle": "Delete the draft of {{name}}?",
     "deleteQuestion": "The draft is gone for good. Published versions stay."
   },
+  "policies": {
+    "title": "Service targets",
+    "add": "Add targets",
+    "scope": "Applies to",
+    "scopeHelp": "A site with targets of its own does not use those of the whole organization.",
+    "everywhere": "Whole organization",
+    "calendarHelp": "Only this time counts.",
+    "targets": "Targets",
+    "targetsHelp": "Hours and minutes of working time, such as 4:30. Without a time for closing, the priority has no target.",
+    "responseOf": "{{priority}}: first response",
+    "resolutionOf": "{{priority}}: closing",
+    "target": "{{priority}}: answered within {{response}}, closed within {{resolution}}",
+    "targetWithoutResponse": "{{priority}}: closed within {{resolution}}",
+    "noTargets": "No targets",
+    "pauses": "What stops the clock",
+    "pausesHelp": "Postponed work always stops it.",
+    "pausedBy": "Paused by: {{reasons}}",
+    "none": "There are no targets yet.",
+    "noneHelp": "Work has no computed due date until targets are published.",
+    "calendarFirst": "Publish working hours first.",
+    "publishQuestion": "New work follows these targets from now on. Work that is already running keeps its own. A published version cannot be changed or deleted any more."
+  },
+  "holdReason": {
+    "Parts": "Waiting for parts",
+    "Access": "No access",
+    "Vendor": "Waiting for a vendor",
+    "Approval": "Waiting for approval",
+    "Other": "Other reason"
+  },
   "closureCodes": {
     "title": "Closure codes",
     "add": "Add a closure code",
@@ -1061,6 +1095,7 @@
     "bulkDone_other": "{{count}} records were changed.",
     "bulkRefused_one": "{{count}} record was not changed.",
     "bulkRefused_other": "{{count}} records were not changed.",
-    "oneSite": "Choose work of one site to assign it."
+    "oneSite": "Choose work of one site to assign it.",
+    "slaRecalculated": "Target computed again"
   }
 }

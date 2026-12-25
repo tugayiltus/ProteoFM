@@ -597,3 +597,27 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
   were broken alone, and each made a test fail. `CalendarTests` and the tests of the page were written together with the
   code and not seen red before it.
 - Full check: `tools/verify.sh` ended with 0.
+
+### Task 7: policies and periods
+
+- Decision: ADR-0019. Closed: API-085 to API-089, and the page `/admin/sla`.
+- Ruling: a policy version belongs to the whole organization or to one site, and the one of the site goes first. Cost if
+  wrong: one query.
+- Ruling: the clock has two methods instead of the seven of the plan, and derives the rest from the state. Cost if wrong:
+  one class.
+- Ruling: a rejected request ends its period as cancelled. Waiting for the review does not stop the clock. Cost if wrong:
+  one condition each.
+- Ruling: the first response is measured with the target that held before the decision changed the priority. Cost if
+  wrong: the order of two steps.
+- Ruling: a due date set by hand hides the computed target in lists and filters and does not change it. Cost if wrong:
+  one expression.
+- Ruling: work that began without a policy gets no target later. A policy without targets is allowed, because it is the
+  way to stop promising. Cost if wrong: one condition each.
+- Ruling: postponed work always stops the clock, whatever the policy says. Cost if wrong: one condition.
+- Ruling: the page takes times as hours and minutes of working time, such as `4:30`. It has no days, because a day of
+  work has no fixed length. Cost if wrong: the dialog.
+- Proof: 20 rules of server, database and page were broken alone. Two of them, the single first response and a response
+  above the closing time, went unnoticed at first; tests were added, and now each break makes a test fail. The tests were
+  written before or with the code but not run before it.
+- Open: the page of a piece of work does not show its targets yet. That belongs to task 12.
+- Full check: `tools/verify.sh` ended with 0.

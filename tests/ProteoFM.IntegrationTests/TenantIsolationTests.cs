@@ -389,7 +389,11 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                 INSERT INTO org.work_calendars (tenant_id, id, series_id, number, name, time_zone, hours, holidays,
                     created_at, version)
                 VALUES ($1, gen_random_uuid(), gen_random_uuid(), 1, 'C', 'UTC',
-                    '[{"day":1,"fromMinute":0,"toMinute":60}]', '{}', now(), 1)),
+                    '[{"day":1,"fromMinute":0,"toMinute":60}]', '{}', now(), 1) RETURNING id),
+            policy AS (
+                INSERT INTO org.sla_policies (tenant_id, id, number, calendar_series_id, targets, pausing_reasons,
+                    created_at, version)
+                SELECT $1, gen_random_uuid(), 1, id, '[]', '{}', now(), 1 FROM calendar RETURNING id),
             counter AS (INSERT INTO org.work_order_counters (tenant_id, year, last) VALUES ($1, 2026, 1)),
             template AS (
                 INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
@@ -399,7 +403,12 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
             work AS (INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id, work_type_id,
                 priority, title, description, created_by, created_at, version)
             SELECT $1, gen_random_uuid(), 2026, 1, false, 'Open', $2, id, 'Low', 'T', 'D', gen_random_uuid(), now(), 1
-            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id)
+            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id),
+            period AS (
+                INSERT INTO org.sla_periods (tenant_id, id, work_order_id, policy_id, calendar_id, started_at,
+                    is_reopened, priority, paused_time)
+                SELECT $1, gen_random_uuid(), work.id, policy.id, calendar.id, now(), false, 'Low', interval '0'
+                FROM work, policy, calendar)
             INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at)
             SELECT $1, gen_random_uuid(), id, gen_random_uuid(), 'Timer', now() FROM work
             """, other.Id, other.FacilityId);
@@ -410,7 +419,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
             SELECT array[(SELECT count(*) FROM org.request_categories), (SELECT count(*) FROM org.work_types),
                 (SELECT count(*) FROM org.work_orders), (SELECT count(*) FROM org.work_order_counters),
                 (SELECT count(*) FROM org.work_order_templates), (SELECT count(*) FROM org.time_entries),
-                (SELECT count(*) FROM org.closure_codes), (SELECT count(*) FROM org.work_calendars)]
+                (SELECT count(*) FROM org.closure_codes), (SELECT count(*) FROM org.work_calendars),
+                (SELECT count(*) FROM org.sla_policies), (SELECT count(*) FROM org.sla_periods)]
             """, connection);
 
         await SelectTenantAsync(connection, other.Id);
@@ -418,8 +428,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         await SelectTenantAsync(connection, own);
         var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
 
-        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
-        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
+        Assert.Equal([1L, 8L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
     }
 
     /// <summary>Counts links, proofs, requests and accounts that are visible to who presents this code.</summary>

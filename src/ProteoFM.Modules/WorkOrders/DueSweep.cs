@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -49,6 +50,7 @@ public sealed partial class DueSweep(IServiceScopeFactory scopes, TimeProvider c
         var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
         var rules = scope.ServiceProvider.GetRequiredService<AssignmentRules>();
         var events = scope.ServiceProvider.GetRequiredService<EventRecorder>();
+        var slaClock = scope.ServiceProvider.GetRequiredService<SlaClock>();
         var now = clock.GetUtcNow();
         return await scope.ServiceProvider.GetRequiredService<ITenantSession>().ExecuteAsync(
             new TenantScope(due.TenantId, null),
@@ -69,6 +71,7 @@ public sealed partial class DueSweep(IServiceScopeFactory scopes, TimeProvider c
 
                 row.Status = WorkOrderRules.StatusFor(row.AssigneeId);
                 row.PostponedUntil = null;
+                await slaClock.FollowAsync(row, token);
                 row.Version++;
                 events.Audit("work_order.postponement_ended", WorkOrder.Subject, row.Id, null);
                 await context.SaveChangesAsync(token);

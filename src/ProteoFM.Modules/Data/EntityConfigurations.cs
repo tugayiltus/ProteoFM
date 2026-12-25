@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -652,6 +653,64 @@ internal sealed class WorkCalendarConfiguration : IEntityTypeConfiguration<WorkC
         builder.HasIndex(row => new { row.TenantId, row.SeriesId, row.Number }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.SeriesId }).IsUnique().HasFilter("published_at IS NULL");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class SlaPolicyConfiguration : IEntityTypeConfiguration<SlaPolicy>
+{
+    /// <summary>With names, so that a new priority never changes the meaning of a published version.</summary>
+    private static readonly JsonSerializerOptions Names = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    public void Configure(EntityTypeBuilder<SlaPolicy> builder)
+    {
+        builder.ToTable("sla_policies", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Targets).HasColumnType("jsonb").HasConversion(
+            targets => JsonSerializer.Serialize(targets, Names),
+            text => JsonSerializer.Deserialize<List<SlaTarget>>(text, Names)!,
+            new ValueComparer<List<SlaTarget>>(
+                (left, right) => left!.SequenceEqual(right!),
+                targets => targets.Aggregate(0, (hash, row) => HashCode.Combine(hash, row)),
+                targets => targets.ToList()));
+        builder.PrimitiveCollection(row => row.PausingReasons).ElementType().HasConversion<string>();
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Number }).IsUnique().AreNullsDistinct(false);
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId }).IsUnique().AreNullsDistinct(false)
+            .HasFilter("published_at IS NULL");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkCalendar>().WithMany().HasForeignKey(row => new { row.TenantId, row.CalendarSeriesId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class SlaPeriodConfiguration : IEntityTypeConfiguration<SlaPeriod>
+{
+    public void Configure(EntityTypeBuilder<SlaPeriod> builder)
+    {
+        builder.ToTable("sla_periods", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_sla_periods_end",
+                "(ended_at IS NULL) = (outcome IS NULL) AND ended_at >= started_at");
+            table.HasCheckConstraint("ck_sla_periods_pause", "ended_at IS NULL OR paused_at IS NULL");
+            table.HasCheckConstraint("ck_sla_periods_reopened",
+                "NOT is_reopened OR (response_due_at IS NULL AND responded_at IS NULL)");
+        });
+        builder.Property(row => row.Priority).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Outcome).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId }).IsUnique().HasFilter("ended_at IS NULL");
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId, row.StartedAt });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<SlaPolicy>().WithMany().HasForeignKey(row => new { row.TenantId, row.PolicyId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkCalendar>().WithMany().HasForeignKey(row => new { row.TenantId, row.CalendarId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

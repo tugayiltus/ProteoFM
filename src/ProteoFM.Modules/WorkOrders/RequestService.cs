@@ -6,6 +6,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -65,7 +66,8 @@ public sealed record PortalRequest(
 /// <summary>Takes requests in the portal and shows people their own ones.</summary>
 public sealed class RequestService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
-    PlaceRules places, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    PlaceRules places, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock,
+    TimeProvider clock)
 {
     public Task<Page<RequestLocation>> ListLocationsAsync(
         ActiveSession active, string? search, Guid? facilityId, PageRequest page, CancellationToken cancellationToken)
@@ -157,6 +159,7 @@ public sealed class RequestService(
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(created);
+            await slaClock.StartAsync(created, isReopened: false, token);
             events.Audit("request.created", WorkOrder.Subject, created.Id, active.UserId);
             idempotency.Complete(key, $"{collection}/{created.Id}");
             await context.SaveChangesAsync(token);
@@ -213,6 +216,7 @@ public sealed class RequestService(
             }
 
             request.Status = WorkOrderStatus.Cancelled;
+            await slaClock.FollowAsync(request, token);
             request.Version++;
             events.Audit("request.cancelled", WorkOrder.Subject, id, active.UserId);
             idempotency.Complete(key, $"{collection}/{id}");
