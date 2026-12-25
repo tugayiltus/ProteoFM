@@ -1892,6 +1892,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/bulk/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BulkAssignWorkOrders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/bulk/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BulkCancelWorkOrders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/files": {
         parameters: {
             query?: never;
@@ -2240,6 +2272,31 @@ export interface components {
         };
         /** @enum {unknown} */
         AuthProviderKind: "Ldap" | "Oidc";
+        BulkAssignment: {
+            items: components["schemas"]["BulkItem"][];
+            /** Format: uuid */
+            assigneeId: null | string;
+            /** Format: uuid */
+            teamId: null | string;
+            /** Format: uuid */
+            departmentId: null | string;
+        };
+        BulkCancellation: {
+            items: components["schemas"]["BulkItem"][];
+            reason: string;
+        };
+        BulkItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+        };
+        BulkResult: {
+            /** Format: uuid */
+            id: string;
+            isDone: boolean;
+            code: null | string;
+        };
         CategoryChange: {
             /** Format: int32 */
             version: number;
@@ -3154,6 +3211,10 @@ export interface components {
             timeZone: string;
             /** Format: date-time */
             createdAt: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: int32 */
+            version: number;
         };
         WorkOrderState: {
             /** Format: uuid */
@@ -6636,6 +6697,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    BulkAssignWorkOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkAssignment"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResult"][];
+                };
+            };
+        };
+    };
+    BulkCancelWorkOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResult"][];
                 };
             };
         };

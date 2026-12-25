@@ -608,6 +608,7 @@
     "server_error": "Der Server hat ein Problem. Versuchen Sie es später erneut.",
     "validation_failed": "Prüfen Sie die markierten Felder.",
     "version_conflict": "Jemand anderes hat dies inzwischen geändert.",
+    "bulk_invalid_items": "Wählen Sie 1 bis 50 verschiedene Einträge.",
     "category_attribute_in_use": "Anlagen haben einen Wert für dieses Feld, daher können Art und Einheit nicht geändert werden. Das Feld entfernen und ein neues hinzufügen.",
     "category_code_taken": "Dieser Code wird bereits verwendet.",
     "request_category_name_taken": "Dieser Name wird bereits verwendet.",
@@ -967,6 +968,13 @@
     "claim": "Diese Arbeit übernehmen",
     "taken": "Diese Arbeit wartet nicht mehr in der Warteschlange.",
     "findTechnician": "Techniker suchen",
-    "formerTechnician": "{{name}} (hier nicht mehr als Techniker tätig)"
+    "formerTechnician": "{{name}} (hier nicht mehr als Techniker tätig)",
+    "selected_one": "{{count}} Eintrag gewählt",
+    "selected_other": "{{count}} Einträge gewählt",
+    "bulkDone_one": "{{count}} Eintrag wurde geändert.",
+    "bulkDone_other": "{{count}} Einträge wurden geändert.",
+    "bulkRefused_one": "{{count}} Eintrag wurde nicht geändert.",
+    "bulkRefused_other": "{{count}} Einträge wurden nicht geändert.",
+    "oneSite": "Wählen Sie zum Zuweisen Arbeiten eines einzigen Standorts."
   }
 }

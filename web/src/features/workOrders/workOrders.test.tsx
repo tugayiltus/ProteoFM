@@ -327,3 +327,83 @@ test('whoever comes second learns that the work is taken', async () => {
   await expectAlert('This work is no longer waiting in the queue.');
   expect(screen.queryByRole('button', { name: 'Take this work' })).not.toBeInTheDocument();
 });
+
+const BULK_ASSIGN = `POST ${ORG}/work-orders/bulk/assign`;
+const BULK_CANCEL = `POST ${ORG}/work-orders/bulk/cancel`;
+const DOOR = { ...PUMP_CHECK, id: 'door', number: '2026-00030', title: 'Repair the door', version: 2 };
+const both = () => ({ items: [workItem(PUMP_CHECK), workItem(DOOR)], total: 2 });
+
+const choose = async ({ user }: App, name: string) => user.click(await screen.findByRole('checkbox', { name: `Select ${name}` }));
+
+test('several records go to one technician, and the refused one stays chosen with its reason', async () => {
+  const server = work({
+    [LIST]: both,
+    [BULK_ASSIGN]: () => [
+      { id: PUMP_CHECK.id, isDone: true, code: null },
+      { id: DOOR.id, isDone: false, code: 'version.conflict' },
+    ],
+  });
+  const app = await openApp('/work-orders', server);
+  await choose(app, PUMP_CHECK.title);
+  await choose(app, DOOR.title);
+  await app.user.click(screen.getByRole('button', { name: 'Assign the work' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Assign the work' }));
+  expect(dialog.getByText('2 records chosen')).toBeInTheDocument();
+  await chooseEntry(app.user, dialog.getByRole('combobox', { name: /^Person/ }), ECE.name);
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+
+  const refused = await screen.findByRole('list', { name: '1 record was not changed.' });
+  expect(within(refused).getByText(DOOR.title)).toBeInTheDocument();
+  expect(within(refused).getByText('Someone else has changed this in the meantime.')).toBeInTheDocument();
+  expect(screen.getByText('1 record was changed.')).toBeInTheDocument();
+  expect(server.sent(BULK_ASSIGN)).toEqual([{
+    items: [{ id: PUMP_CHECK.id, version: PUMP_CHECK.version }, { id: DOOR.id, version: 2 }],
+    assigneeId: ECE.id, teamId: null, departmentId: null,
+  }]);
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Assign the work' })).toBeNull());
+  expect(screen.getByRole('checkbox', { name: `Select ${DOOR.title}` })).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: `Select ${PUMP_CHECK.title}` })).not.toBeChecked();
+});
+
+test('several records are cancelled for one reason', async () => {
+  const server = work({ [LIST]: both, [BULK_CANCEL]: () => [{ id: DOOR.id, isDone: true, code: null }] });
+  const app = await openApp('/work-orders', server);
+  await choose(app, DOOR.title);
+  await app.user.click(screen.getByRole('button', { name: 'Cancel the work order' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Cancel the work order' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Cancel the work order' }));
+  expect(server.sent(BULK_CANCEL)).toEqual([]);
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), ' Sold ');
+  await app.user.click(dialog.getByRole('button', { name: 'Cancel the work order' }));
+  await waitFor(() => expect(server.sent(BULK_CANCEL)).toEqual([{ items: [{ id: DOOR.id, version: 2 }], reason: 'Sold' }]));
+  expect(await screen.findByText('1 record was changed.')).toBeInTheDocument();
+});
+
+test('work of two sites is not given to one person together', async () => {
+  const server = work({ [LIST]: () => ({ items: [workItem(PUMP_CHECK), workItem({ ...DOOR, facilityId: OTHER_SITE.id })], total: 2 }) });
+  const app = await openApp('/work-orders', server);
+  await choose(app, PUMP_CHECK.title);
+  await choose(app, DOOR.title);
+  expect(screen.queryByRole('button', { name: 'Assign the work' })).toBeNull();
+  expect(screen.getByText('Choose work of one site to assign it.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Cancel the work order' })).toBeInTheDocument();
+});
+
+test('only work that the person plans can be chosen', async () => {
+  const server = work({
+    'GET /me': account({ permissions: [
+      { permission: 'ViewWorkOrders', facilityIds: null },
+      { permission: 'ManageWorkOrders', facilityIds: [SITE.id] },
+    ] }),
+    [LIST]: () => ({ items: [workItem(PUMP_CHECK), workItem({ ...DOOR, facilityId: OTHER_SITE.id })], total: 2 }),
+  });
+  await openApp('/work-orders', server);
+  expect(await screen.findByRole('checkbox', { name: `Select ${PUMP_CHECK.title}` })).toBeInTheDocument();
+  expect(screen.queryByRole('checkbox', { name: `Select ${DOOR.title}` })).toBeNull();
+});
+
+test('a technician has nothing to choose in the list', async () => {
+  await openApp('/work-orders', work({ 'GET /me': may(TECHNICIAN) }));
+  await rowOf(PUMP_CHECK.title);
+  expect(screen.queryByRole('checkbox')).toBeNull();
+});

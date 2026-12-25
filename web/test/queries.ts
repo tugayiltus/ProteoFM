@@ -4,8 +4,8 @@ import { expect } from 'vitest';
 
 /** The table row that has a cell with this text. */
 export async function rowOf(name: string) {
-  // The first cell names the row. A row further down can show the same name as the place above it.
-  const [text] = await screen.findAllByText(name, { selector: 'td:first-child *' });
+  // The first cell names the row, after the box that chooses it. A row further down can show the same name as the place above it.
+  const [text] = await screen.findAllByText(name, { selector: 'td:first-child *, td:first-child:has(input) + td *' });
   const row = text?.closest('tr');
   if (!row) {
     throw new Error(`No row for ${name}`);

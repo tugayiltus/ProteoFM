@@ -21,6 +21,8 @@ internal static class WorkOrderEndpoints
         group.MapGet("/assignees", ListAssigneesAsync).WithName("ListWorkOrderAssignees");
         group.MapPut("/{id:guid}/assignment", AssignAsync).WithName("AssignWorkOrder");
         group.MapPost("/{id:guid}/claim", ClaimAsync).WithName("ClaimWorkOrder");
+        group.MapPost("/bulk/assign", BulkAssignAsync).WithName("BulkAssignWorkOrders");
+        group.MapPost("/bulk/cancel", BulkCancelAsync).WithName("BulkCancelWorkOrders");
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/work-orders";
@@ -81,6 +83,18 @@ internal static class WorkOrderEndpoints
         TypedResults.Ok(await service.AssignAsync(
             http.GetSession(), id, change, WriteKeys.Read(http.Request, $"AssignWorkOrder:{id}", change),
             $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<BulkResult>>> BulkAssignAsync(
+        BulkAssignment change, HttpContext http, BulkService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.AssignAsync(
+            http.GetSession(), change, WriteKeys.Read(http.Request, "BulkAssignWorkOrders", change), Collection(http),
+            cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<BulkResult>>> BulkCancelAsync(
+        BulkCancellation cancellation, HttpContext http, BulkService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.CancelAsync(
+            http.GetSession(), cancellation, WriteKeys.Read(http.Request, "BulkCancelWorkOrders", cancellation),
+            Collection(http), cancellationToken));
 
     private static async Task<Ok<WorkOrderDetails>> ClaimAsync(
         Guid id, WorkOrderClaim claim, HttpContext http, AssignmentService service,

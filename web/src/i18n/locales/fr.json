@@ -614,6 +614,7 @@
     "server_error": "Le serveur a un problème. Réessayez plus tard.",
     "validation_failed": "Vérifiez les champs signalés.",
     "version_conflict": "Quelqu’un d’autre a modifié ceci entre-temps.",
+    "bulk_invalid_items": "Choisissez de 1 à 50 enregistrements différents.",
     "category_attribute_in_use": "Des équipements ont une valeur pour ce champ : son type et son unité ne peuvent pas changer. Retirez le champ et ajoutez-en un nouveau.",
     "category_code_taken": "Ce code est déjà utilisé.",
     "request_category_name_taken": "Ce nom est déjà utilisé.",
@@ -976,6 +977,16 @@
     "claim": "Prendre ce travail",
     "taken": "Ce travail n’attend plus dans la file.",
     "findTechnician": "Chercher un technicien",
-    "formerTechnician": "{{name}} (n’est plus technicien ici)"
+    "formerTechnician": "{{name}} (n’est plus technicien ici)",
+    "selected_one": "{{count}} enregistrement choisi",
+    "selected_many": "{{count}} enregistrements choisis",
+    "selected_other": "{{count}} enregistrements choisis",
+    "bulkDone_one": "{{count}} enregistrement a été modifié.",
+    "bulkDone_many": "{{count}} enregistrements ont été modifiés.",
+    "bulkDone_other": "{{count}} enregistrements ont été modifiés.",
+    "bulkRefused_one": "{{count}} enregistrement n’a pas été modifié.",
+    "bulkRefused_many": "{{count}} enregistrements n’ont pas été modifiés.",
+    "bulkRefused_other": "{{count}} enregistrements n’ont pas été modifiés.",
+    "oneSite": "Pour attribuer, choisissez les travaux d’un seul site."
   }
 }

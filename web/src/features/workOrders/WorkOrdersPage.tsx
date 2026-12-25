@@ -3,7 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { VStack } from '@astryxdesign/core/Stack';
-import { proportional, Table } from '@astryxdesign/core/Table';
+import { proportional, Table, TableSelectionToolbar } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
@@ -19,6 +19,10 @@ import { oneOf, placeName } from '../assets/assets';
 import { useLocationTree } from '../locations/locations';
 import { useAllTeams } from '../teams/teams';
 import { PRIORITIES } from '../workCatalog/workCatalog';
+import { BulkAssignDialog } from './BulkAssignDialog';
+import { BulkCancelDialog } from './BulkCancelDialog';
+import { BulkOutcome } from './BulkOutcome';
+import { useBulk } from './useBulk';
 import { newWorkOrderAddress, SHOWN, STATUS_COLORS, useWorkOrders, workOrderAddress, WORK_STATUSES, type WorkOrderItem } from './workOrders';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
@@ -54,16 +58,20 @@ export default function WorkOrdersPage() {
   const canSeeTeams = isAllowedSomewhere(account, 'ViewTeams');
   const { data: teams } = useAllTeams(canSeeTeams);
   const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ViewWorkOrders', id));
+  const canPlan = isAllowedSomewhere(account, 'ManageWorkOrders');
+  const bulk = useBulk(data?.items ?? [], ({ facilityId }) => isAllowedIn(account, 'ManageWorkOrders', facilityId));
+  const isOneSite = new Set(bulk.chosen.map(({ facilityId }) => facilityId)).size === 1;
   const day = (name: 'from' | 'until', value: string | null) => (
     { value: value ?? '', onChange: (next: string) => address.change(name, next), isRequired: false }
   );
   return (
     <Page
       title={t('workOrders.title')}
-      actions={isAllowedSomewhere(account, 'ManageWorkOrders') && (
+      actions={canPlan && (
         <Button label={t('workOrders.new')} variant="primary" href={newWorkOrderAddress()} />
       )}
     >
+      {bulk.outcome && <BulkOutcome outcome={bulk.outcome} />}
       <ListFrame
         address={address}
         searchLabel={t('approvals.search')}
@@ -121,9 +129,23 @@ export default function WorkOrdersPage() {
         error={error}
         data={data}
       >
+        {bulk.selection.hasSelection && (
+          <TableSelectionToolbar
+            selection={bulk.selection}
+            startContent={(
+              <>
+                {isOneSite
+                  ? <Button label={t('workOrders.assign')} onClick={() => bulk.start('assign')} />
+                  : <Text type="supporting">{t('workOrders.oneSite')}</Text>}
+                <Button label={t('workOrders.cancel')} variant="destructive" onClick={() => bulk.start('cancel')} />
+              </>
+            )}
+          />
+        )}
         <Table<WorkOrderItem & Record<string, unknown>>
           aria-label={t('workOrders.title')}
           idKey="id"
+          plugins={canPlan ? { selection: bulk.plugin } : {}}
           data={data?.items ?? []}
           columns={[
             {
@@ -163,6 +185,12 @@ export default function WorkOrdersPage() {
           ]}
         />
       </ListFrame>
+      {bulk.open?.action === 'assign' && (
+        <BulkAssignDialog chosen={bulk.open.chosen} site={bulk.open.chosen[0]?.facilityId ?? ''} onDone={bulk.finish} onClose={bulk.close} />
+      )}
+      {bulk.open?.action === 'cancel' && (
+        <BulkCancelDialog chosen={bulk.open.chosen} onDone={bulk.finish} onClose={bulk.close} />
+      )}
     </Page>
   );
 }

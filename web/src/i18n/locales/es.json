@@ -614,6 +614,7 @@
     "server_error": "El servidor tiene un problema. Inténtelo más tarde.",
     "validation_failed": "Revise los campos marcados.",
     "version_conflict": "Otra persona ha cambiado esto mientras tanto.",
+    "bulk_invalid_items": "Elija de 1 a 50 registros diferentes.",
     "category_attribute_in_use": "Hay activos con un valor en este campo, por lo que su tipo y su unidad no pueden cambiar. Quite el campo y añada uno nuevo.",
     "category_code_taken": "Este código ya está en uso.",
     "request_category_name_taken": "Este nombre ya está en uso.",
@@ -976,6 +977,16 @@
     "claim": "Tomar este trabajo",
     "taken": "Este trabajo ya no espera en la cola.",
     "findTechnician": "Buscar un técnico",
-    "formerTechnician": "{{name}} (ya no es técnico aquí)"
+    "formerTechnician": "{{name}} (ya no es técnico aquí)",
+    "selected_one": "{{count}} registro elegido",
+    "selected_many": "{{count}} registros elegidos",
+    "selected_other": "{{count}} registros elegidos",
+    "bulkDone_one": "Se cambió {{count}} registro.",
+    "bulkDone_many": "Se cambiaron {{count}} registros.",
+    "bulkDone_other": "Se cambiaron {{count}} registros.",
+    "bulkRefused_one": "No se cambió {{count}} registro.",
+    "bulkRefused_many": "No se cambiaron {{count}} registros.",
+    "bulkRefused_other": "No se cambiaron {{count}} registros.",
+    "oneSite": "Para asignar, elija trabajos de un solo sitio."
   }
 }

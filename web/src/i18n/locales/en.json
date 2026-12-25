@@ -608,6 +608,7 @@
     "server_error": "The server has a problem. Try again later.",
     "validation_failed": "Check the marked fields.",
     "version_conflict": "Someone else has changed this in the meantime.",
+    "bulk_invalid_items": "Choose 1 to 50 different records.",
     "category_attribute_in_use": "Assets have a value for this field, so its type and unit cannot change. Remove the field and add a new one instead.",
     "category_code_taken": "This code is already in use.",
     "request_category_name_taken": "This name is already in use.",
@@ -967,6 +968,13 @@
     "claim": "Take this work",
     "taken": "This work is no longer waiting in the queue.",
     "findTechnician": "Find a technician",
-    "formerTechnician": "{{name}} (no longer a technician here)"
+    "formerTechnician": "{{name}} (no longer a technician here)",
+    "selected_one": "{{count}} record chosen",
+    "selected_other": "{{count}} records chosen",
+    "bulkDone_one": "{{count}} record was changed.",
+    "bulkDone_other": "{{count}} records were changed.",
+    "bulkRefused_one": "{{count}} record was not changed.",
+    "bulkRefused_other": "{{count}} records were not changed.",
+    "oneSite": "Choose work of one site to assign it."
   }
 }

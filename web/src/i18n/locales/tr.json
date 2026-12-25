@@ -608,6 +608,7 @@
     "server_error": "Sunucuda bir sorun var. Sonra yeniden deneyin.",
     "validation_failed": "İşaretli alanları kontrol edin.",
     "version_conflict": "Bu arada başka biri bunu değiştirdi.",
+    "bulk_invalid_items": "1 ile 50 arasında farklı kayıt seçin.",
     "category_attribute_in_use": "Varlıklarda bu alanın değeri var, bu yüzden türü ve birimi değişemez. Alanı kaldırıp yenisini ekleyin.",
     "category_code_taken": "Bu kod zaten kullanılıyor.",
     "request_category_name_taken": "Bu ad zaten kullanılıyor.",
@@ -967,6 +968,13 @@
     "claim": "Bu işi üstlen",
     "taken": "Bu iş artık kuyrukta beklemiyor.",
     "findTechnician": "Teknisyen ara",
-    "formerTechnician": "{{name}} (artık burada teknisyen değil)"
+    "formerTechnician": "{{name}} (artık burada teknisyen değil)",
+    "selected_one": "{{count}} kayıt seçildi",
+    "selected_other": "{{count}} kayıt seçildi",
+    "bulkDone_one": "{{count}} kayıt değişti.",
+    "bulkDone_other": "{{count}} kayıt değişti.",
+    "bulkRefused_one": "{{count}} kayıt değişmedi.",
+    "bulkRefused_other": "{{count}} kayıt değişmedi.",
+    "oneSite": "Atamak için tek tesisin işlerini seçin."
   }
 }

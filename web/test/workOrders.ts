@@ -29,7 +29,7 @@ export const DRIP: WorkOrderDetails = {
 export const workItem = (one: WorkOrderDetails): WorkOrderItem => ({
   id: one.id, number: one.number, isRequest: one.isRequest, status: one.status, priority: one.priority, title: one.title, place: one.place,
   asset: one.asset, assigneeName: one.assignee?.name ?? null, queueName: one.team?.name ?? one.department?.name ?? null, dueAt: one.dueAt,
-  timeZone: one.timeZone, createdAt: one.createdAt,
+  timeZone: one.timeZone, createdAt: one.createdAt, facilityId: one.facilityId, version: one.version,
 });
 
 export const WORK_HISTORY: WorkOrderHistoryItem[] = [

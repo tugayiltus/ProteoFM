@@ -455,3 +455,22 @@ The full check of Task 5 ended with exit code 0, with a fresh installation. Next
 - Five rules were broken on purpose, and the tests noticed. Review by the author, without a second reader.
 
 Full check of task 6: `tools/verify.sh` ended with exit code 0. It gave the unused space of the Docker disk back by itself for the first time.
+
+### Task 7, bulk assignment and cancellation
+
+- `BulkTests` failed before the code existed (7 of 7). Five of them failed only because of a wrong table name in the test
+  itself. After the code, the rules were broken on purpose to prove the tests. Four of the five page tests failed first;
+  the fifth says that a technician sees no boxes, which was already true. The browser test was written after the pages.
+- Done: API-107 and API-108 for 1 to 50 records. A wrong list changes nothing. Otherwise each record is checked and saved
+  by itself and has its own result. Refused records stay chosen on the page, with the reason.
+- Ruling: a repeat with the same key does not read stored results. Finished records are reported as done, and the others
+  are tried again. This also completes a request that was interrupted. Cost: a refused record can succeed on the repeat
+  when its cause is gone.
+- Ruling: the page assigns only work of one site together, because technicians belong to a site. The server accepts
+  several sites and refuses the records where the person does not fit.
+- Ruling: only rows on the present page can be chosen, so at most 25 at once in the interface.
+- Broken on purpose and noticed: the largest number, repeated ids, empty ids, the key of each record, the key of the whole
+  request. Not noticed by any test: forgetting tracked changes between two records. It stays as a safeguard.
+- Review by the author, without a second reader.
+
+Full check of task 7: `tools/verify.sh` ended with exit code 0, with a fresh installation. Next: Task 8, templates.

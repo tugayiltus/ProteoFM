@@ -35,7 +35,7 @@ public sealed record WorkOrderFilter(
 public sealed record WorkOrderItem(
     Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, WorkPriority Priority, string Title,
     IReadOnlyList<string> Place, AssetReference? Asset, string? AssigneeName, string? QueueName, DateTimeOffset? DueAt,
-    string TimeZone, DateTimeOffset CreatedAt);
+    string TimeZone, DateTimeOffset CreatedAt, Guid FacilityId, int Version);
 
 /// <summary>A choice with the name that people know.</summary>
 public sealed record NamedReference(Guid Id, string Name);
@@ -312,7 +312,7 @@ public sealed class WorkOrderReader(
                 row.AssigneeId is { } assigneeId ? members.GetValueOrDefault(assigneeId) : null,
                 row.TeamId is { } teamId ? teams[teamId]
                     : row.DepartmentId is { } departmentId ? departments[departmentId] : null,
-                row.DueAt, zones[row.FacilityId], row.CreatedAt)),
+                row.DueAt, zones[row.FacilityId], row.CreatedAt, row.FacilityId, row.Version)),
         ];
     }
 }

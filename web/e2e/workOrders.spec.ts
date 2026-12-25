@@ -4,7 +4,7 @@ import { problem } from '../test/fakeApi';
 import { SITE } from '../test/locations';
 import { NORTH } from '../test/people';
 import { INSPECTION } from '../test/workCatalog';
-import { ECE, PUMP_CHECK } from '../test/workOrders';
+import { DRIP, ECE, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const PHONE = { width: 360, height: 740 };
@@ -87,4 +87,30 @@ test('on a phone a technician takes work out of the queue', async ({ page }) => 
   await page.getByRole('button', { name: 'Take this work' }).click();
   await expect(page.getByText('This work is no longer waiting in the queue.')).toBeVisible();
   expect(api.sent(CLAIM)).toEqual([{ version: PUMP_CHECK.version }]);
+});
+
+test('on a phone several records go to a technician, and the refused one says why', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  const assign = `POST /orgs/${NORTH.id}/work-orders/bulk/assign`;
+  const api = server().on({
+    [assign]: () => [{ id: PUMP_CHECK.id, isDone: true, code: null }, { id: DRIP.id, isDone: false, code: 'work_order.wrong_status' }],
+  });
+  await open(page, '/work-orders', api);
+  await page.getByRole('checkbox', { name: `Select ${PUMP_CHECK.title}` }).focus();
+  await page.keyboard.press('Space');
+  await page.getByRole('checkbox', { name: `Select ${DRIP.title}` }).check();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Assign the work' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Assign the work' });
+  await dialog.getByRole('combobox', { name: /^Person/ }).fill('Ece');
+  await page.getByRole('option', { name: ECE.name }).click();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('list', { name: '1 record was not changed.' }).getByText(DRIP.title)).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: `Select ${DRIP.title}` })).toBeChecked();
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  expect(api.sent(assign)).toHaveLength(1);
 });

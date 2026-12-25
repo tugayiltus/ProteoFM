@@ -362,8 +362,10 @@ connection shows.
 - **Assigning:** a planner chooses a person, a team or a department. Only active technicians of the site are offered. A new
   person starts from the beginning. The history names the person before and after.
 - **Taking work:** a technician takes open work out of a queue. Whoever comes second learns that it is gone.
+- **Several records:** a planner chooses rows of the page and assigns or cancels them together. Each record is checked and
+  saved by itself. Refused ones stay chosen, with the reason beside their name. Assigning needs work of one site.
 - **Former technician:** the page says so when the person can no longer do work at the site.
-- **Tests:** `workOrders.test.tsx`, `workOrders.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`.
+- **Tests:** `workOrders.test.tsx`, `workOrders.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 
