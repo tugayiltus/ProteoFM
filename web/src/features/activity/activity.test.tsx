@@ -46,7 +46,7 @@ test('the filters of the address go to the server', async () => {
   expect(asked(server)).toEqual({
     facilityId: SITE.id, actorId: BORA.id, from: '2027-01-03', to: '2027-01-04', page: '2', pageSize: '25',
   });
-  expect(screen.getByText('Chosen person')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Chosen person/ })).toBeInTheDocument();
 });
 
 test('a site and a person that the address invents are left out', async () => {
@@ -82,6 +82,8 @@ test('whoever may not see the members gets no filter for people, also not a hidd
   await openApp(`/activity?person=${BORA.id}`, server);
   await rowOf(PUMP_CHECK.title);
   expect(screen.queryByRole('combobox', { name: /^Person/ })).not.toBeInTheDocument();
+  // With a choice the field is a button.
+  expect(screen.queryByRole('button', { name: /Chosen person/ })).not.toBeInTheDocument();
   expect(asked(server)).not.toHaveProperty('actorId');
 });
 
@@ -98,7 +100,9 @@ test.each([
   ['ViewWorkOrders', 1], ['ViewAssets', 1], ['CreateRequests', 0],
 ] as const)('with %s alone the profile menu has %i link to the activity', async (permission, links) => {
   await openApp('/menu', activity({ 'GET /me': may([permission]) }));
-  const pages = await screen.findByRole('main');
-  await waitFor(() => expect(pages.querySelector('a[href="/profile"]')).not.toBeNull());
+  // While the account loads, another element is the main part of the page.
+  await screen.findByRole('heading', { level: 1, name: 'Menu' });
+  const pages = screen.getByRole('main');
+  expect(pages.querySelector('a[href="/profile"]')).not.toBeNull();
   expect(pages.querySelectorAll('a[href="/activity"]')).toHaveLength(links);
 });

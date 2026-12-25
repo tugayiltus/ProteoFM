@@ -37,6 +37,15 @@ const file = (type: string, name: string) => new Response('content', {
 });
 const asked = (server: FakeApi, route: string) => Object.fromEntries(new URLSearchParams(server.asked(route).at(-1)));
 
+/** Whether the report can be saved now. A button of Astryx stays in the tab order, so only this attribute says that it is off. */
+const expectFile = (isOffered: boolean) => {
+  const button = screen.getByRole('button', { name: 'Export as CSV' });
+  if (isOffered) {
+    expect(button).not.toHaveAttribute('aria-disabled');
+  } else {
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+  }
+};
 
 /** Keeps back the answers to addresses with this text until they are released. */
 const holdBack = (server: FakeApi, text: string) => {
@@ -74,7 +83,7 @@ test.each(['PendingApproval', 'Rejected'])('%s is no state of a report, because 
   expect(asked(server, REPORTS)).toEqual({ page: '1', pageSize: '25' });
   const states = screen.getByRole('combobox', { name: /^State/ });
   await user.click(states);
-  expect(listOf(states).getByRole('option', { name: 'Closed', hidden: true })).toBeInTheDocument();
+  expect(await listOf(states).findByRole('option', { name: 'Closed', hidden: true })).toBeInTheDocument();
   expect(listOf(states).queryByRole('option', { name: /^(Waiting for a decision|Rejected)$/, hidden: true })).not.toBeInTheDocument();
 });
 
@@ -132,10 +141,10 @@ test('old figures never stand under a new filter, and there is no file until the
   await user.click(await screen.findByRole('link', { name: 'Overdue: 2' }));
   await waitFor(() => expect(address()).toBe('/reports/work-orders?measure=Overdue'));
   await waitFor(() => expect(screen.queryByText('75%')).not.toBeInTheDocument());
-  expect(screen.getByRole('button', { name: 'Export as CSV' })).toBeDisabled();
+  expectFile(false);
   release();
   expect(await screen.findByText('75%')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Export as CSV' })).toBeEnabled();
+  expectFile(true);
 });
 
 test('the figures stay while another page of the same report loads', async () => {
@@ -146,7 +155,7 @@ test('the figures stay while another page of the same report loads', async () =>
   await router.navigate('/reports/work-orders?page=2');
   await waitFor(() => expect(asked(server, REPORTS).page).toBe('2'));
   expect(screen.getByText('75%')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Export as CSV' })).toBeEnabled();
+  expectFile(true);
   release();
 });
 
@@ -175,7 +184,8 @@ test('a person in the grouping narrows the report, is shown as a filter and can 
   const server = reports();
   const { address, user } = await openApp('/reports/work-orders?measure=Open&page=2', server);
   const groups = within(await screen.findByRole('table', { name: 'By person' }));
-  expect(groups.getByText('Without a person')).toBeInTheDocument();
+  // The hidden bar beside the name has the same text.
+  expect(groups.getByRole('cell', { name: 'Without a person' })).toBeInTheDocument();
   expect(groups.queryByRole('link', { name: 'Without a person' })).not.toBeInTheDocument();
   await user.click(groups.getByRole('link', { name: CAN.name }));
   await waitFor(() => expect(address()).toBe(`/reports/work-orders?measure=Open&person=${CAN.id}`));
@@ -188,7 +198,7 @@ test('a team in the grouping narrows the report', async () => {
   await openApp('/reports/work-orders', reports());
   const groups = within(await screen.findByRole('table', { name: 'By team' }));
   expect(groups.getByRole('link', { name: NIGHT.name })).toHaveAttribute('href', `/reports/work-orders?team=${NIGHT.id}`);
-  expect(groups.getByText('Without a team')).toBeInTheDocument();
+  expect(groups.getByRole('cell', { name: 'Without a team' })).toBeInTheDocument();
 });
 
 test.each([
@@ -205,10 +215,14 @@ test.each([
 });
 
 test('the file is in the language of the interface', async () => {
-  const server = reports({ [EXPORT]: () => file('text/csv', 'work-orders-2027-01-04.csv') });
-  const { user } = await openApp('/reports/work-orders', server, 'de');
+  // The language of the person wins over the one that the app was opened in.
+  const reader = may(READER);
+  const server = reports({
+    'GET /me': { ...reader, user: { ...reader.user, locale: 'de' } }, [EXPORT]: () => file('text/csv', 'work-orders-2027-01-04.csv'),
+  });
+  const { user } = await openApp('/reports/work-orders', server);
   await rowOf(PUMP_CHECK.title);
-  await user.click(screen.getByRole('button', { name: 'Als CSV exportieren' }));
+  await user.click(await screen.findByRole('button', { name: 'Als CSV exportieren' }));
   await waitFor(() => expect(asked(server, EXPORT).language).toBe('de'));
 });
 
@@ -218,7 +232,7 @@ test('a report that is too large for a file is refused in plain words, and nothi
   await user.click(screen.getByRole('button', { name: 'Export as CSV' }));
   await expectAlert('This report has more than 10,000 records. Choose a shorter period or more filters, then try again.');
   expect(saveFile).not.toHaveBeenCalled();
-  expect(screen.getByRole('button', { name: 'Export as CSV' })).toBeEnabled();
+  await waitFor(() => expectFile(true));
 });
 
 test('what was said about a file goes away with its filter, not with its page', async () => {
@@ -256,7 +270,7 @@ test('without the right there is no report and no file', async () => {
   const server = reports({ 'GET /me': may(['ViewWorkOrders']), [REPORTS]: () => problem(403, 'auth.forbidden') });
   await openApp('/reports/work-orders', server);
   await expectAlert('You are not allowed to do this.');
-  expect(screen.getByRole('button', { name: 'Export as CSV' })).toBeDisabled();
+  expectFile(false);
   expect(screen.queryByRole('link', { name: 'Reports' })).not.toBeInTheDocument();
 });
 

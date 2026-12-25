@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { problem } from '../test/fakeApi';
-import { BORA } from '../test/members';
+import { BORA, MEMBERS } from '../test/members';
 import { NORTH } from '../test/people';
 import { PORTAL_DASHBOARD } from '../test/reports';
 import { CAN, PUMP_CHECK } from '../test/workOrders';
@@ -13,6 +13,7 @@ const REPORT = `GET /orgs/${NORTH.id}/reports/work-orders`;
 const EXPORT = `${REPORT}/export`;
 const ACTIVITIES = `GET /orgs/${NORTH.id}/activities`;
 const WORK = `GET /orgs/${NORTH.id}/work-orders`;
+const PEOPLE = `GET /orgs/${NORTH.id}/members`;
 const FILE_NAME = 'work-orders-2027-01-04.csv';
 
 test('on a phone a figure leads to the work behind it with the keyboard only, and its filter can be taken away', async ({ page }) => {
@@ -23,6 +24,8 @@ test('on a phone a figure leads to the work behind it with the keyboard only, an
   await page.keyboard.press('Enter');
 
   await expect(page).toHaveURL(/\/work-orders\?/);
+  // The address changes a moment before the page, and the dashboard shows the same work.
+  await expect(page.getByRole('heading', { level: 1, name: 'Work orders' })).toBeVisible();
   await expect(page.getByRole('link', { name: PUMP_CHECK.title })).toBeVisible();
   expect(Object.fromEntries(new URLSearchParams(api.asked(WORK).at(-1)))).toMatchObject({ measure: 'Overdue', today: 'true' });
   const filters = page.getByRole('group', { name: 'Also filtered by' });
@@ -81,10 +84,18 @@ test('a report that is too large for a file says what to do', async ({ page }) =
 test('on a phone the activity of a person is found with the keyboard only', async ({ page }) => {
   await page.setViewportSize(PHONE);
   const api = server();
+  api.on({
+    [PEOPLE]: () => {
+      const search = new URLSearchParams(api.asked(PEOPLE).at(-1)).get('search') ?? '';
+      const items = MEMBERS.filter(({ displayName }) => displayName.includes(search));
+      return { items, total: items.length };
+    },
+  });
   await open(page, '/activity', api);
   await page.getByRole('combobox', { name: /^Person/ }).focus();
   await page.keyboard.type('Bora');
-  await expect(page.getByRole('option', { name: BORA.displayName })).toBeVisible();
+  // The field first offers everybody. It takes no key for a choice until the answer to the typed name is there.
+  await expect(page.getByRole('option')).toHaveText([BORA.displayName]);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(`/activity?person=${BORA.id}`);
