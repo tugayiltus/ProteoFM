@@ -51,11 +51,15 @@ public sealed class JoinApprovedMail(
     {
         ArgumentNullException.ThrowIfNull(message);
         var id = JsonSerializer.Deserialize<JoinApprovedEvent>(message.Payload, JsonSerializerOptions.Web)!.RequestId;
-        var email = await context.JoinRequests.Where(row => row.Id == id).Select(row => row.Email)
-            .SingleAsync(cancellationToken);
+        var request = await context.JoinRequests.AsNoTracking().SingleAsync(row => row.Id == id, cancellationToken);
+        if (!request.HasAddress)
+        {
+            return;
+        }
+
         var tenant = await context.Tenants.SingleAsync(cancellationToken);
         await sender.SendAsync(
-            message.Id, email,
+            message.Id, request.Email,
             AccountMailTexts.In(tenant.DefaultLocale).JoinApproved
                 .Fill(tenant.Name, options.Value.CreateSignInLink(tenant.Slug)),
             cancellationToken);

@@ -73,6 +73,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex'));
         CREATE POLICY join_proof_by_code ON identity.join_proofs FOR SELECT TO proteofm_api USING (code_hash =
             decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex'));
+        CREATE POLICY own_requests ON identity.join_requests FOR SELECT TO proteofm_api USING (user_id =
+            platform.current_user_id());
         CREATE POLICY own_new_request ON identity.join_requests AS RESTRICTIVE FOR INSERT TO proteofm_api WITH
             CHECK (user_id = platform.current_user_id() AND status = 'Pending');
         CREATE POLICY own_memberships ON identity.memberships FOR SELECT USING (user_id =

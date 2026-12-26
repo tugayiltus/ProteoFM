@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.Federation;
@@ -9,8 +10,10 @@ namespace ProteoFM.Modules.Identity.Federation;
 /// <param name="Email">What the provider says. It is shown to administrators and never links an account.</param>
 /// <param name="DisplayName">The name at the provider, for administrators.</param>
 /// <param name="UpstreamSessionId">The provider's name of its own session.</param>
+/// <param name="AuthenticatedAt">When the provider asked the person to prove who they are, if it says so.</param>
 public sealed record ProvenIdentity(
-    string SubjectId, string? Email, string? DisplayName, string? UpstreamSessionId = null)
+    string SubjectId, string? Email, string? DisplayName, string? UpstreamSessionId = null,
+    DateTimeOffset? AuthenticatedAt = null)
 {
     internal const int MaxIdLength = 500;
 
@@ -98,9 +101,11 @@ public sealed class FederatedSignIn(
                 var lifetime = provider.Settings.SessionMinutes is { } minutes
                     ? TimeSpan.FromMinutes(minutes)
                     : SessionService.AbsoluteLifetime;
+                // A directory has checked the password in this very call.
+                var now = clock.GetUtcNow();
                 var key = sessions.Start(
-                    provider.TenantId, userId.Value, provider.Id, clock.GetUtcNow() + lifetime,
-                    identity.UpstreamSessionId);
+                    provider.TenantId, userId.Value, provider.Id, now + lifetime, identity.UpstreamSessionId,
+                    secondFactor is null ? identity.AuthenticatedAt : now);
                 await context.SaveChangesAsync(token);
                 return (key, null);
             }, cancellationToken);
@@ -174,6 +179,47 @@ public sealed class FederatedSignIn(
                 .Where(row => row.AuthorityKey == provider.AuthorityKey && row.SubjectId == identity.SubjectId)
                 .ExecuteDeleteAsync(token);
             await context.SaveOrRejectAsync(LinkedElsewhere, token);
+            return (string?)null;
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Records that the provider has just asked the person of this session again. Only the same person at the same
+    /// provider counts, and only the time that the provider itself names.
+    /// </summary>
+    /// <returns>The code of the problem, or null.</returns>
+    public Task<string?> ConfirmAsync(
+        ActiveSession active, FederatedProvider provider, ProvenIdentity identity, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(identity);
+        return session.ExecuteAsync(new TenantScope(active.TenantId, active.UserId), async token =>
+        {
+            if (provider.TenantId != active.TenantId || provider.Id != active.ProviderId || !identity.IsUsable
+                || !await IsCurrentAsync(provider, token)
+                || !await context.ExternalIdentities.AnyAsync(
+                    row => row.AuthorityKey == provider.AuthorityKey && row.SubjectId == identity.SubjectId
+                        && row.UserId == active.UserId,
+                    token))
+            {
+                return Failed;
+            }
+
+            if (!IdentityProof.IsRecent(identity.AuthenticatedAt, clock.GetUtcNow()))
+            {
+                return IdentityProof.ReauthenticationCode;
+            }
+
+            var updated = await context.Sessions.Where(row => row.Id == active.Id).ExecuteUpdateAsync(
+                row => row.SetProperty(item => item.AuthenticatedAt, identity.AuthenticatedAt), token);
+            if (updated == 0)
+            {
+                return Failed;
+            }
+
+            events.Audit("session.reauthenticated", "session", active.Id, active.UserId);
+            await context.SaveChangesAsync(token);
             return (string?)null;
         }, cancellationToken);
     }

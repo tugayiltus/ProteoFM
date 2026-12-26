@@ -481,7 +481,7 @@ internal sealed class JoiningConfiguration : IEntityTypeConfiguration<JoinLink>,
         builder.ToTable("join_requests", Schemas.Identity, table =>
         {
             table.HasCheckConstraint("ck_join_requests_role", RoleCheck);
-            table.HasCheckConstraint("ck_join_requests_status", "status IN ('Pending', 'Approved', 'Rejected')");
+            table.HasCheckConstraint("ck_join_requests_status", "status IN ('Pending', 'Approved', 'Rejected', 'Withdrawn')");
         });
         builder.Property(row => row.Role).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);

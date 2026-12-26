@@ -12,6 +12,11 @@ namespace ProteoFM.Migrator.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropCheckConstraint(
+                name: "ck_join_requests_status",
+                schema: "identity",
+                table: "join_requests");
+
             migrationBuilder.AddColumn<DateTimeOffset>(
                 name: "cleared_at",
                 schema: "identity",
@@ -32,6 +37,13 @@ namespace ProteoFM.Migrator.Migrations
                 table: "tenants",
                 type: "character varying(2000)",
                 maxLength: 2000,
+                nullable: true);
+
+            migrationBuilder.AddColumn<DateTimeOffset>(
+                name: "authenticated_at",
+                schema: "identity",
+                table: "sessions",
+                type: "timestamp with time zone",
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTimeOffset>(
@@ -85,6 +97,12 @@ namespace ProteoFM.Migrator.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
+            migrationBuilder.AddCheckConstraint(
+                name: "ck_join_requests_status",
+                schema: "identity",
+                table: "join_requests",
+                sql: "status IN ('Pending', 'Approved', 'Rejected', 'Withdrawn')");
+
             migrationBuilder.CreateIndex(
                 name: "ix_personal_data_requests_tenant_id_created_at",
                 schema: "identity",
@@ -123,6 +141,11 @@ namespace ProteoFM.Migrator.Migrations
                 name: "personal_data_requests",
                 schema: "identity");
 
+            migrationBuilder.DropCheckConstraint(
+                name: "ck_join_requests_status",
+                schema: "identity",
+                table: "join_requests");
+
             migrationBuilder.DropColumn(
                 name: "cleared_at",
                 schema: "identity",
@@ -139,9 +162,20 @@ namespace ProteoFM.Migrator.Migrations
                 table: "tenants");
 
             migrationBuilder.DropColumn(
+                name: "authenticated_at",
+                schema: "identity",
+                table: "sessions");
+
+            migrationBuilder.DropColumn(
                 name: "personal_data_cleared_at",
                 schema: "identity",
                 table: "memberships");
+
+            migrationBuilder.AddCheckConstraint(
+                name: "ck_join_requests_status",
+                schema: "identity",
+                table: "join_requests",
+                sql: "status IN ('Pending', 'Approved', 'Rejected')");
         }
     }
 }

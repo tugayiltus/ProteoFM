@@ -7,6 +7,9 @@ public enum JoinRequestStatus
     Pending,
     Approved,
     Rejected,
+
+    /// <summary>The person has closed the account before an administrator decided.</summary>
+    Withdrawn,
 }
 
 /// <summary>Lets people who hold the link ask for one role at one site. The link itself gives no access.</summary>
@@ -79,9 +82,12 @@ public sealed class JoinRequest : ITenantOwned
     public required Role Role { get; init; }
 
     /// <summary>A copy, because an organization cannot read the account of a person who is not a member.</summary>
-    public required string Email { get; init; }
+    public required string Email { get; set; }
 
-    public required string DisplayName { get; init; }
+    public required string DisplayName { get; set; }
+
+    /// <summary>False after the person has closed the account or the organization has cleared the personal data.</summary>
+    internal bool HasAddress => Email.Contains('@');
 
     public JoinRequestStatus Status { get; set; } = JoinRequestStatus.Pending;
 

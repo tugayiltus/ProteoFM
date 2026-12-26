@@ -18,6 +18,12 @@ public sealed class UserSession : ITenantOwned
 
     public required byte[] KeyHash { get; init; }
 
+    /// <summary>
+    /// When the identity provider last asked the person to prove who they are. The start of the session does not say
+    /// that: a provider can open a new one without a question. Empty when the provider did not tell.
+    /// </summary>
+    public DateTimeOffset? AuthenticatedAt { get; init; }
+
     public required DateTimeOffset CreatedAt { get; init; }
 
     public required DateTimeOffset LastSeenAt { get; set; }

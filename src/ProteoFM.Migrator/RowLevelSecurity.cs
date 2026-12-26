@@ -640,6 +640,35 @@ internal static class RowLevelSecurity
         GRANT UPDATE (personal_data_cleared_at) ON identity.memberships TO proteofm_api;
         -- The copies of a person whose personal data is cleared.
         GRANT UPDATE (email, display_name) ON identity.join_requests TO proteofm_api;
+        -- Who closes the account withdraws the own requests in every organization. This shows where they are. A
+        -- change still needs the organization to be the current one.
+        CREATE POLICY own_requests ON identity.join_requests FOR SELECT TO proteofm_api
+            USING (user_id = platform.current_user_id());
+
+        -- A closed account gets no new access. The lock makes this wait for a person who is closing the account at the
+        -- same moment. Runs as the owner, because an administrator cannot see the account of a new member.
+        CREATE FUNCTION identity.require_open_account() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+            SET search_path = pg_catalog, pg_temp AS $$
+        DECLARE
+            caller text := current_setting('app.user_id', true);
+            closed timestamptz;
+        BEGIN
+            PERFORM set_config('app.user_id', NEW.user_id::text, true);
+            SELECT u.closed_at INTO closed FROM identity.users u WHERE u.id = NEW.user_id FOR KEY SHARE;
+            PERFORM set_config('app.user_id', coalesce(caller, ''), true);
+            IF closed IS NOT NULL THEN
+                RAISE EXCEPTION 'The account is closed.'
+                    USING ERRCODE = 'check_violation', CONSTRAINT = 'ck_users_account_open';
+            END IF;
+            RETURN NEW;
+        END $$;
+        REVOKE ALL ON FUNCTION identity.require_open_account() FROM PUBLIC;
+        CREATE TRIGGER require_open_account_on_insert BEFORE INSERT ON identity.memberships FOR EACH ROW
+            EXECUTE FUNCTION identity.require_open_account();
+        CREATE TRIGGER require_open_account_on_update BEFORE UPDATE ON identity.memberships FOR EACH ROW
+            WHEN (NEW.is_active AND NOT OLD.is_active) EXECUTE FUNCTION identity.require_open_account();
+        CREATE TRIGGER require_open_account_on_insert BEFORE INSERT ON identity.join_requests FOR EACH ROW
+            EXECUTE FUNCTION identity.require_open_account();
 
         -- Everything that shows a name reads it here. After the clearing it is a neutral one.
         CREATE OR REPLACE VIEW identity.member_profiles WITH (security_barrier) AS
@@ -690,6 +719,15 @@ internal static class RowLevelSecurity
     public const string PersonalDataDown =
         """
         DROP FUNCTION identity.clear_closed_account(uuid);
+        DROP TRIGGER require_open_account_on_insert ON identity.join_requests;
+        DROP TRIGGER require_open_account_on_update ON identity.memberships;
+        DROP TRIGGER require_open_account_on_insert ON identity.memberships;
+        DROP FUNCTION identity.require_open_account();
+        DROP POLICY own_requests ON identity.join_requests;
+        -- The earlier version does not know this status. The owner sees the rows only without the forced policies.
+        ALTER TABLE identity.join_requests NO FORCE ROW LEVEL SECURITY;
+        UPDATE identity.join_requests SET status = 'Rejected' WHERE status = 'Withdrawn';
+        ALTER TABLE identity.join_requests FORCE ROW LEVEL SECURITY;
         DROP VIEW identity.member_profiles;
         CREATE VIEW identity.member_profiles WITH (security_barrier) AS
             SELECT m.tenant_id, u.id AS user_id, u.display_name, u.email, u.normalized_user_name, u.locale, u.time_zone

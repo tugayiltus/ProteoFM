@@ -11,8 +11,13 @@ namespace ProteoFM.Modules.Identity.PersonalData;
 public sealed class IdentityProof(
     ProteoDbContext context, ITenantSession session, AccountSecurityService security, TimeProvider clock)
 {
-    /// <summary>How old a sign-in at an identity provider may be. There is no local password to ask for.</summary>
+    internal const string ReauthenticationCode = "auth.reauthentication_required";
+
+    /// <summary>How long ago the identity provider may have asked the person. There is no local password to ask for.</summary>
     public static readonly TimeSpan ProviderSignInLifetime = TimeSpan.FromMinutes(10);
+
+    /// <summary>How far the clock of a provider may be ahead.</summary>
+    private static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(1);
 
     /// <summary>
     /// Runs in a transaction of its own, so that a failed attempt is counted. Comes before the transaction of the
@@ -29,13 +34,20 @@ public sealed class IdentityProof(
             return IdentityConfirmation.Password;
         }
 
-        var oldest = clock.GetUtcNow() - ProviderSignInLifetime;
-        var isRecent = await session.ExecuteAsync(
+        var authenticatedAt = await session.ExecuteAsync(
             new TenantScope(active.TenantId, active.UserId),
-            token => context.Sessions.AnyAsync(row => row.Id == active.Id && row.CreatedAt >= oldest, token),
+            token => context.Sessions.Where(row => row.Id == active.Id).Select(row => row.AuthenticatedAt)
+                .SingleOrDefaultAsync(token),
             cancellationToken);
-        return isRecent
+        return IsRecent(authenticatedAt, clock.GetUtcNow())
             ? IdentityConfirmation.ProviderSignIn
-            : throw new RejectedException(RejectionKind.Forbidden, "auth.reauthentication_required");
+            : throw ReauthenticationRequired();
     }
+
+    internal static bool IsRecent(DateTimeOffset? authenticatedAt, DateTimeOffset now) =>
+        authenticatedAt >= now - ProviderSignInLifetime && authenticatedAt <= now + ClockTolerance;
+
+    /// <summary>One refusal for every reason, so that it does not tell which one it is.</summary>
+    internal static RejectedException ReauthenticationRequired() =>
+        new(RejectionKind.Forbidden, ReauthenticationCode);
 }

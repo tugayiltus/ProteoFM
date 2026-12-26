@@ -401,6 +401,72 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
     }
 
     [Fact]
+    public async Task ClosingWithdrawsTheRequestsToJoinOtherOrganizations()
+    {
+        var person = await OpenAsync(left, email);
+        var (third, admin) = await OpenThirdAsync();
+        var earlier = await AskToJoinAsync(admin, third, person);
+        await admin.PostAsync($"join-requests/{earlier}/reject", new { version = 1 });
+        var open = await AskToJoinAsync(admin, third, person);
+
+        var closed = await SendAsync(person, Close, Proof);
+
+        Assert.Equal(HttpStatusCode.NoContent, closed.Status);
+        var rows = ItemsOf(await admin.ReadAsync("join-requests"));
+        Assert.Equal(["Rejected", "Withdrawn"], rows.Select(row => Text(row, "status")).Order());
+        Assert.All(rows, row => Assert.Equal(
+            ($"#{row.GetProperty("id").GetString()![^8..]}", Text(row, "email")),
+            (Text(row, "displayName"), Text(row, "displayName"))));
+        Assert.Equal(1L, await CountAuditAsync(third, "join_request.withdrawn"));
+        var late = await admin.PostAsync($"join-requests/{open}/approve", new { version = 3 });
+        Assert.Equal((HttpStatusCode.Conflict, "join.closed"), late.Refusal);
+
+        // The database refuses it alone, even if the request were open again.
+        await third.ExecuteAsync("UPDATE identity.join_requests SET status = 'Pending' WHERE id = $1", open);
+        var forced = await admin.PostAsync($"join-requests/{open}/approve", new { version = 3 });
+        Assert.Equal((HttpStatusCode.Conflict, "join.closed"), forced.Refusal);
+        Assert.Equal(0L, await CountAccessAsync());
+    }
+
+    [Fact]
+    public async Task ApprovingAndClosingAtTheSameTimeLeaveNoAccess()
+    {
+        var person = await OpenAsync(left, email);
+        var (third, admin) = await OpenThirdAsync();
+        var request = await AskToJoinAsync(admin, third, person);
+        await using var held = await HeldOrganization.HoldAsync(database, third);
+
+        var approving = admin.PostAsync($"join-requests/{request}/approve", new { version = 1 });
+        var closing = SendAsync(person, Close, Proof);
+        await held.ReleaseAsync();
+        var (approved, closed) = (await approving, await closing);
+
+        Assert.Equal(HttpStatusCode.NoContent, closed.Status);
+        Assert.Contains(approved.Status, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict });
+        Assert.Equal(0L, await CountAccessAsync());
+        Assert.Equal(0L, await third.ExecuteAsync(
+            "SELECT count(*) FROM identity.join_requests WHERE tenant_id = $1 "
+            + "AND (status = 'Pending' OR email = $2 OR display_name = $2)", third.Id, email));
+    }
+
+    [Fact]
+    public async Task AnApprovalWaitsForAnAccountThatIsBeingClosed()
+    {
+        var person = await OpenAsync(left, email);
+        var (third, admin) = await OpenThirdAsync();
+        var request = await AskToJoinAsync(admin, third, person);
+        await using var held = await HeldOrganization.HoldClosingAccountAsync(database, third, email);
+
+        var approving = admin.PostAsync($"join-requests/{request}/approve", new { version = 1 });
+        await held.ReleaseAsync();
+
+        Assert.Equal((HttpStatusCode.Conflict, "join.closed"), (await approving).Refusal);
+        Assert.Equal(0L, await third.ExecuteAsync(
+            "SELECT count(*) FROM identity.memberships m JOIN identity.users u ON u.id = m.user_id "
+            + "WHERE m.tenant_id = $1 AND u.email = $2", third.Id, email));
+    }
+
+    [Fact]
     public async Task TwoOrganizationsCanClearAtTheSameTime()
     {
         var person = await OpenAsync(left, email);
@@ -514,6 +580,27 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         browsers.Add(browser);
         return browser;
     }
+
+    private async Task<(TestOrganization Organization, OrganizationClient Admin)> OpenThirdAsync()
+    {
+        var third = await TestOrganization.CreateAsync(database);
+        return (third, new OrganizationClient(await OpenAsync(third), third));
+    }
+
+    private static async Task<Guid> AskToJoinAsync(
+        OrganizationClient admin, TestOrganization organization, BrowserClient person)
+    {
+        var link = await admin.PostAsync(
+            "join-links", new { facilityId = organization.FacilityId, role = "Requester", validDays = 7, maxUses = 10 });
+        var code = Text(link.Body, "address")!.Split("/join#code=")[1];
+        var asked = await SendAsync(person, "/api/v1/join/request", new { code });
+        Assert.Equal(HttpStatusCode.NoContent, asked.Status);
+        return ItemsOf(await admin.ReadAsync("join-requests?status=Pending"))[0].GetProperty("id").GetGuid();
+    }
+
+    private async Task<long> CountAccessAsync() => (long)(await left.ExecuteAsync(
+        "SELECT count(*) FROM identity.memberships m JOIN identity.users u ON u.id = m.user_id "
+        + "WHERE u.email = $1 AND m.is_active", email))!;
 
     private async Task<JsonElement?> FindMemberAsync(OrganizationClient admin)
     {

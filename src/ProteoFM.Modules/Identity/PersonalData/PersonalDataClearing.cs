@@ -55,11 +55,11 @@ public sealed class PersonalDataClearing(ProteoDbContext context, EventRecorder 
         context.Database.ExecuteSqlAsync($"SELECT identity.clear_closed_account({userId})", cancellationToken);
 
     /// <summary>The same name as in the view of the members, for the copies that stand in other tables.</summary>
-    private static string NeutralName(Membership member) => $"#{member.Id.ToString()[^NeutralDigits..]}";
+    internal static string NeutralName(Guid id) => $"#{id.ToString()[^NeutralDigits..]}";
 
     private async Task ClearCopiesAsync(Membership member, CancellationToken cancellationToken)
     {
-        var neutral = NeutralName(member);
+        var neutral = NeutralName(member.Id);
         var email = await context.MemberProfiles.Where(row => row.UserId == member.UserId)
             .Select(row => row.Email).SingleAsync(cancellationToken);
         if (email is not null)

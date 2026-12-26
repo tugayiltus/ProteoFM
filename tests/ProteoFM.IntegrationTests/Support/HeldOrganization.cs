@@ -28,6 +28,25 @@ public sealed class HeldOrganization : IAsyncDisposable
         return held;
     }
 
+    /// <summary>Does what closing an account does in the database, up to the moment before the commit.</summary>
+    public static async Task<HeldOrganization> HoldClosingAccountAsync(
+        DatabaseFixture database, TestOrganization organization, string email)
+    {
+        ArgumentNullException.ThrowIfNull(database);
+        var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+        var held = new HeldOrganization(connection, await connection.BeginTransactionAsync(Token), organization);
+        await held.ExecuteAsync("SELECT 1 FROM identity.users WHERE email = $1 FOR UPDATE", email);
+        await held.ExecuteAsync("UPDATE identity.users SET closed_at = now() WHERE email = $1", email);
+        return held;
+    }
+
+    /// <summary>Waits until a request is blocked and lets it go on.</summary>
+    public async Task ReleaseAsync()
+    {
+        await WaitForBlockedRequestAsync();
+        await transaction.CommitAsync(Token);
+    }
+
     /// <summary>Waits until a request is blocked, takes every role from the person and lets the request go on.</summary>
     public async Task EndRolesAsync(string email)
     {
