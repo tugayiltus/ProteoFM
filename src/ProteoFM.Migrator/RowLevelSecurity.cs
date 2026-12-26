@@ -1172,7 +1172,7 @@ internal static class RowLevelSecurity
     public const string RequestCatalog =
         """
         GRANT UPDATE (parent_id, position, description, icon, is_sensitive) ON org.request_categories TO proteofm_api;
-        GRANT SELECT (is_sensitive), UPDATE (version) ON org.request_categories TO proteofm_worker;
+        GRANT SELECT (is_sensitive, version), UPDATE (version) ON org.request_categories TO proteofm_worker;
         CREATE POLICY worker_only_locks ON org.request_categories AS RESTRICTIVE FOR UPDATE TO proteofm_worker
             USING (true) WITH CHECK (false);
 
@@ -1214,7 +1214,7 @@ internal static class RowLevelSecurity
     /// <summary>The older version knows no files that wait for a request.</summary>
     public const string RequestCatalogDown =
         """
-        REVOKE UPDATE (version) ON org.request_categories FROM proteofm_worker;
+        REVOKE SELECT (version), UPDATE (version) ON org.request_categories FROM proteofm_worker;
         DROP POLICY worker_only_locks ON org.request_categories;
         DROP POLICY worker_unused_answers ON org.files;
         REVOKE UPDATE (purpose, work_order_id) ON org.files FROM proteofm_api;

@@ -220,7 +220,7 @@ public sealed class TeamService(
     private Task<TeamItem> ChangeAsync(
         ActiveSession active, Guid id, int version, WriteKey? key, string collection,
         Func<Team, AccessScope, CancellationToken, Task> change, CancellationToken cancellationToken) =>
-        access.ExecuteAsync(active, Permission.ManageTeams, async token =>
+        access.ExecuteAsync(active, Permission.ManageTeams, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
 
