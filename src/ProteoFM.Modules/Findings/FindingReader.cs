@@ -147,6 +147,8 @@ public sealed class FindingReader(
             [.. verifications.Select(entry => new FindingVerificationItem(
                 entry.Id, entry.CorrectionId, entry.Outcome, entry.Reason, names.GetValueOrDefault(entry.DecidedBy),
                 entry.DecidedAt))],
+            row.InspectionId is { } inspectionId
+                && await inspections.Visible(grants, userId).AnyAsync(seen => seen.Id == inspectionId, cancellationToken),
             plans && isOwed, plans && isOwed && row.CorrectiveWorkOrderId is null,
             isOwed && (plans || await IsResponsibleAsync(row, userId, cancellationToken)),
             plans && row.State == FindingState.AwaitingVerification

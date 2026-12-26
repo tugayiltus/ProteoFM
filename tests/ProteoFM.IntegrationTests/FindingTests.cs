@@ -150,6 +150,41 @@ public sealed class FindingTests(DatabaseFixture database) : FindingTestBase(dat
     }
 
     [Fact]
+    public async Task ALateFindingKeepsItsDateWhenThePersonOrTheSeverityChanges()
+    {
+        var id = await WrittenAsync();
+        await AssignFindingAsync(id, Technician.Member);
+        await PassAsync(TimeSpan.FromDays(4));
+        var late = (await ReadFindingAsync(id)).GetProperty("item");
+        var dueAt = late.GetProperty("dueAt").GetDateTimeOffset();
+
+        var person = Done(await TryAssignFindingAsync(Planner.Client, id, Planner.Member, dueAt, "Medium"));
+        var severity = Done(await TryAssignFindingAsync(Planner.Client, id, Planner.Member, dueAt, "High"));
+        var past = await TryAssignFindingAsync(Planner.Client, id, Planner.Member, dueAt.AddHours(1), "High");
+
+        Assert.True(late.GetProperty("isOverdue").GetBoolean());
+        Assert.Equal(Planner.Member, person.Body.GetProperty("item").GetProperty("responsibleId").GetGuid());
+        var item = severity.Body.GetProperty("item");
+        Assert.Equal("High", TextOf(item, "severity"));
+        Assert.Equal(dueAt, item.GetProperty("dueAt").GetDateTimeOffset());
+        Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), past.Refusal);
+    }
+
+    [Fact]
+    public async Task TheFindingSaysWhetherThePersonMaySeeItsInspection()
+    {
+        var (_, id) = await CriticalFindingAsync();
+        var mechanic = await SignInAsync("mech", Role.Technician);
+        await AssignFindingAsync(id, mechanic.Member);
+        var written = await WrittenAsync();
+
+        Assert.False(await CanSeeInspectionAsync(mechanic.Client, id));
+        Assert.True(await CanSeeInspectionAsync(Technician.Client, id));
+        Assert.True(await CanSeeInspectionAsync(Admin, id));
+        Assert.False(await CanSeeInspectionAsync(Admin, written));
+    }
+
+    [Fact]
     public async Task ACriticalQuestionStaysCritical()
     {
         var (_, id) = await CriticalFindingAsync();
@@ -174,4 +209,7 @@ public sealed class FindingTests(DatabaseFixture database) : FindingTestBase(dat
         Assert.Single(sent, answer => answer.Status == HttpStatusCode.OK);
         Assert.Equal(Outdated, Assert.Single(sent, answer => answer.Status != HttpStatusCode.OK).Refusal);
     }
+
+    private static async Task<bool> CanSeeInspectionAsync(OrganizationClient person, Guid id) =>
+        (await person.ReadAsync($"{Findings}/{id}")).GetProperty("canSeeInspection").GetBoolean();
 }

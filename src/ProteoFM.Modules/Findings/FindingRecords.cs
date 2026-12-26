@@ -69,10 +69,11 @@ public sealed record FindingVerificationItem(
 /// <param name="Verifications">Every decision about a correction, the latest first.</param>
 /// <param name="CanVerify">The person had no part in the correction, and it waits for a decision.</param>
 /// <param name="Corrections">Every hand-over, the latest first.</param>
+/// <param name="CanSeeInspection">The finding comes from an inspection that the person may open, with its records.</param>
 public sealed record FindingDetails(
     Guid Id, int Version, FindingItem Item, string? Description, string? CreatedByName,
     IReadOnlyList<FindingCorrectionItem> Corrections, IReadOnlyList<FindingVerificationItem> Verifications,
-    bool CanAssign, bool CanCreateOrder, bool CanCorrect, bool CanVerify, bool CanReopen);
+    bool CanSeeInspection, bool CanAssign, bool CanCreateOrder, bool CanCorrect, bool CanVerify, bool CanReopen);
 
 /// <summary>One event in the life of a finding. A name is null when the person is not a member any more.</summary>
 /// <param name="ToName">Who became responsible.</param>
