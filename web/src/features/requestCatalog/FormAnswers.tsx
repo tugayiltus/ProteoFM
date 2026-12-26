@@ -8,8 +8,26 @@ import { Photos } from '../requests/Photos';
 
 export type AnsweredField = components['schemas']['AnsweredField'];
 
+/** Before the request is sent the section is known. The server gives only its title. */
+type ShownField = AnsweredField & { sectionId?: string };
+
+/** The fields one after the other, in a new group wherever the section changes. */
+function bySection(fields: readonly ShownField[]) {
+  const groups: { first: ShownField; fields: ShownField[] }[] = [];
+  for (const field of fields) {
+    const last = groups.at(-1);
+    if (last && last.first.section === field.section && last.first.sectionId === field.sectionId) {
+      last.fields.push(field);
+    } else {
+      groups.push({ first: field, fields: [field] });
+    }
+  }
+
+  return groups;
+}
+
 /** The answers of a sent form under the titles of their sections, in the words of the version with which it was sent. */
-export function FormAnswers({ fields }: { fields: readonly AnsweredField[] }) {
+export function FormAnswers({ fields }: { fields: readonly ShownField[] }) {
   const { t, i18n } = useTranslation();
   const { day } = useDates();
   const write = (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 20 }).format(value);
@@ -32,11 +50,11 @@ export function FormAnswers({ fields }: { fields: readonly AnsweredField[] }) {
 
     return date ? day(date) : text ?? options?.join(', ') ?? '–';
   };
-  return [...new Set(fields.map(({ section }) => section))].map((section) => (
-    <VStack key={section} gap={2}>
-      <Text type="label">{section}</Text>
+  return bySection(fields).map(({ first, fields: answered }) => (
+    <VStack key={first.fieldId} gap={2}>
+      <Text type="label">{first.section}</Text>
       <MetadataList>
-        {fields.filter((field) => field.section === section).map((field) => (
+        {answered.map((field) => (
           <MetadataListItem key={field.fieldId} label={field.label}>{show(field)}</MetadataListItem>
         ))}
       </MetadataList>

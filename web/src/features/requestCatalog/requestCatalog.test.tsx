@@ -174,6 +174,30 @@ test('a conflict that only the settings have caused is solved without a question
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
+test('what is typed while a newer draft arrives after a refused publication stays', async () => {
+  let arrive = () => {};
+  const late = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  const server = catalog({ [`POST ${POS_ROUTE}/publish`]: () => problem(409, 'version.conflict') });
+  const app = await openApp(DRAFT, server);
+  await openField(app, DEVICE.label);
+  server.on({
+    [`GET ${POS_ROUTE}/draft`]: async () => {
+      await late;
+      return { ...POS_DRAFT, definition: form('Device', FAULT_TYPE), version: 7 };
+    },
+  });
+  await press(app, 'Publish');
+  await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Publish' }));
+  await waitFor(() => expect(server.asked(`GET ${POS_ROUTE}/draft`).length).toBeGreaterThan(1));
+  await rename(app, 'Number on the back');
+  arrive();
+  const dialog = within(await screen.findByRole('dialog', { name: 'Somebody else has saved this draft' }));
+  await app.user.click(dialog.getByRole('button', { name: 'Go on editing' }));
+  expect(screen.getByRole('textbox', { name: /^Question or label/ })).toHaveValue('Number on the back');
+});
+
 test('leaving a draft with unsaved text asks first', async () => {
   const app = await openApp(DRAFT, catalog());
   await openField(app, DEVICE.label);

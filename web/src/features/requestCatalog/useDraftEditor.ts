@@ -68,7 +68,17 @@ export function useDraftEditor(id: string, start: ServiceDraft) {
     setDefinition(next.definition);
     setTheirs(null);
   };
-  const readAgain = useMutation({ mutationFn: readDraft, onSuccess: put });
+  /** What was typed while the newer draft was on its way stays. */
+  const meet = (next: ServiceDraft) => {
+    if (!isUnsaved) {
+      put(next);
+    } else if (textOf(next.definition) === savedText) {
+      setSaved(next);
+    } else {
+      setTheirs(next);
+    }
+  };
+  const readAgain = useMutation({ mutationFn: readDraft, onSuccess: meet });
   const send = (version: number) => save.mutate({ mine: definition, version, known: savedText });
   return {
     saved,

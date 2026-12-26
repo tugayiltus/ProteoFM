@@ -213,12 +213,13 @@ export function keepFitting(before: FormDefinition, next: FormDefinition, answer
 }
 
 /** The answers before they are sent, in the same shape as the server gives them back later. A file is named, not shown. */
-export function toAnsweredFields(definition: FormDefinition, given: readonly { fieldId: string; answer: Answer }[]): Schemas['AnsweredField'][] {
+export function toAnsweredFields(definition: FormDefinition, given: readonly { fieldId: string; answer: Answer }[]): (Schemas['AnsweredField'] & { sectionId: string })[] {
   const answers = new Map(given.map(({ fieldId, answer }) => [fieldId, answer]));
   return definition.sections.flatMap((section) => section.fields.flatMap((field) => {
     const answer = answers.get(field.id);
     return answer ? [{
       fieldId: field.id,
+      sectionId: section.id,
       section: section.title,
       label: field.label,
       unit: isOfType(field, 'number') ? field.unit : null,
