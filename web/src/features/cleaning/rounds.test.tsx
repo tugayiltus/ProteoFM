@@ -270,6 +270,7 @@ test('a missed round cannot begin any more and says what to do', async () => {
 test('the programs say how often their rounds come and when next', async () => {
   const { user } = await openApp('/cleaning/rounds', server());
   await user.click(await screen.findByRole('link', { name: 'Cleaning programs' }));
+  await screen.findByRole('heading', { level: 1, name: 'Cleaning programs' });
   const row = await rowOf('Laboratory cleaning');
   expect(row.getByText('Active')).toBeInTheDocument();
   expect(row.getByText('Jan 5, 2027, 9:00 AM')).toBeInTheDocument();

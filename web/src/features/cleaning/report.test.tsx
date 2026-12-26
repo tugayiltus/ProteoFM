@@ -69,7 +69,9 @@ test('days in the wrong order are explained at the last day, and the server is a
   await user.clear(last);
   await user.type(last, '2027-01-31{Enter}');
   expect(await screen.findByRole('table', { name: 'Cleaning report' })).toBeInTheDocument();
-  expect(screen.queryByText(REVERSED)).not.toBeInTheDocument();
+  const corrected = screen.getByLabelText(/^Last day/);
+  expect(corrected).not.toBeInvalid();
+  expect(corrected).not.toHaveAccessibleDescription(new RegExp(REVERSED));
   expect(asked(api)).toEqual({ from: '2027-01-17', to: '2027-01-31' });
 });
 
@@ -81,9 +83,11 @@ test('a period without cleaning says so', async () => {
 
 test('the page says that it is loading, and then what went wrong', async () => {
   let answer: (reply: Response) => void = () => undefined;
-  await openApp(`${PAGE}?${PERIOD}`, server({ [REPORT]: () => new Promise<Response>((resolve) => { answer = resolve; }) }));
+  const api = server({ [REPORT]: () => new Promise<Response>((resolve) => { answer = resolve; }) });
+  await openApp(`${PAGE}?${PERIOD}`, api);
+  await waitFor(() => expect(api.asked(REPORT)).toHaveLength(1));
   const main = within(screen.getByRole('main'));
-  expect(await main.findByRole('progressbar', { name: 'Loading' })).toBeInTheDocument();
+  expect(main.getByRole('progressbar', { name: 'Loading' })).toBeInTheDocument();
   answer(problem(403, 'auth.forbidden'));
   await expectAlert('You are not allowed to do this.');
   expect(main.queryByRole('table')).not.toBeInTheDocument();
