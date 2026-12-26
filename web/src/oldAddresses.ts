@@ -7,6 +7,7 @@ export type OldAddress<To extends string = string> = { from: string; to: To };
 export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/aktiviteler', to: '/activity' },
   { from: '/bildirimler', to: '/notifications' },
+  { from: '/bulgular', to: '/findings' },
   { from: '/formlar', to: '/forms' },
   { from: '/is-emirleri/yeni', to: '/work-orders/new' },
   { from: '/is-emirleri', to: '/work-orders' },
@@ -61,7 +62,6 @@ export const movedTrialPages: readonly OldAddress<TrialPath>[] = [
  * addresses gets a page, `routes.test.tsx` demands that its line moves up into `movedPages`.
  */
 export const plannedPages: readonly OldAddress[] = [
-  { from: '/bulgular', to: '/findings' },
   { from: '/butceler', to: '/budgets' },
   { from: '/deneme', to: '/trial' },
   { from: '/denetimler/:id/sonuc', to: '/inspections/:id/result' },

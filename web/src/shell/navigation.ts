@@ -30,6 +30,7 @@ import {
   QrCodeIcon,
   RectangleGroupIcon,
   ShieldCheckIcon,
+  SparklesIcon,
   TagIcon,
   UserCircleIcon,
   UserGroupIcon,
@@ -75,6 +76,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
     groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
+    groups[0]?.items.push({ href: '/cleaning/rounds', text: 'cleaningRounds', icon: SparklesIcon });
   }
 
   if (canReadProcedures(account)) {
