@@ -391,7 +391,7 @@ public sealed class ApprovalService(
         var withForm = await context.RequestAnswerSets.Where(row => ids.Contains(row.WorkOrderId))
             .Select(row => row.WorkOrderId).ToListAsync(cancellationToken);
         var routes = await router.ReadAsync(ids, cancellationToken);
-        var stepsOf = await stepReader.ReadAsync(rows, cancellationToken);
+        var stepsOf = await stepReader.ReadAsync(rows, userId, cancellationToken);
         var paths = await locations.PathAsync(
             [.. rows.Select(row => row.LocationId ?? row.FacilityId).Distinct()], cancellationToken);
         var items = new List<ApprovalItem>(rows.Count);

@@ -326,7 +326,7 @@ public sealed class WorkOrderReader(
             .Select(template => new NamedReference(template.Id, template.Name)).SingleOrDefaultAsync(cancellationToken);
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
         IReadOnlyList<ApprovalStepItem> steps = plans && row.IsRequest
-            ? [.. (await stepReader.ReadAsync([row], cancellationToken))[row.Id]]
+            ? [.. (await stepReader.ReadAsync([row], userId, cancellationToken))[row.Id]]
             : [];
         var claims = WorkOrderRules.Allows(row.Status, WorkOrderAction.Claim)
             && AssignmentRules.IsTechnician(grants, row.FacilityId)

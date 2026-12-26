@@ -234,6 +234,8 @@ public sealed class ApprovalStepTests(DatabaseFixture database) : RoutingTestBas
         var worker = await technician.Client.ReadAsync($"work-orders/{request}");
 
         Assert.Equal(2, steps.GetArrayLength());
+        Assert.False(steps[0].GetProperty("isMine").GetBoolean());
+        Assert.True((await next.Client.ReadAsync($"work-orders/{request}")).GetProperty("steps")[0].GetProperty("isMine").GetBoolean());
         Assert.Equal(next.Member, steps[0].GetProperty("approverId").GetGuid());
         Assert.Equal(("Approved", "In the budget"), (TextOf(steps[0], "decision"), TextOf(steps[0], "reason")));
         Assert.Equal(JsonValueKind.String, steps[0].GetProperty("openedAt").ValueKind);

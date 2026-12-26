@@ -6,13 +6,14 @@ namespace ProteoFM.Modules.WorkOrders;
 
 /// <summary>One step before the last approval.</summary>
 /// <param name="ApproverId">The membership of the approver.</param>
+/// <param name="IsMine">Whether the person who reads is the approver.</param>
 /// <param name="MayDecide">False when the approver has lost the right, so that others can pass the step on.</param>
 /// <param name="OpenedAt">Since when the approver is asked. Empty while an earlier step is open.</param>
 /// <param name="Reason">What the approver wrote.</param>
 /// <param name="Transfers">How the step came to this approver, the oldest first. Empty when the rule named this person.</param>
 public sealed record ApprovalStepItem(
-    Guid Id, int Position, Guid ApproverId, string ApproverName, bool MayDecide, DateTimeOffset? OpenedAt,
-    DateTimeOffset? DueAt, DateTimeOffset? DecidedAt, ApprovalDecision? Decision, string? Reason,
+    Guid Id, int Position, Guid ApproverId, string ApproverName, bool IsMine, bool MayDecide,
+    DateTimeOffset? OpenedAt, DateTimeOffset? DueAt, DateTimeOffset? DecidedAt, ApprovalDecision? Decision, string? Reason,
     IReadOnlyList<ApprovalStepTransfer> Transfers);
 
 /// <summary>One time that a step was passed on. A name is empty when the person is not a member any more.</summary>
@@ -31,7 +32,7 @@ public sealed class ApprovalStepReader(ProteoDbContext context, WorkOrderAccess 
 {
     /// <summary>The steps of each request in their order. A request without steps is missing.</summary>
     internal async Task<ILookup<Guid, ApprovalStepItem>> ReadAsync(
-        IReadOnlyCollection<WorkOrder> requests, CancellationToken cancellationToken)
+        IReadOnlyCollection<WorkOrder> requests, Guid userId, CancellationToken cancellationToken)
     {
         var ids = requests.Select(row => row.Id).ToList();
         var steps = await context.RequestApprovalSteps.AsNoTracking().Where(row => ids.Contains(row.WorkOrderId))
@@ -54,6 +55,8 @@ public sealed class ApprovalStepReader(ProteoDbContext context, WorkOrderAccess 
             })
             .ToListAsync(cancellationToken);
         var moves = transfers.Select(row => (Record: StepRecord.Read(row.Details), row.OccurredAt, row.ActorName)).ToList();
+        var own = await context.Memberships.Where(row => row.UserId == userId).Select(row => row.Id)
+            .SingleOrDefaultAsync(cancellationToken);
         var approverIds = steps.Select(step => step.ApproverId).Distinct().ToList();
         var memberIds = moves.SelectMany(move => new[] { move.Record.FromId, move.Record.ToId }).OfType<Guid>()
             .Concat(approverIds).Distinct().ToList();
@@ -78,7 +81,7 @@ public sealed class ApprovalStepReader(ProteoDbContext context, WorkOrderAccess 
 
         return steps.ToLookup(step => step.WorkOrderId, step => new ApprovalStepItem(
             step.Id, step.Position, step.ApproverId, NameOf(step.ApproverId) ?? string.Empty,
-            deciders[placeOf[step.WorkOrderId]].Contains(step.ApproverId), step.OpenedAt, step.DueAt, step.DecidedAt,
+            step.ApproverId == own, deciders[placeOf[step.WorkOrderId]].Contains(step.ApproverId), step.OpenedAt, step.DueAt, step.DecidedAt,
             step.Decision, step.Reason, [.. movesOf[step.Id]]));
     }
 }
