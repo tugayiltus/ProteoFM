@@ -40,8 +40,12 @@ has no responsible person, because that person was chosen for the source; a role
 published versions, as the versions themselves. Everybody else gets `not_found`, which is also the answer for an unknown id.
 
 **Contents of a step.** They are optional properties of every field. A definition without them is written as before, so the
-number of the format stays 1. The web address has to start with `https://` and has no name or password, space, backslash or
-invisible character in it. The server never opens it.
+number of the format stays 1. The web address has to start with `https://` and has only visible ASCII characters, no backslash
+and no `@` before the path. Letters of other alphabets can look like a slash or like another host, so the browser writes them
+as `xn--` or in percent form before it sends the address. The server never opens it.
+
+**Playing a video.** The page reads the whole file and plays it from the memory of the browser (`media-src blob:`). The server
+offers no ranges: with 20 MB at most, they are not worth a second way to a file.
 
 **Video.** A video is an MP4 with at least one picture track and nothing but pictures and sound. The same reader of the
 container that recognizes a sound checks this. The limit is 20 MB, as for every file. The content is not decoded.

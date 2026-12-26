@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace ProteoFM.Modules.Procedures;
@@ -308,16 +307,15 @@ public sealed partial class ProcedureCheck
 
     /// <summary>
     /// A person follows the address, so it has to be what it looks like: complete, without a name in front of the host, and
-    /// without characters that nobody sees or that a browser reads in its own way.
+    /// in visible ASCII. Other letters can look like a slash or like another host. A browser writes them in ASCII itself.
     /// </summary>
     private static bool IsWebAddress(string address) =>
         address.StartsWith(AddressStart, StringComparison.OrdinalIgnoreCase)
-        && !address.Any(letter => letter == '\\' || char.IsWhiteSpace(letter) || char.IsControl(letter)
-            || char.GetUnicodeCategory(letter) == UnicodeCategory.Format)
+        && address.All(letter => letter is > ' ' and <= '~' and not '\\')
+        && !address[AddressStart.Length..].Split('/', '?', '#')[0].Contains('@')
         && Uri.TryCreate(address, UriKind.Absolute, out var parsed)
         && parsed.Scheme == Uri.UriSchemeHttps
-        && parsed.Host.Length > 0
-        && parsed.UserInfo.Length == 0;
+        && parsed.Host.Length > 0;
 
     /// <summary>For a text that has to be there.</summary>
     private static IEnumerable<ProcedureFaultKind> TextFaults(string? text, int longest)

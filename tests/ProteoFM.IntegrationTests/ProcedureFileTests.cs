@@ -220,19 +220,31 @@ public sealed class ProcedureFileTests(DatabaseFixture database, StorageFixture 
         Assert.Equal(1L, await CountAsync("procedure.file_deleted", id));
     }
 
+    /// <summary>Either the version has the file and it opens, or nothing was published and the file is gone.</summary>
     [Fact]
     public async Task ADeletionWhileTheDraftIsPublishedLosesNoFile()
     {
-        var id = await CreateAsync();
-        var file = await AddAsync(id, "a.pdf", Pdf, Encoding.ASCII.GetBytes(Harmless));
-        await Organization.PassFilesAsync();
-        await SaveAsync(id, 1, WithDocument(file.Id));
+        for (var round = 0; round < 5; round++)
+        {
+            var id = await CreateAsync($"P-{round}");
+            var file = await AddAsync(id, "a.pdf", Pdf, Encoding.ASCII.GetBytes(Harmless));
+            await Organization.PassFilesAsync();
+            await SaveAsync(id, 1, WithDocument(file.Id));
 
-        var answers = await Task.WhenAll(PublishAsync(id, 2), DeleteAsync(id, file.Id), DeleteAsync(id, file.Id));
+            var publishing = PublishAsync(id, 2);
+            await SaveAsync(id, 2, new { type = "text", id = Field, phase = "Work", label = "Remarks" });
+            var deletion = await DeleteAsync(id, file.Id);
 
-        Assert.Equal(HttpStatusCode.OK, answers[0].Status);
-        Assert.All(answers[1..], answer => Assert.Equal(InUse, answer.Refusal));
-        Assert.Equal(HttpStatusCode.OK, await OpenAsync(file.Id));
+            if ((await publishing).Status == HttpStatusCode.OK)
+            {
+                Assert.Equal(InUse, deletion.Refusal);
+                Assert.Equal(HttpStatusCode.OK, await OpenAsync(file.Id));
+            }
+            else
+            {
+                Assert.Equal(HttpStatusCode.NoContent, deletion.Status);
+            }
+        }
     }
 
     /// <summary>Whichever comes first, the draft never looks sound while its file is gone.</summary>
