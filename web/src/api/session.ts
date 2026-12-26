@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { openChoice } from '../i18n';
+import { keptWork } from '../keptWork';
 import { leaveTo } from '../leave';
 import { api, forgetToken, unwrap } from './client';
 import { accountKey, isSessionEnd } from './queries';
@@ -41,15 +42,17 @@ export const isAllowedSomewhere = (account: Account, permission: Permission) =>
 export function useSession() {
   const client = useQueryClient();
   const navigate = useNavigate();
-  const end = async () => {
+  /** Every exit on purpose. Unsaved work stays in the tab only when a session ends by itself. */
+  const leave = async () => {
+    keptWork.forgetAll();
     forgetToken();
     openChoice.forget();
     await navigate('/sign-in');
     client.clear();
   };
   return {
-    /** The server has already ended the session. */
-    end,
+    /** The person has left on purpose, and the server has already ended the session. */
+    leave,
     enter: async (address: string) => {
       forgetToken();
       client.removeQueries({ type: 'inactive' });
@@ -60,7 +63,7 @@ export function useSession() {
       const answer = account.provider?.kind === 'Oidc'
         ? await unwrap(api.POST('/api/v1/auth/oidc/{providerId}/logout', { params: { path: { providerId: account.provider.id } } }))
         : await unwrap(api.POST('/api/v1/auth/sign-out'));
-      await end();
+      await leave();
       if (answer?.logoutUrl) {
         leaveTo(answer.logoutUrl);
       }

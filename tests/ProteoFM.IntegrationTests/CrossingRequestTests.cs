@@ -232,10 +232,49 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
     }
 
     [Theory]
+    [InlineData(Role.OrgAdmin)]
+    [InlineData(Role.Planner)]
+    [InlineData(Role.Technician)]
+    [InlineData(Role.Requester)]
+    public async Task ProceduresOfAnotherOrganizationDoNotExist(Role role)
+    {
+        await IsolationSeed.FillAsync(owner);
+        var path = $"procedures/{await FirstAsync(owner, "org.procedures")}";
+        var before = await StateAsync();
+        using var browser = await SignInStrangerAsync(role);
+
+        foreach (var client in new[] { new OrganizationClient(browser, stranger), new OrganizationClient(browser, owner) })
+        {
+            var definition = new { sections = Array.Empty<object>() };
+            var preview = new { answers = Array.Empty<object>() };
+            Answer[] answers =
+            [
+                await client.GetAsync(path),
+                await client.PutAsync(path, new { version = 1, code = "N", title = "N" }),
+                await client.GetAsync($"{path}/draft"),
+                await client.PutAsync($"{path}/draft", new { version = 1, definition }),
+                await client.PostAsync($"{path}/draft/preview", preview),
+                await client.PostAsync($"{path}/publish", new { version = 1 }),
+                await client.PostAsync($"{path}/copy", new { code = "N", title = "N" }),
+                await client.PostAsync($"{path}/copy", new { code = "N", title = "N", number = 1 }),
+                await client.PostAsync($"{path}/archive", new { version = 1 }),
+                await client.PostAsync($"{path}/activate", new { version = 1 }),
+                await client.GetAsync($"{path}/versions"),
+                await client.GetAsync($"{path}/versions/1"),
+                await client.PostAsync($"{path}/versions/1/preview", preview),
+            ];
+            Assert.All(answers, answer => AssertRefused(role, answer));
+        }
+
+        Assert.Equal(before, await StateAsync());
+    }
+
+    [Theory]
     [InlineData("work-orders")]
     [InlineData("approvals")]
     [InlineData("requests/mine")]
     [InlineData("work-order-templates")]
+    [InlineData("procedures")]
     [InlineData("request-categories")]
     [InlineData("closure-codes")]
     [InlineData("sla/calendars")]
@@ -319,6 +358,11 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         AssertWrongTarget("workTypeId", await client.PostAsync(
             "work-order-templates",
             new { name = "N", title = "N", description = "N", workTypeId = type, priority = "Low" }));
+        var kind = await FirstAsync(owner, "org.asset_categories");
+        Assert.Equal(["assetCategoryId"], (await client.PostAsync(
+            "procedures", new { code = "N", title = "N", assetCategoryId = kind })).Fields);
+        Assert.Equal(["workTypeId"], (await client.PostAsync(
+            "procedures", new { code = "N", title = "N", workTypeId = type })).Fields);
         AssertWrongTarget("facilityId", await client.PostAsync("sla/policies", Policy(site, calendar)));
         AssertWrongTarget("calendarSeriesId", await client.PostAsync("sla/policies", Policy(null, calendar)));
         AssertWrongTarget("facilityId", await client.PostAsync("escalation-rule-sets", Rules(site)));
@@ -454,7 +498,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         (Guid)(await organization.ExecuteAsync(
             $"SELECT id FROM {table} WHERE tenant_id = $1 ORDER BY id LIMIT 1", organization.Id))!;
 
-    /// <summary>All work, service levels and escalations of the owner as one text.</summary>
+    /// <summary>All work, service levels, escalations and procedures of the owner as one text.</summary>
     private async Task<object?> StateAsync() => await owner.ExecuteAsync(
         """
         SELECT string_agg(line, ' ' ORDER BY line) FROM (
@@ -463,7 +507,9 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
             UNION ALL SELECT p::text FROM org.sla_policies p WHERE tenant_id = $1
             UNION ALL SELECT s::text FROM org.sla_periods s WHERE tenant_id = $1
             UNION ALL SELECT r::text FROM org.escalation_rule_sets r WHERE tenant_id = $1
-            UNION ALL SELECT e::text FROM org.escalations e WHERE tenant_id = $1) state
+            UNION ALL SELECT e::text FROM org.escalations e WHERE tenant_id = $1
+            UNION ALL SELECT d::text FROM org.procedures d WHERE tenant_id = $1
+            UNION ALL SELECT v::text FROM org.procedure_versions v WHERE tenant_id = $1) state
         """,
         owner.Id);
 

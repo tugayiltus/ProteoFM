@@ -33,18 +33,8 @@ public sealed class FileService(
     private const int LongestName = 200;
     private const int MostRequestPhotos = 10;
     private const int MostWorkFiles = 100;
-    internal const string Pdf = "application/pdf";
     private const string LogoSubject = "organization";
     private static readonly byte[] PdfStart = "%PDF-"u8.ToArray();
-
-    // The first ending is added to a name that has none of them. A file never gets the ending of another type.
-    private static readonly Dictionary<string, string[]> Endings = new()
-    {
-        ["image/jpeg"] = [".jpg", ".jpeg"],
-        ["image/png"] = [".png"],
-        ["image/webp"] = [".webp"],
-        [Pdf] = [".pdf"],
-    };
 
     public Task<Page<FileItem>> ListForAssetAsync(
         ActiveSession active, Guid assetId, PageRequest page, CancellationToken cancellationToken)
@@ -241,7 +231,7 @@ public sealed class FileService(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw Forbidden(), id, token),
             };
         }, cancellationToken);
-        return isThumbnail && file.ContentType == Pdf
+        return isThumbnail && !FileKinds.IsImage(file.ContentType)
             ? throw NotFound()
             : await OpenAsync(file, isThumbnail, cancellationToken);
     }
@@ -335,16 +325,18 @@ public sealed class FileService(
     }
 
     /// <summary>A file of a wrong type is refused for that, also when there is no room for another one.</summary>
+    /// <returns>What the sender claims. Which kind of sound it is, only the content says.</returns>
     private static string CheckType(Upload upload, FilePurpose purpose)
     {
-        var contentType = upload.ContentType ?? string.Empty;
-        return Endings.ContainsKey(contentType)
-            && (contentType != Pdf || purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Location)
-            ? contentType
-            : throw WrongType();
+        var claimed = upload.ContentType ?? string.Empty;
+        var fits = FileKinds.MayBeSound(claimed)
+            ? purpose == FilePurpose.Work
+            : FileKinds.IsImage(claimed)
+                || (claimed == FileKinds.Pdf && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Location);
+        return fits ? claimed : throw WrongType();
     }
 
-    private static string CheckName(string? name, string contentType)
+    private static string CheckName(string? name)
     {
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("name", name, LongestName);
@@ -352,16 +344,10 @@ public sealed class FileService(
 
         // Marks that change the reading direction can make "gpj.exe" look like "exe.jpg".
         var trimmed = name!.Trim();
-        if (trimmed.Any(letter => char.IsControl(letter) || letter is '/' or '\\'
-            || char.GetUnicodeCategory(letter) == UnicodeCategory.Format))
-        {
-            throw FieldChecks.NotSupported("name");
-        }
-
-        var endings = Endings[contentType];
-        return endings.Any(ending => trimmed.EndsWith(ending, StringComparison.OrdinalIgnoreCase))
-            ? trimmed
-            : trimmed + endings[0];
+        return trimmed.Any(letter => char.IsControl(letter) || letter is '/' or '\\'
+            || char.GetUnicodeCategory(letter) == UnicodeCategory.Format)
+            ? throw FieldChecks.NotSupported("name")
+            : trimmed;
     }
 
     private static async Task<byte[]> ReadAsync(Stream content, CancellationToken cancellationToken)
@@ -387,12 +373,16 @@ public sealed class FileService(
         Func<StoredFile, CancellationToken, Task<FileItem>> save, CancellationToken cancellationToken)
     {
         var contentType = CheckType(upload, owner.Purpose);
-        var name = CheckName(upload.Name, contentType);
+        var name = CheckName(upload.Name);
         var content = await ReadAsync(upload.Content, cancellationToken);
         byte[]? thumbnail = null;
-        if (contentType != Pdf)
+        if (FileKinds.IsImage(contentType))
         {
             (content, thumbnail) = await images.PrepareAsync(active.TenantId, content, contentType, cancellationToken);
+        }
+        else if (contentType != FileKinds.Pdf)
+        {
+            contentType = SoundKind.Read(content) ?? throw WrongType();
         }
         else if (!content.AsSpan().StartsWith(PdfStart))
         {
@@ -409,7 +399,7 @@ public sealed class FileService(
             WorkOrderId = owner.WorkOrderId,
             LocationId = owner.LocationId,
             OwnerFacilityId = owner.FacilityId,
-            Name = name,
+            Name = FileKinds.AddEnding(name, contentType),
             ContentType = contentType,
             Size = content.Length,
             PreviewSize = thumbnail?.Length,
@@ -519,7 +509,7 @@ public sealed class FileService(
         var found = await rows.OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
             .Skip(page.Offset).Take(page.Size)
             .Select(row => new FileItem(
-                row.Id, row.Name, row.ContentType, row.Size, row.ContentType != Pdf,
+                row.Id, row.Name, row.ContentType, row.Size, FileKinds.Images.Contains(row.ContentType),
                 context.MemberProfiles.Where(profile => profile.UserId == row.CreatedBy)
                     .Select(profile => profile.DisplayName).FirstOrDefault(),
                 row.CreatedAt, row.ScanState))
@@ -557,7 +547,7 @@ public sealed class FileService(
     }
 
     private async Task<FileItem> DescribeAsync(StoredFile file, CancellationToken cancellationToken) => new(
-        file.Id, file.Name, file.ContentType, file.Size, file.ContentType != Pdf,
+        file.Id, file.Name, file.ContentType, file.Size, FileKinds.IsImage(file.ContentType),
         await context.MemberProfiles.Where(profile => profile.UserId == file.CreatedBy)
             .Select(profile => profile.DisplayName).FirstOrDefaultAsync(cancellationToken),
         file.CreatedAt, file.ScanState);

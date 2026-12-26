@@ -24,16 +24,15 @@ public static class ProcedureJson
 
     private const string FormatProperty = "format";
 
-    private static readonly JsonSerializerOptions Options = new(JsonSerializerOptions.Strict)
-    {
-        // `jsonb` sorts the properties, so the type does not come first when the text is read again.
-        AllowOutOfOrderMetadataProperties = true,
-        Converters = { new ExactEnumConverter<ProcedurePhase>(), new ExactEnumConverter<NumberComparison>() },
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
-        MaxDepth = DeepestJson,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-    };
+    private static readonly JsonSerializerOptions Options =
+        Create(DeepestJson, new ExactEnumConverter<ProcedurePhase>(), new ExactEnumConverter<NumberComparison>());
+
+    /// <summary>
+    /// Reads the body of a request that holds a definition or answers. It refuses what the stored form refuses, also unknown
+    /// properties, and takes the names of the enums as the rest of the interface does.
+    /// </summary>
+    private static readonly JsonSerializerOptions RequestOptions =
+        Create(DeepestJson + 1, new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false));
 
     private static readonly JsonDocumentOptions DocumentOptions = new()
     {
@@ -54,6 +53,7 @@ public static class ProcedureJson
         ProcedureFaultKind.ConditionTooLarge,
         ProcedureFaultKind.TooManySections,
         ProcedureFaultKind.TooManyFields,
+        ProcedureFaultKind.TooManyOptions,
     ];
 
     /// <param name="definition">A draft, or a definition without faults.</param>
@@ -62,16 +62,24 @@ public static class ProcedureJson
     public static bool TryWrite(
         ProcedureDefinition definition,
         [NotNullWhen(true)] out string? json,
+        out ImmutableArray<ProcedureFault> faults) =>
+        TryWrite(definition, ProcedureCheck.FindFaults(definition), out json, out faults);
+
+    /// <summary>For a caller that has the faults of <see cref="ProcedureCheck"/> already.</summary>
+    internal static bool TryWrite(
+        ProcedureDefinition definition,
+        ImmutableArray<ProcedureFault> found,
+        [NotNullWhen(true)] out string? json,
         out ImmutableArray<ProcedureFault> faults)
     {
         json = null;
-        faults = [.. ProcedureCheck.FindFaults(definition).Where(fault => StorageFaults.Contains(fault.Kind))];
+        faults = [.. found.Where(fault => StorageFaults.Contains(fault.Kind))];
         if (!faults.IsEmpty)
         {
             return false;
         }
 
-        var text = JsonSerializer.Serialize(new StoredDefinition(Format, definition.Sections), Options);
+        var text = Serialize(definition);
         if (text.Length > ProcedureLimits.LongestDefinition)
         {
             faults = [new ProcedureFault(ProcedureFaultKind.TooLarge)];
@@ -80,6 +88,13 @@ public static class ProcedureJson
 
         json = text;
         return true;
+    }
+
+    /// <summary>Needs no check, because there is no such object with a fault.</summary>
+    public static string Write(CheckedProcedure procedure)
+    {
+        ArgumentNullException.ThrowIfNull(procedure);
+        return Serialize(procedure.Definition);
     }
 
     /// <exception cref="JsonException">The text is too long, is not of this format, or holds something unknown.</exception>
@@ -114,6 +129,24 @@ public static class ProcedureJson
         }
     }
 
+    /// <summary>Reads the body of a request. Throws a <see cref="JsonException"/> for everything that does not fit.</summary>
+    public static async Task<T> ReadRequestAsync<T>(Stream body, CancellationToken cancellationToken)
+        where T : class
+    {
+        try
+        {
+            return await JsonSerializer.DeserializeAsync<T>(body, RequestOptions, cancellationToken)
+                ?? throw new JsonException("The body is empty.");
+        }
+        catch (NotSupportedException exception)
+        {
+            throw new JsonException("A field, a condition or an answer has no type.", exception);
+        }
+    }
+
+    private static string Serialize(ProcedureDefinition definition) =>
+        JsonSerializer.Serialize(new StoredDefinition(Format, definition.Sections), Options);
+
     private static bool HasKnownFormat(JsonElement root) =>
         root.ValueKind == JsonValueKind.Object
         && root.TryGetProperty(FormatProperty, out var format)
@@ -129,6 +162,25 @@ public static class ProcedureJson
             item => item.ValueKind == JsonValueKind.Null || HasNullInList(item)),
         _ => false,
     };
+
+    private static JsonSerializerOptions Create(int deepest, params JsonConverter[] converters)
+    {
+        var options = new JsonSerializerOptions(JsonSerializerOptions.Strict)
+        {
+            // `jsonb` sorts the properties, so the type does not come first when the text is read again.
+            AllowOutOfOrderMetadataProperties = true,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
+            MaxDepth = deepest,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        };
+        foreach (var converter in converters)
+        {
+            options.Converters.Add(converter);
+        }
+
+        return options;
+    }
 
     private sealed record StoredDefinition(int Format, ImmutableArray<ProcedureSection> Sections);
 }

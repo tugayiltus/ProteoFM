@@ -18,6 +18,7 @@ using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
@@ -938,6 +939,45 @@ internal sealed class WorkOrderTemplateConfiguration : IEntityTypeConfiguration<
         builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkTypeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ProcedureConfiguration : IEntityTypeConfiguration<Procedure>
+{
+    public void Configure(EntityTypeBuilder<Procedure> builder)
+    {
+        builder.ToTable("procedures", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Code).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Title).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.Sector).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.SubSector).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Draft).HasColumnType("jsonb");
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.Code }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<AssetCategory>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetCategoryId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkTypeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class PublishedProcedureConfiguration : IEntityTypeConfiguration<PublishedProcedure>
+{
+    public void Configure(EntityTypeBuilder<PublishedProcedure> builder)
+    {
+        builder.ToTable("procedure_versions", Schemas.Organization, table =>
+            table.HasCheckConstraint("ck_procedure_versions_number", "number > 0"));
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Title).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.Definition).HasColumnType("jsonb");
+        builder.HasIndex(row => new { row.TenantId, row.ProcedureId, row.Number }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Procedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -13,6 +13,7 @@ public sealed partial class ProcedureCheck
     private readonly ProcedureField[] fields;
     private readonly Dictionary<Guid, int> positions = [];
     private readonly List<(Guid From, Guid To)> references = [];
+    private readonly Dictionary<Guid, HashSet<Guid>> optionIds = [];
     private readonly List<ProcedureFault> faults = [];
 
     private ProcedureCheck(ProcedureDefinition definition)
@@ -78,7 +79,11 @@ public sealed partial class ProcedureCheck
                 faults.Add(new ProcedureFault(ProcedureFaultKind.NoValue, SectionId: section.Id));
             }
 
-            foreach (var kind in IdFaults(section.Id, known).Concat(TextFaults(section.Title, ProcedureLimits.LongestLabel)))
+            var kinds = IdFaults(section.Id, known)
+                .Concat(TextFaults(section.Title, ProcedureLimits.LongestLabel))
+                .Concat(ContentFaults(section.Code ?? "", ProcedureLimits.LongestItemCode))
+                .Concat(ContentFaults(section.Number ?? "", ProcedureLimits.LongestItemCode));
+            foreach (var kind in kinds)
             {
                 faults.Add(new ProcedureFault(kind, SectionId: section.Id));
             }
@@ -147,7 +152,13 @@ public sealed partial class ProcedureCheck
         var options = field.Options.Present();
         Add(field, field.Options.HasGap(), ProcedureFaultKind.NoValue);
         Add(field, options.Length == 0, ProcedureFaultKind.NoOptions);
-        Add(field, options.Length > ProcedureLimits.MostOptions, ProcedureFaultKind.TooManyOptions);
+        if (options.Length > ProcedureLimits.MostOptions)
+        {
+            // Such a draft is not stored, so a person gains nothing from the faults of the single options.
+            Add(field, true, ProcedureFaultKind.TooManyOptions);
+            return;
+        }
+
         var known = new HashSet<Guid>();
         foreach (var option in options)
         {
@@ -236,11 +247,23 @@ public sealed partial class ProcedureCheck
         Add(field, !fits, ProcedureFaultKind.ConditionDoesNotFit);
         var optionIsMissing = comparison is OptionCondition chosen
             && fields[target] is ChoiceField choice
-            && choice.Options.Present().All(option => option.Id != chosen.OptionId);
+            && !OptionIdsOf(choice).Contains(chosen.OptionId);
         Add(field, optionIsMissing, ProcedureFaultKind.ConditionOnUnknownOption);
         var neverHolds = NumberScale.Of(fields[target]) is { HasSoundPrecision: true, HasSoundLimits: true } scale
             && !scale.CanHold(comparison);
         Add(field, neverHolds, ProcedureFaultKind.ConditionNeverHolds);
+    }
+
+    /// <summary>Many conditions can ask for the options of one field, so the ids are collected once.</summary>
+    private HashSet<Guid> OptionIdsOf(ChoiceField field)
+    {
+        if (!optionIds.TryGetValue(field.Id, out var ids))
+        {
+            ids = [.. field.Options.Present().Select(option => option.Id)];
+            optionIds.Add(field.Id, ids);
+        }
+
+        return ids;
     }
 
     private void CheckLoops()

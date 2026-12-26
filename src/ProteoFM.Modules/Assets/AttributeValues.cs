@@ -1,4 +1,5 @@
 using System.Globalization;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Assets;
 
@@ -63,7 +64,7 @@ public static class AttributeValues
 
     private static bool Fits(AttributeDefinition definition, string value) => definition.Type switch
     {
-        AttributeType.Text => true,
+        AttributeType.Text => FieldChecks.CanBeStored(value),
         AttributeType.Number => decimal.TryParse(
             value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out _),
         AttributeType.Boolean => value is "true" or "false",

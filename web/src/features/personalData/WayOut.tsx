@@ -19,7 +19,7 @@ interface Props { way: keyof typeof SEND; title: string; help: string; warning: 
 
 /** One of the two ways out: leaving the current organization, or closing the account. Both end the session. */
 export function WayOut({ way, title, help, warning, action }: Props) {
-  const { end } = useSession();
+  const { leave } = useSession();
   const [isAsking, setIsAsking] = useState(false);
   return (
     <SettingsGroup title={title} help={help}>
@@ -31,7 +31,7 @@ export function WayOut({ way, title, help, warning, action }: Props) {
               needsPassword={way === 'close'}
               onConfirm={async (proof) => {
                 await SEND[way](proof);
-                await end();
+                await leave();
               }}
               onCancel={() => setIsAsking(false)}
             />

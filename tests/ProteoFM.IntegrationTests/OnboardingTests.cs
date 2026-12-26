@@ -129,11 +129,13 @@ public sealed class OnboardingTests(DatabaseFixture database) : IDisposable
         var other = await TestOrganization.CreateAsync(database);
         using var founder = await Founder.RegisterAsync(database, api);
 
+        var unusable = await OrganizationClient.AnswerAsync(founder.Browser.GetAsync("/api/v1/onboarding?attempt=a%00b"));
         var opened = await founder.OpenAsync(NewKey(), "Işık Tesis A.Ş.");
         var slug = opened.Body.GetProperty("slug").GetString()!;
         using var signIn = await founder.Browser.SignInAsync(slug, founder.Email, TestOrganization.Password);
         using var elsewhere = await founder.Browser.GetAsync($"/api/v1/orgs/{other.Id}/members");
 
+        Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), unusable.Refusal);
         Assert.Equal(HttpStatusCode.Created, opened.Status);
         Assert.Matches("^isik-tesis-a-s-[a-z2-9]{8}$", slug);
         Assert.Equal(HttpStatusCode.NoContent, signIn.StatusCode);

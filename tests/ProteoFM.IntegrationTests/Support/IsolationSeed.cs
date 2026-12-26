@@ -79,6 +79,14 @@ internal static class IsolationSeed
                 is_active, created_at, version)
             SELECT $1, gen_random_uuid(), 'T', 'T', 'D', id, 'Low', true, now(), 1
             FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'),
+        procedure AS (
+            INSERT INTO org.procedures (tenant_id, id, code, title, description, draft, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'P', 'P', 'D', '{"format":1,"sections":[]}', true, now(), 1)
+            RETURNING id),
+        procedure_version AS (
+            INSERT INTO org.procedure_versions (tenant_id, id, procedure_id, number, title, description, definition,
+                published_at)
+            SELECT $1, gen_random_uuid(), id, 1, 'P', 'D', '{"format":1,"sections":[]}', now() FROM procedure),
         calendar AS (
             INSERT INTO org.work_calendars (tenant_id, id, series_id, number, name, time_zone, hours, holidays,
                 created_at, version)
