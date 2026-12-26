@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -8,7 +9,8 @@ namespace ProteoFM.Modules.WorkOrders;
 internal sealed record StepRecord(Guid? FromId, Guid? ToId, string Reason);
 
 /// <summary>Moves the steps of a request from one approver to the next. The callers check rights, state and version.</summary>
-public sealed class ApprovalSteps(ProteoDbContext context, Notifier notifier, TimeProvider clock)
+public sealed class ApprovalSteps(
+    ProteoDbContext context, Notifier notifier, WorkOrderAccess people, EventRecorder events, TimeProvider clock)
 {
     /// <summary>Notes the approvers of a new request and opens the first step.</summary>
     internal async Task AddAsync(
@@ -58,6 +60,30 @@ public sealed class ApprovalSteps(ProteoDbContext context, Notifier notifier, Ti
     {
         step.ApproverId = approverId;
         return OpenAsync(request, step, actorUserId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Tells the people who may see and decide the request that the time of its open step has passed, once for each
+    /// approver. The step stays with the approver until somebody passes it on, and the version of the request stays.
+    /// </summary>
+    /// <returns>False when no step is late any more.</returns>
+    internal async Task<bool> EscalateAsync(WorkOrder request, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var step = await FindOpenAsync(request.Id, cancellationToken);
+        if (step is null || step.EscalatedAt is not null || step.DueAt is not { } due || due > now)
+        {
+            return false;
+        }
+
+        step.EscalatedAt = now;
+        var users = await people.DecidersOf(request.FacilityId, request.CategoryId).Select(member => member.UserId)
+            .ToListAsync(cancellationToken);
+        notifier.Notify(
+            request, $"step_late:{step.Id}:{due.UtcTicks}", actorUserId: null,
+            users.Select(user => new NotificationTarget(user, NotificationKind.Escalated)));
+        events.Audit("request.step_escalated", WorkOrder.Subject, request.Id, null);
+        return true;
     }
 
     private async Task OpenAsync(

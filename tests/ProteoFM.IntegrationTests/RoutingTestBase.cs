@@ -137,9 +137,12 @@ public abstract class RoutingTestBase(DatabaseFixture database) : CatalogTestBas
         "UPDATE identity.role_assignments SET facility_id = $1 WHERE membership_id = $2", facility, member);
 
     /// <summary>How often somebody was asked for a step.</summary>
-    protected async Task<long> CountQuestionsAsync(Guid step, Guid member) => (long)(await Organization.ExecuteAsync(
+    protected Task<long> CountQuestionsAsync(Guid step, Guid member) => CountEventsAsync("step", step, member);
+
+    /// <summary>How often a person is among those whom an event about a step names.</summary>
+    protected async Task<long> CountEventsAsync(string name, Guid step, Guid member) => (long)(await Organization.ExecuteAsync(
         "SELECT count(*) FROM platform.outbox o JOIN identity.memberships m ON m.id = $2 WHERE o.tenant_id = $1 "
-        + "AND position('step:' || $3::text in o.payload::text) > 0 "
+        + "AND starts_with(o.payload::jsonb ->> 'eventKey', $3) "
         + "AND o.payload::jsonb -> 'targets' @> jsonb_build_array(jsonb_build_object('userId', m.user_id))",
-        Organization.Id, member, step))!;
+        Organization.Id, member, $"{name}:{step}:"))!;
 }

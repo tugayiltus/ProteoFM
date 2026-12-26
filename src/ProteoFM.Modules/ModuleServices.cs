@@ -55,6 +55,7 @@ public static class ModuleServices
         services.AddScoped<EventRecorder>();
         services.AddScoped<Notifier>();
         services.AddScoped<WorkOrderAccess>();
+        services.AddScoped<ApprovalSteps>();
         services.AddScoped<NotificationAccess>();
         services.AddScoped<IdempotencyGuard>();
         services.AddScoped<DeadLetterService>();
@@ -205,7 +206,6 @@ public static class ModuleServices
             .AddScoped<RequestForms>()
             .AddScoped<RequestRoutingService>()
             .AddScoped<RequestRouter>()
-            .AddScoped<ApprovalSteps>()
             .AddScoped<ClosureCodeService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
