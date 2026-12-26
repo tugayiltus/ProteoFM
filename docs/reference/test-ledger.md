@@ -133,6 +133,14 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | C2-T: each service reaches only what it calls, and the database and the file storage have no way out | `tools/test-deployment.sh` | Written |
 | C2-T: mail without a trusted encrypted connection is not sent and says why | `MailEncryptionTests` | Written |
 | C2-T: settings of the example stop the start and are named without their value | `InstallationCheckTests`, `MailEncryptionTests`, `tools/test-deployment.sh` | Written |
+| C3-T: a backup taken while people work is one set: nothing confirmed before it is lost, and no row names a missing file | `tools/test-recovery.sh` | Written |
+| C3-T: the copy in an empty installation has the same sign-in, label code, operation, file, report, waiting work and rights | `tools/test-recovery.sh` | Written |
+| C3-T: mail and identity traffic of the copy stay off until they are turned on, and waiting mail is neither lost nor sent twice | `tools/test-recovery.sh`, `OutboxTests`, `RestoredCopyTests`, `OutboundTests` | Written |
+| C3-T: sessions and mailed one-time links of the original do not open the copy, and still work in the original | `tools/test-recovery.sh`, `RestoredCopyTests` | Written |
+| C3-T: a damaged, incomplete, changed, foreign or newer backup and a wrong key ring are refused, and the present installation stays as it is | `tools/test-recovery.sh` | Written |
+| C3-T: no known content is readable in the backup or in a log of a container | `tools/test-recovery.sh` | Written |
+| C3-T: downtime, lost writes, the search in Turkish and the times of 20,000 work orders are measured, and a missing index is noticed | `tools/test-recovery.sh`, `tools/recovery-traffic.py` | Written |
+| C3-T: a search finds words with and without a dot on the i | `WorkOrderTests`, `tools/test-recovery.sh` | Written |
 | G1-T: one manifest names every address, and routes, screens and all links of client and server agree with it | `routes.test.tsx` | Written |
 | G1-T: old addresses, labels, invitations and bookmarks lead to their page with values, query and the part behind the `#` | `routes.test.tsx`, `tools/test-deployment.sh` | Written |
 | G1-T: a Turkish technical name, a wrong style or a link to an old address fails the check | `tools/naming-scan.test.mjs`, `tools/lint.sh` | Written |
@@ -151,7 +159,6 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Planned |
 | C2 (F1) | Files, identity and production | C2-T | Planned |
 | G3 (F1) | Phone verification and invitations | G3-T | Planned |
-| C3 (F1) | Recovery and pilot | C3-T | Planned |
 | M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Planned |
 | M2 (F2) | Procedures and form studio | M2-T, M2-E, A05-T, A15-T, E06-T, U25, U29 | Planned |
 | D1 (F2) | Work by location and QR code without an asset | D1-T | Planned |

@@ -6,9 +6,10 @@
 #   tools/restore.sh <folder> --secrets <file>    takes the key ring and the certificates from the file of the backup
 #
 # PROTEOFM_STATE chooses the installation, like in tools/server.sh. Its folder needs a settings.env with a
-# COMPOSE_PROJECT_NAME that differs from the original. The images must be built: tools/server.sh build.
+# COMPOSE_PROJECT_NAME that differs from the original. The images must be built: tools/server.sh build. That makes a new
+# key ring if there is none, so put the one of the backup in place before it (docs/backup-and-restore.md).
 set -euo pipefail
-usage() { sed -n '2,9s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+usage() { sed -n '2,10s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 absolute() { case "$1" in /*) printf '%s' "${1%/}" ;; *) printf '%s' "$PWD/${1%/}" ;; esac; }
 
 [[ $# == 1 || ($# == 3 && "$2" == --secrets) ]] || usage
@@ -61,7 +62,7 @@ if [[ -n "$secrets" ]]; then
   ring_text="$(tar -x -O -f "$secrets" key_ring 2> /dev/null)" || fail "$secrets has no key ring."
   [[ -n "$ring_text" ]] || fail "$secrets has no key ring."
   if [[ -f "$STATE/key_ring" ]] && ! ring | cmp -s - "$STATE/key_ring"; then
-    fail "$STATE/key_ring is another key ring. A restore never overwrites anything."
+    fail "$STATE/key_ring is another key ring, maybe a new one of tools/server.sh build. A restore never overwrites anything."
   fi
 fi
 [[ -n "$ring_text" || -f "$STATE/key_ring" ]] || fail "The key ring is missing. Put it at $STATE/key_ring or give --secrets."
@@ -91,7 +92,7 @@ volumes="$(docker volume ls --quiet --filter "label=com.docker.compose.project=$
 [[ -z "$containers$volumes" ]] || fail "The installation $project is not empty. A restore never overwrites anything."
 
 for image in api worker migrator images gateway; do
-  docker image inspect "proteofm/$image" > /dev/null 2>&1 || fail "The image proteofm/$image is missing. Run: tools/server.sh build"
+  docker image inspect "proteofm/$image" > /dev/null 2>&1 || fail "The image proteofm/$image is missing. Put the key ring at $STATE/key_ring, then run: tools/server.sh build"
 done
 database_image="$(sed -n 's/^ *image: \(postgres:.*\)$/\1/p' deploy/compose.yaml)"
 server_version="$(docker run --rm --network none --entrypoint postgres "$database_image" --version | sed 's/.* \([0-9][0-9]*\)\..*/\1/')"
