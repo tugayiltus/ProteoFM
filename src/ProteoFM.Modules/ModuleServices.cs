@@ -23,6 +23,7 @@ using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
@@ -230,6 +231,7 @@ public static class ModuleServices
             .AddScoped<CommentService>()
             .AddScoped<NotificationService>()
             .AddScoped<TemplateService>()
+            .AddScoped<ProcedureService>()
             .AddScoped<AssetReader>()
             .AddScoped<AssetService>()
             .AddScoped<LabelService>()

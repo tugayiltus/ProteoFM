@@ -121,6 +121,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
 | `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
+| `procedure.archived` | 409 | This procedure is archived. Bring it back first. | An archived procedure is changed or published. It can still be read and copied. |
+| `procedure.code_taken` | 409 | This code is already in use. | A code is unique among the procedures, also the archived ones. |
+| `procedure.has_faults` | 409 | This draft cannot be used yet. Correct the marked faults first. | A draft with faults is published or previewed. The draft names each fault in `faults`. |
 | `work_order.photo_required` | 422 | Add a photo of the finished work first. | The category asks for a photo that the assigned person added in the present round. |
 | `work_order.closure_code_required` | 422 | Choose a closure code first. | The category asks for a closure code. |
 | `work_order.time_required` | 422 | Less time is recorded than this category needs. Add the missing time. | The recorded time is below the least time of the category. |

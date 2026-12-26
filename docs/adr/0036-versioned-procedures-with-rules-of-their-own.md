@@ -55,7 +55,9 @@ of `jsonb`, so the reader does not depend on their order.
 told apart, with the texts and marks that a person searches by, and the one draft. Its `version` protects all of them against
 overwriting. `org.procedure_versions` holds what was published: the title and the description of that moment and the
 definition. The application and its database role can add and read a version, and nothing else. A procedure is archived and
-never deleted. A copy starts as the draft of a new procedure and has no link to its source.
+never deleted. A copy starts as the draft of a new procedure and has no link to its
+source. Whoever manages the lists of the organization writes the library, as with the templates. Whoever plans work reads
+it, and a procedure without a published version does not exist for them.
 
 **Interface.** The API takes and gives a definition with the types of this module, and refuses unknown properties of them as
 the stored format does. A preview sends its answers with the request. It reads the procedure, calls the evaluation and

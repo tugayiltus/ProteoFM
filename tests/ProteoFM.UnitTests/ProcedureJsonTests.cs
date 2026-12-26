@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -11,6 +12,13 @@ namespace ProteoFM.UnitTests;
 
 public sealed class ProcedureJsonTests
 {
+    /// <summary>As the API writes. See its `Program.cs`.</summary>
+    private static readonly JsonSerializerOptions Interface = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false) },
+        NumberHandling = JsonNumberHandling.Strict,
+    };
+
     private const string Sample =
         """
         {"format":1,"sections":[{"id":"00000001-0000-0000-0000-000000000001","title":"Filter","fields":[
@@ -147,6 +155,57 @@ public sealed class ProcedureJsonTests
         Assert.Equal(written, ProcedureSamples.Write(ProcedureJson.Read(written)));
     }
 
+    /// <summary>The interface writes with the options of the API, and a client sends the same definition back.</summary>
+    [Fact]
+    public async Task WhatTheInterfaceGivesCanBeSentBack()
+    {
+        var condition = Enumerable.Range(1, ProcedureLimits.DeepestCondition - 1)
+            .Aggregate((ProcedureCondition)Has(1, FirstOption), (inner, _) => All(inner));
+        foreach (var definition in new[] { Everything(), Define(Single(1), Text(2) with { VisibleWhen = condition }) })
+        {
+            var sent = JsonSerializer.SerializeToUtf8Bytes(new ProcedureDraftChange(4, definition), Interface);
+
+            var read = await ReadAsync<ProcedureDraftChange>(sent);
+
+            Assert.Equal(4, read.Version);
+            Assert.Equal(ProcedureSamples.Write(definition), ProcedureSamples.Write(read.Definition));
+        }
+    }
+
+    [Fact]
+    public async Task EveryKindOfAnswerIsReadFromARequest()
+    {
+        ProcedureAnswer[] answers =
+        [
+            new TextAnswer(Id(1), "Clean"), new NumberAnswer(Id(2), 1.5m), new BooleanAnswer(Id(3), false),
+            new DateAnswer(Id(4), new DateOnly(2026, 12, 26)), new PlaceAnswer(Id(5), 41, 29),
+            new FileAnswer(Id(6), Id(7), "image/jpeg", 10), new ChoiceAnswer(Id(8), [FirstOption]),
+        ];
+
+        var read = await ReadAsync<ProcedurePreview>(
+            JsonSerializer.SerializeToUtf8Bytes(new ProcedurePreview([.. answers]), Interface));
+
+        Assert.Equal(answers[..^1], read.Answers.AsEnumerable().SkipLast(1));
+        Assert.Equal([FirstOption], Assert.IsType<ChoiceAnswer>(read.Answers[^1]).OptionIds.AsEnumerable());
+        Assert.Equal(
+            typeof(ProcedureAnswer).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(ProcedureAnswer))).Count(),
+            answers.Length);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{"answers":null}""")]
+    [InlineData("""{"answers":[],"more":1}""")]
+    [InlineData("""{"answers":[],"answers":[]}""")]
+    [InlineData("""{"answers":[{"fieldId":"00000001-0000-0000-0000-000000000001","value":true}]}""")]
+    [InlineData("""{"answers":[{"type":"boolean","fieldId":"00000001-0000-0000-0000-000000000001"}]}""")]
+    [InlineData("""{"answers":[{"type":"boolean","fieldId":"00000001-0000-0000-0000-000000000001","value":"true"}]}""")]
+    [InlineData("""{"answers":[{"type":"text","fieldId":"00000001-0000-0000-0000-000000000001","value":null}]}""")]
+    public async Task ARequestThatDoesNotFitIsRefused(string body) =>
+        await Assert.ThrowsAnyAsync<JsonException>(() => ReadAsync<ProcedurePreview>(Encoding.UTF8.GetBytes(body)));
+
     [Fact]
     public void ADraftThatCannotBeReadAgainIsRefusedBeforeItIsStored()
     {
@@ -213,4 +272,11 @@ public sealed class ProcedureJsonTests
         JsonArray items => new JsonArray([.. items.Select(item => Reverse(item!))]),
         _ => node.DeepClone(),
     };
+
+    private static async Task<T> ReadAsync<T>(byte[] body)
+        where T : class
+    {
+        using var stream = new MemoryStream(body);
+        return await ProcedureJson.ReadRequestAsync<T>(stream, TestContext.Current.CancellationToken);
+    }
 }
