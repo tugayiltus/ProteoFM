@@ -144,6 +144,7 @@ organization.MapWorkOrderTemplates();
 organization.MapProcedures();
 organization.MapProcedureGallery();
 organization.MapWorkTypes();
+organization.MapWorkTypeGrants();
 organization.MapRequests();
 organization.MapApprovals();
 organization.MapWorkOrders();

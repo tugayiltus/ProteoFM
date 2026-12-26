@@ -51,7 +51,7 @@ public sealed class WorkOrderAccess(ProteoDbContext context)
             grant => grant.FacilityId == null || grant.FacilityId == work.FacilityId);
 
         // The policies of the worker also show due work of other organizations. Nobody here sees that.
-        return context.Memberships.Where(member => member.IsActive && member.TenantId == work.TenantId
+        return context.Memberships.Doing(context, work.WorkTypeId).Where(member => member.IsActive && member.TenantId == work.TenantId
             && (grants.Any(grant => grant.MembershipId == member.Id && Planners.Contains(grant.Role))
                 || (grants.Any(grant => grant.MembershipId == member.Id && Viewers.Contains(grant.Role))
                     && (member.Id == work.AssigneeId

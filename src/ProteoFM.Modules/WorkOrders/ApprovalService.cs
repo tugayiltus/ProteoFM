@@ -55,10 +55,10 @@ public sealed class ApprovalService(
         ArgumentNullException.ThrowIfNull(page);
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
-            var rows = Find(scope, filter);
+            var rows = Find(scope, active.UserId, filter);
             var found = await rows.OrderBy(row => row.CreatedAt).ThenBy(row => row.Id)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
-            return new Page<ApprovalItem>(await DescribeAsync(found, token), await rows.CountAsync(token));
+            return new Page<ApprovalItem>(await DescribeAsync(found, active.UserId, token), await rows.CountAsync(token));
         }, cancellationToken);
     }
 
@@ -85,7 +85,8 @@ public sealed class ApprovalService(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
-            await assignments.RequireAsync(assignment, row.FacilityId, token);
+            await context.RequireWorkTypeAsync(active.UserId, approval.WorkTypeId, token);
+            await assignments.RequireAsync(assignment, row.FacilityId, approval.WorkTypeId, token);
             row.Status = WorkOrderRules.StatusFor(assignment.AssigneeId);
             row.Priority = approval.Priority;
             row.WorkTypeId = approval.WorkTypeId;
@@ -134,7 +135,8 @@ public sealed class ApprovalService(
         {
             await idempotency.EnterAsync(key, token);
             await context.LockWorkOrderAsync(id, token);
-            var row = await context.WorkOrders.SingleOrDefaultAsync(row => row.Id == id && row.IsRequest, token);
+            var row = await context.WorkOrders.Within(context, active.UserId)
+                .SingleOrDefaultAsync(row => row.Id == id && row.IsRequest, token);
             if (row is null || !scope.Includes(row.FacilityId))
             {
                 throw new RejectedException(RejectionKind.NotFound, "not_found");
@@ -159,9 +161,9 @@ public sealed class ApprovalService(
             return new WorkOrderState(row.Id, row.Number, row.Status, row.Version);
         }, cancellationToken);
 
-    private IQueryable<WorkOrder> Find(AccessScope scope, ApprovalFilter filter)
+    private IQueryable<WorkOrder> Find(AccessScope scope, Guid userId, ApprovalFilter filter)
     {
-        var rows = context.WorkOrders.AsNoTracking().Where(row => row.Status == WorkOrderStatus.PendingApproval
+        var rows = context.WorkOrders.AsNoTracking().Within(context, userId).Where(row => row.Status == WorkOrderStatus.PendingApproval
             && (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
             && (filter.CategoryId == null || row.CategoryId == filter.CategoryId)
             && (filter.CreatedBefore == null || row.CreatedAt < filter.CreatedBefore));
@@ -174,7 +176,7 @@ public sealed class ApprovalService(
     }
 
     private async Task<IReadOnlyList<ApprovalItem>> DescribeAsync(
-        List<WorkOrder> rows, CancellationToken cancellationToken)
+        List<WorkOrder> rows, Guid userId, CancellationToken cancellationToken)
     {
         var ids = rows.Select(row => row.Id).ToList();
         var categoryIds = rows.Select(row => row.CategoryId).ToList();
@@ -202,15 +204,16 @@ public sealed class ApprovalService(
                 [.. paths[row.LocationId ?? row.FacilityId].Select(step => step.Name)],
                 row.AssetId is { } assetId ? assets[assetId] : null, categories[row.CategoryId!.Value], row.Priority,
                 row.WorkTypeId, people.GetValueOrDefault(row.CreatedBy, string.Empty), row.CreatedAt,
-                [.. files[row.Id]], await FindSimilarAsync(row, cancellationToken), row.Version));
+                [.. files[row.Id]], await FindSimilarAsync(row, userId, cancellationToken), row.Version));
         }
 
         return items;
     }
 
-    private async Task<IReadOnlyList<SimilarWork>> FindSimilarAsync(WorkOrder row, CancellationToken cancellationToken) =>
+    private async Task<IReadOnlyList<SimilarWork>> FindSimilarAsync(
+        WorkOrder row, Guid userId, CancellationToken cancellationToken) =>
         [
-            .. (await context.WorkOrders.AsNoTracking()
+            .. (await context.WorkOrders.AsNoTracking().Within(context, userId)
                 .Where(other => other.Id != row.Id && other.FacilityId == row.FacilityId
                     && other.Status != WorkOrderStatus.Closed && other.Status != WorkOrderStatus.Rejected
                     && other.Status != WorkOrderStatus.Cancelled

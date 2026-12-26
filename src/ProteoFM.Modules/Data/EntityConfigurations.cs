@@ -912,6 +912,20 @@ internal sealed class ClosureCodeConfiguration : IEntityTypeConfiguration<Closur
     }
 }
 
+internal sealed class WorkTypeGrantConfiguration : IEntityTypeConfiguration<WorkTypeGrant>
+{
+    public void Configure(EntityTypeBuilder<WorkTypeGrant> builder)
+    {
+        builder.ToTable("work_type_grants", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.MembershipId, row.WorkTypeId });
+        builder.HasIndex(row => new { row.TenantId, row.WorkTypeId });
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.MembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkTypeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class WorkTypeConfiguration : IEntityTypeConfiguration<WorkType>
 {
     public void Configure(EntityTypeBuilder<WorkType> builder)

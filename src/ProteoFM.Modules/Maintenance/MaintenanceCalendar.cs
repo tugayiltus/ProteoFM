@@ -29,7 +29,7 @@ public sealed class MaintenanceCalendar(
         Check(filter);
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
-            var rows = await ReadAsync(scope, filter, token);
+            var rows = await ReadAsync(scope, active.UserId, filter, token);
             return new Page<MaintenanceOccurrenceItem>(
                 await ToItemsAsync(scope, [.. rows.Skip(page.Offset).Take(page.Size)], token), rows.Count);
         }, cancellationToken);
@@ -42,7 +42,7 @@ public sealed class MaintenanceCalendar(
         Check(filter);
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
-            var rows = await ReadAsync(scope, filter, token);
+            var rows = await ReadAsync(scope, active.UserId, filter, token);
             var labels = await names.ReadAsync([.. rows.Select(row => row.Revision).Distinct()], token);
             return (IReadOnlyList<MaintenanceCount>)
             [
@@ -60,6 +60,7 @@ public sealed class MaintenanceCalendar(
         access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
             var plan = await plans.FindAsync(scope, planId, token);
+            var limits = await context.ReadLimitsAsync(active.UserId, token);
             if (periodOn.Year < EarliestYear)
             {
                 // No plan starts so early, and there is no day before the first one of the calendar.
@@ -69,7 +70,7 @@ public sealed class MaintenanceCalendar(
             var stored = await Recorded([planId]).Where(row => row.Occurrence.PeriodOn == periodOn).ToListAsync(token);
             var last = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddYears(YearsAhead);
             var found = (await JoinAsync([plan], stored, periodOn, periodOn < last ? periodOn : last, token))
-                .FirstOrDefault(row => row.PeriodOn == periodOn)
+                .FirstOrDefault(row => row.PeriodOn == periodOn && row.IsWithin(limits))
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             var moves = await context.MaintenanceMoves.AsNoTracking()
                 .Where(row => context.MaintenanceOccurrences.Any(one =>
@@ -138,8 +139,10 @@ public sealed class MaintenanceCalendar(
 
     /// <summary>All periods that match, in the order of their targets.</summary>
     private async Task<List<Row>> ReadAsync(
-        AccessScope scope, MaintenanceOccurrenceFilter filter, CancellationToken cancellationToken)
+        AccessScope scope, Guid userId, MaintenanceOccurrenceFilter filter, CancellationToken cancellationToken)
     {
+        var limits = await context.ReadLimitsAsync(userId, cancellationToken);
+
         // The days of a plan begin up to a day earlier or later than those of UTC.
         var start = new DateTimeOffset(filter.From.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero).AddDays(-1);
         var end = new DateTimeOffset(filter.To.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero).AddDays(2);
@@ -155,7 +158,7 @@ public sealed class MaintenanceCalendar(
         return
         [
             .. (await JoinAsync(found, stored, filter.From, filter.To, cancellationToken))
-                .Where(row => row.DueOn >= filter.From && row.DueOn <= filter.To
+                .Where(row => row.DueOn >= filter.From && row.DueOn <= filter.To && row.IsWithin(limits)
                     && (filter.CategoryId is null || row.Revision.CategoryId == filter.CategoryId)
                     && (filter.Status is null || row.Status == filter.Status))
                 .OrderBy(row => row.DueAt).ThenBy(row => row.Plan.Id).ThenBy(row => row.PeriodOn),
@@ -234,6 +237,10 @@ public sealed class MaintenanceCalendar(
         MaintenancePlan Plan, MaintenancePlanRevision Revision, DateOnly PeriodOn, DateTimeOffset FirstDueAt,
         DateTimeOffset DueAt, DateOnly DueOn, MaintenanceStatus Status, bool IsFirstDueBroken, WorkOrder? Work)
     {
+        /// <summary>The type of the work, or the one that the plan promises. Planners see only the types of their limit.</summary>
+        public bool IsWithin(IReadOnlySet<Guid>? workTypeIds) =>
+            workTypeIds is null || workTypeIds.Contains(Work?.WorkTypeId ?? Revision.WorkTypeId);
+
         public static Row Of(
             MaintenancePlan plan, MaintenancePlanRevision revision, MaintenanceOccurrence row, WorkOrder? work,
             DateTimeOffset now)

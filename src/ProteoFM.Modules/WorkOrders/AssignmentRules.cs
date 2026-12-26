@@ -16,15 +16,17 @@ public sealed class AssignmentRules(ProteoDbContext context)
     internal static bool IsTechnician(IReadOnlyCollection<Grant> grants, Guid facilityId) =>
         grants.Any(grant => grant.Role == Role.Technician && (grant.FacilityId is null || grant.FacilityId == facilityId));
 
-    /// <summary>The members who can be given work in a facility.</summary>
-    internal IQueryable<Membership> TechniciansOf(Guid facilityId) => context.Memberships
+    /// <summary>The members who can be given work of a type in a facility. Null stands for something without a type.</summary>
+    internal IQueryable<Membership> TechniciansOf(Guid facilityId, Guid? workTypeId) => context.Memberships
         .Where(member => member.IsActive && context.RoleAssignments.Any(grant =>
             grant.MembershipId == member.Id && grant.Role == Role.Technician
-            && (grant.FacilityId == null || grant.FacilityId == facilityId)));
+            && (grant.FacilityId == null || grant.FacilityId == facilityId)))
+        .Doing(context, workTypeId);
 
-    internal async Task RequireAsync(Assignment assignment, Guid facilityId, CancellationToken cancellationToken)
+    internal async Task RequireAsync(
+        Assignment assignment, Guid facilityId, Guid? workTypeId, CancellationToken cancellationToken)
     {
-        if (assignment.AssigneeId is { } assigneeId && !await TechniciansOf(facilityId)
+        if (assignment.AssigneeId is { } assigneeId && !await TechniciansOf(facilityId, workTypeId)
             .AnyAsync(member => member.Id == assigneeId, cancellationToken))
         {
             throw WorkOrderRefusals.WrongTarget("assigneeId");

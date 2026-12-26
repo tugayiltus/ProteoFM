@@ -35,6 +35,16 @@ public sealed class WorkTimer(ProteoDbContext context, TimeProvider clock) : IMe
         StartedAt = clock.GetUtcNow(),
     });
 
+    /// <summary>Whoever may no longer see a type does not go on collecting time for it.</summary>
+    internal async Task StopOutsideAsync(
+        Guid userId, IReadOnlyCollection<Guid> workTypeIds, CancellationToken cancellationToken)
+    {
+        var running = await context.TimeEntries.Where(entry => entry.UserId == userId && entry.EndedAt == null
+            && context.WorkOrders.Any(work => work.Id == entry.WorkOrderId && !workTypeIds.Contains(work.WorkTypeId)))
+            .ToListAsync(cancellationToken);
+        running.ForEach(Stop);
+    }
+
     internal async Task StopAsync(Guid workOrderId, CancellationToken cancellationToken)
     {
         var running = await context.TimeEntries

@@ -44,7 +44,7 @@ public sealed class ScheduledWork(
     internal async Task<WorkOrder> MakeAsync(
         WorkTemplate template, WorkPlace place, CancellationToken cancellationToken)
     {
-        var assigneeId = await assignments.TechniciansOf(place.FacilityId)
+        var assigneeId = await assignments.TechniciansOf(place.FacilityId, template.WorkTypeId)
             .Where(member => member.Id == template.AssigneeId).Select(member => (Guid?)member.Id)
             .SingleOrDefaultAsync(cancellationToken);
         var teamId = await context.Teams

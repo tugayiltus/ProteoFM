@@ -113,7 +113,8 @@ public sealed class TemplateFilling(
     {
         if (template.DepartmentId is { } departmentId && departmentId != work.DepartmentId)
         {
-            await assignments.RequireAsync(new Assignment(null, null, departmentId), facilityId, cancellationToken);
+            await assignments.RequireAsync(
+                new Assignment(null, null, departmentId), facilityId, workTypeId: null, cancellationToken);
         }
 
         var keeps = template.ProcedureId is null || await context.PublishedProcedures.AnyAsync(

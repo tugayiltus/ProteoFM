@@ -70,7 +70,7 @@ public sealed class InspectionHistoryService(
             [
                 .. await CountAsync(OfRounds(now), windows, filter, now, token),
                 .. await CountAsync(Alone(), windows, filter, now, token),
-                .. await CountAsync(OfWork(), windows, filter, now, token),
+                .. await CountAsync(OfWork(active.UserId), windows, filter, now, token),
             ];
             var names = await NamesAsync(filter.By, [.. rounds, .. inspections], token);
             return new InspectionHistory(
@@ -189,8 +189,8 @@ public sealed class InspectionHistoryService(
         });
 
     /// <summary>Work decides about the time and the team of its inspections, and samples stay out.</summary>
-    private IQueryable<Fact> OfWork() =>
-        from due in measures.WithDue(WorkMeasures.Worked(context.WorkOrders))
+    private IQueryable<Fact> OfWork(Guid userId) =>
+        from due in measures.WithDue(WorkMeasures.Worked(context.WorkOrders.Within(context, userId)))
         join inspection in context.Inspections on (Guid?)due.Work.Id equals inspection.WorkOrderId
         where inspection.Status != InspectionStatus.Cancelled
         select new Fact

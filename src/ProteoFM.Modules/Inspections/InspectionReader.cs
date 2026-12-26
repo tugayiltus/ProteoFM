@@ -72,12 +72,15 @@ public sealed class InspectionReader(
         }, cancellationToken);
     }
 
-    /// <summary>All inspections of the facilities that a person plans for, and elsewhere those that they fill.</summary>
+    /// <summary>
+    /// All inspections of the facilities that a person plans for, and elsewhere those that they fill. The forms of work follow
+    /// the limit by work type.
+    /// </summary>
     internal IQueryable<Inspection> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
         var seen = InspectionSight.Of(grants);
         var mine = context.MembershipsOf(userId);
-        return context.Inspections.Where(row => seen.PlansAll || seen.PlannedIds.Contains(row.FacilityId)
+        return Within(userId).Where(row => seen.PlansAll || seen.PlannedIds.Contains(row.FacilityId)
             || ((seen.SeesAll || seen.SeenIds.Contains(row.FacilityId))
                 && (mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
                     work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId)))));
@@ -87,8 +90,14 @@ public sealed class InspectionReader(
     internal IQueryable<Inspection> FilledBy(Guid userId)
     {
         var mine = context.MembershipsOf(userId);
-        return context.Inspections.Where(row => mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
+        return Within(userId).Where(row => mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
             work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId)));
+    }
+
+    private IQueryable<Inspection> Within(Guid userId)
+    {
+        var seen = context.WorkOrders.Within(context, userId);
+        return context.Inspections.Where(row => row.WorkOrderId == null || seen.Any(work => work.Id == row.WorkOrderId));
     }
 
     internal async Task<Inspection> FindAsync(

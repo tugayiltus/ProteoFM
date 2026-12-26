@@ -196,7 +196,8 @@ public sealed class InspectionService(
         }
 
         var locationId = await places.FindAsync(facilityId, request.LocationId, request.AssetId, cancellationToken);
-        await assignments.RequireAsync(new Assignment(request.AssigneeId, null, null), facilityId, cancellationToken);
+        await assignments.RequireAsync(
+            new Assignment(request.AssigneeId, null, null), facilityId, workTypeId: null, cancellationToken);
         var now = clock.GetUtcNow();
         return new Inspection
         {

@@ -37,7 +37,7 @@ public sealed class FindingReader(
             var rows = Matching(Visible(grants, active.UserId), filter, active.UserId).AsNoTracking();
             var total = await rows.CountAsync(token);
             var found = await rows.OrderByDescending(row => row.Id).Skip(page.Offset).Take(page.Size).ToListAsync(token);
-            return new Page<FindingItem>(await ToItemsAsync(found, token), total);
+            return new Page<FindingItem>(await ToItemsAsync(found, active.UserId, token), total);
         }, cancellationToken);
     }
 
@@ -77,7 +77,7 @@ public sealed class FindingReader(
     /// <summary>
     /// All findings of the facilities that a person plans for. Elsewhere those that name them, whose corrective work they
     /// have, or that they wrote down or handed in, and those of the inspections that they see. A rule for a sensitive
-    /// category belongs here.
+    /// category belongs here. A limit by work type hides the findings of hidden work, but never a duty from its person.
     /// </summary>
     internal IQueryable<Finding> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
@@ -89,10 +89,12 @@ public sealed class FindingReader(
         var seenIds = seen.FacilityIds ?? [];
         var mine = MembershipsOf(userId);
         var inspected = inspections.Visible(grants, userId);
-        return context.Findings.Where(row => plansAll || plannedIds.Contains(row.FacilityId)
+        var known = context.WorkOrders.Within(context, userId);
+        return context.Findings.Where(row => ((plansAll || plannedIds.Contains(row.FacilityId))
+                && (row.WorkOrderId == null || known.Any(work => work.Id == row.WorkOrderId)))
             || ((seesAll || seenIds.Contains(row.FacilityId))
                 && (mine.Any(id => id == row.ResponsibleId) || row.CreatedBy == userId
-                    || context.WorkOrders.Any(
+                    || known.Any(
                         work => work.Id == row.CorrectiveWorkOrderId && mine.Any(id => id == work.AssigneeId))
                     || inspected.Any(inspection => inspection.Id == row.InspectionId))));
     }
@@ -125,7 +127,7 @@ public sealed class FindingReader(
     internal async Task<FindingDetails> DescribeAsync(
         Finding row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
     {
-        var item = (await ToItemsAsync([row], cancellationToken)).Single();
+        var item = (await ToItemsAsync([row], userId, cancellationToken)).Single();
         var corrections = await context.FindingCorrections.AsNoTracking().Where(entry => entry.FindingId == row.Id)
             .OrderByDescending(entry => entry.CorrectedAt).ThenByDescending(entry => entry.Id).ToListAsync(cancellationToken);
         var verifications = await context.FindingVerifications.AsNoTracking().Where(entry => entry.FindingId == row.Id)
@@ -218,10 +220,11 @@ public sealed class FindingReader(
     }
 
     private async Task<IReadOnlyList<FindingItem>> ToItemsAsync(
-        IReadOnlyCollection<Finding> rows, CancellationToken cancellationToken)
+        IReadOnlyCollection<Finding> rows, Guid userId, CancellationToken cancellationToken)
     {
         var workIds = rows.SelectMany(row => new[] { row.WorkOrderId, row.CorrectiveWorkOrderId }).OfType<Guid>().ToList();
-        var works = (await context.WorkOrders.AsNoTracking().Where(work => workIds.Contains(work.Id))
+        var works = (await context.WorkOrders.AsNoTracking().Within(context, userId)
+            .Where(work => workIds.Contains(work.Id))
             .ToListAsync(cancellationToken))
             .ToDictionary(work => work.Id, work => new InspectedWork(work.Id, work.Number, work.Title));
         var facilityIds = rows.Select(row => row.FacilityId).ToList();
@@ -241,8 +244,8 @@ public sealed class FindingReader(
                 row.Id, row.State, row.Severity, row.IsCriticalQuestion, FindingRules.IsOverdue(row, now), row.Title,
                 row.FacilityId, [.. paths[row.LocationId ?? row.FacilityId].Select(step => step.Name)],
                 row.AssetId is { } assetId ? assets[assetId] : null, row.InspectionId,
-                row.WorkOrderId is { } workId ? works[workId] : null,
-                row.CorrectiveWorkOrderId is { } orderId ? works[orderId] : null, row.ResponsibleId,
+                row.WorkOrderId is { } workId ? works.GetValueOrDefault(workId) : null,
+                row.CorrectiveWorkOrderId is { } orderId ? works.GetValueOrDefault(orderId) : null, row.ResponsibleId,
                 NameOf(names, row.ResponsibleId), row.DueAt, zones[row.FacilityId], row.CreatedAt, row.CorrectedAt, row.ClosedAt, row.Version)),
         ];
     }

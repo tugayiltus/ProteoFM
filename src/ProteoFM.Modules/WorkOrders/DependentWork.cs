@@ -126,7 +126,7 @@ public sealed class DependentWork(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
-            await assignments.RequireAsync(assignment, main.FacilityId, token);
+            await assignments.RequireAsync(assignment, main.FacilityId, request.WorkTypeId, token);
             var made = await works.MakeAsync(
                 new WorkTemplate(
                     main.TenantId, main.AssetId, CategoryId: null, request.WorkTypeId, request.Priority, request.Title.Trim(),
@@ -159,7 +159,7 @@ public sealed class DependentWork(
             }
 
             WorkOrderRefusals.RefuseSample(main);
-            var other = await context.WorkOrders.AsNoTracking().SingleOrDefaultAsync(
+            var other = await context.WorkOrders.AsNoTracking().Within(context, active.UserId).SingleOrDefaultAsync(
                 work => work.Id == request.WorkOrderId && work.FacilityId == main.FacilityId, token);
             if (other is null || !WorkOrderRules.Allows(other.Status, WorkOrderAction.AddDependent))
             {
@@ -258,8 +258,11 @@ public sealed class DependentWork(
             .Where(link => link.WorkOrderId == row.Id || link.MainWorkOrderId == row.Id)
             .OrderBy(link => link.CreatedAt).ThenBy(link => link.WorkOrderId).ToListAsync(cancellationToken);
         var otherIds = links.Select(link => OtherOf(link, row.Id)).ToList();
-        var others = await context.WorkOrders.AsNoTracking().Where(work => otherIds.Contains(work.Id))
-            .ToDictionaryAsync(work => work.Id, cancellationToken);
+
+        // A limit by work type also hides the names of the other work.
+        var others = await context.WorkOrders.AsNoTracking().Within(context, userId)
+            .Where(work => otherIds.Contains(work.Id)).ToDictionaryAsync(work => work.Id, cancellationToken);
+        links.RemoveAll(link => !others.ContainsKey(OtherOf(link, row.Id)));
         var teamIds = others.Values.Select(work => work.TeamId).ToList();
         var teams = await context.Teams.Where(team => teamIds.Contains(team.Id))
             .ToDictionaryAsync(team => team.Id, team => team.Name, cancellationToken);

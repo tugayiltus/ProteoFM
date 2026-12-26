@@ -233,7 +233,7 @@ public sealed class WorkOrderReader(
 
     /// <summary>
     /// The work a person sees: all of the facilities they plan for, and elsewhere what is assigned to them and what
-    /// waits without a person in one of their queues.
+    /// waits without a person in one of their queues. A limit by work type narrows both (ADR-0054).
     /// </summary>
     internal IQueryable<WorkOrder> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
@@ -245,7 +245,7 @@ public sealed class WorkOrderReader(
         var seesAll = seen.IsWholeOrganization;
         var seenIds = seen.FacilityIds ?? [];
         var mine = MembershipsOf(userId);
-        return context.WorkOrders.Where(row => plansAll || plannedIds.Contains(row.FacilityId)
+        return context.WorkOrders.Within(context, userId).Where(row => plansAll || plannedIds.Contains(row.FacilityId)
             || ((seesAll || seenIds.Contains(row.FacilityId))
                 && (mine.Any(id => id == row.AssigneeId)
                     || (row.Status == WorkOrderStatus.Open
@@ -256,8 +256,9 @@ public sealed class WorkOrderReader(
     }
 
     /// <summary>The work that a member's teams and departments hold, whatever its state and whoever does it.</summary>
-    internal IQueryable<WorkOrder> InQueuesOf(Guid membershipId) => context.WorkOrders.Where(row =>
-        context.TeamMembers.Any(member => member.TeamId == row.TeamId && member.MembershipId == membershipId)
+    internal IQueryable<WorkOrder> InQueuesOf(Guid userId, Guid membershipId) => context.WorkOrders
+        .Within(context, userId).Where(row => context.TeamMembers.Any(member =>
+            member.TeamId == row.TeamId && member.MembershipId == membershipId)
         || context.DepartmentMembers.Any(member =>
             member.DepartmentId == row.DepartmentId && member.MembershipId == membershipId));
 
@@ -290,7 +291,7 @@ public sealed class WorkOrderReader(
         if (assignee is not null)
         {
             // Somebody who is no longer a technician here cannot open the work any more. The planner has to see that.
-            var canWork = await rules.TechniciansOf(row.FacilityId).AnyAsync(
+            var canWork = await rules.TechniciansOf(row.FacilityId, row.WorkTypeId).AnyAsync(
                 member => member.Id == assignee.Id, cancellationToken);
             assignee = assignee with { IsActive = canWork };
         }
@@ -320,7 +321,7 @@ public sealed class WorkOrderReader(
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
         var claims = WorkOrderRules.Allows(row.Status, WorkOrderAction.Claim)
             && AssignmentRules.IsTechnician(grants, row.FacilityId)
-            && await InQueuesOf(await MembershipsOf(userId).SingleAsync(cancellationToken))
+            && await InQueuesOf(userId, await MembershipsOf(userId).SingleAsync(cancellationToken))
                 .AnyAsync(work => work.Id == row.Id, cancellationToken);
         var reviews = plans
             && (WorkOrderRules.Allows(row.Status, WorkOrderAction.Close)

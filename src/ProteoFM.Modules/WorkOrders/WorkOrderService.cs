@@ -63,7 +63,8 @@ public sealed class WorkOrderService(
 
             var place = await places.FindAsync(work.FacilityId, work.LocationId, work.AssetId, token);
             await RequireCatalogAsync(work.CategoryId, work.WorkTypeId, current: null, token);
-            await assignments.RequireAsync(assignment, work.FacilityId, token);
+            await context.RequireWorkTypeAsync(active.UserId, work.WorkTypeId, token);
+            await assignments.RequireAsync(assignment, work.FacilityId, work.WorkTypeId, token);
             var procedureVersionId = await versions.ForNewWorkAsync(work.TemplateId, work.Procedure, token);
 
             // Last, because everybody else who needs a number waits from here on.
@@ -119,6 +120,7 @@ public sealed class WorkOrderService(
 
             var place = await places.FindAsync(row, change.LocationId, change.AssetId, token);
             await RequireCatalogAsync(change.CategoryId, change.WorkTypeId, row, token);
+            await context.RequireWorkTypeAsync(active.UserId, change.WorkTypeId, token);
             row.LocationId = place;
             row.AssetId = change.AssetId;
             row.CategoryId = change.CategoryId;

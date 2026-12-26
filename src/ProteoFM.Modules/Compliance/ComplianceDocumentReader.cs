@@ -118,16 +118,15 @@ public sealed class ComplianceDocumentReader(
     /// </summary>
     private IQueryable<ComplianceDocument> Openable(IReadOnlyCollection<Grant> grants, Guid userId, Guid facilityId)
     {
-        if (AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId))
-        {
-            return context.ComplianceDocuments;
-        }
-
+        // A planner opens every document, unless a limit by work type hides something that stands in it.
+        var isFree = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId);
+        var limits = context.WorkTypeGrants.Where(
+            limit => context.Memberships.Any(member => member.Id == limit.MembershipId && member.UserId == userId));
         var seenForms = inspections.Visible(grants, userId);
         var seenFindings = findings.Visible(grants, userId);
         return context.ComplianceDocuments.Where(
-            row => row.FormIds.All(named => seenForms.Any(form => form.Id == named))
-                && row.FindingIds.All(named => seenFindings.Any(finding => finding.Id == named)));
+            row => (isFree && !limits.Any()) || (row.FormIds.All(named => seenForms.Any(form => form.Id == named))
+                && row.FindingIds.All(named => seenFindings.Any(finding => finding.Id == named))));
     }
 
     private async Task<ComplianceDocument> FindAsync(Guid id, CancellationToken cancellationToken) =>

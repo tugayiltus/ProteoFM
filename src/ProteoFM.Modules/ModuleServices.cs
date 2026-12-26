@@ -222,6 +222,7 @@ public static class ModuleServices
             .AddScoped<EscalationService>()
             .AddScoped<SlaClock>()
             .AddScoped<WorkTypeService>()
+            .AddScoped<WorkTypeGrantService>()
             .AddScoped<WorkOrderNumbers>()
             .AddScoped<RequestService>()
             .AddScoped<AssignmentRules>()

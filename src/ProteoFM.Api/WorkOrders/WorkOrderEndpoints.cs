@@ -156,9 +156,9 @@ internal static class WorkOrderEndpoints
 
     private static async Task<Ok<Page<PersonItem>>> ListAssigneesAsync(
         Guid facilityId, HttpContext http, AssignmentService service, CancellationToken cancellationToken,
-        string? search = null, int? page = null, int? pageSize = null) =>
+        Guid? workTypeId = null, string? search = null, int? page = null, int? pageSize = null) =>
         TypedResults.Ok(await service.ListAssigneesAsync(
-            http.GetSession(), facilityId, search, new PageRequest(page, pageSize), cancellationToken));
+            http.GetSession(), facilityId, workTypeId, search, new PageRequest(page, pageSize), cancellationToken));
 
     private static async Task<Ok<WorkOrderDetails>> AssignAsync(
         Guid id, AssignmentChange change, HttpContext http, AssignmentService service,
