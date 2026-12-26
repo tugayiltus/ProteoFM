@@ -87,6 +87,9 @@ answer never says whether the account, the password or the organization was wron
 Side effects: the language changes at once, the audit event `profile.updated` and an outbox event. If somebody else
 has saved in the meantime, nothing is overwritten and the page offers the current version.
 
+- **View:** date format and first day of the week, saved at once and by themselves. They change only how this person sees
+  dates and weeks, never a due time. **API:** `GET` and `PUT /user-preferences`. **Tests:** `dateText.test.ts`,
+  `days.test.ts`, `UserPreferenceTests`.
 - **Phone number:** a part of its own below the form, only when the installation sends text messages (ADR-0034). A number
   with its country gets a code of 6 digits. A message on the page says that a code was sent, also for the next one. The code confirms
   the number, and another number needs another code. Change and remove
@@ -230,6 +233,16 @@ connection shows.
   the last administrator can go afterwards. **Tests:** `members.test.tsx`, `HandoverTests`.
 - **Refused:** removing the last organization administrator or the last emergency administrator.
 - **Tests:** `members.test.tsx`, `members.spec.ts`, `screens.spec.ts`.
+
+## `/admin/permissions` Limits by work type
+
+- **Who:** `ManageMembers` for the whole organization. **API:** `GET /work-type-grants`, `PUT /work-type-grants/{id}` (ADR-0054).
+- **List:** the active members with the kinds of work that each of them sees. Search, work type and "with a limit" stand in
+  the address. Somebody without a limit sees all types.
+- **Change a limit:** one dialog with all kinds of work. A kind that is out of use stays only with whoever has it already.
+  When another person changed the limit meanwhile, saving is refused.
+- **What it narrows:** list, search, counters, files, PDF and export together. It never adds a right.
+- **Tests:** `workTypeLimits.test.tsx`, `members.spec.ts`, `screens.spec.ts`, `WorkTypeGrantTests`.
 
 ## `/admin/departments` and `/admin/teams`
 
@@ -395,6 +408,8 @@ connection shows.
 - **Who:** `ManageSla`, so only an administrator of the organization.
 - **Use:** up to three levels, each with a percentage of the time for closing and the people who hear about it. A site
   can have levels of its own, and they replace those of the organization.
+- **Handover:** a level can also give the work to one team or one person. That happens after the people were told. A site
+  offers only its own teams and the people who may work there, and another scope takes the choice away.
 - **Running work:** keeps the levels that were in force when it began. The screen says so.
 - **Refused:** percentages that do not rise, a level without recipients, and a second set for the same scope.
 - **Tests:** `escalations.test.tsx`, `screens.spec.ts`.
@@ -670,6 +685,16 @@ connection shows.
 - **Who:** the navigation shows it with `ViewWorkOrders`. Planners see the work of their sites, others the work they are part of.
 - **Filters:** search, whose work, state, priority, site, team, and the first and last due day stand in the address
   (`dueFrom`, `dueUntil`). The days count in the time zone of the person. The team filter shows only with `ViewTeams`.
+- **More filters:** stage, source, work type, category, department, asset and person. Their lists are read only when the part
+  is opened, and only with the right to see them.
+- **Week:** seven days with what is due and what was completed. Each number opens its records. It counts for whose work, site,
+  team, person, department, asset, category and type. The first day follows the profile. The week stands in the address (`week`).
+- **Saved filters:** up to 50 for each person, under a name of its own. They can be opened, changed, renamed and deleted, and only
+  their owner sees them. The first and last due day are not kept, because the server keeps the days of a figure only.
+- **Board:** `view=board` shows new, read, started and completed work in columns, with the same filters. A card names priority,
+  place, responsible person, person who entered it, estimate and the time left or late, all in words. "Move" opens the steps
+  that the server allows for this work, the same ones as on its page, for mouse and keyboard alike. There is no drag and drop.
+  Work that waits for approval, was rejected or was cancelled has no column. A column shows the first 25 and leads to the rest.
 - **Coming from a figure:** a link of the dashboard also brings the figure (`measure`), the work type (`type`) and the period
   (`today`, or `from` and `to`, in the time zone of the site). The page names each of them, and each one can be removed.
 - **Left out:** a request that waits for a decision. It stands under Approvals.
@@ -712,7 +737,7 @@ connection shows.
 - **Maintenance records:** one PDF for each approved closing of maintenance work, the newest first. Earlier ones stay. The
   page calls it an internal record. When a record holds forms or findings that the person may not see, the page gives this
   reason instead of the download. A planner asks again for a record that could not be made.
-- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+- **Tests:** `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
@@ -743,6 +768,13 @@ connection shows.
 - **Figures:** each one opens the work orders with the same figure, site and period. What this person may not know at
   the chosen site is left out, not shown as zero. An average of nothing is said in words.
 - **Now:** critical assets do not follow the period, only the site.
+- **The day of the person:** open work of each of the groups, with high and very high priority, and the requests to decide. The
+  groups overlap, so the page adds nothing up. Each figure opens exactly its records (ADR-0054).
+- **By stage:** today and all time stand side by side, and chosen days get a third column. Departments follow the period. Types
+  show what nobody has begun, and what was completed in the last seven days.
+- **Repair time and target:** the target comes from the service policies of the same work. Without data the page says so and
+  calls it neither reached nor missed.
+- **Warnings of critical assets:** "It stands", "Open fault" or "No warning", with the last fault.
 - **Pictures:** the bars of the open work by type stand in a table under their numbers, so nothing is only a picture.
 - **Period changed:** old figures are not shown under a new period.
 - **Tests:** `dashboard.test.tsx`, `period.test.ts`, `reports.spec.ts`, `screens.spec.ts`.

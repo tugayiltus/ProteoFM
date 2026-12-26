@@ -403,6 +403,28 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | The texts of a form carry its language for a screen reader, and those of the interface do not | `gallery.test.tsx` | Written |
 | A precaution that was not taken needs a reason, and nobody checks a pump in a pit without measured air | `ReadyFormAnswerTests.APrecautionThatWasNotTakenNeedsAReason`, `ReadyFormAnswerTests.NobodyChecksThePumpInAPitWithoutMeasuredAir`, `ReadyFormAnswerTests.ThePersonIsToldToCompareTheDate` | Written |
 
+## M10, operation screens and rights
+
+The tests are written and have not run yet. The page for copying a location is not there yet.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M10-T: a narrower right narrows list, search, counters, files, PDF and export together | `WorkTypeGrantTests.ALimitNarrowsEverythingTogether` | Written, not run yet |
+| M10-T: a move on the board uses the present transitions, also with the keyboard only | `board.test.tsx`, `workOrders.spec.ts` | Written, not run yet |
+| M10-E: work in two groups does not raise the total | `WorkOverviewTests.WorkInTwoGroupsCountsOnce` | Written, not run yet |
+| M10-E: priority and delay are not told by colour alone | `board.test.tsx` | Written, not run yet |
+| M10-E: a card opens exactly the records that it counted | `WorkOverviewTests.EachFigureOpensItsRecords`, `dashboard.test.tsx` | Written, not run yet |
+| A11-T: notification after the first hour, handover after the second, once with two workers | `EscalationHandoverTests.TheFirstLevelTellsAndTheSecondHandsOverOnce`, `escalations.test.tsx` | Written, not run yet |
+| A11-T: work finished in between is not handed over | `EscalationHandoverTests.WorkThatWasHandedInStaysWhereItIs` | Written, not run yet |
+| E01-T: each of the 22 labels, corrective work counts once, and a safety incident opens no other module | `WorkLabelTests`, `WorkLabelsTests` | Written, not run yet |
+| E02-T: a look at a list marks nothing as read, and the first reading of the assigned person is recorded once | `WorkListTests.ALookAtTheListMarksNothingAsRead`, `WorkListTests.TheFirstReadingIsRecordedOnce` | Written, not run yet |
+| E03-T: another first day changes the view and leaves the due time | `UserPreferenceTests.AnotherFirstDayLeavesTheDueTimeOfTheSite`, `week.test.ts`, `weekStrip.test.tsx` | Written, not run yet |
+| E03-T: without data a target is not reached | `RepairTargetTests.WithoutDataNoTargetIsReached`, `dashboard.test.tsx` | Written, not run yet |
+| The week shows what is due and what was finished, and a number opens its records | `WorkOverviewTests.TheWeekShowsWhatIsDueAndWhatWasFinished`, `weekStrip.test.tsx` | Written, not run yet |
+| A person keeps, opens, changes and deletes filters, and nobody else sees them | `SavedFilterTests`, `savedFilters.test.tsx`, `workOrders.spec.ts` | Written, not run yet |
+| A location is copied with everything below it under new codes, without labels, assets, work and history | `LocationCopyTests`, `LocationCodesTests` | Written, not run yet |
+| Pages: limits by work type | `workTypeLimits.test.tsx`, `members.spec.ts` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -424,7 +446,7 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Planned |
 | M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Planned |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Planned |
-| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Planned |
+| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Tests are written and not run yet. The page for copying a location is missing |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |
 | WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Planned |
 | G6 (F2) | Physical security | G6-T | Planned |

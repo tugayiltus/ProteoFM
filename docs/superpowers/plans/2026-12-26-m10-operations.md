@@ -35,6 +35,7 @@ a board, with a start page for managers and technicians. The decisions stand in
 | E02-T: the first reading of the assigned person is recorded once | `WorkListTests.TheFirstReadingIsRecordedOnce` |
 | E02-T: several groups do not raise the total | `WorkOverviewTests.WorkInTwoGroupsCountsOnce`, `WorkListTests.WorkOfTwoGroupsIsThereOnce` |
 | E03-T: another first day changes the view and leaves the due time | `UserPreferenceTests.AnotherFirstDayLeavesTheDueTimeOfTheSite`, `week.test.ts` |
+| A location is copied with everything below it and new codes, without labels, assets and history | `LocationCopyTests` |
 | E03-T: without data a target is not reached | `RepairTargetTests.WithoutDataNoTargetIsReached` |
 
 ## Connection points
