@@ -84,6 +84,8 @@ write_secret() {
 setup() {
   mkdir -p "$STATE/certificates"
   chmod 700 "$STATE"
+  # The API reads this folder as another user, also when a restore made it with a closed umask.
+  chmod 755 "$STATE/certificates"
   if [[ ! -f "$settings" ]]; then
     (umask 077 && cp deploy/example.env "$settings")
     echo "Settings: $settings"
