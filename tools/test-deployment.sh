@@ -174,6 +174,8 @@ done
 echo "# A person in a browser"
 check "mail, password, profile" browser_tests journey chromium webkit
 check "a request becomes work" browser_tests work chromium webkit
+# The tests before have used up the attempts to sign in of this minute, and six more people join now.
+sleep 60
 check "work is done, reviewed and opened again" browser_tests field chromium webkit
 check "opening work again leaves its first period of the target as it was" equals 2 "$(database \
   "select count(*) from org.sla_periods first join org.sla_periods second using (tenant_id, work_order_id)
