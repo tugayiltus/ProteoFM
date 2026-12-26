@@ -38,11 +38,16 @@ import {
 } from './workOrders';
 
 const CELL_WIDTH = 140;
+/** Steps that can give the work to another person. */
+const MOVES = new Set([
+  'work_order.assigned', 'work_order.scheduled', 'work_order.booking_moved', 'work_order.handed_over',
+  'work_order.assigned_automatically',
+]);
 
 /** Who had the work and who got it. Whoever took it out of a queue already stands beside it. */
 function Move({ item: { action, fromName, toName } }: { item: WorkOrderHistoryItem }) {
   const { t } = useTranslation();
-  if (action !== 'work_order.assigned' || (!fromName && !toName)) {
+  if (!MOVES.has(action) || (!fromName && !toName)) {
     return null;
   }
 

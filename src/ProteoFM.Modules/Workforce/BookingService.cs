@@ -126,7 +126,7 @@ public sealed class BookingService(
             booking.IsAutomatic = false;
             booking.Version++;
             var move = await GiveAsync(work, change.MembershipId, active.UserId, token);
-            Record("work_order.rescheduled", work, booking, move, active.UserId);
+            Record("work_order.booking_moved", work, booking, move, active.UserId);
             return booking;
         }, cancellationToken);
     }
