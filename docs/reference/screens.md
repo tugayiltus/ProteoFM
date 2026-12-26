@@ -437,7 +437,20 @@ connection shows.
 - **Review:** who may review closes finished work, returns it or opens closed work again. Returning and reopening need a
   reason. The page shows recorded time, files, summary, service target and what the category asks for.
 - **Former technician:** the page says so when the person can no longer do work at the site.
-- **Tests:** `workOrders.test.tsx`, `workOrders.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
+- **Comments:** whoever sees the work reads and writes them, in every state, also on the page of the technician. A comment can
+  mention up to 20 people who see the work. It cannot be changed or removed. When the answer to a comment is missing, the page
+  keeps it and sends it again as the same request.
+- **Promised times:** first response and closing with their targets, the pause and the end of the clock, and what came late.
+- **Escalations:** every level that was reached, and who escalated by hand, with the reason. The button shows only when the
+  server allows it. A reason is required. Planners and administrators of the site are told.
+- **PDF:** whoever sees the work can download it. Sending it by mail shows with `ManageWorkOrders` at the site, to 1 to 10
+  people who see the work. The page says that the mail is on its way, not that it has arrived.
+- **Repetition:** the rule, the next work, and links to the first and the latest work. With `ManageWorkOrders` at the site it is
+  set, changed and stopped. A rule goes by calendar, with a time at the site, or by the closing of the last work. Work that
+  waits for a decision, was rejected or cancelled gets no rule. After a lost connection the page finds out whether a change
+  has arrived.
+- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`,
+  `workOrders.spec.ts`, `workPage.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 

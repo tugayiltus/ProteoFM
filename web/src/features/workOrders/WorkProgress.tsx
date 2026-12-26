@@ -2,6 +2,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
+import { Escalations } from './Escalations';
 import { Times } from './Times';
 import { WorkFiles } from './WorkFiles';
 import type { WorkOrderDetails } from './workOrders';
@@ -22,6 +23,7 @@ function Target({ workOrder: { sla, timeZone } }: { workOrder: WorkOrderDetails 
         {sla.respondedAt && <MetadataListItem label={t('fieldWork.responded')}>{time(sla.respondedAt)}</MetadataListItem>}
         {sla.resolutionDueAt && <MetadataListItem label={t('fieldWork.resolutionDue')}>{time(sla.resolutionDueAt, sla.isResolutionLate)}</MetadataListItem>}
         {sla.pausedAt && <MetadataListItem label={t('fieldWork.paused')}>{time(sla.pausedAt)}</MetadataListItem>}
+        {sla.endedAt && <MetadataListItem label={t('workPage.clockEnded')}>{time(sla.endedAt)}</MetadataListItem>}
       </MetadataList>
     </SettingsGroup>
   );
@@ -76,6 +78,7 @@ export function WorkProgress({ workOrder }: { workOrder: WorkOrderDetails }) {
     <>
       <Outcome workOrder={workOrder} />
       <Target workOrder={workOrder} />
+      <Escalations workOrder={workOrder} />
       <Evidence workOrder={workOrder} />
       <Times workOrder={workOrder} />
       <WorkFiles workOrder={workOrder} />

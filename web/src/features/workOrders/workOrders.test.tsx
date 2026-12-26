@@ -10,7 +10,7 @@ import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
-import { CAN, DRIP, ECE, MEASURED, PUMP_CHECK, WORK_HISTORY, workItem } from '../../../test/workOrders';
+import { CAN, DRIP, ECE, MEASURED, PUMP_CHECK, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/work-orders`;
@@ -29,6 +29,7 @@ const work = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
   [`GET ${ONE}/history`]: () => ({ items: WORK_HISTORY, total: WORK_HISTORY.length }),
   [`GET ${ONE}/time-entries`]: () => ({ items: [], total: 0 }),
   [`GET ${ONE}/files`]: () => ({ items: [], total: 0 }),
+  ...sideRoutes(ONE),
   [`GET ${ORG}/locations/tree`]: () => TREE,
   [`GET ${ORG}/work-types`]: () => ({ items: WORK_TYPES, total: WORK_TYPES.length }),
   [`GET ${ORG}/request-categories`]: () => ({ items: [WATER], total: 1 }),
@@ -326,7 +327,7 @@ test('the page shows the work and its history', async () => {
 test('ended work shows its reason and offers no action', async () => {
   const path = `${ORG}/work-orders/${DRIP.id}`;
   await openApp(`/work-orders/${DRIP.id}`, work({
-    [`GET ${path}`]: () => DRIP, [`GET ${path}/history`]: () => ({ items: [], total: 0 }),
+    ...sideRoutes(path), [`GET ${path}`]: () => DRIP, [`GET ${path}/history`]: () => ({ items: [], total: 0 }),
     [`GET ${path}/time-entries`]: () => ({ items: [], total: 0 }), [`GET ${path}/files`]: () => ({ items: [], total: 0 }), [`GET ${ORG}/files/${DRIP.files[0]?.id}`]: () => ({}),
   }));
   expect(await screen.findByText('The pipe was replaced.')).toBeInTheDocument();
@@ -389,7 +390,7 @@ test('a technician takes work out of the queue', async () => {
   });
   const { user } = await openApp(`/work-orders/${PUMP_CHECK.id}`, server);
   await user.click(await screen.findByRole('button', { name: 'Take this work' }));
-  expect(await screen.findByText(CAN.name)).toBeInTheDocument();
+  expect(await screen.findByText(CAN.name, { selector: 'dd' })).toBeInTheDocument();
   expect(server.sent(`POST ${ONE}/claim`)).toEqual([{ version: 4 }]);
   expect(screen.queryByRole('button', { name: 'Take this work' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Assign the work' })).not.toBeInTheDocument();

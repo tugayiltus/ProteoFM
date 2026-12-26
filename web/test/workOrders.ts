@@ -68,3 +68,36 @@ export const BY_HAND: TimeEntryItem = {
   id: id('e2b3'), kind: 'Manual', personName: 'Ada Yılmaz', startedAt: '2026-12-24T08:00:00Z', endedAt: '2026-12-24T08:20:00Z', minutes: 20,
   note: 'Fetched the filter',
 };
+
+type CommentItem = components['schemas']['CommentItem'];
+type RecurrenceState = components['schemas']['RecurrenceState'];
+
+/** The latest first, as the server sends them. One was written by somebody who has left. */
+export const COMMENTS: CommentItem[] = [
+  { id: id('e2c2'), authorName: 'Can Demir', text: 'The filter is here.\nI bring it at noon.', mentions: ['Ece Arslan'], createdAt: '2026-12-24T12:00:00Z' },
+  { id: id('e2c1'), authorName: null, text: 'The door is locked.', mentions: [], createdAt: '2026-12-24T11:30:00Z' },
+];
+
+/** Work that ran late and that a person escalated after that. */
+export const LATE: Pick<WorkOrderDetails, 'escalations' | 'canEscalate'> = {
+  escalations: [
+    { id: id('e2d1'), level: 1, reason: null, actorName: null, createdAt: '2026-12-24T10:15:00Z' },
+    { id: id('e2d2'), level: null, reason: 'The part is missing.', actorName: 'Can Demir', createdAt: '2026-12-24T11:00:00Z' },
+  ],
+  canEscalate: true,
+};
+
+/** Work that no rule repeats. */
+export const ONCE: RecurrenceState = { sourceId: JOB.id, version: 0, rule: null, nextAt: null, latestId: JOB.id, outcome: null };
+
+/** Every two weeks at half past eight at the site. A later piece of work exists already. */
+export const FORTNIGHTLY: RecurrenceState = {
+  sourceId: JOB.id, version: 3, rule: { mode: 'Calendar', unit: 'Week', every: 2, localMinute: 510, endsOn: '2027-06-30' },
+  nextAt: '2027-01-18T05:30:00Z', latestId: id('e204'), outcome: null,
+};
+
+/** What the page of a work order asks for beside the work, its times and its files. */
+export const sideRoutes = (path: string) => ({
+  [`GET ${path}/comments`]: () => ({ items: COMMENTS, total: COMMENTS.length }),
+  [`GET ${path}/recurrence`]: () => ONCE,
+});

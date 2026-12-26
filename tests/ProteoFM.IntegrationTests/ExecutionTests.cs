@@ -200,9 +200,12 @@ public sealed class ExecutionTests(DatabaseFixture database) : IAsyncLifetime
     {
         await using var count = new NpgsqlCommand(
             "SELECT count(*) FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid))", blocker);
+        // Inside a transaction the list of connections stays as it was first read, so a later connection would be missing.
+        await using var forget = new NpgsqlCommand("SELECT pg_stat_clear_snapshot()", blocker);
         while ((long)(await count.ExecuteScalarAsync(Token))! == 0)
         {
             await Task.Delay(TimeSpan.FromMilliseconds(20), Token);
+            await forget.ExecuteNonQueryAsync(Token);
         }
     }
 

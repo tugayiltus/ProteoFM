@@ -23,7 +23,10 @@ import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
 import { CancelDialog } from './CancelDialog';
 import { ClaimButton } from './ClaimButton';
+import { Comments } from './Comments';
+import { Recurrence } from './Recurrence';
 import { ReviewActions } from './ReviewActions';
+import { WorkPdf } from './WorkPdf';
 import { WorkProgress } from './WorkProgress';
 import { myJobAddress } from './fulfilment';
 import {
@@ -133,7 +136,10 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
         </MetadataList>
       </SettingsGroup>
       <WorkProgress workOrder={workOrder} />
+      <Comments workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
+      <Recurrence workOrder={workOrder} />
+      <WorkPdf workOrder={workOrder} />
       <History id={workOrder.id} />
     </VStack>
   );
