@@ -8,7 +8,8 @@ namespace ProteoFM.Worker;
 
 /// <summary>Delivers events as long as the process runs.</summary>
 internal sealed partial class OutboxWorker(
-    OutboxProcessor processor, TimeProvider clock, IOptions<WorkerOptions> options, ILogger<OutboxWorker> logger)
+    OutboxProcessor processor, TimeProvider clock, IOptions<WorkerOptions> options, IOptions<OutboundOptions> outbound,
+    ILogger<OutboxWorker> logger)
     : BackgroundService
 {
     private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(1);
@@ -16,6 +17,11 @@ internal sealed partial class OutboxWorker(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (outbound.Value.Paused)
+        {
+            LogPaused(logger);
+        }
+
         while (!stoppingToken.IsCancellationRequested)
         {
             var delay = IdleDelay;
@@ -46,6 +52,9 @@ internal sealed partial class OutboxWorker(
             await File.WriteAllTextAsync(path, clock.GetUtcNow().ToString("O"), cancellationToken);
         }
     }
+
+    [LoggerMessage(LogLevel.Warning, "Outbound:Paused is set. Mail waits in the outbox and no identity provider is asked.")]
+    private static partial void LogPaused(ILogger logger);
 
     [LoggerMessage(LogLevel.Error, "The outbox could not be read. Trying again soon.")]
     private static partial void LogOutage(ILogger logger, Exception error);

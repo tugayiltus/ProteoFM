@@ -3,7 +3,9 @@ using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Mail;
 
 namespace ProteoFM.Modules.Platform;
 
@@ -31,7 +33,8 @@ public sealed record OutboxStatus(int Waiting, TimeSpan OldestAge, TimeSpan Lag,
 
 /// <summary>Leases events and hands them to their consumers. Any number of workers can run at once.</summary>
 public sealed partial class OutboxProcessor(
-    IServiceScopeFactory scopes, TimeProvider clock, ILogger<OutboxProcessor> logger)
+    IServiceScopeFactory scopes, TimeProvider clock, IOptions<OutboundOptions> outbound,
+    ILogger<OutboxProcessor> logger)
 {
     public const int MaxAttempts = 8;
     private const int BatchSize = 10;
@@ -39,6 +42,9 @@ public sealed partial class OutboxProcessor(
     private static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan FirstDelay = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan LongestDelay = TimeSpan.FromHours(1);
+
+    // These types stay where they are, with all their attempts.
+    private readonly string[] held = outbound.Value.Paused ? [.. OutboundEvents.Types] : [];
 
     /// <returns>The number of leased events. Zero means that nothing is due.</returns>
     public async Task<int> ProcessBatchAsync(CancellationToken cancellationToken)
@@ -103,6 +109,7 @@ public sealed partial class OutboxProcessor(
                 SELECT id FROM platform.outbox
                 WHERE processed_at IS NULL AND dead_lettered_at IS NULL AND available_at <= {now}
                     AND (leased_until IS NULL OR leased_until <= {now})
+                    AND type <> ALL ({held})
                 ORDER BY available_at, id LIMIT {BatchSize} FOR UPDATE SKIP LOCKED)
             RETURNING *
             """).IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken);
