@@ -52,7 +52,7 @@ public sealed class CleaningFollowUps(ProteoDbContext context, CorrectiveWork co
 
         var authorId = await context.InspectionPrograms.Where(row => row.Id == programId).Select(row => row.CreatedBy)
             .SingleAsync(cancellationToken);
-        if (!await correctiveWork.TryMakeAsync(first, authorId, cancellationToken, present?.WorkOrderId))
+        if (!await correctiveWork.TryMakeAsync(first, authorId, cancellationToken))
         {
             return;
         }

@@ -30,13 +30,8 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
         }
     }
 
-    /// <param name="earlierWorkId">
-    /// The ended work that this one goes on with, for a finding that comes from no work. It gives the category, so that what
-    /// was hidden stays hidden.
-    /// </param>
     /// <returns>False for a sample, and while the organization has no type of work or the facility is out of use.</returns>
-    internal async Task<bool> TryMakeAsync(
-        Finding finding, Guid authorId, CancellationToken cancellationToken, Guid? earlierWorkId = null)
+    internal async Task<bool> TryMakeAsync(Finding finding, Guid authorId, CancellationToken cancellationToken)
     {
         if (await IsSampleAsync(finding, cancellationToken)
             || await FindTypeAsync(cancellationToken) is not { } type
@@ -45,7 +40,7 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
             return false;
         }
 
-        await MakeAsync(finding, type, place, authorId, actorUserId: null, finding.WorkOrderId ?? earlierWorkId, cancellationToken);
+        await MakeAsync(finding, type, place, authorId, actorUserId: null, cancellationToken);
         return true;
     }
 
@@ -70,7 +65,7 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
 
         var type = await FindTypeAsync(cancellationToken) ?? throw FindingRefusals.NoWorkType();
         var place = await FindPlaceAsync(finding, cancellationToken) ?? throw FindingRefusals.WrongTarget("facilityId");
-        await MakeAsync(finding, type, place, userId, userId, finding.WorkOrderId, cancellationToken);
+        await MakeAsync(finding, type, place, userId, userId, cancellationToken);
     }
 
     private static WorkPriority PriorityOf(FindingSeverity severity) => severity switch
@@ -95,12 +90,15 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
     }
 
     private async Task MakeAsync(
-        Finding finding, Guid typeId, WorkPlace place, Guid authorId, Guid? actorUserId, Guid? originId,
+        Finding finding, Guid typeId, WorkPlace place, Guid authorId, Guid? actorUserId,
         CancellationToken cancellationToken)
     {
         var assetId = await context.Assets
             .Where(asset => asset.Id == finding.AssetId && asset.IsActive && asset.FacilityId == finding.FacilityId)
             .Select(asset => (Guid?)asset.Id).SingleOrDefaultAsync(cancellationToken);
+
+        // The work about the same matter gives the category, so that what was hidden stays hidden.
+        var originId = finding.WorkOrderId ?? await context.FindEarlierWorkAsync(finding, cancellationToken);
         var origin = await context.WorkOrders.AsNoTracking()
             .SingleOrDefaultAsync(work => work.Id == originId, cancellationToken);
         await context.ShareCategoryAsync(origin?.CategoryId, cancellationToken);

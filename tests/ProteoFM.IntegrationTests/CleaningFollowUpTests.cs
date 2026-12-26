@@ -159,6 +159,54 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
             "SELECT category_id FROM org.work_orders WHERE id = $1", next.Value));
     }
 
+    /// <summary>While no type of work was in use, a report closed the ended follow-up and nothing came after it.</summary>
+    [Fact]
+    public async Task WorkAfterAClosedFollowUpStaysHidden()
+    {
+        var (program, category, _, _) = await EndedHiddenWorkAsync();
+        await UseWorkTypesAsync(false);
+        await CleanAsync(await StartCleaningAsync(program), 0, isClean: false);
+        Assert.Equal(1L, await CountAsync("work_orders"));
+        await UseWorkTypesAsync(true);
+        Api.Clock.Advance(TimeSpan.FromMinutes(5));
+
+        var round = await StartCleaningAsync(program);
+        await CleanAsync(round, 0, isClean: false);
+
+        Assert.Null(WorkOf(await CleaningAsync(round)));
+        await AssertHiddenAsync(WorkOf(await Walker.ReadAsync($"{CleaningRounds}/{IdOf(round)}"))!.Value, category);
+    }
+
+    [Fact]
+    public async Task WorkThatAPlannerMakesAfterAHiddenFollowUpStaysHidden()
+    {
+        var (_, category, _, later) = await EndedHiddenWorkAsync();
+
+        var made = await Admin.PostAsync($"findings/{later}/create-order", new { });
+
+        Assert.True(made.Status == HttpStatusCode.OK, $"order: {made.Status} {made.Body}");
+        var work = (Guid)(await Organization.ExecuteAsync(
+            "SELECT corrective_work_order_id FROM org.findings WHERE id = $1", later))!;
+        await AssertHiddenAsync(work, category);
+    }
+
+    /// <summary>Every finding of the hidden matter was verified. What is reported after that is another matter.</summary>
+    [Fact]
+    public async Task ANewMatterTakesNoCategoryFromAFinishedOne()
+    {
+        var (program, _, first, later) = await EndedHiddenWorkAsync();
+        await CloseByHandAsync(first);
+        await CloseByHandAsync(later);
+
+        var round = await StartCleaningAsync(program);
+        await CleanAsync(round, 0, isClean: false);
+
+        var work = WorkOf(await CleaningAsync(round));
+        Assert.NotNull(work);
+        Assert.Equal(DBNull.Value, await Organization.ExecuteAsync(
+            "SELECT category_id FROM org.work_orders WHERE id = $1", work.Value));
+    }
+
     /// <summary>One work belongs to one finding, so a later finding of the place is corrected and verified by hand.</summary>
     [Fact]
     public async Task ALaterFindingIsClosedByHandWhileTheWorkGoesOn()
@@ -172,21 +220,7 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
         var before = await ReadFindingAsync(id);
         Assert.True(before.GetProperty("isFollowedElsewhere").GetBoolean());
         Assert.False(before.GetProperty("canCreateOrder").GetBoolean());
-        await StepAsync(Planner, id, "assign", version => new
-        {
-            version,
-            severity = "High",
-            responsibleId = Technician.Member,
-            dueAt = Api.Clock.GetUtcNow().AddDays(3),
-        });
-        await StepAsync(Walker, id, "correct", version => new
-        {
-            version,
-            rootCause = "Nobody wiped it.",
-            correction = "Wiped.",
-            prevention = (string?)null,
-        });
-        await StepAsync(Planner, id, "verify", version => new { version, passed = true, reason = "Looked at it." });
+        await CloseByHandAsync(id);
 
         var closed = await ReadFindingAsync(id);
         Assert.Equal("Closed", TextOf(closed.GetProperty("item"), "state"));
@@ -220,6 +254,50 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
         var answer = await person.PostAsync($"findings/{id}/{step}", createBody(version));
         Assert.True(answer.Status == HttpStatusCode.OK, $"{step}: {answer.Status} {answer.Body}");
     }
+
+    private async Task CloseByHandAsync(Guid id)
+    {
+        await StepAsync(Planner, id, "assign", version => new
+        {
+            version,
+            severity = "Critical",
+            responsibleId = Technician.Member,
+            dueAt = Api.Clock.GetUtcNow().AddDays(3),
+        });
+        await StepAsync(Walker, id, "correct", version => new
+        {
+            version,
+            rootCause = "Nobody wiped it.",
+            correction = "Wiped.",
+            prevention = "Wipe it each day.",
+        });
+        await StepAsync(Planner, id, "verify", version => new { version, passed = true, reason = "Looked at it." });
+    }
+
+    /// <summary>Two findings of one place. The work of the first was moved to a sensitive category and has ended.</summary>
+    private async Task<(Guid Program, Guid Category, Guid First, Guid Later)> EndedHiddenWorkAsync()
+    {
+        var program = (await AddCleaningAsync(places: Places[0])).Id;
+        var round = await StartCleaningAsync(program);
+        var first = await FindingOfAsync(await CleanAsync(round, 0, isClean: false));
+        var work = WorkOf(await CleaningAsync(round))!.Value;
+        var later = await FindingOfAsync(await CleanAsync(await StartCleaningAsync(program), 0, isClean: false));
+        var category = await HideAsync(work);
+        await EndAsync(work);
+        Api.Clock.Advance(TimeSpan.FromMinutes(5));
+        return (program, category, first, later);
+    }
+
+    /// <summary>Neither the planner nor the administrator is in the team of the category.</summary>
+    private async Task AssertHiddenAsync(Guid work, Guid category)
+    {
+        Assert.Equal(category, await Organization.ExecuteAsync("SELECT category_id FROM org.work_orders WHERE id = $1", work));
+        Assert.Equal(HttpStatusCode.NotFound, (await Planner.GetAsync($"work-orders/{work}")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await Walker.GetAsync($"work-orders/{work}")).Status);
+    }
+
+    private Task<object?> UseWorkTypesAsync(bool isActive) => Organization.ExecuteAsync(
+        "UPDATE org.work_types SET is_active = $2 WHERE tenant_id = $1", Organization.Id, isActive);
 
     /// <summary>Puts the work into a category that from now on only the team of the technician handles.</summary>
     /// <returns>The category.</returns>
