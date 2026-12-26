@@ -2,14 +2,15 @@ using System.Data.Common;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Worker;
 
 /// <summary>Looks regularly for records whose time has come.</summary>
 internal sealed partial class SweepWorker(
-    DueSweep sweep, ReminderSweep reminders, RecurrenceSweep recurrences, TimeProvider clock,
-    ILogger<SweepWorker> logger) : BackgroundService
+    DueSweep sweep, ReminderSweep reminders, RecurrenceSweep recurrences, RegistrationMailSweep registrations,
+    TimeProvider clock, ILogger<SweepWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
 
@@ -18,7 +19,8 @@ internal sealed partial class SweepWorker(
         while (!stoppingToken.IsCancellationRequested)
         {
             var count = 0;
-            foreach (var run in (Func<CancellationToken, Task<int>>[])[sweep.RunAsync, reminders.RunAsync, recurrences.RunAsync])
+            foreach (var run in (Func<CancellationToken, Task<int>>[])
+                     [sweep.RunAsync, reminders.RunAsync, recurrences.RunAsync, registrations.RunAsync])
             {
                 try
                 {

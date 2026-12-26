@@ -12,6 +12,7 @@ using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
@@ -56,6 +57,7 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.DefaultLocale).HasMaxLength(Lengths.Locale);
         builder.Property(row => row.TimeZone).HasMaxLength(Lengths.TimeZone);
+        builder.Property(row => row.Sector).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => row.Slug).IsUnique();
     }
@@ -494,6 +496,42 @@ internal sealed class JoiningConfiguration : IEntityTypeConfiguration<JoinLink>,
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class OnboardingConfiguration : IEntityTypeConfiguration<Registration>,
+    IEntityTypeConfiguration<OnboardingSession>, IEntityTypeConfiguration<OnboardingAttempt>
+{
+    public void Configure(EntityTypeBuilder<Registration> builder)
+    {
+        builder.ToTable("registrations", Schemas.Identity);
+        builder.Property(row => row.Email).HasMaxLength(Lengths.Email);
+        builder.Property(row => row.NormalizedEmail).HasMaxLength(Lengths.Email);
+        builder.Property(row => row.Locale).HasMaxLength(Lengths.Locale);
+        builder.Property(row => row.CodeHash).HasMaxLength(Lengths.Hash);
+        builder.HasIndex(row => row.NormalizedEmail).IsUnique();
+        builder.HasIndex(row => row.CodeHash).IsUnique();
+        builder.HasIndex(row => row.NextMailAt).HasFilter("next_mail_at IS NOT NULL");
+        builder.HasIndex(row => row.ExpiresAt);
+    }
+
+    public void Configure(EntityTypeBuilder<OnboardingSession> builder)
+    {
+        builder.ToTable("onboarding_sessions", Schemas.Identity);
+        builder.Property(row => row.KeyHash).HasMaxLength(Lengths.Hash);
+        builder.HasIndex(row => row.KeyHash).IsUnique();
+        builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+
+    public void Configure(EntityTypeBuilder<OnboardingAttempt> builder)
+    {
+        builder.ToTable("onboarding_attempts", Schemas.Identity);
+        builder.Property(row => row.Key).HasMaxLength(Lengths.Key);
+        builder.Property(row => row.RequestHash).HasMaxLength(Lengths.Hash);
+        builder.HasIndex(row => row.TenantId).IsUnique();
+        builder.HasIndex(row => new { row.UserId, row.Key }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

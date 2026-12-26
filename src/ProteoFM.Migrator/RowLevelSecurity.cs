@@ -644,4 +644,76 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT, UPDATE (data, created_id) ON org.import_rows TO proteofm_api;
         GRANT SELECT (tenant_id, batch_id), DELETE ON org.import_rows TO proteofm_worker;
         """;
+
+    public const string Onboarding =
+        """
+        -- Before the address is confirmed there is no person and no organization. The caller knows the address or the code.
+        ALTER TABLE identity.registrations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.registrations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY registration_by_address ON identity.registrations TO proteofm_api
+            USING (normalized_email = nullif(current_setting('app.registration_address', true), ''))
+            WITH CHECK (normalized_email = nullif(current_setting('app.registration_address', true), ''));
+        CREATE POLICY registration_by_code ON identity.registrations FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.registration_code_hash', true), ''), 'hex'));
+        CREATE POLICY worker_mail ON identity.registrations TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL) WITH CHECK (platform.current_tenant_id() IS NULL);
+        GRANT SELECT, INSERT, DELETE ON identity.registrations TO proteofm_api;
+        GRANT SELECT, UPDATE (code_hash, next_mail_at, mail_attempts), DELETE ON identity.registrations TO proteofm_worker;
+
+        -- Only who holds the code from the message learns whether the address has an account.
+        CREATE POLICY registered_user ON identity.users FOR SELECT TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM identity.registrations r
+                WHERE r.normalized_email = users.normalized_user_name
+                AND r.code_hash = decode(nullif(current_setting('app.registration_code_hash', true), ''), 'hex')));
+
+        ALTER TABLE identity.onboarding_sessions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.onboarding_sessions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_onboarding ON identity.onboarding_sessions TO proteofm_api
+            USING (user_id = platform.current_user_id()) WITH CHECK (user_id = platform.current_user_id());
+        CREATE POLICY onboarding_by_key ON identity.onboarding_sessions FOR SELECT TO proteofm_api
+            USING (key_hash = decode(nullif(current_setting('app.onboarding_key_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT, DELETE ON identity.onboarding_sessions TO proteofm_api;
+
+        ALTER TABLE identity.onboarding_attempts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.onboarding_attempts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.onboarding_attempts
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY own_attempts ON identity.onboarding_attempts FOR SELECT TO proteofm_api
+            USING (user_id = platform.current_user_id());
+        -- An organization that has members was opened before. Nobody becomes its administrator with an attempt.
+        CREATE POLICY own_new_attempt ON identity.onboarding_attempts AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (user_id = platform.current_user_id() AND NOT EXISTS (
+                SELECT 1 FROM identity.memberships m WHERE m.tenant_id = onboarding_attempts.tenant_id));
+        GRANT SELECT, INSERT ON identity.onboarding_attempts TO proteofm_api;
+        GRANT INSERT ON platform.tenants TO proteofm_api;
+
+        -- The first administrator of an organization is the person who opened it.
+        DROP POLICY own_new_membership ON identity.memberships;
+        CREATE POLICY own_new_membership ON identity.memberships AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK ((user_id = platform.current_user_id()
+                OR EXISTS (SELECT 1 FROM identity.join_requests r
+                    WHERE r.tenant_id = memberships.tenant_id AND r.user_id = memberships.user_id
+                    AND r.status = 'Pending'))
+                AND (NOT is_emergency_admin OR EXISTS (SELECT 1 FROM identity.onboarding_attempts a
+                    WHERE a.tenant_id = memberships.tenant_id AND a.user_id = memberships.user_id
+                    AND a.user_id = platform.current_user_id())));
+
+        -- A person whose address is confirmed finds the own invitations without the link.
+        CREATE POLICY invitation_by_address ON identity.invitations FOR SELECT TO proteofm_api
+            USING (status = 'Pending'
+                AND normalized_email = nullif(current_setting('app.invited_address', true), ''));
+        """;
+
+    public const string OnboardingDown =
+        """
+        DROP POLICY invitation_by_address ON identity.invitations;
+        DROP POLICY own_new_membership ON identity.memberships;
+        CREATE POLICY own_new_membership ON identity.memberships AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (NOT is_emergency_admin AND (user_id = platform.current_user_id()
+                OR EXISTS (SELECT 1 FROM identity.join_requests r
+                    WHERE r.tenant_id = memberships.tenant_id AND r.user_id = memberships.user_id
+                    AND r.status = 'Pending')));
+        REVOKE INSERT ON platform.tenants FROM proteofm_api;
+        DROP POLICY registered_user ON identity.users;
+        """;
 }

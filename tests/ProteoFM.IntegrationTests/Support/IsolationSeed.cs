@@ -161,6 +161,18 @@ internal static class IsolationSeed
         FROM link
         """,
         $"""
+        WITH opened AS (
+            INSERT INTO identity.onboarding_attempts (tenant_id, id, user_id, key, request_hash, created_at)
+            VALUES ($1, gen_random_uuid(), {Person}, $1::text, sha256('seed'), now() - interval '1 year')),
+        registration AS (
+            INSERT INTO identity.registrations (id, email, normalized_email, locale, code_hash, mail_attempts,
+                created_at, expires_at)
+            VALUES (gen_random_uuid(), $1::text, $1::text, 'en', sha256(gen_random_uuid()::text::bytea), 0, now(),
+                '2099-01-01'))
+        INSERT INTO identity.onboarding_sessions (id, user_id, key_hash, created_at, expires_at)
+        SELECT gen_random_uuid(), {Person}, sha256(gen_random_uuid()::text::bytea), now(), '2099-01-01'
+        """,
+        $"""
         WITH event AS (
             INSERT INTO platform.outbox (tenant_id, id, type, payload, deduplication_key, occurred_at, available_at,
                 attempts, processed_at)

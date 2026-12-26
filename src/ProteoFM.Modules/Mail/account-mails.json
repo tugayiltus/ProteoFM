@@ -27,6 +27,14 @@
     "joinApproved": {
       "subject": "{organization} approved your request",
       "body": "{organization} approved your request to join on ProteoFM. Sign in here:\n\n{link}\n"
+    },
+    "registration": {
+      "subject": "Confirm your e-mail address",
+      "body": "Somebody asked to open an organization on ProteoFM with this address. Open this link to confirm the address and go on:\n\n{link}\n\nThe link works once and for 1 day. If you did not ask for this, ignore this message.\n"
+    },
+    "administrationReceived": {
+      "subject": "You are now an administrator of {organization}",
+      "body": "The administration of {organization} on ProteoFM was handed over to you. You can now manage people, sites and settings. Sign in here:\n\n{link}\n\nIf you did not expect this, talk to the person who managed the organization before.\n"
     }
   },
   "tr": {
@@ -57,6 +65,14 @@
     "joinApproved": {
       "subject": "{organization} isteğinizi onayladı",
       "body": "{organization}, ProteoFM'deki katılma isteğinizi onayladı. Buradan oturum açın:\n\n{link}\n"
+    },
+    "registration": {
+      "subject": "E-posta adresinizi onaylayın",
+      "body": "Bu adresle ProteoFM'de bir kuruluş açmak için bir istek geldi. Adresi onaylayıp devam etmek için bu bağlantıyı açın:\n\n{link}\n\nBağlantı bir kez kullanılabilir ve 1 gün geçerlidir. Bu isteği siz yapmadıysanız bu iletiyi dikkate almayın.\n"
+    },
+    "administrationReceived": {
+      "subject": "Artık {organization} kuruluşunun yöneticisisiniz",
+      "body": "{organization} kuruluşunun ProteoFM'deki yönetimi size devredildi. Artık kişileri, tesisleri ve ayarları yönetebilirsiniz. Buradan oturum açın:\n\n{link}\n\nBunu beklemiyorsanız kuruluşu daha önce yöneten kişiyle görüşün.\n"
     }
   },
   "de": {
@@ -87,6 +103,14 @@
     "joinApproved": {
       "subject": "{organization} hat Ihre Anfrage genehmigt",
       "body": "{organization} hat Ihre Beitrittsanfrage auf ProteoFM genehmigt. Melden Sie sich hier an:\n\n{link}\n"
+    },
+    "registration": {
+      "subject": "Bestätigen Sie Ihre E-Mail-Adresse",
+      "body": "Jemand möchte mit dieser Adresse eine Organisation auf ProteoFM eröffnen. Öffnen Sie diesen Link, um die Adresse zu bestätigen und fortzufahren:\n\n{link}\n\nDer Link funktioniert einmal und 1 Tag lang. Wenn die Anfrage nicht von Ihnen kommt, ignorieren Sie diese Nachricht.\n"
+    },
+    "administrationReceived": {
+      "subject": "Sie verwalten jetzt {organization}",
+      "body": "Die Verwaltung von {organization} auf ProteoFM wurde Ihnen übergeben. Sie können jetzt Personen, Standorte und Einstellungen verwalten. Melden Sie sich hier an:\n\n{link}\n\nWenn Sie das nicht erwartet haben, sprechen Sie mit der Person, die die Organisation vorher verwaltet hat.\n"
     }
   },
   "fr": {
@@ -117,6 +141,14 @@
     "joinApproved": {
       "subject": "{organization} a approuvé votre demande",
       "body": "{organization} a approuvé votre demande d'adhésion sur ProteoFM. Connectez-vous ici :\n\n{link}\n"
+    },
+    "registration": {
+      "subject": "Confirmez votre adresse e-mail",
+      "body": "Quelqu'un souhaite ouvrir une organisation sur ProteoFM avec cette adresse. Ouvrez ce lien pour confirmer l'adresse et continuer :\n\n{link}\n\nLe lien fonctionne une seule fois et pendant 1 jour. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.\n"
+    },
+    "administrationReceived": {
+      "subject": "Vous administrez maintenant {organization}",
+      "body": "L'administration de {organization} sur ProteoFM vous a été transmise. Vous pouvez maintenant gérer les personnes, les sites et les paramètres. Connectez-vous ici :\n\n{link}\n\nSi vous ne vous y attendiez pas, parlez-en à la personne qui administrait l'organisation auparavant.\n"
     }
   },
   "es": {
@@ -147,6 +179,14 @@
     "joinApproved": {
       "subject": "{organization} ha aprobado su solicitud",
       "body": "{organization} ha aprobado su solicitud para unirse en ProteoFM. Inicie sesión aquí:\n\n{link}\n"
+    },
+    "registration": {
+      "subject": "Confirme su dirección de correo electrónico",
+      "body": "Alguien ha pedido abrir una organización en ProteoFM con esta dirección. Abra este enlace para confirmar la dirección y continuar:\n\n{link}\n\nEl enlace funciona una sola vez y durante 1 día. Si no lo ha pedido usted, ignore este mensaje.\n"
+    },
+    "administrationReceived": {
+      "subject": "Ahora administra {organization}",
+      "body": "Se le ha traspasado la administración de {organization} en ProteoFM. Ahora puede gestionar personas, sitios y ajustes. Inicie sesión aquí:\n\n{link}\n\nSi no lo esperaba, hable con la persona que administraba antes la organización.\n"
     }
   }
 }

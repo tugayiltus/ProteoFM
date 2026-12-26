@@ -1,7 +1,9 @@
 using System.Net.Mail;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.Invitations;
@@ -23,10 +25,12 @@ public sealed record InvitationEvent(Guid InvitationId, int Version);
 /// <summary>Invites people, sends an invitation again and takes it back.</summary>
 public sealed class InvitationService(
     ProteoDbContext context, OrganizationAccess access, UserManager<User> users, IdempotencyGuard idempotency,
-    EventRecorder events, TimeProvider clock)
+    EventRecorder events, IOptions<OnboardingOptions> onboarding, TimeProvider clock)
 {
     public const string MailRequestedEvent = "invitation.mail_requested";
     private const string Subject = "invitation";
+    private const string CreatedAction = "invitation.created";
+    private const string ResentAction = "invitation.resent";
     private const string PendingCode = "invitation.pending";
 
     public Task<Page<InvitationItem>> ListAsync(
@@ -81,6 +85,7 @@ public sealed class InvitationService(
 
         var membershipId = await ReadMembershipAsync(active, cancellationToken);
         var now = clock.GetUtcNow();
+        await RequireEarlyQuotaAsync(people.Count, now, cancellationToken);
         var added = new List<Invitation>();
         foreach (var (id, (email, grants)) in people)
         {
@@ -106,7 +111,7 @@ public sealed class InvitationService(
             RequestMail(invitation);
 
             // The address is personal data, so the audit row names the invitation only.
-            events.Audit("invitation.created", Subject, id, active.UserId, new { Grants = grants });
+            events.Audit(CreatedAction, Subject, id, active.UserId, new { Grants = grants });
             added.Add(invitation);
         }
 
@@ -160,12 +165,30 @@ public sealed class InvitationService(
                 throw new RejectedException(RejectionKind.Conflict, "invitation.facility_inactive");
             }
 
+            await RequireEarlyQuotaAsync(1, clock.GetUtcNow(), token);
             invitation.CodeHash = null;
             invitation.ExpiresAt = clock.GetUtcNow() + Invitation.Lifetime;
             invitation.InvitedByMembershipId = await ReadMembershipAsync(active, token);
             RequestMail(invitation);
-            events.Audit("invitation.resent", Subject, id, active.UserId);
+            events.Audit(ResentAction, Subject, id, active.UserId);
         }, cancellationToken);
+
+    /// <summary>
+    /// Limits the messages of an organization that a person has just opened, so that nobody opens one to send mail to
+    /// strangers. The audit rows count every message, and the lock of the organization keeps two requests apart.
+    /// </summary>
+    private async Task RequireEarlyQuotaAsync(int count, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var limits = onboarding.Value;
+        var youngest = now - TimeSpan.FromDays(limits.EarlyDays);
+        if (await context.OnboardingAttempts.AnyAsync(row => row.CreatedAt > youngest, cancellationToken)
+            && await context.AuditEvents.CountAsync(
+                row => row.SubjectType == Subject && (row.Action == CreatedAction || row.Action == ResentAction),
+                cancellationToken) + count > limits.MostEarlyInvitations)
+        {
+            throw new RejectedException(RejectionKind.Conflict, "invitation.early_limit");
+        }
+    }
 
     private static (string Email, HashSet<Grant> Grants) Validate(NewInvitation input)
     {

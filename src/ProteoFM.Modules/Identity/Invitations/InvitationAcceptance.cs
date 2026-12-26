@@ -59,7 +59,23 @@ public sealed class InvitationAcceptance(
         }, cancellationToken);
     }
 
-    private static RejectedException Invalid() => new(RejectionKind.Invalid, "invitation.invalid");
+    /// <summary>Accepts for a person whose confirmed address is known, inside the transaction of the caller.</summary>
+    internal async Task AcceptOwnAsync(
+        Guid tenantId, Guid invitationId, Guid userId, CancellationToken cancellationToken)
+    {
+        await context.LockTenantAsync(tenantId, cancellationToken);
+        var invitation = await context.Invitations.SingleOrDefaultAsync(row => row.Id == invitationId, cancellationToken);
+        if (invitation is null || !IsOpen(invitation))
+        {
+            throw Invalid();
+        }
+
+        await RequireSamePersonAsync(userId, invitation, cancellationToken);
+        await JoinAsync(invitation, userId, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    internal static RejectedException Invalid() => new(RejectionKind.Invalid, "invitation.invalid");
 
     private Task<FoundInvitation> FindAsync(byte[] hash, CancellationToken cancellationToken) =>
         session.LookUpAsync(LookupKey.InvitationCodeHash(hash), async token =>
@@ -73,9 +89,11 @@ public sealed class InvitationAcceptance(
                 .SingleOrDefaultAsync(token) ?? throw Invalid();
         }, cancellationToken);
 
+    private bool IsOpen(Invitation invitation) =>
+        invitation.Status == InvitationStatus.Pending && invitation.ExpiresAt > clock.GetUtcNow();
+
     private bool IsOpen(Invitation invitation, byte[] hash) =>
-        invitation.Status == InvitationStatus.Pending && invitation.ExpiresAt > clock.GetUtcNow()
-        && invitation.CodeHash is { } stored && stored.AsSpan().SequenceEqual(hash);
+        IsOpen(invitation) && invitation.CodeHash is { } stored && stored.AsSpan().SequenceEqual(hash);
 
     /// <summary>A federated account has no user name here, so an equal address never joins two people.</summary>
     private async Task RequireSamePersonAsync(

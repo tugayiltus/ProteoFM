@@ -8,6 +8,7 @@ using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
@@ -90,6 +91,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<JoinProof> JoinProofs => Set<JoinProof>();
 
+    public DbSet<Registration> Registrations => Set<Registration>();
+
+    public DbSet<OnboardingSession> OnboardingSessions => Set<OnboardingSession>();
+
+    public DbSet<OnboardingAttempt> OnboardingAttempts => Set<OnboardingAttempt>();
+
     public DbSet<JoinRequest> JoinRequests => Set<JoinRequest>();
 
     public DbSet<User> Users => Set<User>();
@@ -119,6 +126,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<OutboxDelivery> OutboxDeliveries => Set<OutboxDelivery>();
 
     /// <summary>Reads an account and makes parallel changes to it wait for this transaction.</summary>
+    /// <summary>Lets the running transaction reach the row of the key. The end of the transaction forgets it.</summary>
+    internal Task UseLookupAsync(LookupKey key, CancellationToken cancellationToken) =>
+        Database.ExecuteSqlAsync($"SELECT set_config({key.Setting}, {key.Value}, true)", cancellationToken);
+
     internal async Task<User> LockUserAsync(Guid userId, CancellationToken cancellationToken) =>
         await TryLockUserAsync(userId, cancellationToken)
         ?? throw new InvalidOperationException("The account does not exist.");
@@ -152,6 +163,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<ImportRow>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinLink>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinProof>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<OnboardingAttempt>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);

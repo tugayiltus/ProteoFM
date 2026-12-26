@@ -13,7 +13,8 @@ public sealed record MailText(string Subject, string Body)
 
 public sealed record AccountMailTexts(
     MailText PasswordReset, MailText EmailConfirmation, MailText SecurityChanged, MailText IdentityLinked,
-    MailText Invitation, MailText JoinProof, MailText JoinApproved)
+    MailText Invitation, MailText JoinProof, MailText JoinApproved, MailText Registration,
+    MailText AdministrationReceived)
 {
     public const string LinkPlaceholder = "{link}";
     public const string OrganizationPlaceholder = "{organization}";
