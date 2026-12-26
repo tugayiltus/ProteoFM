@@ -215,7 +215,7 @@ public sealed class CapacityTests(DatabaseFixture database) : ScheduleTestBase(d
             default:
                 using (var browser = await Api.SignInAsync(Organization, email))
                 using (var left = await browser.PostAsync(
-                    "/api/v1/profile/leave", new { password = TestOrganization.Password }))
+                    "/api/v1/profile/leave", new Credentials(TestOrganization.Password, null, null)))
                 {
                     Assert.Equal(HttpStatusCode.NoContent, left.StatusCode);
                 }
