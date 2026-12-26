@@ -27,6 +27,7 @@ internal static class JoinEndpoints
         var join = routes.MapGroup("/join").AllowAnonymous().RequireRateLimiting(SignInRateLimit.PolicyName);
         join.MapPost("/preview", PreviewAsync).WithName("PreviewJoin");
         join.MapPost("/account", RequestProofAsync).WithName("PrepareJoinAccount");
+        join.MapPost("/phone-code", RequestPhoneCodeAsync).WithName("RequestJoinPhoneCode");
         join.MapPost("/request", ApplyAsync).WithName("RequestJoin");
     }
 
@@ -89,6 +90,13 @@ internal static class JoinEndpoints
         JoinAccount input, JoinService join, CancellationToken cancellationToken)
     {
         await join.RequestProofAsync(input, cancellationToken);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<NoContent> RequestPhoneCodeAsync(
+        JoinPhone input, JoinService join, CancellationToken cancellationToken)
+    {
+        await join.RequestPhoneCodeAsync(input, cancellationToken);
         return TypedResults.NoContent();
     }
 

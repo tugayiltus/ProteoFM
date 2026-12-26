@@ -2,21 +2,29 @@ using System.Net.Mail;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.Invitations;
 
+/// <param name="Email">Empty for an invitation by phone whose person has not named an address yet.</param>
 /// <param name="InvitedBy">The name of the person who answers for the invitation.</param>
 public sealed record InvitationItem(
     Guid Id, string Email, InvitationStatus Status, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt,
-    string InvitedBy, int Version, IReadOnlyList<Grant> Grants);
+    string InvitedBy, int Version, IReadOnlyList<Grant> Grants, string? Phone);
 
-/// <param name="Search">A part of the email address.</param>
+/// <param name="ByPhone">Whether this installation can send text messages.</param>
+public sealed record InvitationOptions(bool ByPhone);
+
+/// <param name="Search">A part of the email address or of the phone number.</param>
 /// <param name="Status">Only invitations in this state.</param>
 public sealed record InvitationFilter(string? Search, InvitationStatus? Status);
 
-public sealed record NewInvitation(string Email, IReadOnlyList<Grant> Grants);
+/// <param name="Email">The address, or null for an invitation by phone.</param>
+/// <param name="Grants">The roles that the person gets by accepting.</param>
+/// <param name="Phone">The number with its country instead of an address.</param>
+public sealed record NewInvitation(string? Email, IReadOnlyList<Grant> Grants, string? Phone = null);
 
 /// <summary>Asks the worker to write the message. An older version of the invitation gets no message.</summary>
 public sealed record InvitationEvent(Guid InvitationId, int Version);
@@ -24,9 +32,10 @@ public sealed record InvitationEvent(Guid InvitationId, int Version);
 /// <summary>Invites people, sends an invitation again and takes it back.</summary>
 public sealed class InvitationService(
     ProteoDbContext context, OrganizationAccess access, UserManager<User> users, IdempotencyGuard idempotency,
-    EventRecorder events, EarlyMailLimit earlyMail, TimeProvider clock)
+    EventRecorder events, EarlyMailLimit earlyMail, SmsLimit smsLimit, TimeProvider clock)
 {
     public const string MailRequestedEvent = "invitation.mail_requested";
+    public const string SmsRequestedEvent = "invitation.sms_requested";
     private const string Subject = "invitation";
     private const string PendingCode = "invitation.pending";
 
@@ -43,6 +52,12 @@ public sealed class InvitationService(
             return new Page<InvitationItem>(await DescribeAsync(found, token), await rows.CountAsync(token));
         }, cancellationToken);
     }
+
+    /// <summary>What the form for a new invitation may offer.</summary>
+    public Task<InvitationOptions> ReadOptionsAsync(ActiveSession active, CancellationToken cancellationToken) =>
+        access.ExecuteAsync(
+            active, Permission.AssignRoles, (_, _) => Task.FromResult(new InvitationOptions(smsLimit.IsOn)),
+            cancellationToken);
 
     public Task<InvitationItem> CreateAsync(
         ActiveSession active, NewInvitation input, WriteKey? key, string collection,
@@ -75,7 +90,7 @@ public sealed class InvitationService(
         }
 
         await context.RequireActiveFacilitiesAsync(allGrants, cancellationToken);
-        if ((await FindMembersAsync([.. people.Select(person => person.Input.Email)], cancellationToken)).Count > 0)
+        if ((await FindMembersAsync([.. people.Select(person => person.Input.Email).OfType<string>()], cancellationToken)).Count > 0)
         {
             throw new RejectedException(RejectionKind.Conflict, "invitation.already_member");
         }
@@ -84,14 +99,15 @@ public sealed class InvitationService(
         var now = clock.GetUtcNow();
         await RequireEarlyQuotaAsync(people.Count, cancellationToken);
         var added = new List<Invitation>();
-        foreach (var (id, (email, grants)) in people)
+        foreach (var (id, (email, phone, grants)) in people)
         {
             var invitation = new Invitation
             {
                 Id = id,
                 TenantId = active.TenantId,
                 Email = email,
-                NormalizedEmail = Normalize(email),
+                NormalizedEmail = email is null ? null : Normalize(email),
+                Phone = phone,
                 InvitedByMembershipId = membershipId,
                 CreatedAt = now,
                 ExpiresAt = now + Invitation.Lifetime,
@@ -105,9 +121,15 @@ public sealed class InvitationService(
                 FacilityId = grant.FacilityId,
                 Role = grant.Role,
             }));
-            RequestMail(invitation);
+            if (phone is not null && await context.Invitations.AnyAsync(
+                row => row.Phone == phone && row.Status == InvitationStatus.Pending, cancellationToken))
+            {
+                throw new RejectedException(RejectionKind.Conflict, "invitation.pending");
+            }
 
-            // The address is personal data, so the audit row names the invitation only.
+            await RequestMessageAsync(invitation, active.UserId, cancellationToken);
+
+            // The address or number is personal data, so the audit row names the invitation only.
             events.Audit(EarlyMailLimit.InvitationCreated, Subject, id, active.UserId, new { Grants = grants });
             added.Add(invitation);
         }
@@ -146,11 +168,15 @@ public sealed class InvitationService(
         {
             invitation.Status = InvitationStatus.Revoked;
             invitation.CodeHash = null;
+            invitation.PhoneCodeHash = null;
             events.Audit("invitation.revoked", Subject, id, active.UserId);
             return Task.CompletedTask;
         }, cancellationToken);
 
-    /// <summary>Sends a new code for another full period. The code before stops working at once.</summary>
+    /// <summary>
+    /// Sends a new code for another full period. The code before stops working at once. A person who was invited by phone
+    /// names the email address again.
+    /// </summary>
     public Task<InvitationItem> ResendAsync(
         ActiveSession active, Guid id, int version, WriteKey? key, string collection,
         CancellationToken cancellationToken) =>
@@ -166,7 +192,7 @@ public sealed class InvitationService(
             invitation.CodeHash = null;
             invitation.ExpiresAt = clock.GetUtcNow() + Invitation.Lifetime;
             invitation.InvitedByMembershipId = await ReadMembershipAsync(active, token);
-            RequestMail(invitation);
+            await RequestMessageAsync(invitation, active.UserId, token);
             events.Audit(EarlyMailLimit.InvitationResent, Subject, id, active.UserId);
         }, cancellationToken);
 
@@ -178,17 +204,29 @@ public sealed class InvitationService(
         }
     }
 
-    private static (string Email, HashSet<Grant> Grants) Validate(NewInvitation input)
+    private (string? Email, string? Phone, HashSet<Grant> Grants) Validate(NewInvitation input)
     {
         var email = input.Email?.Trim() ?? string.Empty;
-        var errors = CheckEmail(email);
+        var isByPhone = !string.IsNullOrWhiteSpace(input.Phone);
+        var phone = isByPhone ? PhoneNumbers.Normalize(input.Phone) : null;
+        var errors = isByPhone ? [] : CheckEmail(email);
+        if (isByPhone && (phone is null || email.Length > 0))
+        {
+            errors["phone"] = ["not_supported"];
+        }
+
         if (input.Grants is { Count: 0 })
         {
             errors["grants"] = ["required"];
         }
 
         RejectedException.ThrowIfAny(errors);
-        return (email, GrantRules.Validate(input.Grants));
+        if (isByPhone && !smsLimit.IsOn)
+        {
+            throw PhoneCodes.Unavailable();
+        }
+
+        return (isByPhone ? null : email, phone, GrantRules.Validate(input.Grants));
     }
 
     private static Dictionary<string, string[]> CheckEmail(string email)
@@ -243,7 +281,8 @@ public sealed class InvitationService(
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             var pattern = SearchPattern.Containing(filter.Search);
-            rows = rows.Where(row => EF.Functions.ILike(row.Email, pattern, SearchPattern.Escape));
+            rows = rows.Where(row => EF.Functions.ILike(row.Email!, pattern, SearchPattern.Escape)
+                || EF.Functions.ILike(row.Phone!, pattern, SearchPattern.Escape));
         }
 
         var now = clock.GetUtcNow();
@@ -271,19 +310,48 @@ public sealed class InvitationService(
             .ToDictionaryAsync(row => row.Id, row => row.DisplayName, cancellationToken);
         var now = clock.GetUtcNow();
         return [.. rows.Select(row => new InvitationItem(
-            row.Id, row.Email,
+            row.Id, row.Email ?? string.Empty,
             row.Status == InvitationStatus.Pending && row.ExpiresAt <= now ? InvitationStatus.Expired : row.Status,
             row.CreatedAt, row.ExpiresAt, names[row.InvitedByMembershipId], row.Version,
-            [.. grants[row.Id].OrderBy(grant => grant.Role).ThenBy(grant => grant.FacilityId)]))];
+            [.. grants[row.Id].OrderBy(grant => grant.Role).ThenBy(grant => grant.FacilityId)], row.Phone))];
     }
 
     private Task<Guid> ReadMembershipAsync(ActiveSession active, CancellationToken cancellationToken) =>
         context.Memberships.Where(row => row.UserId == active.UserId).Select(row => row.Id)
             .SingleAsync(cancellationToken);
 
-    private void RequestMail(Invitation invitation) => events.Publish(
-        MailRequestedEvent, $"{invitation.Id}:{invitation.Version}",
-        new InvitationEvent(invitation.Id, invitation.Version));
+    private async Task RequestMessageAsync(Invitation invitation, Guid actorId, CancellationToken cancellationToken)
+    {
+        if (invitation.Phone is { } phone)
+        {
+            if (!smsLimit.IsOn)
+            {
+                throw PhoneCodes.Unavailable();
+            }
+
+            var latest = clock.GetUtcNow() - SmsLimit.Interval;
+            if (await context.AuditEvents.AnyAsync(
+                row => row.Action == SmsLimit.InvitationRequested && row.SubjectId == invitation.Id
+                    && row.OccurredAt > latest, cancellationToken))
+            {
+                throw PhoneCodes.TooSoon();
+            }
+
+            if (!await smsLimit.HasRoomAsync(phone, cancellationToken))
+            {
+                throw PhoneCodes.Limited();
+            }
+
+            invitation.Email = null;
+            invitation.NormalizedEmail = null;
+            invitation.PhoneCodeHash = null;
+            events.Audit(SmsLimit.InvitationRequested, Subject, invitation.Id, actorId);
+        }
+
+        events.Publish(
+            invitation.Phone is null ? MailRequestedEvent : SmsRequestedEvent, $"{invitation.Id}:{invitation.Version}",
+            new InvitationEvent(invitation.Id, invitation.Version));
+    }
 
     private async Task<InvitationItem> SaveAsync(
         Invitation invitation, WriteKey? key, string collection, CancellationToken cancellationToken)

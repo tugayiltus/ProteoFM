@@ -2,6 +2,7 @@ using System.Net.Mail;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Platform;
 
@@ -13,7 +14,8 @@ public sealed record JoinCode(string Code);
 /// <param name="Organization">The name of the organization.</param>
 /// <param name="Facility">The name of the site.</param>
 /// <param name="HasAccount">Whether the proven address has an account. Null for a code that proves no address.</param>
-public sealed record JoinPreview(string Organization, string Facility, bool? HasAccount);
+/// <param name="OffersPhone">Whether a guest may confirm a phone number too.</param>
+public sealed record JoinPreview(string Organization, string Facility, bool? HasAccount, bool OffersPhone);
 
 /// <param name="Code">The secret from the link.</param>
 /// <param name="Email">The address that the message goes to.</param>
@@ -24,7 +26,16 @@ public sealed record JoinAccount(string Code, string Email, string? Language = n
 /// <param name="DisplayName">The name of a person without an account.</param>
 /// <param name="Password">The password of a person without an account. An existing account keeps its own.</param>
 /// <param name="Language">The choice of a person without an account. An existing account keeps its own.</param>
-public sealed record JoinApplication(string Code, string? DisplayName, string? Password, string? Language = null);
+/// <param name="Phone">A phone number of a guest, or null. The administrators see it with the request.</param>
+/// <param name="PhoneCode">The code that went to the number.</param>
+public sealed record JoinApplication(
+    string Code, string? DisplayName, string? Password, string? Language = null, string? Phone = null,
+    string? PhoneCode = null);
+
+/// <param name="Code">The secret from the message that proved the address.</param>
+/// <param name="Phone">The number with its country, in any usual spelling.</param>
+/// <param name="Language">The language of the page. Null means that of the organization.</param>
+public sealed record JoinPhone(string Code, string Phone, string? Language = null);
 
 /// <summary>Asks the worker to write the message. A proof that was replaced meanwhile gets none.</summary>
 /// <param name="ProofId">The proof.</param>
@@ -37,7 +48,7 @@ public sealed record JoinProofEvent(Guid ProofId, string? Language = null);
 /// </summary>
 public sealed class JoinService(
     ProteoDbContext context, ITenantSession session, UserManager<User> users, NewAccounts accounts,
-    EventRecorder events, EarlyMailLimit earlyMail, TimeProvider clock)
+    EventRecorder events, EarlyMailLimit earlyMail, PhoneCodes phoneCodes, SmsLimit smsLimit, TimeProvider clock)
 {
     public const string ProofRequestedEvent = "join.proof_requested";
 
@@ -50,7 +61,8 @@ public sealed class JoinService(
             var organization = await context.Tenants.Select(row => row.Name).SingleAsync(token);
             var facility = await context.Facilities.Where(row => row.Id == link.FacilityId).Select(row => row.Name)
                 .SingleAsync(token);
-            return new JoinPreview(organization, facility, found.ProofId is null ? null : found.AccountId is not null);
+            return new JoinPreview(
+                organization, facility, found.ProofId is null ? null : found.AccountId is not null, smsLimit.IsOn);
         }, cancellationToken);
     }
 
@@ -106,6 +118,44 @@ public sealed class JoinService(
         }, cancellationToken);
     }
 
+    /// <summary>
+    /// Sends a code to the number of a guest whose address is proven. The answer tells about the own requests only, not
+    /// about those of others for the same number, link or organization.
+    /// </summary>
+    public async Task RequestPhoneCodeAsync(JoinPhone input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        phoneCodes.RequireOn();
+        var phone = PhoneNumbers.Read("phone", input.Phone);
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckOptionalLanguage("language", input.Language);
+        RejectedException.ThrowIfAny(errors);
+        var found = await FindAsync(input.Code, cancellationToken);
+        if (found.ProofId is not { } proofId)
+        {
+            throw Invalid();
+        }
+
+        await session.ExecuteAsync(new TenantScope(found.TenantId, null), async token =>
+        {
+            await context.LockTenantAsync(found.TenantId, token);
+            var link = await ReadOpenLinkAsync(found, token);
+            var result = await phoneCodes.RequestAsync(found.TenantId, proofId, link.Id, phone, input.Language, token);
+            if (result == PhoneCodeResult.TooSoon)
+            {
+                throw PhoneCodes.TooSoon();
+            }
+
+            if (result == PhoneCodeResult.TooOften)
+            {
+                throw PhoneCodes.Limited();
+            }
+
+            await context.SaveChangesAsync(token);
+            return true;
+        }, cancellationToken);
+    }
+
     /// <summary>A proven address names the person. Without one, the session does.</summary>
     public async Task ApplyAsync(JoinApplication input, ActiveSession? active, CancellationToken cancellationToken)
     {
@@ -117,9 +167,15 @@ public sealed class JoinService(
             active?.RequireVouchedFor(found.TenantId);
         }
 
+        var phone = string.IsNullOrWhiteSpace(input.Phone) ? null : PhoneNumbers.Read("phone", input.Phone);
+        if (phone is not null && !isProven)
+        {
+            throw Invalid();
+        }
+
         var known = isProven ? found.AccountId : active?.UserId;
         var userId = known ?? Guid.CreateVersion7();
-        await session.ExecuteAsync(new TenantScope(found.TenantId, userId), async token =>
+        var isFiled = await session.ExecuteAsync(new TenantScope(found.TenantId, userId), async token =>
         {
             await context.LockTenantAsync(found.TenantId, token);
             var link = await ReadOpenLinkAsync(found, token);
@@ -128,8 +184,16 @@ public sealed class JoinService(
                 throw new RejectedException(RejectionKind.Conflict, "join.address_required");
             }
 
+            if (phone is not null
+                && !await phoneCodes.ConfirmAsync(found.ProofId!.Value, phone, input.PhoneCode, token))
+            {
+                // The wrong code has to count, so this transaction ends well and the refusal comes after it.
+                await context.SaveChangesAsync(token);
+                return false;
+            }
+
             var person = known is null
-                ? await CreateAccountAsync(userId, found, input, token)
+                ? await CreateAccountAsync(userId, found, input, phone, token)
                 : await context.Users.AsNoTracking().SingleAsync(row => row.Id == userId, token);
             await RequireNewcomerAsync(userId, token);
             if (isProven)
@@ -147,6 +211,7 @@ public sealed class JoinService(
                 Role = link.Role,
                 Email = person.Email!,
                 DisplayName = person.DisplayName,
+                Phone = phone,
                 CreatedAt = clock.GetUtcNow(),
             };
             link.Uses++;
@@ -155,6 +220,10 @@ public sealed class JoinService(
             await context.SaveForOpenAccountAsync("join.closed", token);
             return true;
         }, cancellationToken);
+        if (!isFiled)
+        {
+            throw PhoneCodes.Invalid();
+        }
     }
 
     private static RejectedException Invalid() => new(RejectionKind.Invalid, "join.invalid");
@@ -206,12 +275,12 @@ public sealed class JoinService(
     }
 
     private async Task<User> CreateAccountAsync(
-        Guid userId, FoundCode found, JoinApplication input, CancellationToken cancellationToken)
+        Guid userId, FoundCode found, JoinApplication input, string? phone, CancellationToken cancellationToken)
     {
         var email = await context.JoinProofs.Where(row => row.Id == found.ProofId).Select(row => row.Email)
             .SingleAsync(cancellationToken);
         return await accounts.CreateAsync(
-            userId, email, input.DisplayName, input.Password, "version.conflict", input.Language);
+            userId, email, input.DisplayName, input.Password, "version.conflict", input.Language, phone);
     }
 
     private async Task RequireNewcomerAsync(Guid userId, CancellationToken cancellationToken)

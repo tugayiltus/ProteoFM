@@ -10,6 +10,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
+using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
@@ -39,6 +40,7 @@ internal static class Lengths
     public const int Domain = 253;
     public const int Authority = 500;
     public const int Hash = 32;
+    public const int Phone = PhoneNumbers.LongestNumber;
     public const int Error = 1000;
     public const int Reason = 1000;
     public const int Comment = 2000;
@@ -431,7 +433,12 @@ internal sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitat
         builder.ToTable("invitations", Schemas.Identity, table =>
         {
             table.HasCheckConstraint("ck_invitations_status", "status IN ('Pending', 'Accepted', 'Revoked')");
-            table.HasCheckConstraint("ck_invitations_code", "status = 'Pending' OR code_hash IS NULL");
+            table.HasCheckConstraint(
+                "ck_invitations_code", "status = 'Pending' OR (code_hash IS NULL AND phone_code_hash IS NULL)");
+            table.HasCheckConstraint(
+                "ck_invitations_receiver",
+                "(email IS NOT NULL OR phone IS NOT NULL) AND (email IS NULL) = (normalized_email IS NULL)");
+            table.HasCheckConstraint("ck_invitations_phone", $"phone ~ '{PhoneNumbers.Pattern}'");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Email).HasMaxLength(Lengths.Email);
@@ -442,6 +449,10 @@ internal sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitat
         builder.HasIndex(row => row.CodeHash).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.NormalizedEmail }).IsUnique()
             .HasFilter("status = 'Pending'");
+        builder.Property(row => row.Phone).HasMaxLength(Lengths.Phone);
+        builder.Property(row => row.PhoneCodeHash).HasMaxLength(Lengths.Hash);
+        builder.HasIndex(row => row.PhoneCodeHash).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.Phone }).IsUnique().HasFilter("status = 'Pending'");
         builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.InvitedByMembershipId })
@@ -509,11 +520,13 @@ internal sealed class JoiningConfiguration : IEntityTypeConfiguration<JoinLink>,
         {
             table.HasCheckConstraint("ck_join_requests_role", RoleCheck);
             table.HasCheckConstraint("ck_join_requests_status", "status IN ('Pending', 'Approved', 'Rejected', 'Withdrawn')");
+            table.HasCheckConstraint("ck_join_requests_phone", $"phone ~ '{PhoneNumbers.Pattern}'");
         });
         builder.Property(row => row.Role).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Email).HasMaxLength(Lengths.Email);
         builder.Property(row => row.DisplayName).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Phone).HasMaxLength(Lengths.Phone);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.UserId }).IsUnique().HasFilter("status = 'Pending'");
         builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
@@ -521,6 +534,30 @@ internal sealed class JoiningConfiguration : IEntityTypeConfiguration<JoinLink>,
         builder.HasOne<JoinLink>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.JoinLinkId })
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class PhoneCodeConfiguration : IEntityTypeConfiguration<PhoneCode>
+{
+    // The key of 32 bytes together with what the encryption adds.
+    private const int LongestKey = 500;
+
+    public void Configure(EntityTypeBuilder<PhoneCode> builder)
+    {
+        builder.ToTable("phone_codes", Schemas.Identity, table =>
+        {
+            table.HasCheckConstraint("ck_phone_codes_phone", $"phone ~ '{PhoneNumbers.Pattern}'");
+            table.HasCheckConstraint("ck_phone_codes_tries", $"tries BETWEEN 0 AND {PhoneCode.MostTries}");
+            table.HasCheckConstraint("ck_phone_codes_used", "used_at IS NULL OR (code_hash IS NULL AND code_key IS NULL)");
+        });
+        builder.Property(row => row.Phone).HasMaxLength(Lengths.Phone);
+        builder.Property(row => row.CodeHash).HasMaxLength(Lengths.Hash);
+        builder.Property(row => row.CodeKey).HasMaxLength(LongestKey);
+        builder.HasIndex(row => new { row.TenantId, row.SubjectId, row.CreatedAt });
+        builder.HasIndex(row => new { row.TenantId, row.Phone, row.CreatedAt });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<JoinLink>().WithMany().HasForeignKey(row => new { row.TenantId, row.JoinLinkId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -48,6 +48,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// </summary>
     private static readonly string[] Unchecked =
     [
+        "identity.phone_codes.subject_id", // A person or a proof, which is deleted earlier. It is only compared.
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.
@@ -85,6 +86,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             decode(nullif(current_setting('app.invitation_code_hash', true), ''), 'hex'));
         CREATE POLICY invitation_by_address ON identity.invitations FOR SELECT TO proteofm_api USING (status =
             'Pending' AND normalized_email = nullif(current_setting('app.invited_address', true), ''));
+        CREATE POLICY invitation_by_phone_code ON identity.invitations FOR SELECT TO proteofm_api USING (phone_code_hash =
+            decode(nullif(current_setting('app.invitation_phone_code_hash', true), ''), 'hex'));
         CREATE POLICY join_link_by_code ON identity.join_links FOR SELECT TO proteofm_api USING (code_hash =
             decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex'));
         CREATE POLICY join_proof_by_code ON identity.join_proofs FOR SELECT TO proteofm_api USING (code_hash =

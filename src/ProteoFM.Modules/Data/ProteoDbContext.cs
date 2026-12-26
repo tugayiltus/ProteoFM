@@ -5,6 +5,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
@@ -94,6 +95,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<JoinProof> JoinProofs => Set<JoinProof>();
 
+    public DbSet<PhoneCode> PhoneCodes => Set<PhoneCode>();
+
     public DbSet<Registration> Registrations => Set<Registration>();
 
     public DbSet<OnboardingSession> OnboardingSessions => Set<OnboardingSession>();
@@ -168,6 +171,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<ImportRow>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinLink>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinProof>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PhoneCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<OnboardingAttempt>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PersonalDataRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinRequest>().HasQueryFilter(row => row.TenantId == TenantId);

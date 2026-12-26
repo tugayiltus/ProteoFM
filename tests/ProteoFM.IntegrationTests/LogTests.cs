@@ -52,13 +52,23 @@ public sealed class LogTests(DatabaseFixture database) : IDisposable
         const string Search = "searched-person";
         const string FileName = "private-plan";
         const string Broken = "unfinished-text";
+        const string Phone = "+12025550187";
+        const string PhoneCode = "typed-phone-code";
 
         await SendAsync("/api/v1/auth/local/sign-in", new { organization = organization.Slug, email = organization.AdminEmail, password = Typed });
         await SendAsync("/api/v1/auth/password/forgot", new { organization = organization.Slug, email = organization.AdminEmail });
         await SendAsync("/api/v1/auth/password/reset", new { organization = organization.Slug, userId = Guid.NewGuid(), token = Link, newPassword = Typed });
         await SendAsync("/api/v1/invitations/accept", new { code = Invitation, displayName = Search, password = Typed });
         await SendAsync("/api/v1/auth/local/sign-in", new StringContent($"{{\"email\":\"{Broken}", Encoding.UTF8, "application/json"));
+        await SendAsync("/api/v1/invitations/address", new { code = Invitation, email = organization.AdminEmail });
+        await SendAsync("/api/v1/join/phone-code", new { code = Invitation, phone = Phone });
+        await SendAsync("/api/v1/join/request", new { code = Invitation, phone = Phone, phoneCode = PhoneCode });
         visitor.SessionKey = browser.SessionKey;
+        await SendAsync("/api/v1/profile/phone/confirm", new { code = PhoneCode });
+        await SendAsync($"{root}/invitations", new { phone = Phone, grants = Array.Empty<object>() });
+        using var numbered = databaseAnswers
+            ? await visitor.PutAsync("/api/v1/profile/phone", new { phone = Phone })
+            : await visitor.PostWithoutTokenAsync("/api/v1/profile/phone/confirm", new { code = Phone });
         using var picture = new ByteArrayContent([1, 2, 3]);
         var upload = $"{root}/assets/{Guid.NewGuid()}/files?name={FileName}.pdf";
         using var uploaded = databaseAnswers
@@ -73,6 +83,7 @@ public sealed class LogTests(DatabaseFixture database) : IDisposable
         string[] secrets =
         [
             Typed, TestOrganization.Password, Link, Invitation, Search, FileName, Broken, organization.AdminEmail,
+            Phone.TrimStart('+'), PhoneCode,
             browser.SessionKey!,
         ];
         Assert.All(secrets, secret =>

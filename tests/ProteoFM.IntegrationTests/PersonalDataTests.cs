@@ -304,6 +304,22 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "INSERT INTO identity.invitations (tenant_id, id, email, normalized_email, status, "
             + "invited_by_membership_id, created_at, expires_at, version) SELECT $1, gen_random_uuid(), $2, upper($2), "
             + "'Accepted', id, now(), now(), 1 FROM admin", left.Id, email);
+        const string Phone = "+12025550142";
+        const string PhoneRows =
+            "SELECT (SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND phone = $2) "
+            + "+ (SELECT count(*) FROM identity.phone_codes WHERE tenant_id = $1 AND phone = $2)";
+        await left.ExecuteAsync(
+            "UPDATE identity.users SET phone_number = $1, phone_number_confirmed = true WHERE email = $2", Phone, email);
+        foreach (var organization in new[] { left, right })
+        {
+            await organization.ExecuteAsync(
+                "WITH code AS (INSERT INTO identity.phone_codes (tenant_id, id, subject_id, phone, tries, created_at, "
+                + "expires_at) VALUES ($1, gen_random_uuid(), gen_random_uuid(), $2, 0, now(), now())) "
+                + "INSERT INTO identity.invitations (tenant_id, id, phone, status, invited_by_membership_id, created_at, "
+                + "expires_at, version) SELECT $1, gen_random_uuid(), $2, 'Pending', id, now(), now(), 1 "
+                + "FROM identity.memberships WHERE tenant_id = $1 AND is_emergency_admin", organization.Id, Phone);
+        }
+
         var work = await CreateWorkAsync(member);
         var comment = await new OrganizationClient(person, left).PostAsync(
             $"work-orders/{work}/comments", new { text = "The seal is worn.", mentions = Array.Empty<Guid>() });
@@ -328,6 +344,9 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         Assert.Equal(0L, await left.ExecuteAsync(
             "SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND (email = $2 OR normalized_email = upper($2))",
             left.Id, email));
+        Assert.Equal([0L, 2L], [
+            await left.ExecuteAsync(PhoneRows, left.Id, Phone), await right.ExecuteAsync(PhoneRows, right.Id, Phone)]);
+        Assert.Equal(Phone, await right.ExecuteAsync("SELECT phone_number FROM identity.users WHERE email = $1", email));
         Assert.True((long)(await left.ExecuteAsync(
             "SELECT count(*) FROM platform.audit_events WHERE tenant_id = $1 AND actor_user_id = $2",
             left.Id, userId!))! > (long)audit!);

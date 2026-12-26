@@ -785,6 +785,67 @@ internal static class RowLevelSecurity
         ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
         """;
 
+    public const string PhoneNumbers =
+        """
+        -- The number is personal data. The API counts the tries and uses a code up, the worker creates it.
+        ALTER TABLE identity.phone_codes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.phone_codes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.phone_codes
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (tries, used_at, code_hash, code_key), DELETE ON identity.phone_codes TO proteofm_api;
+        GRANT SELECT, UPDATE (code_hash, code_key) ON identity.phone_codes TO proteofm_worker;
+
+        -- The code of a text message finds its invitation only. It does not open the account of an address.
+        CREATE POLICY invitation_by_phone_code ON identity.invitations FOR SELECT TO proteofm_api
+            USING (phone_code_hash = decode(nullif(current_setting('app.invitation_phone_code_hash', true), ''), 'hex'));
+        GRANT UPDATE (phone_code_hash) ON identity.invitations TO proteofm_worker;
+        GRANT UPDATE (phone) ON identity.join_requests TO proteofm_api;
+
+        -- Only a confirmed number counts, because anybody can type the number of somebody else.
+        CREATE OR REPLACE VIEW identity.member_profiles WITH (security_barrier) AS
+            SELECT m.tenant_id, u.id AS user_id,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.display_name
+                    ELSE '#' || right(m.id::text, 8) END::character varying(200) AS display_name,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.email END::character varying(200) AS email,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.normalized_user_name
+                    END::character varying(200) AS normalized_user_name,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.locale END::character varying(10) AS locale,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.time_zone END::character varying(64) AS time_zone,
+                u.closed_at IS NOT NULL AS is_closed, m.personal_data_cleared_at IS NOT NULL AS is_cleared,
+                u.cleared_at IS NOT NULL AS is_account_cleared,
+                CASE WHEN m.personal_data_cleared_at IS NULL AND u.phone_number_confirmed THEN u.phone_number
+                    END::character varying(16) AS phone_number
+            FROM identity.users u JOIN identity.memberships m ON m.user_id = u.id
+            WHERE m.tenant_id = platform.current_tenant_id();
+        """;
+
+    public const string PhoneNumbersDown =
+        """
+        DROP VIEW identity.member_profiles;
+        CREATE VIEW identity.member_profiles WITH (security_barrier) AS
+            SELECT m.tenant_id, u.id AS user_id,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.display_name
+                    ELSE '#' || right(m.id::text, 8) END::character varying(200) AS display_name,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.email END::character varying(200) AS email,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.normalized_user_name
+                    END::character varying(200) AS normalized_user_name,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.locale END::character varying(10) AS locale,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.time_zone END::character varying(64) AS time_zone,
+                u.closed_at IS NOT NULL AS is_closed, m.personal_data_cleared_at IS NOT NULL AS is_cleared,
+                u.cleared_at IS NOT NULL AS is_account_cleared
+            FROM identity.users u JOIN identity.memberships m ON m.user_id = u.id
+            WHERE m.tenant_id = platform.current_tenant_id();
+        GRANT SELECT ON identity.member_profiles TO proteofm_api, proteofm_worker;
+        DROP POLICY invitation_by_phone_code ON identity.invitations;
+        -- The earlier version needs an address for each invitation. The owner sees the rows only without the forced policies.
+        ALTER TABLE identity.invitations NO FORCE ROW LEVEL SECURITY;
+        UPDATE identity.invitations
+            SET email = id || '@phone.invalid', normalized_email = upper(id || '@phone.invalid'), code_hash = NULL,
+                phone_code_hash = NULL, status = CASE status WHEN 'Pending' THEN 'Revoked' ELSE status END
+            WHERE email IS NULL;
+        ALTER TABLE identity.invitations FORCE ROW LEVEL SECURITY;
+        """;
+
     /// <summary>
     /// The counts and the content hashes of a file never change. The worker finds open batches of every organization by
     /// their age, marks them as expired and removes their rows. It cannot read the values of a row.
