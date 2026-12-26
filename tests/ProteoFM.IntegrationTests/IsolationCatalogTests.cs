@@ -1,0 +1,438 @@
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Migrator;
+using ProteoFM.Modules.Data;
+
+namespace ProteoFM.IntegrationTests;
+
+/// <summary>Takes the tables from the catalog of the database, so that a new table is covered by itself.</summary>
+public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLifetime
+{
+    private const string Api = "proteofm_api";
+    private const string Worker = "proteofm_worker";
+    private const string OwnSchemas = "n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'";
+
+    /// <summary>What the worker looks over while no organization is chosen: waiting events, due work, periods and rules.</summary>
+    private static readonly string[] Discovery =
+        ["org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox"];
+
+    /// <summary>The API reaches only the rows of the signed-in person there. The general rule holds for the worker.</summary>
+    private static readonly string[] Personal = ["org.notification_preferences", "org.notifications"];
+
+    /// <summary>The tables without a tenant_id. Each has a reason; every other table belongs to organizations.</summary>
+    private static readonly string[] Shared =
+    [
+        "identity.user_claims", // Belongs to a person, who can be in several organizations.
+        "identity.user_logins", // The same.
+        "identity.user_tokens", // The same.
+        "identity.users", // The same.
+        MigrationHistory,
+        "platform.tenants", // The organizations themselves. Their own id takes the place of the tenant_id.
+    ];
+
+    /// <summary>
+    /// Identifiers of organization tables that no foreign key checks, with the reason. The database cannot refuse a
+    /// wrong one, so none of them may open anything: the application only shows them or compares them.
+    /// </summary>
+    private static readonly string[] Unchecked =
+    [
+        "org.escalations.actor_user_id", // History. It outlives the person.
+        "org.files.created_by", // The same.
+        "org.notification_preferences.user_id", // The person. The rows open only for that person.
+        "org.notifications.actor_id", // History. Only the name is shown, and only of a member.
+        "org.notifications.user_id", // The person. The rows open only for that person.
+        "org.time_entries.user_id", // History.
+        "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
+        "org.work_order_comments.author_id", // History.
+        "org.work_order_comments.mentioned_ids", // Checked when the comment is written. Only the notifications use them.
+        "org.work_order_recurrences.created_by", // History.
+        "org.work_orders.created_by", // History.
+        "org.work_orders.submitted_by", // History.
+        "platform.audit_events.actor_user_id", // History.
+        "platform.audit_events.subject_id", // Names records of every kind, also deleted ones.
+        "platform.idempotency_records.user_id", // Lives for a short time.
+        "platform.outbox.lease_id", // A random mark of the worker, not a record.
+    ];
+
+    /// <summary>Has names of migrations only. The API and the worker have no right on its schema.</summary>
+    private const string MigrationHistory = "migrations.schema_migrations";
+
+    /// <summary>
+    /// Every policy besides tenant_rows. One that opens rows of other organizations needs a person, a code or an
+    /// identifier that the caller has chosen; one for the worker holds only while no organization is chosen, or inside
+    /// the chosen one. A new policy is added here only after a look at that.
+    /// </summary>
+    private const string FurtherPolicies =
+        """
+        CREATE POLICY provider_by_id ON identity.auth_providers FOR SELECT TO proteofm_api USING (id =
+            nullif(current_setting('app.provider_id', true), '')::uuid);
+        CREATE POLICY invitation_by_code ON identity.invitations FOR SELECT TO proteofm_api USING (code_hash =
+            decode(nullif(current_setting('app.invitation_code_hash', true), ''), 'hex'));
+        CREATE POLICY join_link_by_code ON identity.join_links FOR SELECT TO proteofm_api USING (code_hash =
+            decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex'));
+        CREATE POLICY join_proof_by_code ON identity.join_proofs FOR SELECT TO proteofm_api USING (code_hash =
+            decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex'));
+        CREATE POLICY own_new_request ON identity.join_requests AS RESTRICTIVE FOR INSERT TO proteofm_api WITH
+            CHECK (user_id = platform.current_user_id() AND status = 'Pending');
+        CREATE POLICY own_memberships ON identity.memberships FOR SELECT USING (user_id =
+            platform.current_user_id());
+        CREATE POLICY own_new_membership ON identity.memberships AS RESTRICTIVE FOR INSERT TO proteofm_api WITH
+            CHECK (NOT is_emergency_admin AND (user_id = platform.current_user_id() OR EXISTS (SELECT 1 FROM
+            identity.join_requests r WHERE r.tenant_id = memberships.tenant_id AND r.user_id = memberships.user_id
+            AND r.status = 'Pending')));
+        CREATE POLICY end_own_sessions ON identity.sessions FOR DELETE USING (user_id =
+            platform.current_user_id());
+        CREATE POLICY own_sessions ON identity.sessions FOR SELECT USING (user_id = platform.current_user_id());
+        CREATE POLICY session_by_key ON identity.sessions FOR SELECT USING (key_hash =
+            decode(nullif(current_setting('app.session_key_hash', true), ''), 'hex'));
+        CREATE POLICY own_user_rows ON identity.user_claims USING (user_id = platform.current_user_id()) WITH
+            CHECK (user_id = platform.current_user_id());
+        CREATE POLICY own_user_rows ON identity.user_logins USING (user_id = platform.current_user_id()) WITH
+            CHECK (user_id = platform.current_user_id());
+        CREATE POLICY own_user_rows ON identity.user_tokens USING (user_id = platform.current_user_id()) WITH
+            CHECK (user_id = platform.current_user_id());
+        CREATE POLICY invited_user ON identity.users FOR SELECT TO proteofm_api USING (EXISTS (SELECT 1 FROM
+            identity.invitations i WHERE i.normalized_email = users.normalized_user_name AND i.status = 'Pending'
+            AND i.code_hash = decode(nullif(current_setting('app.invitation_code_hash', true), ''), 'hex')));
+        CREATE POLICY own_user ON identity.users USING (id = platform.current_user_id()) WITH CHECK (id =
+            platform.current_user_id());
+        CREATE POLICY owner_member_users ON identity.users FOR SELECT TO proteofm_owner USING (EXISTS (SELECT 1
+            FROM identity.memberships m WHERE m.user_id = users.id AND m.tenant_id =
+            platform.current_tenant_id()));
+        CREATE POLICY owner_user_by_name ON identity.users FOR SELECT TO proteofm_owner USING
+            (normalized_user_name = nullif(current_setting('app.user_name', true), ''));
+        CREATE POLICY proven_user ON identity.users FOR SELECT TO proteofm_api USING (EXISTS (SELECT 1 FROM
+            identity.join_proofs p WHERE p.normalized_email = users.normalized_user_name AND p.code_hash =
+            decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex')));
+        CREATE POLICY worker_member_users ON identity.users FOR SELECT TO proteofm_worker USING (EXISTS (SELECT 1
+            FROM identity.memberships m WHERE m.user_id = users.id AND m.tenant_id =
+            platform.current_tenant_id()));
+        CREATE POLICY own_rows ON org.notification_preferences TO proteofm_api USING (tenant_id =
+            platform.current_tenant_id() AND user_id = platform.current_user_id()) WITH CHECK (tenant_id =
+            platform.current_tenant_id() AND user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.notification_preferences FOR SELECT TO proteofm_worker USING (tenant_id =
+            platform.current_tenant_id());
+        CREATE POLICY own_rows ON org.notifications TO proteofm_api USING (tenant_id = platform.current_tenant_id()
+            AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
+            user_id = platform.current_user_id());
+        CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker USING (tenant_id =
+            platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_periods_change ON org.sla_periods AS RESTRICTIVE FOR UPDATE USING (ended_at IS
+            NULL) WITH CHECK (true);
+        CREATE POLICY worker_escalations ON org.sla_periods FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_escalation_at IS NOT NULL);
+        CREATE POLICY only_drafts_change ON org.sla_policies AS RESTRICTIVE FOR UPDATE USING (published_at IS
+            NULL) WITH CHECK (true);
+        CREATE POLICY only_drafts_go ON org.sla_policies AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);
+        CREATE POLICY only_drafts_change ON org.work_calendars AS RESTRICTIVE FOR UPDATE USING (published_at IS
+            NULL) WITH CHECK (true);
+        CREATE POLICY only_drafts_go ON org.work_calendars AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);
+        CREATE POLICY only_rules_in_force_change ON org.work_order_recurrences AS RESTRICTIVE FOR UPDATE USING
+            (ended_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.work_order_recurrences FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
+        CREATE POLICY worker_reminders ON org.work_orders FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND remind_at IS NOT NULL AND reminded_at IS NULL);
+        CREATE POLICY worker_postponed ON org.work_orders FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND status = 'Postponed');
+        CREATE POLICY worker_lease ON platform.outbox FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL);
+        CREATE POLICY worker_lease_update ON platform.outbox FOR UPDATE TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL) WITH CHECK (platform.current_tenant_id() IS NULL);
+        CREATE POLICY current_tenant ON platform.tenants USING (id = platform.current_tenant_id()) WITH CHECK (id
+            = platform.current_tenant_id());
+        CREATE POLICY own_tenants ON platform.tenants FOR SELECT USING (EXISTS (SELECT 1 FROM identity.memberships
+            m WHERE m.tenant_id = tenants.id AND m.user_id = platform.current_user_id() AND m.is_active));
+        CREATE POLICY owner_tenants ON platform.tenants FOR SELECT TO proteofm_owner USING (true);
+        CREATE POLICY tenant_by_slug ON platform.tenants FOR SELECT USING (slug =
+            nullif(current_setting('app.tenant_slug', true), ''));
+        """;
+
+    private TestOrganization own = null!;
+    private TestOrganization other = null!;
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync()
+    {
+        own = await TestOrganization.CreateAsync(database);
+        other = await TestOrganization.CreateAsync(database);
+        await IsolationSeed.FillAsync(own);
+        await IsolationSeed.FillAsync(other);
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task TheSeedReachesEveryTable()
+    {
+        await using var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+        var empty = new List<string>();
+        foreach (var table in await TablesAsync(connection, "c.relkind = 'r' AND " + HasTenant))
+        {
+            if (await CountAsync(connection, table, own.Id) is null or 0
+                || await CountAsync(connection, table, other.Id) is null or 0)
+            {
+                empty.Add(table);
+            }
+        }
+
+        Assert.Empty(empty);
+    }
+
+    [Theory]
+    [InlineData(Api)]
+    [InlineData(Worker)]
+    public async Task WithoutAnOrganizationThereIsNothing(string role)
+    {
+        await using var connection = await OpenAsync(role);
+        var open = new List<string>();
+        foreach (var table in await TablesAsync(connection, "c.relkind IN ('r', 'v')"))
+        {
+            if (await CountAsync(connection, table) is > 0)
+            {
+                open.Add(table);
+            }
+        }
+
+        Assert.Equal(role == Worker ? Discovery : [], open);
+    }
+
+    [Theory]
+    [InlineData(Api)]
+    [InlineData(Worker)]
+    public async Task InsideAnOrganizationTheOtherOneDoesNotExist(string role)
+    {
+        await using var connection = await OpenAsync(role);
+        await ChooseAsync(connection, own.Id);
+        var (seen, foreign) = (new List<string>(), new List<string>());
+        foreach (var table in await TablesAsync(connection, "c.relkind IN ('r', 'v') AND " + HasTenant))
+        {
+            var mine = await CountAsync(connection, table, own.Id);
+            if (mine is > 0)
+            {
+                seen.Add(table);
+            }
+
+            if (await CountAsync(connection, table) != mine)
+            {
+                foreign.Add(table);
+            }
+        }
+
+        Assert.Empty(foreign);
+        Assert.Superset(Discovery.ToHashSet(), seen.ToHashSet());
+        Assert.Equal(1L, await CountAsync(connection, "platform.tenants"));
+    }
+
+    [Theory]
+    [InlineData(Api)]
+    [InlineData(Worker)]
+    public async Task InsideAnOrganizationNothingOfTheOtherOneChanges(string role)
+    {
+        await using var connection = await OpenAsync(role);
+        await ChooseAsync(connection, own.Id);
+        var commands = await ReadAsync(
+            connection,
+            $"""
+            SELECT format('UPDATE %s SET %2$I = %2$I WHERE tenant_id = $1', c.oid::regclass, (
+                SELECT a.attname FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped AND a.attgenerated = ''
+                    AND has_column_privilege(c.oid, a.attnum, 'UPDATE') ORDER BY a.attnum LIMIT 1))
+            FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE {OwnSchemas} AND c.relkind = 'r' AND {HasTenant} AND has_any_column_privilege(c.oid, 'UPDATE')
+            UNION ALL
+            SELECT format('DELETE FROM %s WHERE tenant_id = $1', c.oid::regclass)
+            FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE {OwnSchemas} AND c.relkind = 'r' AND {HasTenant} AND has_table_privilege(c.oid, 'DELETE')
+            """);
+        var changed = new List<string>();
+        foreach (var sql in commands)
+        {
+            await using var command = new NpgsqlCommand(sql, connection);
+            command.Parameters.AddWithValue(other.Id);
+            if (await command.ExecuteNonQueryAsync(Token) != 0)
+            {
+                changed.Add(sql);
+            }
+        }
+
+        Assert.NotEmpty(commands);
+        Assert.Empty(changed);
+    }
+
+    [Fact]
+    public async Task EveryTableBindsReadingAndWritingToTheOrganization()
+    {
+        await using var connection = await DatabaseFixture.OpenAsync(database.OwnerConnection);
+
+        Assert.Equal(Personal, await TablesAsync(
+            connection,
+            $"""
+            c.relkind = 'r' AND {HasTenant} AND NOT EXISTS (
+                SELECT 1 FROM pg_policies p WHERE p.schemaname = n.nspname AND p.tablename = c.relname
+                AND p.policyname = 'tenant_rows' AND p.cmd = 'ALL' AND p.permissive = 'PERMISSIVE'
+                AND p.roles = ARRAY['public']::name[] AND p.qual = '(tenant_id = platform.current_tenant_id())'
+                AND p.with_check = p.qual)
+            """));
+    }
+
+    /// <summary>A table without an organization would be open to everybody, and the other tests would not see it.</summary>
+    [Fact]
+    public async Task EveryTableBelongsToAnOrganizationOrIsNamedHere()
+    {
+        await using var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+
+        Assert.Equal(Shared.Order(StringComparer.Ordinal), await TablesAsync(
+            connection,
+            """
+            c.relkind IN ('r', 'p', 'f', 'm') AND NOT EXISTS (SELECT 1 FROM pg_attribute t
+                WHERE t.attrelid = c.oid AND t.attname = 'tenant_id' AND t.attnotnull AND NOT t.attisdropped)
+            """));
+        Assert.Equal([MigrationHistory], await TablesAsync(
+            connection, "c.relkind IN ('r', 'p', 'f', 'm') AND NOT (c.relrowsecurity AND c.relforcerowsecurity)"));
+    }
+
+    /// <summary>
+    /// Compares whole policies, so that no added condition stays unseen. PostgreSQL rewrites a policy when it stores it.
+    /// For that reason a database of its own gets the expected ones, and both forms come from PostgreSQL.
+    /// </summary>
+    [Fact]
+    public async Task TheFurtherPoliciesAreExactlyTheNamedOnes()
+    {
+        // A policy with the general name counts too, unless it is the general rule word for word and for everybody.
+        const string Further =
+            """
+            FROM pg_policies WHERE policyname <> 'tenant_rows' OR qual <> '(tenant_id = platform.current_tenant_id())'
+                OR roles <> ARRAY['public']::name[]
+            """;
+        const string Policies =
+            $"""
+            SELECT format('%s.%s %s %s %s %s USING %s CHECK %s', schemaname, tablename, policyname, permissive,
+                roles::text, cmd, coalesce(qual, '-'), coalesce(with_check, '-')) COLLATE "C"
+            {Further} ORDER BY 1
+            """;
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync(Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        var present = await ReadAsync(connection, Policies);
+
+        var drops = await ReadAsync(
+            connection,
+            $"""
+            SELECT format('DROP POLICY %I ON %I.%I;', policyname, schemaname, tablename)
+            {Further}
+            """);
+        await using var replace = new NpgsqlCommand(string.Join('\n', [.. drops, FurtherPolicies]), connection);
+        await replace.ExecuteNonQueryAsync(Token);
+
+        Assert.Equal(await ReadAsync(connection, Policies), present);
+    }
+
+    /// <summary>
+    /// Looks only at foreign keys whose two tables both have the column. A relation from a table without a site is not
+    /// seen here (its trigger, for example from a service level to its policy, has a test in
+    /// <see cref="CrossingRelationTests"/>), and an identifier without a foreign key stands in
+    /// <see cref="AnIdentifierWithoutAForeignKeyIsNamedHere"/>.
+    /// </summary>
+    [Theory]
+    [InlineData("tenant_id")]
+    [InlineData("facility_id", "fk_work_orders_assets_tenant_id_asset_id")]
+    public async Task ARelationKeepsTheOrganizationAndTheSite(string column, params string[] guardedByATrigger)
+    {
+        await using var connection = await DatabaseFixture.OpenAsync(database.OwnerConnection);
+        var loose = await ReadAsync(
+            connection,
+            """
+            SELECT f.conname FROM pg_constraint f
+            JOIN pg_attribute child ON child.attrelid = f.conrelid AND child.attname = $1
+            JOIN pg_attribute parent ON parent.attrelid = f.confrelid AND parent.attname = $1
+            WHERE f.contype = 'f' AND NOT EXISTS (
+                SELECT 1 FROM unnest(f.conkey, f.confkey) AS pair(child, parent)
+                WHERE pair.child = child.attnum AND pair.parent = parent.attnum)
+            ORDER BY f.conname
+            """,
+            column);
+
+        Assert.Equal(guardedByATrigger, loose);
+    }
+
+    /// <summary>Identifiers inside of texts and JSON stay unseen.</summary>
+    [Fact]
+    public async Task AnIdentifierWithoutAForeignKeyIsNamedHere()
+    {
+        await using var connection = await DatabaseFixture.OpenAsync(database.OwnerConnection);
+
+        Assert.Equal(Unchecked, await ReadAsync(
+            connection,
+            $"""
+            SELECT (c.oid::regclass::text || '.' || a.attname) COLLATE "C"
+            FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE {OwnSchemas} AND c.relkind = 'r' AND {HasTenant} AND a.attnum > 0 AND NOT a.attisdropped
+                AND a.atttypid IN ('uuid'::regtype, 'uuid[]'::regtype) AND a.attname NOT IN ('id', 'tenant_id')
+                AND NOT EXISTS (SELECT 1 FROM pg_constraint f
+                    WHERE f.contype = 'f' AND f.conrelid = c.oid AND a.attnum = ANY (f.conkey))
+            ORDER BY 1
+            """));
+    }
+
+    private const string HasTenant =
+        "EXISTS (SELECT 1 FROM pg_attribute t WHERE t.attrelid = c.oid AND t.attname = 'tenant_id' AND NOT t.attisdropped)";
+
+    private Task<NpgsqlConnection> OpenAsync(string role) =>
+        DatabaseFixture.OpenAsync(role == Worker ? database.WorkerConnection : database.ApiConnection);
+
+    /// <summary>For the whole connection, because a refused statement would end a transaction.</summary>
+    private static async Task ChooseAsync(NpgsqlConnection connection, Guid organization)
+    {
+        await using var command = new NpgsqlCommand("SELECT set_config('app.tenant_id', $1, false)", connection);
+        command.Parameters.AddWithValue(organization.ToString());
+        await command.ExecuteNonQueryAsync(Token);
+    }
+
+    private static Task<List<string>> TablesAsync(NpgsqlConnection connection, string condition) => ReadAsync(
+        connection,
+        $"""
+        SELECT c.oid::regclass::text COLLATE "C" FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE {OwnSchemas} AND {condition} ORDER BY 1
+        """);
+
+    private static async Task<List<string>> ReadAsync(NpgsqlConnection connection, string sql, params string[] values)
+    {
+        await using var command = new NpgsqlCommand(sql, connection);
+        foreach (var value in values)
+        {
+            command.Parameters.AddWithValue(value);
+        }
+
+        var rows = new List<string>();
+        await using var reader = await command.ExecuteReaderAsync(Token);
+        while (await reader.ReadAsync(Token))
+        {
+            rows.Add(reader.GetString(0));
+        }
+
+        return rows;
+    }
+
+    /// <summary>Counts the visible rows. Without a right on the table there is no count.</summary>
+    private static async Task<long?> CountAsync(NpgsqlConnection connection, string table, Guid? organization = null)
+    {
+        await using var command = new NpgsqlCommand(
+            $"SELECT count(*) FROM {table}" + (organization is null ? string.Empty : " WHERE tenant_id = $1"), connection);
+        if (organization is { } id)
+        {
+            command.Parameters.AddWithValue(id);
+        }
+
+        try
+        {
+            return (long)(await command.ExecuteScalarAsync(Token))!;
+        }
+        catch (PostgresException refused) when (refused.SqlState == PostgresErrorCodes.InsufficientPrivilege)
+        {
+            return null;
+        }
+    }
+}

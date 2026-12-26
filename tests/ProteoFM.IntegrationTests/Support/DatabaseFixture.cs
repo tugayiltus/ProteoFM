@@ -68,6 +68,19 @@ public sealed class DatabaseFixture : IAsyncLifetime
         return connection;
     }
 
+    /// <summary>An empty database beside the shared one, for a test that changes the schema.</summary>
+    public async Task<(string Owner, string Superuser)> CreateDatabaseAsync()
+    {
+        var name = $"scratch_{Guid.NewGuid():N}";
+        await using var server = await OpenAsync(SuperuserConnection);
+        await using var command = new NpgsqlCommand($"CREATE DATABASE {name} OWNER proteofm_owner", server);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        return (Rename(OwnerConnection), Rename(SuperuserConnection));
+
+        string Rename(string connection) =>
+            new NpgsqlConnectionStringBuilder(connection) { Database = name }.ConnectionString;
+    }
+
     private static string RandomPassword() => Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
 
     // The API and the worker do not start without a store, even in a test that has no files.
