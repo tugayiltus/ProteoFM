@@ -153,6 +153,25 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `inspection.too_many_files` | 409 | This inspection takes no more files. | An inspection has at most 200 pieces of evidence, without those that were taken away and signatures that no longer count, and at most 1,000 with them. |
 | `inspection.wrong_answer` | 400 | This answer does not fit the question. | `errors.answer` holds the name of the `AnswerFault`. |
 | `inspection.wrong_status` | 409 | This inspection does not take changes now. Load it again. | It is handed in or cancelled, was not begun, its work is not in progress, or the piece of evidence is already signed. |
+| `field_rule.conflicts` | 409 | The rules contradict a category. Change the marked conditions or the category first. | A type that takes only live pictures at the hand-in meets a category that asks for any photo. `errors.conditions` holds the conditions, `errors.categories` the names of the categories. |
+| `field_rule.document_required` | 422 | Read the document and confirm it first. | The rules of the type of work ask for the confirmation. `errors` names the conditions. |
+| `field_rule.evidence_required` | 422 | Add a file as evidence first. | The rules of the type of work ask for a file of the assigned person. |
+| `field_rule.has_faults` | 409 | The rules still have mistakes. Correct the draft first. | A draft is published only without faults. The answer of the draft names them. |
+| `field_rule.live_picture_required` | 422 | Take a picture with the camera first. A file from the gallery does not count. | A picture from the gallery or a refused camera permission does not fulfil the condition. |
+| `field_rule.measurement_required` | 422 | Enter the final measurement first. | The rules of the type of work ask for a value with its unit. |
+| `field_rule.own_exception` | 409 | Somebody else has to decide this. It is about your own work. | Nobody releases a condition of the own work or reviews the own place. |
+| `field_rule.place_no_center` | 422 | This place has no center yet. Ask a manager to set it. | The facility or the asset of the work has no coordinates to compare with. |
+| `field_rule.place_outside` | 422 | You are too far away for this work. | The last measurement and its whole circle of accuracy are outside the radius. |
+| `field_rule.place_required` | 422 | Confirm your place first. | There is no measurement for the condition, or it is older than 15 minutes. |
+| `field_rule.place_uncertain` | 422 | Your place is not certain. Measure again or ask for a review. | The circle of accuracy crosses the border. A planner can accept the measurement. |
+| `field_rule.position_time` | 422 | The measured place is too old or its time is wrong. Measure again. | A position is at most 5 minutes old and at most 1 minute ahead of the server. |
+| `field_rule.signature_required` | 422 | Get the signature of the reporting person first. | The signature is evidence in the field, not a qualified electronic signature. |
+| `field_rule.solution_too_short` | 422 | Describe the solution in more detail. | The solution has fewer characters than the rules of the type of work ask for. |
+| `field_rule.sound_required` | 422 | Add a sound recording first. | The rules of the type of work ask for a recording. |
+| `field_rule.unit_not_confirmed` | 422 | Confirm the unit that is asked for. | The unit of the measurement is not the unit of the rule. Units are not converted. |
+| `field_rule.video_required` | 422 | Watch the video and declare it first. | The rules of the type of work ask for the declaration. Nothing proves that the video was watched. |
+| `field_rule.wrong_group` | 422 | Your team or department may not do this work. | The rules of the type of work name the allowed groups. |
+| `field_rule.wrong_person` | 422 | Another person is authorized for this. | The rules of the type of work name one person. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
 | `phone.code_invalid` | 400 | This code is not valid any more. Enter the newest one, or ask for another. | The code is wrong, used, replaced by a newer one, older than 10 minutes, for another number, or was tried five times. The answer does not say which. |
 | `phone.limit` | 409 | No more text messages can be sent for now. Try again tomorrow. | One number and one person get 5 messages in 24 hours, one organization causes `Sms__MostMessagesPerDay`. A guest sees it only for the own requests, and nobody learns in the profile that a number is full. |

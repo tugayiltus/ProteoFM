@@ -333,6 +333,52 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.procedure_versions"));
     }
 
+    [Fact]
+    public async Task PresentWorkStaysWithoutFieldRulesAndTheWayBackStopsWhileSomeArePublished()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Inspections", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        // Only the work itself matters here, so the rows that it refers to are left out.
+        await ExecuteAsync(connection,
+            """
+            SET session_replication_role = replica;
+            INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, postponed_until, facility_id,
+                work_type_id, priority, title, description, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 2026, 1, false, 'Postponed', '2099-01-01Z', gen_random_uuid(),
+                gen_random_uuid(), 'Low', 'T', 'D', gen_random_uuid(), now(), 1)
+            """);
+        var before = await DescribeAsync(connection);
+        const string Present = "SELECT to_jsonb(w) - 'field_rule_version_id' FROM org.work_orders w";
+        var work = await ReadAsync(connection, Present);
+
+        await context.Database.MigrateAsync("FieldRules", Token);
+        var after = await DescribeAsync(connection);
+        Assert.Equal(1L, await ReadAsync(
+            connection, "SELECT count(*) FROM org.work_orders WHERE field_rule_version_id IS NULL"));
+        Assert.Contains("proteofm_api UPDATE org work_orders field_rule_version_id", after);
+        Assert.DoesNotContain("proteofm_worker UPDATE org work_orders field_rule_version_id", after);
+        await ExecuteAsync(connection,
+            """
+            INSERT INTO org.field_rule_versions (tenant_id, id, work_type_id, number, definition, published_at, published_by)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, '[]', now(), gen_random_uuid())
+            """);
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Inspections", Token));
+
+        Assert.Contains("published field rules", refused.MessageText, StringComparison.Ordinal);
+        Assert.Equal(after, await DescribeAsync(connection));
+        await ExecuteAsync(connection, "DELETE FROM org.field_rule_versions");
+        await context.Database.MigrateAsync("Inspections", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(work, await ReadAsync(connection, Present));
+
+        await context.Database.MigrateAsync("FieldRules", Token);
+        Assert.Equal(after, await DescribeAsync(connection));
+    }
+
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {

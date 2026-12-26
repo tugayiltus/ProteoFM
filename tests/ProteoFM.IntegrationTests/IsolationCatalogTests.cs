@@ -16,8 +16,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.file_deletions", "org.files", "org.import_batches", "org.maintenance_plans", "org.sla_periods",
-        "org.work_order_recurrences", "org.work_orders", "platform.outbox",
+        "org.file_deletions", "org.files", "org.import_batches", "org.maintenance_plans", "org.place_checks",
+        "org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox",
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
@@ -53,6 +53,11 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
         "org.escalations.actor_user_id", // History. It outlives the person.
+        "org.field_proofs.condition_id", // Stands inside the version of the rules. It is only compared.
+        "org.field_proofs.recorded_by", // History.
+        "org.field_rule_releases.condition_id", // Stands inside the version of the rules. It is only compared.
+        "org.field_rule_releases.granted_by", // History. The exception does not count for this person.
+        "org.field_rule_versions.published_by", // History.
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.
         "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
@@ -72,6 +77,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.notifications.actor_id", // History. Only the name is shown, and only of a member.
         "org.notifications.file_id", // May outlive the file. Only the name is shown, and only of an own file.
         "org.notifications.user_id", // The person. The rows open only for that person.
+        "org.place_checks.checked_by", // History.
+        "org.place_checks.condition_id", // Stands inside the version of the rules. It is only compared.
+        "org.place_checks.reviewed_by", // History.
         "org.time_entries.user_id", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
         "org.work_order_comments.author_id", // History.
@@ -219,6 +227,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             user_id = platform.current_user_id());
         CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker USING (tenant_id =
             platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_measured ON org.place_checks FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND measured_at IS NOT NULL);
         CREATE POLICY only_samples_go ON org.sla_periods AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = sla_periods.tenant_id
                 AND w.id = sla_periods.work_order_id AND w.sample_set_id IS NOT NULL));

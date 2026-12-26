@@ -48,6 +48,9 @@ const ACTIONS = {
   'work_order.recurrence_ended': 'recurrenceEnded', 'work_order.recurred': 'recurred',
   'work_order.procedure_changed': 'procedureChanged', 'work_order.template_applied': 'templateApplied',
   'work_order.planned': 'planned', 'work_order.rescheduled': 'rescheduled',
+  'work_order.condition_recorded': 'conditionRecorded', 'work_order.condition_released': 'conditionReleased',
+  'work_order.place_checked': 'placeChecked', 'work_order.place_reviewed': 'placeReviewed',
+  'work_order.threshold_exceeded': 'thresholdExceeded',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 /** The text of an action. One that this client does not know yet reads as a change. */

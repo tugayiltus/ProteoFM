@@ -1233,4 +1233,79 @@ internal static class RowLevelSecurity
         ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
         ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
         """;
+
+    /// <summary>
+    /// Published rules, proofs, exceptions and follow-ups are only added. The worker takes the name of a refused file out of a
+    /// proof and empties a measured place when its days are over.
+    /// </summary>
+    public const string FieldRules =
+        """
+        GRANT UPDATE (field_rule_version_id) ON org.work_orders TO proteofm_api;
+
+        ALTER TABLE org.field_rule_sets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.field_rule_sets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.field_rule_sets USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (draft, version) ON org.field_rule_sets TO proteofm_api;
+
+        ALTER TABLE org.field_rule_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.field_rule_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.field_rule_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.field_rule_versions TO proteofm_api;
+        GRANT SELECT (tenant_id, id, work_type_id, number) ON org.field_rule_versions TO proteofm_worker;
+
+        ALTER TABLE org.field_proofs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.field_proofs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.field_proofs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.field_proofs TO proteofm_api;
+        GRANT SELECT (tenant_id, id, file_id), UPDATE (file_id) ON org.field_proofs TO proteofm_worker;
+
+        ALTER TABLE org.place_centers ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.place_centers FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.place_centers USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (latitude, longitude, version) ON org.place_centers TO proteofm_api;
+
+        ALTER TABLE org.place_checks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.place_checks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.place_checks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_measured ON org.place_checks FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND measured_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (measured_at, accuracy_meters, distance_meters, reviewed_by, reviewed_at, is_accepted,
+            review_reason) ON org.place_checks TO proteofm_api;
+        GRANT SELECT (tenant_id, id, keep_until, measured_at), UPDATE (measured_at, accuracy_meters, distance_meters)
+            ON org.place_checks TO proteofm_worker;
+
+        ALTER TABLE org.field_rule_releases ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.field_rule_releases FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.field_rule_releases USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.field_rule_releases TO proteofm_api;
+
+        ALTER TABLE org.threshold_follow_ups ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.threshold_follow_ups FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.threshold_follow_ups USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.threshold_follow_ups TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before does not check the conditions, and the proofs and exceptions would go. So the way back stops while
+    /// there are published rules, before it takes anything away. The tables go with their own rules. The owner sees the rows
+    /// only while the rules do not bind it.
+    /// </summary>
+    public const string FieldRulesDown =
+        """
+        ALTER TABLE org.field_rule_versions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.field_rule_versions) THEN
+                RAISE EXCEPTION 'There are published field rules. The version before does not check them.';
+            END IF;
+        END $$;
+        ALTER TABLE org.field_rule_versions FORCE ROW LEVEL SECURITY;
+        """;
 }
