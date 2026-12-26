@@ -125,9 +125,10 @@ public sealed class RequestRoutingService(
             var rules = RoutingJson.Read(row.Draft);
             var fields = await FindFieldsAsync(rules, token);
             await RequireKnownAsync(rules, fields, token);
-            var several = fields.Values.SelectMany(form => form).OfType<MultipleChoiceField>()
-                .Select(field => field.Id).ToHashSet();
-            if (RoutingDecision.FindContradiction(rules, several) is var (first, second))
+
+            // The next version of a form can let a person choose several options of the same field, and the rules stay.
+            var choices = fields.Values.SelectMany(form => form).OfType<ChoiceField>().Select(field => field.Id).ToHashSet();
+            if (RoutingDecision.FindContradiction(rules, choices) is var (first, second))
             {
                 throw new RejectedException(RejectionKind.Conflict, Contradiction)
                 {
@@ -303,6 +304,9 @@ public sealed class RequestRoutingService(
         var assetIds = rules.Select(rule => rule.Conditions.AssetId).OfType<Guid>().Distinct().ToList();
         var assets = await context.Assets.Where(row => assetIds.Contains(row.Id) && row.IsActive)
             .ToDictionaryAsync(row => row.Id, row => row.FacilityId, cancellationToken);
+        var services = fields.Keys.ToList();
+        var categoryOf = await context.RequestDefinitions.Where(row => services.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, row => row.CategoryId, cancellationToken);
         var errors = new Dictionary<string, string[]>();
         foreach (var rule in rules)
         {
@@ -321,7 +325,9 @@ public sealed class RequestRoutingService(
 
             var place = wanted.FacilityId
                 ?? (wanted.AssetId is { } named && assets.TryGetValue(named, out var found) ? found : null);
-            await CheckPeopleAsync(errors, rule, place, cancellationToken);
+            var kind = wanted.CategoryId
+                ?? (wanted.DefinitionId is { } service && categoryOf.TryGetValue(service, out var own) ? own : null);
+            await CheckPeopleAsync(errors, rule, place, kind, cancellationToken);
         }
 
         RejectedException.ThrowIfAny(errors);
@@ -337,20 +343,21 @@ public sealed class RequestRoutingService(
 
     /// <summary>
     /// A rule with a facility is checked against the people and queues of it. For a rule without one the last approval
-    /// checks the target, because only the request tells the facility.
+    /// checks the target, because only the request tells the facility. An approver has to be able to decide somewhere.
     /// </summary>
     private async Task CheckPeopleAsync(
-        Dictionary<string, string[]> errors, RoutingRule rule, Guid? facilityId, CancellationToken cancellationToken)
+        Dictionary<string, string[]> errors, RoutingRule rule, Guid? facilityId, Guid? categoryId,
+        CancellationToken cancellationToken)
     {
         var target = rule.Result.Target;
         var approvers = (rule.Result.Approvers ?? []).Select(approver => approver.ApproverId).ToList();
         IQueryable<Membership> deciders;
         if (facilityId is { } place)
         {
-            deciders = people.DecidersOf(place, rule.Conditions.CategoryId);
+            deciders = people.DecidersOf(place, categoryId);
             try
             {
-                await assignments.RequireAsync(target, place, rule.Conditions.CategoryId, cancellationToken);
+                await assignments.RequireAsync(target, place, categoryId, cancellationToken);
             }
             catch (RejectedException)
             {
@@ -360,7 +367,7 @@ public sealed class RequestRoutingService(
         }
         else
         {
-            deciders = context.Memberships.Where(member => member.IsActive);
+            deciders = people.DecidersAnywhere(categoryId);
             Refuse(errors, $"{NameOf(rule)}.target",
                 (target.AssigneeId is { } person && !await context.Memberships.AnyAsync(
                     row => row.Id == person && row.IsActive, cancellationToken))

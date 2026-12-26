@@ -50,6 +50,15 @@ public sealed class WorkOrderAccess(ProteoDbContext context)
             && (grant.FacilityId == null || grant.FacilityId == facilityId) && Planners.Contains(grant.Role)))
         .WhoMayHandle(context, categoryId, facilityId);
 
+    /// <summary>The members who may decide a request of this category in at least one facility.</summary>
+    internal IQueryable<Membership> DecidersAnywhere(Guid? categoryId) => context.Memberships
+        .Where(member => member.IsActive && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+            && Planners.Contains(grant.Role)
+            && (!context.RequestCategories.Any(category => category.Id == categoryId && category.IsSensitive)
+                || context.RequestCategoryTeams.Any(link => link.CategoryId == categoryId
+                    && (grant.FacilityId == null || grant.FacilityId == link.FacilityId)
+                    && context.TeamMembers.Any(row => row.TeamId == link.TeamId && row.MembershipId == member.Id)))));
+
     internal IQueryable<Membership> PeopleWith(WorkOrder work)
     {
         var isOpen = work.Status == WorkOrderStatus.Open;

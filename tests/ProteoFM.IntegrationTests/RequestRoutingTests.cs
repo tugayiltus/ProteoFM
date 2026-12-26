@@ -91,6 +91,66 @@ public sealed class RequestRoutingTests(DatabaseFixture database) : RoutingTestB
     }
 
     [Fact]
+    public async Task AnApproverOfARuleWithoutAFacilityCanDecideSomewhere()
+    {
+        var elsewhere = await SignInAsync("elsewhere", Role.Planner);
+        await MoveRightAsync(elsewhere.Member, await Admin.AddFacilityAsync("F-2"));
+        var technician = await SignInAsync("hand", Role.Technician);
+        var rule = Guid.NewGuid();
+
+        await SaveRulesAsync(Rule(new { }, approvers: [Approver(technician.Member)], id: rule));
+        var refused = await PublishAsync();
+        await SaveRulesAsync(Rule(new { }, approvers: [Approver(elsewhere.Member)], id: rule));
+        var published = await PublishAsync();
+
+        Assert.Equal([$"rules.{rule}.approvers"], refused.Fields);
+        Assert.Equal(HttpStatusCode.OK, published.Status);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheCategoryOfTheServiceDecidesWhoMayApprove(bool namesTheFacility)
+    {
+        var (member, stranger) = (await SignInAsync("member", Role.Planner), await SignInAsync("stranger", Role.Planner));
+        var service = await AddServiceAsync("Terminal fault", Terminal().Definition);
+        await MakeSensitiveAsync(Category, await CreateTeamAsync(member.Member));
+        var rule = Guid.NewGuid();
+        object conditions = namesTheFacility
+            ? new { definitionId = service, facilityId = Organization.FacilityId }
+            : new { definitionId = service };
+
+        await SaveRulesAsync(Rule(conditions, approvers: [Approver(stranger.Member)], id: rule));
+        var refused = await PublishAsync();
+        await SaveRulesAsync(Rule(conditions, approvers: [Approver(member.Member)], id: rule));
+        var published = await PublishAsync();
+
+        Assert.Equal([$"rules.{rule}.approvers"], refused.Fields);
+        Assert.Equal(HttpStatusCode.OK, published.Status);
+    }
+
+    [Fact]
+    public async Task TwoOptionsOfOneQuestionNeedAnotherOrder()
+    {
+        Guid[] teams = [await CreateTeamAsync(), await CreateTeamAsync()];
+        var form = Terminal();
+        var service = await AddServiceAsync("Terminal fault", form.Definition);
+        object For(Guid option) => new
+        {
+            definitionId = service,
+            answers = new[] { new { fieldId = form.Fault, optionId = option } },
+        };
+
+        await SaveRulesAsync(Rule(For(form.Paper), teams[0]), Rule(For(form.Other), teams[1]));
+        var refused = await PublishAsync();
+        await SaveRulesAsync(Rule(For(form.Paper), teams[0]), Rule(For(form.Other), teams[1], order: 2));
+
+        // A later version of the form can allow both options at once.
+        Assert.Equal(Contradiction, refused.Refusal);
+        Assert.Equal(HttpStatusCode.OK, (await PublishAsync()).Status);
+    }
+
+    [Fact]
     public async Task ThePreviewAndTheRequestPickTheSameRule()
     {
         var team = await CreateTeamAsync();
