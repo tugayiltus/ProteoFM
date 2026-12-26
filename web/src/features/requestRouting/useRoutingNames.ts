@@ -13,22 +13,22 @@ import type { Rule } from './routing';
 export function useRoutingNames(rules: readonly Rule[]) {
   const { t } = useTranslation();
   const orgId = useOrgId();
-  const { data: tree } = useLocationTree();
-  const { data: categories } = useAllRequestCategories();
-  const { data: departments } = useAllDepartments();
-  const { data: services } = useQuery({
+  const { data: tree, error: treeError } = useLocationTree();
+  const { data: categories, error: categoriesError } = useAllRequestCategories();
+  const { data: departments, error: departmentsError } = useAllDepartments();
+  const { data: services, error: servicesError } = useQuery({
     queryKey: ['orgs', orgId, 'request-definitions', 'all'],
     queryFn: ({ signal }) => readAll((query) => (
       unwrap(api.GET('/api/v1/orgs/{orgId}/request-definitions', { params: { path: { orgId }, query }, signal }))
     )),
   });
-  const { data: teams } = useQuery({
+  const { data: teams, error: teamsError } = useQuery({
     queryKey: ['orgs', orgId, 'teams', 'all'],
     queryFn: ({ signal }) => readAll((query) => (
       unwrap(api.GET('/api/v1/orgs/{orgId}/teams', { params: { path: { orgId }, query }, signal }))
     )),
   });
-  const { data: members } = useQuery({
+  const { data: members, error: membersError } = useQuery({
     queryKey: ['orgs', orgId, 'members', 'all'],
     queryFn: ({ signal }) => readAll((query) => (
       unwrap(api.GET('/api/v1/orgs/{orgId}/members', { params: { path: { orgId }, query }, signal }))
@@ -52,6 +52,8 @@ export function useRoutingNames(rules: readonly Rule[]) {
     return found === undefined ? undefined : found && assetEntry(t, found);
   };
   return {
+    /** Why some names or choices are missing. */
+    error: treeError ?? categoriesError ?? departmentsError ?? servicesError ?? teamsError ?? membersError,
     facilities: entriesOf(tree?.filter(({ kind }) => kind === 'Facility'), ({ name }) => name),
     categories: entriesOf(categories, ({ name }) => name),
     departments: entriesOf(departments, ({ path, name }) => fullName(path, name)),

@@ -87,7 +87,52 @@ test('the step of somebody who has left can only be passed on, and never back to
 test('a step that is not the own one any more is told in plain words', async () => {
   const { app, dialog } = await open(queue({ [`POST ${STEP}/approve`]: () => problem(403, 'approval.not_yours') }));
   await app.user.click(dialog.getByRole('button', { name: 'Approve' }));
-  expect((await screen.findByRole('alert')).textContent).not.toMatch(/not_yours/);
+  await expectAlert('This step waits for another person. If that person cannot decide any more, pass the step on.');
+});
+
+const LATER = new Date(Date.now() + 86_400_000).toISOString();
+const ofOther = (more: object) => ({ ...IN_STEPS, steps: [{ ...OWN_STEP, isMine: false, ...more }, NEXT_STEP] });
+
+test('nobody is offered to pass on the step of somebody who can still decide in time', async () => {
+  const { dialog } = await open(queue({}, ofOther({ dueAt: LATER })));
+  expect(dialog.getByText(new RegExp(`^This step waits for ${ADA.displayName}\\. Others can pass it on only`))).toBeInTheDocument();
+  expect(dialog.queryByRole('textbox')).toBeNull();
+  expect(dialog.queryByRole('button', { name: 'Pass on' })).toBeNull();
+});
+
+test('a late step can be passed on, and a missing approver gets the focus', async () => {
+  const server = queue({}, ofOther({}));
+  const { app, dialog } = await open(server);
+  expect(dialog.getByText(/its time has passed\. You can pass it on\.$/)).toBeInTheDocument();
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'On holiday');
+  await app.user.click(dialog.getByRole('button', { name: 'Pass on' }));
+  await waitFor(() => expect(dialog.getByRole('combobox', { name: /^New approver/ })).toHaveFocus());
+  expect(server.sent(`POST ${STEP}/pass-on`)).toEqual([]);
+});
+
+test('a decision is confirmed on the page', async () => {
+  const server = queue({ [`POST ${STEP}/approve`]: () => DONE });
+  const { app, dialog } = await open(server);
+  server.on({ [LIST]: () => ({ items: [], total: 0 }) });
+  await app.user.click(dialog.getByRole('button', { name: 'Approve' }));
+  expect(await screen.findByText(`The decision on “${IN_STEPS.title}” is saved.`)).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+});
+
+test('a typed reason stays when the request has changed in the meantime', async () => {
+  const server = queue({ [`POST ${STEP}/reject`]: () => problem(409, 'version.conflict') });
+  const { app, dialog } = await open(server);
+  await app.user.click(dialog.getByRole('radio', { name: 'Reject' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Too dear');
+  await app.user.click(dialog.getByRole('button', { name: 'Reject' }));
+  const reload = await dialog.findByRole('button', { name: 'Load the current version' });
+  server.on({ [LIST]: () => ({ items: [{ ...IN_STEPS, version: 5 }], total: 1 }), [`POST ${STEP}/reject`]: () => DONE });
+  await app.user.click(reload);
+  await waitFor(() => expect(dialog.queryByRole('alert')).toBeNull());
+  await waitFor(() => expect(server.asked(LIST).length).toBeGreaterThan(1));
+  expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveValue('Too dear');
+  await app.user.click(dialog.getByRole('button', { name: 'Reject' }));
+  await waitFor(() => expect(server.sent(`POST ${STEP}/reject`).at(-1)).toMatchObject({ version: 5, reason: 'Too dear' }));
 });
 
 test('after a conflict the list shows the present state and sends nothing again', async () => {

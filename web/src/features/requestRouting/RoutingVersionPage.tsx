@@ -26,15 +26,18 @@ function Rules({ rules }: { rules: readonly Rule[] }) {
   const heading = useFocusOnVisit(place.visit);
   const chosen = rules.find(({ id }) => id === place.id);
   return (
-    <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
-      <RuleList rules={rules} chosen={chosen?.id ?? null} faulty={[]} onChoose={(id) => setPlace(({ visit }) => ({ id, visit: visit + 1 }))} />
-      {chosen ? (
-        <VStack gap={4}>
-          <Heading ref={heading} tabIndex={-1} level={3} accessibilityLevel={2}>{chosen.name}</Heading>
-          <RuleDetails rule={chosen} names={names} />
-        </VStack>
-      ) : <EmptyState title={t('requestRouting.choose')} />}
-    </Grid>
+    <VStack gap={4}>
+      <ProblemBanner error={names.error} />
+      <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
+        <RuleList rules={rules} chosen={chosen?.id ?? null} faulty={[]} onChoose={(id) => setPlace(({ visit }) => ({ id, visit: visit + 1 }))} />
+        {chosen ? (
+          <VStack gap={4}>
+            <Heading ref={heading} tabIndex={-1} level={3} accessibilityLevel={2}>{chosen.name}</Heading>
+            <RuleDetails rule={chosen} names={names} />
+          </VStack>
+        ) : <EmptyState title={t('requestRouting.choose')} />}
+      </Grid>
+    </VStack>
   );
 }
 

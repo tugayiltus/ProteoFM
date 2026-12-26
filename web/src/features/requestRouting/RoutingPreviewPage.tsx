@@ -51,7 +51,7 @@ export default function RoutingPreviewPage() {
   };
   return (
     <Page title={t('requestRouting.preview')} actions={<Link href={ROUTING_ADDRESS}>{t('requestRouting.toRules')}</Link>}>
-      <ProblemBanner error={draftError} />
+      <ProblemBanner error={draftError ?? names.error} />
       <SettingsGroup title={t('requestRouting.sample')} help={t('requestRouting.previewHelp')}>
         <Selector
           label={t('requestRouting.source')} value={source} onChange={setSource}

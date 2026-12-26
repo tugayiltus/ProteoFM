@@ -1442,7 +1442,9 @@
     "stepReason": "Motivo: {{reason}}",
     "passedOn": "{{time}}: {{actor}} pasó el paso de {{from}} a {{to}}. Motivo: {{reason}}",
     "noRight": "{{name}} ya no puede decidir. Pase el paso a otra persona.",
-    "notYourStep": "Este paso espera a {{name}}. Usted solo puede pasarlo a otra persona.",
+    "notYourStep": "Este paso espera a {{name}} y su plazo ha pasado. Usted puede pasarlo a otra persona.",
+    "stepWaits": "Este paso espera a {{name}}. Los demás solo pueden pasarlo a otra persona cuando su plazo haya pasado o cuando {{name}} ya no pueda decidir.",
+    "saved": "La decisión sobre «{{name}}» se ha guardado.",
     "passOn": "Pasar a otra persona",
     "newApprover": "Nuevo aprobador",
     "newApproverHelp": "Aquí solo aparecen personas que pueden decidir sobre esta solicitud.",
@@ -2828,7 +2830,7 @@
       "answers": "Estas respuestas no corresponden al formulario publicado del servicio.",
       "target": "Esta persona, equipo o departamento no puede recibir este trabajo.",
       "estimateMinutes": "Este tiempo estimado no es posible.",
-      "approvers": "Revise los aprobadores: cada uno puede aparecer una vez, debe poder decidir sobre estas solicitudes y necesita un tiempo posible."
+      "approvers": "Revise los aprobadores: como máximo {{most}} personas, cada una una sola vez. Cada una debe poder decidir sobre estas solicitudes y necesita un tiempo posible."
     },
     "sample": "Una solicitud de prueba",
     "previewHelp": "Aquí no se envía ni se cambia nada.",

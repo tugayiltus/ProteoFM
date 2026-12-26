@@ -1442,7 +1442,9 @@
     "stepReason": "Motif : {{reason}}",
     "passedOn": "{{time}} : {{actor}} a transmis l’étape de {{from}} à {{to}}. Motif : {{reason}}",
     "noRight": "{{name}} ne peut plus décider. Transmettez l’étape.",
-    "notYourStep": "Cette étape attend {{name}}. Vous pouvez seulement la transmettre.",
+    "notYourStep": "Cette étape attend {{name}} et son délai est dépassé. Vous pouvez la transmettre.",
+    "stepWaits": "Cette étape attend {{name}}. Les autres ne peuvent la transmettre que si son délai est dépassé ou si {{name}} ne peut plus décider.",
+    "saved": "La décision sur « {{name}} » est enregistrée.",
     "passOn": "Transmettre",
     "newApprover": "Nouvel approbateur",
     "newApproverHelp": "Seules les personnes qui peuvent décider de cette demande figurent ici.",
@@ -2828,7 +2830,7 @@
       "answers": "Ces réponses ne correspondent pas au formulaire publié du service.",
       "target": "Cette personne, cette équipe ou ce service ne peut pas recevoir ce travail.",
       "estimateMinutes": "Ce temps estimé est impossible.",
-      "approvers": "Vérifiez les approbateurs : chacun figure une seule fois, doit pouvoir décider de ces demandes et avoir un délai possible."
+      "approvers": "Vérifiez les approbateurs : au plus {{most}} personnes, chacune une seule fois. Chacune doit pouvoir décider de ces demandes et avoir un délai possible."
     },
     "sample": "Une demande d’essai",
     "previewHelp": "Rien n’est envoyé ni modifié ici.",
