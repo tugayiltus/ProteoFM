@@ -183,6 +183,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (purpose = 'Answer') WITH CHECK (purpose = 'Request');
         CREATE POLICY worker_files ON org.files FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
+        CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND purpose = 'Answer' AND created_at < now() - interval '1 day');
         CREATE POLICY worker_open_imports ON org.import_batches FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND status IN ('Ready', 'Blocked'));
         CREATE POLICY only_samples_go ON org.locations AS RESTRICTIVE FOR DELETE TO proteofm_api
@@ -206,6 +208,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY worker_late_steps ON org.request_approval_steps FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND due_at IS NOT NULL AND decided_at IS NULL AND escalated_at IS
             NULL);
+        CREATE POLICY worker_only_locks ON org.request_categories AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
         CREATE POLICY only_samples_go ON org.sla_periods AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = sla_periods.tenant_id
                 AND w.id = sla_periods.work_order_id AND w.sample_set_id IS NOT NULL));

@@ -87,7 +87,7 @@ public sealed class ReadyFormAnswerTests
 
     public static TheoryData<string> Codes => [.. Gallery.Forms.Select(form => form.Code)];
 
-    /// <summary>Good answers ask for no defect, and nothing stays open.</summary>
+    /// <summary>Good answers ask for no defect, and nothing stays open. Not every form has all of these questions.</summary>
     [Theory]
     [MemberData(nameof(Codes))]
     public void GoodAnswersFinishTheForm(string code)
@@ -95,9 +95,8 @@ public sealed class ReadyFormAnswerTests
         var result = Answer(code, []);
 
         Assert.True(result.CanBeFinished);
-        Assert.False(result.Asks(Defect));
-        Assert.False(result.Asks(OutOfUse));
-        Assert.False(result.Asks(LiftStopped));
+        Assert.All(
+            new[] { Defect, OutOfUse, LiftStopped }.Where(result.Has), question => Assert.False(result.Asks(question)));
     }
 
     [Theory]
@@ -279,6 +278,8 @@ public sealed class ReadyFormAnswerTests
     private sealed class Result(List<ProcedureField> fields, ProcedureEvaluation evaluation)
     {
         public bool CanBeFinished => evaluation.Fields.All(state => state.Fault is null);
+
+        public bool Has(string label) => fields.Any(field => field.Label == label);
 
         public bool Asks(string label) => StatesOf(label).Any(state => state.IsVisible);
 
