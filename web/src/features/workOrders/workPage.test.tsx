@@ -116,6 +116,7 @@ test('whoever sees the work can download the PDF, under the name that the server
   }) });
   await user.click(button);
   expect(await screen.findByText('The file 2026-00022.pdf was handed to the browser.')).toBeInTheDocument();
+  expect(api.asked(PDF)).toEqual(['language=en', 'language=en']);
   expect(saveFile).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ size: 'content'.length }), '2026-00022.pdf');
 });
 

@@ -45,6 +45,34 @@ test('a change by somebody else is not overwritten', async () => {
   await waitFor(() => expect(screen.getByRole('textbox', { name: /^Name/ })).toHaveValue('Ada from elsewhere'));
 });
 
+test('the choice beside the pages is saved at once and keeps what is typed in the profile', async () => {
+  let current: Omit<typeof PROFILE, 'locale'> & { locale: string | null } = PROFILE;
+  const person = account();
+  const server = new FakeApi({
+    'GET /me': () => account({ user: { ...person.user, locale: current.locale } }),
+    'GET /profile': () => current,
+    'PUT /profile/language': (body) => { current = { ...current, ...(body as { locale: string }), version: current.version + 1 }; return current; },
+    'PUT /profile': (body) => { current = { ...current, ...(body as typeof current), version: current.version + 1 }; return current; },
+  });
+  const app = await openApp('/profile', server);
+  const name = await screen.findByRole('textbox', { name: /^Name/ });
+  await app.user.clear(name);
+  await app.user.type(name, 'Ada Demir');
+  await app.user.click(screen.getByRole('button', { name: 'Language: English' }));
+  await app.user.click(await screen.findByRole('menuitemradio', { name: 'Türkçe', hidden: true }));
+
+  await screen.findByRole('heading', { level: 1, name: 'Profil' });
+  await waitFor(() => expect(screen.getByRole('combobox', { name: /^Dil/ })).toHaveTextContent('Türkçe'));
+  expect(app.address()).toBe('/profile');
+  expect(name).toBeInTheDocument();
+  expect(name).toHaveValue('Ada Demir');
+  expect(server.sent('PUT /profile/language')).toEqual([{ locale: 'tr' }]);
+
+  await app.user.click(screen.getByRole('button', { name: 'Kaydet' }));
+  await screen.findByText('Değişiklikleriniz kaydedildi.');
+  expect(server.sent('PUT /profile')).toEqual([{ displayName: 'Ada Demir', locale: 'tr', timeZone: null, version: 4 }]);
+});
+
 test('a refused time zone is explained at its field', async () => {
   const server = new FakeApi({
     'GET /me': account(), 'GET /profile': PROFILE,

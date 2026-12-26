@@ -7,9 +7,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
-import { isConflict , accountKey } from '../../api/queries';
+import { accountKey, isConflict, profileKey } from '../../api/queries';
 import type { components } from '../../api/schema';
-import { LOCALES } from '../../i18n';
+import { LOCALES, openChoice } from '../../i18n';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -19,14 +19,14 @@ import { useForm } from '../../shell/useForm';
 
 type Profile = components['schemas']['Profile'];
 
-const profileKey = ['profile'] as const;
-
-/** Stands for "as the organization has it", which the server stores as null. */
+/** Stands for "as browser and organization have it", which the server stores as null. */
 const DEFAULT = 'default';
 const toChoice = (value: string | null) => value ?? DEFAULT;
 const fromChoice = (value: string) => (value === DEFAULT ? null : value);
 
-function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => void }) {
+interface FormProps { profile: Profile; onSaved: (saved: Profile) => void; onReload: () => void }
+
+function ProfileForm({ profile, onSaved, onReload }: FormProps) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const form = useForm({
@@ -41,12 +41,21 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
           version: profile.version,
         },
       }));
+      openChoice.forget();
       await client.invalidateQueries({ queryKey: accountKey });
-      onSaved();
       client.setQueryData(profileKey, saved);
+      onSaved(saved);
     },
   });
-  const reload = <Button label={t('common.reload')} onClick={() => void client.invalidateQueries({ queryKey: profileKey, exact: true })} />;
+  const locale = toChoice(profile.locale);
+  const [followed, setFollowed] = useState(locale);
+  if (followed !== locale) {
+    // The language was changed beside this page. The field follows, and what is typed in the others stays.
+    setFollowed(locale);
+    form.set('locale', locale);
+  }
+
+  const reload = <Button label={t('common.reload')} onClick={onReload} />;
   return (
     <form {...form.formProps}>
       <UnsavedChanges isUnsaved={form.isUnsaved} />
@@ -61,7 +70,7 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
             {...form.field('locale')}
             label={t('language.label')}
             options={[
-              { value: DEFAULT, label: t('field.languageDefault') },
+              { value: DEFAULT, label: t('field.languageAutomatic') },
               ...LOCALES.map((value) => ({ value, label: t(`language.${value}`) })),
             ]}
           />
@@ -80,14 +89,25 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
 
 export default function ProfilePage() {
   const { t } = useTranslation();
-  const [savedVersion, setSavedVersion] = useState<number>();
-  const { data: profile, error } = useQuery({ queryKey: profileKey, queryFn: () => unwrap(api.GET('/api/v1/profile')) });
+  const [saved, setSaved] = useState<Profile>();
+  const [reloads, setReloads] = useState(0);
+  const { data, error, refetch } = useQuery({ queryKey: profileKey, queryFn: () => unwrap(api.GET('/api/v1/profile')) });
+  const profile = saved && data && saved.version > data.version ? saved : data;
+  // A form starts again with new values, but not when only the language is new.
+  const start = profile && JSON.stringify([profile.displayName, profile.email, profile.timeZone, saved?.version, reloads]);
   return (
     <Page title={t('profile.title')}>
       <ProblemBanner error={error} />
       {!profile && !error && <Spinner label={t('common.loading')} />}
-      {savedVersion !== undefined && savedVersion !== profile?.version && <Done text={t('common.saved')} />}
-      {profile && <ProfileForm key={profile.version} profile={profile} onSaved={() => setSavedVersion(profile.version)} />}
+      {saved && <Done text={t('common.saved')} />}
+      {profile && (
+        <ProfileForm
+          key={start}
+          profile={profile}
+          onSaved={setSaved}
+          onReload={() => void refetch().then(() => setReloads((count) => count + 1))}
+        />
+      )}
     </Page>
   );
 }

@@ -5,7 +5,10 @@ import en from './locales/en.json';
 export const LOCALES = ['en', 'tr', 'de', 'fr', 'es'] as const;
 export type Locale = (typeof LOCALES)[number];
 
+/** The language of a text that a catalogue lacks. The checks keep that from happening. */
 const FALLBACK = 'en';
+/** The language when nobody names one. The server ends with the same. */
+const DEFAULT: Locale = 'tr';
 const NAMESPACE = 'translation';
 /** The texts inside the Astryx components, such as the buttons of a calendar. */
 const COMPONENTS = 'astryx';
@@ -23,9 +26,20 @@ export function isLocale(value: unknown): value is Locale {
   return LOCALES.some((locale) => locale === value);
 }
 
-/** The first supported language in a list of preferences like that of the browser. */
-export function chooseLocale(preferences: readonly string[]): Locale {
-  return preferences.map((preference) => preference.toLowerCase().split('-')[0]).find(isLocale) ?? FALLBACK;
+interface Wishes {
+  /** The choice that is open in this tab. */
+  open: string | null;
+  /** The saved choice of the person, or of the device before the sign-in. */
+  saved: string | null;
+  /** The languages of the browser, the preferred one first. */
+  browser: readonly string[];
+  /** Known only after the sign-in. */
+  organization?: string;
+}
+
+/** The first supported language in the order of the choice, or else Turkish. */
+export function chooseLocale({ open, saved, browser, organization }: Wishes): Locale {
+  return [open, saved, ...browser, organization].map((wish) => wish?.toLowerCase().split('-')[0]).find(isLocale) ?? DEFAULT;
 }
 
 const componentCatalogues: typeof catalogues = {
@@ -64,15 +78,42 @@ export async function startI18n(locale: Locale): Promise<i18n> {
   return instance;
 }
 
-/** The language before the sign-in: the last choice on this device, or else that of the browser. */
-export function firstLocale(): Locale {
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  return isLocale(stored) ? stored : chooseLocale(navigator.languages);
-}
+const readLocale = (storage: Storage): Locale | null => {
+  const stored = storage.getItem(STORAGE_KEY);
+  return isLocale(stored) ? stored : null;
+};
 
-export function rememberLocale(locale: Locale) {
-  window.localStorage.setItem(STORAGE_KEY, locale);
-}
+const listeners = new Set<() => void>();
+const announce = () => listeners.forEach((listener) => listener());
+
+/**
+ * The choice that is open in this tab. It stays through the sign-in at an identity provider, and until it is the saved
+ * choice of the person. Another tab, and the next person on this device, do not get it.
+ */
+export const openChoice = {
+  read: () => readLocale(window.sessionStorage),
+  /** The device keeps the choice as well, for its pages before the sign-in. */
+  set: (locale: Locale) => {
+    window.localStorage.setItem(STORAGE_KEY, locale);
+    window.sessionStorage.setItem(STORAGE_KEY, locale);
+    announce();
+  },
+  forget: () => {
+    window.sessionStorage.removeItem(STORAGE_KEY);
+    announce();
+  },
+  subscribe: (listener: () => void) => {
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  },
+};
+
+/** What somebody chose before the sign-in: in this tab, or earlier on this device. */
+export const choiceOfDevice = (): Locale | null => openChoice.read() ?? readLocale(window.localStorage);
+
+/** The language before the sign-in. */
+export const firstLocale = (): Locale =>
+  chooseLocale({ open: openChoice.read(), saved: readLocale(window.localStorage), browser: navigator.languages });
 
 /** The loaded texts of the Astryx components in a language. */
 export function componentTexts(instance: i18n, locale: string): Record<string, string> {

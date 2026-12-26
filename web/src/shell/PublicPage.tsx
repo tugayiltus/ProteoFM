@@ -8,26 +8,22 @@ import { Text } from '@astryxdesign/core/Text';
 import { BuildingOffice2Icon } from '@heroicons/react/24/outline';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isLocale, LOCALES, rememberLocale } from '../i18n';
+import { LOCALES } from '../i18n';
 import { PageHeading } from './PageHeading';
 import { PRODUCT_NAME } from './brand';
+import { useChooseLanguage } from './useLanguage';
 
 const CARD_WIDTH = 400;
 
 function LanguageChoice() {
   const { t, i18n } = useTranslation();
-  const change = async (value: string) => {
-    if (isLocale(value)) {
-      rememberLocale(value);
-      await i18n.changeLanguage(value);
-    }
-  };
+  const choose = useChooseLanguage();
   return (
     <Selector
       label={t('language.label')}
       options={LOCALES.map((value) => ({ value, label: t(`language.${value}`) }))}
       value={i18n.language}
-      onChange={(value) => void change(value)}
+      onChange={choose}
     />
   );
 }

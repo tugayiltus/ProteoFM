@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
+import { openChoice } from '../i18n';
 import { leaveTo } from '../leave';
 import { api, forgetToken, unwrap } from './client';
 import { accountKey, isSessionEnd } from './queries';
@@ -52,6 +53,7 @@ export function useSession() {
         ? await unwrap(api.POST('/api/v1/auth/oidc/{providerId}/logout', { params: { path: { providerId: account.provider.id } } }))
         : await unwrap(api.POST('/api/v1/auth/sign-out'));
       forgetToken();
+      openChoice.forget();
       await navigate('/sign-in');
       client.clear();
       if (answer?.logoutUrl) {

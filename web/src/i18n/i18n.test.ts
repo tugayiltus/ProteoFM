@@ -60,10 +60,18 @@ test('every problem code of the server has a text', () => {
   expect([...codes].filter((code) => code !== notForPeople && !(code.replaceAll('.', '_') in en.problem))).toEqual([]);
 });
 
-test('the first supported language of the browser is chosen, and English when there is none', () => {
-  expect(chooseLocale(['ja-JP', 'de-AT', 'fr'])).toBe('de');
-  expect(chooseLocale(['pt'])).toBe('en');
-  expect(chooseLocale([])).toBe('en');
+test.each([
+  ['the open choice', { open: 'es', saved: 'fr', browser: ['de'], organization: 'en' }, 'es'],
+  ['the saved choice', { open: null, saved: 'fr', browser: ['de'], organization: 'en' }, 'fr'],
+  ['the first supported language of the browser', { open: null, saved: null, browser: ['ja-JP', 'de-AT', 'fr'], organization: 'en' }, 'de'],
+  ['the language of the organization', { open: null, saved: null, browser: ['pt'], organization: 'en' }, 'en'],
+  ['Turkish', { open: null, saved: null, browser: [] }, 'tr'],
+  ['no language outside the list', { open: 'constructor', saved: '../de', browser: ['xx'] }, 'tr'],
+])('the order of the choice comes to %s', (_step, wishes, expected) => {
+  expect(chooseLocale(wishes)).toBe(expected);
+});
+
+test('only the five languages are known', () => {
   expect(isLocale('tr')).toBe(true);
   expect(isLocale('constructor')).toBe(false);
 });

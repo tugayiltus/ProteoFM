@@ -20,6 +20,7 @@
   },
   "language": {
     "label": "Dil",
+    "current": "Dil: {{name}}",
     "en": "English",
     "tr": "Türkçe",
     "de": "Deutsch",
@@ -41,6 +42,7 @@
     "displayName": "Ad",
     "timeZone": "Saat dilimi",
     "timeZoneDefault": "Kuruluşun saat dilimi",
+    "languageAutomatic": "Tarayıcıdaki gibi",
     "languageDefault": "Kuruluşun dili"
   },
   "fieldError": {
