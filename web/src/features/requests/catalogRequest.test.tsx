@@ -121,6 +121,8 @@ test('the summary shows the answers, and after the request a new one starts empt
   await waitFor(() => expect(app.address()).toBe(SENT));
   expect(server.sent(CREATE)).toEqual([POS_BODY]);
 
+  // Before the page of the request shows, the form would stay open and keep its answers.
+  await screen.findByRole('heading', { name: POS_REQUEST.title });
   await app.router.navigate(NEW);
   await choosePlace(app);
   await chooseService(app);

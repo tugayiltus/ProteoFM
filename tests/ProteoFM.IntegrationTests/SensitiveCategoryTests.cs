@@ -29,9 +29,11 @@ public sealed class SensitiveCategoryTests(DatabaseFixture database) : CatalogTe
         string[] parts = ["", "/history", "/comments", "/recurrence", "/pdf"];
 
         // The same addresses open for the team. Otherwise a wrong address would look like a closed one.
+        using var browser = await Api.SignInAsync(Organization, handler.Email);
         foreach (var part in parts)
         {
-            Assert.Equal(HttpStatusCode.OK, (await handler.Client.GetAsync($"work-orders/{request}{part}")).Status);
+            using var opened = await browser.GetAsync($"/api/v1/orgs/{Organization.Id}/work-orders/{request}{part}");
+            Assert.Equal(HttpStatusCode.OK, opened.StatusCode);
         }
 
         foreach (var person in new[] { planner.Client, Admin })
@@ -57,7 +59,7 @@ public sealed class SensitiveCategoryTests(DatabaseFixture database) : CatalogTe
     [InlineData("activities")]
     public async Task NoListNamesTheRequest(string address)
     {
-        await SendAsync();
+        await SendWithWorkAsync();
 
         Assert.Contains(Title, (await handler.Client.ReadAsync(address)).GetRawText(), StringComparison.Ordinal);
         Assert.DoesNotContain(Title, (await planner.Client.ReadAsync(address)).GetRawText(), StringComparison.Ordinal);
@@ -71,7 +73,7 @@ public sealed class SensitiveCategoryTests(DatabaseFixture database) : CatalogTe
     {
         var before = (await planner.Client.ReadAsync(address)).GetRawText();
         Assert.Equal(before, (await handler.Client.ReadAsync(address)).GetRawText());
-        await SendAsync();
+        await SendWithWorkAsync();
 
         Assert.Equal(before, (await planner.Client.ReadAsync(address)).GetRawText());
         Assert.NotEqual(before, (await handler.Client.ReadAsync(address)).GetRawText());
@@ -80,7 +82,7 @@ public sealed class SensitiveCategoryTests(DatabaseFixture database) : CatalogTe
     [Fact]
     public async Task AnExportLeavesTheRequestOut()
     {
-        await SendAsync();
+        await SendWithWorkAsync();
 
         Assert.Contains(Title, await ExportAsync(handler.Email), StringComparison.Ordinal);
         Assert.DoesNotContain(Title, await ExportAsync(planner.Email), StringComparison.Ordinal);
@@ -147,6 +149,13 @@ public sealed class SensitiveCategoryTests(DatabaseFixture database) : CatalogTe
         var sent = await AskAsync(Requester.Client, null, null);
         Assert.True(sent.Status == HttpStatusCode.Created, $"{sent.Status} {sent.Body}");
         return sent.Id;
+    }
+
+    /// <summary>A request that waits stands only in the approvals. The other places show work.</summary>
+    private async Task SendWithWorkAsync()
+    {
+        await SendAsync();
+        Assert.Equal(HttpStatusCode.Created, (await CreateAsync(handler.Client)).Status);
     }
 
     private Task<Answer> CreateAsync(OrganizationClient person, Guid? assignee = null) =>

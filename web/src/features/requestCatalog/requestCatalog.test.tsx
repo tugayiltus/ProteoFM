@@ -277,7 +277,7 @@ test('making a category confidential names its teams, warns, and asks once more'
   const dialog = within(await screen.findByRole('dialog', { name: 'Placement of Water' }));
   await app.user.click(await dialog.findByRole('checkbox', { name: /^This category is confidential/ }));
   expect(dialog.getByText('A confidential category stays confidential. This cannot be undone.')).toBeInTheDocument();
-  expect(dialog.getByText(/Administrators and planners are shut out too/)).toBeInTheDocument();
+  expect(dialog.getByText(/^Only the members .* Administrators and planners are shut out too/)).toBeInTheDocument();
   await app.user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(dialog.getAllByText('Choose at least one team.').length).toBeGreaterThan(0));
   expect(server.sent(save)).toEqual([]);
