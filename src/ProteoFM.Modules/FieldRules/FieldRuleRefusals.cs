@@ -10,6 +10,9 @@ internal static class FieldRuleRefusals
 
     public static RejectedException HasFaults() => new(RejectionKind.Conflict, "field_rule.has_faults");
 
+    public static RejectedException NoLivePicture() =>
+        new(RejectionKind.Mismatch, "field_rule.live_picture_required");
+
     public static RejectedException UnitNotConfirmed() =>
         new(RejectionKind.Mismatch, "field_rule.unit_not_confirmed");
 

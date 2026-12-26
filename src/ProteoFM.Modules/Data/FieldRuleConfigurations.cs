@@ -41,10 +41,14 @@ internal sealed class FieldProofConfiguration : IEntityTypeConfiguration<FieldPr
     public void Configure(EntityTypeBuilder<FieldProof> builder)
     {
         builder.ToTable("field_proofs", Schemas.Organization, table =>
-            table.HasCheckConstraint("ck_field_proofs_value", "(value IS NULL) = (unit IS NULL)"));
+        {
+            table.HasCheckConstraint("ck_field_proofs_value", "(value IS NULL) = (unit IS NULL)");
+            table.HasCheckConstraint("ck_field_proofs_source", "(kind = 'LivePicture') = (source IS NOT NULL)");
+        });
         builder.HasAlternateKey(row => new { row.TenantId, row.WorkOrderId, row.ConditionId, row.Id });
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Unit).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Source).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Value).HasPrecision(FieldProof.Precision, FieldProof.Scale);
         builder.HasIndex(row => new { row.TenantId, row.FileId });
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);

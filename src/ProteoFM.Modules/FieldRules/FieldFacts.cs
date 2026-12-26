@@ -44,7 +44,8 @@ public sealed record FieldFacts(
         FieldConditionKind.Evidence => HasEvidence,
         FieldConditionKind.SoundRecording => HasSound,
         FieldConditionKind.DocumentRead or FieldConditionKind.VideoWatched => ProofsOf(condition).Any(),
-        FieldConditionKind.ReporterSignature => ProofsOf(condition).Any(proof => proof.FileId is not null),
+        FieldConditionKind.ReporterSignature or FieldConditionKind.LivePicture => ProofsOf(condition)
+            .Any(proof => proof.FileId is not null),
         FieldConditionKind.FinalMeasurement => ProofsOf(condition)
             .Any(proof => proof.Value is not null && proof.Unit == condition.Unit),
         FieldConditionKind.SolutionNote => Solution?.Trim().Length >= condition.LeastCharacters,

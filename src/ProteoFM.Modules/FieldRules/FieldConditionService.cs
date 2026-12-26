@@ -14,16 +14,19 @@ public sealed record CreationCondition(
 /// <summary>One condition of a work order and how it stands for the person who does the work.</summary>
 /// <param name="IsMet">The condition does not stop its stage any more.</param>
 /// <param name="Refusal">The code with which the stage is refused. Null when the condition is met.</param>
+/// <param name="Source">How sure the source of the live picture is. Null without one.</param>
 public sealed record FieldConditionItem(
     Guid Id, FieldStage Stage, FieldConditionKind Kind, string? Subject, PlaceTarget? Target, int? RadiusMeters,
     MeasuredQuantity? Quantity, MeasuredUnit? Unit, decimal? Least, decimal? Most, int? LeastCharacters, bool IsMet,
-    string? Refusal);
+    string? Refusal, PictureSource? Source);
 
 /// <summary>What the person records for a condition. Which fields are needed depends on its kind.</summary>
-/// <param name="FileId">A picture that the person added to the work: for a signature.</param>
+/// <param name="FileId">A picture that the person added to the work: for a signature or a live picture.</param>
 /// <param name="Value">What the instrument showed, with at most six decimals: for a measurement.</param>
 /// <param name="Unit">The unit that the person read and confirms: for a measurement.</param>
-public sealed record NewFieldProof(Guid? FileId = null, decimal? Value = null, MeasuredUnit? Unit = null);
+/// <param name="Origin">What the client did to get the picture: for a live picture.</param>
+public sealed record NewFieldProof(
+    Guid? FileId = null, decimal? Value = null, MeasuredUnit? Unit = null, PictureOrigin? Origin = null);
 
 /// <summary>Shows the conditions of work and records what meets them.</summary>
 public sealed class FieldConditionService(
@@ -90,6 +93,7 @@ public sealed class FieldConditionService(
                 FileId = proof.FileId,
                 Value = isMeasured ? proof.Value : null,
                 Unit = isMeasured ? proof.Unit : null,
+                Source = condition.Kind == FieldConditionKind.LivePicture ? PictureSource.NotProven : null,
             });
             events.Audit(
                 "work_order.condition_recorded", WorkOrder.Subject, id, active.UserId,
@@ -126,6 +130,11 @@ public sealed class FieldConditionService(
         WorkOrder work, FieldCondition condition, NewFieldProof proof, Guid userId, CancellationToken cancellationToken)
     {
         RejectedException.ThrowIfAny(ErrorsOf(condition.Kind, proof));
+        if (condition.Kind == FieldConditionKind.LivePicture && proof.Origin != PictureOrigin.Camera)
+        {
+            throw FieldRuleRefusals.NoLivePicture();
+        }
+
         if (condition.Kind == FieldConditionKind.FinalMeasurement && proof.Unit != condition.Unit)
         {
             throw FieldRuleRefusals.UnitNotConfirmed();
@@ -144,11 +153,13 @@ public sealed class FieldConditionService(
         {
             FieldConditionKind.DocumentRead or FieldConditionKind.VideoWatched => (false, false),
             FieldConditionKind.ReporterSignature => (true, false),
+            FieldConditionKind.LivePicture => (proof.Origin != PictureOrigin.PermissionRefused, false),
             FieldConditionKind.FinalMeasurement => (false, true),
             _ => throw FieldRuleRefusals.NotFound(),
         };
         var errors = new Dictionary<string, string[]>();
         errors.CheckGiven("fileId", needsFile, proof.FileId is not null);
+        errors.CheckGiven("origin", kind == FieldConditionKind.LivePicture, proof.Origin is not null);
         errors.CheckGiven("value", needsValue, proof.Value is not null);
         errors.CheckGiven("unit", needsValue, proof.Unit is not null);
         if (proof.Value is { } value
@@ -180,7 +191,8 @@ public sealed class FieldConditionService(
                select new FieldConditionItem(
                    condition.Id, condition.Stage, condition.Kind, condition.Subject, condition.Target,
                    condition.RadiusMeters, condition.Quantity, condition.Unit, condition.Least, condition.Most,
-                   condition.LeastCharacters, refusal is null, refusal),
+                   condition.LeastCharacters, refusal is null, refusal,
+                   facts.Proofs.FirstOrDefault(proof => proof.ConditionId == condition.Id)?.Source),
         ];
     }
 }

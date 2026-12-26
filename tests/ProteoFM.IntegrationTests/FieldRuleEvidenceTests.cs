@@ -65,6 +65,32 @@ public sealed class FieldRuleEvidenceTests(DatabaseFixture database, StorageFixt
         Assert.Equal(Unmet("evidence_required"), (await HandInAsync(work)).Refusal);
     }
 
+    [Fact]
+    public async Task OnlyAPictureFromTheCameraIsALivePictureAndItsSourceIsNotProven()
+    {
+        await RuleAsync(Condition(First, "HandIn", "LivePicture"));
+        var work = await StartedAsync();
+        var file = await UploadAsync(Technician.Client, work, Picture, TestImages.Photo());
+
+        // The picture alone is evidence, but nobody said that it is live.
+        Assert.Equal(Unmet("live_picture_required"), (await HandInAsync(work)).Refusal);
+        var picked = await ProveAsync(Technician.Client, work, First, new { fileId = file, origin = "Gallery" });
+        var refused = await ProveAsync(Technician.Client, work, First, new { origin = "PermissionRefused" });
+        var silent = await ProveAsync(Technician.Client, work, First, new { fileId = file });
+        Assert.Equal(Unmet("live_picture_required"), picked.Refusal);
+        Assert.Equal(Unmet("live_picture_required"), refused.Refusal);
+        Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), silent.Refusal);
+        Assert.Equal(0L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.field_proofs WHERE work_order_id = $1", work));
+        Assert.Equal(Unmet("live_picture_required"), (await HandInAsync(work)).Refusal);
+
+        var taken = await ProveAsync(Technician.Client, work, First, new { fileId = file, origin = "Camera" });
+
+        Assert.Equal(HttpStatusCode.OK, taken.Status);
+        Assert.Equal("NotProven", TextOf(taken.Body.EnumerateArray().Single(), "source"));
+        Assert.Equal(HttpStatusCode.OK, (await HandInAsync(work)).Status);
+    }
+
     private async Task<Guid> StartedAsync()
     {
         var work = await GivenWorkAsync();
