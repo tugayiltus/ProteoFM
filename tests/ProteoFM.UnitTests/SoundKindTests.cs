@@ -125,7 +125,7 @@ public sealed class SoundKindTests
         return sound;
     }
 
-    private static byte[] Mp4(params string[] tracks) =>
+    internal static byte[] Mp4(params string[] tracks) =>
     [
         .. Box("ftyp", "M4A "u8),
         .. Box("moov", [.. Box("mvhd", new byte[8]), .. tracks.SelectMany(Track)]),
@@ -136,7 +136,7 @@ public sealed class SoundKindTests
         .. Box("mdia", [.. Box("hdlr", [.. new byte[8], .. kind.Select(letter => (byte)letter), .. new byte[12]])]),
     ]);
 
-    private static byte[] Box(string name, ReadOnlySpan<byte> content)
+    internal static byte[] Box(string name, ReadOnlySpan<byte> content)
     {
         var box = new byte[8 + content.Length];
         BinaryPrimitives.WriteInt32BigEndian(box, box.Length);
