@@ -46,7 +46,7 @@ public sealed class MaintenanceRescheduling(
             var schedule = revision.ToSchedule();
             var target = TargetOf(change, revision, schedule, now);
             var (row, periods) = await FindAsync(plan, revision, periodOn, token);
-            var work = await FindWorkAsync(scope, row, token);
+            var work = await FindWorkAsync(scope, active.UserId, row, token);
             MaintenanceConflicts.Refuse(
                 await conflicts.FindAsync(plan, revision, periods, periodOn, target, work, token));
             var from = work?.DueAt ?? row.DueAt;
@@ -123,7 +123,7 @@ public sealed class MaintenanceRescheduling(
     /// <summary>Holds the work of a period. It stays at its site when the asset, and the plan with it, goes to another one.</summary>
     /// <returns>Null when there is none yet.</returns>
     private async Task<WorkOrder?> FindWorkAsync(
-        AccessScope scope, MaintenanceOccurrence row, CancellationToken cancellationToken)
+        AccessScope scope, Guid userId, MaintenanceOccurrence row, CancellationToken cancellationToken)
     {
         if (row.WorkOrderId is not { } workId)
         {
@@ -132,7 +132,8 @@ public sealed class MaintenanceRescheduling(
 
         await context.LockWorkOrderAsync(workId, cancellationToken);
         var work = await context.WorkOrders.SingleAsync(found => found.Id == workId, cancellationToken);
-        if (!scope.Includes(work.FacilityId))
+        if (!scope.Includes(work.FacilityId) || !await context.WorkOrders.WithoutForeignSensitive(context, userId)
+            .AnyAsync(found => found.Id == workId, cancellationToken))
         {
             throw new RejectedException(RejectionKind.NotFound, "not_found");
         }

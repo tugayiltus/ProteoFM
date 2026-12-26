@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.WorkOrders;
@@ -66,6 +67,12 @@ public sealed class CategoryTreeService(
             if (category.IsSensitive && !change.IsSensitive)
             {
                 throw new RejectedException(RejectionKind.Conflict, "request_category.stays_sensitive");
+            }
+
+            // Everybody with the maintenance rights reads a plan, so the plan has to leave the category first.
+            if (change.IsSensitive && !category.IsSensitive && await context.IsPlannedAsync(id, token))
+            {
+                throw new RejectedException(RejectionKind.Conflict, "request_category.has_maintenance_plan");
             }
 
             await RequireParentAsync(id, change.ParentId, token);

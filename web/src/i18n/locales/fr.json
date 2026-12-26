@@ -766,6 +766,7 @@
     "sla_policy_draft_exists": "Il existe déjà un brouillon pour ce périmètre.",
     "sla_policy_published": "Cette version est publiée et reste telle quelle. Commencez une nouvelle version.",
     "request_category_name_taken": "Ce nom est déjà utilisé.",
+    "request_category_has_maintenance_plan": "Un plan de maintenance utilise cette catégorie. Donnez d'abord une autre catégorie au plan.",
     "request_category_stays_sensitive": "Une catégorie confidentielle reste confidentielle.",
     "request_category_wrong_parent": "La catégorie ne peut pas être placée ici. Choisissez une autre catégorie parente.",
     "request_definition_archived": "Ce service est archivé. Activez-le d’abord.",

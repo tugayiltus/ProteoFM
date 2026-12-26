@@ -766,6 +766,7 @@
     "sla_policy_draft_exists": "Ya hay un borrador para este ámbito.",
     "sla_policy_published": "Esta versión está publicada y se queda como está. Empiece una versión nueva.",
     "request_category_name_taken": "Este nombre ya está en uso.",
+    "request_category_has_maintenance_plan": "Un plan de mantenimiento usa esta categoría. Primero asigne otra categoría al plan.",
     "request_category_stays_sensitive": "Una categoría confidencial sigue siendo confidencial.",
     "request_category_wrong_parent": "La categoría no se puede colocar ahí. Elija otra categoría superior.",
     "request_definition_archived": "Este servicio está archivado. Actívelo primero.",

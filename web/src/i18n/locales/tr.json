@@ -760,6 +760,7 @@
     "sla_policy_draft_exists": "Bu kapsam için zaten bir taslak var.",
     "sla_policy_published": "Bu sürüm yayımlandı ve olduğu gibi kalır. Yeni bir sürüm başlatın.",
     "request_category_name_taken": "Bu ad zaten kullanılıyor.",
+    "request_category_has_maintenance_plan": "Bir bakım planı bu kategoriyi kullanıyor. Önce plana başka bir kategori verin.",
     "request_category_stays_sensitive": "Gizli bir kategori gizli kalır.",
     "request_category_wrong_parent": "Kategori buraya yerleştirilemez. Başka bir üst kategori seçin.",
     "request_definition_archived": "Bu hizmet arşivlenmiş. Önce etkinleştirin.",

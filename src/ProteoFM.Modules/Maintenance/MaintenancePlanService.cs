@@ -106,6 +106,9 @@ public sealed class MaintenancePlanService(
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
             await idempotency.EnterAsync(key, token);
+
+            // A category that becomes sensitive at the same moment waits, or is seen here.
+            scope = await access.LockAsync(active, Permission.ManageWorkOrders, token);
             var facilityId = await RequireAssetAsync(scope, request.AssetId, token);
             await RequireTargetsAsync(request.Terms, facilityId, token);
             var plan = new MaintenancePlan
@@ -251,6 +254,11 @@ public sealed class MaintenancePlanService(
             }
 
             await RequireAssetAsync(scope, plan.AssetId, token);
+            if (await context.IsSensitiveAsync(current.CategoryId, token))
+            {
+                throw WorkOrderRefusals.WrongTarget("categoryId");
+            }
+
             var periods = await context.ReadPeriodsAsync(plan, token);
             settlement.Close(plan, current, periods, clock.GetUtcNow());
             MaintenanceConflicts.Refuse(await conflicts.FindAsync(plan, current, periods, token));

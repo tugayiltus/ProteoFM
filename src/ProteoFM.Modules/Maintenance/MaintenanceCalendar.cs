@@ -29,7 +29,7 @@ public sealed class MaintenanceCalendar(
         Check(filter);
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
-            var rows = await ReadAsync(scope, filter, token);
+            var rows = await ReadAsync(scope, active.UserId, filter, token);
             return new Page<MaintenanceOccurrenceItem>(
                 await ToItemsAsync(scope, [.. rows.Skip(page.Offset).Take(page.Size)], token), rows.Count);
         }, cancellationToken);
@@ -42,7 +42,7 @@ public sealed class MaintenanceCalendar(
         Check(filter);
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
-            var rows = await ReadAsync(scope, filter, token);
+            var rows = await ReadAsync(scope, active.UserId, filter, token);
             var labels = await names.ReadAsync([.. rows.Select(row => row.Revision).Distinct()], token);
             return (IReadOnlyList<MaintenanceCount>)
             [
@@ -66,7 +66,8 @@ public sealed class MaintenanceCalendar(
                 throw new RejectedException(RejectionKind.NotFound, "not_found");
             }
 
-            var stored = await Recorded([planId]).Where(row => row.Occurrence.PeriodOn == periodOn).ToListAsync(token);
+            var stored = await Recorded([planId], active.UserId).Where(row => row.Occurrence.PeriodOn == periodOn)
+                .ToListAsync(token);
             var last = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddYears(YearsAhead);
             var found = (await JoinAsync([plan], stored, periodOn, periodOn < last ? periodOn : last, token))
                 .FirstOrDefault(row => row.PeriodOn == periodOn)
@@ -94,7 +95,8 @@ public sealed class MaintenanceCalendar(
                     (plan, revision) => new { Plan = plan, Revision = revision })
                 .OrderBy(row => row.Plan.CreatedAt).ThenBy(row => row.Plan.Id).ToListAsync(token);
             var ids = rows.ConvertAll(row => row.Plan.Id);
-            var work = await Recorded(ids).Where(row => row.Work != null).GroupBy(row => row.Occurrence.PlanId)
+            var work = await Recorded(ids, active.UserId).Where(row => row.Work != null)
+                .GroupBy(row => row.Occurrence.PlanId)
                 .Select(group => new
                 {
                     PlanId = group.Key,
@@ -138,7 +140,7 @@ public sealed class MaintenanceCalendar(
 
     /// <summary>All periods that match, in the order of their targets.</summary>
     private async Task<List<Row>> ReadAsync(
-        AccessScope scope, MaintenanceOccurrenceFilter filter, CancellationToken cancellationToken)
+        AccessScope scope, Guid userId, MaintenanceOccurrenceFilter filter, CancellationToken cancellationToken)
     {
         // The days of a plan begin up to a day earlier or later than those of UTC.
         var start = new DateTimeOffset(filter.From.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero).AddDays(-1);
@@ -146,7 +148,7 @@ public sealed class MaintenanceCalendar(
         var found = await plans.Within(scope, filter.FacilityId, filter.AssetId)
             .Where(row => filter.PlanId == null || row.Id == filter.PlanId).ToListAsync(cancellationToken);
         // Also the periods that were moved out of the range: the schedule must not show them at their first target again.
-        var stored = await Recorded(found.ConvertAll(row => row.Id))
+        var stored = await Recorded(found.ConvertAll(row => row.Id), userId)
             .Where(row => (row.Occurrence.PeriodOn >= filter.From && row.Occurrence.PeriodOn <= filter.To)
                 || (row.Work != null && row.Work.DueAt != null
                     ? row.Work.DueAt >= start && row.Work.DueAt < end
@@ -162,9 +164,11 @@ public sealed class MaintenanceCalendar(
         ];
     }
 
-    private IQueryable<Stored> Recorded(IReadOnlyCollection<Guid> planIds) =>
+    /// <summary>Work can get a sensitive category later. Its period then looks as if there were no work.</summary>
+    private IQueryable<Stored> Recorded(IReadOnlyCollection<Guid> planIds, Guid userId) =>
         from row in context.MaintenanceOccurrences.AsNoTracking()
-        join work in context.WorkOrders.AsNoTracking() on row.WorkOrderId equals (Guid?)work.Id into works
+        join work in context.WorkOrders.AsNoTracking().WithoutForeignSensitive(context, userId)
+            on row.WorkOrderId equals (Guid?)work.Id into works
         from work in works.DefaultIfEmpty()
         where planIds.Contains(row.PlanId) && row.State != MaintenanceOccurrenceState.Withdrawn
         select new Stored { Occurrence = row, Work = work };
