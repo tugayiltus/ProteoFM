@@ -214,6 +214,7 @@ The server part. The pages and their browser test follow, so the card stays plan
 | A moved period follows the next revision, and a range that is too large is refused | `MaintenancePlanTests.AMovedPeriodFollowsTheNextRevisionAndStaysBeforeItsEnd`, `MaintenancePlanTests.ARangeWithTooManyPeriodsIsRefusedAndNotCutShort` | Not run yet |
 | Work names the publisher, and work of a former site stays with its planners | `MaintenanceOverlapTests.TheWorkNamesWhoeverPublishedThePlan`, `MaintenanceOverlapTests.WorkOfTheFormerSiteOfAnAssetIsMovedOnlyByItsPlanners` | Not run yet |
 | List, calendar and asset show the same periods | `MaintenancePlanTests.EveryViewShowsTheSamePeriods`, `MaintenanceSweepTests.TheAssetShowsItsLastAndItsNextMaintenance` | Not run yet |
+| Plans are found by their title and their asset | `MaintenancePlanTests.PlansAreFoundByTheirShownTitleAndByTheirAsset` | Not run yet |
 | Permissions, sites and organizations | `MaintenancePlanTests.OnlyPeopleWhoPlanWorkSeeAndChangePlans`, `MaintenancePlanTests.APlannerOfOneSiteSeesOnlyItsPlans`, `MaintenancePlanTests.AnotherOrganizationNeitherSeesNorUsesThePlan`, `IsolationCatalogTests` | Not run yet |
 
 ## Planned cards

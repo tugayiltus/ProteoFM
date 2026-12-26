@@ -133,6 +133,24 @@ public sealed class MaintenancePlanTests(DatabaseFixture database) : Maintenance
         Assert.Equal(At(Today.AddDays(8), Morning + 90), moved.GetProperty("dueAt").GetDateTimeOffset());
     }
 
+    [Fact]
+    public async Task PlansAreFoundByTheirShownTitleAndByTheirAsset()
+    {
+        var other = await AddAssetAsync("BOILER-7");
+        var published = await PlanAsync(Daily() with { Title = "Clean the filter" });
+        await ChangeAsync(published, Daily() with { Title = "Replace the belt" });
+        var draft = await DraftAsync(Daily() with { Title = "Check the valve" }, other);
+
+        async Task<Guid[]> FindAsync(string text) =>
+            [.. ItemsOf(await Planner.ReadAsync($"maintenance-plans?search={text}")).Select(row => row.GetProperty("id").GetGuid())];
+
+        Assert.Equal([published], await FindAsync("FILTER"));
+        Assert.Empty(await FindAsync("belt"));
+        Assert.Equal([draft], await FindAsync("valve"));
+        Assert.Equal([draft], await FindAsync("boiler-7"));
+        Assert.Empty(await FindAsync("%25"));
+    }
+
     /// <summary>28 daily plans have more than 10,000 periods in a year.</summary>
     [Fact]
     public async Task ARangeWithTooManyPeriodsIsRefusedAndNotCutShort()

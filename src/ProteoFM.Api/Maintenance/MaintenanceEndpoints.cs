@@ -31,12 +31,12 @@ internal static class MaintenanceEndpoints
     }
 
     private static async Task<Ok<Page<MaintenancePlanItem>>> ListAsync(
-        HttpContext http, MaintenanceReader reader, CancellationToken cancellationToken, Guid? facilityId = null,
-        Guid? assetId = null, MaintenancePlanState? state = null, int? page = null, int? pageSize = null)
+        HttpContext http, MaintenanceReader reader, CancellationToken cancellationToken, string? search = null,
+        Guid? facilityId = null, Guid? assetId = null, MaintenancePlanState? state = null, int? page = null, int? pageSize = null)
     {
         QueryValues.Check(("state", state));
         return TypedResults.Ok(await reader.ListAsync(
-            http.GetSession(), new(facilityId, assetId, state), new PageRequest(page, pageSize), cancellationToken));
+            http.GetSession(), new(search, facilityId, assetId, state), new PageRequest(page, pageSize), cancellationToken));
     }
 
     private static async Task<Created<MaintenancePlanDetails>> CreateAsync(
