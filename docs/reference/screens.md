@@ -314,6 +314,21 @@ connection shows.
 - **Refused:** percentages that do not rise, a level without recipients, and a second set for the same scope.
 - **Tests:** `escalations.test.tsx`, `screens.spec.ts`.
 
+## `/admin/imports`
+
+- **Who:** `ImportData`, so only an administrator of the organization. Everybody else gets no entry in the navigation,
+  and the page says that it is not allowed.
+- **Use:** a person chooses the type of data, the site and a CSV file. The template has all fields as headers. Known
+  headers are matched, and every other column gets a field or is left out. The preview shows the counts and the faulty
+  and skipped rows with the reason, never with a value of the file (ADR-0026).
+- **Apply:** possible only when no row is faulty and at least one is new. The result leads to the new records.
+- **New preview:** any change of the type, the site, the file or a column takes the preview away. So does the server
+  when the preview is too old or something behind it has changed. The page can then check the same file again.
+- **Lost connection:** the page looks whether the import has finished. If it cannot tell, it says so and shows no
+  success. A new try sends the same `Idempotency-Key`, so no record is created twice.
+- **Private:** nothing of the file stands in the address or stays in the browser. Loading the page again starts anew.
+- **Tests:** `csvHeaders.test.ts`, `imports.test.tsx`, `imports.spec.ts`, `screens.spec.ts`.
+
 ## `/admin/closure-codes`
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody with `ViewWorkOrders` reads the list.
