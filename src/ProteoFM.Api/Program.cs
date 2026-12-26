@@ -19,12 +19,14 @@ using ProteoFM.Api.Reports;
 using ProteoFM.Api.Sla;
 using ProteoFM.Api.WorkOrders;
 using ProteoFM.Modules;
+using ProteoFM.Modules.Platform;
 
 const string ReadyTag = "ready";
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
 
+InstallationCheck.Require(builder.Configuration, answersRequests: true);
 builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration).AddFileStorage()
     .AddFederation();
 builder.Services.AddMemoryCache();

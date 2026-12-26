@@ -134,6 +134,22 @@ for secret in admin owner api worker; do
   check "password $secret is not in the container settings" \
     lacks "$(cat "$PROTEOFM_STATE/database_$secret")" "$environment"
 done
+for pair in "database-api api database" "database-worker database worker" "storage-api api storage" \
+  "storage-worker storage worker"; do
+  network="proteofm-test_${pair%% *}"
+  check "only two services share the network ${pair%% *}" equals "${pair#* }" "$(docker ps --filter "network=$network" \
+    --format '{{.Label "com.docker.compose.service"}}' | sort | xargs)"
+  check "the network ${pair%% *} has no way out" equals true "$(docker network inspect --format '{{.Internal}}' "$network")"
+done
+check "the database has no other way out" equals "database-api database-migrate database-worker" \
+  "$(docker inspect --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}' \
+    "$(compose ps --quiet database)" | sed 's/proteofm-test_//g' | xargs)"
+check "the network database-migrate has no way out" equals true \
+  "$(docker network inspect --format '{{.Internal}}' proteofm-test_database-migrate)"
+for service in api worker; do
+  refusal="$(compose run --rm --no-deps --no-TTY --env Installation__Development=false "$service" 2>&1 || true)"
+  check "without the setting for development the $service refuses the example" contains "Mail__Security must be" "$refusal"
+done
 check "only the worker reaches the scanner" equals "scanner worker" "$(docker ps --filter network=proteofm-test_scan \
   --format '{{.Label "com.docker.compose.service"}}' | sort | xargs)"
 check "the scanner has no way out" equals true "$(docker network inspect --format '{{.Internal}}' proteofm-test_scan)"

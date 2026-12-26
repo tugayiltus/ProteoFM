@@ -91,7 +91,8 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     // The API and the worker do not start without a store, even in a test that has no files.
     private Dictionary<string, string?> ProcessSettingsFor(string user, string password) =>
-        new(SettingsFor(user, password).Concat(StorageFixture.Unreachable).Append(certificate.Setting));
+        new(SettingsFor(user, password).Concat(StorageFixture.Unreachable).Append(certificate.Setting)
+            .Append(new("Installation:Development", "true")));
 
     private Dictionary<string, string?> SettingsFor(string role, string password) => new()
     {
