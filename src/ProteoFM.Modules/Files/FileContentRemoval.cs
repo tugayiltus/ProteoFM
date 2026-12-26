@@ -1,10 +1,14 @@
 using System.Text.Json;
+using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Files;
 
-/// <summary>Deletes the content of a file whose record is gone.</summary>
-internal sealed class FileContentRemoval(IObjectStorage storage) : IOutboxConsumer
+/// <summary>
+/// Writes down that the content of a file has to go, because its record is gone. An outage of the store cannot use up
+/// the attempts of the event this way.
+/// </summary>
+internal sealed class FileContentRemoval(ProteoDbContext context, TimeProvider clock) : IOutboxConsumer
 {
     public string Name => "file-content-removal";
 
@@ -15,7 +19,12 @@ internal sealed class FileContentRemoval(IObjectStorage storage) : IOutboxConsum
         ArgumentNullException.ThrowIfNull(message);
         using var payload = JsonDocument.Parse(message.Payload);
         var fileId = payload.RootElement.GetProperty("fileId").GetGuid();
-        await storage.DeleteAsync(FileService.KeyOf(message.TenantId, fileId), cancellationToken);
-        await storage.DeleteAsync(FileService.ThumbnailKeyOf(message.TenantId, fileId), cancellationToken);
+
+        // Events from before the scanner do not have it.
+        var now = clock.GetUtcNow();
+        var dueAt = payload.RootElement.TryGetProperty("keepUntil", out var end) && end.ValueKind != JsonValueKind.Null
+            ? end.GetDateTimeOffset()
+            : now;
+        await FileCleanup.WriteDownAsync(context, message.TenantId, fileId, now, dueAt, cancellationToken);
     }
 }

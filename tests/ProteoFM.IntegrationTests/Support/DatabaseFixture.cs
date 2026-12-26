@@ -47,7 +47,8 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     public Dictionary<string, string?> ApiSettings => ProcessSettingsFor("proteofm_api", apiPassword);
 
-    public Dictionary<string, string?> WorkerSettings => ProcessSettingsFor("proteofm_worker", workerPassword);
+    public Dictionary<string, string?> WorkerSettings =>
+        new(ProcessSettingsFor("proteofm_worker", workerPassword).Concat(FakeScanner.Unreachable));
 
     public async ValueTask InitializeAsync()
     {

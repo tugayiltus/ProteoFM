@@ -25,6 +25,7 @@ public sealed class FileService(
     IObjectStorage storage, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public const string DeletedEvent = "file.deleted";
+    internal const string ThumbnailEnding = "-thumbnail";
     public const int LargestSize = 20 * 1024 * 1024;
     private const int LongestName = 200;
     private const int MostRequestPhotos = 10;
@@ -249,7 +250,7 @@ public sealed class FileService(
 
     internal static string KeyOf(Guid tenantId, Guid fileId) => $"{tenantId}/{fileId}";
 
-    internal static string ThumbnailKeyOf(Guid tenantId, Guid fileId) => $"{KeyOf(tenantId, fileId)}-thumbnail";
+    internal static string ThumbnailKeyOf(Guid tenantId, Guid fileId) => KeyOf(tenantId, fileId) + ThumbnailEnding;
 
     private static RejectedException NotFound() => new(RejectionKind.NotFound, "not_found");
 
@@ -449,7 +450,14 @@ public sealed class FileService(
     private void Remove(StoredFile file)
     {
         context.Remove(file);
-        events.Publish(DeletedEvent, $"{file.Id}", new { schema = 1, fileId = file.Id });
+
+        // Nobody can open a refused file, but its content stays for the whole time of the quarantine.
+        events.Publish(DeletedEvent, $"{file.Id}", new
+        {
+            schema = 1,
+            fileId = file.Id,
+            keepUntil = file.ScanState == FileScanState.Refused ? file.ActionDueAt : null,
+        });
     }
 
     private async Task<FileItem> DescribeAsync(StoredFile file, CancellationToken cancellationToken) => new(

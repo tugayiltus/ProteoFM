@@ -9,6 +9,8 @@ using SkiaSharp;
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>Who may open a file, and when: only a member with a session, and only after the scanner has passed it.</summary>
+/// <remarks>A worker of another class would try to scan these files, so they do not run at the same time.</remarks>
+[Collection(nameof(SendsMail))]
 public sealed class FileAccessTests(DatabaseFixture database, StorageFixture storage)
     : IClassFixture<StorageFixture>, IAsyncLifetime
 {

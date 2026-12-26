@@ -185,6 +185,15 @@ public static class ModuleServices
             .AddSingleton<ReminderSweep>()
             .AddScoped<WorkOrderNumbers>().AddSingleton<RecurrenceSweep>();
 
+    /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
+    public static IServiceCollection AddFileUpkeep(this IServiceCollection services)
+    {
+        services.AddOptions<ScannerOptions>().BindConfiguration(ScannerOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        return services.AddSingleton<IFileScanner, ClamAvScanner>().AddSingleton<FileScanSweep>()
+            .AddSingleton<FileCleanup>().AddSingleton<FileStatusReader>();
+    }
+
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
     {
