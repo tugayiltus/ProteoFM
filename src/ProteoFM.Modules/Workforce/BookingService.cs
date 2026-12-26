@@ -377,7 +377,7 @@ public sealed class BookingService(
         }
     }
 
-    /// <summary>A visit that nobody has begun goes to the next shift. A begun one stays with its person.</summary>
+    /// <summary>The visit that nobody has begun goes to the next shift. A begun one has refused the handover before.</summary>
     private async Task TakeVisitAlongAsync(Booking from, Booking to, CancellationToken cancellationToken)
     {
         var visit = await context.Visits.SingleOrDefaultAsync(

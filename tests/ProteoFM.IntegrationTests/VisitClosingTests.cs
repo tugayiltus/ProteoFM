@@ -70,6 +70,13 @@ public sealed class VisitClosingTests(DatabaseFixture database) : FieldServiceTe
 
         Assert.Equal(refused, (await ReassignAsync(work, next.Member)).Refusal);
         Assert.Equal(refused, (await PostponeAsync(work)).Refusal);
+        Assert.Equal(refused, (await Planner.PostAsync($"bookings/{visit.Body.GetProperty("bookingId").GetGuid()}/handover", new
+        {
+            version = visit.Body.GetProperty("bookingVersion").GetInt32(),
+            membershipId = next.Member,
+            startsAt = At(Tomorrow, Noon),
+            reason = "End of the shift.",
+        })).Refusal);
         Assert.Equal(1, await CountAsync("org.bookings", "released_at IS NULL"));
         Assert.Equal("Assigned", TextOf(await ReadWorkAsync(work), "status"));
 
