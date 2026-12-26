@@ -1,7 +1,7 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
-import { useOrgId } from '../assets/assets';
+import { useOrgId, type Entry } from '../assets/assets';
 
 type Schemas = components['schemas'];
 export type CatalogService = Schemas['CatalogService'];
@@ -43,6 +43,22 @@ export function useCatalog(facilityId: string, search: string) {
   return useQuery({
     queryKey: [...root(orgId), facilityId, search],
     queryFn: ({ signal }) => readCatalog(orgId, facilityId, search, signal),
+  });
+}
+
+/** The categories that have no open service at a facility. The server takes a request without a form only for these. */
+export function useCategoriesWithoutService(facilityId: string | null) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...root(orgId), 'without-service', facilityId],
+    queryFn: facilityId === null ? skipToken : async ({ signal }) => {
+      const [{ services }, categories] = await Promise.all([
+        readCatalog(orgId, facilityId, '', signal),
+        readAll((page) => unwrap(api.GET('/api/v1/orgs/{orgId}/request-categories', { params: { path: { orgId }, query: { active: true, ...page } }, signal }))),
+      ]);
+      const taken = new Set(services.map(({ categoryId }) => categoryId));
+      return categories.filter(({ id }) => !taken.has(id)).map(({ id, name }): Entry => ({ id, label: name }));
+    },
   });
 }
 

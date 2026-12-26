@@ -9,25 +9,26 @@ import { useOrgId } from '../assets/assets';
 import { CatalogRequest } from './CatalogRequest';
 import { SimpleRequest } from './SimpleRequest';
 import { useIsCatalogOn } from './catalog';
-import type { Place } from './place';
-import { REQUESTS_ADDRESS, useRequestAsset, type RequestAsset } from './requests';
+import { placeOf, type Draft } from './place';
+import { REQUESTS_ADDRESS, SUBJECT, useRequestAsset, type RequestAsset } from './requests';
 
 function Request({ scanned }: { scanned: RequestAsset | null }) {
   const { t } = useTranslation();
   const catalog = useIsCatalogOn();
-  // Not every subject has a service. The place that was already chosen goes along.
-  const [simple, setSimple] = useState<{ asset: RequestAsset | null; place: Place | null } | null>(null);
+  // Not every subject has a service. What was already said goes along to the simple form and back.
+  const [draft, setDraft] = useState<Draft>({ asset: scanned, place: scanned && placeOf(scanned), title: '', description: '' });
+  const [chosen, setChosen] = useState<'simple' | 'services' | null>(null);
   if (!catalog.isSuccess) {
     return catalog.error ? <ProblemBanner error={catalog.error} /> : <Spinner label={t('common.loading')} />;
   }
 
-  if (simple) {
-    return <SimpleRequest scanned={simple.asset} chosen={simple.place} />;
-  }
-
-  return catalog.data
-    ? <CatalogRequest scanned={scanned} onWithoutService={(asset, place) => setSimple({ asset, place })} />
-    : <SimpleRequest scanned={scanned} />;
+  const go = (to: 'simple' | 'services', said: Partial<Draft>) => {
+    setDraft((current) => ({ ...current, ...said }));
+    setChosen(to);
+  };
+  return chosen === 'services' || (chosen === null && catalog.data)
+    ? <CatalogRequest draft={draft} isReturn={chosen !== null} onWithoutService={(said) => go('simple', said)} />
+    : <SimpleRequest draft={draft} isCatalogOn={catalog.data || chosen !== null} onServices={(said) => go('services', said)} />;
 }
 
 /**
@@ -38,7 +39,7 @@ export default function NewRequestPage() {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const [address] = useSearchParams();
-  const assetId = address.get('asset');
+  const assetId = address.get(SUBJECT);
   const { data, error } = useRequestAsset(assetId);
   return (
     <Page title={t('requests.new')} actions={<Link href={REQUESTS_ADDRESS}>{t('requests.all')}</Link>}>

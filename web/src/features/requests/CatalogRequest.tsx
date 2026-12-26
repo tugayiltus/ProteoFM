@@ -2,6 +2,7 @@ import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
+import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -12,11 +13,12 @@ import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { api, ApiError, unwrap } from '../../api/client';
+import { isPassing } from '../../api/queries';
 import { sendOnce } from '../../api/sendOnce';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
-import { isFieldError } from '../../shell/useForm';
+import { focusFirstWrong, isFieldError } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
 import { fileBody } from '../files/files';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
@@ -27,8 +29,8 @@ import { useFocusOnVisit } from '../requestCatalog/useFocusOnVisit';
 import { RequestPlace } from './RequestPlace';
 import { ServiceChooser } from './ServiceChooser';
 import { readCatalog, readForm, useRefreshCatalog, type CatalogService } from './catalog';
-import { placeOf, whereOf, type Place } from './place';
-import { requestAddress, REQUESTS_ADDRESS, useRefreshRequests, type RequestAsset } from './requests';
+import { whereOf, type Draft } from './place';
+import { requestAddress, REQUESTS_ADDRESS, SUBJECT, useRefreshRequests } from './requests';
 
 interface Chosen { service: CatalogService; versionId: string; definition: FormDefinition }
 /** Why the form is not the one from before, with the labels of the fields whose answer did not fit any more. */
@@ -38,49 +40,63 @@ type Refusals = Readonly<Record<string, string>>;
 const ANSWER = 'answers.';
 /** After these answers the person needs the form as it is now. */
 const OUTDATED = new Set(['request_definition.changed', 'request_definition.archived']);
+/** A service that was archived or moved to another category is refused as a target that does not fit. */
+const WRONG_TARGET = 'work_order.wrong_target';
 const NO_REFUSALS: Refusals = {};
 
+const isOutdated = (error: unknown) => error instanceof ApiError
+  && (OUTDATED.has(error.code) || (error.code === WRONG_TARGET && ('definitionVersionId' in error.fields || 'categoryId' in error.fields)));
+
 interface Props {
-  scanned: RequestAsset | null;
-  onWithoutService: (asset: RequestAsset | null, place: Place | null) => void;
+  draft: Draft;
+  /** Whether the person comes back from the simple form. The focus then goes to the choice of the service. */
+  isReturn: boolean;
+  onWithoutService: (draft: Pick<Draft, 'asset' | 'place' | 'description'>) => void;
 }
 
 /** A request with the form of a service: the place, the service, its form, a summary, and one request in the end. */
-export function CatalogRequest({ scanned, onWithoutService }: Props) {
+export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const navigate = useNavigate();
   const refresh = useRefreshRequests();
   const refreshCatalog = useRefreshCatalog();
-  const [asset, setAsset] = useState(scanned);
-  const [place, setPlace] = useState<Place | null>(scanned && placeOf(scanned));
+  const [asset, setAsset] = useState(draft.asset);
+  const [place, setPlace] = useState(draft.place);
   const [chosen, setChosen] = useState<Chosen | null>(null);
   const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useState(draft.description);
   const [answers, setAnswers] = useState<Answers>({});
   const [refusals, setRefusals] = useState(NO_REFUSALS);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [isChecked, setIsChecked] = useState(false);
   const [isSummary, setIsSummary] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
+  /** Whether the person is asked if the first request may have arrived. */
+  const [isAsking, setIsAsking] = useState(false);
   // Each step leads the focus to its own heading, and a refused form to its first wrong field.
-  const [visit, setVisit] = useState(0);
+  const [visit, setVisit] = useState(isReturn ? 1 : 0);
   const [refused, setRefused] = useState(0);
   const heading = useFocusOnVisit(visit);
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   // A file is sent once, however often the request is tried.
   const sentFiles = useRef(new Map<File, string>());
+  /** The requests that were sent without an answer. Each of them may have arrived. */
+  const unanswered = useRef(new Set<string>());
+  /** The facility that is chosen now. An answer for another one comes too late. */
+  const facility = useRef(draft.place?.facilityId);
 
   useEffect(() => {
     if (refused > 0) {
-      root.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      focusFirstWrong(root.current);
     }
   }, [refused]);
 
   const states = chosen ? evaluate(chosen.definition, answers) : [];
   const given = visibleAnswers(states, answers);
-  const hasEntries = Object.keys(answers).length > 0 || description.trim() !== '';
+  const hasEntries = Object.keys(answers).length > 0 || description.trim() !== ''
+    || (chosen !== null && title.trim() !== chosen.service.title);
 
   const show = (next: Chosen) => {
     setChosen(next);
@@ -89,15 +105,21 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
   };
   const forget = () => {
     setChosen(null);
+    setDescription('');
     setAnswers({});
     setRefusals(NO_REFUSALS);
     setIsChecked(false);
     setIsSummary(false);
+    setVisit((count) => count + 1);
   };
 
   const choose = useMutation({
     mutationFn: async ({ service, facilityId }: { service: CatalogService; facilityId: string }) => {
       const { versionId, definition } = await readForm(orgId, facilityId, service);
+      if (facility.current !== facilityId) {
+        return;
+      }
+
       setNotice(null);
       setTitle(service.title);
       show({ service, versionId, definition });
@@ -110,17 +132,26 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
   const renew = useMutation({
     mutationFn: async ({ before, facilityId }: { before: Chosen; facilityId: string }) => {
       const service = (await readCatalog(orgId, facilityId)).services.find(({ id }) => id === before.service.id);
+      if (facility.current !== facilityId) {
+        return;
+      }
+
       if (!service) {
         forget();
         setNotice({ kind: 'gone' });
         return;
       }
 
-      if (service.number !== before.service.number) {
+      if (service.number !== before.service.number || service.categoryId !== before.service.categoryId) {
         const { versionId, definition } = await readForm(orgId, facilityId, service);
+        if (facility.current !== facilityId) {
+          return;
+        }
+
         const { lost } = keepFitting(before.definition, definition, answers);
         // The person may have gone on typing in the meantime.
         setAnswers((current) => keepFitting(before.definition, definition, current).kept);
+        setTitle((current) => (current === before.service.title ? service.title : current));
         setRefusals(NO_REFUSALS);
         setNotice({ kind: 'changed', lost });
         show({ service, versionId, definition });
@@ -128,35 +159,45 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
     },
   });
 
+  const bodyOf = ({ service, versionId }: Chosen) => ({
+    ...whereOf(asset, place),
+    categoryId: service.categoryId,
+    title: title.trim(),
+    description: description.trim(),
+    definitionVersionId: versionId,
+    answers: given.map(({ fieldId, answer }) => toRequestAnswer(fieldId, answer, answer.file && sentFiles.current.get(answer.file))),
+  });
   const send = useMutation({
-    mutationFn: async ({ service, versionId }: Chosen) => {
-      const sent = [];
-      for (const { fieldId, answer } of given) {
-        const { file } = answer;
+    mutationFn: async (what: Chosen) => {
+      for (const { answer: { file } } of given) {
         if (file && !sentFiles.current.has(file)) {
           const { id } = await unwrap(api.POST('/api/v1/orgs/{orgId}/request-catalog/files', {
             params: { path: { orgId }, query: { name: file.name } }, ...fileBody(file),
           }));
           sentFiles.current.set(file, id);
         }
-
-        sent.push(toRequestAnswer(fieldId, answer, file && sentFiles.current.get(file)));
       }
 
-      const body = {
-        ...whereOf(asset, place),
-        categoryId: service.categoryId,
-        title: title.trim(),
-        description: description.trim(),
-        definitionVersionId: versionId,
-        answers: sent,
-      };
+      const body = bodyOf(what);
+      const text = JSON.stringify(body);
       // After a repeated try the server only says that the request is there. The list shows it then.
       let address = REQUESTS_ADDRESS;
-      await sendOnce([orgId, body], async (headers) => {
-        const { id } = await unwrap(api.POST('/api/v1/orgs/{orgId}/requests', { params: { path: { orgId } }, body, headers }));
-        address = requestAddress(id);
-      });
+      try {
+        await sendOnce([orgId, body], async (headers) => {
+          const { id } = await unwrap(api.POST('/api/v1/orgs/{orgId}/requests', { params: { path: { orgId } }, body, headers }));
+          address = requestAddress(id);
+        });
+      } catch (error) {
+        if (isPassing(error)) {
+          unanswered.current.add(text);
+        } else if (isOutdated(error) || (error instanceof ApiError && Object.keys(error.fields).length > 0)) {
+          // The server has judged the content, so it had not taken the same request before.
+          unanswered.current.delete(text);
+        }
+
+        throw error;
+      }
+
       await refresh();
       await navigate(address, { replace: true });
     },
@@ -165,7 +206,7 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
         return;
       }
 
-      if (OUTDATED.has(error.code) && place) {
+      if (isOutdated(error) && place) {
         renew.mutate({ before, facilityId: place.facilityId });
         return;
       }
@@ -184,6 +225,13 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
     },
   });
 
+  const leave = () => {
+    setIsLeaving(false);
+    setNotice(null);
+    renew.reset();
+    send.reset();
+    forget();
+  };
   const drop = (name: string) => setRefusals(({ [name]: _corrected, ...others }) => others);
   const missing = (value: string) => (isChecked && !value.trim() ? t('fieldError.required') : undefined);
   const statusOf = (name: string, value: string): { status?: { type: 'error'; message: string } } => {
@@ -191,6 +239,7 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
     return message ? { status: { type: 'error', message } } : {};
   };
   const check = () => {
+    renew.reset();
     setIsChecked(true);
     if (states.some(({ isVisible, fault }) => isVisible && fault) || !place || !title.trim() || !description.trim()) {
       setRefused((count) => count + 1);
@@ -206,11 +255,26 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
       target.scrollIntoView({ block: 'center' });
     }
   };
+  const sendNow = (what: Chosen) => {
+    setIsAsking(false);
+    setNotice(null);
+    renew.reset();
+    send.mutate(what);
+  };
+  /** The same content can be sent again at any time. Changed content would become a second request. */
+  const trySend = (what: Chosen) => {
+    if (unanswered.current.size > 0 && !unanswered.current.has(JSON.stringify(bodyOf(what)))) {
+      setIsAsking(true);
+    } else {
+      sendNow(what);
+    }
+  };
   const isBusy = choose.isPending || renew.isPending || send.isPending;
-  const failure = renew.error ?? choose.error ?? (send.error instanceof ApiError && OUTDATED.has(send.error.code) ? null : send.error);
+  const failure = renew.error ?? choose.error ?? (isOutdated(send.error) && (renew.isPending || notice) ? null : send.error);
+  const failed = renew.isError ? renew.variables : null;
   return (
     <VStack gap={6} ref={root}>
-      <UnsavedChanges isUnsaved={Boolean(chosen) && hasEntries && !send.isPending} />
+      <UnsavedChanges isUnsaved={hasEntries && !send.isPending} subject={SUBJECT} />
       {notice && (
         <Banner
           role="alert" status="warning" container="card"
@@ -220,7 +284,10 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
           })}
         />
       )}
-      <ProblemBanner error={failure} />
+      <ProblemBanner
+        error={failure}
+        endContent={failed && <Button label={t('common.retry')} onClick={() => renew.mutate(failed)} />}
+      />
       <Unconfirmed error={send.error} />
       {!isSummary && (
         <RequestPlace
@@ -229,10 +296,14 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
           place={place}
           onPlace={(next) => {
             setPlace(next);
+            facility.current = next?.facilityId;
             drop('locationId');
+            choose.reset();
             // Another facility may offer the service in another way, or not at all.
             if (chosen && next && next.facilityId !== place?.facilityId) {
               renew.mutate({ before: chosen, facilityId: next.facilityId });
+            } else if (!next) {
+              renew.reset();
             }
           }}
           status={statusOf('locationId', place?.id ?? '').status}
@@ -241,9 +312,14 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
       {!chosen && place && (
         <ServiceChooser
           facilityId={place.facilityId}
+          heading={heading}
           isDisabled={isBusy}
-          onChoose={(service) => choose.mutate({ service, facilityId: place.facilityId })}
-          onWithoutService={() => onWithoutService(asset, place)}
+          onChoose={(service) => {
+            renew.reset();
+            send.reset();
+            choose.mutate({ service, facilityId: place.facilityId });
+          }}
+          onWithoutService={() => onWithoutService({ asset, place, description })}
         />
       )}
       {chosen && !isSummary && (
@@ -262,7 +338,13 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
               <HStack>
                 <Button
                   label={t('requests.otherService')} variant="ghost" isDisabled={isBusy}
-                  onClick={() => (hasEntries ? setIsLeaving(true) : forget())}
+                  onClick={() => {
+                    if (hasEntries) {
+                      setIsLeaving(true);
+                    } else {
+                      leave();
+                    }
+                  }}
                 />
               </HStack>
             </VStack>
@@ -303,11 +385,26 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
             <MetadataListItem label={t('requests.description')}>{description}</MetadataListItem>
           </MetadataList>
           <FormAnswers fields={toAnsweredFields(chosen.definition, given)} />
+          {isAsking && (
+            <Banner
+              role="alert" status="warning" container="card"
+              title={t('requests.maybeSent')}
+              endContent={(
+                <HStack gap={3} wrap="wrap" vAlign="center">
+                  <Link href={REQUESTS_ADDRESS} target="_blank">{t('requests.all')}</Link>
+                  <Button label={t('requests.sendChanged')} onClick={() => sendNow(chosen)} />
+                </HStack>
+              )}
+            />
+          )}
           <HStack gap={2} wrap="wrap">
-            <Button variant="primary" label={t('requests.send')} isLoading={send.isPending} isDisabled={renew.isPending} onClick={() => send.mutate(chosen)} />
+            <Button variant="primary" label={t('requests.send')} isLoading={send.isPending} isDisabled={renew.isPending} onClick={() => trySend(chosen)} />
             <Button
               label={t('requests.change')} isDisabled={isBusy}
               onClick={() => {
+                // Its advice to send again is only true as long as nothing changes.
+                send.reset();
+                setIsAsking(false);
                 setIsSummary(false);
                 setVisit((count) => count + 1);
               }}
@@ -322,11 +419,7 @@ export function CatalogRequest({ scanned, onWithoutService }: Props) {
         description={t('requests.otherServiceQuestion')}
         actionLabel={t('requests.otherService')}
         cancelLabel={t('common.cancel')}
-        onAction={() => {
-          setIsLeaving(false);
-          setNotice(null);
-          forget();
-        }}
+        onAction={leave}
       />
     </VStack>
   );

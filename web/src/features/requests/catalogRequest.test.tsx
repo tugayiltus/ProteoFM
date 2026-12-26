@@ -9,9 +9,10 @@ import { openApp } from '../../../test/openApp';
 import { account, memberOfTwo, NORTH, SOUTH } from '../../../test/people';
 import { chooseEntry, listOf } from '../../../test/queries';
 import {
-  CATALOG_ROUTE, DEVICE, FAULT_TYPE, FILES_ROUTE, form, formRoute, NO_POWER, onCatalog, POS_FORM, POS_REQUEST, POS_SERVICE, published, READER_PHOTO,
-  RIDE_SERVICE, SUPPORT, UPLOADED_ID,
+  CATALOG_ROUTE, DEVICE, FAULT_TYPE, FILES_ROUTE, form, formRoute, NO_POWER, onCatalog, OTHER_FAULT, POS_FORM, POS_REQUEST, POS_SERVICE, published, READER_PHOTO,
+  RIDE_SERVICE, SUPPORT, TRANSPORT, UPLOADED_ID,
 } from '../../../test/requestCatalog';
+import { SCANNED } from '../../../test/requests';
 import { WATER } from '../../../test/workCatalog';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -47,6 +48,14 @@ async function chooseService({ user }: App, { title } = POS_SERVICE) {
   await user.click(services.getByRole('button', { name: new RegExp(title) }));
   await screen.findByRole('heading', { name: title });
 }
+
+async function changePlace(app: App, name: string) {
+  await press(app, 'Clear selection');
+  await choosePlace(app, name);
+}
+
+/** What the server says when the service was archived or moved while its form was open. */
+const wrongTarget = (field: string) => problem(422, 'work_order.wrong_target', { errors: { [field]: ['not_supported'] } });
 
 /** Opens the form for a broken card reader and fills it in. */
 async function fillPos(app: App) {
@@ -85,6 +94,7 @@ test('each service asks for its own fields, and nothing of the first form goes w
   expect(screen.queryByRole('textbox', { name: /^Device number/ })).toBeNull();
   expect(screen.queryByRole('radio', { name: NO_POWER.label })).toBeNull();
   expect(await box(/^Subject/)).toHaveValue(RIDE_SERVICE.title);
+  expect(await box(/^Description/)).toHaveValue('');
   await app.user.type(await box(/^Pickup/), 'Main door');
   await app.user.type(await box(/^Destination/), 'Airport');
   await app.user.type(await box(/^Time/), '9:00');
@@ -93,6 +103,7 @@ test('each service asks for its own fields, and nothing of the first form goes w
   await check(app);
   await press(app, 'Send the request');
   await waitFor(() => expect(server.sent(CREATE)).toHaveLength(1));
+  expect(server.sent(CREATE)).toMatchObject([{ title: RIDE_SERVICE.title, description: 'Two people.' }]);
   const text = JSON.stringify(server.sent(CREATE));
   expect(text).toContain('Airport');
   expect(text).not.toContain(DEVICE.id);
@@ -208,10 +219,123 @@ test('a service that is no longer offered leads back to the choice', async () =>
   const app = await openApp(NEW, server);
   await fillPos(app);
   await check(app);
-  onCatalog(server, [RIDE_SERVICE]).on({ [CREATE]: () => problem(409, 'request_definition.archived') });
+  onCatalog(server, [RIDE_SERVICE]).on({ [CREATE]: () => wrongTarget('definitionVersionId') });
   await press(app, 'Send the request');
   await expectAlert('This service is no longer offered here.');
-  expect(await screen.findByRole('list', { name: 'Services' })).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Service' })).toHaveFocus());
+  await chooseService(app, RIDE_SERVICE);
+  expect(await box(/^Description/)).toHaveValue('');
+});
+
+test('a service that has only moved to another category is taken over with its answers', async () => {
+  const server = portal();
+  const app = await openApp(NEW, server);
+  await fillPos(app);
+  await check(app);
+  onCatalog(server, [{ ...POS_SERVICE, categoryId: TRANSPORT.id }]).on({ [CREATE]: () => wrongTarget('categoryId') });
+  await press(app, 'Send the request');
+  await expectAlert('This form has changed in the meantime.');
+  expect(await box(/^Device number/)).toHaveValue('POS-17');
+
+  await check(app);
+  server.on({ [CREATE]: () => Response.json(POS_REQUEST, { status: 201 }) });
+  await press(app, 'Send the request');
+  await waitFor(() => expect(app.address()).toBe(SENT));
+  expect(server.sent(CREATE).at(-1)).toEqual({ ...POS_BODY, categoryId: TRANSPORT.id });
+});
+
+test('a renewal that failed can be tried again', async () => {
+  const server = portal();
+  const app = await openApp(NEW, server);
+  await fillPos(app);
+  await check(app);
+  server.on({ [CREATE]: () => wrongTarget('definitionVersionId'), [CATALOG_ROUTE]: () => problem(500, 'server.error') });
+  await press(app, 'Send the request');
+  const again = await screen.findByRole('button', { name: 'Try again' });
+  onCatalog(server, [RIDE_SERVICE]);
+  await app.user.click(again);
+  await expectAlert('This service is no longer offered here.');
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+});
+
+test('a form that arrives after the change to another facility is not opened', async () => {
+  let arrive = () => {};
+  const late = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  const server = portal({
+    [formRoute(POS_SERVICE)]: async () => {
+      await late;
+      return published(POS_SERVICE, POS_FORM);
+    },
+  });
+  const app = await openApp(NEW, server);
+  await choosePlace(app);
+  const services = within(await screen.findByRole('list', { name: 'Services' }));
+  await app.user.click(services.getByRole('button', { name: new RegExp(POS_SERVICE.title) }));
+  await waitFor(() => expect(server.asked(formRoute(POS_SERVICE))).toHaveLength(1));
+  await changePlace(app, 'West site');
+  arrive();
+  // The other service is asked for after the late answer, so its form is the last one to open.
+  await chooseService(app, RIDE_SERVICE);
+  expect(screen.queryByRole('textbox', { name: /^Device number/ })).toBeNull();
+  expect(screen.queryByRole('heading', { name: POS_SERVICE.title })).toBeNull();
+});
+
+test('changed content goes out after a request without an answer only when the person says so', async () => {
+  const server = portal({
+    [CREATE]: () => {
+      throw new TypeError('The connection is gone');
+    },
+  });
+  const app = await openApp(NEW, server);
+  await fillPos(app);
+  await check(app);
+  await press(app, 'Send the request');
+  await expectAlert('There is no connection to the server.');
+  await press(app, 'Change something');
+  await app.user.type(await box(/^Description/), ' It beeps.');
+  await check(app);
+  server.on({ [CREATE]: () => Response.json(POS_REQUEST, { status: 201 }) });
+  await press(app, 'Send the request');
+  await expectAlert('Your first request may have arrived');
+  const links = screen.getAllByRole('link', { name: /All my requests/ });
+  expect(links.some((link) => link.getAttribute('target') === '_blank')).toBe(true);
+  expect(server.sent(CREATE)).toHaveLength(1);
+
+  await press(app, 'Send the changed request');
+  await waitFor(() => expect(app.address()).toBe(SENT));
+  const [first, second] = server.calls.filter(({ route }) => route === CREATE);
+  expect(second?.body).toMatchObject({ description: 'It stays dark. It beeps.' });
+  expect(second?.headers.get('Idempotency-Key')).not.toBe(first?.headers.get('Idempotency-Key'));
+});
+
+test('a refused form leads the focus into a group of choices', async () => {
+  const several = { ...FAULT_TYPE, type: 'multipleChoice' as const, options: [NO_POWER, OTHER_FAULT] };
+  const server = portal({ [formRoute(POS_SERVICE)]: () => published(POS_SERVICE, form('Device', FAULT_TYPE)) });
+  const app = await openApp(NEW, server);
+  await choosePlace(app);
+  await chooseService(app);
+  await app.user.type(await box(/^Description/), 'It stays dark.');
+  await press(app, 'Continue');
+  await waitFor(() => expect(screen.getByRole('radio', { name: NO_POWER.label })).toHaveFocus());
+
+  await press(app, 'Choose another service');
+  await app.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Choose another service' }));
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Service' })).toHaveFocus());
+  server.on({ [formRoute(POS_SERVICE)]: () => published(POS_SERVICE, form('Device', several)) });
+  await chooseService(app);
+  await app.user.type(await box(/^Description/), 'It stays dark.');
+  await press(app, 'Continue');
+  await waitFor(() => expect(screen.getByRole('checkbox', { name: NO_POWER.label })).toHaveFocus());
+});
+
+test('two sections with the same title stay two in the summary', async () => {
+  const sections = [DEVICE, FAULT_TYPE].map((field) => ({ id: `part-${field.id}`, title: 'Part', fields: [field] }));
+  const app = await openApp(NEW, portal({ [formRoute(POS_SERVICE)]: () => published(POS_SERVICE, { sections }) }));
+  await fillPos(app);
+  await check(app);
+  expect(screen.getAllByText('Part')).toHaveLength(2);
 });
 
 test('what the server finds at an answer stands at its field', async () => {
@@ -247,6 +371,45 @@ test('who finds no service asks with the simple form, and the place goes along',
   await waitFor(() => expect(server.sent(CREATE)).toEqual([{
     facilityId: SITE.id, locationId: BUILDING.id, assetId: null, categoryId: WATER.id, title: 'Leak', description: 'It drips.',
   }]));
+});
+
+test('the simple form offers only categories without a service, and the way back keeps the description', async () => {
+  const support = { ...WATER, id: SUPPORT.id, name: SUPPORT.name };
+  const categories = `GET ${ORG}/request-categories`;
+  const server = portal({ [categories]: () => ({ items: [WATER, support], total: 2 }) });
+  const app = await openApp(NEW, server);
+  await choosePlace(app);
+  await screen.findByRole('list', { name: 'Services' });
+  await press(app, 'None of these fits');
+  await app.user.click(await screen.findByRole('combobox', { name: /^Category/ }));
+  expect(await screen.findByRole('option', { name: WATER.name, hidden: true })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: SUPPORT.name, hidden: true })).toBeNull();
+  await app.user.type(await box(/^Description/), 'It stays dark.');
+  await press(app, 'Back to the services');
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Service' })).toHaveFocus());
+
+  server.on({ [categories]: () => ({ items: [support], total: 1 }) });
+  await press(app, 'None of these fits');
+  expect(await screen.findByText(/has its own service/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Send the request' })).toBeNull();
+  await press(app, 'Back to the services');
+  await chooseService(app);
+  expect(await box(/^Description/)).toHaveValue('It stays dark.');
+});
+
+test('a service that was published while the simple form was open can be reached', async () => {
+  const off = () => ({ categories: [], services: { items: [], total: 0 } });
+  const server = portal({ [CATALOG_ROUTE]: off, [CREATE]: () => problem(409, 'request_definition.required') });
+  const app = await openApp(NEW, server);
+  await choosePlace(app);
+  await chooseEntry(app.user, await screen.findByRole('combobox', { name: /^Category/ }), WATER.name);
+  await app.user.type(await box(/^Subject/), 'Reader');
+  await app.user.type(await box(/^Description/), 'It stays dark.');
+  onCatalog(server);
+  await press(app, 'Send the request');
+  await app.user.click(await screen.findByRole('button', { name: 'Back to the services' }));
+  await chooseService(app);
+  expect(await box(/^Description/)).toHaveValue('It stays dark.');
 });
 
 test('another organization sees nothing of the form, the search or the entries of the first one', async () => {
@@ -289,6 +452,24 @@ test('leaving a form with entries asks first', async () => {
   await app.user.click(screen.getByRole('link', { name: 'All my requests' }));
   expect(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).toBeInTheDocument();
   expect(app.address()).toBe(NEW);
+});
+
+test('a changed title counts as an entry', async () => {
+  const app = await openApp(NEW, portal());
+  await choosePlace(app);
+  await chooseService(app);
+  await app.user.type(await box(/^Subject/), ' at the counter');
+  await press(app, 'Choose another service');
+  expect(await screen.findByRole('alertdialog', { name: 'Choose another service' })).toBeInTheDocument();
+});
+
+test('an address with another asset asks before the entries get lost', async () => {
+  const app = await openApp(NEW, portal({ [`GET ${ORG}/requests/assets/${SCANNED.id}`]: () => SCANNED }));
+  await fillPos(app);
+  void app.router.navigate(`${NEW}?asset=${SCANNED.id}`);
+  expect(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).toBeInTheDocument();
+  expect(app.address()).toBe(NEW);
+  expect(await box(/^Device number/)).toHaveValue('POS-17');
 });
 
 test('a sent request is read in the words of its own version, also when a newer one is open', async () => {

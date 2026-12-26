@@ -11,6 +11,8 @@ export type PortalStatus = components['schemas']['PortalStatus'];
 export type RequestAsset = components['schemas']['RequestAsset'];
 
 export const REQUESTS_ADDRESS = '/portal/requests';
+/** The part of the address that names the asset of a new request. */
+export const SUBJECT = 'asset';
 export const requestAddress = (id: string) => `${REQUESTS_ADDRESS}/${id}`;
 export const newRequestAddress = (assetId?: string) => `${REQUESTS_ADDRESS}/new${assetId ? `?asset=${assetId}` : ''}`;
 

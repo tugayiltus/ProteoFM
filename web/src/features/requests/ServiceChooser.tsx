@@ -5,7 +5,7 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListSearch } from '../../shell/ListSearch';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -18,13 +18,15 @@ import { useCatalog, type CatalogService } from './catalog';
 
 interface Props {
   facilityId: string;
+  /** Where the focus goes when the person is led to the choice. */
+  heading: Ref<HTMLHeadingElement>;
   isDisabled: boolean;
   onChoose: (service: CatalogService) => void;
   onWithoutService: () => void;
 }
 
 /** The services of a facility that the person can ask for, by category or by a word. */
-export function ServiceChooser({ facilityId, isDisabled, onChoose, onWithoutService }: Props) {
+export function ServiceChooser({ facilityId, heading, isDisabled, onChoose, onWithoutService }: Props) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [chosenId, setChosenId] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export function ServiceChooser({ facilityId, isDisabled, onChoose, onWithoutServ
   const services = (data?.services ?? []).filter((service) => !wanted || wanted.has(service.categoryId));
   const names = new Map(placed.map(({ category, path }) => [category.id, placeName([...path, category.name])]));
   return (
-    <SettingsGroup title={t('requests.service')} help={t('requests.serviceHelp')}>
+    <SettingsGroup headingRef={heading} title={t('requests.service')} help={t('requests.serviceHelp')}>
       <HStack gap={3} wrap="wrap" vAlign="end">
         <ListSearch label={t('requests.findService')} value={search} onChange={setSearch} />
         <Selector

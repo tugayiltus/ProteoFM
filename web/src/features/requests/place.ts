@@ -3,6 +3,9 @@ import type { RequestAsset } from './requests';
 
 export type Place = Entry & { facilityId: string };
 
+/** What a person has already said when the request goes on with a form or without one. */
+export interface Draft { asset: RequestAsset | null; place: Place | null; title: string; description: string }
+
 /** The place that a scanned label names. */
 export const placeOf = ({ locationId, facilityId, path }: RequestAsset): Place => (
   { id: locationId ?? facilityId, facilityId, label: placeName(path) }
