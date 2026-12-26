@@ -18,6 +18,8 @@ const NOW = '2027-01-04T06:10:00Z';
 export const CLEANING_PROGRAMS = `/orgs/${NORTH.id}/cleaning/programs`;
 export const CLEANING_ROUNDS = `/orgs/${NORTH.id}/cleaning/rounds`;
 
+export const CLEANING_REPORT = `/orgs/${NORTH.id}/reports/cleaning`;
+
 export const HALL: LocationItem = { ...FLOOR, id: id('71'), parentId: BUILDING.id, kind: 'Area', code: 'B1-H', name: 'Entrance hall' };
 export const CLEANING_TREE = [...TREE, HALL];
 
@@ -150,6 +152,13 @@ export function cleaningServer({ item = WAITING_CLEANING, canCheck = true }: { i
 const paused = { ...MORNING_CLEANING.program.item, id: id('02'), name: 'Night cleaning', isActive: false, nextAt: null };
 const zone = { zoneId: BUILDING.id, zoneName: BUILDING.name, shift: 'Morning' };
 
+const counted = { facilityId: SITE.id, facilityName: SITE.name, zoneId: BUILDING.id, zoneName: BUILDING.name };
+/** Two shifts of one zone. The evening left places out. */
+export const CLEANING_COUNTS: Schemas['CleaningReportRow'][] = [
+  { ...counted, shift: 'Evening', rounds: 4, completeRounds: 2, planned: 12, done: 9, madeUp: 3, cleanedAgain: 0 },
+  { ...counted, shift: 'Morning', rounds: 5, completeRounds: 5, planned: 15, done: 15, madeUp: 0, cleanedAgain: 2 },
+];
+
 /** Answers for the programs and their rounds, as the pages read them. */
 export const onCleaning = (api: FakeApi): FakeApi => api.on({
   [`GET ${CLEANING_PROGRAMS}`]: () => ({
@@ -157,6 +166,7 @@ export const onCleaning = (api: FakeApi): FakeApi => api.on({
   }),
   [`GET ${CLEANING_PROGRAMS}/${MORNING_CLEANING.id}`]: () => MORNING_CLEANING,
   [`GET ${CLEANING_ROUNDS}`]: () => ({ items: [WAITING_CLEANING, MAKE_UP, MISSED_CLEANING], total: 60 }),
+  [`GET ${CLEANING_REPORT}`]: () => CLEANING_COUNTS,
   ...cleaningServer().routes,
   ...cleaningServer({ item: MAKE_UP }).routes,
   ...cleaningServer({ item: MISSED_CLEANING }).routes,

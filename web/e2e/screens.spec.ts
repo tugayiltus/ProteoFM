@@ -64,6 +64,7 @@ const PRIVATE = [
   '/cleaning/programs', '/cleaning/programs/new', `/cleaning/programs/new?site=${SITE.id}`,
   `/cleaning/programs/${MORNING_CLEANING.id}`, `/cleaning/programs/${MORNING_CLEANING.id}/edit`,
   '/dashboard', `/dashboard?site=${SITE.id}&from=2027-01-04&to=2027-01-05`,
+  '/reports/cleaning', `/reports/cleaning?site=${SITE.id}&from=2027-01-04&to=2027-01-17`, '/reports/cleaning?from=2027-01-17&to=2027-01-04',
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,

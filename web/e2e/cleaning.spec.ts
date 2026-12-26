@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CLEANING_ROUNDS, cleaningServer, FIRST_PLACE, MORNING_CLEANING, PLACE_WORK, SECOND_PLACE, THIRD_PLACE, WAITING_CLEANING } from '../test/cleaning';
+import { CLEANING_REPORT, CLEANING_ROUNDS, cleaningServer, FIRST_PLACE, MORNING_CLEANING, PLACE_WORK, SECOND_PLACE, THIRD_PLACE, WAITING_CLEANING } from '../test/cleaning';
 import { LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -105,5 +105,22 @@ test('a planner comes from the rounds to the form of a program', async ({ page }
   await press(page, 'link', 'Change the program');
   await expect(page).toHaveURL(`/cleaning/programs/${MORNING_CLEANING.id}/edit`);
   await expect(page.getByRole('list', { name: 'Places' }).getByRole('listitem')).toHaveCount(3);
+  await expectUsable(page);
+});
+
+test('on a narrow phone the report says its counts, and explains days in the wrong order', async ({ page }) => {
+  const api = server();
+  await open(page, '/reports/cleaning?from=2027-01-04&to=2027-01-17', api);
+  const table = page.getByRole('table', { name: 'Cleaning report' });
+  await expect(table.getByRole('row', { name: /Evening/ })).toContainText('12');
+  expect(api.asked(`GET ${CLEANING_REPORT}`)).toEqual(['from=2027-01-04&to=2027-01-17']);
+  await expectUsable(page);
+
+  const last = page.getByLabel(/^Last day/).first();
+  await last.fill('2027-01-01');
+  await page.keyboard.press('Tab');
+  await expect(page).toHaveURL('/reports/cleaning?from=2027-01-04&to=2027-01-01');
+  await expect(last).toHaveAccessibleDescription(/The last day is before the first day\./);
+  await expect(table).toBeHidden();
   await expectUsable(page);
 });
