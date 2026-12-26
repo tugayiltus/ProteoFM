@@ -14298,7 +14298,8 @@
           "facilityId",
           "timeZone",
           "actorName",
-          "occurredAt"
+          "occurredAt",
+          "isSample"
         ],
         "type": "object",
         "properties": {
@@ -14338,6 +14339,9 @@
           "occurredAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "isSample": {
+            "type": "boolean"
           }
         }
       },
@@ -14788,7 +14792,8 @@
           "attributes",
           "otherAttributes",
           "isActive",
-          "version"
+          "version",
+          "isSample"
         ],
         "type": "object",
         "properties": {
@@ -14942,6 +14947,9 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "isSample": {
+            "type": "boolean"
           }
         }
       },
@@ -14984,7 +14992,8 @@
           "criticality",
           "operatingStatus",
           "path",
-          "isActive"
+          "isActive",
+          "isSample"
         ],
         "type": "object",
         "properties": {
@@ -15024,6 +15033,9 @@
             }
           },
           "isActive": {
+            "type": "boolean"
+          },
+          "isSample": {
             "type": "boolean"
           }
         }
@@ -15103,7 +15115,8 @@
           "id",
           "code",
           "name",
-          "path"
+          "path",
+          "isSample"
         ],
         "type": "object",
         "properties": {
@@ -15122,6 +15135,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "isSample": {
+            "type": "boolean"
           }
         }
       },
@@ -15129,7 +15145,8 @@
         "required": [
           "id",
           "code",
-          "name"
+          "name",
+          "isSample"
         ],
         "type": "object",
         "properties": {
@@ -15142,6 +15159,9 @@
           },
           "name": {
             "type": "string"
+          },
+          "isSample": {
+            "type": "boolean"
           }
         }
       },
@@ -15695,7 +15715,8 @@
           "name",
           "attributes",
           "isActive",
-          "version"
+          "version",
+          "isSample"
         ],
         "type": "object",
         "properties": {
@@ -15721,6 +15742,9 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "isSample": {
+            "type": "boolean"
           }
         }
       },
@@ -17781,7 +17805,8 @@
           "timeZone",
           "isActive",
           "version",
-          "path"
+          "path",
+          "isSample"
         ],
         "type": "object",
         "properties": {
@@ -17827,6 +17852,9 @@
             "items": {
               "$ref": "#/components/schemas/LocationStep"
             }
+          },
+          "isSample": {
+            "type": "boolean"
           }
         }
       },
@@ -17868,7 +17896,8 @@
           "name",
           "timeZone",
           "isActive",
-          "version"
+          "version",
+          "isSample"
         ],
         "type": "object",
         "properties": {
@@ -17908,6 +17937,9 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "isSample": {
+            "type": "boolean"
           }
         }
       },
@@ -26078,6 +26110,7 @@
         "required": [
           "canStart",
           "trialDays",
+          "keepDataDays",
           "contactUrl",
           "canAddSamples",
           "samples"
@@ -26089,6 +26122,13 @@
           },
           "trialDays": {
             "type": "integer",
+            "format": "int32"
+          },
+          "keepDataDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "contactUrl": {
@@ -26349,7 +26389,8 @@
           "canClaim",
           "canWork",
           "canReview",
-          "version"
+          "version",
+          "isSample"
         ],
         "type": "object",
         "properties": {
@@ -26648,6 +26689,9 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "isSample": {
+            "type": "boolean"
           }
         }
       },
@@ -26758,7 +26802,8 @@
           "timeZone",
           "createdAt",
           "facilityId",
-          "version"
+          "version",
+          "isSample"
         ],
         "type": "object",
         "properties": {
@@ -26830,6 +26875,9 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "isSample": {
+            "type": "boolean"
           }
         }
       },

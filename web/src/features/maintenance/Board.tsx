@@ -3,6 +3,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { sampleName } from '../../shell/samples';
 import { assetAddress } from '../assets/assets';
 import { weekFrom, weeksOfMonth } from './days';
 import { PeriodState } from './labels';
@@ -16,11 +17,12 @@ interface Props { periods: Period[]; from: string }
 
 /** One period on a board. The link opens its page, where it can be moved. */
 function Entry({ period, hasAsset = false }: { period: Period; hasAsset?: boolean }) {
+  const { t } = useTranslation();
   const { title, asset, dueAt, timeZone } = period;
   return (
     <VStack gap={1}>
       <Link href={periodAddress(period)}>{`${timeAt(dueAt, timeZone)} ${title}`}</Link>
-      {hasAsset && <Text type="supporting" color="secondary">{asset.name}</Text>}
+      {hasAsset && <Text type="supporting" color="secondary">{sampleName(t, asset)}</Text>}
       <PeriodState period={period} />
     </VStack>
   );
@@ -51,7 +53,7 @@ export function WeekBoard({ periods, from }: Props) {
       columns={[
         {
           key: 'name', header: t('requests.asset'), width: proportional(1, { minWidth: ASSET_WIDTH }),
-          renderCell: ({ id, name }) => <Link href={assetAddress(id)}>{name}</Link>,
+          renderCell: (asset) => <Link href={assetAddress(asset.id)}>{sampleName(t, asset)}</Link>,
         },
         ...weekFrom(from).map((day) => ({
           key: day,

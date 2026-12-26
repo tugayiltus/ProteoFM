@@ -11,6 +11,7 @@ import { useSearchParams } from 'react-router';
 import { isAllowed } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SampleMark } from '../../shell/SampleMark';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { locationAddress, NEW, useLocationTree, type LocationItem } from './locations';
 
@@ -53,9 +54,10 @@ function LocationTable({ rows, openIds }: { rows: LocationRow[]; openIds: string
           key: 'name',
           header: t('locations.name'),
           width: proportional(2, { minWidth: NAME_WIDTH }),
-          renderCell: ({ id, name, isActive }) => (
+          renderCell: ({ id, name, isActive, isSample }) => (
             <>
               <Link href={locationAddress(id)}>{name}</Link>
+              {isSample && <> <SampleMark /></>}
               {!isActive && <> <Badge label={t('locations.inactive')} /></>}
             </>
           ),

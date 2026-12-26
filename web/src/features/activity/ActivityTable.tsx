@@ -1,9 +1,10 @@
 import { Link } from '@astryxdesign/core/Link';
-import { VStack } from '@astryxdesign/core/Stack';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
+import { SampleMark } from '../../shell/SampleMark';
 import { useDates } from '../../shell/useDates';
 import { assetAction, assetAddress } from '../assets/assets';
 import { workOrderAction, workOrderAddress } from '../workOrders/workOrders';
@@ -26,10 +27,11 @@ export function ActivityTable({ items }: { items: ActivityItem[] }) {
       columns={[
         {
           key: 'title', header: t('activity.record'), width: proportional(2, { minWidth: RECORD_WIDTH }),
-          renderCell: ({ subject, subjectId, title, label }) => (
+          renderCell: ({ subject, subjectId, title, label, isSample }) => (
             <VStack gap={0}>
               <Link href={subject === 'Asset' ? assetAddress(subjectId) : workOrderAddress(subjectId)}>{title}</Link>
               <Text type="supporting" color="secondary">{label}</Text>
+              {isSample && <HStack><SampleMark /></HStack>}
             </VStack>
           ),
         },

@@ -13,14 +13,14 @@ const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
 /** Work that a planner entered. The site is three hours ahead of UTC. */
 export const PUMP_CHECK: WorkOrderDetails = {
   id: id('e201'), number: '2026-00021', isRequest: false, status: 'Open', facilityId: SITE.id, timeZone: 'Europe/Istanbul', locationId: BUILDING.id,
-  place: [SITE.name, BUILDING.name], asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name }, category: null,
+  place: [SITE.name, BUILDING.name], asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name, isSample: false }, category: null,
   workType: { id: INSPECTION.id, key: INSPECTION.key, name: INSPECTION.name }, priority: 'High', title: 'Check the pump',
   description: 'Measure the pressure.', dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45, remindAt: null, assignee: null, team: { id: NIGHT.id, name: NIGHT.name },
   department: null, createdByName: 'Ada Yılmaz', createdAt: '2026-12-24T09:00:00Z', decidedAt: null, requesterMessage: null, internalNote: null,
   cancelReason: null, holdReason: null, holdNote: null, solution: null, closureCode: null, submittedAt: null, reviewNote: null, postponedUntil: null, closedAt: null, sla: null,
   escalations: [], canEscalate: false, template: null, procedure: null, canBindProcedure: false,
   evidence: { requiresPhoto: false, requiresClosureCode: false, leastMinutes: null }, files: [], form: null, canEdit: true, canCancel: true, canAssign: true,
-  canPostpone: false, canClaim: false, canWork: false, canReview: false, version: 4,
+  canPostpone: false, canClaim: false, canWork: false, canReview: false, isSample: false, version: 4,
 };
 /** Work that came from a request and has ended. */
 export const DRIP: WorkOrderDetails = {
@@ -32,7 +32,7 @@ export const DRIP: WorkOrderDetails = {
 export const workItem = (one: WorkOrderDetails): WorkOrderItem => ({
   id: one.id, number: one.number, isRequest: one.isRequest, status: one.status, priority: one.priority, title: one.title, place: one.place,
   asset: one.asset, assigneeName: one.assignee?.name ?? null, queueName: one.team?.name ?? one.department?.name ?? null, dueAt: one.dueAt,
-  timeZone: one.timeZone, createdAt: one.createdAt, facilityId: one.facilityId, version: one.version,
+  timeZone: one.timeZone, createdAt: one.createdAt, facilityId: one.facilityId, isSample: one.isSample, version: one.version,
 });
 
 export const WORK_HISTORY: WorkOrderHistoryItem[] = [

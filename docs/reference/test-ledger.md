@@ -355,7 +355,9 @@ M2), and the last measurements (M6). `screens.md` says so for the page of a loca
 
 ## N3, free trial and samples
 
-The state changes to Passed with the first green run. The page `/trial` is not built yet.
+The state changes to Passed with the first green run.
+
+The server says for every record whether it is a sample, and the pages show it as a word.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -366,10 +368,20 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | After the end people only read when the operator chose that, and the operator lets an organization go on | `TrialReadOnlyTests.WithReadOnlyNothingChangesUntilTheOperatorLetsItGoOn` | Written |
 | After a read-only end every step that takes something away stays open, and nobody gets a role | `TrialReadOnlyTests.EveryStepThatStaysOpenIsNamedHereAndIsNotRefused`, `TrialReadOnlyTests.AfterTheEndARoleCanGoButNotCome` | Written |
 | After a read-only end the worker makes no work, and later it goes on by its usual rule | `TrialMaintenanceTests.AfterAReadOnlyEndTheWorkerRestsUntilTheOperatorLetsItGoOn` | Written |
+| A sample location with a label stays, and the removal names it | `SampleTests.ASampleLocationWithALabelStays` | Written |
 | A sample gets no maintenance plan and no service level | `TrialMaintenanceTests.ASampleGetsNoMaintenancePlan`, `SampleServiceLevelTests` | Written |
 | An administrator sees how many samples carry recorded time | `SampleTests.TheAnswerCountsTheSamplesWithRecordedTime` | Written |
 | The removal and the worker do not wait for each other in a circle | `SampleServiceLevelTests.TheRemovalTakesTheWorkBeforeItsPeriod` | Written |
+| Lists and records say whether they are a sample, and never of which set | `SampleMarkTests`, `TrialMaintenanceTests.APlanSaysWhetherItsAssetIsASample` | Written |
+| An administrator learns before the start how long the data is kept | `TrialTests.ATrialHasItsDatesFromTheStart`, `TrialMaintenanceTests.WithoutALimitTheAnswerNamesNoDays` | Written |
 | Samples send nothing to anybody | `SampleSilenceTests`, `SampleTests.ASampleIsNotSentAndDoesNotRepeat` | Written |
+| Lists, pages and choices say in words that a record is a sample, and only of that record | `samples.test.tsx` | Written |
+| The page and the notice name the exact end with its time zone, and what the end means | `trialPage.test.tsx`, `trial.spec.ts` | Written |
+| An open page notices the end of a trial by itself | `trialPage.test.tsx` | Written |
+| The page of a running trial with samples works in all languages and sizes | `screens.spec.ts` | Written |
+| Without the setting there is no page, no menu entry and no notice | `trialPage.test.tsx` | Written |
+| The removal reads the state again and asks first, says that changes on samples go too, and says what stayed, also after a lost answer | `trialPage.test.tsx`, `trial.spec.ts` | Written |
+| After a read-only end a refused change gives its reason and keeps what was typed, and an access can be closed | `trialPage.test.tsx`, `trial.spec.ts` | Written |
 | Isolation and upgrade | `TrialIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheTrialMigrationLeavesNothingBehindAndRunsAgain` | Written |
 
 ## M2, gallery of ready forms
@@ -436,7 +448,7 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
 | S7 (F3) | Own roles, states and rules | S7-T | Planned |
 | G10 (F3) | Automatic translation of content | G10-T | Planned |
-| N3 (F3) | Free trial | N3-T | Server part written, the page is planned |
+| N3 (F3) | Free trial | N3-T | Written |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | Planned |
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |
 | I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | Planned |

@@ -80,6 +80,7 @@ export const routePaths = [
   '/admin/templates',
   '/admin/work-types',
   '/admin/teams',
+  '/trial',
   '/profile/security',
   '/profile/data',
 ] as const;

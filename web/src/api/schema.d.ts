@@ -4144,6 +4144,7 @@ export interface components {
             actorName: null | string;
             /** Format: date-time */
             occurredAt: string;
+            isSample: boolean;
         };
         /** @enum {unknown} */
         ActivitySubject: "WorkOrder" | "Asset";
@@ -4283,6 +4284,7 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             version: number;
+            isSample: boolean;
         };
         AssetHistoryItem: {
             /** Format: uuid */
@@ -4305,6 +4307,7 @@ export interface components {
             operatingStatus: components["schemas"]["OperatingStatus"];
             path: string[];
             isActive: boolean;
+            isSample: boolean;
         };
         AssetMaintenance: {
             /** Format: date-time */
@@ -4330,12 +4333,14 @@ export interface components {
             code: string;
             name: string;
             path: string[];
+            isSample: boolean;
         };
         AssetReference: {
             /** Format: uuid */
             id: string;
             code: string;
             name: string;
+            isSample: boolean;
         };
         Assignment: {
             /** Format: uuid */
@@ -4487,6 +4492,7 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             version: number;
+            isSample: boolean;
         };
         CategoryPlacement: {
             /** Format: uuid */
@@ -5036,6 +5042,7 @@ export interface components {
             /** Format: int32 */
             version: number;
             path: components["schemas"]["LocationStep"][];
+            isSample: boolean;
         };
         LocationHistoryItem: {
             /** Format: uuid */
@@ -5059,6 +5066,7 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             version: number;
+            isSample: boolean;
         };
         /** @enum {unknown} */
         LocationKind: "Facility" | "Building" | "Floor" | "Area";
@@ -7077,6 +7085,8 @@ export interface components {
             canStart: boolean;
             /** Format: int32 */
             trialDays: number;
+            /** Format: int32 */
+            keepDataDays: null | number;
             contactUrl: null | string;
             canAddSamples: boolean;
             samples: null | components["schemas"]["SampleSummary"];
@@ -7197,6 +7207,7 @@ export interface components {
             canReview: boolean;
             /** Format: int32 */
             version: number;
+            isSample: boolean;
         };
         WorkOrderEscalation: {
             /** Format: int32 */
@@ -7242,6 +7253,7 @@ export interface components {
             facilityId: string;
             /** Format: int32 */
             version: number;
+            isSample: boolean;
         };
         WorkOrderPostponement: {
             /** Format: int32 */

@@ -88,7 +88,7 @@ export function DecisionDialog({ item, onClose }: { item: ApprovalItem; onClose:
       <Text>{item.description}</Text>
       <MetadataList>
         <MetadataListItem label={t('requests.place')}>{placeName(item.place)}</MetadataListItem>
-        {item.asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(item.asset).label}</MetadataListItem>}
+        {item.asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, item.asset).label}</MetadataListItem>}
         <MetadataListItem label={t('requests.category')}>{item.categoryName}</MetadataListItem>
         <MetadataListItem label={t('approvals.requester')}>{item.requesterName}</MetadataListItem>
       </MetadataList>

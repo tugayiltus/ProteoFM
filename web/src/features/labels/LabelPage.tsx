@@ -11,6 +11,6 @@ export default function LabelPage() {
   if (!data) {
     return <Waiting error={error} />;
   }
-  const { name, facilityId } = data;
-  return <OneLabel key={id} record={{ kind: 'asset', id, name, facilityId, address: assetAddress(id), takesNewLabel: true }} refresh={refresh} />;
+  const { name, facilityId, isSample } = data;
+  return <OneLabel key={id} record={{ kind: 'asset', id, name, facilityId, isSample, address: assetAddress(id), takesNewLabel: true }} refresh={refresh} />;
 }

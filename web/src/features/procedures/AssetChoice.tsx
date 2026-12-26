@@ -13,14 +13,15 @@ export function AssetChoice({ value, onChange }: { value: string | null; onChang
   const { data } = useAsset(chosen?.id === value ? null : value);
   const find = useMemo(() => async (search: string) => {
     const query = { ...(search.trim() && { search: search.trim() }), active: true, pageSize: LARGEST_ANSWER };
-    return (await unwrap(api.GET('/api/v1/orgs/{orgId}/assets', { params: { path: { orgId }, query } }))).items.map(assetEntry);
-  }, [orgId]);
+    return (await unwrap(api.GET('/api/v1/orgs/{orgId}/assets', { params: { path: { orgId }, query } }))).items
+      .map((asset) => assetEntry(t, asset));
+  }, [orgId, t]);
   const entryOf = (id: string): Entry => {
     if (chosen?.id === id) {
       return chosen;
     }
 
-    return data ? assetEntry(data) : { id, label: t('procedures.contents.unknownAsset') };
+    return data ? assetEntry(t, data) : { id, label: t('procedures.contents.unknownAsset') };
   };
   return (
     <RecordPicker
