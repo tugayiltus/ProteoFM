@@ -26,8 +26,8 @@ public sealed record VisitWork(WorkOrderItem Work, string? PlaceNote, MapPoint? 
 /// <param name="PersonName">Null when the person is not a member any more.</param>
 /// <param name="Minutes">How long the person was there. It is not working time.</param>
 /// <param name="ClosedAt">When somebody else ended the visit. Nobody knows when the person left, so there is no duration.</param>
-/// <param name="ClosedByName">Null when nobody else ended it, or when that person is not a member any more.</param>
-/// <param name="CloseReason">The words of the planner who ended it.</param>
+/// <param name="ClosedByName">Null when nobody else ended it, when that person is not a member any more, or without <paramref name="Work"/>.</param>
+/// <param name="CloseReason">The words of the planner who ended it. Null without <paramref name="Work"/>.</param>
 /// <param name="KeptPositions">
 /// The actions whose position was kept. Only for the person of the visit. A position with an impossible time is not kept.
 /// </param>
@@ -144,8 +144,8 @@ public sealed class VisitReader(
                 row.ArrivedAt, row.FinishedAt,
                 row.ArrivedAt is { } from && row.FinishedAt is { } to ? WorkTimer.MinutesBetween(from, to) : null,
                 isSilent ? null : row.Note, row.ClosedAt,
-                row.ClosedBy is { } closer ? closers.GetValueOrDefault(closer) : null, row.Closing,
-                isSilent ? null : row.CloseReason, isMine ? [.. kept[row.Id].Order()] : null, isMine, booking.Id, booking.Version, row.Version);
+                work is not null && row.ClosedBy is { } closer ? closers.GetValueOrDefault(closer) : null, row.Closing,
+                work is null ? null : row.CloseReason, isMine ? [.. kept[row.Id].Order()] : null, isMine, booking.Id, booking.Version, row.Version);
         })];
     }
 }

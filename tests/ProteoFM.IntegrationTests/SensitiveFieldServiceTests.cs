@@ -173,6 +173,30 @@ public sealed class SensitiveFieldServiceTests(DatabaseFixture database) : Field
         Assert.Equal(NotFound, (await TryCloseAsync(planner.Client, visit)).Refusal);
     }
 
+    /// <summary>The words of a planner may tell what the work is about, so they go away with the access to it.</summary>
+    [Fact]
+    public async Task WhoLosesTheWorkReadsOnlyTheOwnNoteOfAVisit()
+    {
+        var category = await AddCategoryAsync("Doors");
+        var call = await TakeCallAsync(SecretCall with { Category = category });
+        var closed = await TryCloseAsync(Planner, await ArriveAsync(await PlanVisitAsync(call)), Secret);
+        Assert.Equal(HttpStatusCode.OK, closed.Status);
+        var noted = await FinishAsync(await ArriveAsync(await PlanVisitAsync(call)), note: "Hinge is loose.");
+        var before = await Technician.ReadAsync($"visits/{closed.Id}");
+        Assert.Equal(Secret, TextOf(before, "closeReason"));
+        Assert.False(IsEmpty(before, "closedByName"));
+
+        Assert.Equal(
+            HttpStatusCode.OK, (await MakeSensitiveAsync(category, await CreateTeamAsync(handler.Member))).Status);
+
+        var own = await Technician.ReadAsync($"visits/{closed.Id}");
+        Assert.Equal(("Closed", "ByPlanner"), (TextOf(own, "state"), TextOf(own, "closing")));
+        Assert.True(IsEmpty(own, "work") && IsEmpty(own, "closeReason") && IsEmpty(own, "closedByName"));
+        AssertSilent(own.GetRawText(), call);
+        Assert.Equal("Hinge is loose.", TextOf(await Technician.ReadAsync($"visits/{noted.Id}"), "note"));
+        Assert.Equal(Secret, TextOf(await handler.Client.ReadAsync($"visits/{closed.Id}"), "closeReason"));
+    }
+
     private static void AssertSilent(string text, Guid call)
     {
         Assert.DoesNotContain(Secret, text, StringComparison.Ordinal);
