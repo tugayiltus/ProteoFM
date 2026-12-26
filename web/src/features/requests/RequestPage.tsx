@@ -48,7 +48,7 @@ function Details({ request }: { request: PortalRequest }) {
         <MetadataList>
           <MetadataListItem label={t('requests.category')}>{request.categoryName}</MetadataListItem>
           <MetadataListItem label={t('requests.place')}>{placeName(request.place)}</MetadataListItem>
-          {asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(asset).label}</MetadataListItem>}
+          {asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, asset).label}</MetadataListItem>}
         </MetadataList>
       </SettingsGroup>
       {request.form && (

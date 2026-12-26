@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { BOOSTER, SCRAPPED } from '../test/assets';
 import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
@@ -10,10 +10,12 @@ import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, SUSPENDED_PLAN } from '../test/maintenance';
 import { BORA } from '../test/members';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
+import { NORTH } from '../test/people';
 import { PUMP_ROUND } from '../test/procedures';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
 import { FILTER_CHANGE } from '../test/templates';
+import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
 import { INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
@@ -67,8 +69,28 @@ const PRIVATE = [
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',
-  '/trial/form', '/trial/table', '/no-such-page',
+  '/trial', '/trial/form', '/trial/table', '/no-such-page',
 ];
+
+/** A trial that runs, with samples. Then its page is at its longest, and a notice stands above every page. */
+const RUNNING_TRIAL = { [`GET /orgs/${NORTH.id}/entitlement`]: () => forAdministrator(RUNNING, { samples: SAMPLES }) };
+/** In every language: the way to the site with the samples. */
+const samplesOf = (page: Page) => page.getByRole('main').locator(`a[href="/locations/${SITE.id}"]`);
+
+async function expectGoodScreen(page: Page) {
+  await expectAccessible(page);
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expectAccessible(page);
+
+  await page.setViewportSize(NARROW);
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+
+  // The same as 200% text in the settings of the browser.
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await expectNoSidewaysScroll(page);
+}
 
 const visitor = () => server().on({ 'GET /me': problem(401, 'auth.required') });
 
@@ -77,29 +99,27 @@ for (const path of [...PUBLIC, ...PRIVATE]) {
 
   test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
     await open(page, path, api());
-    await expectAccessible(page);
-
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await expectAccessible(page);
-
-    await page.setViewportSize(NARROW);
-    await expectNoSidewaysScroll(page);
-    await expectAccessible(page);
-
-    // The same as 200% text in the settings of the browser.
-    await page.addStyleTag({ content: 'html { font-size: 200% }' });
-    await expectNoSidewaysScroll(page);
+    await expectGoodScreen(page);
   });
 }
+
+test('/trial with a running trial and samples is accessible and fits on a narrow screen with large text', async ({ page }) => {
+  await open(page, '/trial', server().on(RUNNING_TRIAL));
+  await expect(samplesOf(page)).toBeVisible();
+  await expectGoodScreen(page);
+});
 
 for (const locale of LOCALES) {
   test(`the longest pages fit on a narrow screen in ${locale}`, async ({ page }) => {
     await page.setViewportSize(NARROW);
-    await open(page, `/admin/authentication?connection=${LDAP.id}`, server(locale));
+    await open(page, `/admin/authentication?connection=${LDAP.id}`, server(locale).on(RUNNING_TRIAL));
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expectNoSidewaysScroll(page);
     await page.goto('/profile/security');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await page.goto('/trial');
+    await expect(samplesOf(page)).toBeVisible();
     await expectNoSidewaysScroll(page);
   });
 }

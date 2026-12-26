@@ -45,6 +45,6 @@ test('a ready form is found, tried out and copied with the keyboard on a narrow 
   await page.keyboard.press('Enter');
 
   await expect(page).toHaveURL(`/procedures/${copied.id}/edit`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Edit draft' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: `Draft of ${copied.title}` })).toBeVisible();
   expect(api.sent(COPY)).toEqual([{ code: 'PMP-9', version: HEATING_PUMP.version, title: null, language: 'en' }]);
 });

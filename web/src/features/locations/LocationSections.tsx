@@ -10,6 +10,7 @@ import { api, unwrap } from '../../api/client';
 import { ChangeHistory } from '../../shell/ChangeHistory';
 import { ListFrame } from '../../shell/ListFrame';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SampleMark } from '../../shell/SampleMark';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { AssetTable } from '../assets/AssetList';
 import { useAssetsAt } from '../assets/assets';
@@ -42,10 +43,15 @@ export function Below({ id }: { id: string }) {
           columns={[
             {
               key: 'name', header: t('locations.name'), width: proportional(2, { minWidth: NAME_WIDTH }),
-              renderCell: ({ id: own, name, isActive }) => (
+              renderCell: ({ id: own, name, isActive, isSample }) => (
                 <VStack gap={0}>
                   <Link href={locationAddress(own)}>{name}</Link>
-                  {!isActive && <HStack><Badge label={t('locations.inactive')} /></HStack>}
+                  {(isSample || !isActive) && (
+                    <HStack gap={1} wrap="wrap">
+                      {isSample && <SampleMark />}
+                      {!isActive && <Badge label={t('locations.inactive')} />}
+                    </HStack>
+                  )}
                 </VStack>
               ),
             },

@@ -107,6 +107,7 @@ export const routes: RouteObject[] = [
           { path: '/admin/templates', lazy: page(() => import('./features/workOrders/TemplatesPage')) },
           { path: '/admin/work-types', lazy: page(() => import('./features/workCatalog/WorkTypesPage')) },
           { path: '/admin/teams', lazy: page(() => import('./features/teams/TeamsPage')) },
+          { path: '/trial', lazy: page(() => import('./features/trial/TrialPage')) },
           { path: '/profile/data', lazy: page(() => import('./features/personalData/OwnDataPage')) },
           { path: '/profile/security', lazy: page(() => import('./features/profile/SecurityPage')) },
           ...trialRoutes,

@@ -298,7 +298,8 @@ public sealed class RequestService(
         var category = await context.RequestCategories.Where(category => category.Id == row.CategoryId)
             .Select(category => category.Name).SingleAsync(cancellationToken);
         var asset = await context.Assets.Where(asset => asset.Id == row.AssetId)
-            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name)).SingleOrDefaultAsync(cancellationToken);
+            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name, asset.SampleSetId != null))
+            .SingleOrDefaultAsync(cancellationToken);
         var files = await context.Files.Where(file => file.Purpose == FilePurpose.Request && file.WorkOrderId == row.Id)
             .OrderBy(file => file.CreatedAt).ThenBy(file => file.Id)
             .Select(file => new PortalFile(file.Id, file.Name, file.Size, file.ScanState)).ToListAsync(cancellationToken);

@@ -378,7 +378,7 @@ public sealed class ApprovalService(
             .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
         var assetIds = rows.Select(row => row.AssetId).ToList();
         var assets = await context.Assets.Where(row => assetIds.Contains(row.Id))
-            .Select(row => new AssetReference(row.Id, row.Code, row.Name))
+            .Select(row => new AssetReference(row.Id, row.Code, row.Name, row.SampleSetId != null))
             .ToDictionaryAsync(row => row.Id, cancellationToken);
         var userIds = rows.Select(row => row.CreatedBy).ToList();
         var requesters = await context.MemberProfiles.Where(row => userIds.Contains(row.UserId))

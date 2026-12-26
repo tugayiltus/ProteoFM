@@ -69,6 +69,10 @@ public sealed class FailingRecordTests(DatabaseFixture database) : SlaTestBase(d
         var preview = await new ImportClient(browser, Organization)
             .PreviewAsync("Locations", "code,name,type,parentCode\nA,One,Building,");
         Assert.Equal(HttpStatusCode.Created, preview.Status);
+        // Only these previews get old. With a later clock the open previews of all other tests would be due too,
+        // and a run ends after a full batch of changes, so it might not reach this one.
+        await Organization.ExecuteAsync(
+            "UPDATE org.import_batches SET created_at = created_at - interval '25 hours' WHERE id = $1", preview.Id);
 
         // The number stands in the copy, or the database makes one copy with one id and uses it for every number.
         await Organization.ExecuteAsync(
@@ -76,7 +80,6 @@ public sealed class FailingRecordTests(DatabaseFixture database) : SlaTestBase(d
             + "CROSS JOIN generate_series(1, $2) number "
             + "CROSS JOIN LATERAL jsonb_populate_record(source, jsonb_build_object('id', gen_random_uuid(), "
             + "'created_at', source.created_at - number * interval '1 hour')) copy WHERE source.id = $1", preview.Id, Broken);
-        Api.Clock.Advance(TimeSpan.FromHours(25));
 
         await PassesAsync(
             "org.import_batches", "id", preview.Id, "status = 'Ready'", RunDueAsync, "could not be handled");

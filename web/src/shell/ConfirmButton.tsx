@@ -14,18 +14,25 @@ interface Props {
   isRepeatable?: boolean;
   /** What the question is about. When that changes behind the open question, the question closes, and an error stays. */
   subject?: string;
+  /** Reads again what the question tells. The question opens only after that, and not at all when it fails. */
+  beforeOpen?: () => Promise<unknown>;
 }
 
 /** A button whose action takes something away, so that it asks first. */
-export function ConfirmButton({ label, question, onConfirm, isRepeatable = false, subject = '' }: Props) {
+export function ConfirmButton({ label, question, onConfirm, isRepeatable = false, subject = '', beforeOpen }: Props) {
   const { t } = useTranslation();
   const [asked, setAsked] = useState<string | null>(null);
   const action = useMutation({ mutationFn: onConfirm, onSettled: () => setAsked(null) });
+  const opening = useMutation({ mutationFn: async () => beforeOpen?.(), onSuccess: () => setAsked(subject) });
+  const open = () => {
+    action.reset();
+    opening.mutate();
+  };
   return (
     <>
-      <ProblemBanner error={action.error} />
+      <ProblemBanner error={opening.error ?? action.error} />
       {isRepeatable && <Unconfirmed error={action.error} />}
-      <Button label={label} variant="ghost" onClick={() => setAsked(subject)} />
+      <Button label={label} variant="ghost" isLoading={opening.isPending} onClick={beforeOpen ? open : () => setAsked(subject)} />
       <AlertDialog
         isOpen={asked === subject}
         onOpenChange={() => setAsked(null)}

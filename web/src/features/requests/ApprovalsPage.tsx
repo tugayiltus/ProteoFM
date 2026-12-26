@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
@@ -85,7 +86,7 @@ export default function ApprovalsPage() {
               label={t('members.site')}
               value={site}
               placeholder={t('members.anySite')}
-              options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+              options={sites.map((item) => namedOption(t, item))}
               onChange={(value) => address.change('site', value)}
               hasClear
               hasSearch

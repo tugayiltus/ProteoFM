@@ -1,6 +1,7 @@
 import { Selector } from '@astryxdesign/core/Selector';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn, type Permission } from '../../api/session';
+import { namedOption } from '../../shell/samples';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
@@ -22,7 +23,7 @@ export function SiteFilter({ address, rights }: Props) {
       label={t('members.site')}
       value={address.id('site')}
       placeholder={t('members.anySite')}
-      options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+      options={sites.map((item) => namedOption(t, item))}
       onChange={(value) => address.change('site', value)}
       hasClear
       hasSearch

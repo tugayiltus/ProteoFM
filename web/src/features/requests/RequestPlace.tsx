@@ -33,7 +33,7 @@ export function RequestPlace({ asset, onOtherPlace, place, onPlace, status }: Pr
       {asset ? (
         <>
           <MetadataList>
-            <MetadataListItem label={t('requests.asset')}>{assetEntry(asset).label}</MetadataListItem>
+            <MetadataListItem label={t('requests.asset')}>{assetEntry(t, asset).label}</MetadataListItem>
             <MetadataListItem label={t('requests.place')}>{placeName(asset.path)}</MetadataListItem>
           </MetadataList>
           <HStack><Button label={t('requests.otherPlace')} onClick={onOtherPlace} /></HStack>

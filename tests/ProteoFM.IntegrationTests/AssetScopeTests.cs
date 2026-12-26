@@ -63,7 +63,8 @@ public sealed class AssetScopeTests(DatabaseFixture database) : IDisposable
         var list = await requester.GetAsync("assets");
         var read = await requester.GetAsync($"assets/{own.Id}");
 
-        Assert.Equal(["code", "id", "name", "path"], found.EnumerateObject().Select(field => field.Name).Order());
+        // The mark of a sample tells a person who tries the product that the asset is not a real one.
+        Assert.Equal(["code", "id", "isSample", "name", "path"], found.EnumerateObject().Select(field => field.Name).Order());
         Assert.Equal(own.Id, found.GetProperty("id").GetGuid());
         Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), list.Refusal);
         Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), read.Refusal);

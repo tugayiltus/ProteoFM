@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useForm } from '../../shell/useForm';
 import { DateFields } from './DateFields';
@@ -37,7 +38,7 @@ function MoveForm({ start, onClose }: { start: Start; onClose: () => void }) {
   return (
     <EditDialog
       title={t('maintenance.move')}
-      subtitle={`${title} · ${asset.name}`}
+      subtitle={`${title} · ${sampleName(t, asset)}`}
       error={form.error}
       isUnsaved={form.isUnsaved}
       isSaving={form.isPending}

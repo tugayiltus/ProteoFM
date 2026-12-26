@@ -62,7 +62,8 @@ public sealed class MaintenancePlanService(
             var revision = Draft(plan, 1, request.Terms, active.UserId, now);
             var maintainer = (await names.ReadAsync([revision], token)).MaintainerOf(revision);
             return new MaintenancePreview(
-                new AssetReference(asset.Id, asset.Code, asset.Name), new NamedReference(facility.Id, facility.Name),
+                new AssetReference(asset.Id, asset.Code, asset.Name, asset.SampleSetId != null),
+                new NamedReference(facility.Id, facility.Name),
                 [.. path.Select(step => step.Name)], revision.TimeZone, revision.EstimateMinutes, maintainer,
                 [
                     .. revision.ToSchedule().After(null).SkipWhile(period => period.At <= now).Take(PreviewPeriods)

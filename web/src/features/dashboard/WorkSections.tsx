@@ -5,6 +5,7 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { CountTable } from '../reports/CountTable';
@@ -58,10 +59,10 @@ export function WorkSections({ dashboard: { dueToday, openByWorkType, repairTime
         <Heading level={3} accessibilityLevel={2}>{t('workMeasure.DueToday')}</Heading>
         {dueToday.length === 0 ? <Text>{t('dashboard.noneDueToday')}</Text> : (
           <List hasDividers aria-label={t('workMeasure.DueToday')}>
-            {dueToday.map(({ id, title, number, place, dueAt, timeZone }) => (
+            {dueToday.map(({ id, title, number, place, dueAt, timeZone, isSample }) => (
               <ListItem
                 key={id}
-                label={title}
+                label={sampleName(t, { name: title, isSample })}
                 description={[number, placeName(place), dueAt && dateTimeIn(timeZone, dueAt)].filter(Boolean).join(' · ')}
                 href={workOrderAddress(id)}
               />

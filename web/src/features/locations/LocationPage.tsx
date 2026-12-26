@@ -7,6 +7,7 @@ import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { useMutation } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -16,7 +17,9 @@ import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
@@ -75,13 +78,13 @@ function NewLocationBelow({ parentId }: { parentId: string }) {
 }
 
 /** The active places of the same site that can hold the location. Its present place is always one of them. */
-function placesFor(items: LocationItem[], location: LocationDetails) {
+function placesFor(t: TFunction, items: LocationItem[], location: LocationDetails) {
   const byId = new Map(items.map((item) => [item.id, item]));
   return items.flatMap((item) => {
     const way = wayTo(byId, item);
     const fits = item.facilityId === location.facilityId && KINDS_BELOW[item.kind].includes(location.kind)
       && (item.isActive || item.id === location.parentId) && !way.some(({ id }) => id === location.id);
-    return fits ? [{ value: item.id, label: way.map(({ name }) => name).join(' / ') }] : [];
+    return fits ? [namedOption(t, { ...item, name: way.map(({ name }) => name).join(' / ') })] : [];
   });
 }
 
@@ -107,7 +110,7 @@ function Changes({ location, onSaved }: { location: LocationDetails; onSaved: ()
     <LocationForm
       key={start.version}
       initial={start}
-      {...(location.kind !== 'Facility' && { parents: placesFor(items, location) })}
+      {...(location.kind !== 'Facility' && { parents: placesFor(t, items, location) })}
       onSave={save}
     />
   );
@@ -189,7 +192,7 @@ function OneLocation({ location }: { location: LocationDetails }) {
   const account = useSignedIn();
   const panelId = useId();
   const address = useAddressFilter();
-  const { id, name, isActive, facilityId } = location;
+  const { id, name, isActive, isSample, facilityId } = location;
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
   const tabs = TABS.filter((value) => value !== 'assets' || isAllowedIn(account, 'ViewAssets', facilityId));
   const tab = oneOf(tabs, address.text('tab')) ?? 'details';
@@ -213,6 +216,7 @@ function OneLocation({ location }: { location: LocationDetails }) {
       )}
     >
       {location.path.length > 1 && <Path steps={location.path.slice(0, -1)} />}
+      {isSample && <HStack><SampleMark /></HStack>}
       {!isActive && <Banner status="warning" container="card" title={t('locations.closed')} />}
       <TabList role="tablist" aria-label={t('locations.sections')} value={tab} onChange={open} hasDivider>
         {tabs.map((value) => <Tab key={value} value={value} label={t(`locations.${value}`)} panelId={panelId} />)}

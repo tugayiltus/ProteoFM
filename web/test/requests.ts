@@ -12,7 +12,7 @@ const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
 
 export const LEAK: PortalRequest = {
   id: id('e101'), number: '2026-00012', status: 'Waiting', title: 'Water on the floor', description: 'It drips from the pump.', categoryName: WATER.name,
-  place: ['Main site', 'Laboratory'], asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name }, message: null,
+  place: ['Main site', 'Laboratory'], asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name, isSample: false }, message: null,
   createdAt: '2026-12-24T09:00:00Z', decidedAt: null, files: [], form: null, canChange: true, version: 1,
 };
 export const REFUSED: PortalRequest = {

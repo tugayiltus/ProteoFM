@@ -3,6 +3,7 @@ import {
   ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
   Bars3Icon,
+  BeakerIcon,
   BellAlertIcon,
   BellIcon,
   BookOpenIcon,
@@ -36,6 +37,7 @@ import {
   UsersIcon,
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
+import { isTrialOffered, type Entitlement } from '../api/entitlement';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import type en from '../i18n/locales/en.json';
@@ -44,7 +46,7 @@ export interface NavigationItem { href: string; text: keyof typeof en.nav; icon:
 export interface NavigationGroup { title: 'main' | 'account' | 'administration'; items: NavigationItem[] }
 
 /** The pages that this person can open. The side navigation and the menu page show the same list. */
-export function navigationFor(account: Account): NavigationGroup[] {
+export function navigationFor(account: Account, entitlement?: Entitlement): NavigationGroup[] {
   const groups: NavigationGroup[] = [
     { title: 'main', items: [
       { href: '/', text: 'home', icon: HomeIcon },
@@ -151,6 +153,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
   if (isAllowed(account, 'ManageOrgSettings')) {
     administration.push({ href: '/admin/organization', text: 'organization', icon: Cog6ToothIcon });
     administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });
+  }
+
+  if (entitlement?.administration && isTrialOffered(entitlement)) {
+    administration.push({ href: '/trial', text: 'trial', icon: BeakerIcon });
   }
 
   if (administration.length > 0) {

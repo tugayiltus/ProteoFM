@@ -1,4 +1,5 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { api, readAll, unwrap } from '../../api/client';
 import { assetEntry, assetRoot, useOrgId, type Entry } from '../assets/assets';
 import { fullName } from '../departments/departments';
@@ -10,6 +11,7 @@ import type { Rule } from './routing';
 
 /** Everything that rules can name. A rule has only ids, so the names are read beside them. */
 export function useRoutingNames(rules: readonly Rule[]) {
+  const { t } = useTranslation();
   const orgId = useOrgId();
   const { data: tree } = useLocationTree();
   const { data: categories } = useAllRequestCategories();
@@ -47,7 +49,7 @@ export function useRoutingNames(rules: readonly Rule[]) {
   );
   const asset = (id: string) => {
     const found = assets.get(id);
-    return found === undefined ? undefined : found && assetEntry(found);
+    return found === undefined ? undefined : found && assetEntry(t, found);
   };
   return {
     facilities: entriesOf(tree?.filter(({ kind }) => kind === 'Facility'), ({ name }) => name),

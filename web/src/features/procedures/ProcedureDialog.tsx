@@ -9,6 +9,7 @@ import { api, unwrap } from '../../api/client';
 import { isAllowedSomewhere } from '../../api/session';
 import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { sampleName } from '../../shell/samples';
 import { useForm, type Form } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
@@ -29,8 +30,8 @@ function EquipmentPicker(props: PickerProps) {
   const find = useMemo(() => async (search: string): Promise<Entry[]> => {
     const query = { ...(search.trim() && { search: search.trim() }), active: true, pageSize: LARGEST_ANSWER };
     const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/asset-categories', { params: { path: { orgId }, query } }));
-    return items.map(({ id, name }) => ({ id, label: name }));
-  }, [orgId]);
+    return items.map((item) => ({ id: item.id, label: sampleName(t, item) }));
+  }, [orgId, t]);
   return <RecordPicker {...props} label={t('categories.category')} placeholder={t('procedures.noCategory')} none={t('categories.none')} find={find} />;
 }
 

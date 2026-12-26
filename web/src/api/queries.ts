@@ -3,6 +3,7 @@ import { ApiError } from './client';
 
 export const accountKey = ['account'] as const;
 export const profileKey = ['profile'] as const;
+export const entitlementKey = ['entitlement'] as const;
 
 const SESSION_ENDED = new Set(['auth.required', 'auth.access_revoked']);
 const FIRST_SERVER_ERROR = 500;
@@ -19,6 +20,11 @@ export function createQueryClient(): QueryClient {
   const onError = (error: unknown) => {
     if (isSessionEnd(error)) {
       client.setQueryData(accountKey, null);
+    }
+
+    // The trial has ended while the app was open. The notice above the pages must say so too.
+    if (error instanceof ApiError && error.code === 'trial.ended') {
+      void client.invalidateQueries({ queryKey: entitlementKey });
     }
   };
   const client = new QueryClient({

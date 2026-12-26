@@ -12,6 +12,7 @@ import { useParams } from 'react-router';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { assetAddress } from '../assets/assets';
@@ -128,7 +129,7 @@ function Details({ plan }: { plan: PlanDetails }) {
       <PlanSteps plan={plan} />
       <MetadataList>
         <MetadataListItem label={t('locations.state')}><PlanBadge state={state} /></MetadataListItem>
-        <MetadataListItem label={t('requests.asset')}><Link href={assetAddress(asset.id)}>{asset.name}</Link></MetadataListItem>
+        <MetadataListItem label={t('requests.asset')}><Link href={assetAddress(asset.id)}>{sampleName(t, asset)}</Link></MetadataListItem>
         <MetadataListItem label={t('maintenance.next')}>{nextDueAt && timeZone ? dateTimeIn(timeZone, nextDueAt) : '–'}</MetadataListItem>
         {suspendedAt && <MetadataListItem label={t('maintenance.suspendedAt')}>{dateTime(suspendedAt)}</MetadataListItem>}
         {suspendedAt && <MetadataListItem label={t('maintenance.suspendedBy')}>{suspendedBy ?? '–'}</MetadataListItem>}
