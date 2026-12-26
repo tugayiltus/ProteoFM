@@ -39,6 +39,9 @@ public sealed class MailOptions
     /// </summary>
     public string CreateLink(string page, string fragment) => $"{CreateAddress(page)}#{fragment}";
 
+    /// <summary>Creates a link to the notifications of the signed-in person.</summary>
+    public string CreateNotificationsLink() => CreateAddress("/notifications");
+
     /// <summary>Creates a link to the sign-in page that already names the organization.</summary>
     public string CreateSignInLink(string organization) =>
         CreateAddress($"/sign-in?organization={Uri.EscapeDataString(organization)}");

@@ -110,6 +110,7 @@ public sealed class RequestTests(DatabaseFixture database, StorageFixture storag
     {
         var created = await SendAsync();
         var photo = await AddPhotoAsync(requester, created.Id);
+        await organization.PassFilesAsync();
         var (_, stranger) = await SignInAsync("stranger", Role.Requester);
 
         Assert.Equal(HttpStatusCode.Created, photo.Status);
@@ -132,6 +133,7 @@ public sealed class RequestTests(DatabaseFixture database, StorageFixture storag
         var other = await admin.AddFacilityAsync("OTHER");
         var created = await SendAsync();
         var photo = await AddPhotoAsync(requester, created.Id);
+        await organization.PassFilesAsync();
         var (near, _) = await SignInAsync("near", Role.Planner);
         var (far, _) = await SignInAsync("far", Role.Planner);
         await organization.ExecuteAsync(
@@ -148,6 +150,7 @@ public sealed class RequestTests(DatabaseFixture database, StorageFixture storag
     {
         var created = await SendAsync();
         var photo = await AddPhotoAsync(requester, created.Id);
+        await organization.PassFilesAsync();
         var (worker, _) = await SignInAsync("worker", Role.Technician);
         var (colleague, _) = await SignInAsync("colleague", Role.Technician);
         Assert.Equal(HttpStatusCode.NotFound, await StatusOfAsync(worker, $"files/{photo.Id}/content"));

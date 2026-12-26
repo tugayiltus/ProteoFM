@@ -9,7 +9,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { accountKey, isConflict } from '../../api/queries';
@@ -25,7 +25,7 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { Upload } from '../files/Upload';
-import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, useFileSize } from '../files/files';
+import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, pauseWhileChecked, useFileSize } from '../files/files';
 
 type Settings = components['schemas']['OrganizationSettings'];
 type Step = components['schemas']['SetupStep'];
@@ -106,18 +106,24 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
   );
 }
 
-function Logo({ logoId }: { logoId: string | null }) {
+function Logo({ settings: { logoId, logoState } }: { settings: Settings }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const refresh = useRefresh();
+  const client = useQueryClient();
   const writeSize = useFileSize();
   const send = (file: File) => unwrap(api.POST('/api/v1/orgs/{orgId}/settings/logo', {
     params: { path: { orgId }, query: { name: file.name } }, ...fileBody(file),
   })).finally(refresh);
   const remove = (id: string) => unwrap(api.DELETE('/api/v1/orgs/{orgId}/files/{id}', { params: { path: { orgId, id } } })).finally(refresh);
+  // The frame reads the logo with the account, and the end of the check is only seen here.
+  useEffect(() => {
+    void client.invalidateQueries({ queryKey: accountKey });
+  }, [client, logoId]);
   return (
     <SettingsGroup title={t('organization.logo')} help={t('organization.logoWhere')}>
       {logoId && <OrganizationLogo organizationId={orgId} logoId={logoId} size={LOGO_SIZE} alt={t('organization.currentLogo')} />}
+      {logoState && logoState !== 'Clean' && <Text color="secondary">{t(`files.state.${logoState}`)}</Text>}
       <Upload
         label={t('organization.logo')} help={t('organization.logoHelp', { size: writeSize(MAX_FILE_SIZE) })} accept={IMAGE_TYPES} send={send}
       />
@@ -166,6 +172,7 @@ export default function OrganizationPage() {
   const { data: settings, error } = useQuery({
     queryKey: settingsKey(orgId),
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/settings', { params: { path: { orgId } } })),
+    refetchInterval: ({ state }) => pauseWhileChecked([state.data?.logoState ?? null]),
   });
   return (
     <Page title={t('organization.title')}>
@@ -176,7 +183,7 @@ export default function OrganizationPage() {
           <SetupSteps />
           {savedVersion !== undefined && savedVersion !== settings.version && <Done text={t('common.saved')} />}
           <SettingsForm key={settings.version} settings={settings} onSaved={() => setSavedVersion(settings.version)} />
-          <Logo logoId={settings.logoId} />
+          <Logo settings={settings} />
         </>
       )}
     </Page>

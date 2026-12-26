@@ -12095,7 +12095,8 @@
           "size",
           "hasThumbnail",
           "createdByName",
-          "createdAt"
+          "createdAt",
+          "scanState"
         ],
         "type": "object",
         "properties": {
@@ -12125,8 +12126,20 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "scanState": {
+            "$ref": "#/components/schemas/FileScanState"
           }
         }
+      },
+      "FileScanState": {
+        "enum": [
+          "Waiting",
+          "Clean",
+          "Refused",
+          "Failed",
+          "Uncheckable"
+        ]
       },
       "Grant": {
         "required": [
@@ -13884,7 +13897,9 @@
           "Commented",
           "Mentioned",
           "Reminder",
-          "Escalated"
+          "Escalated",
+          "FileRefused",
+          "FileUncheckable"
         ]
       },
       "NotificationPreferences": {
@@ -13961,6 +13976,7 @@
           "defaultLocale",
           "timeZone",
           "logoId",
+          "logoState",
           "version"
         ],
         "type": "object",
@@ -13983,6 +13999,16 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "logoState": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FileScanState"
+              }
+            ]
           },
           "version": {
             "type": "integer",
@@ -15085,7 +15111,8 @@
         "required": [
           "id",
           "name",
-          "size"
+          "size",
+          "scanState"
         ],
         "type": "object",
         "properties": {
@@ -15099,6 +15126,9 @@
           "size": {
             "type": "integer",
             "format": "int64"
+          },
+          "scanState": {
+            "$ref": "#/components/schemas/FileScanState"
           }
         }
       },

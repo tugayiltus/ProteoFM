@@ -1,5 +1,4 @@
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { Link } from '@astryxdesign/core/Link';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -12,8 +11,9 @@ import { ConfirmButton } from '../../shell/ConfirmButton';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
+import { FileLink } from '../files/FileLink';
 import { Upload } from '../files/Upload';
-import { contentAddress, DOCUMENT_TYPES, fileBody, MAX_FILE_SIZE, thumbnailAddress, useFileSize } from '../files/files';
+import { DOCUMENT_TYPES, fileBody, MAX_FILE_SIZE, thumbnailAddress, useFileSize } from '../files/files';
 import { useAssetFiles, useOrgId, useRefreshAssets } from './assets';
 
 type FileItem = components['schemas']['FileItem'];
@@ -22,13 +22,13 @@ const PREVIEW_SIZE = 48;
 const NAME_WIDTH = 220;
 const CELL_WIDTH = 140;
 
-function Name({ file: { id, name, hasThumbnail } }: { file: FileItem }) {
+function Name({ file }: { file: FileItem }) {
   const orgId = useOrgId();
   return (
     <HStack gap={3} vAlign="center">
-      {hasThumbnail && (
+      {file.hasThumbnail && file.scanState === 'Clean' && (
         <img
-          src={thumbnailAddress(orgId, id)}
+          src={thumbnailAddress(orgId, file.id)}
           alt=""
           width={PREVIEW_SIZE}
           height={PREVIEW_SIZE}
@@ -36,7 +36,7 @@ function Name({ file: { id, name, hasThumbnail } }: { file: FileItem }) {
           style={{ objectFit: 'cover' }}
         />
       )}
-      <Link href={contentAddress(orgId, id)}>{name}</Link>
+      <FileLink file={file} />
     </HStack>
   );
 }

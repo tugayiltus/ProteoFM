@@ -604,6 +604,41 @@ internal static class RowLevelSecurity
             EXECUTE FUNCTION org.check_sla_period_policy();
         """;
 
+    /// <summary>
+    /// The API adds a file only as one that nobody has scanned, and changes no state. The worker finds the files and the
+    /// left-over content of every organization while it has chosen none, and handles each one inside its organization.
+    /// </summary>
+    public const string FileScanning =
+        """
+        CREATE POLICY new_files_wait ON org.files AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (scan_state = 'Waiting');
+        CREATE POLICY worker_files ON org.files FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
+        GRANT SELECT, DELETE, UPDATE (scan_state, scan_attempts, action_due_at, scanned_at)
+            ON org.files TO proteofm_worker;
+
+        ALTER TABLE org.file_deletions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.file_deletions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.file_deletions
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_deletions ON org.file_deletions FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        GRANT SELECT, INSERT, DELETE, UPDATE (due_at, attempts) ON org.file_deletions TO proteofm_worker;
+        """;
+
+    /// <summary>Takes back <see cref="FileScanning"/>. The table of the deletions goes with its own rules.</summary>
+    public const string FileScanningDown =
+        """
+        REVOKE ALL ON org.files FROM proteofm_worker;
+        DROP POLICY worker_files ON org.files;
+        DROP POLICY new_files_wait ON org.files;
+
+        -- The version before does not know these kinds. The owner sees rows only while the rules do not bind it.
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE kind IN ('FileRefused', 'FileUncheckable');
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        """;
+
     /// <summary>Takes back <see cref="Integrity"/> and restores the policies as they were before.</summary>
     public const string IntegrityDown =
         """

@@ -265,7 +265,7 @@ public sealed class WorkOrderReader(
         var files = await context.Files
             .Where(file => file.WorkOrderId == row.Id && file.Purpose == FilePurpose.Request)
             .OrderBy(file => file.CreatedAt).ThenBy(file => file.Id)
-            .Select(file => new PortalFile(file.Id, file.Name, file.Size)).ToListAsync(cancellationToken);
+            .Select(file => new PortalFile(file.Id, file.Name, file.Size, file.ScanState)).ToListAsync(cancellationToken);
         var escalations = await context.Escalations.Where(item => item.WorkOrderId == row.Id)
             .OrderBy(item => item.CreatedAt).ThenBy(item => item.Level)
             .Select(item => new EscalationItem(

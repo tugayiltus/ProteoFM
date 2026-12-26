@@ -133,6 +133,13 @@ test('the page shows target, recorded time, files, and history', async () => {
   expect(await screen.findByRole('table', { name: 'History' })).toBeInTheDocument();
 });
 
+test('a photo of the work has no link before its check', async () => {
+  await openApp(PAGE, field(JOB, { [`GET ${ONE}/files`]: () => items([{ ...PHOTO, scanState: 'Waiting' }]) }));
+  expect(await screen.findByText(/^Being checked/)).toBeInTheDocument();
+  expect(screen.getByText(PHOTO.name)).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: PHOTO.name })).toBeNull();
+});
+
 test('work of somebody else offers no action', async () => {
   await openApp(PAGE, field({ ...JOB, canWork: false }));
   expect(await screen.findByText('This work is not assigned to you.')).toBeInTheDocument();

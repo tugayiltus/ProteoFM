@@ -26,7 +26,7 @@ export const PUMP_CHECK: WorkOrderDetails = {
 export const DRIP: WorkOrderDetails = {
   ...PUMP_CHECK, id: id('e202'), number: '2026-00012', isRequest: true, status: 'Cancelled', category: { id: WATER.id, name: WATER.name }, asset: null,
   title: 'Water on the floor', dueAt: null, estimateMinutes: null, team: null, createdByName: 'Bora Kaya', requesterMessage: 'We come today.',
-  internalNote: 'Bring a mop.', cancelReason: 'The pipe was replaced.', files: [{ id: id('e2f1'), name: 'floor.jpg', size: 120_000 }],
+  internalNote: 'Bring a mop.', cancelReason: 'The pipe was replaced.', files: [{ id: id('e2f1'), name: 'floor.jpg', size: 120_000, scanState: 'Clean' }],
   canEdit: false, canCancel: false, canAssign: false, version: 6,
 };
 export const workItem = (one: WorkOrderDetails): WorkOrderItem => ({

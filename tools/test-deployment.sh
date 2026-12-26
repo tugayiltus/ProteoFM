@@ -34,7 +34,7 @@ lacks() { if grep -qiF -- "$1" <<< "$2"; then echo "        '$1' must not appear
 eventually() {
   local expected="$1" i
   shift
-  for ((i = 0; i < 60; i++)); do
+  for ((i = 0; i < ${patience:-60}; i++)); do
     if [[ "$("$@" 2> /dev/null)" == "$expected" ]]; then return 0; fi
     sleep 1
   done
@@ -122,7 +122,7 @@ check "only the gateway and the test mailbox have ports" equals "gateway mail" "
 check "the gateway keeps the address of each client" lacks "[::]" "$(docker ps \
   --filter label=com.docker.compose.project=proteofm-test --filter label=com.docker.compose.service=gateway \
   --format '{{.Ports}}')"
-for service in gateway api worker; do
+for service in gateway api worker scanner scanner-updates; do
   check "$service does not run as root" lacks "uid=0" "$(compose exec -T "$service" id)"
 done
 environment="$(compose ps --all --quiet | xargs docker inspect)"
@@ -130,6 +130,9 @@ for secret in admin owner api worker; do
   check "password $secret is not in the container settings" \
     lacks "$(cat "$PROTEOFM_STATE/database_$secret")" "$environment"
 done
+check "only the worker reaches the scanner" equals "scanner worker" "$(docker ps --filter network=proteofm-test_scan \
+  --format '{{.Label "com.docker.compose.service"}}' | sort | xargs)"
+check "the scanner has no way out" equals true "$(docker network inspect --format '{{.Internal}}' proteofm-test_scan)"
 check "storage refuses requests without a key" equals 403 "$(compose exec -T storage \
   curl -s -o /dev/null -w '%{http_code}' http://storage:8333/proteofm/)"
 check "storage keeps its administration to itself" equals closed \
@@ -188,6 +191,80 @@ check "opening work again leaves its first period of the target as it was" equal
 check "every event is delivered" eventually 0 database \
   'select count(*) from platform.outbox where processed_at is null'
 
+echo "# Files"
+organization="$url/api/v1/orgs/$(database "select id from platform.tenants where slug = 'south'")"
+south() { call --cookie "$work/south" "$@"; }
+token="$(south --cookie-jar "$work/south" "$url/api/v1/antiforgery" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')"
+send() { # Prints the id of what was made, or ends with the answer of the API.
+  south --header "X-CSRF-TOKEN: $token" "$@" | python3 -c '
+import json, sys
+answer = sys.stdin.read()
+try:
+    print(json.loads(answer)["id"])
+except (ValueError, KeyError):
+    sys.exit(f"The API answered: {answer}")'
+}
+upload() { # <name>
+  send --header "Content-Type: application/pdf" --data-binary "@$work/$1.pdf" "$organization/assets/$asset/files?name=$1.pdf"
+}
+opens() { south --output /dev/null --write-out '%{http_code}' "$organization/files/$1/content"; } # <file>
+held() { south "$organization/files/$1/content" | grep -ao '"code":"file[^"]*"'; } # <file>
+facility="$(send --json '{"kind":"Facility","parentId":null,"code":"DOCK","name":"Dock","timeZone":"Europe/Istanbul"}' \
+  "$organization/locations")"
+category="$(send --json '{"code":"PUMP","name":"Pumps"}' "$organization/asset-categories")"
+asset="$(send --json "{\"facilityId\":\"$facility\",\"code\":\"P1\",\"name\":\"Pump\",\"categoryId\":\"$category\",\"criticality\":\"Low\"}" \
+  "$organization/assets")"
+# The samples are made here, so that no file of the project holds something that a scanner removes. The harmless text
+# that every scanner finds is joined from two parts.
+echo closed > "$work/secret.txt"
+(cd "$work" && zip -q -P "$(openssl rand -hex 8)" secret.zip secret.txt)
+python3 - "$work" << 'PYTHON'
+import io, pathlib, sys, zipfile, zlib
+work = pathlib.Path(sys.argv[1])
+
+def write_pdf(name, attachment):
+    packed = zlib.compress(attachment)
+    objects = [
+        b"<</Type/Catalog/Pages 2 0 R/Names<</EmbeddedFiles<</Names[(a)4 0 R]>>>>>>",
+        b"<</Type/Pages/Kids[3 0 R]/Count 1>>",
+        b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>",
+        b"<</Type/Filespec/F(a)/EF<</F 5 0 R>>>>",
+        b"<</Type/EmbeddedFile/Filter/FlateDecode/Length %d>>\nstream\n%s\nendstream" % (len(packed), packed),
+    ]
+    content, places = b"%PDF-1.7\n", []
+    for number, body in enumerate(objects, 1):
+        places.append(len(content))
+        content += b"%d 0 obj\n%s\nendobj\n" % (number, body)
+    table = b"".join(b"%010d 00000 n \n" % place for place in places)
+    content += b"xref\n0 6\n0000000000 65535 f \n%strailer\n<</Size 6/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n" % (table, len(content))
+    (work / name).write_bytes(content)
+
+def pack(content):
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as writer:
+        writer.writestr("a.zip", content)
+    return archive.getvalue()
+
+deep = b"harmless"
+for _ in range(40):
+    deep = pack(deep)
+write_pdf("harmless.pdf", b"harmless")
+write_pdf("harmful.pdf", b"X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-" + b"ANTIVIRUS-TEST-FILE!$H+H*")
+write_pdf("deep.pdf", deep)
+write_pdf("locked.pdf", (work / "secret.zip").read_bytes())
+PYTHON
+harmless="$(upload harmless)"
+harmful="$(upload harmful)"
+deep="$(upload deep)"
+locked="$(upload locked)"
+check "a harmless file opens after its check" eventually 200 opens "$harmless"
+check "a harmful file is refused" eventually '"code":"file.scan_refused"' held "$harmful"
+check "a file beyond the limits of the scanner stays closed" eventually '"code":"file.scan_uncheckable"' held "$deep"
+check "a file with a password stays closed" eventually '"code":"file.scan_uncheckable"' held "$locked"
+check "the person who added them is told" eventually 3 database \
+  "select count(*) from org.notifications where kind in ('FileRefused', 'FileUncheckable')
+   and file_id in ('$harmful', '$deep', '$locked')"
+
 echo "# Restart"
 server restart >> "$work/start.log" 2>&1
 check "the session of the API survives" equals 200 "$(status --cookie "$work/south" "$url/api/v1/me")"
@@ -204,6 +281,17 @@ check "the API reports that it is not ready" eventually unhealthy health api
 compose start database > /dev/null 2>&1
 check "the API recovers" eventually healthy health api
 check "the session works again" equals 200 "$(status --cookie "$work/south" "$url/api/v1/me")"
+
+echo "# Scanner outage"
+compose stop scanner > /dev/null 2>&1
+delayed="$(upload harmless)"
+check "a file stays closed without the scanner" eventually '"code":"file.scan_failed"' held "$delayed"
+check "a file that was checked before still opens" equals 200 "$(opens "$harmless")"
+compose start scanner > /dev/null 2>&1
+# The scanner loads its signatures again, and the pause between two tries has grown.
+patience=400
+check "the file opens when the scanner is back" eventually 200 opens "$delayed"
+unset patience
 
 echo "# Leaving"
 # People join a second organization by invitation, which does not exist yet. Until then the test adds the membership.
@@ -244,6 +332,8 @@ for private in "$password" "admin@north.test" "admin@south.test" "admin@webkit.t
   check "logs do not hold ${private/$password/the password}" lacks "$private" "$logs"
 done
 check "the worker reports the state of the outbox" contains "Outbox: " "$logs"
+check "the scanner stops every sample of the worker" lacks "passes samples that it has to stop" "$logs"
+check "the worker reports the state of the files" contains "Files: " "$logs"
 check "the API reports the time of requests" contains "GET /api/v1/me 200 " "$logs"
 check "the outage is in the logs" contains "worker" "$(grep -iE 'error|fail' <<< "$logs")"
 

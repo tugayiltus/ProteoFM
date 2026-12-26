@@ -715,7 +715,12 @@
     "personal_data_already_requested": "Sie haben diese Anfrage bereits gesendet. Der Stand steht in Ihrem Profil.",
     "personal_data_closed": "Über diese Anfrage wurde bereits entschieden.",
     "personal_data_own_request": "Über Ihre eigene Anfrage muss jemand anderes aus der Administration entscheiden.",
+    "file_busy": "Gerade wird ein anderes Bild vorbereitet. Versuchen Sie es gleich noch einmal.",
     "file_dimensions": "Dieses Bild ist zu groß. Möglich sind höchstens 50 Megapixel.",
+    "file_scan_failed": "Diese Datei kann im Moment nicht geprüft werden und bleibt deshalb geschlossen. Versuchen Sie es später noch einmal.",
+    "file_scan_refused": "Die Prüfung hat in dieser Datei schädlichen Inhalt gefunden. Sie kann nicht geöffnet werden.",
+    "file_scan_uncheckable": "Diese Datei kann nicht geprüft werden, zum Beispiel wegen eines Passworts, und bleibt deshalb geschlossen. Entfernen Sie das Passwort und laden Sie sie erneut hoch.",
+    "file_scan_waiting": "Diese Datei wird noch geprüft. Versuchen Sie es gleich noch einmal.",
     "file_too_large": "Diese Datei ist zu groß. Möglich sind höchstens 20 MB.",
     "file_type": "Diese Datei kann nicht verwendet werden. Wählen Sie ein JPEG-, PNG- oder WebP-Bild oder ein PDF-Dokument.",
     "storage_unavailable": "Dateien sind im Moment nicht verfügbar. Versuchen Sie es später erneut.",
@@ -818,7 +823,13 @@
     "size": "Größe",
     "by": "Hinzugefügt von",
     "delete": "{{name}} löschen",
-    "question": "Die Datei wird für alle gelöscht. Das lässt sich nicht rückgängig machen."
+    "question": "Die Datei wird für alle gelöscht. Das lässt sich nicht rückgängig machen.",
+    "state": {
+      "Waiting": "Wird auf schädliche Inhalte geprüft. Danach lässt sie sich öffnen.",
+      "Refused": "Geschlossen, weil etwas Schädliches darin gefunden wurde.",
+      "Failed": "Kann gerade nicht geprüft werden. Die Prüfung wird wiederholt.",
+      "Uncheckable": "Geschlossen, weil sie nicht geprüft werden kann, zum Beispiel wegen eines Passworts. Entfernen Sie das Passwort und laden Sie sie erneut hoch."
+    }
   },
   "imports": {
     "title": "Import aus CSV",
@@ -1405,7 +1416,9 @@
       "Commented": "Es gibt einen neuen Kommentar",
       "Mentioned": "Sie wurden in einem Kommentar erwähnt",
       "Reminder": "Erinnerung",
-      "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit"
+      "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit",
+      "FileRefused": "Eine Datei von Ihnen wurde abgelehnt",
+      "FileUncheckable": "Eine Datei von Ihnen kann nicht geprüft werden"
     }
   },
   "preferences": {

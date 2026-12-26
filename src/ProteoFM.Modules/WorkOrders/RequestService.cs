@@ -41,7 +41,8 @@ public sealed record RequestAsset(
 public sealed record PortalRequestItem(
     Guid Id, string Number, PortalStatus Status, string Title, IReadOnlyList<string> Place, DateTimeOffset CreatedAt);
 
-public sealed record PortalFile(Guid Id, string Name, long Size);
+/// <param name="ScanState">The photo and its preview are given only when it is clean.</param>
+public sealed record PortalFile(Guid Id, string Name, long Size, FileScanState ScanState);
 
 /// <summary>All that the portal tells about a request. It never carries internal notes or the people who work on it.</summary>
 /// <param name="Id">The request.</param>
@@ -247,7 +248,7 @@ public sealed class RequestService(
             .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name)).SingleOrDefaultAsync(cancellationToken);
         var files = await context.Files.Where(file => file.Purpose == FilePurpose.Request && file.WorkOrderId == row.Id)
             .OrderBy(file => file.CreatedAt).ThenBy(file => file.Id)
-            .Select(file => new PortalFile(file.Id, file.Name, file.Size)).ToListAsync(cancellationToken);
+            .Select(file => new PortalFile(file.Id, file.Name, file.Size, file.ScanState)).ToListAsync(cancellationToken);
         var paths = await PathsAsync([PlaceOf(row)], cancellationToken);
         return new PortalRequest(
             row.Id, row.Number, StatusOf(row.Status), row.Title, row.Description, category, paths[PlaceOf(row)], asset,

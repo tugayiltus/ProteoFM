@@ -721,7 +721,12 @@
     "personal_data_already_requested": "Vous avez déjà envoyé cette demande. Son état figure dans votre profil.",
     "personal_data_closed": "Cette demande a déjà été traitée.",
     "personal_data_own_request": "Un autre administrateur doit traiter votre propre demande.",
+    "file_busy": "Une autre image est en cours de préparation. Réessayez dans un instant.",
     "file_dimensions": "Cette image est trop grande. Le maximum est de 50 mégapixels.",
+    "file_scan_failed": "Ce fichier ne peut pas être vérifié pour le moment et reste donc fermé. Réessayez plus tard.",
+    "file_scan_refused": "La vérification a trouvé un contenu dangereux dans ce fichier. Il ne peut pas être ouvert.",
+    "file_scan_uncheckable": "Ce fichier ne peut pas être vérifié, par exemple à cause d'un mot de passe, et reste donc fermé. Retirez le mot de passe et envoyez-le de nouveau.",
+    "file_scan_waiting": "Ce fichier est encore en cours de vérification. Réessayez dans un instant.",
     "file_too_large": "Ce fichier est trop volumineux. Le maximum est de 20 Mo.",
     "file_type": "Ce fichier ne peut pas être utilisé. Choisissez une image JPEG, PNG ou WebP ou un document PDF.",
     "storage_unavailable": "Les fichiers ne sont pas disponibles pour le moment. Réessayez plus tard.",
@@ -825,7 +830,13 @@
     "size": "Taille",
     "by": "Ajouté par",
     "delete": "Supprimer {{name}}",
-    "question": "Le fichier est supprimé pour tout le monde. Cette action est définitive."
+    "question": "Le fichier est supprimé pour tout le monde. Cette action est définitive.",
+    "state": {
+      "Waiting": "Vérification des contenus nuisibles en cours. Il s'ouvrira ensuite.",
+      "Refused": "Fermé, car un contenu nuisible y a été trouvé.",
+      "Failed": "Il ne peut pas être vérifié pour le moment. La vérification sera répétée.",
+      "Uncheckable": "Fermé, car il ne peut pas être vérifié, par exemple à cause d'un mot de passe. Retirez le mot de passe et envoyez-le de nouveau."
+    }
   },
   "imports": {
     "title": "Importation CSV",
@@ -1426,7 +1437,9 @@
       "Commented": "Il y a un nouveau commentaire",
       "Mentioned": "Vous avez été mentionné dans un commentaire",
       "Reminder": "Rappel",
-      "Escalated": "Un délai promis demande votre attention"
+      "Escalated": "Un délai promis demande votre attention",
+      "FileRefused": "Un fichier que vous avez ajouté a été refusé",
+      "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié"
     }
   },
   "preferences": {

@@ -7,6 +7,7 @@ import { chosenFile, FILES, MANUAL, PHOTO } from '../../../test/files';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { rowOf } from '../../../test/queries';
+import { pauseWhileChecked } from './files';
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `${ORG}/assets/${BOOSTER.id}/files`;
@@ -33,6 +34,39 @@ test('the files of an asset are shown with a preview, their size and the person 
   const manual = await rowOf(MANUAL.name);
   expect(manual.getByText('81 kB')).toBeInTheDocument();
   expect(manual.queryByRole('presentation')).toBeNull();
+});
+
+test.each([
+  ['Waiting', /^Being checked/],
+  ['Refused', /^Closed, because something harmful/],
+  ['Failed', /^It cannot be checked now/],
+  ['Uncheckable', /^Closed, because it cannot be checked/],
+] as const)('a file in the state %s says why it is closed and offers no download', async (scanState, text) => {
+  const api = server().on({ [`GET ${LIST}`]: () => ({ items: [{ ...PHOTO, scanState }], total: 1 }) });
+  await openApp(PAGE, api);
+
+  const photo = await rowOf(PHOTO.name);
+  expect(photo.getByText(text)).toBeInTheDocument();
+  expect(photo.queryByRole('link')).toBeNull();
+  expect(photo.queryByRole('presentation')).toBeNull();
+  expect(photo.getByRole('button', { name: 'Delete pump.jpg' })).toBeInTheDocument();
+});
+
+test('a file opens on the page as soon as its check has ended', async () => {
+  let scanState: 'Waiting' | 'Clean' = 'Waiting';
+  await openApp(PAGE, server().on({ [`GET ${LIST}`]: () => ({ items: [{ ...PHOTO, scanState }], total: 1 }) }));
+  expect((await rowOf(PHOTO.name)).queryByRole('link')).toBeNull();
+
+  scanState = 'Clean';
+
+  expect(await screen.findByRole('link', { name: PHOTO.name }, { timeout: 8000 })).toBeInTheDocument();
+}, 15_000);
+
+test('only a check without an end is waited for', () => {
+  expect(pauseWhileChecked(['Clean', 'Waiting'])).toBeGreaterThan(0);
+  expect(pauseWhileChecked(['Failed'])).toBeGreaterThan(0);
+  expect(pauseWhileChecked(['Clean', 'Refused', 'Uncheckable', null])).toBe(false);
+  expect(pauseWhileChecked()).toBe(false);
 });
 
 test('a photo is sent unchanged with its name and type, and the list is read again', async () => {

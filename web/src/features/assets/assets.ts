@@ -3,6 +3,7 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE, type StateFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { pauseWhileChecked } from '../files/files';
 
 export type AssetItem = components['schemas']['AssetItem'];
 export type AssetDetails = components['schemas']['AssetDetails'];
@@ -129,6 +130,7 @@ export function useAssetFiles(id: string, page: number) {
   return useQuery({
     queryKey: [...assetRoot(orgId), 'files', id, page],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/assets/{id}/files', { params: { path: { orgId, id }, query } })),
+    refetchInterval: ({ state }) => pauseWhileChecked(state.data?.items.map(({ scanState }) => scanState)),
     placeholderData: keepPreviousData,
   });
 }

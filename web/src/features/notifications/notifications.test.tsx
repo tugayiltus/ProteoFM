@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { APPROVED, COMMENTED, HIDDEN, NOTIFICATIONS, PREFERENCES } from '../../../test/notifications';
+import { APPROVED, COMMENTED, HIDDEN, NOTIFICATIONS, PREFERENCES, REFUSED_FILE } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 
@@ -40,6 +40,17 @@ test('work that the person may not see any more has no link', async () => {
   const hidden = await row('Work was assigned to you');
   expect(hidden.getByText('You cannot see this work any more.')).toBeInTheDocument();
   expect(hidden.queryByRole('link')).not.toBeInTheDocument();
+});
+
+test.each([
+  ['FileRefused', 'A file you added was refused'],
+  ['FileUncheckable', 'A file you added cannot be checked'],
+] as const)('the person who added a file is told about %s with its name', async (kind, text) => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [{ ...REFUSED_FILE, kind }], total: 1 } }));
+
+  const told = await row(text);
+  expect(told.getByText('invoice.pdf')).toBeInTheDocument();
+  expect(told.queryByRole('link')).not.toBeInTheDocument();
 });
 
 test('one notification is marked as read', async () => {

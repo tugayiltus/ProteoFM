@@ -56,6 +56,7 @@ erDiagram
   platform_tenants ||--o{ org_escalations : ""
   org_work_orders ||--o{ org_escalations : ""
   platform_tenants ||--o{ org_facilities : ""
+  platform_tenants ||--o{ org_file_deletions : ""
   org_assets ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
   org_work_orders ||--o{ org_files : ""
@@ -705,11 +706,27 @@ API: read, add, change. Worker: read.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.file_deletions
+
+Files whose record is gone and whose content still has to leave the object store. Only the worker reads and changes it.
+
+API: nothing. Worker: read, add, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `file_id` (key) | uuid | no | The id of the record that is gone. The keys in the object store are made of it. |
+| `due_at` | timestamp with time zone | no | Not before this time. Every try moves it on, so that a broken one is repeated. |
+| `attempts` | integer | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.files
 
 Photos and documents of assets, photos of requests, and the logo of the organization. The content is in the object store.
 
-API: read, add, delete. Worker: nothing.
+API: read, add, delete. Worker: read, change, delete.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -723,6 +740,10 @@ API: read, add, delete. Worker: nothing.
 | `created_by` | uuid | no | The user who added the file. It has no foreign key, like in the audit log. |
 | `created_at` | timestamp with time zone | no |  |
 | `work_order_id` | uuid | yes | Set exactly when the purpose is `Request`. |
+| `action_due_at` | timestamp with time zone | yes | The next try of a waiting or failed file, or the end of the quarantine of a refused one. Empty exactly when the file is clean or cannot be checked. |
+| `scan_attempts` | integer | no | Counts the tries. A result counts only when it belongs to the last try. |
+| `scan_state` | character varying(50) | no | `Waiting`, `Clean`, `Refused`, `Failed` or `Uncheckable`. The content is given out only when it is `Clean`. A policy lets the API add only waiting files, and it has no right to change one. |
+| `scanned_at` | timestamp with time zone | yes | The time of the result `Clean`, `Refused` or `Uncheckable`. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -834,12 +855,13 @@ API: read, change. Worker: read, add.
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
 | `user_id` | uuid | no |  |
-| `work_order_id` | uuid | no |  |
+| `work_order_id` | uuid | yes | Empty exactly when the event is about a file. |
 | `kind` | character varying(50) | no | Why the person is told. It decides about the text, the preference and the link. |
 | `event_key` | character varying(200) | no | Names the event. Unique for each person, so a second delivery adds nothing. |
 | `actor_id` | uuid | yes | The user who caused the event. Empty for the system. |
 | `created_at` | timestamp with time zone | no |  |
 | `read_at` | timestamp with time zone | yes |  |
+| `file_id` | uuid | yes | A file that was refused. It has no foreign key, because the record goes at the end of the quarantine. |
 
 `tenant_id` refers to `platform.tenants`.
 
