@@ -2,7 +2,7 @@
 // Run by tools/test.sh parts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collectionsIn, faults, split } from './test-parts.mjs';
+import { collectionsIn, faults, gateFaults, split } from './test-parts.mjs';
 
 const COLLECTIONS = ['', '', 'RunsAlone', 'SendsMail'];
 const classes = Array.from({ length: 40 }, (_, index) => ({
@@ -60,6 +60,14 @@ test('a workflow that starts other parts is a fault', () => {
   ]) {
     assert.equal(faults(names, parts, other).length, 1, other);
   }
+});
+
+test('a part of the gate that the workflow does not start is a fault', () => {
+  const gate = 'if ((${#parts[@]} == 0)); then parts=(code integration pages clean-install); fi\n';
+  const started = ['code', 'integration-1', 'integration-2', 'pages'];
+  assert.deepEqual(gateFaults(gate, workflow(...started, 'clean-install')), []);
+  assert.deepEqual(gateFaults(gate, workflow(...started)), ['the workflow does not start clean-install']);
+  assert.deepEqual(gateFaults('', workflow(...started)), ['tools/verify.sh names no parts']);
 });
 
 test('the collection is read from the source', () => {

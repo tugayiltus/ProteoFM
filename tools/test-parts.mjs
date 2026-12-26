@@ -2,7 +2,8 @@
 // Splits the classes of the integration tests into parts, so that GitHub can run each part on its own machine.
 // The classes come from the built assembly, so a new class lands in one part by itself. Starts no test.
 // Usage: node tools/test-parts.mjs arguments <part>   The options that make `dotnet test` run one part, one on each line.
-//        node tools/test-parts.mjs check              Fails when the parts do not hold every class exactly once.
+//        node tools/test-parts.mjs check              Fails when the parts do not hold every class exactly once, or when
+//                                                     the workflow leaves out a part of tools/verify.sh.
 import { execFileSync } from 'node:child_process';
 import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,6 +15,7 @@ export const PARTS = 4;
 const ROOT = join(import.meta.dirname, '..');
 const PROJECT = 'tests/ProteoFM.IntegrationTests';
 const WORKFLOW = '.github/workflows/verify.yml';
+const GATE = 'tools/verify.sh';
 const LIST_LIMIT = 64 * 1024 * 1024;
 const USAGE_ERROR = 2;
 
@@ -37,6 +39,17 @@ export function split(classes, count = PARTS) {
   return parts;
 }
 
+const startedParts = (workflow) =>
+  /^\s*part: \[([^\]]*)\]/m.exec(workflow)?.[1].split(',').map((entry) => entry.trim()) ?? [];
+
+/** The workflow has to start every part that tools/verify.sh runs without arguments. */
+export function gateFaults(gate, workflow) {
+  const wanted = /\bthen parts=\(([^)]*)\)/.exec(gate)?.[1].split(' ') ?? [];
+  if (wanted.length === 0) return ['tools/verify.sh names no parts'];
+  const started = new Set(startedParts(workflow).map((part) => part.replace(/^integration-\d$/, 'integration')));
+  return wanted.filter((part) => !started.has(part)).map((part) => `the workflow does not start ${part}`);
+}
+
 /** Everything that would leave out a class, run it twice or start a machine for nothing. */
 export function faults(names, parts, workflow) {
   const found = [];
@@ -49,8 +62,7 @@ export function faults(names, parts, workflow) {
   parts.forEach((part, index) => {
     if (part.length === 0) found.push(`part ${index + 1} is empty`);
   });
-  const matrix = /^\s*part: \[([^\]]*)\]/m.exec(workflow)?.[1].split(',').map((entry) => entry.trim()) ?? [];
-  const started = matrix.filter((entry) => entry.startsWith('integration')).sort(compare).join(', ');
+  const started = startedParts(workflow).filter((entry) => entry.startsWith('integration')).sort(compare).join(', ');
   const wanted = parts.map((_, index) => `integration-${index + 1}`).sort(compare).join(', ');
   if (started !== wanted) found.push(`the workflow starts [${started}] and not [${wanted}]`);
   return found;
@@ -97,7 +109,9 @@ function check() {
       .map(([collection, items]) => `${items.reduce((sum, item) => sum + item.tests, 0)} ${collection}`);
     console.log(`integration-${index + 1}: ${part.length} classes, tests: ${sums.join(', ')}`);
   });
-  const found = faults(names, parts, readFileSync(join(ROOT, WORKFLOW), 'utf8'));
+  const read = (file) => readFileSync(join(ROOT, file), 'utf8');
+  const workflow = read(WORKFLOW);
+  const found = [...faults(names, parts, workflow), ...gateFaults(read(GATE), workflow)];
   for (const fault of found) console.error(fault);
   console.log(`Test parts: ${names.length} classes, ${parts.length} parts, ${found.length} faults.`);
   process.exitCode = found.length === 0 ? 0 : 1;

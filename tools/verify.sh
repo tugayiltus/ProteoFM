@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The merge gate: one build, then every independent check at the same time, then the tests of the pages, and
-# a complete installation in containers and the rehearsal of backup and restore last.
-# Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment|recovery]...
+# a complete installation in containers, the rehearsal of backup and restore, and two installations from nothing last.
+# Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment|recovery|clean-install]...
 # Without a part it runs everything. GitHub runs each part on its own machine at the same time, and there the integration
 # tests are split into the numbered parts of tools/test-parts.mjs.
 # Logs and exit codes stay in artifacts/checks. tools/dashboard.sh shows them.
@@ -9,12 +9,12 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 parts=("$@")
-if ((${#parts[@]} == 0)); then parts=(code integration pages deployment recovery); fi
+if ((${#parts[@]} == 0)); then parts=(code integration pages deployment recovery clean-install); fi
 for part in "${parts[@]}"; do
   case "$part" in
-    code | integration | integration-[1-9] | pages | deployment | recovery) ;;
+    code | integration | integration-[1-9] | pages | deployment | recovery | clean-install) ;;
     *)
-      echo "Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment|recovery]..." >&2
+      echo "Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment|recovery|clean-install]..." >&2
       exit 2
       ;;
   esac
@@ -98,6 +98,10 @@ fi
 if wants recovery; then
   if wants deployment; then images_ready=1; else images_ready=0; fi
   run_together recovery "env SKIP_BUILD=$images_ready tools/test-recovery.sh"
+fi
+# The part deployment checks the installation itself, so it is not checked twice more here.
+if wants clean-install; then
+  run_together clean-install "env WITHOUT_DEPLOYMENT_TEST=1 tools/test-clean-install.sh"
 fi
 # The builds and the containers above leave empty space in the disk of Docker. It says nothing about the code, so a
 # failure here is only told.
