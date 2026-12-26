@@ -268,6 +268,12 @@ public sealed class RequestDefinitionService(
                 throw Faulty();
             }
 
+            // Each of these fields takes one photo, and all of them become photos of one request.
+            if (RequestAnswers.FieldsOf(draft).Count(field => field is MediaField) > FileService.MostRequestPhotos)
+            {
+                throw new RejectedException(RejectionKind.Conflict, "request_definition.too_many_files");
+            }
+
             context.Add(new RequestDefinitionVersion
             {
                 Id = Guid.CreateVersion7(),
