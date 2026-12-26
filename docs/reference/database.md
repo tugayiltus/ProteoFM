@@ -327,11 +327,6 @@ API: read, add, change. Worker: read.
 Which organization a person opened with which `Idempotency-Key`. A repeat gives back the same organization.
 
 API: read, add. Worker: nothing.
-## identity.personal_data_requests
-
-What people ask an organization about their own data. A row changes nothing by itself. An administrator decides.
-
-API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -362,6 +357,33 @@ API: read, add, delete. Worker: nothing.
 
 `user_id` refers to `identity.users`.
 
+## identity.personal_data_requests
+
+What people ask an organization about their own data. A row changes nothing by itself. An administrator decides.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `details` | character varying(1000) | yes |  |
+| `organization_name` | character varying(200) | no | The name at the time of the request. The person can still read it after leaving. |
+| `confirmation` | character varying(50) | no | How the person proved who they are, before the request was stored. |
+| `status` | character varying(50) | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `decided_by` | uuid | yes |  |
+| `reason` | character varying(1000) | yes | The answer to the person. |
+| `cleared_at` | timestamp with time zone | yes | When an approved deletion was carried out. Empty while the person still belongs to the organization. |
+| `version` | integer | no |  |
+
+`tenant_id, decided_by` refers to `identity.memberships`.
+
+`tenant_id, user_id` refers to `identity.memberships`.
+
 ## identity.registrations
 
 Email addresses that a person without an organization wants to confirm. One row for each address. The worker deletes expired rows.
@@ -379,21 +401,6 @@ API: read, add, delete. Worker: read, change, delete.
 | `next_mail_at` | timestamp with time zone | yes | When the worker sends the mail. Empty after it was sent. |
 | `created_at` | timestamp with time zone | no |  |
 | `expires_at` | timestamp with time zone | no |  |
-| `kind` | character varying(50) | no |  |
-| `details` | character varying(1000) | yes |  |
-| `organization_name` | character varying(200) | no | The name at the time of the request. The person can still read it after leaving. |
-| `confirmation` | character varying(50) | no | How the person proved who they are, before the request was stored. |
-| `status` | character varying(50) | no |  |
-| `created_at` | timestamp with time zone | no |  |
-| `decided_at` | timestamp with time zone | yes |  |
-| `decided_by` | uuid | yes |  |
-| `reason` | character varying(1000) | yes | The answer to the person. |
-| `cleared_at` | timestamp with time zone | yes | When an approved deletion was carried out. Empty while the person still belongs to the organization. |
-| `version` | integer | no |  |
-
-`tenant_id, decided_by` refers to `identity.memberships`.
-
-`tenant_id, user_id` refers to `identity.memberships`.
 
 ## identity.role_assignments
 
@@ -1348,6 +1355,6 @@ API: read, add, change. Worker: read.
 | `time_zone` | character varying(64) | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `personal_data_note` | character varying(2000) | yes | What the organization tells people about keeping and deleting their data. |
 | `is_tour_open` | boolean | no | Whether the start page shows the next steps to the administrators. |
 | `sector` | character varying(50) | yes | The field of work that the founder chose. Empty for an organization of the operator. |
-| `personal_data_note` | character varying(2000) | yes | What the organization tells people about keeping and deleting their data. |
