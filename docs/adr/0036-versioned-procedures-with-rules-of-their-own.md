@@ -1,7 +1,7 @@
 # ADR-0036: Versioned procedures with rules of their own
 
 **Date**: 2026-12-26
-**Status**: proposed
+**Status**: accepted
 **Deciders**: Tugay İLTUŞ
 
 ## Context
@@ -14,7 +14,8 @@ anything behind.
 ## Decision
 
 The module `Procedures` holds the definition of a procedure and its rules as code without a database, a clock or a
-network. The work order template stays the simple prefill that it is.
+network. The library around them stores drafts and versions and uses these rules. The work order template stays the simple
+prefill that it is.
 
 **Definition.** A procedure has sections with ordered fields. Sections, fields and options have ids that stay the same in
 all versions. Every field belongs to one part of the work: start, work or hand-over. There are fifteen types, each with
@@ -31,8 +32,9 @@ too. `CheckedProcedure` can only be made from a definition without faults, and a
 `CheckedProcedure`. None of them can change. The size of a definition is limited, also the depth of its conditions.
 
 **Publishing.** `ProcedurePublishing` adds what counts only at that moment: the length of the whole definition, and that the
-file storage takes every allowed kind of file. The kinds come from outside, so the module does not know the storage. A
-stored version is not held against these rules again.
+file storage takes every allowed kind of file. The kinds come from outside, so the rules do not know the storage. The
+library passes `FileKinds.Storable`, the same list that an upload is held against. A stored version is not held against these
+rules again.
 
 **Conditions.** A condition refers only to fields that come earlier in the order and that belong to the same or an earlier
 part of the work. That alone excludes loops; a loop is still named as such, because the person has to see which fields are
@@ -48,6 +50,20 @@ has no way to learn whether a preview or real work calls it.
 property, a repeated property and a missing value. A draft can be stored with faults. Only a draft that could not be
 written, stored or read again is refused before saving, with the same kind of faults. PostgreSQL sorts the properties
 of `jsonb`, so the reader does not depend on their order.
+
+**Library.** `org.procedures` holds a code that is unique in the organization, so two procedures with the same title can be
+told apart, with the texts and marks that a person searches by, and the one draft. Its `version` protects all of them against
+overwriting. `org.procedure_versions` holds what was published: the title and the description of that moment and the
+definition. The application and its database role can add and read a version, and nothing else. A procedure is archived and
+never deleted. A copy starts as the draft of a new procedure and has no link to its source.
+
+**Interface.** The API takes and gives a definition with the types of this module, and refuses unknown properties of them as
+the stored format does. A preview sends its answers with the request. It reads the procedure, calls the evaluation and
+writes nothing.
+
+**Sound.** The storage takes MP3, MP4, Ogg and WAV as files of the work. `SoundKind` finds the kind from the content, and the
+name and the header of the sender do not count. A container with anything but sound in it is refused. The scanner, the limit
+for the size and the delivery as a download are the same as for every other file.
 
 **Circles.** `TemplateLinks` finds out whether a failed step can lead back to its own template, over any number of steps.
 
