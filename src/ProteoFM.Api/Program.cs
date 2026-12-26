@@ -164,6 +164,7 @@ organization.MapInspectionRounds();
 organization.MapFindings();
 organization.MapParts();
 organization.MapWarehouses();
+organization.MapStock();
 organization.MapComplianceDocuments();
 organization.MapReports();
 organization.MapNotifications();

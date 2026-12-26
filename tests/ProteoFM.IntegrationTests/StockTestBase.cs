@@ -65,5 +65,21 @@ public abstract class StockTestBase(DatabaseFixture database) : WorkOrderTestBas
         return [.. ItemsOf(await person.ReadAsync($"parts{query}")).Select(row => TextOf(row, "sku"))];
     }
 
+    protected async Task ReceiveAsync(Guid part, Guid bin, decimal quantity)
+    {
+        var answer = await Admin.PostAsync("stock/receive", new { partId = part, binId = bin, quantity });
+        Assert.True(answer.Status == HttpStatusCode.OK, $"receive: {answer.Status} {answer.Body}");
+    }
+
+    /// <summary>What lies in a bin and what of it is reserved, as the database has it.</summary>
+    protected async Task<(decimal OnHand, decimal Reserved)> StockAsync(Guid part, Guid bin) =>
+        ((decimal)(await Organization.ExecuteAsync(
+            "SELECT coalesce(sum(on_hand), 0) FROM org.stock_balances WHERE part_id = $1 AND bin_id = $2", part, bin))!,
+        (decimal)(await Organization.ExecuteAsync(
+            "SELECT coalesce(sum(reserved), 0) FROM org.stock_balances WHERE part_id = $1 AND bin_id = $2", part, bin))!);
+
+    protected async Task<long> MovementsAsync(Guid part) => (long)(await Organization.ExecuteAsync(
+        "SELECT count(*) FROM org.stock_movements WHERE part_id = $1", part))!;
+
     protected static decimal NumberOf(JsonElement row, string name) => row.GetProperty(name).GetDecimal();
 }

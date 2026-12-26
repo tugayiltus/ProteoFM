@@ -1,0 +1,133 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.Parts;
+
+/// <summary>Lists the stock and the ledger of the facilities that a person sees.</summary>
+public sealed class StockQueries(ProteoDbContext context, StockReader stock)
+{
+    public Task<Page<StockItem>> ListAsync(
+        ActiveSession active, StockFilter filter, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return stock.ReadAsync(active, async (view, token) =>
+        {
+            var rows = Balances(view, filter);
+            return new Page<StockItem>(
+                await ReadAsync(rows, view, page.Offset, page.Size, token), await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    public Task<Page<StockMovementItem>> ListMovementsAsync(
+        ActiveSession active, MovementFilter filter, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return stock.ReadAsync(active, async (view, token) =>
+        {
+            var rows = Movements(view, filter);
+            return new Page<StockMovementItem>(
+                await ReadAsync(rows, view, page.Offset, page.Size, token), await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    internal IQueryable<StockBalance> Balances(StockView view, StockFilter filter) =>
+        stock.Balances(view.Stock).Where(row =>
+            (row.OnHand > 0 || filter.PartId != null)
+            && (filter.PartId == null || row.PartId == filter.PartId)
+            && (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
+            && (filter.WarehouseId == null || row.WarehouseId == filter.WarehouseId)
+            && (filter.BinId == null || row.BinId == filter.BinId));
+
+    internal IQueryable<StockMovement> Movements(StockView view, MovementFilter filter)
+    {
+        var facilities = view.Stock.FacilityIds;
+        var from = filter.From?.ToUniversalTime();
+        var until = filter.Until?.ToUniversalTime();
+        return context.StockMovements.Where(row =>
+            (facilities == null || facilities.Contains(row.FacilityId))
+            && (filter.PartId == null || row.PartId == filter.PartId)
+            && (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
+            && (filter.WarehouseId == null || row.WarehouseId == filter.WarehouseId)
+            && (filter.BinId == null || row.BinId == filter.BinId)
+            && (filter.WorkOrderId == null || row.WorkOrderId == filter.WorkOrderId)
+            && (filter.Kind == null || row.Kind == filter.Kind)
+            && (from == null || row.MovedAt >= from) && (until == null || row.MovedAt < until));
+    }
+
+    /// <summary>The bins in the order of the SKU, the store and the bin.</summary>
+    internal async Task<List<StockItem>> ReadAsync(
+        IQueryable<StockBalance> rows, StockView view, int offset, int size, CancellationToken cancellationToken)
+    {
+        var found = await (
+            from row in rows
+            join part in context.Parts on row.PartId equals part.Id
+            join bin in context.Bins on row.BinId equals bin.Id
+            join store in context.Warehouses on row.WarehouseId equals store.Id
+            orderby part.Sku, store.Name, bin.Code, row.Id
+            select new StockItem(
+                part.Id, part.Sku, part.Name, part.Unit, bin.Id, bin.Code, store.Id, store.Name, row.FacilityId,
+                row.OnHand, row.Reserved, part.UnitCost, part.Currency))
+            .Skip(offset).Take(size).ToListAsync(cancellationToken);
+        return [.. found.Select(row =>
+            view.SeesCostsAt(row.FacilityId) ? row : row with { UnitCost = null, Currency = null })];
+    }
+
+    /// <summary>The lines of the ledger, the latest first.</summary>
+    internal async Task<List<StockMovementItem>> ReadAsync(
+        IQueryable<StockMovement> rows, StockView view, int offset, int size, CancellationToken cancellationToken)
+    {
+        var found = await (
+            from row in rows
+            join part in context.Parts on row.PartId equals part.Id
+            join bin in context.Bins on row.BinId equals bin.Id
+            join store in context.Warehouses on row.WarehouseId equals store.Id
+            orderby row.MovedAt descending, row.Id descending
+            select new
+            {
+                Movement = row,
+                part.Sku,
+                PartName = part.Name,
+                part.Unit,
+                Bin = bin.Code,
+                Store = store.Name,
+                Returned = context.StockMovements.Where(back => back.ReturnsId == row.Id).Sum(back => back.Quantity),
+                Work = context.WorkOrders.Where(work => work.Id == row.WorkOrderId)
+                    .Select(work => new { work.Year, work.Sequence }).FirstOrDefault(),
+                Person = context.MemberProfiles.Where(profile => profile.UserId == row.MovedBy)
+                    .Select(profile => profile.DisplayName).FirstOrDefault(),
+            }).Skip(offset).Take(size).ToListAsync(cancellationToken);
+        return [.. found.Select(row =>
+        {
+            var line = row.Movement;
+            var costs = view.SeesCostsAt(line.FacilityId);
+            return new StockMovementItem(
+                line.Id, line.Kind, line.PartId, row.Sku, row.PartName, row.Unit, line.BinId, row.Bin, line.WarehouseId,
+                row.Store, line.FacilityId, line.Quantity, line.OnHandAfter, row.Returned, line.Reason, line.TransferId,
+                line.ReturnsId, line.WorkOrderId,
+                row.Work is { } work
+                    ? string.Create(CultureInfo.InvariantCulture, $"{work.Year}-{work.Sequence:D5}")
+                    : null,
+                costs ? line.UnitCost : null, costs ? line.Currency : null, row.Person, line.MovedAt);
+        })];
+    }
+
+    /// <summary>What a write answers: the bin as it is now, and the line it wrote.</summary>
+    internal async Task<StockChange> DescribeAsync(
+        IReadOnlyCollection<Grant> grants, StockBalance balance, StockMovement? movement,
+        CancellationToken cancellationToken)
+    {
+        var view = new StockView(
+            AccessRules.ScopeOf(grants, Permission.ViewStock) ?? new AccessScope([]),
+            AccessRules.ScopeOf(grants, Permission.ViewStockCosts));
+        var item = await ReadAsync(
+            context.StockBalances.Where(row => row.Id == balance.Id), view, 0, 1, cancellationToken);
+        var lines = movement is null
+            ? []
+            : await ReadAsync(
+                context.StockMovements.Where(row => row.Id == movement.Id), view, 0, 1, cancellationToken);
+        return new StockChange(item[0], lines.FirstOrDefault());
+    }
+}
