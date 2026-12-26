@@ -16,7 +16,7 @@ public sealed record JoinPreview(string Organization, string Facility, bool? Has
 
 /// <param name="Code">The secret from the link.</param>
 /// <param name="Email">The address that the message goes to.</param>
-/// <param name="Language">The language that the person chose on the page. Null without a choice.</param>
+/// <param name="Language">The language of the page. Null means that of the organization.</param>
 public sealed record JoinAccount(string Code, string Email, string? Language = null);
 
 /// <param name="Code">The secret from the message, or from the link for a person who is signed in.</param>

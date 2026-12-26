@@ -150,7 +150,7 @@ public sealed class LanguageTests(DatabaseFixture database, MailFixture mail)
     [Theory]
     [InlineData("de", "Bestätigen Sie Ihre Adresse")]
     [InlineData(null, "adresinizi doğrulayın")]
-    public async Task ANewPersonIsAnsweredInTheLanguageChosenOnThePage(string? language, string subject)
+    public async Task ANewPersonIsAnsweredInTheLanguageOfThePage(string? language, string subject)
     {
         await SetOrganizationAsync("tr");
         var email = $"new-{Guid.NewGuid():N}@{Organization.Slug}.test";
