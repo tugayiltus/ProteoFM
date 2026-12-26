@@ -1,4 +1,5 @@
 using System.Globalization;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.WorkOrders;
 using SkiaSharp;
@@ -7,8 +8,10 @@ namespace ProteoFM.Modules.Inspections;
 
 /// <summary>What stands on the printed inspection.</summary>
 /// <param name="Procedure">The questions of the version that was filled.</param>
+/// <param name="Pictures">The pictures by file. A photo that has none here is only named.</param>
 public sealed record InspectionSheet(
-    InspectionHeading Heading, ProcedureDefinition Procedure, InspectionDetails Inspection);
+    InspectionHeading Heading, ProcedureDefinition Procedure, InspectionDetails Inspection,
+    IReadOnlyDictionary<Guid, PicturePixels> Pictures);
 
 /// <summary>
 /// Draws an inspection as a PDF. One that is handed in gives the same content each time, so it carries the time of the hand-in
@@ -25,8 +28,27 @@ public static class InspectionPdf
     private const float TitleSize = 18;
     private const float Gap = 14;
 
+    // Each takes up to 1 MB of memory until the PDF is written. An inspection can have more files than this.
+    private const int MostPictures = 40;
+
+    // Good for photos, at a tenth of the size of an exact copy.
+    private const int PictureQuality = 85;
+
     // A heading and two lines below it.
     private const float SectionStart = 60;
+
+    /// <summary>The files that the print shows as a picture, in the order of the questions.</summary>
+    public static IReadOnlyList<Guid> PicturedFilesOf(InspectionSheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        var visible = VisibleFieldsOf(sheet.Inspection);
+        return [.. sheet.Procedure.Sections.SelectMany(section => section.Fields)
+            .Where(field => visible.Contains(field.Id))
+            .SelectMany(field => sheet.Inspection.Evidence.Where(piece => piece.FieldId == field.Id && piece.IsShown))
+            .Where(IsPicture).Select(piece => piece.File).OfType<FileItem>()
+            .Where(file => file is { HasThumbnail: true, ScanState: FileScanState.Clean })
+            .Select(file => file.Id).Take(MostPictures)];
+    }
 
     public static byte[] Draw(InspectionSheet sheet, string locale, DateTimeOffset now)
     {
@@ -40,7 +62,7 @@ public static class InspectionPdf
         var isFinal = item.Status == InspectionStatus.HandedIn;
         var answers = inspection.Answers.Where(answer => answer.Answer is not null)
             .ToDictionary(answer => answer.FieldId, answer => answer.Answer!);
-        var visible = inspection.Fields.Where(field => field.IsVisible).Select(field => field.FieldId).ToHashSet();
+        var visible = VisibleFieldsOf(inspection);
 
         using var pages = new PdfPages();
         pages.AddText($"{heading.Organization}{Separator}{texts.Title}", SmallSize, isPale: true);
@@ -75,6 +97,7 @@ public static class InspectionPdf
             Title = $"{texts.Title}{Separator}{item.Procedure.Title}",
             Author = heading.Organization,
             Creation = (item.HandedInAt ?? now).UtcDateTime,
+            EncodingQuality = PictureQuality,
         };
         return pages.Write(metadata, (page, count) => string.Join(
             Separator, printed,
@@ -145,6 +168,7 @@ public static class InspectionPdf
                 AddField(labels.SignedAt, Time(signature.SignedAt));
                 AddField(labels.Declaration, signature.Declaration);
                 AddField(labels.Covers, signature.AnswersVersion.ToString(culture));
+                AddPicture(piece);
                 return;
             }
 
@@ -159,6 +183,23 @@ public static class InspectionPdf
                 piece.Note,
             ];
             AddField(texts.Evidence[piece.Category], string.Join('\n', lines.Where(line => !string.IsNullOrEmpty(line))));
+            AddPicture(piece);
+        }
+
+        void AddPicture(InspectionEvidenceItem piece)
+        {
+            if (!IsPicture(piece))
+            {
+                return;
+            }
+
+            if (piece.File is { } file && sheet.Pictures.TryGetValue(file.Id, out var picture))
+            {
+                pages.AddPicture(picture);
+                return;
+            }
+
+            pages.AddField(string.Empty, texts.NoPicture, SmallSize);
         }
 
         string? MarkOf(Guid fieldId) => !inspection.Result.FailedFieldIds.Contains(fieldId) ? null
@@ -208,6 +249,12 @@ public static class InspectionPdf
             ? $"{TimeZoneInfo.ConvertTime(known, zone).ToString(texts.TimeFormat, culture)} ({heading.TimeZone})"
             : null;
     }
+
+    private static HashSet<Guid> VisibleFieldsOf(InspectionDetails inspection) =>
+        [.. inspection.Fields.Where(field => field.IsVisible).Select(field => field.FieldId)];
+
+    private static bool IsPicture(InspectionEvidenceItem piece) =>
+        piece.Category is EvidenceCategory.Photo or EvidenceCategory.MarkedPhoto or EvidenceCategory.Signature;
 
     /// <summary>The scan can take the file of a piece that never counted. The row then stands without a name.</summary>
     private static string NameOf(InspectionEvidenceItem piece) => piece.File?.Name ?? piece.Id.ToString();

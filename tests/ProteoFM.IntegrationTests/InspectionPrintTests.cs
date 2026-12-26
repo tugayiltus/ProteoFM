@@ -12,6 +12,7 @@ public sealed class InspectionPrintTests(DatabaseFixture database, StorageFixtur
     : InspectionFileTestBase(database, storage), IClassFixture<StorageFixture>
 {
     private const string NoQualifiedSignature = "It is not a qualified electronic signature.";
+    private const string NotOnThePrint = "The picture is not on this print.";
 
     [Fact]
     public async Task AHandedInInspectionPrintsTheSameEachTime()
@@ -48,6 +49,44 @@ public sealed class InspectionPrintTests(DatabaseFixture database, StorageFixtur
         Assert.DoesNotContain("Created on", before, StringComparison.Ordinal);
     }
 
+    /// <summary>The original stays with the inspection. The print has the marked copy and the signature.</summary>
+    [Fact]
+    public async Task ThePrintShowsThePicturesThatWereScanned()
+    {
+        var id = await WithPicturesAsync();
+        Assert.Equal(0, await CountPicturesAsync(id));
+        Assert.Contains(NotOnThePrint, await PrintAsync(Technician.Client, id), StringComparison.Ordinal);
+
+        await Organization.PassFilesAsync();
+
+        Assert.Equal(2, await CountPicturesAsync(id));
+        Assert.DoesNotContain(NotOnThePrint, await PrintAsync(Technician.Client, id), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WithoutTheImageServiceNothingIsPrintedWithGaps()
+    {
+        var id = await WithPicturesAsync();
+        await Organization.PassFilesAsync();
+        var keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
+        try
+        {
+            var settings = Settings.Concat(ImageServer.Unreachable).GroupBy(setting => setting.Key)
+                .ToDictionary(group => group.Key, group => group.Last().Value);
+            await using var api = new ApiHost(Database, keys) { Settings = settings };
+            var technician = new OrganizationClient(
+                await api.SignInAsync(Organization, EmailOf("tech")), Organization);
+
+            Assert.Equal(
+                (HttpStatusCode.ServiceUnavailable, "images.unavailable"),
+                (await technician.GetAsync($"{Inspections}/{id}/pdf")).Refusal);
+        }
+        finally
+        {
+            Directory.Delete(keys, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task AnOpenOneSaysSoAndShowsNoOldSignature()
     {
@@ -76,6 +115,21 @@ public sealed class InspectionPrintTests(DatabaseFixture database, StorageFixtur
 
         Assert.Equal(HttpStatusCode.NotFound, (await other.Client.GetAsync($"{Inspections}/{id}/pdf")).Status);
         Assert.Equal(HttpStatusCode.Forbidden, (await requester.Client.GetAsync($"{Inspections}/{id}/pdf")).Status);
+    }
+
+    private async Task<Guid> WithPicturesAsync()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(
+            MediaField("photo", Photo), MediaField("signature", Signature)));
+        await AddAsync(id, Photo, IdOf(await AddAsync(id, Photo)));
+        await AddAsync(id, Signature);
+        return id;
+    }
+
+    private async Task<int> CountPicturesAsync(Guid id)
+    {
+        using var document = PdfDocument.Open(await Technician.Client.ReadBytesAsync($"{Inspections}/{id}/pdf"));
+        return document.GetPages().Sum(page => page.GetImages().Count());
     }
 
     /// <summary>Lines break where the page ends, so only the words are compared.</summary>

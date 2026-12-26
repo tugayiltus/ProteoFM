@@ -14,8 +14,8 @@ public sealed record InspectionPdfTexts(
     string Title, string Version, InspectionPdfFields Fields, IReadOnlyDictionary<InspectionStatus, string> States,
     string NotFinal, string Conforming, string Nonconforming, string Nonconformities, string NoNonconformities,
     string Failed, string Critical, string Yes, string No, string NoAnswer, string NotApplicable, string Accuracy,
-    IReadOnlyDictionary<EvidenceCategory, string> Evidence, string MarkedCopy, InspectionPdfSignature Signature,
-    string TimeFormat, string DateFormat, string Printed, string Page)
+    IReadOnlyDictionary<EvidenceCategory, string> Evidence, string MarkedCopy, string NoPicture,
+    InspectionPdfSignature Signature, string TimeFormat, string DateFormat, string Printed, string Page)
 {
     private const string FallbackLocale = "en";
     private const string ResourceName = "ProteoFM.Modules.Inspections.inspection-pdf.json";

@@ -129,7 +129,7 @@ public static class ModuleServices
     {
         services.AddOptions<ImageServiceOptions>().BindConfiguration(ImageServiceOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
-        services.AddSingleton<ImageTurns>();
+        services.AddSingleton<ImageTurns>().AddSingleton<PrintTurns>();
         services.AddHttpClient<ImageServiceClient>((provider, client) =>
             {
                 var options = provider.GetRequiredService<IOptions<ImageServiceOptions>>().Value;
@@ -265,6 +265,7 @@ public static class ModuleServices
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
             .AddScoped<InspectionPdfService>()
+            .AddScoped<PrintPictures>()
             .AddScoped<InspectionStops>()
             .AddScoped<InspectionProgramReader>()
             .AddScoped<InspectionProgramService>()

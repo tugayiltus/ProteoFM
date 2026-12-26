@@ -42,8 +42,16 @@ internal static class ImageWork
         // Without this, each drawing works on a copy of the pixels.
         decoded.SetImmutable();
         var scale = Math.Min(1f, (float)ImageProtocol.LongestPreviewSide / Math.Max(size.Width, size.Height));
-        using var small = Draw(decoded, codec.EncodedOrigin, scale);
-        using var full = Draw(decoded, codec.EncodedOrigin, 1);
+        if (task == ImageProtocol.PrintTask)
+        {
+            // Paper is white, and a signature has no background of its own.
+            using var printed = Draw(decoded, codec.EncodedOrigin, scale, SKColors.White);
+            WritePixels(printed, output);
+            return DecodingState.Done;
+        }
+
+        using var small = Draw(decoded, codec.EncodedOrigin, scale, SKColors.Transparent);
+        using var full = Draw(decoded, codec.EncodedOrigin, 1, SKColors.Transparent);
 
         // Encoding needs the memory that the decoded image takes.
         decoded.Dispose();
@@ -66,11 +74,20 @@ internal static class ImageWork
     {
         "jpeg" => SKEncodedImageFormat.Jpeg,
         "png" => SKEncodedImageFormat.Png,
-        "webp" => SKEncodedImageFormat.Webp,
+        "webp" or ImageProtocol.PrintTask => SKEncodedImageFormat.Webp,
         _ => throw new ArgumentOutOfRangeException(nameof(task)),
     };
 
-    private static SKBitmap Draw(SKBitmap source, SKEncodedOrigin origin, float scale)
+    private static void WritePixels(SKBitmap bitmap, Stream output)
+    {
+        Span<byte> head = stackalloc byte[ImageProtocol.PrintHeadSize];
+        BinaryPrimitives.WriteInt32BigEndian(head, bitmap.Width);
+        BinaryPrimitives.WriteInt32BigEndian(head[sizeof(int)..], bitmap.Height);
+        output.Write(head);
+        output.Write(bitmap.GetPixelSpan());
+    }
+
+    private static SKBitmap Draw(SKBitmap source, SKEncodedOrigin origin, float scale, SKColor background)
     {
         var width = Math.Max(1, (int)Math.Round(source.Width * scale));
         var height = Math.Max(1, (int)Math.Round(source.Height * scale));
@@ -78,7 +95,7 @@ internal static class ImageWork
             or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
         var target = new SKBitmap(source.Info.WithSize(isTurned ? height : width, isTurned ? width : height));
         using var canvas = new SKCanvas(target);
-        canvas.Clear(SKColors.Transparent);
+        canvas.Clear(background);
         canvas.SetMatrix(MatrixOf(origin, width, height));
         using var image = SKImage.FromBitmap(source);
         canvas.DrawImage(
