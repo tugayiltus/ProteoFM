@@ -50,6 +50,46 @@ public sealed class WorkOverviewTests(DatabaseFixture database) : WorkOrderTestB
         Assert.Equal(1, await TotalAsync(Admin, "measure=WaitingForApproval"));
     }
 
+    /// <summary>At 10:30 UTC it is half past midnight on Kiritimati, so the seven days begin one date later there.</summary>
+    [Fact]
+    public async Task TheLastSevenDaysAreThoseOfEachSite()
+    {
+        var island = await Admin.AddFacilityAsync("ISLAND");
+        await Organization.ExecuteAsync(
+            "UPDATE org.facilities SET time_zone = CASE WHEN id = $1 THEN 'Pacific/Kiritimati' ELSE 'UTC' END "
+            + "WHERE tenant_id = $2", island, Organization.Id);
+        var now = Api.Clock.GetUtcNow();
+        var later = new DateTimeOffset(now.UtcDateTime.Date.AddDays(1), TimeSpan.Zero).AddHours(10.5);
+        Api.Clock.Advance(later - now);
+        await Organization.ExecuteAsync(
+            "UPDATE identity.sessions SET last_seen_at = $2, expires_at = $3 WHERE tenant_id = $1",
+            Organization.Id, later, later.AddHours(1));
+        var today = DateOnly.FromDateTime(later.UtcDateTime);
+        var utcBegin = new DateTimeOffset(today.AddDays(-6), TimeOnly.MinValue, TimeSpan.Zero);
+        var islandBegin = utcBegin.AddHours(10);
+        foreach (var minutes in new[] { -30, 30, 60 })
+        {
+            await CloseAtAsync(island, islandBegin.AddMinutes(minutes));
+        }
+
+        await CloseAtAsync(Organization.FacilityId, utcBegin.AddMinutes(-30));
+        await CloseAtAsync(Organization.FacilityId, utcBegin.AddMinutes(30));
+
+        foreach (var (site, first, count) in new[]
+        {
+            (island, today.AddDays(-5), 2), (Organization.FacilityId, today.AddDays(-6), 1),
+        })
+        {
+            var page = await Admin.ReadAsync($"{Overview}?facilityId={site}");
+            Assert.Equal((Day(first), count), (TextOf(page, "completedSince"), CompletedOf(page)));
+            Assert.Equal(count, await TotalAsync(Admin, $"measure=Completed&from={Day(first)}&facilityId={site}"));
+        }
+
+        // All sites together count the days of each one. The date that is shown is the earliest of them.
+        var all = await Admin.ReadAsync(Overview);
+        Assert.Equal((Day(today.AddDays(-6)), 3), (TextOf(all, "completedSince"), CompletedOf(all)));
+    }
+
     /// <summary>Work that is mine and that my team holds is in both groups and once in all of them together.</summary>
     [Fact]
     public async Task WorkInTwoGroupsCountsOnce()
@@ -156,6 +196,26 @@ public sealed class WorkOverviewTests(DatabaseFixture database) : WorkOrderTestB
             $"group=AssignedToMe&measure=Due&from={Day(today.AddDays(2))}&to={Day(today.AddDays(2))}"));
         Assert.All(await WeekAsync(Admin, today, "&group=AssignedToMe"), day => Assert.Equal((0, 0), (day.Due, day.Completed)));
         Assert.Equal(HttpStatusCode.BadRequest, (await Admin.GetAsync("work-orders/week?from=9999-12-31")).Status);
+    }
+
+    private static int CompletedOf(JsonElement page) =>
+        Assert.Single(page.GetProperty("types").EnumerateArray()).GetProperty("completed").GetInt32();
+
+    private async Task CloseAtAsync(Guid facility, DateTimeOffset moment)
+    {
+        var created = await Admin.PostAsync("work-orders", new
+        {
+            facilityId = facility,
+            workTypeId = WorkType,
+            priority = "Medium",
+            title = "Pump",
+            description = "What has to be done.",
+            assignment = new { },
+        });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        await Organization.ExecuteAsync(
+            "UPDATE org.work_orders SET status = 'Closed', created_at = $2 - interval '1 day', closed_at = $2 WHERE id = $1",
+            created.Id, moment);
     }
 
     private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);

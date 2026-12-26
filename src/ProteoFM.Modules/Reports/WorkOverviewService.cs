@@ -16,7 +16,7 @@ public sealed record DepartmentStages(Guid Id, string Name, StageCounts Stages);
 public sealed record WorkGroupCount(WorkOrderGroup Group, int Open);
 
 /// <param name="Waiting">Work that nobody has begun or read.</param>
-/// <param name="Completed">What was closed since <see cref="WorkOverview.CompletedSince"/>.</param>
+/// <param name="Completed">What was closed on the last seven days of each site.</param>
 public sealed record WorkTypeFigures(WorkTypeReference WorkType, int Waiting, int Completed);
 
 public enum RepairTargetState
@@ -57,7 +57,9 @@ public sealed record AssetFault(
 /// <param name="Period">Of the days that the person chose, or of today.</param>
 /// <param name="Departments">Of the same days, for the departments that hold work.</param>
 /// <param name="Groups">The relations of the person who asks. All of them together count every record once.</param>
-/// <param name="CompletedSince">The first of the last seven days.</param>
+/// <param name="CompletedSince">
+/// The first of the last seven days at the site. Without a site the earliest one, because the date is not the same everywhere.
+/// </param>
 /// <param name="HighPriority">Open work with a high priority.</param>
 /// <param name="VeryHighPriority">Open work with a very high priority.</param>
 /// <param name="WaitingForApproval">Empty for somebody who decides about no request.</param>
@@ -93,7 +95,6 @@ public sealed class WorkOverviewService(
         {
             var person = new Reading(grants, active.UserId, new WorkOrderFilter(FacilityId: facilityId));
             var chosen = person.Filter with { Period = period ?? WorkPeriod.Today };
-            var since = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddDays(1 - DaysOfWeek);
             var open = person.Filter with { Measure = WorkMeasure.Open };
             return new WorkOverview(
                 await StagesAsync(person, person.Filter with { Period = WorkPeriod.Today }, token),
@@ -101,8 +102,9 @@ public sealed class WorkOverviewService(
                 await StagesAsync(person, chosen, token),
                 await ReadDepartmentsAsync(person, chosen, token),
                 await ReadGroupsAsync(person, open, token),
-                await ReadTypesAsync(person, since, token),
-                since,
+                await ReadTypesAsync(person, token),
+                await ReadFirstDayAsync(
+                    WorkPeriod.LastWeek, ScopeAt(grants, Permission.ViewWorkOrders, facilityId), facilityId, token),
                 await CountAsync(person, open with { Priority = WorkPriority.High }, token),
                 await CountAsync(person, open with { Priority = WorkPriority.VeryHigh }, token),
                 ScopeAt(grants, Permission.ManageWorkOrders, facilityId) is null
@@ -160,6 +162,15 @@ public sealed class WorkOverviewService(
             stages[WorkStage.Completed].Sum());
     }
 
+    private async Task<DateOnly> ReadFirstDayAsync(
+        WorkPeriod period, AccessScope? scope, Guid? facilityId, CancellationToken cancellationToken)
+    {
+        var ids = facilityId is { } site ? [site] : scope?.FacilityIds;
+        var zones = await context.Facilities.Where(row => ids == null || ids.Contains(row.Id))
+            .Select(row => row.TimeZone).Distinct().ToListAsync(cancellationToken);
+        return zones.DefaultIfEmpty(TimeZoneInfo.Utc.Id).Min(zone => period.FirstDayIn(zone, clock.GetUtcNow()));
+    }
+
     private async Task<int> CountAsync(Reading person, WorkOrderFilter filter, CancellationToken cancellationToken) =>
         await (await works.QueryAsync(person.Grants, person.UserId, filter, cancellationToken))
             .CountAsync(cancellationToken);
@@ -210,7 +221,7 @@ public sealed class WorkOverviewService(
     }
 
     private async Task<IReadOnlyList<WorkTypeFigures>> ReadTypesAsync(
-        Reading person, DateOnly since, CancellationToken cancellationToken)
+        Reading person, CancellationToken cancellationToken)
     {
         async Task<Dictionary<Guid, int>> CountsAsync(WorkOrderFilter filter) =>
             await (await works.QueryAsync(person.Grants, person.UserId, filter, cancellationToken))
@@ -218,7 +229,7 @@ public sealed class WorkOverviewService(
                 .ToDictionaryAsync(row => row.Key, row => row.Count, cancellationToken);
         var waiting = await CountsAsync(person.Filter with { Stage = WorkStage.New });
         var completed = await CountsAsync(
-            person.Filter with { Measure = WorkMeasure.Completed, Period = WorkPeriod.Read(null, since, null) });
+            person.Filter with { Measure = WorkMeasure.Completed, Period = WorkPeriod.LastWeek });
         var ids = waiting.Keys.Union(completed.Keys).ToArray();
         var types = await context.WorkTypes.Where(row => ids.Contains(row.Id))
             .Select(row => new WorkTypeReference(row.Id, row.Key, row.Name)).ToListAsync(cancellationToken);

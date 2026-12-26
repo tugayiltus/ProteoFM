@@ -777,7 +777,8 @@ connection shows.
 - **The day of the person:** open work of each of the groups, with high and very high priority, and the requests to decide. The
   groups overlap, so the page adds nothing up. Each figure opens exactly its records (ADR-0054).
 - **By stage:** today and all time stand side by side, and chosen days get a third column. Departments follow the period. Types
-  show what nobody has begun, and what was completed in the last seven days.
+  show what nobody has begun, and what was completed in the last seven days. The days are those of each site. Without a chosen
+  site the list opens from the earliest first day, so while the sites have different dates it can hold one day more.
 - **Repair time and target:** the target comes from the service policies of the same work. Without data the page says so and
   calls it neither reached nor missed.
 - **Warnings of critical assets:** "It stands", "Open fault" or "No warning", with the last fault.
