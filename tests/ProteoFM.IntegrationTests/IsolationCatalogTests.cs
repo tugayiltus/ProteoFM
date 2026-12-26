@@ -288,6 +288,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY only_drafts_change ON org.sla_policies AS RESTRICTIVE FOR UPDATE USING (published_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY only_drafts_go ON org.sla_policies AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);
+        CREATE POLICY new_ones_have_a_finding ON org.threshold_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (finding_id IS NOT NULL);
         CREATE POLICY only_drafts_change ON org.work_calendars AS RESTRICTIVE FOR UPDATE USING (published_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY only_drafts_go ON org.work_calendars AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);

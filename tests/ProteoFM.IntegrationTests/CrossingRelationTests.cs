@@ -74,6 +74,20 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         ["corrective work of a finding"] = new(
             "org.work_orders", NewFinding("corrective_work_order_id"),
             "fk_findings_work_orders_tenant_id_facility_id_corrective_work_"),
+        ["finding of an exceeded limit"] = new(
+            "org.findings",
+            """
+            WITH proof AS (
+                INSERT INTO org.field_proofs (tenant_id, id, work_order_id, field_rule_version_id, condition_id, kind,
+                    recorded_by, recorded_at)
+                SELECT tenant_id, gen_random_uuid(), work_order_id, field_rule_version_id, gen_random_uuid(),
+                    'DocumentRead', recorded_by, now()
+                FROM org.field_proofs RETURNING id, work_order_id, condition_id)
+            INSERT INTO org.threshold_follow_ups (tenant_id, id, work_order_id, condition_id, proof_id, finding_id,
+                facility_id, created_at)
+            SELECT $1, gen_random_uuid(), work_order_id, condition_id, id, $3, $2, now() FROM proof
+            """,
+            "fk_threshold_follow_ups_findings_tenant_id_facility_id_finding"),
         ["main work of dependent work"] = new(
             "org.work_orders",
             """
@@ -284,6 +298,10 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
                 SELECT $1, gen_random_uuid(), site.id, version.id, member.id, 'Open', member.user_id, now(), 1, 1
                 FROM site, (SELECT id FROM org.procedure_versions WHERE tenant_id = $1 LIMIT 1) version,
                     (SELECT id, user_id FROM identity.memberships WHERE tenant_id = $1 LIMIT 1) member),
+            finding AS (
+                INSERT INTO org.findings (tenant_id, id, facility_id, is_critical_question, title, severity, state,
+                    notices_sent, created_by, created_at, version)
+                SELECT $1, gen_random_uuid(), id, false, 'S', 'Low', 'Open', 0, gen_random_uuid(), now(), 1 FROM site),
             link AS (
                 INSERT INTO identity.join_links (tenant_id, id, facility_id, role, code_hash, created_at, expires_at,
                     max_uses, uses, version)

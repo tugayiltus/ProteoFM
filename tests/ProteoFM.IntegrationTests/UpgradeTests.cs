@@ -529,6 +529,50 @@ public sealed class UpgradeTests(DatabaseFixture database)
         await context.Database.MigrateAsync("Inspections", Token);
     }
 
+    [Fact]
+    public async Task ExceededLimitsFromBeforeStayWithoutAFindingAndTheWayBackStopsWhileOneHasIt()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Findings", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        // Only the row matters here, so the work and the measurement that it names are left out.
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.threshold_follow_ups (tenant_id, id, work_order_id, condition_id, proof_id, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), now())
+            """);
+        const string Rows = "SELECT count(*) FROM org.threshold_follow_ups";
+        var before = await DescribeAsync(connection);
+
+        await context.Database.MigrateAsync("ThresholdFindings", Token);
+        var after = await DescribeAsync(connection);
+        Assert.Equal(1L, await ReadAsync(connection, $"{Rows} WHERE finding_id IS NULL AND facility_id IS NULL"));
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.threshold_follow_ups (tenant_id, id, work_order_id, condition_id, proof_id, finding_id,
+                facility_id, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(),
+                gen_random_uuid(), gen_random_uuid(), now())
+            """);
+        var refused = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Findings", Token));
+        Assert.Contains("findings from measurements", refused.MessageText, StringComparison.Ordinal);
+        Assert.Equal(after, await DescribeAsync(connection));
+        Assert.Equal(2L, await ReadAsync(connection, Rows));
+
+        await ExecuteAsync(connection, "DELETE FROM org.threshold_follow_ups WHERE finding_id IS NOT NULL");
+        await context.Database.MigrateAsync("Findings", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, Rows));
+
+        await context.Database.MigrateAsync("ThresholdFindings", Token);
+        Assert.Equal(after, await DescribeAsync(connection));
+    }
+
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {

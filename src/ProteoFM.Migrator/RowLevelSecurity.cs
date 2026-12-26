@@ -1628,4 +1628,30 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>
+    /// A new row about an exceeded limit always names its finding. Rows from before have none, and nobody can add one.
+    /// </summary>
+    public const string ThresholdFindings =
+        """
+        CREATE POLICY new_ones_have_a_finding ON org.threshold_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (finding_id IS NOT NULL);
+        """;
+
+    /// <summary>
+    /// The version before cannot say which finding came from which measurement. So the way back stops while a row names one,
+    /// before it takes anything away. The owner sees the rows only while the rules do not bind it.
+    /// </summary>
+    public const string ThresholdFindingsDown =
+        """
+        ALTER TABLE org.threshold_follow_ups NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.threshold_follow_ups WHERE finding_id IS NOT NULL) THEN
+                RAISE EXCEPTION 'There are findings from measurements. The version before cannot keep the tie.';
+            END IF;
+        END $$;
+        ALTER TABLE org.threshold_follow_ups FORCE ROW LEVEL SECURITY;
+        DROP POLICY new_ones_have_a_finding ON org.threshold_follow_ups;
+        """;
 }

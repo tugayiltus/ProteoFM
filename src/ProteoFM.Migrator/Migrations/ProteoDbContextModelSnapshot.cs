@@ -935,6 +935,14 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<Guid?>("FindingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("finding_id");
+
                     b.Property<Guid>("ProofId")
                         .HasColumnType("uuid")
                         .HasColumnName("proof_id");
@@ -950,6 +958,13 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasKey("Id")
                         .HasName("pk_threshold_follow_ups");
 
+                    b.HasIndex("TenantId", "FacilityId", "FindingId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_threshold_follow_ups_tenant_id_facility_id_finding_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "WorkOrderId")
+                        .HasDatabaseName("ix_threshold_follow_ups_tenant_id_facility_id_work_order_id");
+
                     b.HasIndex("TenantId", "WorkOrderId", "ConditionId")
                         .IsUnique()
                         .HasDatabaseName("ix_threshold_follow_ups_tenant_id_work_order_id_condition_id");
@@ -957,7 +972,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "WorkOrderId", "ConditionId", "ProofId")
                         .HasDatabaseName("ix_threshold_follow_ups_tenant_id_work_order_id_condition_id_p");
 
-                    b.ToTable("threshold_follow_ups", "org");
+                    b.ToTable("threshold_follow_ups", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_threshold_follow_ups_finding", "(finding_id IS NULL) = (facility_id IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Files.FileDeletion", b =>
@@ -1236,6 +1254,9 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("ak_findings_tenant_id_id");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_findings_tenant_id_facility_id_id");
 
                     b.HasIndex("NextNoticeAt")
                         .HasDatabaseName("ix_findings_next_notice_at")
@@ -7016,6 +7037,20 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_threshold_follow_ups_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Findings.Finding", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "FindingId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_threshold_follow_ups_findings_tenant_id_facility_id_finding");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_threshold_follow_ups_work_orders_tenant_id_facility_id_work");
 
                     b.HasOne("ProteoFM.Modules.FieldRules.FieldProof", null)
                         .WithMany()
