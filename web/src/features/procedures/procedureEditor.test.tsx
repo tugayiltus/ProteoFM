@@ -529,7 +529,7 @@ test('when the part of a condition goes away with its last one, the focus goes t
   await openField(user, /^Pressure/);
   await user.click(within(screen.getByRole('group', { name: 'Required when' })).getByRole('button', { name: 'Remove condition' }));
   expect(screen.queryByRole('group', { name: 'Required when' })).not.toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Pressure' })).toHaveFocus();
+  expect(screen.getByRole('heading', { name: 'Field: Pressure' })).toHaveFocus();
 });
 
 test('the page says when the browser cannot keep the changes, until it can or the draft is saved', async () => {

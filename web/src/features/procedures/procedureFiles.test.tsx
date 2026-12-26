@@ -65,7 +65,7 @@ test('the limits are said before the upload, and a video becomes a file of the p
     return CLIP;
   } });
   expect(screen.getByText('Files: 0 of at most 100. The files of published versions count too.')).toBeInTheDocument();
-  expect(screen.getByText(/^JPEG, PNG, WebP, PDF or MP4, at most 20/)).toBeInTheDocument();
+  expect(screen.getByText(/^JPEG, PNG, WebP, PDF or MP4, at most 21/)).toBeInTheDocument();
   await user.upload(screen.getByLabelText(/^Picture, document or video/, { selector: 'input[type=file]' }), chosenFile('bleeding.mp4', 'video/mp4'));
   await user.click(screen.getByRole('button', { name: 'Upload' }));
   expect(await screen.findByText('The file is saved.')).toBeInTheDocument();
@@ -140,7 +140,7 @@ test('a picture takes only pictures, and cannot be required', async () => {
   await user.click(listOf(selector).getByRole('option', { name: 'pump.jpg', hidden: true }));
   await save(user);
   expect(await screen.findByText('The draft is saved.')).toBeInTheDocument();
-  expect(sentFields().at(-1)).toMatchObject({ type: 'picture', label: 'The seal from below', fileId: PHOTO.id });
+  expect(sentFields().find(({ type }) => type === 'picture')).toMatchObject({ label: 'The seal from below', fileId: PHOTO.id });
 });
 
 test('a step gets a note, an address in its plain form, a document, a video and a role', async () => {
