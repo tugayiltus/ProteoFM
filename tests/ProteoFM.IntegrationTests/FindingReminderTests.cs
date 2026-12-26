@@ -59,7 +59,7 @@ public sealed class FindingReminderTests(DatabaseFixture database, MailFixture m
         Assert.Equal("The door sticks.", TextOf(told, "title"));
         var sent = Assert.Single(await mail.WaitAsync(superior.Email, 1));
         Assert.Contains("The door sticks.", sent.Text, StringComparison.Ordinal);
-        Assert.Contains("https://fm.example.test/notifications", sent.Text, StringComparison.Ordinal);
+        Assert.Contains($"https://fm.example.test/findings/{id}", sent.Text, StringComparison.Ordinal);
     }
 
     [Fact]

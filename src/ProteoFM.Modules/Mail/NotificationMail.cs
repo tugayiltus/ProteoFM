@@ -41,7 +41,10 @@ public sealed class NotificationMail(
                     .SingleOrDefaultAsync(cancellationToken);
             if (name is not null)
             {
-                await SendWithoutNumberAsync(message, address, person.Locale, row.Kind, name, cancellationToken);
+                var link = row.FindingId is { } id
+                    ? options.Value.CreateFindingLink(id)
+                    : options.Value.CreateNotificationsLink();
+                await SendWithoutNumberAsync(message, address, person.Locale, row.Kind, name, link, cancellationToken);
             }
 
             return;
@@ -51,27 +54,27 @@ public sealed class NotificationMail(
             .SingleAsync(work => work.Id == row.WorkOrderId, cancellationToken);
         var tenant = await context.Tenants.Select(tenant => new { tenant.Name, tenant.DefaultLocale })
             .SingleAsync(cancellationToken);
-        var link = NotificationAccess.IsForRequester(row.Kind)
+        var workLink = NotificationAccess.IsForRequester(row.Kind)
             ? options.Value.CreateRequestLink(work.Id)
             : options.Value.CreateWorkOrderLink(work.Id);
         await sender.SendAsync(
             message.Id, address,
             NotificationMailTexts.In(Languages.Choose(person.Locale, tenant.DefaultLocale))
-                .Write(row.Kind, work.Number, work.Title, link, tenant.Name),
+                .Write(row.Kind, work.Number, work.Title, workLink, tenant.Name),
             cancellationToken);
     }
 
-    /// <summary>For a file or a finding. The link leads to the notifications.</summary>
+    /// <summary>For a file or a finding, which have no number.</summary>
     private async Task SendWithoutNumberAsync(
         OutboxMessage message, string address, string? locale, NotificationKind kind, string name,
-        CancellationToken cancellationToken)
+        string link, CancellationToken cancellationToken)
     {
         var tenant = await context.Tenants.Select(tenant => new { tenant.Name, tenant.DefaultLocale })
             .SingleAsync(cancellationToken);
         await sender.SendAsync(
             message.Id, address,
             NotificationMailTexts.In(locale ?? tenant.DefaultLocale)
-                .WriteWithoutNumber(kind, name, options.Value.CreateNotificationsLink(), tenant.Name),
+                .WriteWithoutNumber(kind, name, link, tenant.Name),
             cancellationToken);
     }
 }
