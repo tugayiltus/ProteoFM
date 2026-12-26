@@ -150,9 +150,12 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `inspection.hidden_field` | 422 | This question does not apply with the present answers. Load the inspection again. | An answer or evidence was sent for a field that the present answers hide. |
 | `inspection.incomplete` | 422 | Something is still missing. Complete the marked questions first. | The hand-in was refused. `errors` names each field by its id, with names of `AnswerFault`: a missing or wrong answer, a missing signature, or a failed item without its photo. |
 | `inspection.no_procedure` | 422 | This work has no procedure to fill in. | An inspection of work needs work that is bound to a version of a procedure. |
+| `inspection.original_in_use` | 409 | An edited copy of this photo is still in the inspection. Remove the copy first. | The original of a marked photo stays as long as a copy of it counts. |
 | `inspection.too_many_files` | 409 | This inspection takes no more files. | An inspection has at most 200 pieces of evidence, without those that were taken away and signatures that no longer count, and at most 1,000 with them. |
 | `inspection.wrong_answer` | 400 | This answer does not fit the question. | `errors.answer` holds the name of the `AnswerFault`. |
 | `inspection.wrong_status` | 409 | This inspection does not take changes now. Load it again. | It is handed in or cancelled, was not begun, its work is not in progress, or the piece of evidence is already signed. |
+| `inspection_round.missed` | 409 | Nobody began this round in time. Start a new one by hand. | The window of a round that was not begun is over. |
+| `inspection_round.not_next` | 409 | Settle the checkpoints in their order. Load the round again. | An earlier checkpoint is not settled, or this one is. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
 | `phone.code_invalid` | 400 | This code is not valid any more. Enter the newest one, or ask for another. | The code is wrong, used, replaced by a newer one, older than 10 minutes, for another number, or was tried five times. The answer does not say which. |
 | `phone.limit` | 409 | No more text messages can be sent for now. Try again tomorrow. | One number and one person get 5 messages in 24 hours, one organization causes `Sms__MostMessagesPerDay`. A guest sees it only for the own requests, and nobody learns in the profile that a number is full. |

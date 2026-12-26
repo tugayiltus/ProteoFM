@@ -89,11 +89,19 @@ public sealed class InspectionEvidenceService(
         }, cancellationToken);
     }
 
-    /// <summary>The piece and its file stay. An edited photo that goes leaves its original as the answer.</summary>
+    /// <summary>
+    /// The piece and its file stay. A marked copy that goes leaves its original as the answer. An original cannot go before its
+    /// copies, because a marked photo without its original proves nothing.
+    /// </summary>
     public Task<InspectionDetails> RemoveAsync(
         ActiveSession active, Guid id, Guid pieceId, string location, CancellationToken cancellationToken) =>
         ChangeAsync(active, id, pieceId, key: null, location, (row, form, piece) =>
         {
+            if (form.Evidence.Any(copy => copy.Row.OriginalId == piece.Id && copy.Row.RemovedAt is null))
+            {
+                throw InspectionRefusals.OriginalInUse();
+            }
+
             piece.RemovedAt = clock.GetUtcNow();
             piece.RemovedBy = active.UserId;
             NoteChange(row, form, piece.FieldId);

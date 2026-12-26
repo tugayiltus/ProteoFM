@@ -1233,4 +1233,70 @@ internal static class RowLevelSecurity
         ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
         ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
         """;
+
+    /// <summary>
+    /// The worker finds the programs that are due before it knows their organization, and works on each one inside it. A round
+    /// that is finished and a checkpoint that is settled stay as they are.
+    /// </summary>
+    public const string InspectionRounds =
+        """
+        ALTER TABLE org.inspection_programs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_programs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_programs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.inspection_programs FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (name, team_id, unit, every, starts_on, ends_on, local_minute, time_zone, months,
+            skipped_days, window_minutes, is_active, last_on, next_at, version) ON org.inspection_programs TO proteofm_api;
+        GRANT SELECT, UPDATE (is_active, last_on, next_at, version) ON org.inspection_programs TO proteofm_worker;
+
+        ALTER TABLE org.inspection_program_checkpoints ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_program_checkpoints FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_program_checkpoints USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.inspection_program_checkpoints TO proteofm_api;
+        GRANT SELECT ON org.inspection_program_checkpoints TO proteofm_worker;
+
+        ALTER TABLE org.inspection_rounds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_rounds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_rounds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.inspection_rounds AS RESTRICTIVE FOR INSERT TO proteofm_api, proteofm_worker
+            WITH CHECK (finished_at IS NULL);
+        CREATE POLICY only_open_ones_change ON org.inspection_rounds AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (finished_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (started_at, finished_at, score, is_nonconforming) ON org.inspection_rounds
+            TO proteofm_api;
+        GRANT SELECT, INSERT ON org.inspection_rounds TO proteofm_worker;
+
+        ALTER TABLE org.inspection_round_checkpoints ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_round_checkpoints FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_round_checkpoints USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.inspection_round_checkpoints AS RESTRICTIVE FOR INSERT
+            TO proteofm_api, proteofm_worker WITH CHECK (outcome IS NULL);
+        CREATE POLICY only_open_ones_change ON org.inspection_round_checkpoints AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (outcome IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (outcome, outcome_reason, outcome_by, outcome_at) ON org.inspection_round_checkpoints
+            TO proteofm_api;
+        GRANT SELECT, INSERT ON org.inspection_round_checkpoints TO proteofm_worker;
+
+        GRANT UPDATE (heading) ON org.inspections TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before does not know rounds, so the way back stops while there is a program or a round, before it takes
+    /// anything away. The heading of a handed-in inspection goes: its print then uses the present names.
+    /// </summary>
+    public const string InspectionRoundsDown =
+        """
+        ALTER TABLE org.inspection_programs NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_rounds NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.inspection_programs) OR EXISTS (SELECT 1 FROM org.inspection_rounds) THEN
+                RAISE EXCEPTION 'There are rounds of inspections or their programs. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
 }

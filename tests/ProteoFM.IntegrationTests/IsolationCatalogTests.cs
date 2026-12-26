@@ -16,8 +16,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.file_deletions", "org.files", "org.import_batches", "org.maintenance_plans", "org.sla_periods",
-        "org.work_order_recurrences", "org.work_orders", "platform.outbox",
+        "org.file_deletions", "org.files", "org.import_batches", "org.inspection_programs",
+        "org.maintenance_plans", "org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox",
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
@@ -61,6 +61,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.inspection_evidence.created_by", // History.
         "org.inspection_evidence.field_id", // Stands inside the version that the inspection asks.
         "org.inspection_evidence.removed_by", // History.
+        "org.inspection_programs.created_by", // History.
+        "org.inspection_round_checkpoints.outcome_by", // History.
+        "org.inspection_rounds.created_by", // History.
         "org.inspections.created_by", // History.
         "org.inspections.handed_in_by", // History.
         "org.maintenance_moves.moved_by", // History.
@@ -199,6 +202,16 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             proteofm_api USING (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
             inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status =
             'Open')) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.inspection_programs FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
+        CREATE POLICY new_ones_are_open ON org.inspection_round_checkpoints AS RESTRICTIVE FOR INSERT
+            TO proteofm_api, proteofm_worker WITH CHECK (outcome IS NULL);
+        CREATE POLICY only_open_ones_change ON org.inspection_round_checkpoints AS RESTRICTIVE FOR UPDATE
+            TO proteofm_api USING (outcome IS NULL) WITH CHECK (true);
+        CREATE POLICY new_ones_are_open ON org.inspection_rounds AS RESTRICTIVE FOR INSERT
+            TO proteofm_api, proteofm_worker WITH CHECK (finished_at IS NULL);
+        CREATE POLICY only_open_ones_change ON org.inspection_rounds AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (finished_at IS NULL) WITH CHECK (true);
         CREATE POLICY new_ones_are_open ON org.inspections AS RESTRICTIVE FOR INSERT TO proteofm_api WITH
             CHECK (status = 'Open');
         CREATE POLICY only_open_ones_change ON org.inspections AS RESTRICTIVE FOR UPDATE TO proteofm_api

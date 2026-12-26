@@ -159,6 +159,9 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
         await Organization.PassFilesAsync();
         Guid[] files = [.. new[] { original, edited }.Select(piece => IdOf(piece.GetProperty("file")))];
 
+        Assert.Equal(
+            [("Photo", false), ("MarkedPhoto", true)], EvidenceOf(await ReadInspectionAsync(id)).Select(ShownAs));
+
         var removed = await Technician.Client.DeleteAsync($"{Inspections}/{id}/evidence/{IdOf(edited)}");
 
         Assert.Equal(HttpStatusCode.OK, removed.Status);
@@ -166,6 +169,7 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
         var left = EvidenceOf(await ReadInspectionAsync(id));
         Assert.Equal([IdOf(original), IdOf(edited)], left.Select(IdOf));
         Assert.Equal(original.GetProperty("file").GetRawText(), left[0].GetProperty("file").GetRawText());
+        Assert.Equal([("Photo", true), ("MarkedPhoto", false)], left.Select(ShownAs));
 
         // Both versions have the same readers: the technician and the planners, and nobody else.
         var requester = await SignInAsync("req", Role.Requester);
@@ -174,6 +178,33 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
             Assert.Equal(HttpStatusCode.OK, await OpenAsync(Technician.Client, file));
             Assert.Equal(HttpStatusCode.OK, await OpenAsync(Admin, file));
             Assert.Equal(HttpStatusCode.NotFound, await OpenAsync(requester.Client, file));
+        }
+    }
+
+    /// <summary>Each marking is a copy of its own, with its author and its time. The newest one is shown.</summary>
+    [Fact]
+    public async Task AMarkedPhotoNeverChangesItsOriginal()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(FilterField(), MediaField("photo", Photo)));
+        var original = await AddAsync(id, Photo);
+        var first = await AddAsync(id, Photo, IdOf(original));
+        var second = await AddAsync(id, Photo, IdOf(original));
+
+        var kept = await Technician.Client.DeleteAsync($"{Inspections}/{id}/evidence/{IdOf(original)}");
+
+        Assert.Equal((HttpStatusCode.Conflict, "inspection.original_in_use"), kept.Refusal);
+        var pieces = EvidenceOf(await ReadInspectionAsync(id));
+        Assert.Equal([("Photo", false), ("MarkedPhoto", false), ("MarkedPhoto", true)], pieces.Select(ShownAs));
+        Assert.Equal(original.GetProperty("file").GetRawText(), pieces[0].GetProperty("file").GetRawText());
+        Assert.All(pieces, piece =>
+        {
+            Assert.NotNull(TextOf(piece, "createdByName"));
+            Assert.Equal(Jpeg, TextOf(piece.GetProperty("file"), "contentType"));
+        });
+        foreach (var piece in new[] { first, second, original })
+        {
+            var gone = await Technician.Client.DeleteAsync($"{Inspections}/{id}/evidence/{IdOf(piece)}");
+            Assert.Equal(HttpStatusCode.OK, gone.Status);
         }
     }
 
@@ -209,6 +240,9 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
         Assert.Equal(Incomplete, refused.Refusal);
         Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, id, "submit")).Status);
     }
+
+    private static (string?, bool) ShownAs(JsonElement piece) =>
+        (TextOf(piece, "category"), piece.GetProperty("isShown").GetBoolean());
 
     private static async Task<HttpStatusCode> OpenAsync(OrganizationClient person, Guid file) =>
         (await person.GetAsync($"files/{file}/content")).Status;

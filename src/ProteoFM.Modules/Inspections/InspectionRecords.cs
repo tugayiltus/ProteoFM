@@ -51,10 +51,12 @@ public sealed record InspectedWork(Guid Id, string Number, string Title);
 /// <param name="TimeZone">The one of the facility.</param>
 /// <param name="Score">In percent. Empty until the hand-in, and when no item counts.</param>
 /// <param name="IsNonconforming">Whether a critical item failed. Empty until the hand-in.</param>
+/// <param name="RoundId">The round that it belongs to.</param>
 public sealed record InspectionItem(
     Guid Id, InspectionStatus Status, bool IsLate, BoundProcedure Procedure, InspectedWork? Work, Guid FacilityId,
     IReadOnlyList<string> Path, AssetReference? Asset, string? AssigneeName, DateTimeOffset? DueAt, string TimeZone,
-    DateTimeOffset? StartedAt, DateTimeOffset? HandedInAt, decimal? Score, bool? IsNonconforming, int Version);
+    DateTimeOffset? StartedAt, DateTimeOffset? HandedInAt, decimal? Score, bool? IsNonconforming, int Version,
+    Guid? RoundId);
 
 /// <summary>The present answer of one field.</summary>
 /// <param name="Version">How often it was changed. The next change names it.</param>
@@ -75,13 +77,30 @@ public sealed record InspectionAnswerChange(int Version, ProcedureAnswer? Answer
 public sealed record InspectionSignature(
     string Role, string Declaration, int AnswersVersion, DateTimeOffset SignedAt, bool IsCurrent);
 
-/// <param name="OriginalId">The piece that this one is an edited copy of.</param>
+/// <summary>What a piece of evidence is.</summary>
+public enum EvidenceCategory
+{
+    /// <summary>As it was taken.</summary>
+    Photo,
+
+    /// <summary>A copy of a photo with arrows, lines or words on it. Its original stays as it is.</summary>
+    MarkedPhoto,
+    Sound,
+    File,
+    Signature,
+}
+
+/// <param name="OriginalId">The piece that this one is a marked copy of.</param>
+/// <param name="IsShown">
+/// It counts, and it is the copy that stands for its photo: the newest marked one, or the original when there is none.
+/// Of a signature it says whether it is given and covers the present answers.
+/// </param>
 /// <param name="File">Empty when the scan refused the file and it is gone.</param>
 /// <param name="RemovedAt">When it was taken away. It then counts for nothing and stays readable.</param>
 /// <param name="Signature">Only with a question for a signature, and only when it was declared.</param>
 public sealed record InspectionEvidenceItem(
-    Guid Id, Guid FieldId, int Version, Guid? OriginalId, FileItem? File, string? Note, string? CreatedByName,
-    DateTimeOffset CreatedAt, DateTimeOffset? RemovedAt, InspectionSignature? Signature);
+    Guid Id, Guid FieldId, int Version, EvidenceCategory Category, Guid? OriginalId, bool IsShown, FileItem? File,
+    string? Note, string? CreatedByName, DateTimeOffset CreatedAt, DateTimeOffset? RemovedAt, InspectionSignature? Signature);
 
 /// <param name="Version">The version of the piece that the person has seen.</param>
 /// <param name="Note">What it shows. Empty takes the note away.</param>

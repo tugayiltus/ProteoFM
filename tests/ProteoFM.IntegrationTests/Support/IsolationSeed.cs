@@ -292,5 +292,28 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), inspection.id, gen_random_uuid(), photo.id, {{Person}}, now(), 1
         FROM inspection, photo
         """,
+        $$"""
+        WITH place AS (
+            SELECT id FROM org.locations WHERE tenant_id = $1 AND facility_id = {{Site}} ORDER BY id LIMIT 1),
+        program AS (
+            INSERT INTO org.inspection_programs (tenant_id, id, facility_id, name, unit, every, starts_on, local_minute,
+                time_zone, months, skipped_days, window_minutes, is_active, next_at, created_by, created_at, version)
+            VALUES ($1, gen_random_uuid(), {{Site}}, 'R', 'Day', 1, '2099-01-01', 0, 'UTC', '{}', '{}', 60, true,
+                '2099-01-01Z', {{Person}}, now(), 1) RETURNING id),
+        planned AS (
+            INSERT INTO org.inspection_program_checkpoints (tenant_id, program_id, position, facility_id, location_id,
+                procedure_id, assignee_id)
+            SELECT $1, program.id, 1, {{Site}}, place.id, version.procedure_id, {{Member}}
+            FROM program, place, org.procedure_versions version WHERE version.tenant_id = $1),
+        round AS (
+            INSERT INTO org.inspection_rounds (tenant_id, id, program_id, facility_id, period_on, starts_at, due_at,
+                created_at)
+            SELECT $1, gen_random_uuid(), id, {{Site}}, '2099-01-01', '2099-01-01Z', '2099-01-02Z', now() FROM program
+            RETURNING id)
+        INSERT INTO org.inspection_round_checkpoints (tenant_id, id, round_id, position, facility_id, location_id,
+            procedure_version_id, assignee_id)
+        SELECT $1, gen_random_uuid(), round.id, 1, {{Site}}, place.id, version.id, {{Member}}
+        FROM round, place, org.procedure_versions version WHERE version.tenant_id = $1
+        """,
     ];
 }

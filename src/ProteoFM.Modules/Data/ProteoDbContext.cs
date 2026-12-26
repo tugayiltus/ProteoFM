@@ -93,6 +93,14 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<InspectionEvidence> InspectionEvidence => Set<InspectionEvidence>();
 
+    public DbSet<InspectionProgram> InspectionPrograms => Set<InspectionProgram>();
+
+    public DbSet<InspectionProgramCheckpoint> InspectionProgramCheckpoints => Set<InspectionProgramCheckpoint>();
+
+    public DbSet<InspectionRound> InspectionRounds => Set<InspectionRound>();
+
+    public DbSet<InspectionRoundCheckpoint> InspectionRoundCheckpoints => Set<InspectionRoundCheckpoint>();
+
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
     public DbSet<Notification> Notifications => Set<Notification>();
@@ -264,6 +272,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Inspection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionAnswer>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionEvidence>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionProgram>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionProgramCheckpoint>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionRound>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionRoundCheckpoint>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SlaPolicy>().HasQueryFilter(row => row.TenantId == TenantId);

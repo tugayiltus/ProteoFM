@@ -333,6 +333,52 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.procedure_versions"));
     }
 
+    [Fact]
+    public async Task TheRoundsOfInspectionsComeAndGo()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Inspections", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.inspections (tenant_id, id, facility_id, procedure_version_id, assignee_id, status, created_by,
+                created_at, answers_version, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Open',
+                gen_random_uuid(), now(), 0, 1)
+            """);
+        var before = await DescribeAsync(connection);
+
+        await context.Database.MigrateAsync("InspectionRounds", Token);
+        var after = await DescribeAsync(connection);
+        Assert.Contains("proteofm_api UPDATE org inspections heading", after);
+        Assert.Contains("proteofm_worker UPDATE org inspection_programs next_at", after);
+        Assert.DoesNotContain("proteofm_worker UPDATE org inspection_programs name", after);
+        Assert.Equal(1L, await ReadAsync(
+            connection, "SELECT count(*) FROM org.inspections WHERE heading IS NULL AND round_checkpoint_id IS NULL"));
+
+        await context.Database.MigrateAsync("Inspections", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        await context.Database.MigrateAsync("InspectionRounds", Token);
+        Assert.Equal(after, await DescribeAsync(connection));
+
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.inspection_programs (tenant_id, id, facility_id, name, unit, every, starts_on, local_minute,
+                time_zone, months, skipped_days, window_minutes, is_active, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'R', 'Day', 1, '2099-01-01', 0, 'UTC', '{}', '{}',
+                60, false, gen_random_uuid(), now(), 1)
+            """);
+        var refused = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Inspections", Token));
+        Assert.Contains("rounds of inspections", refused.MessageText, StringComparison.Ordinal);
+        Assert.Equal(after, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.inspection_programs"));
+    }
+
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {

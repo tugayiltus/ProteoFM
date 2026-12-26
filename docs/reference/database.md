@@ -83,8 +83,27 @@ erDiagram
   org_inspection_evidence ||--o{ org_inspection_evidence : ""
   org_inspections ||--o{ org_inspection_evidence : ""
   platform_tenants ||--o{ org_inspection_evidence : ""
+  org_assets ||--o{ org_inspection_program_checkpoints : ""
+  org_inspection_programs ||--o{ org_inspection_program_checkpoints : ""
+  org_locations ||--o{ org_inspection_program_checkpoints : ""
+  identity_memberships ||--o{ org_inspection_program_checkpoints : ""
+  org_procedures ||--o{ org_inspection_program_checkpoints : ""
+  platform_tenants ||--o{ org_inspection_program_checkpoints : ""
+  org_facilities ||--o{ org_inspection_programs : ""
+  org_teams ||--o{ org_inspection_programs : ""
+  platform_tenants ||--o{ org_inspection_programs : ""
+  org_assets ||--o{ org_inspection_round_checkpoints : ""
+  org_inspection_rounds ||--o{ org_inspection_round_checkpoints : ""
+  org_locations ||--o{ org_inspection_round_checkpoints : ""
+  identity_memberships ||--o{ org_inspection_round_checkpoints : ""
+  org_procedure_versions ||--o{ org_inspection_round_checkpoints : ""
+  platform_tenants ||--o{ org_inspection_round_checkpoints : ""
+  org_inspection_programs ||--o{ org_inspection_rounds : ""
+  org_teams ||--o{ org_inspection_rounds : ""
+  platform_tenants ||--o{ org_inspection_rounds : ""
   org_assets ||--o{ org_inspections : ""
   org_facilities ||--o{ org_inspections : ""
+  org_inspection_round_checkpoints ||--o{ org_inspections : ""
   org_locations ||--o{ org_inspections : ""
   identity_memberships ||--o{ org_inspections : ""
   org_procedure_versions ||--o{ org_inspections : ""
@@ -1047,6 +1066,135 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.inspection_program_checkpoints
+
+The checkpoints that the next rounds get. A change replaces them and leaves the rounds that exist as they are.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `program_id` (key) | uuid | no |  |
+| `position` (key) | integer | no |  |
+| `facility_id` | uuid | no |  |
+| `location_id` | uuid | yes |  |
+| `asset_id` | uuid | yes |  |
+| `procedure_id` | uuid | no | The procedure, without a version. Each round gets the newest one. |
+| `assignee_id` | uuid | no |  |
+| `hint` | character varying(1000) | yes | How the person finds the place. |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, facility_id, program_id` refers to `org.inspection_programs`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id, assignee_id` refers to `identity.memberships`.
+
+`tenant_id, procedure_id` refers to `org.procedures`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.inspection_programs
+
+What makes rounds of one facility again and again. It has a window and its checkpoints in order.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `team_id` | uuid | yes |  |
+| `unit` | character varying(50) | no |  |
+| `every` | integer | no |  |
+| `starts_on` | date | no | The day from which the periods count, by the rules of the maintenance plans. |
+| `ends_on` | date | yes | The last day that can be a period. |
+| `local_minute` | integer | no | The minute of the day on which the window opens, in the time zone of the program. |
+| `time_zone` | character varying(64) | no |  |
+| `months` | integer[] | no |  |
+| `skipped_days` | date[] | no |  |
+| `window_minutes` | integer | no | How long a round can be begun. It is never longer than one period. |
+| `is_active` | boolean | no |  |
+| `last_on` | date | no | The last period that has its round. No change makes it or an earlier one again. |
+| `next_at` | timestamp with time zone | yes | When the worker has to look at the program. Empty while it is not active and after the end. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, team_id` refers to `org.teams`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.inspection_round_checkpoints
+
+The checkpoints of one round as they were when it was made.
+
+API: read, add, change. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `round_id` | uuid | no |  |
+| `position` | integer | no |  |
+| `facility_id` | uuid | no |  |
+| `location_id` | uuid | yes |  |
+| `asset_id` | uuid | yes |  |
+| `procedure_version_id` | uuid | no | The newest version when the round was made. It never changes. |
+| `assignee_id` | uuid | no |  |
+| `hint` | character varying(1000) | yes |  |
+| `outcome` | character varying(50) | yes | Set when it was settled without an inspection: it did not apply or was left out. It then never changes. |
+| `outcome_reason` | character varying(1000) | yes | Why, in the words of the person. |
+| `outcome_by` | uuid | yes |  |
+| `outcome_at` | timestamp with time zone | yes |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, facility_id, round_id` refers to `org.inspection_rounds`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id, assignee_id` refers to `identity.memberships`.
+
+`tenant_id, procedure_version_id` refers to `org.procedure_versions`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.inspection_rounds
+
+One round, made by the worker for a period or started by hand. After its end no role of the application can change it.
+
+API: read, add, change. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `program_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `team_id` | uuid | yes |  |
+| `period_on` | date | yes | The day of the schedule, once for each program. Empty when a person started the round. |
+| `starts_at` | timestamp with time zone | no |  |
+| `due_at` | timestamp with time zone | no |  |
+| `started_at` | timestamp with time zone | yes | When the first checkpoint was opened or settled. A round without it is missed when its window is over, which is computed and never stored. |
+| `finished_at` | timestamp with time zone | yes |  |
+| `score` | numeric(5,2) | yes | The mean of the checkpoints that count, in percent, as it was at the end. Empty when none counted. |
+| `is_nonconforming` | boolean | yes | Whether an inspection of the round was nonconforming, whatever the score is. Empty until the end. |
+| `created_by` | uuid | yes | Who started it by hand. Empty when the worker made it. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, facility_id, program_id` refers to `org.inspection_programs`.
+
+`tenant_id, facility_id, team_id` refers to `org.teams`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.inspections
 
 One filling of a published procedure, for work or on its own. After the hand-in or the cancellation no role of the application can change it.
@@ -1076,10 +1224,14 @@ API: read, add, change. Worker: nothing.
 | `created_at` | timestamp with time zone | no |  |
 | `answers_version` | integer | no | Counts every change of an answer and of its evidence. A signature names it. |
 | `version` | integer | no | Counts every change of the inspection, of its answers and of its evidence. |
+| `heading` | jsonb | yes | The names on the print, as they were at the hand-in. It holds no names of persons. Empty until then. |
+| `round_checkpoint_id` | uuid | yes | The checkpoint of the round that it belongs to. Place, person and due time are then those of the round. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
 `tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, round_checkpoint_id` refers to `org.inspection_round_checkpoints`.
 
 `tenant_id, facility_id, location_id` refers to `org.locations`.
 
