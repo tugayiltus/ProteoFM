@@ -2170,6 +2170,40 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/field-rules/conflicts": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ListFieldRuleConflicts",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldRuleConflictItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/field-rules/creation": {
       "get": {
         "tags": [
@@ -17233,6 +17267,44 @@
           "FinalMeasurement",
           "SolutionNote"
         ]
+      },
+      "FieldRuleConflictItem": {
+        "required": [
+          "workTypeId",
+          "workTypeKey",
+          "workTypeName",
+          "number",
+          "faults"
+        ],
+        "type": "object",
+        "properties": {
+          "workTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workTypeKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "workTypeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "faults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldRuleFault"
+            }
+          }
+        }
       },
       "FieldRuleDraft": {
         "required": [

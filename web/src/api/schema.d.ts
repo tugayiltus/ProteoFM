@@ -1012,6 +1012,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/field-rules/conflicts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListFieldRuleConflicts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/field-rules/creation": {
         parameters: {
             query?: never;
@@ -4867,6 +4883,15 @@ export interface components {
         };
         /** @enum {unknown} */
         FieldConditionKind: "AllowedGroups" | "AuthorizedPerson" | "Place" | "LivePicture" | "Evidence" | "DocumentRead" | "VideoWatched" | "SoundRecording" | "ReporterSignature" | "FinalMeasurement" | "SolutionNote";
+        FieldRuleConflictItem: {
+            /** Format: uuid */
+            workTypeId: string;
+            workTypeKey: null | string;
+            workTypeName: null | string;
+            /** Format: int32 */
+            number: number;
+            faults: components["schemas"]["FieldRuleFault"][];
+        };
         FieldRuleDraft: {
             /** Format: int32 */
             version: number;
@@ -9372,6 +9397,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOrderState"];
+                };
+            };
+        };
+    };
+    ListFieldRuleConflicts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldRuleConflictItem"][];
                 };
             };
         };
