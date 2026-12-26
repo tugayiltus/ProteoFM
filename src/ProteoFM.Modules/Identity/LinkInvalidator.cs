@@ -40,4 +40,11 @@ public sealed class LinkInvalidator(ProteoDbContext context, ITenantSession sess
 
         return members.Count + invitations;
     }
+
+    /// <summary>
+    /// Forgets every registration that has not opened an organization yet, with its link and its waiting mail. It belongs
+    /// to no organization, and row level security hides it from the owner of the table, so it is not a DELETE.
+    /// </summary>
+    public Task ForgetRegistrationsAsync(CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync($"TRUNCATE identity.registrations", cancellationToken);
 }

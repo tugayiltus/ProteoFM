@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Migrator;
 
@@ -7,7 +8,7 @@ namespace ProteoFM.IntegrationTests;
 /// <summary>The migrator commands that a restore uses.</summary>
 public sealed class RestoredCopyTests(DatabaseFixture database)
 {
-    private const string OldHash = "decode('0102', 'hex')";
+    private const string OldHash = "sha256(uuid_send($1))";
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -32,6 +33,31 @@ public sealed class RestoredCopyTests(DatabaseFixture database)
         Assert.Equal(1L, await restored.ExecuteAsync(
             "SELECT count(*) FROM platform.audit_events WHERE tenant_id = $1 AND action = 'links.invalidated'",
             restored.Id));
+    }
+
+    [Fact]
+    public async Task ARegistrationIsForgottenWithItsLinkAndItsMail()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        var settings = new Dictionary<string, string?>(database.OwnerSettings)
+        {
+            ["Database:Name"] = new NpgsqlConnectionStringBuilder(owner).Database,
+        };
+        Assert.Equal(MigratorCli.Success, (await RunAsync(settings, "migrate")).ExitCode);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await using var insert = new NpgsqlCommand(
+            "INSERT INTO identity.registrations (id, email, normalized_email, locale, code_hash, mail_attempts, "
+            + "next_mail_at, created_at, expires_at) VALUES "
+            + "(gen_random_uuid(), 'a@b.test', 'A@B.TEST', 'en', '\\x01', 0, NULL, now(), now() + interval '1 day'), "
+            + "(gen_random_uuid(), 'c@d.test', 'C@D.TEST', 'en', NULL, 0, now(), now(), now() + interval '1 day')",
+            connection);
+        Assert.Equal(2, await insert.ExecuteNonQueryAsync(Token));
+
+        var (exitCode, _) = await RunAsync(settings, "invalidate-links", "--all");
+
+        await using var count = new NpgsqlCommand("SELECT count(*) FROM identity.registrations", connection);
+        Assert.Equal(MigratorCli.Success, exitCode);
+        Assert.Equal(0L, await count.ExecuteScalarAsync(Token));
     }
 
     [Fact]
@@ -69,9 +95,12 @@ public sealed class RestoredCopyTests(DatabaseFixture database)
             "SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND code_hash IS NOT NULL",
             organization.Id))!;
 
-    private async Task<(int ExitCode, string Output)> RunAsync(params string[] args)
+    private Task<(int ExitCode, string Output)> RunAsync(params string[] args) => RunAsync(database.OwnerSettings, args);
+
+    private static async Task<(int ExitCode, string Output)> RunAsync(
+        Dictionary<string, string?> settings, params string[] args)
     {
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(database.OwnerSettings).Build();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
         await using var output = new StringWriter();
         var exitCode = await MigratorCli.RunAsync(args, configuration, TextReader.Null, output, Token);
         return (exitCode, output.ToString());

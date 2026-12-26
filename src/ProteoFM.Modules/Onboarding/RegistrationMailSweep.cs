@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Mail;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Onboarding;
 
@@ -13,7 +14,8 @@ namespace ProteoFM.Modules.Onboarding;
 /// so it cannot use the outbox. Several workers can run this at once.
 /// </summary>
 public sealed partial class RegistrationMailSweep(
-    IServiceScopeFactory scopes, SmtpMailSender sender, IOptions<MailOptions> options, TimeProvider clock,
+    IServiceScopeFactory scopes, SmtpMailSender sender, IOptions<MailOptions> options,
+    IOptions<OutboundOptions> outbound, TimeProvider clock,
     ILogger<RegistrationMailSweep> logger)
 {
     private const int BatchSize = 100;
@@ -47,6 +49,11 @@ public sealed partial class RegistrationMailSweep(
         var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
         var now = clock.GetUtcNow();
         await context.Registrations.Where(row => row.ExpiresAt <= now).ExecuteDeleteAsync(cancellationToken);
+        if (outbound.Value.Paused)
+        {
+            return [];
+        }
+
         return await context.Registrations.Where(row => row.NextMailAt <= now)
             .OrderBy(row => row.NextMailAt).ThenBy(row => row.Id).Take(BatchSize)
             .Select(row => row.Id).ToListAsync(cancellationToken);

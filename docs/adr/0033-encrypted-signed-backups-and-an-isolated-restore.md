@@ -60,6 +60,7 @@ refused.
   original that is gone for good.
 - All sessions end, and mailed one-time links stop: one that was used or taken back in the original after the backup
   would still be good here. An invitation stays open and can be sent again. Join links of an organization stay.
+  A registration that has not opened an organization yet is forgotten, and the person can register again.
 
 ## Alternatives Considered
 

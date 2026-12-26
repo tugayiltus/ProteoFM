@@ -171,6 +171,11 @@ public static class MigratorCli
             }
         }
 
+        if (command == "invalidate-links" && slug is null)
+        {
+            await services.GetRequiredService<LinkInvalidator>().ForgetRegistrationsAsync(cancellationToken);
+        }
+
         await output.WriteLineAsync($"{command}: {count} in {tenants.Count} organizations.");
         return Success;
     }
