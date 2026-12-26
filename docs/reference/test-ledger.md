@@ -135,7 +135,7 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | C2-T: settings of the example stop the start and are named without their value | `InstallationCheckTests`, `MailEncryptionTests`, `tools/test-deployment.sh` | Written |
 | C3-T: a backup taken while people work is one set: nothing confirmed before it is lost, and no row names a missing file | `tools/test-recovery.sh` | Written |
 | C3-T: the copy in an empty installation has the same sign-in, label code, operation, file, report, waiting work and rights | `tools/test-recovery.sh` | Written |
-| C3-T: mail and identity traffic of the copy stay off until they are turned on, and waiting mail is neither lost nor sent twice | `tools/test-recovery.sh`, `OutboxTests`, `RestoredCopyTests`, `OutboundTests` | Written |
+| C3-T: mail and identity traffic of the copy stay off until they are turned on, and waiting mail is neither lost nor sent twice | `tools/test-recovery.sh`, `OutboxTests`, `RestoredCopyTests`, `OutboundTests`, `PhoneTests.APausedInstallationSendsNoTextMessage` | Written |
 | C3-T: sessions and mailed one-time links of the original do not open the copy, and still work in the original | `tools/test-recovery.sh`, `RestoredCopyTests` | Written |
 | C3-T: a damaged, incomplete, changed, foreign or newer backup and a wrong key ring are refused, and the present installation stays as it is | `tools/test-recovery.sh` | Written |
 | C3-T: no known content is readable in the backup or in a log of a container | `tools/test-recovery.sh` | Written |

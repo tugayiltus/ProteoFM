@@ -93,5 +93,5 @@ send messages to strangers, and a number is personal data. Accounts, sign-in and
   is deleted with the first request a day later.
 - Expired rows of `identity.phone_codes` stay until the next request in the organization, at most with a number, never
   with a usable code.
-- After a restore, waiting messages and stored codes must not be used. The events `phone.code_requested` and
-  `invitation.sms_requested`, and the columns `phone_code_hash`, `code_hash` and `code_key`, belong to that rule.
+- A restored copy (ADR-0033) sends no text message while it is paused, and accepts no code or link that the original
+  sent by text message. The rows of the codes stay, so the limits still count them.

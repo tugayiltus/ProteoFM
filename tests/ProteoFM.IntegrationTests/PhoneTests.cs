@@ -3,8 +3,10 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sms;
 using ProteoFM.Worker;
 
@@ -536,6 +538,34 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     }
 
     [Fact]
+    public async Task APausedInstallationSendsNoTextMessage()
+    {
+        var own = CreatePhone();
+        var invited = CreatePhone();
+        await ChangeAsync(own);
+        Assert.Equal(HttpStatusCode.Created, (await InviteAsync(invited)).Status);
+        using var paused = BuildWorker(new KeyValuePair<string, string?>("Outbound:Paused", "true"));
+        var processor = paused.Services.GetRequiredService<OutboxProcessor>();
+
+        while (await processor.ProcessBatchAsync(Token) > 0)
+        {
+        }
+
+        Assert.Equal(2L, await organization.ExecuteAsync(
+            "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND processed_at IS NULL AND attempts = 0 "
+            + "AND type IN ('phone.code_requested', 'invitation.sms_requested')", organization.Id));
+        Assert.Equal(0L, await organization.ExecuteAsync(
+            "SELECT (SELECT count(*) FROM identity.phone_codes WHERE tenant_id = $1 AND code_hash IS NOT NULL) "
+            + "+ (SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND phone_code_hash IS NOT NULL)",
+            organization.Id));
+
+        // Both were due: without the pause, each of them goes out once.
+        await StartWorkerAsync();
+        await ReadCodeAsync(own, 1);
+        await ReadInvitationAsync(invited, 1);
+    }
+
+    [Fact]
     public async Task WithoutAnAdapterOnlyThePhoneIsMissing()
     {
         await using var quiet = new ApiHost(database, keys);
@@ -701,11 +731,16 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     private static bool Holds(string line, string secret) =>
         Regex.IsMatch(line, $"(?<![0-9a-zA-Z.]){secret}(?![0-9a-zA-Z])", RegexOptions.IgnoreCase);
 
-    private async Task StartWorkerAsync()
+    private IHost BuildWorker(params KeyValuePair<string, string?>[] more)
     {
         var settings = database.WorkerSettings.Concat(mail.Settings).Concat(TestAdapter)
-            .Append(new("DataProtection:KeysPath", keys));
-        worker = WorkerHost.Build([.. settings.Select(setting => $"--{setting.Key}={setting.Value}")]);
+            .Append(new("DataProtection:KeysPath", keys)).Concat(more);
+        return WorkerHost.Build([.. settings.Select(setting => $"--{setting.Key}={setting.Value}")]);
+    }
+
+    private async Task StartWorkerAsync()
+    {
+        worker = BuildWorker();
         logs.Listen(worker.Services);
         await worker.StartAsync(Token);
     }

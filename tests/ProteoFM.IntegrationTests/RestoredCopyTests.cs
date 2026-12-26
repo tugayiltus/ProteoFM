@@ -9,6 +9,19 @@ namespace ProteoFM.IntegrationTests;
 public sealed class RestoredCopyTests(DatabaseFixture database)
 {
     private const string OldHash = "sha256(uuid_send($1))";
+    private const string PhoneInvitation =
+        "INSERT INTO identity.invitations (id, tenant_id, phone, status, phone_code_hash, invited_by_membership_id, "
+        + $"created_at, expires_at, version) SELECT gen_random_uuid(), $1, '+905000000001', 'Pending', {OldHash}, id, "
+        + "now(), now() + interval '7 days', 1 FROM identity.memberships WHERE tenant_id = $1";
+    private const string PhoneCode =
+        "INSERT INTO identity.phone_codes (id, tenant_id, subject_id, phone, code_hash, code_key, tries, created_at, "
+        + $"expires_at) VALUES (gen_random_uuid(), $1, gen_random_uuid(), '+905000000002', {OldHash}, '\\x01', 2, now(), "
+        + "now() + interval '10 minutes')";
+    private const string WorkingCodes =
+        "SELECT (SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND code_hash IS NOT NULL) "
+        + "+ (SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND phone_code_hash IS NOT NULL) "
+        + "+ (SELECT count(*) FROM identity.phone_codes WHERE tenant_id = $1 "
+        + "AND (code_hash IS NOT NULL OR code_key IS NOT NULL))";
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -26,10 +39,14 @@ public sealed class RestoredCopyTests(DatabaseFixture database)
         Assert.NotEqual(stamp, await ReadStampAsync(restored));
         Assert.Equal(otherStamp, await ReadStampAsync(untouched));
         Assert.Equal(0L, await CountCodesAsync(restored));
-        Assert.Equal(1L, await CountCodesAsync(untouched));
-        // The administrator still sees the invitation and can send it again.
-        Assert.Equal("Pending", await restored.ExecuteAsync(
-            "SELECT status FROM identity.invitations WHERE tenant_id = $1", restored.Id));
+        Assert.Equal(3L, await CountCodesAsync(untouched));
+        // The administrator still sees both invitations and can send them again.
+        Assert.Equal(2L, await restored.ExecuteAsync(
+            "SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND status = 'Pending'", restored.Id));
+        // The message still counts for the limits.
+        Assert.Equal(1L, await restored.ExecuteAsync(
+            "SELECT count(*) FROM identity.phone_codes WHERE tenant_id = $1 AND phone = '+905000000002' AND tries = 2",
+            restored.Id));
         Assert.Equal(1L, await restored.ExecuteAsync(
             "SELECT count(*) FROM platform.audit_events WHERE tenant_id = $1 AND action = 'links.invalidated'",
             restored.Id));
@@ -61,6 +78,40 @@ public sealed class RestoredCopyTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task CodesSentByTextMessageStopInEveryOrganization()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        var settings = new Dictionary<string, string?>(database.OwnerSettings)
+        {
+            ["Database:Name"] = new NpgsqlConnectionStringBuilder(owner).Database,
+        };
+        Assert.Equal(MigratorCli.Success, (await RunAsync(settings, "migrate")).ExitCode);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        var organizations = new List<Guid>();
+        foreach (var slug in new[] { "first", "second" })
+        {
+            Assert.Equal(MigratorCli.Success, (await RunAsync(
+                settings, "create-tenant", "--slug", slug, "--name", "Example", "--facility-code", "HQ",
+                "--facility-name", "Main site", "--admin-email", $"admin@{slug}.test", "--admin-name", "Admin")).ExitCode);
+            await using var find = new NpgsqlCommand("SELECT id FROM platform.tenants WHERE slug = $1", connection);
+            find.Parameters.AddWithValue(slug);
+            var id = (Guid)(await find.ExecuteScalarAsync(Token))!;
+            await RunSqlAsync(connection, PhoneInvitation, id);
+            await RunSqlAsync(connection, PhoneCode, id);
+            Assert.Equal(2L, await RunSqlAsync(connection, WorkingCodes, id));
+            organizations.Add(id);
+        }
+
+        var (exitCode, _) = await RunAsync(settings, "invalidate-links", "--all");
+
+        Assert.Equal(MigratorCli.Success, exitCode);
+        foreach (var id in organizations)
+        {
+            Assert.Equal(0L, await RunSqlAsync(connection, WorkingCodes, id));
+        }
+    }
+
+    [Fact]
     public async Task KnownMigrationsAreThoseOfAFreshDatabase()
     {
         var organization = await TestOrganization.CreateAsync(database);
@@ -83,6 +134,8 @@ public sealed class RestoredCopyTests(DatabaseFixture database)
             + $"invited_by_membership_id, created_at, expires_at, version) SELECT gen_random_uuid(), $1, 'a@b.test', "
             + $"'A@B.TEST', 'Pending', {OldHash}, id, now(), now() + interval '7 days', 1 FROM identity.memberships "
             + "WHERE tenant_id = $1", organization.Id);
+        await organization.ExecuteAsync(PhoneInvitation, organization.Id);
+        await organization.ExecuteAsync(PhoneCode, organization.Id);
         return organization;
     }
 
@@ -91,9 +144,14 @@ public sealed class RestoredCopyTests(DatabaseFixture database)
             "SELECT security_stamp FROM identity.users WHERE email = $1", organization.AdminEmail))!;
 
     private static async Task<long> CountCodesAsync(TestOrganization organization) =>
-        (long)(await organization.ExecuteAsync(
-            "SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND code_hash IS NOT NULL",
-            organization.Id))!;
+        (long)(await organization.ExecuteAsync(WorkingCodes, organization.Id))!;
+
+    private static async Task<object?> RunSqlAsync(NpgsqlConnection connection, string sql, Guid tenantId)
+    {
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue(tenantId);
+        return await command.ExecuteScalarAsync(Token);
+    }
 
     private Task<(int ExitCode, string Output)> RunAsync(params string[] args) => RunAsync(database.OwnerSettings, args);
 
@@ -102,7 +160,9 @@ public sealed class RestoredCopyTests(DatabaseFixture database)
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
         await using var output = new StringWriter();
-        var exitCode = await MigratorCli.RunAsync(args, configuration, TextReader.Null, output, Token);
+        // Only create-tenant reads it.
+        using var input = new StringReader(TestOrganization.Password);
+        var exitCode = await MigratorCli.RunAsync(args, configuration, input, output, Token);
         return (exitCode, output.ToString());
     }
 }
