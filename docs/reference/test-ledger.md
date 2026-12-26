@@ -408,6 +408,29 @@ The server says for every record whether it is a sample, and the pages show it a
 | The texts of a form carry its language for a screen reader, and those of the interface do not | `gallery.test.tsx` | Written |
 | A precaution that was not taken needs a reason, and nobody checks a pump in a pit without measured air | `ReadyFormAnswerTests.APrecautionThatWasNotTakenNeedsAReason`, `ReadyFormAnswerTests.NobodyChecksThePumpInAPitWithoutMeasuredAir`, `ReadyFormAnswerTests.ThePersonIsToldToCompareTheDate` | Written |
 
+## M8, workforce and work schedule
+
+The state changes to Passed with the first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M8-T: of two overlapping bookings for one person only one is stored | `BookingTests.OfTwoOverlappingBookingsAtTheSameMomentOneIsStored`, `WorkforceIsolationTests.TheDatabaseRefusesASecondBookingAtTheSameTime` | Written, not run yet |
+| M8-T: a proposal does not change the present assignment | `DispatchTests.AProposalChangesNothing`, `workSchedule.test.tsx` | Written, not run yet |
+| M8-T: postponed and cancelled work gives its time back | `CapacityTests.PostponedAndCancelledWorkGivesItsTimeBack` | Written, not run yet |
+| M8-E: a freer person without the skill is not chosen, and the order of candidates is always the same | `AutomaticAssignmentTests.TheFreerPersonWithoutTheSkillIsNotChosen`, `CandidateOrderTests` | Written, not run yet |
+| M8-E: without a candidate the work stays open and a warning is visible | `AutomaticAssignmentTests.WithoutACandidateTheWorkStaysAndSaysWhy`, `workSchedule.test.tsx` | Written, not run yet |
+| M8-E: what a person assigned by hand is not changed | `AutomaticAssignmentTests.WhatAPersonDecidedStays` | Written, not run yet |
+| A08-T: a night shift that passes midnight is one shift | `ShiftTimesTests.AShiftThatPassesMidnightIsOneShift`, `CapacityTests.ANightShiftIsOneShift`, `schedule.test.ts`, `workSchedule.test.tsx` | Written, not run yet |
+| A08-T: a team that does not fit is refused, and state and recorded times stay | `ShiftHandoverTests.ATeamThatDoesNotFitIsRefused`, `ShiftHandoverTests.TheRecordAndItsTimesStay` | Written, not run yet |
+| A08: a handover needs a reason, and the load of both shifts is shown before | `ShiftHandoverTests.AHandoverNeedsAReasonAndAnotherShift`, `workSchedule.test.tsx` | Written, not run yet |
+| A32-T: of two moves the first stays, and the other person sees the current row | `BookingTests.OfTwoMovesTheFirstStays`, `workSchedule.test.tsx` | Written, not run yet |
+| A32-T: a failed move goes back with its reason | `workSchedule.test.tsx`, `workforce.spec.ts` | Written, not run yet |
+| A32: work is moved with the keyboard only, at 320 px, and its state stays | `BookingTests.AMoveDoesNotChangeTheStateOfTheWork`, `workforce.spec.ts` | Written, not run yet |
+| E04-T: one conflict does not stop the others, and its reason stays | `DispatchTests.OneConflictDoesNotStopTheOthers`, `workSchedule.test.tsx`, `workforce.spec.ts` | Written, not run yet |
+| E04-T: a repeat does nothing twice | `DispatchTests.ARepeatChangesNothingTwice` | Written, not run yet |
+| U01, U02: work moves in the calendar, and the filters stay between people and states | `CapacityTests.TheFiltersNameTheTeamTheDepartmentAndThePerson`, `workSchedule.test.tsx` | Written, not run yet |
+| People, shifts, skills and the assignment help of a site are kept on their page | `WorkforceTests`, `workforce.test.tsx` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -427,7 +450,6 @@ The server says for every record whether it is a sample, and the pages show it a
 | D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
 | D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Planned |
-| M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Planned |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Planned |
 | M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Planned |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |
