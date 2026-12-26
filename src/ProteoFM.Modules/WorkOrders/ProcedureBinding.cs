@@ -34,8 +34,7 @@ public sealed class ProcedureBinding(
             var row = await context.PublishedProcedures.AsNoTracking()
                 .SingleOrDefaultAsync(version => version.Id == work.ProcedureVersionId, token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
-            return new PublishedProcedureDetail(
-                row.Number, row.Title, row.Description, row.PublishedAt, ProcedureJson.Read(row.Definition));
+            return await context.DescribeAsync(row, token);
         }, cancellationToken);
     }
 

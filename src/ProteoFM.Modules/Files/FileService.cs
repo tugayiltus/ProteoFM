@@ -5,6 +5,7 @@ using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Files;
@@ -20,7 +21,10 @@ public sealed record FileItem(
 /// <summary>What a person downloads. The receiver closes the stream.</summary>
 public sealed record FileContent(Stream Content, string ContentType, string Name);
 
-/// <summary>Keeps the photos and documents of assets, the photos of requests, the evidence of work and the logo of the organization.</summary>
+/// <summary>
+/// Keeps the photos and documents of assets, the photos of requests, the evidence of work, the files that explain a
+/// procedure and the logo of the organization.
+/// </summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, WorkOrderReader workOrders,
     IObjectStorage storage, ImageServiceClient images, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
@@ -144,6 +148,86 @@ public sealed class FileService(
             }, token), cancellationToken);
     }
 
+    /// <summary>What a procedure has for its draft and in its versions. Only for a person who writes the library.</summary>
+    public Task<Page<FileItem>> ListForProcedureAsync(
+        ActiveSession active, Guid procedureId, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteAsync(active, Permission.ManageCategories, async token =>
+        {
+            await FindProcedureAsync(procedureId, token);
+            return await PageAsync(context.FilesOfProcedure(procedureId), page, token);
+        }, cancellationToken);
+    }
+
+    /// <summary>Adds an image, a PDF or a video that explains the work. The draft names it afterwards.</summary>
+    public async Task<FileItem> AddToProcedureAsync(
+        ActiveSession active, Guid procedureId, Upload upload, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+        await access.ExecuteAsync(active, Permission.ManageCategories, async token =>
+        {
+            RequireOpen(await FindProcedureAsync(procedureId, token));
+            CheckType(upload, FilePurpose.Procedure);
+            await RequireRoomForProcedureFileAsync(procedureId, key, token);
+            return true;
+        }, cancellationToken);
+        return await StoreAsync(active, FilePurpose.Procedure, procedureId, upload, (file, token) => access.ExecuteAsync(
+            active, Permission.ManageCategories, async inner =>
+            {
+                await idempotency.EnterAsync(key, inner);
+                await context.LockProcedureAsync(procedureId, inner);
+                RequireOpen(await FindProcedureAsync(procedureId, inner));
+                await RequireRoomForProcedureFileAsync(procedureId, key, inner);
+                context.Add(file);
+                context.Add(new ProcedureFile { TenantId = active.TenantId, ProcedureId = procedureId, FileId = file.Id });
+                events.Audit(
+                    "procedure.file_added", ProcedureService.Subject, procedureId, active.UserId, new { fileId = file.Id });
+                idempotency.Complete(key, location);
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
+
+    /// <summary>
+    /// Takes a file away from a procedure that uses it neither in its draft nor in a version. The file itself goes with the
+    /// last procedure that has it.
+    /// </summary>
+    public Task<bool> DeleteFromProcedureAsync(
+        ActiveSession active, Guid procedureId, Guid fileId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return access.ExecuteAsync(active, Permission.ManageCategories, async token =>
+        {
+            // Two procedures that give up the same file at once would both see that the other one still has it.
+            await context.LockTenantAsync(active.TenantId, token);
+            await context.LockProcedureAsync(procedureId, token);
+            var procedure = await FindProcedureAsync(procedureId, token);
+            var link = await context.ProcedureFiles.SingleOrDefaultAsync(
+                row => row.ProcedureId == procedureId && row.FileId == fileId, token) ?? throw NotFound();
+            RequireOpen(procedure);
+            if (ProcedureReferences.FileIds(ProcedureJson.Read(procedure.Draft)).Contains(fileId)
+                || await context.PublishedProcedureFiles.AnyAsync(
+                    row => row.ProcedureId == procedureId && row.FileId == fileId, token))
+            {
+                throw new RejectedException(RejectionKind.Conflict, "procedure.file_in_use");
+            }
+
+            context.Remove(link);
+            if (!await context.ProcedureFiles.AnyAsync(
+                row => row.FileId == fileId && row.ProcedureId != procedureId, token))
+            {
+                Remove(await context.Files.SingleAsync(row => row.Id == fileId, token));
+            }
+
+            events.Audit("procedure.file_deleted", ProcedureService.Subject, procedureId, active.UserId, new { fileId });
+            await context.SaveChangesAsync(token);
+            return true;
+        }, cancellationToken);
+    }
+
     /// <summary>Replaces the logo of the organization. The one before is deleted.</summary>
     public async Task<FileItem> SetLogoAsync(
         ActiveSession active, Upload upload, WriteKey? key, string location, CancellationToken cancellationToken)
@@ -181,10 +265,14 @@ public sealed class FileService(
         var file = await access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var found = await context.Files.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, token);
-            return found is { Purpose: FilePurpose.Request or FilePurpose.Work }
-                ? await CheckWorkAsync(found, grants, active.UserId, token)
-                : await FindOfAssetAsync(
-                    AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw Forbidden(), id, token);
+            return found switch
+            {
+                { Purpose: FilePurpose.Request or FilePurpose.Work } =>
+                    await CheckWorkAsync(found, grants, active.UserId, token),
+                { Purpose: FilePurpose.Procedure } => await CheckProcedureAsync(found, grants, active.UserId, token),
+                _ => await FindOfAssetAsync(
+                    AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token),
+            };
         }, cancellationToken);
         return isThumbnail && !FileKinds.IsImage(file.ContentType)
             ? throw NotFound()
@@ -218,9 +306,9 @@ public sealed class FileService(
                     AccessRules.ScopeOf(grants, Permission.ManageAssets) ?? throw Forbidden(), assetId, token);
                 events.Audit("asset.file_deleted", AssetReader.Subject, assetId, active.UserId, new { fileId = id });
             }
-            else if (file.Purpose is FilePurpose.Request or FilePurpose.Work)
+            else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure)
             {
-                // It belongs to what the planner decides about.
+                // It belongs to what the planner decides about, or goes only through the procedure that has it.
                 throw NotFound();
             }
             else
@@ -270,6 +358,31 @@ public sealed class FileService(
         }
     }
 
+    /// <summary>Runs before the file is read, and again under the lock of the procedure.</summary>
+    private async Task RequireRoomForProcedureFileAsync(
+        Guid procedureId, WriteKey? key, CancellationToken cancellationToken)
+    {
+        if (await context.ProcedureFiles.CountAsync(row => row.ProcedureId == procedureId, cancellationToken)
+            >= ProcedureLimits.MostFiles)
+        {
+            await idempotency.EnterAsync(key, cancellationToken);
+            throw new RejectedException(RejectionKind.Conflict, "procedure.too_many_files");
+        }
+    }
+
+    // Not tracked: the check runs again after the upload, and has to see the state of that moment.
+    private async Task<Procedure> FindProcedureAsync(Guid id, CancellationToken cancellationToken) =>
+        await context.Procedures.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
+        ?? throw NotFound();
+
+    private static void RequireOpen(Procedure procedure)
+    {
+        if (!procedure.IsActive)
+        {
+            throw new RejectedException(RejectionKind.Conflict, "procedure.archived");
+        }
+    }
+
     /// <summary>A file of a wrong type is refused for that, also when there is no room for another one.</summary>
     /// <returns>What the sender claims. Which kind of sound it is, only the content says.</returns>
     private static string CheckType(Upload upload, FilePurpose purpose)
@@ -278,9 +391,19 @@ public sealed class FileService(
         var fits = FileKinds.MayBeSound(claimed)
             ? purpose == FilePurpose.Work
             : FileKinds.IsImage(claimed)
-                || (claimed == FileKinds.Pdf && purpose is FilePurpose.Asset or FilePurpose.Work);
+                || (claimed == FileKinds.Pdf
+                    && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Procedure)
+                || (claimed == FileKinds.Video && purpose == FilePurpose.Procedure);
         return fits ? claimed : throw WrongType();
     }
+
+    /// <summary>Finds out from the content what a file that is no image really is.</summary>
+    private static string? ReadType(string claimed, ReadOnlySpan<byte> content) => claimed switch
+    {
+        FileKinds.Pdf => content.StartsWith(PdfStart) ? FileKinds.Pdf : null,
+        FileKinds.Video => VideoKind.Read(content),
+        _ => SoundKind.Read(content),
+    };
 
     private static string CheckName(string? name)
     {
@@ -326,13 +449,9 @@ public sealed class FileService(
         {
             (content, thumbnail) = await images.PrepareAsync(active.TenantId, content, contentType, cancellationToken);
         }
-        else if (contentType != FileKinds.Pdf)
+        else
         {
-            contentType = SoundKind.Read(content) ?? throw WrongType();
-        }
-        else if (!content.AsSpan().StartsWith(PdfStart))
-        {
-            throw WrongType();
+            contentType = ReadType(contentType, content) ?? throw WrongType();
         }
 
         var now = clock.GetUtcNow();
@@ -440,14 +559,8 @@ public sealed class FileService(
     private async Task<Page<FileItem>> PageAsync(
         IQueryable<StoredFile> rows, PageRequest page, CancellationToken cancellationToken)
     {
-        var found = await rows.OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
-            .Skip(page.Offset).Take(page.Size)
-            .Select(row => new FileItem(
-                row.Id, row.Name, row.ContentType, row.Size, FileKinds.Images.Contains(row.ContentType),
-                context.MemberProfiles.Where(profile => profile.UserId == row.CreatedBy)
-                    .Select(profile => profile.DisplayName).FirstOrDefault(),
-                row.CreatedAt, row.ScanState))
-            .ToListAsync(cancellationToken);
+        var found = await context.DescribeFiles(rows.OrderByDescending(row => row.CreatedAt)
+            .ThenByDescending(row => row.Id).Skip(page.Offset).Take(page.Size)).ToListAsync(cancellationToken);
         return new Page<FileItem>(found, await rows.CountAsync(cancellationToken));
     }
 
@@ -466,6 +579,22 @@ public sealed class FileService(
             ? file
             : throw NotFound();
     }
+
+    /// <summary>
+    /// Whoever writes the library sees all files of the procedures. Whoever plans work sees those of the published versions,
+    /// like the versions themselves. Whoever sees work sees those of the version that the work is bound to. For everybody else
+    /// the file does not exist.
+    /// </summary>
+    private async Task<StoredFile> CheckProcedureAsync(
+        StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        AccessRules.ScopeOf(grants, Permission.ManageCategories) is { IsWholeOrganization: true }
+            || (AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is not null
+                && await context.PublishedProcedureFiles.AnyAsync(row => row.FileId == file.Id, cancellationToken))
+            || await workOrders.Visible(grants, userId).AnyAsync(
+                work => context.PublishedProcedureFiles.Any(
+                    row => row.FileId == file.Id && row.VersionId == work.ProcedureVersionId), cancellationToken)
+            ? file
+            : throw NotFound();
 
     private void Remove(StoredFile file)
     {

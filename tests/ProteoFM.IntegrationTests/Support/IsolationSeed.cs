@@ -91,7 +91,20 @@ internal static class IsolationSeed
         procedure_version AS (
             INSERT INTO org.procedure_versions (tenant_id, id, procedure_id, number, title, description, definition,
                 published_at)
-            SELECT $1, gen_random_uuid(), id, 1, 'P', 'D', '{"format":1,"sections":[]}', now() FROM procedure),
+            SELECT $1, gen_random_uuid(), id, 1, 'P', 'D', '{"format":1,"sections":[]}', now() FROM procedure
+            RETURNING id),
+        procedure_document AS (
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at,
+                action_due_at)
+            VALUES ($1, gen_random_uuid(), 'Procedure', 'F', 'application/pdf', 1, gen_random_uuid(), now(),
+                '2099-01-01Z') RETURNING id),
+        procedure_file AS (
+            INSERT INTO org.procedure_files (tenant_id, procedure_id, file_id)
+            SELECT $1, procedure.id, procedure_document.id FROM procedure, procedure_document),
+        procedure_version_file AS (
+            INSERT INTO org.procedure_version_files (tenant_id, version_id, procedure_id, file_id)
+            SELECT $1, procedure_version.id, procedure.id, procedure_document.id
+            FROM procedure_version, procedure, procedure_document),
         calendar AS (
             INSERT INTO org.work_calendars (tenant_id, id, series_id, number, name, time_zone, hours, holidays,
                 created_at, version)

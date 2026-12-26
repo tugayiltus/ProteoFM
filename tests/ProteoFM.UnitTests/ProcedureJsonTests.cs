@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Procedures;
 using static ProteoFM.UnitTests.ProcedureSamples;
 
@@ -53,7 +54,11 @@ public sealed class ProcedureJsonTests
         {"type":"place","id":"0000000c-0000-0000-0000-000000000001","phase":"work","label":"Position","isRequired":false},
         {"type":"file","id":"0000000d-0000-0000-0000-000000000001","phase":"work","label":"Report","isRequired":false,"contentTypes":["application/pdf"],"largestBytes":1000},
         {"type":"score","id":"0000000e-0000-0000-0000-000000000001","phase":"work","label":"Tidiness","isRequired":false,"minimum":1,"maximum":5,"expected":{"minimum":3,"maximum":5}},
-        {"type":"barcode","id":"0000000f-0000-0000-0000-000000000001","phase":"work","label":"Code on the filter","isRequired":false}]}]}
+        {"type":"barcode","id":"0000000f-0000-0000-0000-000000000001","phase":"work","label":"Code on the filter","isRequired":false},
+        {"type":"checkbox","id":"00000010-0000-0000-0000-000000000001","phase":"work","label":"Is clean","isRequired":false,
+        "responsibleId":"0000032a-0000-0000-0000-000000000001","note":"Two people.","webAddress":"https://example.test/manual",
+        "documentId":"00000321-0000-0000-0000-000000000001","videoId":"00000322-0000-0000-0000-000000000001","assetId":"00000334-0000-0000-0000-000000000001"},
+        {"type":"checkbox","id":"00000011-0000-0000-0000-000000000001","phase":"work","label":"Is clean","isRequired":false,"responsibleRole":"facilityAdmin"}]}]}
         """;
 
     [Fact]
@@ -111,6 +116,15 @@ public sealed class ProcedureJsonTests
         Assert.DoesNotContain("\"number\":", ProcedureSamples.Write(plain), StringComparison.Ordinal);
     }
 
+    /// <summary>They came later too, so a definition from before them has to come back without them.</summary>
+    [Fact]
+    public void AStepWithoutContentsIsWrittenAsBefore()
+    {
+        var written = JsonNode.Parse(ProcedureSamples.Write(Define(Text(1))))!["sections"]![0]!["fields"]![0]!.AsObject();
+
+        Assert.Equal(["id", "isRequired", "label", "phase", "type"], written.Select(property => property.Key).Order());
+    }
+
     /// <summary>What publishing writes without a second check is what the check would have written.</summary>
     [Fact]
     public void ACheckedProcedureIsWrittenLikeItsDefinition()
@@ -149,6 +163,10 @@ public sealed class ProcedureJsonTests
     [InlineData("\"phase\":\"work\"", "\"phase\":\"start, work\"")]
     [InlineData("\"phase\":\"work\"", "\"phase\":\"work, handOver\"")]
     [InlineData("\"phase\":\"work\",", "")]
+    [InlineData("\"phase\":\"work\"", "\"phase\":\"work\",\"responsibleRole\":\"Planner\"")]
+    [InlineData("\"phase\":\"work\"", "\"phase\":\"work\",\"responsibleRole\":2")]
+    [InlineData("\"phase\":\"work\"", "\"phase\":\"work\",\"responsibleRole\":\"owner\"")]
+    [InlineData("\"phase\":\"work\"", "\"phase\":\"work\",\"documentId\":\"a\"")]
     [InlineData("\"label\":\"Colour\"", "\"label\":null")]
     [InlineData("\"label\":\"Colour\"", "\"label\":\"Colour\",\"label\":\"Color\"")]
     [InlineData("\"label\":\"Colour\"", "\"Label\":\"Colour\"")]
@@ -244,6 +262,7 @@ public sealed class ProcedureJsonTests
         AssertRefused(ProcedureFaultKind.NoValue, Single(1) with { Options = default });
         AssertRefused(ProcedureFaultKind.ForbiddenCharacter, Text(1) with { Label = "a\0b" });
         AssertRefused(ProcedureFaultKind.UnknownPhase, Text(1) with { Phase = (ProcedurePhase)7 });
+        AssertRefused(ProcedureFaultKind.UnknownRole, Text(1) with { ResponsibleRole = (Role)99 });
         AssertRefused(
             ProcedureFaultKind.UnknownComparison,
             Number(1),

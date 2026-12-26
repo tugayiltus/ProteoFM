@@ -2,7 +2,7 @@ namespace ProteoFM.Modules.Files;
 
 /// <summary>
 /// The kinds of files that the storage takes. This is the only list of them: an upload is held against it, and a procedure
-/// can only be published when it asks for nothing else.
+/// can only be published when it asks for nothing else and holds nothing else.
 /// </summary>
 public static class FileKinds
 {
@@ -11,6 +11,7 @@ public static class FileKinds
     internal const string Mp4 = "audio/mp4";
     internal const string Ogg = "audio/ogg";
     internal const string Wav = "audio/wav";
+    internal const string Video = "video/mp4";
 
     private const string SoundPrefix = "audio/";
     private const string OggContainer = "application/ogg";
@@ -26,9 +27,11 @@ public static class FileKinds
         [Mp4] = [".m4a", ".mp4"],
         [Ogg] = [".ogg", ".oga", ".opus"],
         [Wav] = [".wav"],
+        [Video] = [".mp4"],
     };
 
-    public static IReadOnlyCollection<string> Storable => Endings.Keys;
+    /// <summary>What a field of a procedure can be answered with. A video explains work and is no evidence of it.</summary>
+    public static IReadOnlyCollection<string> Storable { get; } = [.. Endings.Keys.Where(type => type != Video)];
 
     /// <summary>The kinds that the image service makes a preview of.</summary>
     internal static string[] Images { get; } =

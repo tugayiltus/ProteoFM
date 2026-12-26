@@ -321,7 +321,7 @@ public sealed class ProcedureTests(DatabaseFixture database) : IAsyncLifetime
             $"{Procedures}/{id}/draft", new { version = 1, definition = new { sections = new[] { section } } });
         var published = await admin.PostAsync($"{Procedures}/{id}/publish", new { version = 2 });
 
-        Assert.Equal(["PictureNotStored"], Faults(saved.Body));
+        Assert.Equal(["FileNotStored"], Faults(saved.Body));
         Assert.Equal((HttpStatusCode.Conflict, "procedure.has_faults"), published.Refusal);
     }
 
