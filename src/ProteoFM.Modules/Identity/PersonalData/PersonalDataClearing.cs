@@ -138,10 +138,15 @@ public sealed class PersonalDataClearing(
             row => row.SetProperty(item => item.CallerName, neutral)
                 .SetProperty(item => item.CallerPhone, (string?)null),
             cancellationToken);
-        await context.VisitPositions
-            .Where(row => context.Visits.Any(visit => visit.Id == row.VisitId && context.Bookings.Any(
-                booking => booking.Id == visit.BookingId && booking.MembershipId == member.Id)))
+        var visits = context.Visits.Where(visit => context.Bookings.Any(
+            booking => booking.Id == visit.BookingId && booking.MembershipId == member.Id));
+        await context.VisitPositions.Where(row => visits.Any(visit => visit.Id == row.VisitId))
             .ExecuteDeleteAsync(cancellationToken);
+        // A reason like an illness says something about the person. The words go, and that somebody wrote them stays.
+        await visits.Where(row => row.CloseReason != null).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.CloseReason, neutral), cancellationToken);
+        await visits.Where(row => row.Note != null).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.Note, neutral), cancellationToken);
     }
 
     /// <summary>

@@ -459,6 +459,45 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "AND caller_name = 'Robin Reed'", second, Other));
     }
 
+    /// <summary>A reason may name an illness. The visit stays closed by a planner, and the visits of others keep theirs.</summary>
+    [Fact]
+    public async Task ClearingTakesTheWordsOutOfTheVisitsOfThePerson()
+    {
+        const string Insert =
+            "WITH shift AS (INSERT INTO org.shifts (id, tenant_id, facility_id, name, start_minute, end_minute, weekdays, "
+            + "is_active, created_at, version) VALUES (gen_random_uuid(), $1, $2, $5, 480, 960, ARRAY[1], true, now(), 1) "
+            + "RETURNING tenant_id, id), "
+            + "booking AS (INSERT INTO org.bookings (id, tenant_id, work_order_id, membership_id, shift_id, shift_on, "
+            + "starts_at, ends_at, is_automatic, created_by, created_at, released_at, version) SELECT gen_random_uuid(), "
+            + "shift.tenant_id, $3, $4, shift.id, current_date, now(), now() + interval '1 hour', false, "
+            + "gen_random_uuid(), now(), now(), 1 FROM shift RETURNING tenant_id, id) "
+            + "INSERT INTO org.visits (id, tenant_id, booking_id, arrived_at, note, closed_at, closed_by, closing, "
+            + "close_reason, created_by, created_at, version) SELECT gen_random_uuid(), booking.tenant_id, booking.id, "
+            + "now(), 'Felt dizzy.', now(), users.id, 'ByPlanner', 'Went home ill.', users.id, now(), 1 "
+            + "FROM booking, identity.users WHERE users.email = $6";
+        var member = await leftAdmin.MemberAsync(email);
+        var other = await leftAdmin.MemberAsync(left.AdminEmail);
+        foreach (var (person, name) in new[] { (member, "Day"), (other, "Late") })
+        {
+            await left.ExecuteAsync(
+                Insert, left.Id, left.FacilityId, await CreateWorkAsync(member), person, name, email);
+        }
+
+        var browser = await OpenAsync(left, email);
+        var request = await AskAsync(browser);
+        await SendAsync(browser, Leave, Proof);
+
+        var approved = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        const string Count =
+            "SELECT count(*) FROM org.visits JOIN org.bookings ON bookings.id = visits.booking_id "
+            + "WHERE bookings.membership_id = $1 AND visits.closing = 'ByPlanner' AND visits.close_reason ";
+        Assert.Equal(1L, await left.ExecuteAsync($"{Count} LIKE '#%' AND visits.note LIKE '#%'", member));
+        Assert.Equal(
+            1L, await left.ExecuteAsync($"{Count} = 'Went home ill.' AND visits.note = 'Felt dizzy.'", other));
+    }
+
     [Fact]
     public async Task AFileOfPeopleThatWaitsForItsConfirmationForgetsThePerson()
     {
