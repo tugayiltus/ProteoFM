@@ -16,7 +16,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.control_plans", "org.file_deletions", "org.files", "org.findings", "org.import_batches",
+        "org.certificates", "org.control_plans", "org.file_deletions", "org.files", "org.findings", "org.import_batches",
         "org.inspection_programs", "org.maintenance_plans", "org.place_checks", "org.request_approval_steps",
         "org.sla_periods", "org.work_order_recurrences",
         "org.work_orders", "platform.outbox",
@@ -206,6 +206,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY only_without_a_file ON org.certificate_versions AS RESTRICTIVE FOR UPDATE TO proteofm_api
             USING (file_id IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.certificates FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
         CREATE POLICY new_ones_have_no_file ON org.compliance_documents AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (stored_at IS NULL);
         CREATE POLICY worker_due ON org.control_plans FOR SELECT TO proteofm_worker USING

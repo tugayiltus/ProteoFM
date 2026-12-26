@@ -15,7 +15,7 @@ namespace ProteoFM.Worker;
 internal sealed partial class SweepWorker(
     DueSweep sweep, ReminderSweep reminders, RecurrenceSweep recurrences, MaintenanceSweep maintenance,
     InspectionRoundSweep rounds, RegistrationMailSweep registrations, FindingSweep findings, ControlSweep controls,
-    TimeProvider clock, ILogger<SweepWorker> logger) : BackgroundService
+    CertificateSweep certificates, TimeProvider clock, ILogger<SweepWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
 
@@ -28,7 +28,7 @@ internal sealed partial class SweepWorker(
                      [
                          sweep.RunAsync, reminders.RunAsync, recurrences.RunAsync, maintenance.RunAsync,
                          rounds.RunAsync, registrations.RunAsync, findings.RunAsync,
-                         controls.RunAsync,
+                         controls.RunAsync, certificates.RunAsync,
                      ])
             {
                 try

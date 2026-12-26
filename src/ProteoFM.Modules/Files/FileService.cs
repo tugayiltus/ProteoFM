@@ -291,6 +291,11 @@ public sealed class FileService(
                 await idempotency.EnterAsync(key, inner);
                 await certificates.HoldAsync(certificateId, inner);
                 var version = await certificates.FindVersionAsync(scope, certificateId, versionId, inner);
+                if (version.FileId is not null)
+                {
+                    throw new RejectedException(RejectionKind.Conflict, "certificate.has_file");
+                }
+
                 context.Add(file);
                 version.FileId = file.Id;
                 events.Audit(

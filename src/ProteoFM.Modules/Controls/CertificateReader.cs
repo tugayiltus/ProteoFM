@@ -8,7 +8,7 @@ namespace ProteoFM.Modules.Controls;
 
 /// <summary>Shows the certificates to people who may see the asset.</summary>
 public sealed class CertificateReader(
-    ProteoDbContext context, OrganizationAccess access, ControlAssets assets, TimeProvider clock)
+    ProteoDbContext context, OrganizationAccess access, ControlAssets assets)
 {
     /// <summary>How far ahead the list of what ends soon looks when nobody says.</summary>
     public const int UsualDays = 60;
@@ -42,18 +42,18 @@ public sealed class CertificateReader(
             throw FieldChecks.NotSupported("days");
         }
 
-        var limit = Today.AddDays(days);
         return access.ExecuteAsync(active, Permission.ViewAssets, async (scope, token) =>
         {
+            var limits = await assets.DatedAsync(days, token);
             var rows = Within(scope, facilityId)
-                .Where(row => context.Assets.Any(asset => asset.Id == row.AssetId && asset.IsActive))
                 .Select(row => new
                 {
                     Certificate = row,
                     Until = context.CertificateVersions.Where(version => version.CertificateId == row.Id)
                         .Max(version => version.ValidUntil),
                 })
-                .Where(row => row.Until <= limit);
+                .Where(row => limits.Any(
+                    asset => asset.Id == row.Certificate.AssetId && asset.IsActive && row.Until <= asset.Day));
             var found = await rows.OrderBy(row => row.Until).ThenBy(row => row.Certificate.Id)
                 .Select(row => row.Certificate).Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<CertificateItem>(await DescribeAsync(found, token), await rows.CountAsync(token));
@@ -81,10 +81,9 @@ public sealed class CertificateReader(
         AccessScope scope, Guid id, Guid versionId, CancellationToken cancellationToken)
     {
         await FindAsync(scope, id, cancellationToken);
-        var version = await context.CertificateVersions
+        return await context.CertificateVersions
             .SingleOrDefaultAsync(row => row.Id == versionId && row.CertificateId == id, cancellationToken)
             ?? throw ControlRefusals.NotFound();
-        return version.FileId is null ? version : throw new RejectedException(RejectionKind.Conflict, "certificate.has_file");
     }
 
     internal Task HoldAsync(Guid id, CancellationToken cancellationToken) => context.Database.ExecuteSqlAsync(
@@ -93,9 +92,8 @@ public sealed class CertificateReader(
     internal async Task<CertificateItem> DescribeAsync(Certificate certificate, CancellationToken cancellationToken) =>
         (await DescribeAsync([certificate], cancellationToken))[0];
 
-    private DateOnly Today => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-
-    private IQueryable<Certificate> Within(AccessScope scope, Guid? facilityId = null, Guid? assetId = null)
+    /// <summary>The certificates whose asset stands in a site of the person now.</summary>
+    internal IQueryable<Certificate> Within(AccessScope scope, Guid? facilityId = null, Guid? assetId = null)
     {
         var places = assets.Within(scope, facilityId, assetId);
         return context.Certificates.AsNoTracking().Where(row => places.Any(asset => asset.Id == row.AssetId));
@@ -104,7 +102,6 @@ public sealed class CertificateReader(
     private async Task<IReadOnlyList<CertificateItem>> DescribeAsync(
         List<Certificate> certificates, CancellationToken cancellationToken)
     {
-        var today = Today;
         var ids = certificates.ConvertAll(row => row.Id);
         var places = await assets.ReadAsync([.. certificates.Select(row => row.AssetId).Distinct()], cancellationToken);
         var versions = await context.CertificateVersions.AsNoTracking().Where(row => ids.Contains(row.CertificateId))
@@ -113,14 +110,14 @@ public sealed class CertificateReader(
         var files = await context.Files.AsNoTracking().Where(row => fileIds.Contains(row.Id)).ToDictionaryAsync(
             row => row.Id, row => new CertificateFile(row.Id, row.Name, row.ContentType, row.ScanState), cancellationToken);
         var users = await assets.ReadUsersAsync([.. versions.Select(row => row.CreatedBy).Distinct()], cancellationToken);
-        var described = versions.ToLookup(row => row.CertificateId, row => new CertificateVersionItem(
-            row.Id, row.Number, row.DocumentNumber, row.Issuer, row.ValidFrom, row.ValidUntil, StateOf(row, today),
-            row.FileId is { } file ? files.GetValueOrDefault(file) : null, users.GetValueOrDefault(row.CreatedBy),
-            row.CreatedAt));
+        var known = versions.ToLookup(row => row.CertificateId);
         return certificates.ConvertAll(row =>
         {
-            var (reference, facilityId) = places[row.AssetId];
-            var own = described[row.Id].ToList();
+            var (reference, facilityId, today) = places[row.AssetId];
+            var own = known[row.Id].Select(version => new CertificateVersionItem(
+                version.Id, version.Number, version.DocumentNumber, version.Issuer, version.ValidFrom, version.ValidUntil,
+                StateOf(version, today), version.FileId is { } file ? files.GetValueOrDefault(file) : null,
+                users.GetValueOrDefault(version.CreatedBy), version.CreatedAt)).ToList();
             var state = own.Exists(version => version.State == CertificateState.Valid)
                 ? CertificateState.Valid
                 : own[0].State;

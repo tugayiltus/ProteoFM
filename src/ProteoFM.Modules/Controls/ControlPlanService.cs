@@ -4,6 +4,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Controls;
 
@@ -12,21 +13,20 @@ public sealed class ControlPlanService(
     ProteoDbContext context, OrganizationAccess access, ControlAssets assets, ControlPlanReader reader,
     PersonDirectory people, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
-    /// <summary>A place whose day has already begun can be this far ahead of the server.</summary>
-    private const int DaysAhead = 1;
-
     public Task<ControlPlanItem> CreateAsync(
         ActiveSession active, NewControlPlan request, WriteKey? key, string collection, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
         var now = clock.GetUtcNow();
-        request.Terms.Validate(now);
+        request.Terms.Validate();
         return access.ExecuteAsync(active, Permission.ManageAssets, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
             var scope = await access.LockAsync(active, Permission.ManageAssets, token);
             var facilityId = await assets.RequireAsync(scope, request.AssetId, token);
+            var zone = await context.FindZoneAsync(facilityId, token);
+            request.Terms.RequireNearDueDay(zone.DayOf(now));
             await RequireInspectorAsync(request.Terms.InspectorId, facilityId, token);
             var plan = new ControlPlan
             {
@@ -43,7 +43,7 @@ public sealed class ControlPlanService(
                 CreatedAt = now,
             };
             request.Terms.WriteTo(plan);
-            plan.ScheduleNotice();
+            plan.ScheduleNotice(zone);
             context.Add(plan);
             events.Audit("control_plan.created", ControlPlan.Subject, plan.Id, active.UserId);
             idempotency.Complete(key, $"{collection}/{plan.Id}");
@@ -58,15 +58,18 @@ public sealed class ControlPlanService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(change);
-        change.Terms.Validate(clock.GetUtcNow());
+        change.Terms.Validate();
         return access.ExecuteAsync(active, Permission.ManageAssets, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
             var scope = await access.LockAsync(active, Permission.ManageAssets, token);
             var plan = await HoldAsync(scope, id, change.Version, token);
+            var facilityId = await FacilityOfAsync(plan, token);
+            var zone = await context.FindZoneAsync(facilityId, token);
+            change.Terms.RequireNearDueDay(zone.DayOf(clock.GetUtcNow()));
             if (change.Terms.InspectorId != plan.InspectorId)
             {
-                await RequireInspectorAsync(change.Terms.InspectorId, await FacilityOfAsync(plan, token), token);
+                await RequireInspectorAsync(change.Terms.InspectorId, facilityId, token);
             }
 
             var before = (plan.NextDueOn, plan.ReminderDays, plan.IsActive);
@@ -76,7 +79,7 @@ public sealed class ControlPlanService(
             // A reminder that has gone out does not come again when only another field changes.
             if (before != (plan.NextDueOn, plan.ReminderDays, plan.IsActive))
             {
-                plan.ScheduleNotice();
+                plan.ScheduleNotice(zone);
             }
 
             events.Audit("control_plan.changed", ControlPlan.Subject, id, active.UserId);
@@ -102,11 +105,6 @@ public sealed class ControlPlanService(
             errors["outcome"] = ["not_supported"];
         }
 
-        if (record.PerformedOn > DateOnly.FromDateTime(now.UtcDateTime).AddDays(DaysAhead))
-        {
-            errors["performedOn"] = ["control.in_the_future"];
-        }
-
         RejectedException.ThrowIfAny(errors);
         return access.ExecuteAsync(active, Permission.ViewAssets, async (_, token) =>
         {
@@ -114,7 +112,8 @@ public sealed class ControlPlanService(
             var grants = await context.HoldGrantsAsync(active, token);
             var scope = AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw ControlRefusals.Forbidden();
             var plan = await HoldAsync(scope, id, record.Version, token);
-            if (!AccessRules.IsAllowed(grants, Permission.ManageAssets, await FacilityOfAsync(plan, token))
+            var facilityId = await FacilityOfAsync(plan, token);
+            if (!AccessRules.IsAllowed(grants, Permission.ManageAssets, facilityId)
                 && !await context.MembershipsOf(active.UserId).AnyAsync(member => member == plan.InspectorId, token))
             {
                 throw ControlRefusals.Forbidden();
@@ -123,6 +122,13 @@ public sealed class ControlPlanService(
             if (!plan.IsActive)
             {
                 throw ControlRefusals.Inactive();
+            }
+
+            var zone = await context.FindZoneAsync(facilityId, token);
+            if (record.PerformedOn > zone.DayOf(now))
+            {
+                errors["performedOn"] = ["control.in_the_future"];
+                RejectedException.ThrowIfAny(errors);
             }
 
             context.Add(new ControlRecord
@@ -141,7 +147,7 @@ public sealed class ControlPlanService(
             });
             if (record.Outcome == ControlOutcome.Passed && plan.MoveOnFrom(record.PerformedOn))
             {
-                plan.ScheduleNotice();
+                plan.ScheduleNotice(zone);
             }
 
             events.Audit("control_plan.recorded", ControlPlan.Subject, id, active.UserId);

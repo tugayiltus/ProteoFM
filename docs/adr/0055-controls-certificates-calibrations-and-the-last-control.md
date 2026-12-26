@@ -27,8 +27,16 @@ cannot be changed.
 **One reminder goes out per due day.** The worker tells the inspector and whoever plans at the site of the asset. A new due
 day or a new distance starts it again. The page shows what is late.
 
+**A day is a day at the site.** What is late, what ends soon and what lies in the future is decided by the present day in the
+time zone of the facility where the asset stands. A reminder goes out there at 06:00.
+
+**An asset out of use sends no reminder.** The worker looks at it again each day, and the due day stays. So a reminder that
+became due in the meantime goes out within a day after the asset is back. The pages show the same as before.
+
 **A certificate is a row, its content is a version.** Renewing adds a version with its number, validity and file. No version
 changes and none is deleted, also after its end. The list of what ends soon looks at the newest version only.
+Whoever plans at the site is told once when the newest version comes into that list, 60 days before its last day. A renewal
+starts the reminder again. A version that was replaced or has ended sends nothing.
 
 **The server compares a calibration.** A person sends the reference value, the tolerance and the measured value in one unit.
 The server and a check in the database decide whether the value lies inside; the boundary belongs to the inside. A value
@@ -39,8 +47,9 @@ an event in the same transaction, with the newest version of the control procedu
 control from it. A unique index on the work and the moment of its finish holds when the event arrives twice or two workers
 run.
 
-**Somebody else makes the last control.** A planner assigns it. Whoever submitted the work, had it, or recorded time on it is
-refused. The control itself is an ordinary inspection, so its form, evidence, seal and findings are those that exist.
+**Somebody else makes the last control.** A planner assigns it. Whoever submitted the work, recorded time on it, or ever
+had it is refused, also when it went on to somebody else before it began. The stored history of the work tells who had it. The
+same holds for whoever corrected or verified a finding of the work, and for its corrective work. The control itself is an ordinary inspection, so its form, evidence, seal and findings are those that exist.
 
 **A result is read, never written.** A last control has passed when its inspection was handed in without a finding, and failed
 when it left one. Nothing stores the word. Verifying the corrections does not change a failed control: once every finding of
@@ -77,6 +86,9 @@ All stand below `/api/v1/orgs/{orgId}`.
 | Closing maintenance does not stop a control | `ControlPlanTests.ClosingMaintenanceNeitherEndsNorMovesAControl` |
 | An old certificate stays in the history after its end | `CertificateTests.AnOldVersionStaysAfterItsEnd` |
 | No record promises official conformity | `ControlPlanTests.EachAnswerSaysThatItIsNoGuarantee`, `CertificateTests.EachAnswerSaysThatItIsNoGuarantee`, `CalibrationTests.EachAnswerSaysThatItIsNoGuarantee` |
+| The reminder of a certificate goes out once and follows its renewal | `CertificateReminderTests` |
+| A day is a day at the site | `ControlPlanTests.TheDayIsTheOneOfTheSite`, `CertificateReminderTests.TheDayIsTheOneOfTheSite` |
+| Whoever had a part in the work does not make its last control | `LastControlTests.WhoeverHadTheWorkBeforeCannotMakeTheControl`, `LastControlTests.WhoeverCorrectedOrVerifiedAFindingOfTheWorkCannotMakeTheControl` |
 | One finish event does not make two controls | `LastControlTests.TheSameFinishOpensOneControlWhenItArrivesTwice`, `LastControlTests.TwoWorkersOpenOneControl` |
 | The failed control, the preventive action and the new control stand in one history | `LastControlTests.TheFailureThePreventionAndTheNewControlStandInOneHistory` |
 | A failed result does not become a passed one | `LastControlTests.AFailedControlStaysFailedAfterItsCorrection` |

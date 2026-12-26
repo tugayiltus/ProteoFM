@@ -10,6 +10,9 @@ namespace ProteoFM.Modules.Controls;
 /// <summary>Reminds of controls that are due soon. Several workers can run it at once.</summary>
 public sealed partial class ControlSweep(IServiceScopeFactory scopes, TimeProvider clock, ILogger<ControlSweep> logger)
 {
+    /// <summary>How long the worker waits before it looks at an asset out of use again. The due day stays.</summary>
+    internal static readonly TimeSpan PauseWhileOutOfUse = TimeSpan.FromDays(1);
+
     /// <returns>The number of reminders that this run has handled.</returns>
     public Task<int> RunAsync(CancellationToken cancellationToken) => DueRecords.HandleAsync(
         FindAsync, TellAsync, (due, error) => LogFailure(logger, due.Id, error.GetType().Name, error.StackTrace),
@@ -46,10 +49,8 @@ public sealed partial class ControlSweep(IServiceScopeFactory scopes, TimeProvid
                     return false;
                 }
 
-                await TellAsync(context, notifier, row, token);
-
                 // The version stays, so a form that somebody has open can still be saved.
-                row.NextNoticeAt = null;
+                row.NextNoticeAt = await TellAsync(context, notifier, row, token) ? null : now + PauseWhileOutOfUse;
                 await context.SaveChangesAsync(token);
                 return true;
             },
@@ -57,17 +58,24 @@ public sealed partial class ControlSweep(IServiceScopeFactory scopes, TimeProvid
     }
 
     /// <summary>The inspector who is a member, and whoever plans at the present site of the asset.</summary>
-    private static async Task TellAsync(
+    /// <returns>False when the asset is out of use. Then nobody is told.</returns>
+    private static async Task<bool> TellAsync(
         ProteoDbContext context, Notifier notifier, ControlPlan plan, CancellationToken cancellationToken)
     {
-        var facilityId = await context.Assets.Where(asset => asset.Id == plan.AssetId).Select(asset => asset.FacilityId)
-            .SingleAsync(cancellationToken);
+        var asset = await context.Assets.Where(asset => asset.Id == plan.AssetId)
+            .Select(asset => new { asset.FacilityId, asset.IsActive }).SingleAsync(cancellationToken);
+        if (!asset.IsActive)
+        {
+            return false;
+        }
+
         var users = await context.Memberships.Where(member => member.Id == plan.InspectorId)
             .Select(member => member.UserId).ToListAsync(cancellationToken);
-        users.AddRange(await notifier.PlannersOfAsync(facilityId, cancellationToken));
+        users.AddRange(await notifier.PlannersOfAsync(asset.FacilityId, cancellationToken));
         notifier.NotifyAboutControl(
             plan.Id, $"control_due:{plan.Id}:{plan.NextDueOn:yyyy-MM-dd}:{plan.Version}",
             users.Select(user => new NotificationTarget(user, NotificationKind.ControlDue)));
+        return true;
     }
 
     [LoggerMessage(LogLevel.Error, "Reminder of control plan {Id} could not be sent: {Error}\n{StackTrace}")]

@@ -26,7 +26,8 @@ public sealed class NotificationMail(
         var person = await context.MemberProfiles.Where(profile => profile.UserId == row.UserId)
             .Select(profile => new { profile.Email, profile.Locale }).SingleOrDefaultAsync(cancellationToken);
         if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind)
-            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.ControlPlanId, row.Kind, cancellationToken))
+            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.ControlPlanId,
+                row.CertificateId, row.Kind, cancellationToken))
         {
             return;
         }
@@ -39,6 +40,9 @@ public sealed class NotificationMail(
                     .SingleAsync(cancellationToken)
                 : row.ControlPlanId is { } planId
                 ? await context.ControlPlans.Where(plan => plan.Id == planId).Select(plan => plan.Title)
+                    .SingleAsync(cancellationToken)
+                : row.CertificateId is { } certificateId
+                ? await context.Certificates.Where(paper => paper.Id == certificateId).Select(paper => paper.Name)
                     .SingleAsync(cancellationToken)
                 : await context.Files.Where(file => file.Id == row.FileId).Select(file => file.Name)
                     .SingleOrDefaultAsync(cancellationToken);

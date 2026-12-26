@@ -397,13 +397,18 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | M5: only a control that passed moves the due day | `ControlPlanTests.OnlyAControlThatPassedMovesTheDueDay` | Written, not run yet |
 | M5: a control has one inspector, who works at the site | `ControlPlanTests.AControlHasExactlyOneInspector`, `ControlPlanTests.TheInspectorWorksAtTheSiteOfTheAsset` | Written, not run yet |
 | M5: the inspector and the planners are reminded once | `ControlPlanTests.TheInspectorAndThePlannersAreRemindedOnce` | Written, not run yet |
+| M5: the planners are reminded once of a certificate that ends soon, and a renewal starts it again | `CertificateReminderTests` | Written, not run yet |
+| M5: a day is a day at the site of the asset | `ControlPlanTests.TheDayIsTheOneOfTheSite`, `CertificateReminderTests.TheDayIsTheOneOfTheSite` | Written, not run yet |
+| M5: an asset out of use sends no reminder and keeps its due day | `ControlPlanTests.AnAssetOutOfUseIsNotRemindedOfButKeepsItsDueDay`, `CertificateReminderTests.AnAssetOutOfUseIsNotRemindedOfUntilItIsBack` | Written, not run yet |
+| M5: a repeated upload of a certificate is answered as repeated | `CertificateTests.ARepeatedUploadIsAnsweredAsRepeated` | Written, not run yet |
+| A16: a finish that the field rules refuse asks for no control | `LastControlTests.AFinishThatTheFieldRulesRefuseAsksForNoControl` | Written, not run yet |
 | A16-T: the same finish does not open two controls | `LastControlTests.TheSameFinishOpensOneControlWhenItArrivesTwice`, `LastControlTests.TwoWorkersOpenOneControl` | Written, not run yet |
 | A16-T: the failed control, the preventive action and the new control stand in one history | `LastControlTests.TheFailureThePreventionAndTheNewControlStandInOneHistory`, `LastControlTests.ACorrectionOfAFailedControlNeedsAPreventiveAction` | Written, not run yet |
 | A16-T: a failed control never becomes a passed one | `LastControlTests.AFailedControlStaysFailedAfterItsCorrection` | Written, not run yet |
 | A16: a version of a procedure asks for its last control | `ProcedurePublishingTests.TheProcedureOfTheLastControlHasToBePublished`, `ProcedureJsonTests.TheLastControlIsWrittenOnlyWhereItIsAskedFor`, `LastControlTests.TheControlAsksTheNewestVersionAtTheFinish` | Written, not run yet |
-| A16: whoever had a part in the work does not make its last control | `LastControlTests.WhoeverHadAPartInTheWorkCannotMakeTheControl` | Written, not run yet |
+| A16: whoever had a part in the work does not make its last control | `LastControlTests.WhoeverHadAPartInTheWorkCannotMakeTheControl`, `LastControlTests.WhoeverHadTheWorkBeforeCannotMakeTheControl`, `LastControlTests.WhoeverCorrectedOrVerifiedAFindingOfTheWorkCannotMakeTheControl` | Written, not run yet |
 | A16: returned work takes its control along, and the next finish asks again | `LastControlTests.ReturnedWorkTakesItsControlAlongAndTheNextFinishAsksAgain`, `LastControlTests.AFinishThatIsOverOpensNoControl` | Written, not run yet |
-| A16: the last control of sensitive work stays with its teams | `LastControlTests.TheControlOfSensitiveWorkStaysWithItsTeams` | Written, not run yet |
+| A16: the last control of sensitive work stays with its teams | `LastControlTests.TheControlOfSensitiveWorkStaysWithItsTeams`, `LastControlTests.NobodyOutsideTheTeamsSeesTheControlItsFindingOrItsResult` | Written, not run yet |
 | M5-T: no record of a last control promises official conformity | `LastControlTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
 
 ## D1, work by location

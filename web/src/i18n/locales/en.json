@@ -1822,6 +1822,7 @@
       "FindingAssigned": "A correction was assigned to you",
       "FindingDue": "A correction is due soon",
       "ControlDue": "A control is due soon",
+      "CertificateEnding": "A certificate ends soon",
       "FindingOverdue": "A correction is overdue",
       "FindingEscalated": "A correction needs attention",
       "FindingReopened": "A correction was not enough and is needed again"

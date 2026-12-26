@@ -29,9 +29,6 @@ public sealed class ControlPlan : ITenantOwned
     /// <summary>What the audit log calls it.</summary>
     public const string Subject = "control_plan";
 
-    /// <summary>The hour of the day, in UTC, at which a reminder goes out.</summary>
-    private const int NoticeHour = 6;
-
     public required Guid Id { get; init; }
 
     public required Guid TenantId { get; init; }
@@ -63,7 +60,10 @@ public sealed class ControlPlan : ITenantOwned
 
     public bool IsActive { get; set; } = true;
 
-    /// <summary>When the worker reminds. Empty after the reminder and while the plan is out of use.</summary>
+    /// <summary>
+    /// When the worker reminds. Empty after the reminder and while the plan is out of use. While the asset is out of use it
+    /// moves on day by day, and nobody is reminded.
+    /// </summary>
     public DateTimeOffset? NextNoticeAt { get; set; }
 
     public required Guid CreatedBy { get; init; }
@@ -72,10 +72,9 @@ public sealed class ControlPlan : ITenantOwned
 
     public int Version { get; set; } = 1;
 
-    /// <summary>Starts the reminder for the present due day.</summary>
-    internal void ScheduleNotice() => NextNoticeAt = IsActive
-        ? new DateTimeOffset(NextDueOn.AddDays(-ReminderDays).ToDateTime(new TimeOnly(NoticeHour, 0)), TimeSpan.Zero)
-        : null;
+    /// <summary>Starts the reminder for the present due day, in the morning of the site.</summary>
+    internal void ScheduleNotice(TimeZoneInfo zone) =>
+        NextNoticeAt = IsActive ? zone.NoticeOn(NextDueOn.AddDays(-ReminderDays)) : null;
 
     /// <summary>
     /// Counts from the day of a control that passed. A record that is entered late never takes the due day back.

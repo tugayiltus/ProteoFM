@@ -13,10 +13,8 @@ public sealed record ControlPlanFilter(
 
 /// <summary>Shows the control plans to people who may see the asset.</summary>
 public sealed class ControlPlanReader(
-    ProteoDbContext context, OrganizationAccess access, ControlAssets assets, PersonDirectory people, TimeProvider clock)
+    ProteoDbContext context, OrganizationAccess access, ControlAssets assets, PersonDirectory people)
 {
-    private DateOnly Today => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-
     /// <summary>What is due first stands first.</summary>
     public Task<Page<ControlPlanItem>> ListAsync(
         ActiveSession active, ControlPlanFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -27,7 +25,8 @@ public sealed class ControlPlanReader(
         return access.ExecuteAsync(active, Permission.ViewAssets, async (scope, token) =>
         {
             var mine = context.MembershipsOf(active.UserId);
-            var rows = InState(Within(scope, filter.FacilityId, filter.AssetId), filter.State)
+            var rows = InState(
+                    Within(scope, filter.FacilityId, filter.AssetId), filter.State, await assets.DatedAsync(0, token))
                 .Where(row => (filter.Type == null || row.Type == filter.Type)
                     && (!filter.Mine || mine.Any(id => id == row.InspectorId)));
             var found = await rows.OrderByDescending(row => row.IsActive).ThenBy(row => row.NextDueOn).ThenBy(row => row.Id)
@@ -78,25 +77,26 @@ public sealed class ControlPlanReader(
         return context.ControlPlans.AsNoTracking().Where(row => places.Any(asset => asset.Id == row.AssetId));
     }
 
-    private IQueryable<ControlPlan> InState(IQueryable<ControlPlan> plans, ControlPlanState? state)
-    {
-        var today = Today;
-        return state switch
+    private static IQueryable<ControlPlan> InState(
+        IQueryable<ControlPlan> plans, ControlPlanState? state, IQueryable<ControlAssets.DatedAsset> dated) =>
+        state switch
         {
             ControlPlanState.Inactive => plans.Where(row => !row.IsActive),
-            ControlPlanState.Overdue => plans.Where(row => row.IsActive && row.NextDueOn < today),
+            ControlPlanState.Overdue => plans.Where(
+                row => row.IsActive && dated.Any(asset => asset.Id == row.AssetId && row.NextDueOn < asset.Day)),
             ControlPlanState.DueSoon => plans.Where(row =>
-                row.IsActive && row.NextDueOn >= today && row.NextDueOn.AddDays(-row.ReminderDays) <= today),
+                row.IsActive && dated.Any(asset => asset.Id == row.AssetId && row.NextDueOn >= asset.Day
+                    && row.NextDueOn.AddDays(-row.ReminderDays) <= asset.Day)),
             ControlPlanState.Planned => plans.Where(row =>
-                row.IsActive && row.NextDueOn.AddDays(-row.ReminderDays) > today),
+                row.IsActive && dated.Any(asset => asset.Id == row.AssetId
+                    && row.NextDueOn.AddDays(-row.ReminderDays) > asset.Day)),
             _ => plans,
         };
-    }
 
-    private ControlPlanState StateOf(ControlPlan plan) =>
+    private static ControlPlanState StateOf(ControlPlan plan, DateOnly today) =>
         !plan.IsActive ? ControlPlanState.Inactive
-        : plan.NextDueOn < Today ? ControlPlanState.Overdue
-        : plan.NextDueOn.AddDays(-plan.ReminderDays) <= Today ? ControlPlanState.DueSoon
+        : plan.NextDueOn < today ? ControlPlanState.Overdue
+        : plan.NextDueOn.AddDays(-plan.ReminderDays) <= today ? ControlPlanState.DueSoon
         : ControlPlanState.Planned;
 
     private async Task<IReadOnlyList<ControlPlanItem>> DescribeAsync(
@@ -112,11 +112,12 @@ public sealed class ControlPlanReader(
             .ToListAsync(cancellationToken)).OfType<ControlRecord>().ToDictionary(row => row.PlanId);
         return plans.ConvertAll(row =>
         {
-            var (reference, facilityId) = places[row.AssetId];
+            var (reference, facilityId, today) = places[row.AssetId];
             var last = latest.GetValueOrDefault(row.Id);
             return new ControlPlanItem(
                 row.Id, row.Version, reference, facilityId, row.Title, row.Type, PersonOf(inspectors, row.InspectorId),
-                row.OutsideBody, row.Standard, row.Unit, row.Every, row.NextDueOn, row.ReminderDays, StateOf(row),
+                row.OutsideBody, row.Standard, row.Unit, row.Every, row.NextDueOn, row.ReminderDays,
+                StateOf(row, today),
                 last?.PerformedOn, last?.Outcome);
         });
     }

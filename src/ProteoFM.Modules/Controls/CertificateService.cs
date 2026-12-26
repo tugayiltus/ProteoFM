@@ -3,6 +3,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Controls;
 
@@ -24,7 +25,7 @@ public sealed class CertificateService(
         {
             await idempotency.EnterAsync(key, token);
             var scope = await access.LockAsync(active, Permission.ManageAssets, token);
-            await assets.RequireAsync(scope, request.AssetId, token);
+            var facilityId = await assets.RequireAsync(scope, request.AssetId, token);
             var certificate = new Certificate
             {
                 Id = Guid.CreateVersion7(),
@@ -34,6 +35,8 @@ public sealed class CertificateService(
                 CreatedBy = active.UserId,
                 CreatedAt = clock.GetUtcNow(),
             };
+            certificate.ScheduleNotice(
+                request.Terms.ValidUntil, await context.FindZoneAsync(facilityId, token), clock.GetUtcNow());
             context.Add(certificate);
             Add(certificate, number: 1, request.Terms, active.UserId);
             events.Audit("certificate.created", Certificate.Subject, certificate.Id, active.UserId);
@@ -73,6 +76,10 @@ public sealed class CertificateService(
             }
 
             Add(certificate, newest.Number + 1, renewal.Terms, active.UserId);
+            var facilityId = await context.Assets.Where(asset => asset.Id == certificate.AssetId)
+                .Select(asset => asset.FacilityId).SingleAsync(token);
+            certificate.ScheduleNotice(
+                renewal.Terms.ValidUntil, await context.FindZoneAsync(facilityId, token), clock.GetUtcNow());
             certificate.Version++;
             events.Audit("certificate.renewed", Certificate.Subject, id, active.UserId);
             idempotency.Complete(key, location);

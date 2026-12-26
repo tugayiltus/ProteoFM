@@ -25,7 +25,7 @@ public sealed record ControlPlanTerms(
     private const int MostReminderDays = 365;
     private const int DueYears = 30;
 
-    internal void Validate(DateTimeOffset now)
+    internal void Validate()
     {
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("title", Title, Lengths.Name);
@@ -51,18 +51,21 @@ public sealed record ControlPlanTerms(
             errors["every"] = ["recurrence.every_range"];
         }
 
-        var today = DateOnly.FromDateTime(now.UtcDateTime);
-        if (NextDueOn < today.AddYears(-DueYears) || NextDueOn > today.AddYears(DueYears))
-        {
-            errors["nextDueOn"] = ["not_supported"];
-        }
-
         if (ReminderDays is < 0 or > MostReminderDays)
         {
             errors["reminderDays"] = ["not_supported"];
         }
 
         RejectedException.ThrowIfAny(errors);
+    }
+
+    /// <param name="today">The present day at the site of the asset.</param>
+    internal void RequireNearDueDay(DateOnly today)
+    {
+        if (NextDueOn < today.AddYears(-DueYears) || NextDueOn > today.AddYears(DueYears))
+        {
+            throw FieldChecks.NotSupported("nextDueOn");
+        }
     }
 
     internal void WriteTo(ControlPlan plan)

@@ -53,7 +53,7 @@ public sealed class CalibrationReader(ProteoDbContext context, OrganizationAcces
             [.. calibrations.Select(row => row.CreatedBy).Distinct()], cancellationToken);
         return calibrations.ConvertAll(row =>
         {
-            var (reference, facilityId) = places[row.AssetId];
+            var (reference, facilityId, _) = places[row.AssetId];
             return new CalibrationItem(
                 row.Id, reference, facilityId, row.Name, row.ReferenceValue, row.Tolerance, row.MeasuredValue, row.Unit,
                 row.IsWithinTolerance, row.MeasuredAt, row.Note, row.FindingId, users.GetValueOrDefault(row.CreatedBy),

@@ -1630,8 +1630,8 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
-    /// The worker finds the control plans that are due for a reminder before it knows their organization, and works on each
-    /// one inside it. What a control found is only added.
+    /// The worker finds the control plans and certificates that are due for a reminder before it knows their organization, and
+    /// works on each one inside it. What a control found is only added.
     /// </summary>
     public const string Controls =
         """
@@ -1655,7 +1655,10 @@ internal static class RowLevelSecurity
         ALTER TABLE org.certificates FORCE ROW LEVEL SECURITY;
         CREATE POLICY tenant_rows ON org.certificates USING (tenant_id = platform.current_tenant_id())
             WITH CHECK (tenant_id = platform.current_tenant_id());
-        GRANT SELECT, INSERT, UPDATE (version) ON org.certificates TO proteofm_api;
+        CREATE POLICY worker_due ON org.certificates FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (next_notice_at, version) ON org.certificates TO proteofm_api;
+        GRANT SELECT, UPDATE (next_notice_at) ON org.certificates TO proteofm_worker;
 
         ALTER TABLE org.certificate_versions ENABLE ROW LEVEL SECURITY;
         ALTER TABLE org.certificate_versions FORCE ROW LEVEL SECURITY;
@@ -1664,7 +1667,8 @@ internal static class RowLevelSecurity
         CREATE POLICY only_without_a_file ON org.certificate_versions AS RESTRICTIVE FOR UPDATE TO proteofm_api
             USING (file_id IS NULL) WITH CHECK (true);
         GRANT SELECT, INSERT, UPDATE (file_id) ON org.certificate_versions TO proteofm_api;
-        GRANT SELECT (tenant_id, id, file_id), UPDATE (file_id) ON org.certificate_versions TO proteofm_worker;
+        GRANT SELECT (tenant_id, id, certificate_id, valid_until, file_id), UPDATE (file_id)
+            ON org.certificate_versions TO proteofm_worker;
 
         ALTER TABLE org.calibrations ENABLE ROW LEVEL SECURITY;
         ALTER TABLE org.calibrations FORCE ROW LEVEL SECURITY;

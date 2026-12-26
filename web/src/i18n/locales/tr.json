@@ -1822,6 +1822,7 @@
       "FindingAssigned": "Size bir düzeltme atandı",
       "FindingDue": "Bir düzeltmenin süresi yakında doluyor",
       "ControlDue": "Bir kontrolün zamanı yaklaşıyor",
+      "CertificateEnding": "Bir sertifikanın süresi yakında doluyor",
       "FindingOverdue": "Bir düzeltmenin süresi geçti",
       "FindingEscalated": "Bir düzeltme ilgi bekliyor",
       "FindingReopened": "Bir düzeltme yeterli olmadı ve yeniden gerekiyor"

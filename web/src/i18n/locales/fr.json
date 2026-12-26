@@ -1844,6 +1844,7 @@
       "FindingAssigned": "Une correction vous a été attribuée",
       "FindingDue": "Une correction arrive bientôt à échéance",
       "ControlDue": "Un contrôle arrive bientôt à échéance",
+      "CertificateEnding": "Un certificat arrive bientôt à expiration",
       "FindingOverdue": "Une correction est en retard",
       "FindingEscalated": "Une correction demande votre attention",
       "FindingReopened": "Une correction n'a pas suffi et doit être refaite"

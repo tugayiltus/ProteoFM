@@ -54,6 +54,9 @@ public enum NotificationKind
 
     /// <summary>A control of an asset is due soon.</summary>
     ControlDue,
+
+    /// <summary>A certificate of an asset ends soon.</summary>
+    CertificateEnding,
 }
 
 /// <summary>
@@ -68,7 +71,7 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    /// <summary>Null exactly when the notification is about a file, a finding or a control.</summary>
+    /// <summary>Null exactly when the notification is about a file, a finding, a control or a certificate.</summary>
     public required Guid? WorkOrderId { get; init; }
 
     /// <summary>The refused file. Its record can be gone.</summary>
@@ -77,6 +80,8 @@ public sealed class Notification : ITenantOwned
     public Guid? FindingId { get; init; }
 
     public Guid? ControlPlanId { get; init; }
+
+    public Guid? CertificateId { get; init; }
 
     public required NotificationKind Kind { get; init; }
 

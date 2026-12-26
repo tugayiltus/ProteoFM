@@ -80,6 +80,19 @@ public sealed class CertificateTests(DatabaseFixture database, StorageFixture st
     }
 
     [Fact]
+    public async Task ARepeatedUploadIsAnsweredAsRepeated()
+    {
+        var id = await AddAsync("A-1", Today, Today.AddDays(5));
+        var key = Guid.NewGuid().ToString();
+
+        Assert.Equal(HttpStatusCode.Created, (await UploadAsync(id, 0, key: key)).Status);
+        Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), (await UploadAsync(id, 0, key: key)).Refusal);
+        Assert.Equal(HasFile, (await UploadAsync(id, 0, key: Guid.NewGuid().ToString())).Refusal);
+        Assert.Equal(1L, await ReadAsync(
+            "SELECT count(*) FROM org.files WHERE tenant_id = $1", Organization.Id));
+    }
+
+    [Fact]
     public async Task ARenewalEndsLaterAndIsMadeOnce()
     {
         var id = await AddAsync("A-1", Today, Today.AddDays(5));
@@ -187,13 +200,13 @@ public sealed class CertificateTests(DatabaseFixture database, StorageFixture st
         Guid id, int version, string number, DateOnly from, DateOnly until, string? key = null) =>
         Admin.PostAsync($"{Certificates}/{id}/renew", new { version, terms = Terms(number, from, until) }, key);
 
-    private async Task<Answer> UploadAsync(Guid id, int index, string content = Harmless)
+    private async Task<Answer> UploadAsync(Guid id, int index, string content = Harmless, string? key = null)
     {
         var version = Versions(await Admin.ReadAsync($"{Certificates}/{id}"))[index].GetProperty("id").GetGuid();
         using var body = new ByteArrayContent(Encoding.ASCII.GetBytes(content))
         {
             Headers = { ContentType = new MediaTypeHeaderValue("application/pdf") },
         };
-        return await Admin.PostAsync($"{Certificates}/{id}/versions/{version}/files?name=paper.pdf", body);
+        return await Admin.PostAsync($"{Certificates}/{id}/versions/{version}/files?name=paper.pdf", body, key);
     }
 }

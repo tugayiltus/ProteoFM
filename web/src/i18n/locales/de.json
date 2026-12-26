@@ -1822,6 +1822,7 @@
       "FindingAssigned": "Ihnen wurde eine Korrektur zugewiesen",
       "FindingDue": "Eine Korrektur ist bald fällig",
       "ControlDue": "Eine Prüfung ist bald fällig",
+      "CertificateEnding": "Ein Zertifikat läuft bald ab",
       "FindingOverdue": "Eine Korrektur ist überfällig",
       "FindingEscalated": "Eine Korrektur braucht Aufmerksamkeit",
       "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig"

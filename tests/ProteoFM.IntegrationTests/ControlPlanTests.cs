@@ -214,6 +214,60 @@ public sealed class ControlPlanTests(DatabaseFixture database) : MaintenanceTest
         Assert.Equal(2, (await ToldAsync(Technician)).Count);
     }
 
+    [Fact]
+    public async Task TheDayIsTheOneOfTheSite()
+    {
+        var lift = await AddIstanbulAssetAsync();
+        const int HalfPastTen = (22 * 60) + 30;
+        var utcDay = Today.AddDays(1);
+        await GoToAsync(At(utcDay, HalfPastTen));
+        var late = await AddAsync(Outside(utcDay), lift);
+        var here = await AddAsync(Half(utcDay));
+        var coming = await AddAsync(Outside(utcDay.AddDays(30)), lift);
+
+        Assert.Equal("Overdue", TextOf(await ReadAsync(late), "state"));
+        Assert.Equal("DueSoon", TextOf(await ReadAsync(here), "state"));
+        Assert.Equal([late], await IdsAsync("?state=Overdue"));
+        Assert.Equal([here], await IdsAsync("?state=DueSoon"));
+
+        var tomorrow = await RecordAsync(Planner, late, utcDay.AddDays(2), "Passed");
+        Assert.Equal("control.in_the_future", CodeOf(tomorrow, "performedOn"));
+        Assert.Equal(HttpStatusCode.OK, (await RecordAsync(Planner, late, utcDay.AddDays(1), "Passed")).Status);
+        Assert.Equal(
+            "control.in_the_future", CodeOf(await RecordAsync(Technician, here, utcDay.AddDays(1), "Passed"), "performedOn"));
+
+        // Six in the morning in Istanbul.
+        Assert.Equal(At(utcDay.AddDays(23), 3 * 60).UtcDateTime, await Organization.ExecuteAsync(
+            "SELECT next_notice_at FROM org.control_plans WHERE id = $1", coming));
+    }
+
+    [Fact]
+    public async Task AnAssetOutOfUseIsNotRemindedOfButKeepsItsDueDay()
+    {
+        var due = Today.AddDays(20);
+        var id = await AddAsync(Half(due));
+        await UseAssetAsync(Pump, isActive: false);
+        await GoToAsync(At(due.AddDays(-7)));
+
+        await RemindAsync();
+        await RemindAsync();
+        await DeliverAsync();
+
+        Assert.Empty(await ToldAsync(Planner));
+        Assert.Equal(Text(due), TextOf(await ReadAsync(id), "nextDueOn"));
+        Assert.Equal([id], await IdsAsync("?state=DueSoon"));
+
+        await UseAssetAsync(Pump, isActive: true);
+        await GoToAsync(At(due.AddDays(-6)));
+        await RemindAsync();
+        await DeliverAsync();
+
+        Assert.Equal(id, Assert.Single(await ToldAsync(Planner)).GetProperty("controlPlanId").GetGuid());
+    }
+
+    /// <summary>The same terms with a company, because nobody of these tests works at the other site.</summary>
+    private ControlTerms Outside(DateOnly due) => Half(due) with { InspectorId = null, OutsideBody = "Lift company" };
+
     /// <summary>Twice a year, by the technician, with a reminder a week before.</summary>
     private ControlTerms Half(DateOnly due) => new(
         "Look at the brake", "LegalInspection", Member, null, "EN 81-20", "Month", 6, Text(due), 7);
