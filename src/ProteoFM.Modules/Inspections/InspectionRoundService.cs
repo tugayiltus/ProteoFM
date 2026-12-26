@@ -155,6 +155,8 @@ public sealed class InspectionRoundService(
         ActiveSession active, IReadOnlyCollection<Grant> grants, Guid id, Guid checkpointId, DateTimeOffset now,
         CancellationToken cancellationToken)
     {
+        // Before the round, because the sweep that makes up for a missed round holds this row while it refers to the round.
+        await context.LockCleaningRoundAsync(id, cancellationToken);
         await context.LockRoundAsync(id, cancellationToken);
         var round = await reader.FindAsync(grants, active.UserId, id, cancellationToken);
         if (!await context.InspectionRoundCheckpoints.AnyAsync(
@@ -163,7 +165,9 @@ public sealed class InspectionRoundService(
             throw InspectionRefusals.NotFound();
         }
 
-        if (round.IsMissed(now))
+        // Whoever waited for the sweep has read the time before the window ended, but another round makes up for this one now.
+        if (round.IsMissed(now) || (round.StartedAt is null
+            && await context.CleaningRounds.AnyAsync(row => row.RepeatsRoundId == id, cancellationToken)))
         {
             throw InspectionRefusals.RoundMissed();
         }

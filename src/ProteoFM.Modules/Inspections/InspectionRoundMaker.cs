@@ -45,12 +45,35 @@ public sealed class InspectionRoundMaker(ProteoDbContext context, ScheduledWork 
     }
 
     /// <summary>
+    /// Makes up once for a round of cleaning that nobody began in time. Whoever calls it holds the row of that round. A round
+    /// that repeats another gets none, so that they do not follow each other without an end. The same is true for one that a
+    /// standstill made after its window, because nobody could begin it, and while the facility is out of use.
+    /// </summary>
+    internal async Task MakeUpAsync(CleaningRound missed, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var round = await context.InspectionRounds.AsNoTracking()
+            .SingleAsync(row => row.Id == missed.RoundId, cancellationToken);
+        if (missed.Repeats is not null || !round.IsMissed(now) || round.CreatedAt >= round.DueAt
+            || !await work.IsUsableAsync(new WorkPlace(round.FacilityId, null), cancellationToken))
+        {
+            return;
+        }
+
+        var program = await context.InspectionPrograms.AsNoTracking()
+            .SingleAsync(row => row.Id == round.ProgramId, cancellationToken);
+        var checkpoints = await context.InspectionRoundCheckpoints.AsNoTracking().Where(row => row.RoundId == round.Id)
+            .OrderBy(row => row.Position).ToListAsync(cancellationToken);
+        Repeat(program, missed, checkpoints, CleaningRepeat.NotStarted, null, now);
+    }
+
+    /// <summary>
     /// A round that cleans some places of an earlier one again, with the same questions and the same people. It begins now and
     /// has the window of the program.
     /// </summary>
+    /// <param name="userId">Empty when the system makes it. Then it still waits for somebody to begin.</param>
     internal InspectionRound Repeat(
         InspectionProgram program, CleaningRound earlier, IReadOnlyList<InspectionRoundCheckpoint> checkpoints,
-        CleaningRepeat reason, Guid userId, DateTimeOffset now)
+        CleaningRepeat reason, Guid? userId, DateTimeOffset now)
     {
         var round = AddRound(program, now, now, null, userId);
         context.AddRange(checkpoints.Select((checkpoint, index) => new InspectionRoundCheckpoint

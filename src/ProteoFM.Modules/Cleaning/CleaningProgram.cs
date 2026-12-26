@@ -33,6 +33,9 @@ public enum CleaningRepeat
 
     /// <summary>The supervisor was not content with them.</summary>
     CleanAgain,
+
+    /// <summary>Nobody began the earlier round in time. The system made this one, for all its places.</summary>
+    NotStarted,
 }
 
 /// <summary>What makes a round one of cleaning. It keeps what the program said when the round was made.</summary>

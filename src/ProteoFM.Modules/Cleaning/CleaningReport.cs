@@ -55,7 +55,8 @@ public sealed class CleaningReport(ProteoDbContext context, OrganizationAccess a
                         group.Key.FacilityId, names[group.Key.FacilityId], group.Key.ZoneId, zones[group.Key.ZoneId],
                         group.Key.Shift, plain.Sum(row => row.Rounds), plain.Sum(row => row.CompleteRounds),
                         plain.Sum(row => row.Places), plain.Sum(row => row.Cleaned),
-                        group.Where(row => row.Repeats == CleaningRepeat.MakeUp).Sum(row => row.Cleaned),
+                        group.Where(row => row.Repeats is CleaningRepeat.MakeUp or CleaningRepeat.NotStarted)
+                            .Sum(row => row.Cleaned),
                         group.Where(row => row.Repeats == CleaningRepeat.CleanAgain).Sum(row => row.Cleaned));
                 }).OrderBy(row => row.FacilityName, StringComparer.Ordinal)
                     .ThenBy(row => row.ZoneName, StringComparer.Ordinal).ThenBy(row => row.Shift, StringComparer.Ordinal),

@@ -5,10 +5,14 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Trials;
 
 namespace ProteoFM.Modules.Cleaning;
 
-/// <summary>Tells people once that a round of cleaning was not finished in time. Several workers can run it at once.</summary>
+/// <summary>
+/// Tells people once that a round of cleaning was not finished in time, and makes up once for a round that nobody began.
+/// Several workers can run it at once.
+/// </summary>
 public sealed partial class CleaningDelaySweep(
     IServiceScopeFactory scopes, TimeProvider clock, ILogger<CleaningDelaySweep> logger)
 {
@@ -49,6 +53,13 @@ public sealed partial class CleaningDelaySweep(
                 }
 
                 row.NoticeAt = null;
+
+                // After the end of a trial that allows only reading, people still hear of it.
+                if (await services.GetRequiredService<TrialGate>().MayWriteAsync(token))
+                {
+                    await services.GetRequiredService<InspectionRoundMaker>().MakeUpAsync(row, now, token);
+                }
+
                 var users = await notifier.PlannersOfAsync(row.FacilityId, token);
                 users.AddRange(await ResponsibleOfAsync(context, row.RoundId, token));
                 notifier.NotifyAboutRound(

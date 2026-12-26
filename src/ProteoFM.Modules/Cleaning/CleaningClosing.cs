@@ -29,7 +29,7 @@ public sealed class CleaningClosing(ProteoDbContext context, InspectionRoundMake
             return;
         }
 
-        if (cleaning.Repeats != CleaningRepeat.MakeUp)
+        if (cleaning.Repeats is not (CleaningRepeat.MakeUp or CleaningRepeat.NotStarted))
         {
             var program = await context.InspectionPrograms.SingleAsync(row => row.Id == round.ProgramId, cancellationToken);
             maker.Repeat(program, cleaning, leftOut, CleaningRepeat.MakeUp, userId, now);

@@ -56,7 +56,7 @@ public sealed record CleaningCheckItem(
 
 /// <param name="NextCheckpointId">The first place that is not settled. Empty when the round is over.</param>
 /// <param name="Check">What the supervisor said.</param>
-/// <param name="MakeUpRoundId">The round that makes up for the places that were left out.</param>
+/// <param name="MakeUpRoundId">The round that makes up for the places that were left out, or for the whole round when nobody began it in time.</param>
 /// <param name="AgainRoundId">The round that cleans places again after the check.</param>
 /// <param name="CanCheck">Whether the reader plans work there, did not clean in the round, and nobody has checked it.</param>
 public sealed record CleaningRoundDetails(
