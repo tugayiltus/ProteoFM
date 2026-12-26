@@ -100,7 +100,7 @@ test('on a phone an uncertain place asks for another measurement, and nothing is
   await expect(place.getByText('Still open')).toBeVisible();
   expect(await timesAsked(page)).toBe(0);
   await place.getByRole('button', { name: 'Confirm my place' }).click();
-  await expect(place.getByText('Not certain')).toBeVisible();
+  await expect(place.getByText('Not certain', { exact: true })).toBeVisible();
   await expect(place.getByText('Your place is not certain. Measure again or ask for a review.')).toBeVisible();
   await expect(place.getByRole('button', { name: 'Measure again' })).toBeVisible();
   expect(await timesAsked(page)).toBe(1);

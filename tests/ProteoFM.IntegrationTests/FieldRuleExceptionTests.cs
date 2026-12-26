@@ -56,6 +56,7 @@ public sealed class FieldRuleExceptionTests(DatabaseFixture database) : FieldRul
     {
         await RuleAsync(Reading(First, "Start"));
         var planner = await SignInAsync("planner", Role.Planner);
+        await Organization.GrantAsync(planner.Member, Organization.FacilityId, Role.Technician);
         var own = await SaveWorkAsync(("assignment", new { assigneeId = planner.Member }));
         var later = await GivenWorkAsync();
 
@@ -75,6 +76,7 @@ public sealed class FieldRuleExceptionTests(DatabaseFixture database) : FieldRul
     {
         await RuleAsync(Reading(First, "Start"));
         var planner = await SignInAsync("planner", Role.Planner);
+        await Organization.GrantAsync(planner.Member, Organization.FacilityId, Role.Technician);
         var own = await SaveWorkAsync(("assignment", new { assigneeId = planner.Member }));
         var other = await OtherTypeAsync();
 
@@ -115,8 +117,8 @@ public sealed class FieldRuleExceptionTests(DatabaseFixture database) : FieldRul
         await RuleAsync(Reading(First, "Start"));
         var work = await GivenWorkAsync();
         Assert.Equal(HttpStatusCode.OK, (await ReleaseAsync(Admin, work, First)).Status);
-        await AssignAsync(work, null);
         var colleague = await SignInAsync("colleague", Role.Technician);
+        await AssignAsync(work, assignee: null, await CreateTeamAsync(colleague.Member));
 
         var seen = Assert.Single((await colleague.Client.ReadAsync(ConditionsOf(work))).EnumerateArray());
 

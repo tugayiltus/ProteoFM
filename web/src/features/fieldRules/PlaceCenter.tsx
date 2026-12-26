@@ -6,7 +6,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, unwrap } from '../../api/client';
+import { api, ApiError, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
 import { EditDialog } from '../../shell/EditDialog';
@@ -24,6 +24,7 @@ const ADDRESSES = {
   Facility: '/api/v1/orgs/{orgId}/locations/{id}/center',
   Asset: '/api/v1/orgs/{orgId}/assets/{id}/center',
 } as const;
+const BAD_REQUEST = 400;
 const LARGEST_LATITUDE = 90;
 const LARGEST_LONGITUDE = 180;
 /** About one decimeter. No device knows its place better. */
@@ -44,21 +45,29 @@ function CenterDialog({ target, id, center, onRefresh, onClose }: Place & { cent
   });
   const { watch, requireReadable } = useNumberEntries();
   const save = useMutation({
-    mutationFn: async (body: { version: number; latitude: number; longitude: number }) => {
+    mutationFn: async () => {
       requireReadable();
+      if (latitude === null || longitude === null) {
+        const absent = Object.entries({ latitude, longitude }).filter(([, value]) => value === null);
+        throw new ApiError(BAD_REQUEST, 'validation.failed', Object.fromEntries(absent.map(([name]) => [name, ['required']])));
+      }
+
+      const body = { version: start.version, latitude, longitude };
       await sendOnce([orgId, target, id, 'center', body], (headers) => unwrap(api.PUT(ADDRESSES[target], { params: { path: { orgId, id } }, body, headers })));
       await onRefresh();
       onClose();
     },
   });
-  const isComplete = latitude !== null && longitude !== null;
+  const missing = (name: 'latitude' | 'longitude', value: number | null) =>
+    value === null && save.error instanceof ApiError && save.error.fields[name]?.[0] === 'required'
+      ? { status: { type: 'error' as const, message: t('fieldError.required') } } : {};
   return (
     <EditDialog
       title={t('fieldRules.setCenter')}
       error={save.error}
       isUnsaved={!save.isPending && (latitude !== start.latitude || longitude !== start.longitude)}
       isSaving={save.isPending}
-      {...(isComplete && { onSave: () => save.mutate({ version: start.version, latitude, longitude }) })}
+      onSave={() => save.mutate()}
       onReload={() => void onRefresh()}
       onClose={onClose}
     >
@@ -68,12 +77,12 @@ function CenterDialog({ target, id, center, onRefresh, onClose }: Place & { cent
         <NumberInput
           label={t('fieldRules.latitude')} value={latitude} min={-LARGEST_LATITUDE} max={LARGEST_LATITUDE} step={null} isRequired
           onChange={(value) => setValues((current) => ({ ...current, latitude: value }))}
-          onEntryErrorChange={watch('latitude')}
+          onEntryErrorChange={watch('latitude')} {...missing('latitude', latitude)}
         />
         <NumberInput
           label={t('fieldRules.longitude')} value={longitude} min={-LARGEST_LONGITUDE} max={LARGEST_LONGITUDE} step={null} isRequired
           onChange={(value) => setValues((current) => ({ ...current, longitude: value }))}
-          onEntryErrorChange={watch('longitude')}
+          onEntryErrorChange={watch('longitude')} {...missing('longitude', longitude)}
         />
       </HStack>
       <HStack>

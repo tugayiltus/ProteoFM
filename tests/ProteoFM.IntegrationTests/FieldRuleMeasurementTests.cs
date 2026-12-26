@@ -63,7 +63,7 @@ public sealed class FieldRuleMeasurementTests(DatabaseFixture database) : FieldR
     [Fact]
     public async Task EveryConditionHasItsOwnFollowUp()
     {
-        var work = await MeasuredWorkAsync(Limited(First), Limited(Second));
+        var work = await MeasuredWorkAsync(Limited(First, "Inlet"), Limited(Second, "Outlet"));
 
         await MeasureAsync(work, 9);
         await MeasureAsync(work, 9, condition: Second);
@@ -71,11 +71,12 @@ public sealed class FieldRuleMeasurementTests(DatabaseFixture database) : FieldR
         Assert.Equal(2L, await Organization.ExecuteAsync(FollowUps, work));
     }
 
-    private static object Limited(Guid id) => new
+    private static object Limited(Guid id, string subject = "Pump") => new
     {
         id,
         stage = "HandIn",
         kind = "FinalMeasurement",
+        subject,
         quantity = "Pressure",
         unit = "Bar",
         least = 1,

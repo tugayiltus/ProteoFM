@@ -132,7 +132,7 @@ test('a picture with the camera counts, and the page says that its source is not
   expect(getUserMedia).not.toHaveBeenCalled();
   await user.click(picture.getByRole('button', { name: 'Open the camera' }));
   const video = await picture.findByLabelText('What the camera shows');
-  expect(picture.getByRole('button', { name: 'Take the picture' })).toBeDisabled();
+  expect(picture.getByRole('button', { name: 'Take the picture' })).toHaveAttribute('aria-disabled', 'true');
   fireEvent.loadedMetadata(video);
   await user.click(picture.getByRole('button', { name: 'Take the picture' }));
   expect(await picture.findByText('Fulfilled')).toBeInTheDocument();
@@ -151,7 +151,7 @@ test('a camera that is opened again takes no picture before it shows something',
   expect(picture.getByRole('button', { name: 'Take the picture' })).toBeEnabled();
   await user.click(picture.getByRole('button', { name: 'Close the camera' }));
   await user.click(picture.getByRole('button', { name: 'Open the camera' }));
-  expect(await picture.findByRole('button', { name: 'Take the picture' })).toBeDisabled();
+  expect(await picture.findByRole('button', { name: 'Take the picture' })).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('a picture whose proof was not saved is sent again without a second upload', async () => {

@@ -102,6 +102,7 @@ public sealed class FieldRulePlaceTests(DatabaseFixture database) : FieldRuleTes
         await SetCenterAsync();
         await RuleAsync(PlaceAt("Start"));
         var planner = await SignInAsync("planner", Role.Planner);
+        await Organization.GrantAsync(planner.Member, Organization.FacilityId, Role.Technician);
         var own = await SaveWorkAsync(("assignment", new { assigneeId = planner.Member }));
         var mine = PlaceOf(await MeasureAsync(own, 295, 20, planner.Client)).GetProperty("id").GetGuid();
         var other = await GivenWorkAsync();
@@ -184,13 +185,14 @@ public sealed class FieldRulePlaceTests(DatabaseFixture database) : FieldRuleTes
     {
         var work = await PlacedWorkAsync();
         await MeasureAsync(work, 450);
+        Assert.Equal("Outside", TextOf(PlaceOf(await Admin.GetAsync(ConditionsOf(work))), "outcome"));
         var viewer = await SignInAsync("colleague", Role.Technician);
+        await AssignAsync(work, assignee: null, await CreateTeamAsync(viewer.Member));
 
         var seen = Assert.Single((await viewer.Client.ReadAsync(ConditionsOf(work))).EnumerateArray());
 
         Assert.Equal(JsonValueKind.Null, seen.GetProperty("place").ValueKind);
         Assert.Equal("field_rule.place_required", TextOf(seen, "refusal"));
-        Assert.Equal("Outside", TextOf(PlaceOf(await Admin.GetAsync(ConditionsOf(work))), "outcome"));
     }
 
     [Fact]

@@ -58,7 +58,7 @@ test('the work types lead to their rules, which stand stage by stage', async () 
   expect(within(screen.getByRole('list', { name: 'Hand-in' })).getByText('Picture with the camera')).toBeInTheDocument();
   expect(screen.getAllByText('Nothing is asked for.')).toHaveLength(2);
   expect(await screen.findByText('Version 1 counts for new work.')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Publish the rules' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Publish the rules' })).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('a new condition goes into the draft and counts after it is published', async () => {
@@ -145,7 +145,7 @@ test('a rule that contradicts a category cannot be published, and the page names
   await openApp(PAGE, rulesServer({}, published));
   expect(await screen.findByText('1 thing has to be corrected before the rules can be published.')).toBeInTheDocument();
   expect(within(screen.getByRole('list', { name: 'Hand-in' })).getByText(/^The category Water takes any photo/)).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Publish the rules' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Publish the rules' })).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('a contradiction that appears while the page is open stops the publishing', async () => {
@@ -227,6 +227,11 @@ test('a refused position changes nothing, and the center can be typed', async ()
   await user.click(dialog.getByRole('button', { name: 'Use my position' }));
   await expectAlert('The browser may not use the place.');
   expect(dialog.getByRole('spinbutton', { name: /^Latitude/ })).toHaveValue('');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectAlert('Check the marked fields.');
+  expect(dialog.getByRole('spinbutton', { name: /^Latitude/ })).toBeInvalid();
+  expect(dialog.getByRole('spinbutton', { name: /^Longitude/ })).toBeInvalid();
+  expect(server.sent(`PUT ${CENTER}`)).toEqual([]);
   await user.type(dialog.getByRole('spinbutton', { name: /^Latitude/ }), '-10.5');
   await user.type(dialog.getByRole('spinbutton', { name: /^Longitude/ }), '20');
   await user.click(dialog.getByRole('button', { name: 'Save' }));

@@ -20,7 +20,7 @@ export async function openDevice(wanted: MediaStreamConstraints): Promise<MediaS
   try {
     return await navigator.mediaDevices.getUserMedia(wanted);
   } catch (error) {
-    throw new DeviceError(error instanceof Error && error.name === REFUSED ? 'denied' : 'missing', { cause: error });
+    throw new DeviceError(error instanceof DOMException && error.name === REFUSED ? 'denied' : 'missing', { cause: error });
   }
 }
 
