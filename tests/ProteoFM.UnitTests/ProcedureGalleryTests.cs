@@ -67,10 +67,11 @@ public sealed class ProcedureGalleryTests
     {
         var text = Gallery.Get(code).Texts[language];
 
-        Assert.Empty(ProcedurePublishing.FindFaults(text.Procedure.Definition, FileKinds.Storable, out var json));
+        Assert.Empty(ProcedurePublishing.FindFaults(
+            text.Procedure.Definition, FileKinds.Storable, KnownReferences.None, out var json));
         Assert.NotNull(json);
         Assert.True(ProcedurePublishing.TryPublish(
-            Guid.NewGuid(), 1, ProcedureJson.Read(json), FileKinds.Storable, out _, out _));
+            Guid.NewGuid(), 1, ProcedureJson.Read(json), FileKinds.Storable, KnownReferences.None, out _, out _));
         Assert.InRange(text.Title.Length, 1, LongestTitle);
         Assert.InRange(text.Description.Length, 1, LongestDescription);
     }
