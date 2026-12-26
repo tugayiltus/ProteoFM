@@ -1,8 +1,5 @@
-import { List, ListItem } from '@astryxdesign/core/List';
-import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { Selector } from '@astryxdesign/core/Selector';
-import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
@@ -10,32 +7,16 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { EditDialog } from '../../shell/EditDialog';
-import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useForm } from '../../shell/useForm';
-import { assetEntry, oneOf, placeName, useOrgId, type Entry } from '../assets/assets';
-import { FormAnswers } from '../requestCatalog/FormAnswers';
+import { oneOf, useOrgId, type Entry } from '../assets/assets';
 import { WorkTypePicker } from '../workCatalog/CatalogPickers';
 import { PRIORITIES, typeName } from '../workCatalog/workCatalog';
 import { TargetFields } from '../workOrders/TargetFields';
 import { useTarget } from '../workOrders/useTarget';
-import { useWorkOrder } from '../workOrders/workOrders';
-import { Photos } from './Photos';
+import { RequestFacts } from './RequestFacts';
 import { useRefreshApprovals, type ApprovalItem } from './approvals';
 
-/** The form of the request. The list only says that there is one. */
-function SentForm({ id }: { id: string }) {
-  const { t } = useTranslation();
-  const { data, error } = useWorkOrder(id);
-  return (
-    <>
-      <ProblemBanner error={error} />
-      {!data && !error && <Spinner label={t('common.loading')} />}
-      {data?.form && <FormAnswers fields={data.form.fields} />}
-    </>
-  );
-}
-
-/** Everything that a decision needs, and the decision itself: approve with a target, or reject with a reason. */
+/** The last decision, after every approval step: approve with a target, or reject with a reason. */
 export function DecisionDialog({ item, onClose }: { item: ApprovalItem; onClose: () => void }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
@@ -85,22 +66,7 @@ export function DecisionDialog({ item, onClose }: { item: ApprovalItem; onClose:
       onReload={() => void refresh()}
       onClose={onClose}
     >
-      <Text>{item.description}</Text>
-      <MetadataList>
-        <MetadataListItem label={t('requests.place')}>{placeName(item.place)}</MetadataListItem>
-        {item.asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, item.asset).label}</MetadataListItem>}
-        <MetadataListItem label={t('requests.category')}>{item.categoryName}</MetadataListItem>
-        <MetadataListItem label={t('approvals.requester')}>{item.requesterName}</MetadataListItem>
-      </MetadataList>
-      {item.hasForm && <SentForm id={item.id} />}
-      {item.files.length > 0 && <Photos files={item.files} />}
-      {item.similar.length > 0 && (
-        <List header={<Text weight="semibold">{t('approvals.similar')}</Text>} aria-label={t('approvals.similar')} density="compact">
-          {item.similar.map(({ id, number, title, status }) => (
-            <ListItem key={id} label={title} description={`${number} · ${t(`workStatus.${status}`)}`} />
-          ))}
-        </List>
-      )}
+      <RequestFacts item={item} />
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
           <RadioList {...form.field('decision')} label={t('approvals.decision')} orientation="horizontal">
@@ -133,6 +99,7 @@ export function DecisionDialog({ item, onClose }: { item: ApprovalItem; onClose:
             }}
             status={form.field('workTypeId').status}
           />
+          {item.route && <Text type="supporting" color="secondary">{t('approvals.ruleTarget')}</Text>}
           <TargetFields target={target} field={form.field} site={item.facilityId} />
         </VStack>
       )}

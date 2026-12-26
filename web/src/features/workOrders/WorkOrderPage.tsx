@@ -20,6 +20,7 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
+import { ApprovalSteps } from '../requests/ApprovalSteps';
 import { Photos } from '../requests/Photos';
 import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
@@ -39,10 +40,13 @@ import {
 
 const CELL_WIDTH = 140;
 
+/** The events that take something from one person to another. */
+const MOVES = ['work_order.assigned', 'request.step_passed_on'];
+
 /** Who had the work and who got it. Whoever took it out of a queue already stands beside it. */
 function Move({ item: { action, fromName, toName } }: { item: WorkOrderHistoryItem }) {
   const { t } = useTranslation();
-  if (action !== 'work_order.assigned' || (!fromName && !toName)) {
+  if (!MOVES.includes(action) || (!fromName && !toName)) {
     return null;
   }
 
@@ -143,6 +147,9 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       </SettingsGroup>
       {workOrder.form && (
         <SettingsGroup title={workOrder.form.title}><FormAnswers fields={workOrder.form.fields} /></SettingsGroup>
+      )}
+      {workOrder.steps.length > 0 && (
+        <SettingsGroup title={t('approvals.steps')}><ApprovalSteps steps={workOrder.steps} /></SettingsGroup>
       )}
       <WorkProcedure workOrder={workOrder} />
       <WorkProgress workOrder={workOrder} />

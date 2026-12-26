@@ -43,7 +43,7 @@ public sealed class WorkOrderService(
     WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences,
     ProcedureVersions versions, TimeProvider clock)
 {
-    private const int LongestEstimate = 7 * 24 * 60;
+    internal const int LongestEstimate = 7 * 24 * 60;
 
     public Task<WorkOrderDetails> CreateAsync(
         ActiveSession active, NewWorkOrder work, WriteKey? key, string collection, CancellationToken cancellationToken)

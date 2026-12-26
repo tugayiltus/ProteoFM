@@ -114,6 +114,8 @@ erDiagram
   org_work_types ||--o{ org_procedures : ""
   org_request_definition_versions ||--o{ org_request_answer_sets : ""
   org_work_orders ||--o{ org_request_answer_sets : ""
+  identity_memberships ||--o{ org_request_approval_steps : ""
+  org_work_orders ||--o{ org_request_approval_steps : ""
   org_request_categories ||--o{ org_request_categories : ""
   platform_tenants ||--o{ org_request_categories : ""
   org_request_categories ||--o{ org_request_category_teams : ""
@@ -121,6 +123,10 @@ erDiagram
   org_request_definitions ||--o{ org_request_definition_versions : ""
   org_request_categories ||--o{ org_request_definitions : ""
   platform_tenants ||--o{ org_request_definitions : ""
+  org_request_routing_rule_versions ||--o{ org_request_routes : ""
+  org_work_orders ||--o{ org_request_routes : ""
+  platform_tenants ||--o{ org_request_routing_rule_versions : ""
+  platform_tenants ||--o{ org_request_routings : ""
   org_sla_policies ||--o{ org_sla_periods : ""
   platform_tenants ||--o{ org_sla_periods : ""
   org_work_calendars ||--o{ org_sla_periods : ""
@@ -1306,6 +1312,31 @@ API: read, add. Worker: read.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.request_approval_steps
+
+The people who decide about a request before the last approval, one after the other.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `position` | integer | no |  |
+| `approver_id` | uuid | no | Who decides now. The history of the work names the people before. |
+| `allowed_minutes` | integer | yes |  |
+| `opened_at` | timestamp with time zone | yes | Since when the approver is asked. Empty while an earlier step is open. |
+| `due_at` | timestamp with time zone | yes | Starts again when the step is passed on. Empty for a step without a time. |
+| `escalated_at` | timestamp with time zone | yes | When others were told that the time has passed. |
+| `decided_at` | timestamp with time zone | yes |  |
+| `decision` | character varying(50) | yes | Ended means that the request was taken back. |
+| `reason` | character varying(1000) | yes |  |
+
+`tenant_id, approver_id` refers to `identity.memberships`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.request_categories
 
 What requests are about. A category belongs to the whole organization.
@@ -1393,6 +1424,55 @@ API: read, add, change. Worker: nothing.
 | `version` | integer | no |  |
 
 `tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.request_routes
+
+Which rule of which version decided about a request. A request that no rule fits has no row.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `work_order_id` (key) | uuid | no |  |
+| `rule_version_id` | uuid | no |  |
+| `rule_id` | uuid | no | The rule inside the version. Rules have no table of their own. |
+
+`tenant_id, rule_version_id` refers to `org.request_routing_rule_versions`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.request_routing_rule_versions
+
+Published rules. The API can only add a version, never change one.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `number` | integer | no | Counts from 1. The highest one decides about new requests. |
+| `rules` | jsonb | no |  |
+| `published_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.request_routings
+
+The draft of the rules that send requests to teams and approvers. An organization has one.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `draft` | jsonb | no | The rules that are worked on. Requests never use them. |
+| `updated_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
 

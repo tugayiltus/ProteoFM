@@ -56,12 +56,13 @@ export function useVersions(id: string, page: number) {
 }
 
 /** One published version. It never changes, so it is read once. */
-export function useVersion(id: string, number: number) {
+export function useVersion(id: string, number: number, isNeeded = true) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: [...root(orgId), 'version', id, number],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/request-definitions/{id}/versions/{number}', { params: { path: { orgId, id, number } } })),
     staleTime: Infinity,
+    enabled: isNeeded,
   });
 }
 

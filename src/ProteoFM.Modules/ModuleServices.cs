@@ -57,6 +57,7 @@ public static class ModuleServices
         services.AddScoped<EventRecorder>();
         services.AddScoped<Notifier>();
         services.AddScoped<WorkOrderAccess>();
+        services.AddScoped<ApprovalSteps>();
         services.AddScoped<NotificationAccess>();
         services.AddScoped<IdempotencyGuard>();
         services.AddScoped<DeadLetterService>();
@@ -211,6 +212,8 @@ public static class ModuleServices
             .AddScoped<RequestDefinitionService>()
             .AddScoped<RequestCatalogService>()
             .AddScoped<RequestForms>()
+            .AddScoped<RequestRoutingService>()
+            .AddScoped<RequestRouter>()
             .AddScoped<ClosureCodeService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
@@ -228,6 +231,7 @@ public static class ModuleServices
             .AddScoped<ApprovalService>()
             .AddScoped<PlaceRules>()
             .AddScoped<WorkMeasures>()
+            .AddScoped<ApprovalStepReader>()
             .AddScoped<WorkOrderReader>()
             .AddScoped<DashboardService>()
             .AddScoped<ActivityService>()
@@ -318,6 +322,7 @@ public static class ModuleServices
             .AddScoped<PersonDirectory>()
             .AddScoped<AssignmentRules>()
             .AddScoped<WorkMeasures>()
+            .AddScoped<ApprovalStepReader>()
             .AddScoped<WorkOrderReader>()
             .AddScoped<RequestForms>()
             .AddScoped<ProcedureVersions>()

@@ -1012,6 +1012,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/approvers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListApprovers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/summary": {
         parameters: {
             query?: never;
@@ -2420,6 +2436,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/request-routing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetRequestRouting"];
+        put: operations["SaveRequestRouting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/request-routing/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublishRequestRouting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/request-routing/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewRequestRouting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/request-routing/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListRequestRoutingVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/request-routing/versions/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetRequestRoutingVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/request-catalog": {
         parameters: {
             query?: never;
@@ -3118,6 +3214,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["CancelMyRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/approval-steps/{stepId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApproveStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/approval-steps/{stepId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RejectStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/approval-steps/{stepId}/pass-on": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PassStepOn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4182,6 +4326,8 @@ export interface components {
             message: null | string;
             internalNote: null | string;
         };
+        /** @enum {unknown} */
+        ApprovalDecision: "Approved" | "Rejected" | "Ended" | null;
         ApprovalItem: {
             /** Format: uuid */
             id: string;
@@ -4204,6 +4350,47 @@ export interface components {
             similar: components["schemas"]["SimilarWork"][];
             /** Format: int32 */
             version: number;
+            form: null | components["schemas"]["RequestForm"];
+            route: null | components["schemas"]["ApprovalRoute"];
+            steps: components["schemas"]["ApprovalStepItem"][];
+        };
+        ApprovalRoute: {
+            /** Format: int32 */
+            number: number;
+            /** Format: uuid */
+            ruleId: string;
+            ruleName: string;
+            target: components["schemas"]["Assignment"];
+            /** Format: int32 */
+            estimateMinutes: null | number;
+        };
+        ApprovalStepItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            position: number;
+            /** Format: uuid */
+            approverId: string;
+            approverName: string;
+            isMine: boolean;
+            mayDecide: boolean;
+            /** Format: date-time */
+            openedAt: null | string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            decision: null | components["schemas"]["ApprovalDecision"];
+            reason: null | string;
+            transfers: components["schemas"]["ApprovalStepTransfer"][];
+        };
+        ApprovalStepTransfer: {
+            fromName: null | string;
+            toName: null | string;
+            actorName: null | string;
+            /** Format: date-time */
+            passedOnAt: string;
+            reason: string;
         };
         ApproveLinkRequest: {
             email: string;
@@ -5548,7 +5735,7 @@ export interface components {
             readAt: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "ApprovalRequested";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -5782,6 +5969,11 @@ export interface components {
         };
         PageOfPublishedProcedureItem: {
             items: components["schemas"]["PublishedProcedureItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfPublishedRoutingItem: {
+            items: components["schemas"]["PublishedRoutingItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -6689,6 +6881,23 @@ export interface components {
             /** Format: date-time */
             publishedAt: string;
         };
+        PublishedRouting: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            number: number;
+            /** Format: date-time */
+            publishedAt: string;
+            rules: components["schemas"]["RoutingRule"][];
+        };
+        PublishedRoutingItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            number: number;
+            /** Format: date-time */
+            publishedAt: string;
+        };
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
@@ -6898,6 +7107,18 @@ export interface components {
             kind: components["schemas"]["LocationKind"];
             path: string[];
         };
+        RequestRoutingChange: {
+            rules: components["schemas"]["RoutingRule"][];
+            /** Format: int32 */
+            version: number;
+        };
+        RequestRoutingDraft: {
+            rules: components["schemas"]["RoutingRule"][];
+            /** Format: int32 */
+            publishedNumber: null | number;
+            /** Format: int32 */
+            version: number;
+        };
         ResetPasswordRequest: {
             organization: string;
             /** Format: uuid */
@@ -6911,6 +7132,64 @@ export interface components {
             /** Format: int32 */
             version: number;
             grants: components["schemas"]["Grant"][];
+        };
+        RoutingAnswer: {
+            /** Format: uuid */
+            fieldId: string;
+            /** Format: uuid */
+            optionId?: null | string;
+            yes?: null | boolean;
+        };
+        RoutingApprover: {
+            /** Format: uuid */
+            approverId: string;
+            /** Format: int32 */
+            allowedMinutes?: null | number;
+        };
+        RoutingConditions: {
+            /** Format: uuid */
+            facilityId?: null | string;
+            /** Format: uuid */
+            categoryId?: null | string;
+            /** Format: uuid */
+            definitionId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+            /** Format: uuid */
+            departmentId?: null | string;
+            answers?: null | components["schemas"]["RoutingAnswer"][];
+        };
+        RoutingPreview: {
+            rule: null | components["schemas"]["RoutingRule"];
+        };
+        RoutingResult: {
+            target: components["schemas"]["Assignment"];
+            /** Format: int32 */
+            estimateMinutes?: null | number;
+            approvers?: null | components["schemas"]["RoutingApprover"][];
+        };
+        RoutingRule: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            order: number;
+            conditions: components["schemas"]["RoutingConditions"];
+            result: components["schemas"]["RoutingResult"];
+        };
+        RoutingSample: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            categoryId: string;
+            /** Format: int32 */
+            number?: null | number;
+            /** Format: uuid */
+            definitionId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+            departmentIds?: null | string[];
+            answers?: null | components["schemas"]["RequestAnswer"][];
         };
         SampleItem: {
             kind: components["schemas"]["SampleKind"];
@@ -6992,6 +7271,18 @@ export interface components {
             responseMinutes: null | number;
             /** Format: int32 */
             resolutionMinutes: number;
+        };
+        StepApproval: {
+            /** Format: int32 */
+            version: number;
+            reason: null | string;
+        };
+        StepTransfer: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            approverId: string;
+            reason: string;
         };
         /** Format: binary */
         Stream: string;
@@ -7194,6 +7485,7 @@ export interface components {
             form: null | components["schemas"]["RequestForm"];
             sla: null | components["schemas"]["SlaSummary"];
             escalations: components["schemas"]["EscalationItem"][];
+            steps: components["schemas"]["ApprovalStepItem"][];
             template: null | components["schemas"]["NamedReference"];
             procedure: null | components["schemas"]["BoundProcedure"];
             canBindProcedure: boolean;
@@ -8947,6 +9239,8 @@ export interface operations {
                 facilityId?: string;
                 categoryId?: string;
                 createdBefore?: string;
+                departmentId?: string;
+                waitingForMe?: boolean;
                 page?: number;
                 pageSize?: number;
             };
@@ -9019,6 +9313,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOrderState"];
+                };
+            };
+        };
+    };
+    ListApprovers: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPersonItem"];
                 };
             };
         };
@@ -11789,6 +12110,154 @@ export interface operations {
             };
         };
     };
+    GetRequestRouting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestRoutingDraft"];
+                };
+            };
+        };
+    };
+    SaveRequestRouting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestRoutingChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestRoutingDraft"];
+                };
+            };
+        };
+    };
+    PublishRequestRouting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestRoutingDraft"];
+                };
+            };
+        };
+    };
+    PreviewRequestRouting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutingSample"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutingPreview"];
+                };
+            };
+        };
+    };
+    ListRequestRoutingVersions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPublishedRoutingItem"];
+                };
+            };
+        };
+    };
+    GetRequestRoutingVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedRouting"];
+                };
+            };
+        };
+    };
     GetRequestCatalog: {
         parameters: {
             query?: {
@@ -13278,6 +13747,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalRequest"];
+                };
+            };
+        };
+    };
+    ApproveStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                stepId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepApproval"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderState"];
+                };
+            };
+        };
+    };
+    RejectStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                stepId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Rejection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderState"];
+                };
+            };
+        };
+    };
+    PassStepOn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                stepId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepTransfer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderState"];
                 };
             };
         };

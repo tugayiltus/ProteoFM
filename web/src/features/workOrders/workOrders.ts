@@ -34,6 +34,7 @@ export type Shown = (typeof SHOWN)[number];
 /** The texts of the actions that the history of work and the list of activities name. */
 const ACTIONS = {
   'request.created': 'requested', 'request.approved': 'approved', 'request.rejected': 'rejected', 'request.cancelled': 'withdrawn',
+  'request.step_approved': 'stepApproved', 'request.step_passed_on': 'stepPassedOn', 'request.step_escalated': 'stepEscalated',
   'work_order.created': 'entered', 'work_order.updated': 'updated', 'work_order.cancelled': 'cancelled',
   'work_order.assigned': 'assigned', 'work_order.claimed': 'claimed',
   'work_order.viewed': 'viewed', 'work_order.started': 'started', 'work_order.held': 'held',
