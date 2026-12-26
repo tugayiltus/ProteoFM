@@ -163,12 +163,7 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
     [Fact]
     public async Task WorkAfterAClosedFollowUpStaysHidden()
     {
-        var (program, category, _, _) = await EndedHiddenWorkAsync();
-        await UseWorkTypesAsync(false);
-        await CleanAsync(await StartCleaningAsync(program), 0, isClean: false);
-        Assert.Equal(1L, await CountAsync("work_orders"));
-        await UseWorkTypesAsync(true);
-        Api.Clock.Advance(TimeSpan.FromMinutes(5));
+        var (program, category, _) = await ReportWithoutWorkAsync();
 
         var round = await StartCleaningAsync(program);
         await CleanAsync(round, 0, isClean: false);
@@ -182,12 +177,29 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
     {
         var (_, category, _, later) = await EndedHiddenWorkAsync();
 
-        var made = await Admin.PostAsync($"findings/{later}/create-order", new { });
+        await AssertHiddenAsync(await OrderAsync(later), category);
+    }
 
-        Assert.True(made.Status == HttpStatusCode.OK, $"order: {made.Status} {made.Body}");
-        var work = (Guid)(await Organization.ExecuteAsync(
-            "SELECT corrective_work_order_id FROM org.findings WHERE id = $1", later))!;
-        await AssertHiddenAsync(work, category);
+    /// <summary>The finding was reported while the matter went on. What closes after that does not change what it is about.</summary>
+    [Fact]
+    public async Task WorkThatAPlannerMakesStaysHiddenAfterTheEarlierFindingsClosed()
+    {
+        var (_, category, waiting) = await ReportWithoutWorkAsync();
+
+        await AssertHiddenAsync(await OrderAsync(waiting), category);
+    }
+
+    [Fact]
+    public async Task WorkForAnOldFindingTakesTheCategoryOfItsOwnMatter()
+    {
+        var (program, category, _, later) = await EndedHiddenWorkAsync();
+        var round = await StartCleaningAsync(program);
+        await CleanAsync(round, 0, isClean: false);
+        var newer = WorkOf(await Walker.ReadAsync($"{CleaningRounds}/{IdOf(round)}"))!.Value;
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = NULL WHERE id = $1", newer);
+        await EndAsync(newer);
+
+        await AssertHiddenAsync(await OrderAsync(later), category);
     }
 
     /// <summary>Every finding of the hidden matter was verified. What is reported after that is another matter.</summary>
@@ -286,6 +298,33 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
         await EndAsync(work);
         Api.Clock.Advance(TimeSpan.FromMinutes(5));
         return (program, category, first, later);
+    }
+
+    /// <summary>
+    /// One more report of the hidden matter while no type of work was in use, so its finding has no work. After that the earlier
+    /// findings were closed.
+    /// </summary>
+    private async Task<(Guid Program, Guid Category, Guid Waiting)> ReportWithoutWorkAsync()
+    {
+        var (program, category, first, later) = await EndedHiddenWorkAsync();
+        await UseWorkTypesAsync(false);
+        var waiting = await FindingOfAsync(await CleanAsync(await StartCleaningAsync(program), 0, isClean: false));
+        Assert.Equal(1L, await CountAsync("work_orders"));
+        await UseWorkTypesAsync(true);
+        await CloseByHandAsync(first);
+        await CloseByHandAsync(later);
+        Api.Clock.Advance(TimeSpan.FromMinutes(5));
+        return (program, category, waiting);
+    }
+
+    /// <summary>Makes the work of a finding by hand.</summary>
+    /// <returns>The work.</returns>
+    private async Task<Guid> OrderAsync(Guid finding)
+    {
+        var made = await Admin.PostAsync($"findings/{finding}/create-order", new { });
+        Assert.True(made.Status == HttpStatusCode.OK, $"order: {made.Status} {made.Body}");
+        return (Guid)(await Organization.ExecuteAsync(
+            "SELECT corrective_work_order_id FROM org.findings WHERE id = $1", finding))!;
     }
 
     /// <summary>Neither the planner nor the administrator is in the team of the category.</summary>

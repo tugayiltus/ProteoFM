@@ -74,6 +74,9 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         ["corrective work of a finding"] = new(
             "org.work_orders", NewFinding("corrective_work_order_id"),
             "fk_findings_work_orders_tenant_id_facility_id_corrective_work_"),
+        ["origin of a finding of cleaning"] = new(
+            "org.work_orders", NewFinding("origin_work_order_id"),
+            "fk_findings_work_orders_tenant_id_facility_id_origin_work_orde"),
         ["main work of dependent work"] = new(
             "org.work_orders",
             """

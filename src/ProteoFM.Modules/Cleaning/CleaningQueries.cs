@@ -49,35 +49,30 @@ internal static class CleaningQueries
     }
 
     /// <summary>
-    /// The latest follow-up work of the place of a finding, also when it has ended, while the matter goes on. The matter is over
-    /// when every finding that was reported there until the last report of that follow-up is closed.
+    /// The work whose category counts for what is reported now at a place. That is the open follow-up, or what the latest finding
+    /// of the place names that is not closed. The caller holds the program.
     /// </summary>
-    /// <returns>Null for a finding outside cleaning, for a first one, and for one that begins a new matter.</returns>
-    public static async Task<Guid?> FindEarlierWorkAsync(
-        this ProteoDbContext context, Finding finding, CancellationToken cancellationToken)
+    /// <returns>Null when a new matter begins, and while no work was ever made for this one.</returns>
+    public static async Task<Guid?> FindOriginAsync(
+        this ProteoDbContext context, Guid programId, Guid locationId, CancellationToken cancellationToken)
     {
-        if (await context.CleaningProgramOfAsync(finding.InspectionId, cancellationToken) is not { } programId)
+        var workId = await context.CleaningFollowUps
+            .Where(row => row.ProgramId == programId && row.LocationId == locationId && row.ClosedAt == null)
+            .Select(row => (Guid?)row.WorkOrderId).SingleOrDefaultAsync(cancellationToken);
+        if (workId is { } id && await context.IsWorkOpenAsync(id, cancellationToken))
         {
-            return null;
+            return id;
         }
 
-        var latest = await context.CleaningFollowUps.AsNoTracking()
-            .Where(row => row.ProgramId == programId && row.LocationId == finding.LocationId)
-            .OrderByDescending(row => row.OpenedAt).ThenByDescending(row => row.Id).FirstOrDefaultAsync(cancellationToken);
-        if (latest is null)
-        {
-            return null;
-        }
-
-        var goesOn = await (
-            from earlier in context.Findings
-            where earlier.LocationId == finding.LocationId && earlier.State != FindingState.Closed
-            join inspection in context.Inspections on earlier.InspectionId equals inspection.Id
-            where inspection.HandedInAt <= latest.ReportedAt
+        return await (
+            from finding in context.Findings
+            where finding.LocationId == locationId && finding.State != FindingState.Closed
+                && (finding.CorrectiveWorkOrderId != null || finding.OriginWorkOrderId != null)
+            join inspection in context.Inspections on finding.InspectionId equals inspection.Id
             join checkpoint in context.InspectionRoundCheckpoints on inspection.RoundCheckpointId equals checkpoint.Id
             join round in context.InspectionRounds on checkpoint.RoundId equals round.Id
             where round.ProgramId == programId
-            select earlier.Id).AnyAsync(cancellationToken);
-        return goesOn ? latest.WorkOrderId : null;
+            orderby finding.CreatedAt descending, finding.Id descending
+            select finding.CorrectiveWorkOrderId ?? finding.OriginWorkOrderId).FirstOrDefaultAsync(cancellationToken);
     }
 }

@@ -98,7 +98,7 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
             .Select(asset => (Guid?)asset.Id).SingleOrDefaultAsync(cancellationToken);
 
         // The work about the same matter gives the category, so that what was hidden stays hidden.
-        var originId = finding.WorkOrderId ?? await context.FindEarlierWorkAsync(finding, cancellationToken);
+        var originId = finding.WorkOrderId ?? finding.OriginWorkOrderId;
         var origin = await context.WorkOrders.AsNoTracking()
             .SingleOrDefaultAsync(work => work.Id == originId, cancellationToken);
         await context.ShareCategoryAsync(origin?.CategoryId, cancellationToken);

@@ -49,6 +49,10 @@ internal sealed class FindingConfiguration : IEntityTypeConfiguration<Finding>
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.WorkOrderId })
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.OriginWorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(row => new { row.TenantId, row.CorrectiveWorkOrderId }).IsUnique();
         builder.HasOne<WorkOrder>().WithMany()
             .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.CorrectiveWorkOrderId })

@@ -32,6 +32,13 @@ public sealed class CleaningFollowUps(ProteoDbContext context, CorrectiveWork co
         var present = await context.CleaningFollowUps.SingleOrDefaultAsync(
             row => row.ProgramId == programId && row.LocationId == locationId && row.ClosedAt == null, cancellationToken);
 
+        // Stored now, also when no work can be made, because the earlier findings may close before somebody makes it.
+        var originId = await context.FindOriginAsync(programId, locationId, cancellationToken);
+        foreach (var finding in findings)
+        {
+            finding.OriginWorkOrderId = originId;
+        }
+
         // Never before the last report, so that the times of a row stay in order.
         var now = handedInAt;
         if (present is not null)
@@ -55,6 +62,12 @@ public sealed class CleaningFollowUps(ProteoDbContext context, CorrectiveWork co
         if (!await correctiveWork.TryMakeAsync(first, authorId, cancellationToken))
         {
             return;
+        }
+
+        // One work belongs to one finding. The others of this report are covered by it.
+        foreach (var other in findings.Where(finding => finding != first))
+        {
+            other.OriginWorkOrderId = first.CorrectiveWorkOrderId;
         }
 
         var row = new CleaningFollowUp
