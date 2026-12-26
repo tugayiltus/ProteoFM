@@ -2100,6 +2100,13 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("inspection_id");
 
+                    b.Property<string>("Marks")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("marks")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<string>("Note")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
@@ -2154,6 +2161,8 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.ToTable("inspection_evidence", "org", t =>
                         {
+                            t.HasCheckConstraint("ck_inspection_evidence_marks", "original_id IS NOT NULL OR marks = '[]'::jsonb");
+
                             t.HasCheckConstraint("ck_inspection_evidence_removed", "(removed_at IS NULL) = (removed_by IS NULL)");
 
                             t.HasCheckConstraint("ck_inspection_evidence_signature", "(signed_at IS NULL) = (signer_role IS NULL) AND (signed_at IS NULL) = (declaration IS NULL) AND (signed_at IS NULL) = (signed_answers_version IS NULL)");

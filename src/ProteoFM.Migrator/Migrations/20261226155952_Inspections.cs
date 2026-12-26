@@ -396,6 +396,7 @@ namespace ProteoFM.Migrator.Migrations
                     file_id = table.Column<Guid>(type: "uuid", nullable: true),
                     original_id = table.Column<Guid>(type: "uuid", nullable: true),
                     note = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    marks = table.Column<string>(type: "jsonb", nullable: false, defaultValueSql: "'[]'::jsonb"),
                     signer_role = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     declaration = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
                     signed_answers_version = table.Column<int>(type: "integer", nullable: true),
@@ -410,6 +411,7 @@ namespace ProteoFM.Migrator.Migrations
                 {
                     table.PrimaryKey("pk_inspection_evidence", x => x.id);
                     table.UniqueConstraint("ak_inspection_evidence_tenant_id_inspection_id_field_id_id", x => new { x.tenant_id, x.inspection_id, x.field_id, x.id });
+                    table.CheckConstraint("ck_inspection_evidence_marks", "original_id IS NOT NULL OR marks = '[]'::jsonb");
                     table.CheckConstraint("ck_inspection_evidence_removed", "(removed_at IS NULL) = (removed_by IS NULL)");
                     table.CheckConstraint("ck_inspection_evidence_signature", "(signed_at IS NULL) = (signer_role IS NULL) AND (signed_at IS NULL) = (declaration IS NULL) AND (signed_at IS NULL) = (signed_answers_version IS NULL)");
                     table.ForeignKey(

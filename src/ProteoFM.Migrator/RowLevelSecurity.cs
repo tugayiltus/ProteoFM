@@ -1261,7 +1261,7 @@ internal static class RowLevelSecurity
             USING (EXISTS (SELECT 1 FROM org.inspections i
                 WHERE i.tenant_id = inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status = 'Open'))
             WITH CHECK (true);
-        GRANT SELECT, INSERT, UPDATE (note, signer_role, declaration, signed_answers_version, signed_at, removed_at,
+        GRANT SELECT, INSERT, UPDATE (note, marks, signer_role, declaration, signed_answers_version, signed_at, removed_at,
             removed_by, version) ON org.inspection_evidence TO proteofm_api;
         GRANT SELECT (tenant_id, id, file_id), UPDATE (file_id) ON org.inspection_evidence TO proteofm_worker;
         """;
