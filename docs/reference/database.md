@@ -838,6 +838,7 @@ API: read, add, change. Worker: read, change.
 | `number` | integer | no | Counts the approvals of the same work or inspection from 1. |
 | `previous_id` | uuid | yes | The record of the approval before. That one and its file stay. |
 | `snapshot` | jsonb | no | Everything that the file says, as it was at the approval. It holds names of persons as evidence and never changes. |
+| `form_ids` | uuid[] | no | The inspections that the snapshot names. Who may not see all of them cannot open the file, unless they plan at the facility. |
 | `finding_ids` | uuid[] | no | The findings that the snapshot names. Who may not see all of them cannot open the file, unless they plan at the facility. |
 | `approved_by` | uuid | no | The person who closed the work or handed in the inspection. |
 | `approved_at` | timestamp with time zone | no |  |
