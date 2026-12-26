@@ -1223,4 +1223,85 @@ internal static class RowLevelSecurity
         DELETE FROM org.files WHERE purpose = 'Answer';
         ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
         """;
+
+    /// <summary>
+    /// Two bookings of one person that count never overlap. The rule needs an operator class for identifiers, which comes
+    /// with PostgreSQL in the trusted extension btree_gist. A handover is only added. The worker gives out the open work of
+    /// the sites in the automatic mode. It sees these sites of all organizations, and all other rows only inside one.
+    /// </summary>
+    public const string Workforce =
+        """
+        CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA platform;
+        ALTER TABLE org.bookings ADD CONSTRAINT ex_bookings_one_place_at_a_time
+            EXCLUDE USING gist (tenant_id WITH =, membership_id WITH =, tstzrange(starts_at, ends_at) WITH &&)
+            WHERE (released_at IS NULL);
+
+        ALTER TABLE org.shifts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.shifts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.shifts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.shift_members ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.shift_members FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.shift_members USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.absences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.absences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.absences USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.skills ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.skills FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.skills USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.workforce_profiles ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.workforce_profiles FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.workforce_profiles USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.bookings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.bookings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.bookings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.shift_handovers ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.shift_handovers FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.shift_handovers USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.assignment_policies ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.assignment_policies FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.assignment_policies USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.assignment_checks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.assignment_checks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.assignment_checks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        CREATE POLICY worker_due ON org.assignment_policies FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND mode = 'Automatic');
+
+        GRANT SELECT, INSERT, UPDATE (name, start_minute, end_minute, weekdays, is_active, version)
+            ON org.shifts TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE ON org.shift_members, org.absences TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (name, work_type_ids, is_active, version) ON org.skills TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE, UPDATE (skill_ids, work_type_ids, version)
+            ON org.workforce_profiles TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (membership_id, starts_at, ends_at, shift_id, shift_on, is_automatic, released_at,
+            version) ON org.bookings TO proteofm_api;
+        GRANT SELECT, INSERT ON org.shift_handovers TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (mode, next_run_at, version) ON org.assignment_policies TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE, UPDATE (code, checked_at)
+            ON org.assignment_checks TO proteofm_api, proteofm_worker;
+
+        GRANT SELECT ON org.shifts, org.shift_members, org.absences, org.skills, org.workforce_profiles
+            TO proteofm_worker;
+        GRANT SELECT, INSERT ON org.bookings TO proteofm_worker;
+        GRANT SELECT, UPDATE (next_run_at) ON org.assignment_policies TO proteofm_worker;
+        """;
+
+    public const string WorkforceDown = "DROP EXTENSION btree_gist;";
 }
