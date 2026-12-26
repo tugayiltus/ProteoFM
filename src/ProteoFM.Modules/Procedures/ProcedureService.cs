@@ -61,7 +61,7 @@ public sealed class ProcedureService(
                 SubSector = Clean(procedure.SubSector),
                 AssetCategoryId = procedure.AssetCategoryId,
                 WorkTypeId = procedure.WorkTypeId,
-                Draft = Write(Empty),
+                Draft = WriteDraft(Empty, out _),
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(row);
@@ -103,6 +103,14 @@ public sealed class ProcedureService(
         }, ItemOfAsync, cancellationToken);
     }
 
+    /// <summary>Refuses a person who may not write the library, before anybody reads what was sent.</summary>
+    public Task RequireWriterAsync(ActiveSession active, CancellationToken cancellationToken) =>
+        access.ExecuteAsync(active, Permission.ManageCategories, _ => Task.FromResult(true), cancellationToken);
+
+    /// <summary>Refuses a person who may not read the library, before anybody reads what was sent.</summary>
+    public Task RequireReaderAsync(ActiveSession active, CancellationToken cancellationToken) =>
+        ReadAsync(active, (_, _) => Task.FromResult(true), cancellationToken);
+
     public Task<ProcedureDraft> GetDraftAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
         access.ExecuteAsync(
             active, Permission.ManageCategories,
@@ -115,15 +123,15 @@ public sealed class ProcedureService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(change);
-        var draft = Write(change.Definition);
+        ImmutableArray<ProcedureFault> faults = [];
         return WriteAsync(active, key, collection, VersionConflict, async token =>
         {
             var row = await FindOpenAsync(id, change.Version, token);
-            row.Draft = draft;
+            row.Draft = WriteDraft(change.Definition, out faults);
             row.Version++;
             events.Audit("procedure.draft_saved", Subject, id, active.UserId);
             return row;
-        }, (row, _) => Task.FromResult(DraftOf(row)), cancellationToken);
+        }, (row, _) => Task.FromResult(new ProcedureDraft(change.Definition, faults, row.Version)), cancellationToken);
     }
 
     /// <summary>Makes the next version from the draft. The draft stays and can be changed for the version after it.</summary>
@@ -150,7 +158,7 @@ public sealed class ProcedureService(
                 Number = published.Number,
                 Title = row.Title,
                 Description = row.Description,
-                Definition = Write(published.Procedure.Definition),
+                Definition = ProcedureJson.Write(published.Procedure),
                 PublishedAt = clock.GetUtcNow(),
             });
 
@@ -161,7 +169,10 @@ public sealed class ProcedureService(
         }, ItemOfAsync, cancellationToken);
     }
 
-    /// <summary>Starts a new procedure. It takes the fields and the marks over and has no link to its source.</summary>
+    /// <summary>
+    /// Starts a new procedure. It takes the fields and the marks over, except a mark that is not in use any more. It has no
+    /// link to its source.
+    /// </summary>
     public Task<ProcedureItem> CopyAsync(
         ActiveSession active, Guid id, ProcedureCopy copy, WriteKey? key, string collection,
         CancellationToken cancellationToken)
@@ -184,8 +195,12 @@ public sealed class ProcedureService(
                 Description = source.Description,
                 Sector = source.Sector,
                 SubSector = source.SubSector,
-                AssetCategoryId = source.AssetCategoryId,
-                WorkTypeId = source.WorkTypeId,
+                AssetCategoryId = await context.AssetCategories
+                    .Where(category => category.Id == source.AssetCategoryId && category.IsActive)
+                    .Select(category => (Guid?)category.Id).SingleOrDefaultAsync(token),
+                WorkTypeId = await context.WorkTypes
+                    .Where(type => type.Id == source.WorkTypeId && type.IsActive)
+                    .Select(type => (Guid?)type.Id).SingleOrDefaultAsync(token),
                 Draft = definition,
                 CreatedAt = clock.GetUtcNow(),
             };
@@ -282,9 +297,12 @@ public sealed class ProcedureService(
 
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
-    private static string Write(ProcedureDefinition definition)
+    /// <param name="definition">The draft.</param>
+    /// <param name="faults">What keeps it from being published.</param>
+    private static string WriteDraft(ProcedureDefinition definition, out ImmutableArray<ProcedureFault> faults)
     {
-        if (ProcedureJson.TryWrite(definition, out var json, out var faults))
+        faults = ProcedurePublishing.FindFaults(definition, FileKinds.Storable, out var json);
+        if (json is not null)
         {
             return json;
         }
@@ -299,8 +317,8 @@ public sealed class ProcedureService(
     private static ProcedureDraft DraftOf(Procedure row)
     {
         var definition = ProcedureJson.Read(row.Draft);
-        ProcedurePublishing.TryPublish(row.Id, 1, definition, FileKinds.Storable, out _, out var faults);
-        return new ProcedureDraft(definition, faults, row.Version);
+        return new ProcedureDraft(
+            definition, ProcedurePublishing.FindFaults(definition, FileKinds.Storable, out _), row.Version);
     }
 
     private static ImmutableArray<ProcedureAnswer> AnswersOf(ProcedurePreview preview)
@@ -325,6 +343,11 @@ public sealed class ProcedureService(
     private IQueryable<Procedure> Narrow(IQueryable<Procedure> rows, ProcedureFilter filter)
     {
         var subSector = Clean(filter.SubSector);
+        if (!FieldChecks.CanBeStored(subSector))
+        {
+            throw FieldChecks.NotSupported("subSector");
+        }
+
         rows = rows.Where(row =>
             (filter.IsActive == null || row.IsActive == filter.IsActive)
             && (filter.Sector == null || row.Sector == filter.Sector)

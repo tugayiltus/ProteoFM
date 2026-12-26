@@ -53,6 +53,7 @@ public static class ProcedureJson
         ProcedureFaultKind.ConditionTooLarge,
         ProcedureFaultKind.TooManySections,
         ProcedureFaultKind.TooManyFields,
+        ProcedureFaultKind.TooManyOptions,
     ];
 
     /// <param name="definition">A draft, or a definition without faults.</param>
@@ -61,16 +62,24 @@ public static class ProcedureJson
     public static bool TryWrite(
         ProcedureDefinition definition,
         [NotNullWhen(true)] out string? json,
+        out ImmutableArray<ProcedureFault> faults) =>
+        TryWrite(definition, ProcedureCheck.FindFaults(definition), out json, out faults);
+
+    /// <summary>For a caller that has the faults of <see cref="ProcedureCheck"/> already.</summary>
+    internal static bool TryWrite(
+        ProcedureDefinition definition,
+        ImmutableArray<ProcedureFault> found,
+        [NotNullWhen(true)] out string? json,
         out ImmutableArray<ProcedureFault> faults)
     {
         json = null;
-        faults = [.. ProcedureCheck.FindFaults(definition).Where(fault => StorageFaults.Contains(fault.Kind))];
+        faults = [.. found.Where(fault => StorageFaults.Contains(fault.Kind))];
         if (!faults.IsEmpty)
         {
             return false;
         }
 
-        var text = JsonSerializer.Serialize(new StoredDefinition(Format, definition.Sections), Options);
+        var text = Serialize(definition);
         if (text.Length > ProcedureLimits.LongestDefinition)
         {
             faults = [new ProcedureFault(ProcedureFaultKind.TooLarge)];
@@ -79,6 +88,13 @@ public static class ProcedureJson
 
         json = text;
         return true;
+    }
+
+    /// <summary>Needs no check, because there is no such object with a fault.</summary>
+    public static string Write(CheckedProcedure procedure)
+    {
+        ArgumentNullException.ThrowIfNull(procedure);
+        return Serialize(procedure.Definition);
     }
 
     /// <exception cref="JsonException">The text is too long, is not of this format, or holds something unknown.</exception>
@@ -127,6 +143,9 @@ public static class ProcedureJson
             throw new JsonException("A field, a condition or an answer has no type.", exception);
         }
     }
+
+    private static string Serialize(ProcedureDefinition definition) =>
+        JsonSerializer.Serialize(new StoredDefinition(Format, definition.Sections), Options);
 
     private static bool HasKnownFormat(JsonElement root) =>
         root.ValueKind == JsonValueKind.Object

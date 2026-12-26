@@ -1,6 +1,7 @@
 using System.Net.Mime;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Locations;
 using ProteoFM.Modules.Organizations;
@@ -20,7 +21,8 @@ internal static class ProcedureEndpoints
         group.MapPut("/{id:guid}", UpdateAsync).WithName("UpdateProcedure");
         group.MapGet("/{id:guid}/draft", GetDraftAsync).WithName("GetProcedureDraft");
         group.MapPut("/{id:guid}/draft", SaveDraftAsync).WithName("SaveProcedureDraft")
-            .Accepts<ProcedureDraftChange>(MediaTypeNames.Application.Json);
+            .Accepts<ProcedureDraftChange>(MediaTypeNames.Application.Json)
+            .WithMetadata(new RequestSizeLimitAttribute(ProcedureLimits.LargestDraftRequest));
         group.MapPost("/{id:guid}/draft/preview", PreviewDraftAsync).WithName("PreviewProcedureDraft")
             .Accepts<ProcedurePreview>(MediaTypeNames.Application.Json);
         group.MapPost("/{id:guid}/publish", PublishAsync).WithName("PublishProcedure");
@@ -73,6 +75,7 @@ internal static class ProcedureEndpoints
     private static async Task<Ok<ProcedureDraft>> SaveDraftAsync(
         Guid id, HttpContext http, ProcedureService procedures, CancellationToken cancellationToken)
     {
+        await procedures.RequireWriterAsync(http.GetSession(), cancellationToken);
         var change = await ReadBodyAsync<ProcedureDraftChange>(http.Request, cancellationToken);
         return TypedResults.Ok(await procedures.SaveDraftAsync(
             http.GetSession(), id, change, WriteKeys.Read(http.Request, $"SaveProcedureDraft:{id}", change),
@@ -80,10 +83,12 @@ internal static class ProcedureEndpoints
     }
 
     private static async Task<Ok<ProcedureEvaluation>> PreviewDraftAsync(
-        Guid id, HttpContext http, ProcedureService procedures, CancellationToken cancellationToken) =>
-        TypedResults.Ok(await procedures.PreviewDraftAsync(
-            http.GetSession(), id, await ReadBodyAsync<ProcedurePreview>(http.Request, cancellationToken),
-            cancellationToken));
+        Guid id, HttpContext http, ProcedureService procedures, CancellationToken cancellationToken)
+    {
+        await procedures.RequireWriterAsync(http.GetSession(), cancellationToken);
+        var preview = await ReadBodyAsync<ProcedurePreview>(http.Request, cancellationToken);
+        return TypedResults.Ok(await procedures.PreviewDraftAsync(http.GetSession(), id, preview, cancellationToken));
+    }
 
     private static async Task<Ok<ProcedureItem>> PublishAsync(
         Guid id, VersionBody body, HttpContext http, ProcedureService procedures, CancellationToken cancellationToken) =>
@@ -123,10 +128,13 @@ internal static class ProcedureEndpoints
         TypedResults.Ok(await procedures.GetVersionAsync(http.GetSession(), id, number, cancellationToken));
 
     private static async Task<Ok<ProcedureEvaluation>> PreviewVersionAsync(
-        Guid id, int number, HttpContext http, ProcedureService procedures, CancellationToken cancellationToken) =>
-        TypedResults.Ok(await procedures.PreviewVersionAsync(
-            http.GetSession(), id, number, await ReadBodyAsync<ProcedurePreview>(http.Request, cancellationToken),
-            cancellationToken));
+        Guid id, int number, HttpContext http, ProcedureService procedures, CancellationToken cancellationToken)
+    {
+        await procedures.RequireReaderAsync(http.GetSession(), cancellationToken);
+        var preview = await ReadBodyAsync<ProcedurePreview>(http.Request, cancellationToken);
+        return TypedResults.Ok(await procedures.PreviewVersionAsync(
+            http.GetSession(), id, number, preview, cancellationToken));
+    }
 
     /// <summary>
     /// Reads a body with a definition or answers. The binding of the framework drops unknown properties, and it breaks off

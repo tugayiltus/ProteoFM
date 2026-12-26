@@ -23,13 +23,38 @@ public static class ProcedurePublishing
         [NotNullWhen(true)] out ProcedureVersion? version,
         out ImmutableArray<ProcedureFault> faults)
     {
-        ArgumentNullException.ThrowIfNull(storedContentTypes);
         CheckedProcedure.TryCreate(definition, out var procedure, out var ownFaults);
-        ProcedureJson.TryWrite(definition, out _, out var storageFaults);
-        faults = [.. ownFaults.Concat(ContentTypeFaults(definition, storedContentTypes)).Concat(storageFaults).Distinct()];
+        faults = AddFaults(definition, ownFaults, storedContentTypes, out _);
         version = procedure is not null && faults.IsEmpty ? new ProcedureVersion(procedureId, number, procedure) : null;
         return version is not null;
     }
+
+    /// <summary>Says what keeps a draft from being published, and gives the text for the storage with it.</summary>
+    /// <param name="definition">The draft.</param>
+    /// <param name="storedContentTypes">The kinds of files that the storage takes.</param>
+    /// <param name="json">The text, or nothing when the draft cannot be stored at all.</param>
+    public static ImmutableArray<ProcedureFault> FindFaults(
+        ProcedureDefinition definition, IReadOnlyCollection<string> storedContentTypes, out string? json) =>
+        AddFaults(definition, ProcedureCheck.FindFaults(definition), storedContentTypes, out json);
+
+    private static ImmutableArray<ProcedureFault> AddFaults(
+        ProcedureDefinition definition, ImmutableArray<ProcedureFault> ownFaults,
+        IReadOnlyCollection<string> storedContentTypes, out string? json)
+    {
+        ArgumentNullException.ThrowIfNull(storedContentTypes);
+        ProcedureJson.TryWrite(definition, ownFaults, out json, out var storageFaults);
+        return
+        [
+            .. ownFaults.Concat(ContentTypeFaults(definition, storedContentTypes)).Concat(PictureFaults(definition))
+                .Concat(storageFaults).Distinct(),
+        ];
+    }
+
+    private static IEnumerable<ProcedureFault> PictureFaults(ProcedureDefinition definition) =>
+        definition.Sections.Present()
+            .SelectMany(section => section.Fields.Present())
+            .OfType<PictureField>()
+            .Select(field => new ProcedureFault(ProcedureFaultKind.PictureNotStored, field.Id));
 
     private static IEnumerable<ProcedureFault> ContentTypeFaults(
         ProcedureDefinition definition, IReadOnlyCollection<string> storedContentTypes) =>
