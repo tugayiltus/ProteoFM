@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
 import { ADA, BORA, MEMBERS } from '../../../test/members';
@@ -115,6 +116,46 @@ test('a newer version of somebody else keeps what was typed', async () => {
   await app.user.click(dialog.getByRole('button', { name: 'Go on editing' }));
   expect(screen.getByRole('textbox', { name: /^Name of the rule/ })).toHaveValue(`${WATER_RULE.name} and heat`);
   expect(api.sent(SAVE)).toHaveLength(1);
+});
+
+test('a second change is saved although somebody has published the first one', async () => {
+  const api = server();
+  const app = await openApp(PAGE, api);
+  const rule = await choose(app, WATER_RULE.name);
+  const name = rule.getByRole('textbox', { name: /^Name of the rule/ });
+  await app.user.type(name, ' one');
+  await press(app, 'Save');
+  expect(await screen.findByText('The rules are saved. They count once they are published.')).toBeInTheDocument();
+  const [first] = api.sent(SAVE) as { rules: Rules }[];
+  const published = { ...DRAFT_RULES, rules: first?.rules ?? [], version: 9, publishedNumber: 3 };
+  api.on({
+    [SAVE]: (body) => ((body as { version: number }).version === 9 ? { ...published, ...(body as object), version: 10 } : problem(409, 'version.conflict')),
+    [`GET ${ROUTING}`]: () => published,
+  });
+  await app.user.type(name, ' two');
+  await press(app, 'Save');
+  await waitFor(() => expect(api.sent(SAVE).at(-1)).toMatchObject({ version: 9, rules: [{}, { name: `${WATER_RULE.name} one two` }, {}] }));
+  expect(await screen.findByText('The rules are saved. They count once they are published.')).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('the estimated time and the time of an approver can be taken away again', async () => {
+  const api = server();
+  const app = await openApp(PAGE, api);
+  const rule = await choose(app, POWER_RULE.name);
+  await app.user.clear(rule.getByRole('spinbutton', { name: /^Estimated time/ }));
+  await app.user.tab();
+  await app.user.clear(rule.getByRole('spinbutton', { name: new RegExp(ADA.displayName) }));
+  await app.user.tab();
+  await press(app, 'Save');
+  await waitFor(() => expect(api.sent(SAVE)).toMatchObject([{
+    rules: [{ result: { estimateMinutes: null, approvers: [{ allowedMinutes: null }, { allowedMinutes: null }] } }, {}, {}],
+  }]));
+});
+
+test('a list of names that cannot be read is told', async () => {
+  await openApp(PAGE, server({ [`GET /orgs/${NORTH.id}/teams`]: () => problem(403, 'unknown') }));
+  await expectAlert('The request has failed. Try again.');
 });
 
 test('a published version is only read', async () => {

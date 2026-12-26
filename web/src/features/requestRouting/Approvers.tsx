@@ -71,6 +71,7 @@ export function Approvers({ approvers, people, site, status, onChange }: Props) 
           value={allowedMinutes ?? null}
           min={1}
           isIntegerOnly
+          hasClear
           onChange={(next) => onChange(approvers.map((approver) => (approver.approverId === id ? { ...approver, allowedMinutes: next } : approver)))}
         />
       ))}

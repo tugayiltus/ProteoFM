@@ -1433,7 +1433,9 @@
     "stepReason": "Begründung: {{reason}}",
     "passedOn": "{{time}}: {{actor}} hat den Schritt von {{from}} an {{to}} weitergegeben. Begründung: {{reason}}",
     "noRight": "{{name}} darf nicht mehr entscheiden. Geben Sie den Schritt weiter.",
-    "notYourStep": "Dieser Schritt wartet auf {{name}}. Sie können ihn nur weitergeben.",
+    "notYourStep": "Dieser Schritt wartet auf {{name}}, und seine Zeit ist abgelaufen. Sie können ihn weitergeben.",
+    "stepWaits": "Dieser Schritt wartet auf {{name}}. Andere können ihn erst weitergeben, wenn seine Zeit abgelaufen ist oder {{name}} nicht mehr entscheiden darf.",
+    "saved": "Die Entscheidung über „{{name}}“ ist gespeichert.",
     "passOn": "Weitergeben",
     "newApprover": "Neue genehmigende Person",
     "newApproverHelp": "Hier stehen nur Personen, die über diese Anfrage entscheiden dürfen.",
@@ -2783,7 +2785,7 @@
       "answers": "Diese Antworten passen nicht zum veröffentlichten Formular der Leistung.",
       "target": "Diese Person, dieses Team oder diese Abteilung kann solche Arbeit nicht übernehmen.",
       "estimateMinutes": "Diese geschätzte Zeit ist nicht möglich.",
-      "approvers": "Prüfen Sie die Genehmigenden: Jede Person darf einmal vorkommen, muss über solche Anfragen entscheiden dürfen und braucht eine mögliche Zeit."
+      "approvers": "Prüfen Sie die Genehmigenden: höchstens {{most}} Personen, jede einmal. Jede muss über solche Anfragen entscheiden dürfen und braucht eine mögliche Zeit."
     },
     "sample": "Eine Anfrage zum Ausprobieren",
     "previewHelp": "Hier wird nichts gesendet oder geändert.",

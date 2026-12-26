@@ -14,8 +14,10 @@ export function useRoutingEditor(start: RoutingDraft) {
   const [rules, setRules] = useState(() => inOrder(start.rules));
   /** The rules of somebody else that keep the own ones from being saved. */
   const [theirs, setTheirs] = useState<RoutingDraft | null>(null);
-  /** What was sent last. The server can have it although its answer was lost. */
+  /** What was sent without a clear answer. The server can have it. */
   const sent = useRef<string | null>(null);
+  /** Whether a rule was changed while the publication was on its way. */
+  const isChanged = useRef(false);
   const isUnsaved = textOf(rules) !== textOf(saved.rules);
 
   const put = (next: RoutingDraft) => {
@@ -26,7 +28,10 @@ export function useRoutingEditor(start: RoutingDraft) {
 
   const save = useMutation({
     mutationFn: async (version: number) => {
+      const mine = textOf(rules);
       const known = textOf(saved.rules);
+      const before = sent.current;
+      sent.current = mine;
       const send = async (from: number, isLastTry: boolean): Promise<RoutingDraft | null> => {
         try {
           return await changes.save(from, rules);
@@ -38,12 +43,12 @@ export function useRoutingEditor(start: RoutingDraft) {
           const found = await read();
           const foundText = textOf(found.rules);
           // The answer to the last try was lost, but the rules have arrived.
-          if (foundText === textOf(rules) || foundText === sent.current) {
+          if (foundText === mine) {
             return found;
           }
 
-          // Only the version has moved, because somebody has published the same rules.
-          if (foundText === known && !isLastTry) {
+          // Only the version has moved: somebody has published the same rules, or an earlier try of this page has arrived.
+          if ((foundText === known || foundText === before) && !isLastTry) {
             return send(found.version, true);
           }
 
@@ -52,7 +57,7 @@ export function useRoutingEditor(start: RoutingDraft) {
         }
       };
       const next = await send(version, false);
-      sent.current = textOf(rules);
+      sent.current = null;
       if (next) {
         setSaved(next);
         setTheirs(null);
@@ -64,13 +69,25 @@ export function useRoutingEditor(start: RoutingDraft) {
   });
   const publish = useMutation({
     mutationFn: async () => {
+      isChanged.current = false;
       try {
-        put(await changes.publish(saved.version));
+        const next = await changes.publish(saved.version);
+        if (isChanged.current) {
+          setSaved(next);
+        } else {
+          put(next);
+        }
+
         await changes.refresh();
         return true;
       } catch (error) {
         if (isConflict(error)) {
-          put(await read());
+          const found = await read();
+          if (isChanged.current) {
+            setTheirs(found);
+          } else {
+            put(found);
+          }
         }
 
         throw error;
@@ -87,6 +104,7 @@ export function useRoutingEditor(start: RoutingDraft) {
         publish.reset();
       }
 
+      isChanged.current = true;
       setRules(next);
     },
     isUnsaved,
@@ -106,7 +124,12 @@ export function useRoutingEditor(start: RoutingDraft) {
     error: save.error ?? publish.error,
     theirs,
     keepEditing: () => setTheirs(null),
-    overwrite: () => theirs && save.mutate(theirs.version),
+    overwrite: () => {
+      if (theirs) {
+        publish.reset();
+        save.mutate(theirs.version);
+      }
+    },
     takeTheirs: () => theirs && put(theirs),
   };
 }

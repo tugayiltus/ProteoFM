@@ -146,15 +146,15 @@ internal static class IsolationSeed
         routing AS (
             INSERT INTO org.request_routings (tenant_id, id, draft, updated_at, version)
             VALUES ($1, gen_random_uuid(), '[]', now(), 1)),
-        rules AS (
+        routing_rules AS (
             INSERT INTO org.request_routing_rule_versions (tenant_id, id, number, rules, published_at)
             VALUES ($1, gen_random_uuid(), 1, '[]', now()) RETURNING id),
         route AS (
             INSERT INTO org.request_routes (tenant_id, work_order_id, rule_version_id, rule_id)
-            SELECT $1, work.id, rules.id, gen_random_uuid() FROM work, rules),
+            SELECT $1, work.id, routing_rules.id, gen_random_uuid() FROM work, routing_rules),
         step AS (
             INSERT INTO org.request_approval_steps (tenant_id, id, work_order_id, position, approver_id, opened_at, due_at)
-            SELECT $1, gen_random_uuid(), id, 1, {Member}, now(), '2099-01-01Z' FROM work),
+            SELECT $1, gen_random_uuid(), id, 1, {{Member}}, now(), '2099-01-01Z' FROM work),
         period AS (
             INSERT INTO org.sla_periods (tenant_id, id, work_order_id, policy_id, calendar_id, started_at, is_reopened,
                 priority, paused_time, next_escalation_at)

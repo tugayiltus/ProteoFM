@@ -1433,7 +1433,9 @@
     "stepReason": "Reason: {{reason}}",
     "passedOn": "{{time}}: {{actor}} passed the step on from {{from}} to {{to}}. Reason: {{reason}}",
     "noRight": "{{name}} may no longer decide. Pass the step on.",
-    "notYourStep": "This step waits for {{name}}. You can only pass it on.",
+    "notYourStep": "This step waits for {{name}}, and its time has passed. You can pass it on.",
+    "stepWaits": "This step waits for {{name}}. Others can pass it on only when its time has passed or when {{name}} can no longer decide.",
+    "saved": "The decision on “{{name}}” is saved.",
     "passOn": "Pass on",
     "newApprover": "New approver",
     "newApproverHelp": "Only people who may decide on this request stand here.",
@@ -2783,7 +2785,7 @@
       "answers": "These answers do not fit the published form of the service.",
       "target": "This person, team or department cannot take such work.",
       "estimateMinutes": "This estimated time is not possible.",
-      "approvers": "Check the approvers: each may stand here once, has to be allowed to decide on such requests, and needs a possible time."
+      "approvers": "Check the approvers: at most {{most}} people, each once. Each has to be allowed to decide on such requests, and needs a possible time."
     },
     "sample": "A request to try",
     "previewHelp": "Nothing is sent or changed here.",

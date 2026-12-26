@@ -17,7 +17,13 @@ import { RequestFacts } from './RequestFacts';
 import { useRefreshApprovals, type ApprovalItem } from './approvals';
 
 /** The last decision, after every approval step: approve with a target, or reject with a reason. */
-export function DecisionDialog({ item, onClose }: { item: ApprovalItem; onClose: () => void }) {
+export function DecisionDialog({ item, onDone, onReload, onClose }: {
+  item: ApprovalItem;
+  onDone: () => void;
+  /** Reads the request again and leaves what was typed. */
+  onReload: () => void;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const refresh = useRefreshApprovals();
@@ -49,7 +55,7 @@ export function DecisionDialog({ item, onClose }: { item: ApprovalItem; onClose:
           },
         })));
       await refresh();
-      onClose();
+      onDone();
     },
   });
   const isRejection = form.values.decision === 'reject';
@@ -63,7 +69,11 @@ export function DecisionDialog({ item, onClose }: { item: ApprovalItem; onClose:
       isSaving={form.isPending}
       saveLabel={t(isRejection ? 'approvals.reject' : 'approvals.approve')}
       form={formId}
-      onReload={() => void refresh()}
+      onReload={() => {
+        form.reset();
+        onReload();
+      }}
+      isKept
       onClose={onClose}
     >
       <RequestFacts item={item} />

@@ -1433,7 +1433,9 @@
     "stepReason": "Gerekçe: {{reason}}",
     "passedOn": "{{time}}: {{actor}}, adımı {{from}} kişisinden {{to}} kişisine aktardı. Gerekçe: {{reason}}",
     "noRight": "{{name}} artık karar veremiyor. Adımı başkasına aktarın.",
-    "notYourStep": "Bu adım {{name}} kişisini bekliyor. Yalnızca başkasına aktarabilirsiniz.",
+    "notYourStep": "Bu adım {{name}} kişisini bekliyor ve süresi doldu. Başkasına aktarabilirsiniz.",
+    "stepWaits": "Bu adım {{name}} kişisini bekliyor. Başkaları onu ancak süresi dolunca veya {{name}} artık karar veremiyorsa aktarabilir.",
+    "saved": "“{{name}}” için karar kaydedildi.",
     "passOn": "Başkasına aktar",
     "newApprover": "Yeni onaylayan",
     "newApproverHelp": "Burada yalnızca bu talebe karar verebilen kişiler var.",
@@ -2783,7 +2785,7 @@
       "answers": "Bu yanıtlar hizmetin yayımlanan formuna uymuyor.",
       "target": "Bu kişi, ekip veya departman böyle bir işi alamaz.",
       "estimateMinutes": "Bu tahmini süre kullanılamaz.",
-      "approvers": "Onaylayanları kontrol edin: her kişi bir kez yer alabilir, bu taleplere karar verebilmeli ve süresi geçerli olmalı."
+      "approvers": "Onaylayanları kontrol edin: en çok {{most}} kişi, her biri bir kez. Her biri bu taleplere karar verebilmeli ve süresi geçerli olmalı."
     },
     "sample": "Denenecek talep",
     "previewHelp": "Burada hiçbir şey gönderilmez veya değişmez.",

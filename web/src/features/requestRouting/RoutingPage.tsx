@@ -124,6 +124,7 @@ function RoutingEditor({ start }: { start: RoutingDraft }) {
       />
       {!editor.theirs && <ProblemBanner error={editor.error} />}
       <Unconfirmed error={editor.error} canRepeat />
+      <ProblemBanner error={names.error} />
       {editor.isSaved && <Done text={t('requestRouting.saved')} />}
       {editor.isPublished && <Done text={t('requestRouting.published', { number: editor.saved.publishedNumber })} />}
       {editor.theirs && (

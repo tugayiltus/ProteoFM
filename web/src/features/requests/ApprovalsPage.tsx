@@ -6,12 +6,14 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn } from '../../api/session';
+import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf, placeName } from '../assets/assets';
 import { fullName } from '../departments/departments';
@@ -62,15 +64,32 @@ export default function ApprovalsPage() {
   const department = address.text('department');
   const isMine = address.text('show') === MINE;
   const age = oneOf(AGES, address.text('age'));
-  const { data, error, dataUpdatedAt } = useApprovals({ search: useDebounced(address.search), site, category, department, isMine, age, page: address.page });
+  const { data, error, dataUpdatedAt, refetch } = useApprovals({ search: useDebounced(address.search), site, category, department, isMine, age, page: address.page });
   const { data: tree } = useLocationTree();
   const { data: categories } = useAllRequestCategories();
   const { data: departments } = useAllDepartments();
   const [open, setOpen] = useState<ApprovalItem | null>(null);
+  const [decided, setDecided] = useState<string | null>(null);
   const step = open && openStepOf(open);
+  // The row of a decided request is gone, and its button with it.
+  useFocusAfter(open !== null);
+  const dialog = open && {
+    item: open,
+    onDone: () => {
+      setDecided(open.title);
+      setOpen(null);
+    },
+    onReload: () => void refetch().then(({ data: found }) => setOpen(found?.items.find(({ id }) => id === open.id) ?? null)),
+    onClose: () => setOpen(null),
+  };
+  const choose = (item: ApprovalItem) => {
+    setDecided(null);
+    setOpen(item);
+  };
   const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ManageWorkOrders', id));
   return (
     <Page title={t('approvals.title')}>
+      {decided && <Done text={t('approvals.saved', { name: decided })} />}
       <ListFrame
         address={address}
         searchLabel={t('approvals.search')}
@@ -168,14 +187,14 @@ export default function ApprovalsPage() {
             {
               key: 'decide', header: t('members.actions'), width: proportional(1, { minWidth: ACTION_WIDTH }),
               renderCell: (item) => (
-                <Button label={t('approvals.decideOn', { name: item.title })} onClick={() => setOpen(item)}>{t('approvals.decide')}</Button>
+                <Button label={t('approvals.decideOn', { name: item.title })} onClick={() => choose(item)}>{t('approvals.decide')}</Button>
               ),
             },
           ]}
         />
       </ListFrame>
-      {open && step && <StepDialog key={step.id} item={open} step={step} onClose={() => setOpen(null)} />}
-      {open && !step && <DecisionDialog key={open.id} item={open} onClose={() => setOpen(null)} />}
+      {dialog && step && <StepDialog key={step.id} {...dialog} step={step} readAt={dataUpdatedAt} />}
+      {dialog && !step && <DecisionDialog key={dialog.item.id} {...dialog} />}
     </Page>
   );
 }

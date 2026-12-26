@@ -14,7 +14,7 @@ import { useFocusOnVisit } from '../requestCatalog/useFocusOnVisit';
 import { TargetFields } from '../workOrders/TargetFields';
 import { AnswerChoices } from './AnswerChoices';
 import { Approvers } from './Approvers';
-import { MAX_ANSWERS, type Rule, type RuleFaults } from './routing';
+import { MAX_ANSWERS, MAX_APPROVERS, type Rule, type RuleFaults } from './routing';
 import type { RoutingNames } from './useRoutingNames';
 import { useServiceForm } from './useServiceForm';
 
@@ -40,7 +40,7 @@ export function RuleEditor({ rule, names, faults, visit, onChange, onRemove }: P
   const { fields, error } = useServiceForm(names, conditions.definitionId ?? null);
   const setCondition = (next: Partial<Rule['conditions']>) => onChange({ ...rule, conditions: { ...conditions, ...next } });
   const setResult = (next: Partial<Rule['result']>) => onChange({ ...rule, result: { ...result, ...next } });
-  const textOf = (name: FaultName) => (name in faults ? t(`requestRouting.fault.${name}`) : null);
+  const textOf = (name: FaultName) => (name in faults ? t(`requestRouting.fault.${name}`, { most: MAX_APPROVERS }) : null);
   const statusOf = (name: FaultName) => {
     const message = textOf(name);
     return message === null ? undefined : { type: 'error' as const, message };
@@ -145,7 +145,7 @@ export function RuleEditor({ rule, names, faults, visit, onChange, onRemove }: P
           }}
         />
         <NumberInput
-          label={t('requestRouting.estimate')} value={result.estimateMinutes ?? null} min={1} isIntegerOnly
+          label={t('requestRouting.estimate')} value={result.estimateMinutes ?? null} min={1} isIntegerOnly hasClear
           onChange={(estimateMinutes) => setResult({ estimateMinutes })}
           {...status('estimateMinutes')}
         />
