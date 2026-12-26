@@ -63,13 +63,7 @@ public sealed class InspectionForms(ProteoDbContext context)
 {
     internal async Task<InspectionForm> ReadAsync(Inspection row, CancellationToken cancellationToken)
     {
-        var definition = await context.PublishedProcedures.Where(version => version.Id == row.ProcedureVersionId)
-            .Select(version => version.Definition).SingleAsync(cancellationToken);
-        if (!CheckedProcedure.TryCreate(ProcedureJson.Read(definition), out var procedure, out _))
-        {
-            throw new InvalidOperationException($"The procedure version {row.ProcedureVersionId} has faults.");
-        }
-
+        var procedure = await ReadProcedureAsync(row.ProcedureVersionId, cancellationToken);
         var revisions = context.InspectionAnswers.AsNoTracking().Where(answer => answer.InspectionId == row.Id);
         var present = await revisions
             .Where(answer => !revisions.Any(later => later.FieldId == answer.FieldId && later.Version > answer.Version))
@@ -106,6 +100,22 @@ public sealed class InspectionForms(ProteoDbContext context)
             SignaturesCount = true,
         };
         return signed.FieldsWithRefusedEvidence.Count == 0 ? signed : form;
+    }
+
+    /// <summary>Whether a form of this version would have a score when nobody answers it.</summary>
+    internal async Task<bool> HasScoreAsync(Guid versionId, CancellationToken cancellationToken)
+    {
+        var procedure = await ReadProcedureAsync(versionId, cancellationToken);
+        return InspectionResult.Of(procedure, [], ProcedureEvaluator.Evaluate(procedure, [])).Score is not null;
+    }
+
+    private async Task<CheckedProcedure> ReadProcedureAsync(Guid versionId, CancellationToken cancellationToken)
+    {
+        var definition = await context.PublishedProcedures.Where(version => version.Id == versionId)
+            .Select(version => version.Definition).SingleAsync(cancellationToken);
+        return CheckedProcedure.TryCreate(ProcedureJson.Read(definition), out var procedure, out _)
+            ? procedure
+            : throw new InvalidOperationException($"The procedure version {versionId} has faults.");
     }
 
     /// <summary>The newest file that counts answers the question.</summary>

@@ -32,6 +32,9 @@ public sealed class Inspection : ITenantOwned
     /// </summary>
     public Guid? WorkOrderId { get; init; }
 
+    /// <summary>The stop of a round that opened it. It then stands alone, with the place and the person of the stop.</summary>
+    public Guid? RoundCheckpointId { get; init; }
+
     public Guid? LocationId { get; set; }
 
     public Guid? AssetId { get; set; }

@@ -70,5 +70,9 @@ public sealed record InspectionResult(
             critical.ToImmutable(), critical.Count > 0);
     }
 
+    /// <returns>Null when nothing counts.</returns>
+    internal static decimal? MeanOf(IReadOnlyCollection<decimal> scores) =>
+        scores.Count == 0 ? null : Round(scores.Average());
+
     private static decimal Round(decimal value) => decimal.Round(value, Digits, MidpointRounding.AwayFromZero);
 }

@@ -74,15 +74,10 @@ public sealed class InspectionReader(
     /// <summary>All inspections of the facilities that a person plans for, and elsewhere those that they fill.</summary>
     internal IQueryable<Inspection> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
-        var seen = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) ?? throw InspectionRefusals.Forbidden();
-        var planned = AccessRules.ScopeOf(grants, Permission.ManageWorkOrders);
-        var plansAll = planned is { IsWholeOrganization: true };
-        var plannedIds = planned?.FacilityIds ?? [];
-        var seesAll = seen.IsWholeOrganization;
-        var seenIds = seen.FacilityIds ?? [];
-        var mine = MembershipsOf(userId);
-        return context.Inspections.Where(row => plansAll || plannedIds.Contains(row.FacilityId)
-            || ((seesAll || seenIds.Contains(row.FacilityId))
+        var seen = InspectionSight.Of(grants);
+        var mine = context.MembershipsOf(userId);
+        return context.Inspections.Where(row => seen.PlansAll || seen.PlannedIds.Contains(row.FacilityId)
+            || ((seen.SeesAll || seen.SeenIds.Contains(row.FacilityId))
                 && (mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
                     work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId)))));
     }
@@ -90,7 +85,7 @@ public sealed class InspectionReader(
     /// <summary>Those that name the person, and those of work that is assigned to them now.</summary>
     internal IQueryable<Inspection> FilledBy(Guid userId)
     {
-        var mine = MembershipsOf(userId);
+        var mine = context.MembershipsOf(userId);
         return context.Inspections.Where(row => mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
             work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId)));
     }
@@ -140,6 +135,9 @@ public sealed class InspectionReader(
         var versions = await context.PublishedProcedures.Where(version => versionIds.Contains(version.Id))
             .Select(version => new { version.Id, Bound = new BoundProcedure(version.ProcedureId, version.Number, version.Title) })
             .ToDictionaryAsync(version => version.Id, version => version.Bound, cancellationToken);
+        var checkpointIds = rows.Select(row => row.RoundCheckpointId).OfType<Guid>().ToList();
+        var rounds = await context.InspectionRoundCheckpoints.Where(row => checkpointIds.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, row => row.RoundId, cancellationToken);
         var facilityIds = rows.Select(row => row.FacilityId).ToList();
         var zones = await context.Facilities.Where(facility => facilityIds.Contains(facility.Id))
             .ToDictionaryAsync(facility => facility.Id, facility => facility.TimeZone, cancellationToken);
@@ -179,7 +177,8 @@ public sealed class InspectionReader(
                 entry.AssetId is { } assetId ? assets[assetId] : null,
                 entry.AssigneeId is { } assigneeId ? members.GetValueOrDefault(assigneeId) : null,
                 entry.DueAt, zones[entry.Row.FacilityId], entry.Row.StartedAt, entry.Row.HandedInAt,
-                entry.Row.Score, entry.Row.IsNonconforming, entry.Row.Version)),
+                entry.Row.Score, entry.Row.IsNonconforming, entry.Row.Version,
+                entry.Row.RoundCheckpointId is { } checkpointId ? rounds[checkpointId] : null)),
         ];
     }
 
@@ -244,9 +243,6 @@ public sealed class InspectionReader(
     private Task<Dictionary<Guid, string>> NamesOfAsync(Guid[] userIds, CancellationToken cancellationToken) =>
         context.MemberProfiles.Where(profile => userIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
-
-    private IQueryable<Guid> MembershipsOf(Guid userId) =>
-        context.Memberships.Where(member => member.UserId == userId).Select(member => member.Id);
 
     private Task<string?> NameOfAsync(Guid? userId, CancellationToken cancellationToken) =>
         context.MemberProfiles.Where(profile => profile.UserId == userId)

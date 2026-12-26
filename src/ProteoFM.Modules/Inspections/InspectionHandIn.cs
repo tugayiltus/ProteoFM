@@ -9,7 +9,8 @@ namespace ProteoFM.Modules.Inspections;
 
 /// <summary>Takes a filled inspection. The server alone decides whether it is complete.</summary>
 public sealed class InspectionHandIn(
-    ProteoDbContext context, InspectionWriter writer, InspectionForms forms, EventRecorder events, TimeProvider clock)
+    ProteoDbContext context, InspectionWriter writer, InspectionForms forms, InspectionRoundClosing closing,
+    EventRecorder events, TimeProvider clock)
 {
     /// <param name="version">The inspection as the person has seen it.</param>
     public Task<InspectionDetails> HandInAsync(
@@ -51,6 +52,13 @@ public sealed class InspectionHandIn(
             row.Score = result.Score;
             row.IsNonconforming = result.IsNonconforming;
             events.Audit("inspection.handed_in", Inspection.Subject, id, active.UserId);
+            if (row.RoundCheckpointId is { } checkpointId)
+            {
+                var round = await context.InspectionRounds.SingleAsync(
+                    round => context.InspectionRoundCheckpoints.Any(
+                        stop => stop.Id == checkpointId && stop.RoundId == round.Id), token);
+                await closing.CloseWhenSettledAsync(round, active.UserId, row.HandedInAt.Value, token);
+            }
         }, cancellationToken);
     }
 

@@ -11,7 +11,7 @@ public sealed class InspectionWriter(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, InspectionReader reader)
 {
     /// <summary>
-    /// Holds the work and the inspection until the change is stored, so that everything the change looks at stays as it is.
+    /// Holds the work or the round, and the inspection, until the change is stored, so that everything the change looks at stays as it is.
     /// </summary>
     internal Task<InspectionDetails> FillAsync(
         ActiveSession active, Guid id, WriteKey? key, string location, Func<Inspection, CancellationToken, Task> change,
@@ -31,14 +31,25 @@ public sealed class InspectionWriter(
         }, cancellationToken);
     }
 
-    /// <summary>The work first, as everywhere, so that two transactions never wait for each other.</summary>
+    /// <summary>The work or the round first, as everywhere, so that two transactions never wait for each other.</summary>
     internal async Task<Inspection> HoldAsync(
         ActiveSession active, IReadOnlyCollection<Grant> grants, Guid id, CancellationToken cancellationToken)
     {
-        if (await context.Inspections.Where(row => row.Id == id).Select(row => row.WorkOrderId)
-            .SingleOrDefaultAsync(cancellationToken) is { } workId)
+        var holder = await context.Inspections.Where(row => row.Id == id)
+            .Select(row => new
+            {
+                row.WorkOrderId,
+                RoundId = context.InspectionRoundCheckpoints.Where(stop => stop.Id == row.RoundCheckpointId)
+                    .Select(stop => (Guid?)stop.RoundId).SingleOrDefault(),
+            }).SingleOrDefaultAsync(cancellationToken);
+        if (holder?.WorkOrderId is { } workId)
         {
             await context.LockWorkOrderAsync(workId, cancellationToken);
+        }
+
+        if (holder?.RoundId is { } roundId)
+        {
+            await context.LockRoundAsync(roundId, cancellationToken);
         }
 
         await context.LockInspectionAsync(id, cancellationToken);

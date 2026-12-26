@@ -1,0 +1,93 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Modules.Inspections;
+
+/// <summary>Makes the rounds of a program. Whoever calls it holds the program and saves.</summary>
+public sealed class InspectionRoundMaker(ProteoDbContext context, ScheduledWork work, EventRecorder events)
+{
+    /// <summary>
+    /// Makes one round for each period that has begun. After a standstill the window of the earlier ones is over, so they show
+    /// as missed and nobody finds them as work. A program whose facility is out of use becomes inactive.
+    /// </summary>
+    internal async Task SettleAsync(InspectionProgram program, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (!await work.IsUsableAsync(new WorkPlace(program.FacilityId, null), cancellationToken))
+        {
+            program.IsActive = false;
+            program.NextAt = null;
+            program.Version++;
+            events.Audit("inspection_program.suspended", InspectionProgram.Subject, program.Id, null);
+            return;
+        }
+
+        var plan = await ReadPlanAsync(program.Id, cancellationToken);
+        foreach (var period in program.ToSchedule().After(program.LastOn).TakeWhile(period => period.At <= now))
+        {
+            var round = Make(program, plan, period.At, now, period.On, null);
+            events.Audit("inspection_round.planned", InspectionRound.Subject, round.Id, null, new { programId = program.Id });
+            program.LastOn = period.On;
+        }
+
+        program.Await();
+    }
+
+    /// <summary>A round that a person starts now. It is not a period of the program.</summary>
+    internal async Task<InspectionRound> StartAsync(
+        InspectionProgram program, Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var round = Make(program, await ReadPlanAsync(program.Id, cancellationToken), now, now, null, userId);
+        events.Audit("inspection_round.started", InspectionRound.Subject, round.Id, userId, new { programId = program.Id });
+        return round;
+    }
+
+    private InspectionRound Make(
+        InspectionProgram program, RoundPlan plan, DateTimeOffset startsAt, DateTimeOffset now, DateOnly? periodOn, Guid? userId)
+    {
+        var round = new InspectionRound
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = program.TenantId,
+            ProgramId = program.Id,
+            FacilityId = program.FacilityId,
+            TeamId = program.TeamId,
+            PeriodOn = periodOn,
+            StartsAt = startsAt,
+            DueAt = startsAt.AddMinutes(program.WindowMinutes),
+            StartedAt = userId is null ? null : now,
+            CreatedBy = userId,
+            CreatedAt = now,
+        };
+        context.Add(round);
+        context.AddRange(plan.Checkpoints.Select(checkpoint => new InspectionRoundCheckpoint
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = program.TenantId,
+            RoundId = round.Id,
+            Position = checkpoint.Position,
+            FacilityId = program.FacilityId,
+            LocationId = checkpoint.LocationId,
+            AssetId = checkpoint.AssetId,
+            ProcedureVersionId = plan.VersionIds[checkpoint.ProcedureId],
+            AssigneeId = checkpoint.AssigneeId,
+            Hint = checkpoint.Hint,
+        }));
+        return round;
+    }
+
+    private async Task<RoundPlan> ReadPlanAsync(Guid programId, CancellationToken cancellationToken)
+    {
+        var checkpoints = await context.ReadCheckpointsAsync(programId, cancellationToken);
+
+        // Only these columns: the worker has no right to read what a version says.
+        var versionIds = await context.NewestVersions([.. checkpoints.Select(row => row.ProcedureId).Distinct()])
+            .Select(version => new { version.ProcedureId, version.Id })
+            .ToDictionaryAsync(version => version.ProcedureId, version => version.Id, cancellationToken);
+        return new RoundPlan(checkpoints, versionIds);
+    }
+
+    private sealed record RoundPlan(
+        IReadOnlyList<InspectionProgramCheckpoint> Checkpoints, IReadOnlyDictionary<Guid, Guid> VersionIds);
+}

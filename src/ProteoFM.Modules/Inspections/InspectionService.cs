@@ -84,6 +84,27 @@ public sealed class InspectionService(
         }
     }
 
+    /// <summary>A checkpoint that is settled takes its open inspection along. The caller holds the round and saves.</summary>
+    internal async Task CancelForCheckpointAsync(
+        InspectionRoundCheckpoint checkpoint, Guid userId, CancellationToken cancellationToken)
+    {
+        if (await context.Inspections.Where(
+            row => row.RoundCheckpointId == checkpoint.Id && row.Status == InspectionStatus.Open)
+            .Select(row => (Guid?)row.Id).SingleOrDefaultAsync(cancellationToken) is not { } id)
+        {
+            return;
+        }
+
+        // A planner can cancel it at the same moment without the round.
+        await context.LockInspectionAsync(id, cancellationToken);
+        if (await context.Inspections.SingleAsync(row => row.Id == id, cancellationToken) is
+            { Status: InspectionStatus.Open } open)
+        {
+            Cancel(open, checkpoint.OutcomeReason!, userId);
+            open.Version++;
+        }
+    }
+
     private void Cancel(Inspection row, string reason, Guid userId)
     {
         row.Status = InspectionStatus.Cancelled;

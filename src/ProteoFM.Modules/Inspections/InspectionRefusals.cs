@@ -45,5 +45,11 @@ internal static class InspectionRefusals
 
     public static RejectedException TooManyFiles() => new(RejectionKind.Conflict, "inspection.too_many_files");
 
+    /// <summary>Nobody began the round in its window. A new one can be started by hand.</summary>
+    public static RejectedException RoundMissed() => new(RejectionKind.Conflict, "inspection_round.missed");
+
+    /// <summary>An earlier checkpoint is not settled, or this one is.</summary>
+    public static RejectedException NotNext() => new(RejectionKind.Conflict, "inspection_round.not_next");
+
     public static RejectedException Outdated() => new(RejectionKind.Conflict, "version.conflict");
 }
