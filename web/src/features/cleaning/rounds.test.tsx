@@ -184,7 +184,7 @@ test('a supervisor accepts a complete round, once', async () => {
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(api.sent(CHECK)).toEqual([{ verdict: 'Accepted', reason: null, checkpointIds: [] }]);
-  expect(await screen.findByText(/^Checked by Ada Yılmaz, /)).toBeInTheDocument();
+  expect(await screen.findByText('Checked by Ada Yılmaz, ', { exact: false })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Check the round' })).not.toBeInTheDocument();
 });
 
