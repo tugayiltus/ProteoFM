@@ -19,6 +19,10 @@ internal static class FileEndpoints
         assetFiles.MapGet("", ListAsync).WithName("ListAssetFiles");
         assetFiles.MapPost("", UploadAsync).WithName("UploadAssetFile")
             .Accepts<Stream>(EveryType);
+        var locationFiles = organization.MapGroup("/locations/{id:guid}/files");
+        locationFiles.MapGet("", ListLocationFilesAsync).WithName("ListLocationFiles");
+        locationFiles.MapPost("", UploadLocationFileAsync).WithName("UploadLocationFile")
+            .Accepts<Stream>(EveryType);
         organization.MapPost("/requests/mine/{id:guid}/files", UploadPhotoAsync).WithName("UploadRequestPhoto")
             .Accepts<Stream>(EveryType);
         var workFiles = organization.MapGroup("/work-orders/{id:guid}/files");
@@ -51,6 +55,23 @@ internal static class FileEndpoints
         var created = await files.AddToAssetAsync(
             session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadAssetFile:{id}", name),
             $"{root}/assets/{id}/files", cancellationToken);
+        return TypedResults.Created($"{root}/files/{created.Id}/content", created);
+    }
+
+    private static async Task<Ok<Page<FileItem>>> ListLocationFilesAsync(
+        Guid id, HttpContext http, FileService files, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await files.ListForLocationAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<FileItem>> UploadLocationFileAsync(
+        Guid id, string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var root = $"/api/v1/orgs/{session.TenantId}";
+        var created = await files.AddToLocationAsync(
+            session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadLocationFile:{id}", name),
+            $"{root}/locations/{id}/files", cancellationToken);
         return TypedResults.Created($"{root}/files/{created.Id}/content", created);
     }
 

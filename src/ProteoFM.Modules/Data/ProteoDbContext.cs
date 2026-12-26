@@ -79,6 +79,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<AssetLabel> AssetLabels => Set<AssetLabel>();
 
+    public DbSet<LocationLabel> LocationLabels => Set<LocationLabel>();
+
     public DbSet<StoredFile> Files => Set<StoredFile>();
 
     public DbSet<FileDeletion> FileDeletions => Set<FileDeletion>();
@@ -193,6 +195,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<StoredFile>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FileDeletion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetLabel>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<LocationLabel>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestCategory>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);

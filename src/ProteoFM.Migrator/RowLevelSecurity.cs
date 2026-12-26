@@ -287,6 +287,15 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT, UPDATE (revoked_at) ON org.asset_labels TO proteofm_api;
         """;
 
+    public const string LocationLabels =
+        """
+        ALTER TABLE org.location_labels ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.location_labels FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.location_labels
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (revoked_at) ON org.location_labels TO proteofm_api;
+        """;
+
     public const string Files =
         """
         ALTER TABLE org.files ENABLE ROW LEVEL SECURITY;

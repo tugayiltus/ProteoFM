@@ -30,7 +30,10 @@ internal static class IsolationSeed
             VALUES ($1, gen_random_uuid(), {Site}, 'T', true, now(), 1) RETURNING id),
         location AS (
             INSERT INTO org.locations (tenant_id, id, facility_id, kind, code, name, is_active, created_at, version)
-            VALUES ($1, gen_random_uuid(), {Site}, 'Area', 'L', 'L', true, now(), 1)),
+            VALUES ($1, gen_random_uuid(), {Site}, 'Area', 'L', 'L', true, now(), 1) RETURNING id),
+        location_label AS (
+            INSERT INTO org.location_labels (tenant_id, id, facility_id, location_id, code, created_at)
+            SELECT $1, gen_random_uuid(), {Site}, id, left(md5(random()::text), 10), now() FROM location),
         department_member AS (
             INSERT INTO org.department_members (tenant_id, department_id, membership_id)
             SELECT $1, id, {Member} FROM department)

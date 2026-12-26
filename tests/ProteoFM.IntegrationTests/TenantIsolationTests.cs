@@ -441,7 +441,10 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
                 FROM asset),
             label AS (
                 INSERT INTO org.asset_labels (tenant_id, id, asset_id, code, created_at)
-                SELECT $1, gen_random_uuid(), asset.id, left(md5(random()::text), 10), now() FROM asset)
+                SELECT $1, gen_random_uuid(), asset.id, left(md5(random()::text), 10), now() FROM asset),
+            site_label AS (
+                INSERT INTO org.location_labels (tenant_id, id, facility_id, code, created_at)
+                VALUES ($1, gen_random_uuid(), $2, left(md5(random()::text), 10), now()))
             INSERT INTO org.asset_attribute_values (tenant_id, asset_id, definition_id, value)
             SELECT $1, asset.id, definition.id, 'v' FROM definition, asset
             """, other.Id, other.FacilityId);
@@ -452,7 +455,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
             SELECT array[(SELECT count(*) FROM org.asset_categories),
                 (SELECT count(*) FROM org.asset_attribute_definitions),
                 (SELECT count(*) FROM org.asset_attribute_values), (SELECT count(*) FROM org.assets),
-                (SELECT count(*) FROM org.files), (SELECT count(*) FROM org.asset_labels)]
+                (SELECT count(*) FROM org.files), (SELECT count(*) FROM org.asset_labels),
+                (SELECT count(*) FROM org.location_labels)]
             """, connection);
 
         await SelectTenantAsync(connection, other.Id);
@@ -460,8 +464,8 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         await SelectTenantAsync(connection, own);
         var hidden = (long[])(await read.ExecuteScalarAsync(Token))!;
 
-        Assert.Equal([1L, 1L, 1L, 1L, 1L, 1L], seen);
-        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L], hidden);
+        Assert.Equal([1L, 1L, 1L, 1L, 1L, 1L, 1L], seen);
+        Assert.Equal([0L, 0L, 0L, 0L, 0L, 0L, 0L], hidden);
     }
 
     [Fact]
