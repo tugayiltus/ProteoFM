@@ -12,21 +12,23 @@ interface Props {
   onConfirm: () => Promise<unknown>;
   /** Whether the action is sent with `sendOnce`, so that a second try after a lost connection counts once. */
   isRepeatable?: boolean;
+  /** What the question is about. When that changes behind the open question, the question closes, and an error stays. */
+  subject?: string;
 }
 
 /** A button whose action takes something away, so that it asks first. */
-export function ConfirmButton({ label, question, onConfirm, isRepeatable = false }: Props) {
+export function ConfirmButton({ label, question, onConfirm, isRepeatable = false, subject = '' }: Props) {
   const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
-  const action = useMutation({ mutationFn: onConfirm, onSettled: () => setIsOpen(false) });
+  const [asked, setAsked] = useState<string | null>(null);
+  const action = useMutation({ mutationFn: onConfirm, onSettled: () => setAsked(null) });
   return (
     <>
       <ProblemBanner error={action.error} />
       {isRepeatable && <Unconfirmed error={action.error} />}
-      <Button label={label} variant="ghost" onClick={() => setIsOpen(true)} />
+      <Button label={label} variant="ghost" onClick={() => setAsked(subject)} />
       <AlertDialog
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
+        isOpen={asked === subject}
+        onOpenChange={() => setAsked(null)}
         title={label}
         description={question}
         actionLabel={label}

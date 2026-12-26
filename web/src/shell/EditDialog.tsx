@@ -24,16 +24,20 @@ interface Props {
   form?: string;
   /** Reads the list again after another person has changed the record. */
   onReload: () => void;
+  /** Whether the dialog stays open with its entries after that. */
+  isKept?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
 /** A dialog that changes one record and never throws a change away without a question. */
-export function EditDialog({ title, subtitle, error, isUnsaved, isSaving, saveLabel, onSave, form, onReload, onClose, children }: Props) {
+export function EditDialog({ title, subtitle, error, isUnsaved, isSaving, saveLabel, onSave, form, onReload, isKept = false, onClose, children }: Props) {
   const { t } = useTranslation();
   const reload = () => {
     onReload();
-    onClose();
+    if (!isKept) {
+      onClose();
+    }
   };
   return (
     // Escape must not throw a choice away. The purpose "required" would do that too, but it turns the form into an alert.

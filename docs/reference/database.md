@@ -100,6 +100,12 @@ erDiagram
   platform_tenants ||--o{ org_notification_preferences : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
+  org_files ||--o{ org_procedure_files : ""
+  org_procedures ||--o{ org_procedure_files : ""
+  platform_tenants ||--o{ org_procedure_files : ""
+  org_procedure_files ||--o{ org_procedure_version_files : ""
+  org_procedure_versions ||--o{ org_procedure_version_files : ""
+  platform_tenants ||--o{ org_procedure_version_files : ""
   org_procedures ||--o{ org_procedure_versions : ""
   platform_tenants ||--o{ org_procedure_versions : ""
   org_asset_categories ||--o{ org_procedures : ""
@@ -125,6 +131,9 @@ erDiagram
   platform_tenants ||--o{ org_work_order_counters : ""
   platform_tenants ||--o{ org_work_order_recurrences : ""
   org_work_orders ||--o{ org_work_order_recurrences : ""
+  org_work_order_templates ||--o{ org_work_order_template_follow_ups : ""
+  org_departments ||--o{ org_work_order_templates : ""
+  org_procedures ||--o{ org_work_order_templates : ""
   platform_tenants ||--o{ org_work_order_templates : ""
   org_work_types ||--o{ org_work_order_templates : ""
   org_assets ||--o{ org_work_orders : ""
@@ -133,9 +142,11 @@ erDiagram
   org_facilities ||--o{ org_work_orders : ""
   org_locations ||--o{ org_work_orders : ""
   identity_memberships ||--o{ org_work_orders : ""
+  org_procedure_versions ||--o{ org_work_orders : ""
   org_request_categories ||--o{ org_work_orders : ""
   identity_sample_sets ||--o{ org_work_orders : ""
   org_teams ||--o{ org_work_orders : ""
+  org_work_order_templates ||--o{ org_work_orders : ""
   org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
   platform_tenants ||--o{ org_work_types : ""
@@ -883,7 +894,7 @@ API: nothing. Worker: read, add, change, delete.
 
 ## org.files
 
-Photos and documents of assets and locations, photos of requests, and the logo of the organization. The content is in the object store.
+Photos and documents of assets and locations, photos of requests, evidence of work, files that explain a procedure, and the logo of the organization. The content is in the object store.
 
 API: read, add, delete. Worker: read, change, delete.
 
@@ -891,7 +902,7 @@ API: read, add, delete. Worker: read, change, delete.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work` or `Logo`. An organization has at most one logo. |
+| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure` or `Logo`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. |
 | `asset_id` | uuid | yes | Set exactly when the purpose is `Asset`. |
 | `name` | character varying(205) | no |  |
 | `content_type` | character varying(50) | no |  |
@@ -1177,11 +1188,48 @@ API: read, change. Worker: read, add.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.procedure_files
+
+Which files a procedure has for its draft and its versions. A copy of a procedure has rows of its own for the same files.
+
+API: read, add, delete. Worker: read, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `procedure_id` (key) | uuid | no |  |
+| `file_id` (key) | uuid | no | A file of the purpose `Procedure`. It goes with the last procedure that has it. |
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id, procedure_id` refers to `org.procedures`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.procedure_version_files
+
+Which files a published version uses. No role of the application has the right to change or delete a row, so the file stays.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `version_id` (key) | uuid | no |  |
+| `file_id` (key) | uuid | no | A file that the procedure of the version has. |
+| `procedure_id` | uuid | no |  |
+
+`tenant_id, procedure_id, file_id` refers to `org.procedure_files`.
+
+`tenant_id, procedure_id, version_id` refers to `org.procedure_versions`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.procedure_versions
 
 What was published. The application can add and read a version. No role of it has the right to change or delete one.
 
-API: read, add. Worker: nothing.
+API: read, add. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1455,6 +1503,23 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, source_id` refers to `org.work_orders`.
 
+## org.work_order_template_follow_ups
+
+Which template opens when a field of the procedure fails. The application refuses circles.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `template_id` (key) | uuid | no |  |
+| `field_id` (key) | uuid | no | A field in the definition of the procedure. A newer version can have left it out. |
+| `opens_template_id` | uuid | no | Never the template itself. |
+
+`tenant_id, opens_template_id` refers to `org.work_order_templates`.
+
+`tenant_id, template_id` refers to `org.work_order_templates`.
+
 ## org.work_order_templates
 
 What the form of new work starts with. Work that was made with a template keeps its own values.
@@ -1474,6 +1539,12 @@ API: read, add, change. Worker: nothing.
 | `is_active` | boolean | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `department_id` | uuid | yes | The queue that work of this template goes to. |
+| `procedure_id` | uuid | yes | New work gets the newest version of it. Empty for a simple template. |
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, procedure_id` refers to `org.procedures`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -1527,6 +1598,8 @@ API: read, add, change, delete. Worker: read, add, change.
 | `reminded_at` | timestamp with time zone | yes | When the reminder was handled. A new time for the reminder empties it. |
 | `recurs_from_id` | uuid | yes | The source, when a rule made this work. |
 | `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
+| `procedure_version_id` | uuid | yes | The version whose questions the work asks. It does not change when a newer one is published. |
+| `template_id` | uuid | yes | The template that filled the work last. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -1540,11 +1613,15 @@ API: read, add, change, delete. Worker: read, add, change.
 
 `tenant_id, assignee_id` refers to `identity.memberships`.
 
+`tenant_id, procedure_version_id` refers to `org.procedure_versions`.
+
 `tenant_id, category_id` refers to `org.request_categories`.
 
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
 
 `tenant_id, facility_id, team_id` refers to `org.teams`.
+
+`tenant_id, template_id` refers to `org.work_order_templates`.
 
 `tenant_id, facility_id, recurs_from_id` refers to `org.work_orders`.
 

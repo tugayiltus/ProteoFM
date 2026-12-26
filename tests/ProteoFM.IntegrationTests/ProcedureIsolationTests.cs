@@ -28,6 +28,10 @@ public sealed class ProcedureIsolationTests(DatabaseFixture database) : IAsyncLi
     [InlineData("DELETE FROM org.procedure_versions")]
     [InlineData("TRUNCATE org.procedure_versions")]
     [InlineData("DELETE FROM org.procedures")]
+    [InlineData("UPDATE org.procedure_files SET file_id = gen_random_uuid()")]
+    [InlineData("UPDATE org.procedure_version_files SET file_id = gen_random_uuid()")]
+    [InlineData("DELETE FROM org.procedure_version_files")]
+    [InlineData("TRUNCATE org.procedure_version_files")]
     [InlineData("UPDATE org.procedures SET created_at = now()")]
     public async Task NoRoleOfTheApplicationHasTheRight(string sql)
     {
@@ -59,6 +63,60 @@ public sealed class ProcedureIsolationTests(DatabaseFixture database) : IAsyncLi
             foreign!));
 
         Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, refused.SqlState);
+    }
+
+    /// <summary>The version keeps the link, and the link keeps the file.</summary>
+    [Theory]
+    [InlineData("DELETE FROM org.files WHERE purpose = 'Procedure'")]
+    [InlineData("DELETE FROM org.procedure_files")]
+    public async Task TheFileOfAVersionCannotGo(string sql)
+    {
+        foreach (var role in new[] { database.ApiConnection, database.WorkerConnection })
+        {
+            var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(role, sql));
+
+            Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, refused.SqlState);
+        }
+    }
+
+    [Fact]
+    public async Task AProcedureHasFilesOfItsOwnOrganizationOnly()
+    {
+        var foreign = await other.ExecuteAsync(
+            "SELECT id FROM org.files WHERE tenant_id = $1 AND purpose = 'Procedure'", other.Id);
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(
+            database.ApiConnection,
+            "INSERT INTO org.procedure_files (tenant_id, procedure_id, file_id) SELECT tenant_id, id, $1 FROM org.procedures",
+            foreign!));
+
+        Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, refused.SqlState);
+    }
+
+    [Fact]
+    public async Task AVersionUsesFilesOfItsOwnProcedureOnly()
+    {
+        var file = await own.ExecuteAsync(
+            "INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at, action_due_at) "
+            + "VALUES ($1, gen_random_uuid(), 'Procedure', 'F', 'application/pdf', 1, gen_random_uuid(), now(), "
+            + "'2099-01-01Z') RETURNING id", own.Id);
+        await own.ExecuteAsync(
+            "WITH second AS (INSERT INTO org.procedures (tenant_id, id, code, title, description, draft, is_active, "
+            + "created_at, version) VALUES ($1, gen_random_uuid(), 'P-2', 'P', 'D', '{}', true, now(), 1) RETURNING id) "
+            + "INSERT INTO org.procedure_files (tenant_id, procedure_id, file_id) SELECT $1, id, $2 FROM second",
+            own.Id, file!);
+
+        foreach (var procedure in new[] { "version.procedure_id", "link.procedure_id" })
+        {
+            var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(
+                database.ApiConnection,
+                "INSERT INTO org.procedure_version_files (tenant_id, version_id, procedure_id, file_id) "
+                + $"SELECT version.tenant_id, version.id, {procedure}, link.file_id "
+                + "FROM org.procedure_versions version, org.procedure_files link WHERE link.file_id = $1",
+                file!));
+
+            Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, refused.SqlState);
+        }
     }
 
     private async Task<int> RunAsync(string role, string sql, params object[] values)

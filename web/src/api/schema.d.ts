@@ -2948,6 +2948,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/procedure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderProcedure"];
+        put: operations["BindWorkOrderProcedure"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/template-difference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CompareWorkOrderTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApplyWorkOrderTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/claim": {
         parameters: {
             query?: never;
@@ -3508,6 +3556,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/procedures/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListProcedureFiles"];
+        put?: never;
+        post: operations["UploadProcedureFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DeleteProcedureFile"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/files/{id}/content": {
         parameters: {
             query?: never;
@@ -4022,6 +4102,13 @@ export interface components {
         };
         /** @enum {unknown} */
         AuthProviderKind: "Ldap" | "Oidc";
+        BoundProcedure: {
+            /** Format: uuid */
+            procedureId: string;
+            /** Format: int32 */
+            number: number;
+            title: string;
+        };
         BulkAssignment: {
             items: components["schemas"]["BulkItem"][];
             /** Format: uuid */
@@ -4305,6 +4392,20 @@ export interface components {
         };
         /** @enum {unknown} */
         FileScanState: "Waiting" | "Clean" | "Refused" | "Failed" | "Uncheckable";
+        FollowUpChoice: {
+            /** Format: uuid */
+            fieldId: string;
+            /** Format: uuid */
+            templateId: string;
+        };
+        FollowUpItem: {
+            /** Format: uuid */
+            fieldId: string;
+            /** Format: uuid */
+            templateId: string;
+            templateName: string;
+            isActive: boolean;
+        };
         Grant: {
             role: components["schemas"]["Role"];
             /** Format: uuid */
@@ -5017,6 +5118,9 @@ export interface components {
             /** Format: date-time */
             remindAt: null | string;
             assignment: null | components["schemas"]["Assignment"];
+            /** Format: uuid */
+            templateId?: null | string;
+            procedure?: null | components["schemas"]["ProcedureChoice"];
         };
         NewWorkOrderTemplate: {
             name: string;
@@ -5027,6 +5131,11 @@ export interface components {
             priority: components["schemas"]["WorkPriority"];
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: uuid */
+            departmentId?: null | string;
+            /** Format: uuid */
+            procedureId?: null | string;
+            followUps?: null | components["schemas"]["FollowUpChoice"][];
         };
         NewWorkType: {
             name: string;
@@ -5513,6 +5622,11 @@ export interface components {
             /** Format: uuid */
             fieldId: string;
         };
+        ProcedureBindingChange: {
+            /** Format: int32 */
+            version: number;
+            procedure?: null | components["schemas"]["ProcedureChoice"];
+        };
         ProcedureCategory: {
             /** Format: uuid */
             id: string;
@@ -5531,6 +5645,12 @@ export interface components {
             assetCategoryId: null | string;
             /** Format: uuid */
             workTypeId: null | string;
+        };
+        ProcedureChoice: {
+            /** Format: uuid */
+            procedureId: string;
+            /** Format: int32 */
+            number?: null | number;
         };
         ProcedureCondition: components["schemas"]["ProcedureConditionAllCondition"] | components["schemas"]["ProcedureConditionAnyCondition"] | components["schemas"]["ProcedureConditionAnsweredCondition"] | components["schemas"]["ProcedureConditionBooleanCondition"] | components["schemas"]["ProcedureConditionOptionCondition"] | components["schemas"]["ProcedureConditionNumberCondition"] | components["schemas"]["ProcedureConditionOutsideExpectedCondition"];
         ProcedureConditionAllCondition: {
@@ -5611,7 +5731,7 @@ export interface components {
             sectionId?: null | string;
         };
         /** @enum {unknown} */
-        ProcedureFaultKind: "NoFields" | "TooManySections" | "TooManyFields" | "TooManyOptions" | "TooLarge" | "NoValue" | "NoId" | "RepeatedId" | "NoText" | "TextTooLong" | "ForbiddenCharacter" | "UnknownPhase" | "NoOptions" | "WrongPrecision" | "WrongLimits" | "WrongExpectedRange" | "NoContentTypes" | "WrongContentTypes" | "ContentTypeNotStored" | "PictureNotStored" | "WrongFileSize" | "RequiredInstruction" | "ConditionTooDeep" | "ConditionTooLarge" | "EmptyCondition" | "ConditionOnUnknownField" | "ConditionOnLaterField" | "ConditionOnLaterPhase" | "ConditionLoop" | "ConditionOnUnknownOption" | "ConditionDoesNotFit" | "UnknownComparison" | "ConditionNeverHolds";
+        ProcedureFaultKind: "NoFields" | "TooManySections" | "TooManyFields" | "TooManyOptions" | "TooLarge" | "NoValue" | "NoId" | "RepeatedId" | "NoText" | "TextTooLong" | "ForbiddenCharacter" | "UnknownPhase" | "TwoResponsible" | "UnknownRole" | "WrongAddress" | "NoOptions" | "WrongPrecision" | "WrongLimits" | "WrongExpectedRange" | "NoContentTypes" | "WrongContentTypes" | "ContentTypeNotStored" | "FileNotStored" | "WrongFileKind" | "FileNotClean" | "UnknownPerson" | "UnknownAsset" | "WrongFileSize" | "RequiredInstruction" | "ConditionTooDeep" | "ConditionTooLarge" | "EmptyCondition" | "ConditionOnUnknownField" | "ConditionOnLaterField" | "ConditionOnLaterPhase" | "ConditionLoop" | "ConditionOnUnknownOption" | "ConditionDoesNotFit" | "UnknownComparison" | "ConditionNeverHolds";
         ProcedureField: components["schemas"]["ProcedureFieldTextField"] | components["schemas"]["ProcedureFieldNumberField"] | components["schemas"]["ProcedureFieldCheckboxField"] | components["schemas"]["ProcedureFieldSingleChoiceField"] | components["schemas"]["ProcedureFieldMultipleChoiceField"] | components["schemas"]["ProcedureFieldDateField"] | components["schemas"]["ProcedureFieldPhotoField"] | components["schemas"]["ProcedureFieldSignatureField"] | components["schemas"]["ProcedureFieldYesNoField"] | components["schemas"]["ProcedureFieldPictureField"] | components["schemas"]["ProcedureFieldSoundField"] | components["schemas"]["ProcedureFieldPlaceField"] | components["schemas"]["ProcedureFieldFileField"] | components["schemas"]["ProcedureFieldScoreField"] | components["schemas"]["ProcedureFieldBarcodeField"];
         ProcedureFieldBarcodeField: {
             /** @enum {string} */
@@ -5625,6 +5745,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldCheckboxField: {
             /** @enum {string} */
@@ -5638,6 +5769,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldDateField: {
             /** @enum {string} */
@@ -5651,6 +5793,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldFileField: {
             /** @enum {string} */
@@ -5667,6 +5820,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldMultipleChoiceField: {
             /** @enum {string} */
@@ -5681,6 +5845,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldNumberField: {
             /** @enum {string} */
@@ -5702,6 +5877,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldPhotoField: {
             /** @enum {string} */
@@ -5718,6 +5904,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldPictureField: {
             /** @enum {string} */
@@ -5733,6 +5930,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldPlaceField: {
             /** @enum {string} */
@@ -5746,6 +5954,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldScoreField: {
             /** @enum {string} */
@@ -5764,6 +5983,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldSignatureField: {
             /** @enum {string} */
@@ -5780,6 +6010,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldSingleChoiceField: {
             /** @enum {string} */
@@ -5794,6 +6035,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldSoundField: {
             /** @enum {string} */
@@ -5810,6 +6062,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldTextField: {
             /** @enum {string} */
@@ -5823,6 +6086,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureFieldYesNoField: {
             /** @enum {string} */
@@ -5836,6 +6110,17 @@ export interface components {
             isRequired?: boolean;
             visibleWhen?: null | components["schemas"]["ProcedureCondition"];
             requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+            /** Format: uuid */
+            responsibleId?: null | string;
+            responsibleRole?: null | components["schemas"]["Role"];
+            note?: null | string;
+            webAddress?: null | string;
+            /** Format: uuid */
+            documentId?: null | string;
+            /** Format: uuid */
+            videoId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
         };
         ProcedureItem: {
             /** Format: uuid */
@@ -5947,6 +6232,7 @@ export interface components {
             /** Format: date-time */
             publishedAt: string;
             definition: components["schemas"]["ProcedureDefinition"];
+            files: components["schemas"]["FileItem"][];
         };
         PublishedProcedureItem: {
             /** Format: int32 */
@@ -6193,6 +6479,46 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        TemplateApplication: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            templateId: string;
+            /** Format: int32 */
+            templateVersion: number;
+            /** Format: int32 */
+            procedureNumber?: null | number;
+            /** @default false */
+            isConfirmed: boolean;
+        };
+        TemplateDifference: {
+            /** Format: uuid */
+            templateId: string;
+            /** Format: int32 */
+            templateVersion: number;
+            overwrites: string[];
+            current: components["schemas"]["TemplateValues"];
+            proposed: components["schemas"]["TemplateValues"];
+            /** Format: int32 */
+            version: number;
+        };
+        TemplateProcedure: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            /** Format: int32 */
+            publishedNumber: number;
+            isActive: boolean;
+        };
+        TemplateValues: {
+            description: string;
+            /** Format: int32 */
+            estimateMinutes: null | number;
+            team: null | components["schemas"]["NamedReference"];
+            department: null | components["schemas"]["NamedReference"];
+            procedure: null | components["schemas"]["BoundProcedure"];
+        };
         TestProviderRequest: {
             sampleLogin: null | string;
         };
@@ -6327,6 +6653,9 @@ export interface components {
             files: components["schemas"]["PortalFile"][];
             sla: null | components["schemas"]["SlaSummary"];
             escalations: components["schemas"]["EscalationItem"][];
+            template: null | components["schemas"]["NamedReference"];
+            procedure: null | components["schemas"]["BoundProcedure"];
+            canBindProcedure: boolean;
             canEdit: boolean;
             canCancel: boolean;
             canAssign: boolean;
@@ -6504,6 +6833,11 @@ export interface components {
             priority: components["schemas"]["WorkPriority"];
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: uuid */
+            departmentId?: null | string;
+            /** Format: uuid */
+            procedureId?: null | string;
+            followUps?: null | components["schemas"]["FollowUpChoice"][];
         };
         WorkOrderTemplateItem: {
             /** Format: uuid */
@@ -6515,6 +6849,9 @@ export interface components {
             priority: components["schemas"]["WorkPriority"];
             /** Format: int32 */
             estimateMinutes: null | number;
+            department: null | components["schemas"]["NamedReference"];
+            procedure: null | components["schemas"]["TemplateProcedure"];
+            followUps: components["schemas"]["FollowUpItem"][];
             isActive: boolean;
             /** Format: int32 */
             version: number;
@@ -12074,6 +12411,108 @@ export interface operations {
             };
         };
     };
+    GetWorkOrderProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedProcedureDetail"];
+                };
+            };
+        };
+    };
+    BindWorkOrderProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedureBindingChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    CompareWorkOrderTemplate: {
+        parameters: {
+            query: {
+                templateId: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDifference"];
+                };
+            };
+        };
+    };
+    ApplyWorkOrderTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateApplication"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
     ClaimWorkOrder: {
         parameters: {
             query?: never;
@@ -13221,6 +13660,83 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FileItem"];
                 };
+            };
+        };
+    };
+    ListProcedureFiles: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFileItem"];
+                };
+            };
+        };
+    };
+    UploadProcedureFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    DeleteProcedureFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

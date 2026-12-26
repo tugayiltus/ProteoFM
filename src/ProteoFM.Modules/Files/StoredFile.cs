@@ -10,6 +10,9 @@ public enum FilePurpose
     Request,
     Work,
     Location,
+
+    /// <summary>Explains the work of a procedure. Which procedures have it stands in <see cref="Procedures.ProcedureFile"/>.</summary>
+    Procedure,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>

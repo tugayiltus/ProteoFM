@@ -260,6 +260,30 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | A day that is no period of the plan is not found, also the earliest and the latest day | `MaintenancePlanTests.ADayThatIsNoPeriodIsNotFound` | Written |
 | Pages: accessible, and usable on a screen of 320 px | `maintenance.spec.ts`, `screens.spec.ts` | Written |
 
+## M2, procedures bound to templates and work
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M2-T: work keeps the questions of version 1 after version 2 was published | `ProcedureBindingTests.OpenWorkKeepsItsQuestionsWhenANewVersionIsPublished` | Written, not run yet |
+| M2-T: a simple template and work without a procedure stay as they were | `ProcedureBindingTests.ASimpleTemplateAndWorkWithoutAProcedureStayAsTheyWere` | Written, not run yet |
+| M2-E: two or more templates cannot open each other in a circle, also with two saves at the same moment | `TemplateFollowUpTests.TwoTemplatesCannotOpenEachOther`, `TemplateFollowUpTests.ACircleOverSeveralTemplatesIsRefusedAlsoWhenOneOfThemIsInactive`, `TemplateFollowUpTests.TwoSavesAtTheSameMomentCannotCloseACircleTogether` | Written, not run yet |
+| A template overwrites no value that was entered by hand without a confirmation | `ProcedureBindingTests.ATemplateFillsWorkAndOverwritesNothingWithoutAYes`, `ProcedureBindingTests.AYesCountsOnlyForTheTemplateAndTheWorkThatWereSeen` | Written, not run yet |
+| A confirmation does not cover a procedure version that was published after the comparison | `ProcedureBindingTests.AYesDoesNotCountForAProcedureVersionThatWasNotSeen` | Written, not run yet |
+| Comparing and applying refuse a template with an inactive department alike | `ProcedureBindingTests.ComparingAndApplyingRefuseAnInactiveDepartmentAlike` | Written, not run yet |
+| A template without a procedure leaves work with its procedure and its follow-up links | `ProcedureBindingTests.EmptyFieldsAreFilledWithoutAQuestionAndAnEmptyTemplateTakesNothingAway` | Written, not run yet |
+| The form of a template keeps the department, the procedure and the follow-ups | `templates.test.tsx` | Written, not run yet |
+| Pages: a planner chooses the procedure, the department and the follow-ups of a template, and a circle is explained without losing an entry | `templates.test.tsx`, `workProcedure.spec.ts` | Written, not run yet |
+| Pages: whoever sees the work reads the bound version, and only a planner binds, changes or removes it until the start | `workProcedure.test.tsx`, `workProcedure.spec.ts` | Written, not run yet |
+| Pages: a template is compared before it is applied, and after a conflict the page shows what is new and asks again | `workProcedure.test.tsx`, `workProcedure.spec.ts` | Written, not run yet |
+| Pages: follow-up work is entered by hand from its template | `workProcedure.test.tsx` | Written, not run yet |
+| Pages: after a lost answer a template is not applied a second time, and the page says what became of the first try | `workProcedure.test.tsx` | Written, not run yet |
+| Pages: new work gets the version of the procedure that the person saw, also with a template. Limit: when a template without a procedure gets its first one while the form is open, the work takes its newest version without a word | `workProcedure.test.tsx` | Written, not run yet |
+| Pages: accessible, by keyboard, and usable on a screen of 320 px | `workProcedure.spec.ts`, `screens.spec.ts` | Written, not run yet |
+| Open work keeps an archived procedure and new work cannot get it | `ProcedureBindingTests.AnArchivedProcedureStaysWithOpenWorkAndIsRefusedForNewWork` | Written, not run yet |
+| A technician reads the bound version through the own work and never the library | `ProcedureBindingTests.ATechnicianReadsTheVersionThroughOwnWorkAndNeverTheLibrary`, `ProcedureBindingTests.OnlyAPlannerBindsAndOnlyAnAdministratorWritesTemplates` | Written, not run yet |
+| Repeated work takes the newest version | `RecurrenceTests.RepeatedWorkTakesTheNewestVersionOfTheProcedureEvenWhenThatIsArchived` | Written, not run yet |
+| Isolation of the binding | `CrossingRequestTests.TheProcedureOfWorkOfAnotherOrganizationDoesNotExist`, `CrossingRequestTests.NoNewRecordNamesOneOfAnotherOrganization` | Written, not run yet |
+
 ## D1, work by location
 
 The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
@@ -304,7 +328,7 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | Card | Feature | Acceptance ids | State |
 | --- | --- | --- | --- |
 | M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Written |
-| M2 (F2) | Procedures and form studio | M2-T, M2-E, A05-T, A15-T, E06-T, U25, U29 | Planned |
+| M2 (F2) | Procedures and form studio | M2-T, M2-E, A05-T, A15-T, E06-T, U25, U29 | Planned. Tests of the files and contents of steps are written: `procedureFiles.test.tsx`, `stepContents.test.tsx`, `webAddress.test.ts`, `procedures.spec.ts` |
 | D1 (F2) | Work by location and QR code without an asset | D1-T | Written |
 | WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Planned |
 | WB2 (F2) | Request approval and conditional routing | WB2-T | Planned |

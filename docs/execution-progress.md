@@ -697,15 +697,15 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
 
 The rules, the storage and the interface of the library are on the branch `m2/library`. Open steps, the first one first:
 
-1. Files of a procedure: a purpose `Procedure`, and a link from a version to its files with a foreign key that keeps a file
-   from being deleted. Publishing checks that the file of a picture exists, belongs to the procedure, is an image and is
-   clean. Until then publishing refuses every picture (`PictureNotStored`).
-2. Contents of a step from the card: responsible person, web address, document, video, asset, and a template that opens after
-   a failure.
-3. Stored links between templates, checked against circles with `TemplateLinks`.
-4. The gallery of ready forms.
-5. Procedures in work orders, templates and maintenance plans, with the answers in tables of their own.
-6. The pages.
+1. A template that opens after a failure.
+2. Stored links between templates, checked against circles with `TemplateLinks`.
+3. The gallery of ready forms.
+4. Procedures in work orders, templates and maintenance plans, with the answers in tables of their own.
+5. The pages, also for the files and the contents of a step.
+
+The server part of the files is on the branch `m2/files` (ADR-0040): a purpose `Procedure`, a link that keeps the files of a
+version, the check of files, persons and assets when a version is published, MP4 videos, and the optional contents of a step.
+A technician reads the files of a procedure only when the work brings the right to read its version, which is part of step 4.
 
 The preview of a draft and of a version keeps the general limit of 1 MB for a request. That is enough for the answers of a
 person. It could be short for 300 text answers of the full length.

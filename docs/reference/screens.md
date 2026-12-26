@@ -454,16 +454,31 @@ connection shows.
 - **Unsaved work:** it is kept in the session storage of the tab, for the same person and organization only. After the end of a
   session the editor offers it again. A save, discarding it, leaving without saving and every deliberate exit remove it.
 - **Removing:** the page asks first when a section has fields, or when a condition asks for the field or option.
-- **Not offered:** the picture as a field, because it cannot be published yet.
-- **Tests:** `procedureEditor.test.tsx`, `procedureDraft.test.ts`, `procedures.spec.ts`.
+- **Focus:** after the last condition is removed the focus stays at that part of the form, or goes to the heading of the field when
+  the part goes away.
+- **Full storage:** when the browser cannot keep unsaved work in the tab, the page says so until it can, or until the draft is saved.
+- **Files of the procedure:** pictures, PDF documents and MP4 videos, at most 20 MB each and 100 per procedure. Both limits
+  stand at the upload. A file shows the state of its check, and which fields of the draft use it. Deleting asks first. A file that
+  the draft in the editor uses is not offered for it, and the server refuses one that the saved draft or a version uses.
+- **Contents of a step:** a note, a web address, a document, a video, a responsible role or person, and an asset. The picture is a
+  field of its own that asks nothing, and its label is the text for people who cannot see it. Pictures and other files appear in
+  the order of the fields.
+- **Web address:** it has to start with `https://`. When the person leaves the input, and before saving, it is written in its plain
+  form: `xn--` for international names, percent form for other letters. A text that is no such address stays as typed.
+  An address that is too long is not cut: the input says how long it is and how long it can be.
+- **Tests:** `procedureEditor.test.tsx`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
 
 ## `/procedures/:id/preview`
 
 - **Who:** the draft with `ManageCategories` for the whole organization, a version (`?version=2`) for everybody who reads it.
 - **Use:** the form in one narrow column, as on a phone. The server evaluates every answer: what is shown, what is required and
   what is wrong. No work, no notification and no file is made.
+- **Contents:** pictures, notes, documents, videos, web addresses, the responsible role or person and the asset stand below their
+  question. A file that is not checked, or that is gone, says so instead. A web address says that it leaves the application.
+- **Video:** it is read only after a press on its button, with the progress and a way to stop. Then the player gets the focus. The
+  video never starts by itself, and it starts without sound. The memory is released when the page is left.
 - **Refused:** a draft with faults. The page leads to the editor.
-- **Tests:** `procedurePreview.test.tsx`, `procedures.spec.ts`.
+- **Tests:** `procedurePreview.test.tsx`, `stepContents.test.tsx`, `procedures.spec.ts`.
 
 ## `/forms`
 
@@ -474,10 +489,14 @@ connection shows.
 ## `/admin/templates`
 
 - **Who:** the navigation shows it with `ManageCategories`. Whoever plans work reads the active ones in the form.
-- **Use:** a template fills the subject, description, type, priority and estimate of new work. The form asks first when
-  that would replace something. Later changes of the template do not reach the work.
+- **Use:** a template fills the subject, description, type, priority, estimate and department of new work and brings its
+  procedure. The form asks first when that would replace something. Later changes of the template do not reach the work.
+- **Procedure:** a published one that is in use. New work gets its newest version. An archived one stays, with a note.
+- **Follow-ups:** a question of the newest version and the template for the work that can follow. Pictures are left out,
+  because nobody answers them. The follow-ups of a procedure come back when another one was only tried in the dialog.
 - **Inactive type:** the template keeps it, but the form leaves the type empty.
-- **Refused:** a name in use, also by an inactive template, and an inactive type.
+- **Refused:** a name in use, also by an inactive template, an inactive type, and follow-ups that lead back to the template.
+  The reason stands at the follow-ups, and all entries stay.
 - **Tests:** `templates.test.tsx`, `screens.spec.ts`.
 
 ## `/admin/invitations` Invitations
@@ -630,14 +649,25 @@ connection shows.
   set, changed and stopped. A rule goes by calendar, with a time at the site, or by the closing of the last work. Work that
   waits for a decision, was rejected or cancelled gets no rule. After a lost connection the page finds out whether a change
   has arrived.
-- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`,
-  `workOrders.spec.ts`, `workPage.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
+- **Procedure:** whoever sees the work reads the bound version with all its questions, also without the right to the library.
+  A planner chooses, changes or removes it until the work starts. Otherwise the page says why: the request waits for a
+  decision, the work has started, or it is over.
+- **Applying a template:** first the page compares the work with the template: what is filled, what is replaced, and which
+  version of the procedure comes. Only then the planner confirms. When work, template or procedure changed since, nothing is
+  applied. The comparison is read again and marks what is new. After a lost answer the page says whether the first try has
+  arrived, and then offers no second one.
+- **Follow-up work:** a planner sees the work that the template suggests after some answers, each with a link to the form. The
+  link brings the template and the asset or the place. The new work has no link back.
+- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+  `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 
 - **Addresses:** `/work-orders/new?asset=<id>` takes the asset and its site. The page of an active asset has a button for it.
+  `?template=<id>` starts with a template.
   `/work-orders/new?location=<id>` takes the place and its site, and the page of an active location has a button for it. An
   inactive place, or one where the person plans no work, is named as closed, and the form stays open.
+- **Procedure:** the one of the template, or a chosen one when the template has none. The work gets the version that is shown.
 - **Fields:** site, subject, description and type are required. A request that became work also keeps a category.
 - **Place:** a chosen asset gives its own place. Another site clears place, asset and target.
 - **Due date:** entered with the clock of the site. The estimate is 1 to 10,080 minutes, checked by the server.
@@ -749,6 +779,7 @@ connection shows.
 - **Who:** the technician who has the work. Everybody else can read it, gets a way to the work order, and has no action.
 - **Actions:** only those that the state allows: seen and start, pause and submit, or continue. Returned work can be continued,
   because no timer runs then.
+- **Procedure:** the bound version to read. Answering its questions is not possible yet.
 - **Pausing:** needs a reason. "Other reason" also needs a note.
 - **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
   that the person added after the start, a return or a reopening. A closed dialog keeps what was written.

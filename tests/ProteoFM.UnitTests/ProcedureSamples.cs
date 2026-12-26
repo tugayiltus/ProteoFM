@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Procedures;
 
 namespace ProteoFM.UnitTests;
@@ -131,5 +132,15 @@ internal static class ProcedureSamples
             LargestBytes = 1000,
         },
         Score(14) with { Expected = new ExpectedRange(3, 5) },
-        new BarcodeField { Id = Id(15), Phase = ProcedurePhase.Work, Label = "Code on the filter" });
+        new BarcodeField { Id = Id(15), Phase = ProcedurePhase.Work, Label = "Code on the filter" },
+        Checkbox(16) with
+        {
+            ResponsibleId = Id(810),
+            Note = "Two people.",
+            WebAddress = "https://example.test/manual",
+            DocumentId = Id(801),
+            VideoId = Id(802),
+            AssetId = Id(820),
+        },
+        Checkbox(17) with { ResponsibleRole = Role.FacilityAdmin });
 }
