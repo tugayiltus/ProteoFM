@@ -34,8 +34,10 @@ const shownIn = async (name: string) => (await within(await screen.findByRole('t
   .map((link) => link.getAttribute('href')).filter((href) => href?.includes('/periods/')).sort();
 const addressOf = ({ planId, periodOn }: { planId: string; periodOn: string }) => `/maintenance/plans/${planId}/periods/${periodOn}`;
 
+const actionsOfPump = () => screen.findByRole('button', { name: /^Actions for Check the pump, Jan 25, 2027/ });
+
 async function openMove({ user }: App) {
-  const trigger = await screen.findByRole('button', { name: /^Actions for Check the pump, Jan 25, 2027/ });
+  const trigger = await actionsOfPump();
   await user.click(trigger);
   await user.click(await listOf(trigger).findByRole('menuitem', { name: 'Move', hidden: true }));
   return within(await screen.findByRole('dialog', { name: 'Move' }));
@@ -191,7 +193,7 @@ test('a move starts from the period of now and not from the list', async () => {
   const move = `POST ${PLANS}/${ACTIVE_PLAN.id}/occurrences/${COMING_PERIOD.periodOn}/reschedule`;
   const server = calendar({ [move]: () => COMING_PERIOD });
   const app = await openApp('/maintenance/calendar?view=list&day=2027-01-20', server);
-  await rowOf('Check the pump');
+  await actionsOfPump();
   // Somebody else moves the period while the list is open.
   server.on({
     [`GET ${PLANS}/${ACTIVE_PLAN.id}`]: () => ({ ...ACTIVE_PLAN, version: 5 }),
