@@ -75,6 +75,11 @@ erDiagram
   platform_tenants ||--o{ org_notification_preferences : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
+  org_procedures ||--o{ org_procedure_versions : ""
+  platform_tenants ||--o{ org_procedure_versions : ""
+  org_asset_categories ||--o{ org_procedures : ""
+  platform_tenants ||--o{ org_procedures : ""
+  org_work_types ||--o{ org_procedures : ""
   platform_tenants ||--o{ org_request_categories : ""
   org_sla_policies ||--o{ org_sla_periods : ""
   platform_tenants ||--o{ org_sla_periods : ""
@@ -953,6 +958,55 @@ API: read, change. Worker: read, add.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.procedure_versions
+
+What was published. The application can add and read a version. No role of it has the right to change or delete one.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `procedure_id` | uuid | no |  |
+| `number` | integer | no | 1, 2, 3 and so on for one procedure. |
+| `title` | character varying(200) | no | The title of the procedure when the version was published. |
+| `description` | character varying(4000) | no | The description of the procedure when the version was published. |
+| `definition` | jsonb | no | Sections, fields and conditions with the number of their format, without faults. |
+| `published_at` | timestamp with time zone | no |  |
+
+`tenant_id, procedure_id` refers to `org.procedures`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.procedures
+
+The procedures of the library, each with its one draft. An archived one stays, because there is no right to delete it.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `code` | character varying(50) | no | Unique in the organization. Tells two procedures with the same title apart. |
+| `title` | character varying(200) | no |  |
+| `description` | character varying(4000) | no |  |
+| `sector` | character varying(50) | yes |  |
+| `sub_sector` | character varying(200) | yes | A free text that narrows the sector. |
+| `asset_category_id` | uuid | yes | The kind of equipment that the procedure is made for. |
+| `work_type_id` | uuid | yes |  |
+| `draft` | jsonb | no | Sections, fields and conditions with the number of their format. It can have faults. |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no | Counts every change of the procedure and of its draft. |
+
+`tenant_id, asset_category_id` refers to `org.asset_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
 
 ## org.request_categories
 
