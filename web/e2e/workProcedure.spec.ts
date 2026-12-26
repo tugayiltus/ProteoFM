@@ -92,7 +92,7 @@ test('on a narrow screen a template gets a follow-up, and a circle keeps every e
   const dialog = page.getByRole('dialog', { name: 'Edit Pump template' });
   await dialog.getByRole('button', { name: 'Add follow-up' }).click();
   const second = dialog.getByRole('group', { name: 'Follow-up 2' });
-  await second.getByRole('combobox', { name: /^Question/ }).click();
+  await second.getByRole('button', { name: /^Question/ }).click();
   await expect(page.getByRole('option', { name: 'Pressure' })).toBeVisible();
   // A question can open one template only.
   await expect(page.getByRole('option', { name: 'Does the pump leak?' })).toHaveCount(0);
@@ -103,7 +103,7 @@ test('on a narrow screen a template gets a follow-up, and a circle keeps every e
   await expectNoSidewaysScroll(page);
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(second.getByText(/^This template would lead back/).first()).toBeVisible();
-  await expect(second.getByRole('combobox', { name: /^Question/ })).toContainText('Pressure');
+  await expect(second.getByRole('button', { name: /^Question/ })).toContainText('Pressure');
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
   expect(api.sent(change)).toEqual([expect.objectContaining({

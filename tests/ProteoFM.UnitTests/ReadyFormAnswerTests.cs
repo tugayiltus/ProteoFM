@@ -13,6 +13,9 @@ public sealed class ReadyFormAnswerTests
     private const string UnitSecured = "Is the unit switched off and secured against switching on?";
     private const string UnitRunsAgain = "Does the unit run again after the service?";
     private const string PumpRunsAgain = "Does the pump run again after the service?";
+    private const string Entered = "Does somebody enter the pit?";
+    private const string Air = "Was the air in the pit measured before entering?";
+    private const string WhyNot = "Why not?";
     private const string ShortText = "Text";
     private const string Yes = "yes";
     private const string No = "no";
@@ -122,7 +125,7 @@ public sealed class ReadyFormAnswerTests
     [InlineData("lift-visual-check", "What do you notice during the ride?", "Shaking", LiftStopped)]
     [InlineData("lift-visual-check", "What do you notice during the ride?", "Smell", LiftStopped)]
     [InlineData("lift-visual-check", "Did somebody answer the emergency call?", No, LiftStopped)]
-    [InlineData("air-handling-unit-service", UnitSecured, No, "Why not?")]
+    [InlineData("air-handling-unit-service", UnitSecured, No, WhyNot)]
     [InlineData("air-handling-unit-service", "Does the unit run when it is switched on?", No, null)]
     [InlineData("air-handling-unit-service", UnitRunsAgain, No, null)]
     [InlineData("fire-extinguisher-check", "Is the extinguisher in its place?", No, null)]
@@ -159,15 +162,12 @@ public sealed class ReadyFormAnswerTests
     {
         AssertHidden(Answer("air-handling-unit-service", [(UnitSecured, No)]), WorkOnTheUnit);
         AssertHidden(
-            Answer("waste-water-pump-service", [(Secured, No)]), [.. WorkOnThePump, "Does somebody enter the pit?"]);
+            Answer("waste-water-pump-service", [(Secured, No)]), [.. WorkOnThePump, Entered]);
     }
 
     [Fact]
     public void TheAirIsMeasuredOnlyWhenSomebodyEntersThePit()
     {
-        const string Entered = "Does somebody enter the pit?";
-        const string Air = "Was the air in the pit measured before entering?";
-
         Assert.True(Answer("waste-water-pump-service", [(Entered, Yes)]).Requires(Air));
         AssertHidden(Answer("waste-water-pump-service", [(Entered, No)]), [Air, Defect]);
     }
@@ -182,8 +182,44 @@ public sealed class ReadyFormAnswerTests
     {
         const string Restored = "Is the mains power back on and is the light charging?";
 
-        AssertHidden(Answer("emergency-light-test", []), ["Why not?"]);
-        Assert.True(Answer("emergency-light-test", [(Restored, No)]).Requires("Why not?"));
+        AssertHidden(Answer("emergency-light-test", []), [WhyNot]);
+        Assert.True(Answer("emergency-light-test", [(Restored, No)]).Requires(WhyNot));
+    }
+
+    /// <summary>Whoever leaves an unsafe machine in use, or tests without a word to the people, says why.</summary>
+    [Theory]
+    [InlineData("forklift-daily-check", "Tyres and wheels", Failed, OutOfUse)]
+    [InlineData("forklift-daily-check", "Steering", Failed, OutOfUse)]
+    [InlineData("lift-visual-check", "Does the lift run?", No, LiftStopped)]
+    [InlineData("emergency-light-test", null, null, "Do the people in the area know about the test?")]
+    public void APrecautionThatWasNotTakenNeedsAReason(string code, string? fault, string? answer, string precaution)
+    {
+        (string Question, string Answer)[] before = fault is null || answer is null ? [] : [(fault, answer)];
+
+        AssertHidden(Answer(code, before), [WhyNot]);
+        var result = Answer(code, [.. before, (precaution, No)]);
+        Assert.True(result.Requires(WhyNot));
+        Assert.True(result.CanBeFinished);
+    }
+
+    [Fact]
+    public void NobodyChecksThePumpInAPitWithoutMeasuredAir()
+    {
+        var checks = WorkOnThePump[..3];
+
+        AssertHidden(Answer("waste-water-pump-service", [(Entered, Yes), (Air, No)]), checks);
+        Assert.All(checks, check => Assert.True(Answer("waste-water-pump-service", [(Entered, Yes), (Air, Yes)]).Requires(check)));
+        Assert.All(checks, check => Assert.True(Answer("waste-water-pump-service", [(Entered, No)]).Requires(check)));
+    }
+
+    /// <summary>The evaluation compares no date with today, so the form has to say who does it.</summary>
+    [Fact]
+    public void ThePersonIsToldToCompareTheDate()
+    {
+        var question = Gallery.Get("fire-extinguisher-check").Texts["en"].Procedure.Definition.Sections
+            .SelectMany(section => section.Fields).Single(field => field.Label == "Is this date in the past?");
+
+        Assert.Equal("Compare the date with today yourself. The form cannot do it.", question.Instructions);
     }
 
     [Fact]

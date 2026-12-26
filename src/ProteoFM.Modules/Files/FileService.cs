@@ -657,12 +657,13 @@ public sealed class FileService(
         AccessRules.ScopeOf(grants, Permission.ManageCategories) is { IsWholeOrganization: true }
             || (AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is not null
                 && await context.PublishedProcedureFiles.AnyAsync(row => row.FileId == file.Id, cancellationToken))
-            || await workOrders.Visible(grants, userId).AnyAsync(
-                work => context.PublishedProcedureFiles.Any(
-                    row => row.FileId == file.Id && row.VersionId == work.ProcedureVersionId), cancellationToken)
-            || await inspections.Visible(grants, userId).AnyAsync(
-                row => context.PublishedProcedureFiles.Any(
-                    link => link.FileId == file.Id && link.VersionId == row.ProcedureVersionId), cancellationToken)
+            || (AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null
+                && (await workOrders.Visible(grants, userId).AnyAsync(
+                        work => context.PublishedProcedureFiles.Any(
+                            row => row.FileId == file.Id && row.VersionId == work.ProcedureVersionId), cancellationToken)
+                    || await inspections.Visible(grants, userId).AnyAsync(
+                        row => context.PublishedProcedureFiles.Any(
+                            link => link.FileId == file.Id && link.VersionId == row.ProcedureVersionId), cancellationToken)))
             ? file
             : throw NotFound();
 

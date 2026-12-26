@@ -48,5 +48,7 @@ export function useAddressFilter() {
     changeAll,
     /** The address of the same list with another filter, for a link. */
     linkWith: (values: Record<string, string | null>) => `${pathname}?${withFilters(address, values)}`,
+    /** The address of another page that carries the filters and the page of the list along, so that a link back finds them. */
+    carryTo: (path: string, values: Record<string, string | null>) => `${path}?${withFilters(address, { page: address.get('page'), ...values })}`,
   };
 }

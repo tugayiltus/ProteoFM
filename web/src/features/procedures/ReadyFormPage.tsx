@@ -7,7 +7,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Page } from '../../shell/Page';
@@ -33,9 +33,9 @@ function Details({ form, language }: { form: ReadyForm; language: string }) {
         <MetadataListItem label={t('locations.code')}>{form.code}</MetadataListItem>
         <MetadataListItem label={t('procedures.version')}>{form.version}</MetadataListItem>
         <MetadataListItem label={t('procedures.sector')}>
-          <Sector procedure={{ sector: form.sector, subSector: form.subSector.name }} />
+          <Sector procedure={{ sector: form.sector, subSector: form.subSector.name }} language={language} />
         </MetadataListItem>
-        <MetadataListItem label={t('procedures.equipmentKind')}>{form.equipmentKind.name}</MetadataListItem>
+        <MetadataListItem label={t('procedures.equipmentKind')}><span lang={language}>{form.equipmentKind.name}</span></MetadataListItem>
         <MetadataListItem label={t('approvals.workType')}>{typeName(t, { key: form.workKind, name: null })}</MetadataListItem>
       </MetadataList>
     </VStack>
@@ -43,17 +43,18 @@ function Details({ form, language }: { form: ReadyForm; language: string }) {
 }
 
 /** Everything that the form asks, also what the preview shows only after certain answers. */
-function Contents({ definition }: { definition: Definition }) {
+function Contents({ definition, language }: { definition: Definition; language: string }) {
   const { t } = useTranslation();
+  const id = useId();
   return (
     <VStack gap={3}>
       <Heading level={3} accessibilityLevel={2}>{t('procedures.formContents')}</Heading>
       {definition.sections.map((section) => (
         <VStack key={section.id} gap={2}>
-          <Heading level={4} accessibilityLevel={3}>{section.title}</Heading>
-          <List aria-label={section.title}>
+          <Heading level={4} accessibilityLevel={3} id={`${id}${section.id}`}><span lang={language}>{section.title}</span></Heading>
+          <List aria-labelledby={`${id}${section.id}`}>
             {section.fields.map((field) => (
-              <ListItem key={field.id} label={field.label} description={t(`procedures.type.${typeOf(field)}`)} />
+              <ListItem key={field.id} label={<span lang={language}>{field.label}</span>} description={t(`procedures.type.${typeOf(field)}`)} />
             ))}
           </List>
         </VStack>
@@ -79,10 +80,11 @@ export default function ReadyFormPage() {
   return (
     <Page
       title={form?.title ?? t('procedures.readyForm')}
+      language={data?.language}
       actions={(
         <>
           {canWrite && form && <Button label={t('procedures.copyToLibrary')} variant="primary" onClick={() => setIsCopying(true)} />}
-          <Link href={`${READY_FORMS_ADDRESS}?${new URLSearchParams({ language })}`}>{t('procedures.toReadyForms')}</Link>
+          <Link href={address.carryTo(READY_FORMS_ADDRESS, { language })}>{t('procedures.toReadyForms')}</Link>
         </>
       )}
     >
@@ -93,9 +95,9 @@ export default function ReadyFormPage() {
           {outdated !== null && form.version !== outdated && (
             <Banner role="status" status="info" container="card" title={t('procedures.newerForm', { number: form.version })} />
           )}
-          <FormLanguage value={language} onChange={(value) => address.change('language', value)} />
+          <FormLanguage value={language} onChange={(value) => address.changeAll({ language: value, page: address.text('page') })} />
           <Details form={form} language={data.language} />
-          <Contents definition={data.definition} />
+          <Contents definition={data.definition} language={data.language} />
           <VStack gap={3}>
             <Heading level={3} accessibilityLevel={2}>{t('procedures.preview')}</Heading>
             <Text type="supporting" color="secondary">{t('procedures.previewVersionHelp', { number: form.version })}</Text>
@@ -105,6 +107,7 @@ export default function ReadyFormPage() {
               title={form.title}
               definition={data.definition}
               files={[]}
+              language={data.language}
               onRestart={() => setRound((last) => last + 1)}
             />
           </VStack>

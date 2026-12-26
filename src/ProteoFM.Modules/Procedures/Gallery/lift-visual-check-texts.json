@@ -209,6 +209,19 @@
                 }
               ]
             }
+          },
+          {
+            "type": "text",
+            "id": "e5ad752c-21c7-4ee8-b52f-26b77beac8a6",
+            "itemCode": "2.4",
+            "phase": "work",
+            "label": "stopReason",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "7b96ae2f-97d1-5b76-af28-968d3aee9a63",
+              "value": false
+            }
           }
         ]
       },
@@ -382,6 +395,7 @@
         "callAnswered": "Did somebody answer the emergency call?",
         "callAnsweredHelp": "Say at the start that it is a test.",
         "isStopped": "Did you take the lift out of use?",
+        "stopReason": "Why not?",
         "sectionClose": "Completion",
         "defect": "What is not in order?",
         "defectPhoto": "Photo of the defect",
@@ -410,6 +424,7 @@
         "callAnswered": "Acil çağrıya yanıt veren oldu mu?",
         "callAnsweredHelp": "Başta bunun bir test olduğunu söyleyin.",
         "isStopped": "Asansörü kullanımdan aldınız mı?",
+        "stopReason": "Neden değil?",
         "sectionClose": "Tamamlama",
         "defect": "Uygun olmayan nedir?",
         "defectPhoto": "Kusurun fotoğrafı",
@@ -438,6 +453,7 @@
         "callAnswered": "Hat jemand auf den Notruf geantwortet?",
         "callAnsweredHelp": "Sagen Sie zu Beginn, dass es ein Test ist.",
         "isStopped": "Haben Sie den Aufzug außer Betrieb genommen?",
+        "stopReason": "Warum nicht?",
         "sectionClose": "Abschluss",
         "defect": "Was ist nicht in Ordnung?",
         "defectPhoto": "Foto des Mangels",
@@ -466,6 +482,7 @@
         "callAnswered": "Quelqu’un a-t-il répondu à l’appel d’urgence ?",
         "callAnsweredHelp": "Précisez d’emblée qu’il s’agit d’un essai.",
         "isStopped": "Avez-vous mis l’ascenseur hors service ?",
+        "stopReason": "Pourquoi pas ?",
         "sectionClose": "Clôture",
         "defect": "Qu’est-ce qui n’est pas conforme ?",
         "defectPhoto": "Photo du défaut",
@@ -494,6 +511,7 @@
         "callAnswered": "¿Respondió alguien a la llamada de emergencia?",
         "callAnsweredHelp": "Diga al principio que es una prueba.",
         "isStopped": "¿Ha puesto el ascensor fuera de servicio?",
+        "stopReason": "¿Por qué no?",
         "sectionClose": "Cierre",
         "defect": "¿Qué es lo que no está correcto?",
         "defectPhoto": "Foto del defecto",
