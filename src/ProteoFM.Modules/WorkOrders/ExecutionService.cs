@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
@@ -39,7 +40,7 @@ public sealed record WorkOrderSubmission(int Version, string Solution, Guid? Clo
 public sealed class ExecutionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     WorkOrderReader reader, WorkTimer timer, EvidenceCheck evidence, SlaClock slaClock, Notifier notifier,
-    TimeProvider clock)
+    FieldRuleGate fieldRules, TimeProvider clock)
 {
     private const int LongestMinutes = 24 * 60;
 
@@ -62,13 +63,13 @@ public sealed class ExecutionService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(step);
-        return MoveAsync(active, id, step.Version, WorkOrderAction.Start, key, location, (row, _) =>
+        return MoveAsync(active, id, step.Version, WorkOrderAction.Start, key, location, async (row, token) =>
         {
+            await fieldRules.RequireAsync(row, FieldStage.Start, active.UserId, solution: null, token);
             row.Status = WorkOrderStatus.InProgress;
             row.RoundStartedAt ??= clock.GetUtcNow();
             timer.Start(row, active.UserId);
             events.Audit("work_order.started", WorkOrder.Subject, id, active.UserId);
-            return Task.CompletedTask;
         }, cancellationToken);
     }
 
@@ -127,6 +128,7 @@ public sealed class ExecutionService(
         {
             await timer.StopAsync(id, token);
             await evidence.RequireAsync(row, active.UserId, submission.ClosureCodeId, token);
+            await fieldRules.RequireAsync(row, FieldStage.HandIn, active.UserId, submission.Solution, token);
             row.Status = WorkOrderStatus.PendingReview;
             row.Solution = submission.Solution.Trim();
             row.ClosureCodeId = submission.ClosureCodeId;

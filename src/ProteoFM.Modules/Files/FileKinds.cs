@@ -46,6 +46,8 @@ public static class FileKinds
 
     internal static bool IsImage(string contentType) => Images.Contains(contentType);
 
+    internal static bool IsSound(string contentType) => contentType.StartsWith(SoundPrefix, StringComparison.Ordinal);
+
     internal static string AddEnding(string name, string contentType)
     {
         var endings = Endings[contentType];

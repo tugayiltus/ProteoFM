@@ -23,6 +23,7 @@ import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
+import { PlaceCenter } from '../fieldRules/PlaceCenter';
 import { newRequestAtAddress } from '../requests/requests';
 import { newWorkOrderAtAddress } from '../workOrders/workOrders';
 import { LocationForm, type LocationValues } from './LocationForm';
@@ -172,6 +173,7 @@ function General({ location }: { location: LocationDetails }) {
     <VStack gap={6}>
       {isSaved && <Done text={t('common.saved')} />}
       {mayChange && <Changes location={location} onSaved={() => setIsSaved(true)} />}
+      {mayChange && kind === 'Facility' && <PlaceCenter target="Facility" id={location.id} />}
       <SettingsGroup title={t('locations.state')} help={t('locations.stateHelp')}>
         <MetadataList>
           <MetadataListItem label={t('locations.kind')}>{t(`locations.${kind}`)}</MetadataListItem>

@@ -123,6 +123,7 @@ export const routes: RouteObject[] = [
           { path: '/forms', lazy: page(() => import('./features/procedures/FormsPage')) },
           { path: '/admin/templates', lazy: page(() => import('./features/workOrders/TemplatesPage')) },
           { path: '/admin/work-types', lazy: page(() => import('./features/workCatalog/WorkTypesPage')) },
+          { path: '/admin/work-types/:id/rules', lazy: page(() => import('./features/fieldRules/FieldRulesPage')) },
           { path: '/admin/teams', lazy: page(() => import('./features/teams/TeamsPage')) },
           { path: '/trial', lazy: page(() => import('./features/trial/TrialPage')) },
           { path: '/profile/data', lazy: page(() => import('./features/personalData/OwnDataPage')) },
