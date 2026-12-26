@@ -58,6 +58,38 @@ public sealed class RequestCatalogIsolationTests(DatabaseFixture database) : IAs
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
     }
 
+    /// <summary>The worker keeps a category as it is while it makes work with it. For that it needs a right to change.</summary>
+    [Fact]
+    public async Task TheWorkerHoldsACategoryAndDoesNotChangeIt()
+    {
+        Assert.NotNull(await RunAsync(database.WorkerConnection, "SELECT id FROM org.request_categories FOR SHARE"));
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(
+            () => RunAsync(database.WorkerConnection, "UPDATE org.request_categories SET version = 5"));
+
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+        Assert.Contains("row-level security", refused.MessageText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WithoutAnOrganizationTheWorkerSeesOnlyOldUnusedPhotos()
+    {
+        const string Add =
+            "INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at, scan_state, "
+            + "action_due_at) VALUES ($1, gen_random_uuid(), $2, 'F', 'image/jpeg', 1, gen_random_uuid(), "
+            + "now() - make_interval(hours => $3), 'Clean', NULL)";
+        await own.ExecuteAsync(Add, own.Id, "Answer", 25);
+        await own.ExecuteAsync(Add, own.Id, "Answer", 23);
+        await own.ExecuteAsync(Add, own.Id, "Logo", 25);
+        await using var connection = await DatabaseFixture.OpenAsync(database.WorkerConnection);
+        await using var command = new NpgsqlCommand(
+            "SELECT string_agg(purpose || ' ' || (created_at < now() - interval '1 day'), ',') FROM org.files "
+            + "WHERE tenant_id = $1 AND action_due_at IS NULL", connection);
+        command.Parameters.AddWithValue(own.Id);
+
+        Assert.Equal("Answer true", await command.ExecuteScalarAsync(Token));
+    }
+
     [Fact]
     public async Task AFileOfAnotherKindDoesNotChangeItsOwner()
     {

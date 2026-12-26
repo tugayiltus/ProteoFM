@@ -139,6 +139,7 @@ public sealed class RequestService(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
+            await context.ShareCategoryAsync(request.CategoryId, token);
             var category = await context.RequestCategories.AsNoTracking()
                 .SingleOrDefaultAsync(row => row.Id == request.CategoryId && row.IsActive, token)
                 ?? throw WorkOrderRefusals.WrongTarget("categoryId");

@@ -8,6 +8,7 @@ namespace ProteoFM.IntegrationTests;
 /// <summary>How an administrator writes, checks, previews, publishes and archives a service of the catalog.</summary>
 public sealed class RequestDefinitionTests(DatabaseFixture database) : CatalogTestBase(database)
 {
+    private static readonly string[] PhotoTypes = ["image/jpeg"];
     private static readonly (HttpStatusCode, string) Forbidden = (HttpStatusCode.Forbidden, "auth.forbidden");
 
     private static readonly (HttpStatusCode, string) Faulty = (HttpStatusCode.Conflict, "request_definition.faulty");
@@ -139,6 +140,18 @@ public sealed class RequestDefinitionTests(DatabaseFixture database) : CatalogTe
         Assert.Equal(version, await ServiceVersionAsync(service));
     }
 
+    /// <summary>Every file field takes one photo, and a request takes ten of them.</summary>
+    [Fact]
+    public async Task AFormAsksForNoMorePhotosThanARequestTakes()
+    {
+        var service = await AddDraftAsync("Terminal fault", PhotoForm(11));
+        Assert.Equal(
+            (HttpStatusCode.Conflict, "request_definition.too_many_files"), (await StepAsync(service, "publish")).Refusal);
+
+        Assert.Equal(HttpStatusCode.OK, (await SaveDraftAsync(service, PhotoForm(10))).Status);
+        Assert.Equal(HttpStatusCode.OK, (await StepAsync(service, "publish")).Status);
+    }
+
     [Fact]
     public async Task AFormWithAnUnknownMemberIsRefused()
     {
@@ -148,6 +161,17 @@ public sealed class RequestDefinitionTests(DatabaseFixture database) : CatalogTe
 
         Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
     }
+
+    private static object PhotoForm(int fields) => FormOf([.. Enumerable.Range(1, fields).Select(number => new
+    {
+        type = "photo",
+        id = Guid.NewGuid(),
+        phase = "Start",
+        label = $"Photo {number}",
+        isRequired = false,
+        contentTypes = PhotoTypes,
+        largestBytes = 5_000_000,
+    })]);
 
     private static bool IsVisible(JsonElement preview, Guid field) => preview.GetProperty("evaluation").GetProperty("fields")
         .EnumerateArray().Single(row => row.GetProperty("fieldId").GetGuid() == field).GetProperty("isVisible").GetBoolean();

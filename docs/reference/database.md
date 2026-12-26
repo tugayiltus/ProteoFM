@@ -1120,7 +1120,7 @@ API: read, add. Worker: read.
 
 What requests are about. A category belongs to the whole organization.
 
-API: read, add, change. Worker: read.
+API: read, add, change. Worker: read, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |

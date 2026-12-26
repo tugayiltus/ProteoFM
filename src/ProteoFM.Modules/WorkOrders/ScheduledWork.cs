@@ -41,6 +41,7 @@ public sealed class ScheduledWork(
     internal async Task<WorkOrder> MakeAsync(
         WorkTemplate template, WorkPlace place, CancellationToken cancellationToken)
     {
+        await context.ShareCategoryAsync(template.CategoryId, cancellationToken);
         var isSensitive = await context.IsSensitiveAsync(template.CategoryId, cancellationToken);
         var assigneeId = await assignments.TechniciansOf(place.FacilityId)
             .WhoMayHandle(context, template.CategoryId, place.FacilityId)

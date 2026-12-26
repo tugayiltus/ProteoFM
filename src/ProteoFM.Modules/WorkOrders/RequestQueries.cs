@@ -36,4 +36,13 @@ internal static class RequestQueries
     public static Task LockWorkOrderAsync(this ProteoDbContext context, Guid id, CancellationToken cancellationToken) =>
         context.Database.ExecuteSqlAsync(
             $"SELECT 1 FROM org.work_orders WHERE id = {id} FOR UPDATE", cancellationToken);
+
+    /// <summary>
+    /// Keeps a category open or sensitive, as it is read, until the work that gets it is stored. Several writers share it.
+    /// Comes after the lock of the work, and before the category is read.
+    /// </summary>
+    public static Task ShareCategoryAsync(
+        this ProteoDbContext context, Guid? categoryId, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM org.request_categories WHERE id = {categoryId} FOR SHARE", cancellationToken);
 }

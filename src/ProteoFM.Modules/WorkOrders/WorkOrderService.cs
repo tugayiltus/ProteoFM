@@ -234,10 +234,14 @@ public sealed class WorkOrderService(
         ActiveSession active, Guid facilityId, Guid? categoryId, Guid typeId, WorkOrder? current,
         CancellationToken cancellationToken)
     {
-        if (categoryId is not null && categoryId != current?.CategoryId && !await context.RequestCategories.AnyAsync(
-            row => row.Id == categoryId && row.IsActive, cancellationToken))
+        if (categoryId is not null && categoryId != current?.CategoryId)
         {
-            throw WorkOrderRefusals.WrongTarget("categoryId");
+            await context.ShareCategoryAsync(categoryId, cancellationToken);
+            if (!await context.RequestCategories.AnyAsync(
+                row => row.Id == categoryId && row.IsActive, cancellationToken))
+            {
+                throw WorkOrderRefusals.WrongTarget("categoryId");
+            }
         }
 
         if (current is null || categoryId != current.CategoryId)

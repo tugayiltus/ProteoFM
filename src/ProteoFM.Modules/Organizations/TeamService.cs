@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Organizations;
 
@@ -30,7 +31,7 @@ public sealed record TeamItem(
 /// <summary>The teams of the sites. Leading a team gives no permission.</summary>
 public sealed class TeamService(
     ProteoDbContext context, OrganizationAccess access, PersonDirectory people, IdempotencyGuard idempotency,
-    EventRecorder events, TimeProvider clock)
+    EventRecorder events, SensitiveHandover handover, TimeProvider clock)
 {
     private const string Subject = "team";
     private const string NameTaken = "team.name_taken";
@@ -148,6 +149,10 @@ public sealed class TeamService(
             events.Audit(
                 "team.members_changed", Subject, id, active.UserId,
                 new { Added = added, Removed = removed.Select(row => row.MembershipId), LeaderId = team.LeaderMembershipId });
+            if (removed.Length > 0)
+            {
+                await SettleSensitiveWorkAsync(active, team, token);
+            }
         }, cancellationToken);
     }
 
@@ -194,6 +199,10 @@ public sealed class TeamService(
 
             team.IsActive = isActive;
             events.Audit(isActive ? "team.activated" : "team.deactivated", Subject, id, active.UserId);
+            if (!isActive)
+            {
+                await SettleSensitiveWorkAsync(active, team, token);
+            }
         }, cancellationToken);
     }
 
@@ -211,9 +220,12 @@ public sealed class TeamService(
     private Task<TeamItem> ChangeAsync(
         ActiveSession active, Guid id, int version, WriteKey? key, string collection,
         Func<Team, AccessScope, CancellationToken, Task> change, CancellationToken cancellationToken) =>
-        access.ExecuteAsync(active, Permission.ManageTeams, async (scope, token) =>
+        access.ExecuteAsync(active, Permission.ManageTeams, async token =>
         {
             await idempotency.EnterAsync(key, token);
+
+            // The members of a team also decide who handles sensitive work, and a category names its teams under this lock.
+            var scope = await access.LockAsync(active, Permission.ManageTeams, token);
             var team = await Visible(scope).SingleOrDefaultAsync(row => row.Id == id, token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             if (team.Version != version)
@@ -225,6 +237,21 @@ public sealed class TeamService(
             team.Version++;
             return await SaveAsync(team, key, collection, active.Language, token);
         }, cancellationToken);
+
+    /// <summary>The members of a team read the sensitive work of its categories, so a change of them also changes the work.</summary>
+    private async Task SettleSensitiveWorkAsync(ActiveSession active, Team team, CancellationToken cancellationToken)
+    {
+        var categories = await context.RequestCategoryTeams.Where(link => link.TeamId == team.Id)
+            .Select(link => link.CategoryId).ToArrayAsync(cancellationToken);
+        if (categories.Length == 0)
+        {
+            return;
+        }
+
+        await handover.HoldAsync(categories, team.FacilityId, cancellationToken);
+        await context.SaveOrRejectAsync("version.conflict", cancellationToken);
+        await handover.SettleAsync(active.UserId, categories, team.FacilityId, cancellationToken);
+    }
 
     private IQueryable<Team> Visible(AccessScope scope) => scope.FacilityIds is { } facilities
         ? context.Teams.Where(row => facilities.Contains(row.FacilityId))

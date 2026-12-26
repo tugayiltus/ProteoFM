@@ -26,10 +26,17 @@ public sealed class SensitiveCategoryTests(DatabaseFixture database) : CatalogTe
     {
         var other = await SignInAsync("other", Role.Requester);
         var request = await SendAsync();
+        string[] parts = ["", "/history", "/comments", "/recurrence", "/pdf"];
+
+        // The same addresses open for the team. Otherwise a wrong address would look like a closed one.
+        foreach (var part in parts)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await handler.Client.GetAsync($"work-orders/{request}{part}")).Status);
+        }
 
         foreach (var person in new[] { planner.Client, Admin })
         {
-            foreach (var part in new[] { "", "/history", "/comments", "/recurrence", "/pdf" })
+            foreach (var part in parts)
             {
                 Assert.Equal(NotFound, (await person.GetAsync($"work-orders/{request}{part}")).Refusal);
             }
