@@ -93,7 +93,11 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
             .Select(period => period.ResolutionDueAt).FirstOrDefault(),
     });
 
-    /// <summary>A target that stands still is not missed. It moves when the clock goes on.</summary>
+    /// <summary>
+    /// The one rule for late work, in the dashboard, the report, the lists and the jobs of a person. Work that waits for
+    /// a review is still open, so it is late once its target has passed. A target that stands still is not missed. It
+    /// moves when the clock goes on.
+    /// </summary>
     private IQueryable<WorkOrder> Overdue(IQueryable<WorkOrder> open)
     {
         var now = clock.GetUtcNow();

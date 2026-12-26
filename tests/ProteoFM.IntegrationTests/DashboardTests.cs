@@ -66,6 +66,29 @@ public sealed class DashboardTests(DatabaseFixture database) : ReportTestBase(da
     }
 
     [Fact]
+    public async Task WorkThatWaitsForAReviewIsLateEverywhereOnceItsTargetHasPassed()
+    {
+        await PublishAsync(resolution: 60);
+        var submitted = await CreateAsync(Member);
+        await DeliverAsync(submitted);
+        var working = await CreateAsync(Member);
+        await MoveAsync(Technician, working, "start", version => new { version });
+        var planned = await CreateAsync(Member);
+        await SetDueAsync(planned, Now.AddDays(1));
+        await DeliverAsync(planned);
+
+        Api.Clock.Advance(TimeSpan.FromMinutes(61));
+
+        Guid[] late = [.. new[] { submitted, working }.Order()];
+        var report = await Admin.ReadAsync("reports/work-orders");
+        Assert.Equal(late, Ids(await Admin.ReadAsync("work-orders?measure=Overdue")));
+        Assert.Equal(late.Length, Number(await Admin.ReadAsync("work-orders/summary"), "overdue"));
+        Assert.Equal(late.Length, Number(report.GetProperty("totals"), "overdue"));
+        Assert.Equal(late, Ids(await Technician.ReadAsync("work-orders?group=AssignedToMe&measure=Overdue")));
+        Assert.Equal("PendingReview", (await ReadAsync(submitted)).GetProperty("status").GetString());
+    }
+
+    [Fact]
     public async Task ATargetThatStandsStillIsNotOverdue()
     {
         await PublishAsync(resolution: 60);
