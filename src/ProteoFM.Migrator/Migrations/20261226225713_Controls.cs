@@ -18,6 +18,13 @@ namespace ProteoFM.Migrator.Migrations
                 table: "notifications");
 
             migrationBuilder.AddColumn<Guid>(
+                name: "certificate_id",
+                schema: "org",
+                table: "notifications",
+                type: "uuid",
+                nullable: true);
+
+            migrationBuilder.AddColumn<Guid>(
                 name: "control_plan_id",
                 schema: "org",
                 table: "notifications",
@@ -90,6 +97,7 @@ namespace ProteoFM.Migrator.Migrations
                     name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     created_by = table.Column<Guid>(type: "uuid", nullable: false),
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    next_notice_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     version = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
@@ -313,6 +321,12 @@ namespace ProteoFM.Migrator.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "ix_notifications_tenant_id_certificate_id",
+                schema: "org",
+                table: "notifications",
+                columns: new[] { "tenant_id", "certificate_id" });
+
+            migrationBuilder.CreateIndex(
                 name: "ix_notifications_tenant_id_control_plan_id",
                 schema: "org",
                 table: "notifications",
@@ -322,7 +336,7 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_notifications_subject",
                 schema: "org",
                 table: "notifications",
-                sql: "num_nonnulls(work_order_id, file_id, finding_id, control_plan_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL)");
+                sql: "num_nonnulls(work_order_id, file_id, finding_id, control_plan_id, certificate_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind = 'ControlDue') = (control_plan_id IS NOT NULL) AND (kind = 'CertificateEnding') = (certificate_id IS NOT NULL)");
 
             migrationBuilder.CreateIndex(
                 name: "ix_inspections_last_control_id",
@@ -371,6 +385,13 @@ namespace ProteoFM.Migrator.Migrations
                 table: "certificate_versions",
                 columns: new[] { "tenant_id", "file_id" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_certificates_next_notice_at",
+                schema: "org",
+                table: "certificates",
+                column: "next_notice_at",
+                filter: "next_notice_at IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "ix_certificates_tenant_id_asset_id",
@@ -465,6 +486,16 @@ namespace ProteoFM.Migrator.Migrations
                 onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.AddForeignKey(
+                name: "fk_notifications_certificates_tenant_id_certificate_id",
+                schema: "org",
+                table: "notifications",
+                columns: new[] { "tenant_id", "certificate_id" },
+                principalSchema: "org",
+                principalTable: "certificates",
+                principalColumns: new[] { "tenant_id", "id" },
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
                 name: "fk_notifications_control_plans_tenant_id_control_plan_id",
                 schema: "org",
                 table: "notifications",
@@ -486,6 +517,11 @@ namespace ProteoFM.Migrator.Migrations
                 name: "fk_inspections_last_controls_tenant_id_facility_id_last_contro",
                 schema: "org",
                 table: "inspections");
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_notifications_certificates_tenant_id_certificate_id",
+                schema: "org",
+                table: "notifications");
 
             migrationBuilder.DropForeignKey(
                 name: "fk_notifications_control_plans_tenant_id_control_plan_id",
@@ -517,6 +553,11 @@ namespace ProteoFM.Migrator.Migrations
                 schema: "org");
 
             migrationBuilder.DropIndex(
+                name: "ix_notifications_tenant_id_certificate_id",
+                schema: "org",
+                table: "notifications");
+
+            migrationBuilder.DropIndex(
                 name: "ix_notifications_tenant_id_control_plan_id",
                 schema: "org",
                 table: "notifications");
@@ -540,6 +581,11 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_inspections_last_control",
                 schema: "org",
                 table: "inspections");
+
+            migrationBuilder.DropColumn(
+                name: "certificate_id",
+                schema: "org",
+                table: "notifications");
 
             migrationBuilder.DropColumn(
                 name: "control_plan_id",
