@@ -21,6 +21,9 @@ public enum Permission
     ManageWorkOrders,
     ManageSla,
     ViewReports,
+
+    /// <summary>Reads and decides what people ask about their own data.</summary>
+    ManagePersonalData,
 }
 
 /// <summary>A role at one facility, or in the whole organization when there is no facility.</summary>

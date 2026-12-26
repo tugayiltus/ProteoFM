@@ -120,7 +120,9 @@
     "preferences": "Notification settings",
     "dashboard": "Dashboard",
     "reports": "Reports",
-    "activity": "Recent activity"
+    "activity": "Recent activity",
+    "personalData": "Personal data",
+    "dataRequests": "Personal data requests"
   },
   "home": {
     "title": "Overview",
@@ -586,7 +588,8 @@
     "asked": "Your request was sent. You get an email when an administrator approves it.",
     "linkMissing": "This link is not complete. Scan the QR code or open the link again.",
     "accountIntro": "Tell us your name and choose a password for your new account.",
-    "knownIntro": "Your email address is confirmed. You can send your request now."
+    "knownIntro": "Your email address is confirmed. You can send your request now.",
+    "Withdrawn": "Withdrawn"
   },
   "unsaved": {
     "title": "Leave without saving?",
@@ -630,6 +633,7 @@
     "location_inactive": "The location above is inactive. Activate it first.",
     "location_parent_kind": "This kind of location does not fit there.",
     "member_grant_scope": "An administrator role belongs to the whole organization, every other role to one site.",
+    "member_cannot_reopen": "This access cannot be opened again. Invite the person again.",
     "member_last_admin": "The organization needs at least one administrator.",
     "member_last_emergency_admin": "This is the last emergency administrator. Without them nobody can sign in when the sign-in provider is down.",
     "member_not_found": "No member has this email address.",
@@ -708,6 +712,9 @@
     "join_invalid": "This link is not valid any more. Ask for a new one.",
     "join_not_found": "This does not exist, or you may not see it.",
     "join_pending": "You have already asked to join. An administrator will decide.",
+    "personal_data_already_requested": "You have already sent this request. Its state is in your profile.",
+    "personal_data_closed": "This request was already decided.",
+    "personal_data_own_request": "Another administrator has to decide your own request.",
     "file_busy": "Another image is being prepared at the moment. Try again shortly.",
     "file_dimensions": "This image is too large. At most 50 megapixels are possible.",
     "file_scan_failed": "This file cannot be checked at the moment, so it stays closed. Try again later.",
@@ -926,7 +933,10 @@
     "Locations": "Add the locations",
     "Members": "Invite the members",
     "Categories": "Add asset categories",
-    "Assets": "Add the assets"
+    "Assets": "Add the assets",
+    "dataNote": "Personal data",
+    "dataNoteHelp": "People read this text before they ask for something about their data.",
+    "dataNoteLabel": "How long this organization keeps personal data, and why"
   },
   "labels": {
     "label": "Label",
@@ -1505,5 +1515,78 @@
     "none": "Nothing matches these filters.",
     "anyPerson": "Any person",
     "chosenPerson": "Chosen person"
+  },
+  "personalData": {
+    "title": "Personal data",
+    "ask": "Ask about your data",
+    "askHelp": "{{name}} reads your request and decides. The request alone changes and deletes nothing.",
+    "kind": "What do you want?",
+    "Correction": "Correct my data",
+    "correctionHelp": "Write what is wrong and what is right.",
+    "Deletion": "Delete my personal data",
+    "deletionHelp": "Only the personal fields that this organization holds. Your membership and your account stay.",
+    "details": "Details",
+    "send": "Send request",
+    "sent": "Your request is sent. Nothing has changed yet.",
+    "history": "Your requests",
+    "noHistory": "You have not asked for anything yet.",
+    "request": "Request",
+    "askedAt": "Asked on",
+    "result": "Result",
+    "Open": "Open",
+    "Approved": "Approved",
+    "Rejected": "Rejected",
+    "noteOf": "What {{name}} says about personal data",
+    "checkTitle": "Confirm who you are",
+    "checkHelp": "You signed in through your organization. Before you send something on this page, that sign-in must be at most ten minutes old.",
+    "check": "Confirm again",
+    "checkDirectory": "Sign out and sign in again. Your directory then checks your password.",
+    "confirmQuestion": "Do you want to continue?",
+    "leave": "Leave {{name}}",
+    "leaveHelp": "Your account and your memberships in other organizations stay. Your personal data stays until a request for deletion is approved.",
+    "leaveWarning": "You lose the access to {{name}} at once. An administrator can let you in again.",
+    "close": "Close account",
+    "closeHelp": "Ends all your memberships and withdraws your requests to join. This does not delete the data that organizations hold.",
+    "closeWarning": "Nobody can open this account again, and you cannot sign in any more. Ask for the deletion of your data first if you want it.",
+    "adminTitle": "Personal data requests",
+    "adminHelp": "People ask here to correct or to delete their data in this organization. What you must keep, and for how long, is for your organization to decide.",
+    "status": "Status",
+    "anyStatus": "All",
+    "none": "There are no requests.",
+    "person": "Person",
+    "formerMember": "No longer a member",
+    "confirmation": "Confirmed with",
+    "byAccount": "Password",
+    "byProvider": "Sign-in connection",
+    "decidedBy": "Decided by {{name}}",
+    "own": "Another administrator has to decide this request.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "The request of {{name}} is approved.",
+    "rejected": "The request of {{name}} is rejected.",
+    "reason": "Reason",
+    "reasonHelp": "The person reads this text.",
+    "correctionEffect": "The approval changes no data by itself. Correct the data in the list of members or in the records.",
+    "laterEffect": "This person is still a member. The personal fields are cleared when the membership ends.",
+    "deletionEffect": "The personal fields that this organization holds are cleared. This cannot be undone. Work history and audit trail stay and show a neutral name.",
+    "rejectEffect": "Nothing is changed or deleted. The person can ask again.",
+    "field": {
+      "Profile": "Personal details in this organization",
+      "Copies": "Copies in invitations and requests to join",
+      "Account": "Name and address of the account",
+      "WorkHistory": "Work history",
+      "AuditTrail": "Audit trail"
+    },
+    "state": {
+      "Cleared": "cleared",
+      "Pending": "pending",
+      "Kept": "kept"
+    },
+    "why": {
+      "StillMember": "The person is still a member.",
+      "AccountInUse": "The account is still in use.",
+      "WorkEvidence": "Records of work stay as evidence and show a neutral name.",
+      "Traceability": "It shows later who changed what."
+    }
   }
 }

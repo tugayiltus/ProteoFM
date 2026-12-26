@@ -13,6 +13,9 @@ public sealed class Tenant
 
     public string TimeZone { get; set; } = "UTC";
 
+    /// <summary>What the organization tells people about keeping and deleting their data. Its own words.</summary>
+    public string? PersonalDataNote { get; set; }
+
     public required DateTimeOffset CreatedAt { get; init; }
 
     public int Version { get; set; } = 1;

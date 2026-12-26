@@ -166,6 +166,11 @@ internal static class IsolationSeed
         FROM link
         """,
         $"""
+        INSERT INTO identity.personal_data_requests (tenant_id, id, user_id, kind, organization_name, confirmation,
+            status, created_at, version)
+        VALUES ($1, gen_random_uuid(), {Person}, 'Deletion', 'Example', 'Password', 'Open', now(), 1)
+        """,
+        $"""
         WITH event AS (
             INSERT INTO platform.outbox (tenant_id, id, type, payload, deduplication_key, occurred_at, available_at,
                 attempts, processed_at)

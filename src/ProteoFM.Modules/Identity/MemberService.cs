@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity;
@@ -24,9 +25,8 @@ public sealed record RoleChange(int Version, IReadOnlyList<Grant> Grants);
 /// <summary>Shows members, changes their roles, and closes or opens their access.</summary>
 public sealed class MemberService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    IMemberAccessObserver observer, TimeProvider clock)
+    IMemberAccessObserver observer, MembershipEnd end, TimeProvider clock)
 {
-    private const string Subject = "member";
     private const string VersionConflict = "version.conflict";
     private static readonly Grant OrganizationAdministrator = new(Role.OrgAdmin, null);
 
@@ -66,7 +66,7 @@ public sealed class MemberService(
             var before = present.Select(ToGrant).ToHashSet();
             if (before.Contains(OrganizationAdministrator) && !wanted.Contains(OrganizationAdministrator))
             {
-                await RequireOtherAdministratorsAsync(member, token);
+                await context.RequireOtherAdministratorsAsync(member, token);
             }
 
             await context.RequireActiveFacilitiesAsync(wanted.Except(before), token);
@@ -83,7 +83,7 @@ public sealed class MemberService(
             member.Version++;
             await observer.AccessChangedAsync(
                 member.UserId, [.. all.Except(present).Select(ToGrant), .. wanted], token);
-            events.Audit("member.roles_changed", Subject, id, active.UserId, new { Before = before, After = wanted });
+            events.Audit("member.roles_changed", MembershipEnd.Subject, id, active.UserId, new { Before = before, After = wanted });
             return await SaveAsync(member, scope, key, collection, token);
         }, cancellationToken);
     }
@@ -99,18 +99,16 @@ public sealed class MemberService(
             await idempotency.EnterAsync(key, token);
             var scope = await access.LockAsync(active, Permission.ManageMembers, token);
             var member = await FindAsync(scope, id, version, token);
-            if (member.IsActive != isActive)
+            if (member.IsActive && !isActive)
             {
-                if (!isActive)
-                {
-                    await RequireOtherAdministratorsAsync(member, token);
-                    await context.Sessions.Where(row => row.UserId == member.UserId).ExecuteDeleteAsync(token);
-                    await observer.AccessChangedAsync(member.UserId, [], token);
-                }
-
-                member.IsActive = isActive;
+                await end.EndAsync(member, "member.deactivated", active.UserId, token);
+            }
+            else if (!member.IsActive && isActive)
+            {
+                await RequireReachableAsync(member, token);
+                member.IsActive = true;
                 member.Version++;
-                events.Audit(isActive ? "member.activated" : "member.deactivated", Subject, id, active.UserId);
+                events.Audit("member.activated", MembershipEnd.Subject, id, active.UserId);
             }
 
             return await SaveAsync(member, scope, key, collection, token);
@@ -190,25 +188,13 @@ public sealed class MemberService(
             : throw new RejectedException(RejectionKind.Conflict, VersionConflict);
     }
 
-    /// <summary>Refuses to lose the last administrator, or the last one who can sign in without a provider.</summary>
-    private async Task RequireOtherAdministratorsAsync(Membership member, CancellationToken cancellationToken)
+    /// <summary>A closed account has nothing to sign in with, and a cleared member has no name any more.</summary>
+    private async Task RequireReachableAsync(Membership member, CancellationToken cancellationToken)
     {
-        var administrators = context.Memberships.Where(row => row.IsActive && context.RoleAssignments.Any(grant =>
-            grant.MembershipId == row.Id && grant.Role == Role.OrgAdmin));
-        if (!await administrators.AnyAsync(row => row.Id == member.Id, cancellationToken))
+        if (await context.MemberProfiles.AnyAsync(
+            row => row.UserId == member.UserId && (row.IsClosed || row.IsCleared), cancellationToken))
         {
-            return;
-        }
-
-        var others = administrators.Where(row => row.Id != member.Id);
-        if (!await others.AnyAsync(cancellationToken))
-        {
-            throw new RejectedException(RejectionKind.Conflict, "member.last_admin");
-        }
-
-        if (member.IsEmergencyAdmin && !await others.AnyAsync(row => row.IsEmergencyAdmin, cancellationToken))
-        {
-            throw new RejectedException(RejectionKind.Conflict, "member.last_emergency_admin");
+            throw new RejectedException(RejectionKind.Conflict, "member.cannot_reopen");
         }
     }
 

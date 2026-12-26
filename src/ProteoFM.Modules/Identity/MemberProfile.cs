@@ -18,4 +18,13 @@ public sealed class MemberProfile : ITenantOwned
     public string? Locale { get; init; }
 
     public string? TimeZone { get; init; }
+
+    /// <summary>Whether the person has closed the account.</summary>
+    public bool IsClosed { get; init; }
+
+    /// <summary>Whether the name is only a neutral one, because the personal data was cleared here.</summary>
+    public bool IsCleared { get; init; }
+
+    /// <summary>Whether the account itself was cleared too.</summary>
+    public bool IsAccountCleared { get; init; }
 }

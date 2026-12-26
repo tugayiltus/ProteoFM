@@ -11,7 +11,11 @@ namespace ProteoFM.IntegrationTests;
 public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
 {
     private const string Me = "/api/v1/me";
-    private const string OwnIdentities = "/api/v1/profile/identities";
+    private const string Profile = "/api/v1/profile";
+    private const string OwnIdentities = $"{Profile}/identities";
+    private const string PersonalData = "/profile/data";
+    private const string Reauthenticate = "auth.reauthentication_required";
+    private static readonly Credentials Proof = new(TestOrganization.Password, null, null);
     private const string Failed = "/sign-in?error=auth.federation_failed";
     private const string Unavailable = "/sign-in?error=auth.provider_unavailable";
     // Long enough for a request that does not wait to finish.
@@ -703,6 +707,100 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         Assert.Equal(NotLinked, await SignInAsync(browser, provider, issuer));
     }
 
+    [Fact]
+    public async Task OnlyAFreshAnswerToTheProviderTakesThePlaceOfThePassword()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        var provider = await FindProviderAsync(admin);
+        const string Refused = $"{PersonalData}?error={Reauthenticate}";
+
+        // The session is new, but nobody says when the person was asked.
+        Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Deletion"));
+        Assert.Equal(Refused, await ConfirmAsync(browser, issuer));
+
+        // The provider still knows the person and opens another session without a question.
+        issuer.AuthenticatedAt = DateTimeOffset.UtcNow.AddMinutes(-11);
+        Assert.Equal("/", await SignInAsync(browser, provider, issuer));
+        Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Deletion"));
+        Assert.Equal(Refused, await ConfirmAsync(browser, issuer));
+        issuer.AuthenticatedAt = DateTimeOffset.UtcNow.AddHours(1);
+        Assert.Equal(Refused, await ConfirmAsync(browser, issuer));
+        Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Deletion"));
+
+        issuer.AuthenticatedAt = DateTimeOffset.UtcNow;
+        Assert.Equal(PersonalData, await ConfirmAsync(browser, issuer));
+        Assert.Equal((HttpStatusCode.Created, null), await AskAsync(browser, "Deletion"));
+        api.Clock.Advance(TimeSpan.FromMinutes(12));
+        Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Correction"));
+        using var leave = await browser.PostAsync("/api/v1/profile/leave", new { });
+
+        Assert.Equal(HttpStatusCode.Forbidden, leave.StatusCode);
+        Assert.Equal("ProviderSignIn", await organization.ExecuteAsync(
+            "SELECT confirmation FROM identity.personal_data_requests WHERE tenant_id = $1", organization.Id));
+    }
+
+    [Fact]
+    public async Task OnlyThePersonAndTheSessionThatAskedCanConfirm()
+    {
+        const string Failed = $"{PersonalData}?error=auth.federation_failed";
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        var provider = await FindProviderAsync(admin);
+
+        var started = issuer.AuthorizeAgain(await StartConfirmationAsync(browser));
+        Assert.Equal("/", await SignInAsync(browser, provider, issuer));
+        issuer.AuthenticatedAt = DateTimeOffset.UtcNow;
+        Assert.Equal(Failed, await FollowAsync(browser, started));
+
+        var again = await StartConfirmationAsync(browser);
+        issuer.SignIn(new OidcPerson("eve", $"eve@{organization.Slug}.test"));
+        Assert.Equal(Failed, await FollowAsync(browser, issuer.AuthorizeAgain(again)));
+        Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Deletion"));
+
+        // A local session has a password to ask for, and no provider to send the person to.
+        using var local = await admin.Browser.PostAsync($"{Profile}/reauthenticate");
+        Assert.Equal(HttpStatusCode.NotFound, local.StatusCode);
+    }
+
+    [Fact]
+    public async Task AProviderCannotCloseAnAccountThatOthersNeed()
+    {
+        await using var api = CreateApi();
+        var (alone, aloneBrowser) = await OpenConfirmedAsync(api, issuer, isElsewhere: false);
+        var (shared, sharedBrowser) = await OpenConfirmedAsync(api, other, isElsewhere: true);
+        using var first = aloneBrowser;
+        using var second = sharedBrowser;
+
+        // Both accounts have a password. The answer is the same with and without another membership.
+        var refusal = await CloseAsync(first, new { });
+        Assert.Equal((HttpStatusCode.BadRequest, "auth.verification_failed"), (refusal.Status, refusal.Code));
+        Assert.Equal(refusal, await CloseAsync(second, new { }));
+
+        var hash = await ChangePasswordHashAsync(shared, DBNull.Value);
+        await ChangePasswordHashAsync(alone, DBNull.Value);
+        var elsewhere = await CloseAsync(second, new { });
+        await alone.ExecuteAsync(
+            "UPDATE identity.sessions SET authenticated_at = NULL WHERE tenant_id = $1", alone.Id);
+        var stale = await CloseAsync(first, new { });
+        Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), (elsewhere.Status, elsewhere.Code));
+        Assert.Equal(stale, elsewhere);
+        Assert.Equal(0L, await alone.ExecuteAsync(
+            "SELECT count(*) FROM identity.memberships m JOIN identity.users u ON u.id = m.user_id "
+            + "WHERE m.tenant_id IN ($1, $2) AND (u.closed_at IS NOT NULL OR NOT m.is_active)", alone.Id, shared.Id));
+
+        Assert.Equal(PersonalData, await ConfirmAsync(first, issuer));
+        Assert.Equal(HttpStatusCode.NoContent, (await CloseAsync(first, new { })).Status);
+        await ChangePasswordHashAsync(shared, hash!);
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            (await CloseAsync(second, Proof)).Status);
+    }
+
     public void Dispose()
     {
         issuer.Dispose();
@@ -727,14 +825,78 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
     private static async Task<string> ReadPermissionsAsync(BrowserClient browser) =>
         (await browser.GetJsonAsync(Me)).GetProperty("permissions").GetRawText();
 
-    private static async Task<Uri> StartLinkAsync(BrowserClient browser, Guid provider)
+    private static Task<Uri> StartLinkAsync(BrowserClient browser, Guid provider) =>
+        StartAsync(browser, $"{OwnIdentities}/{provider}", Proof);
+
+    private static Task<Uri> StartConfirmationAsync(BrowserClient browser) =>
+        StartAsync(browser, $"{Profile}/reauthenticate", body: null);
+
+    private static async Task<string> ConfirmAsync(BrowserClient browser, OidcIssuer issuer) =>
+        await FollowAsync(browser, issuer.AuthorizeAgain(await StartConfirmationAsync(browser)));
+
+    private static async Task<(HttpStatusCode Status, string? Code)> AskAsync(BrowserClient browser, string kind)
     {
-        using var started = await browser.PostAsync(
-            $"{OwnIdentities}/{provider}", new { password = TestOrganization.Password });
-        Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+        using var response = await browser.PostAsync(
+            $"{Profile}/data-requests", new { kind, details = "The name is wrong." });
+        return (response.StatusCode, response.IsSuccessStatusCode ? null : await BrowserClient.ReadCodeAsync(response));
+    }
+
+    /// <summary>Reads everything of a refusal that a person can see.</summary>
+    private static async Task<(HttpStatusCode Status, string? Code, string? Title, string? Detail)> CloseAsync(
+        BrowserClient browser, object confirmation)
+    {
+        using var response = await browser.PostAsync($"{Profile}/close", confirmation);
+        if (response.IsSuccessStatusCode)
+        {
+            return (response.StatusCode, null, null, null);
+        }
+
         using var body = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        return (response.StatusCode, Read("code"), Read("title"), Read("detail"));
+
+        string? Read(string name) => body.RootElement.TryGetProperty(name, out var value) ? value.GetString() : null;
+    }
+
+    /// <summary>Changes the password of the only member besides the administrator.</summary>
+    /// <returns>The value from before.</returns>
+    private static async Task<object?> ChangePasswordHashAsync(TestOrganization organization, object hash)
+    {
+        const string Who = "(SELECT user_id FROM identity.external_identities WHERE tenant_id = $1)";
+        var before = await organization.ExecuteAsync(
+            $"SELECT password_hash FROM identity.users WHERE id = {Who}", organization.Id);
+        await organization.ExecuteAsync(
+            $"UPDATE identity.users SET password_hash = $2::text WHERE id = {Who}", organization.Id, hash);
+        return before;
+    }
+
+    /// <summary>A member who has just answered the provider, with an ended membership elsewhere or without one.</summary>
+    private async Task<(TestOrganization Organization, BrowserClient Browser)> OpenConfirmedAsync(
+        ApiHost api, OidcIssuer at, bool isElsewhere)
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        var email = $"pat@{organization.Slug}.test";
+        if (isElsewhere)
+        {
+            var elsewhere = await TestOrganization.CreateAsync(database);
+            await elsewhere.AddMemberAsync(email, Role.Requester);
+            await elsewhere.DeactivateMemberAsync(email);
+        }
+
+        var browser = await LinkAsync(
+            api, await ProviderAdmin.SignInAsync(api, organization), organization, at, email);
+        at.AuthenticatedAt = DateTimeOffset.UtcNow;
+        Assert.Equal(PersonalData, await ConfirmAsync(browser, at));
+        return (organization, browser);
+    }
+
+    private static async Task<Uri> StartAsync(BrowserClient browser, string path, object? body)
+    {
+        using var started = await browser.PostAsync(path, body);
+        Assert.Equal(HttpStatusCode.OK, started.StatusCode);
+        using var answer = JsonDocument.Parse(
             await started.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        return new Uri(body.RootElement.GetProperty("redirectUrl").GetString()!);
+        return new Uri(answer.RootElement.GetProperty("redirectUrl").GetString()!);
     }
 
     private static async Task<string> FollowAsync(BrowserClient browser, string path)

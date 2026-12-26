@@ -139,6 +139,18 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | G1-T: a text that is fixed in a component fails the check | `lintRules.test.ts`, `tools/lint.sh` | Written |
 | G1-T: older clients of the API keep working | `ContractCompatibilityTests`, `ApiContractTests` | Written |
 
+## WB8, account and personal data requests
+
+The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| WB8-T, A34-T: a person who leaves one organization keeps the membership in another | `PersonalDataTests.LeavingOneOrganizationKeepsTheMembershipInTheOther` | Written |
+| WB8-T: an administrator without the right cannot read a request of another organization | `PersonalDataTests.AnAdministratorCannotReachTheRequestOfAnotherOrganization` | Written |
+| WB8-T: creating a request deletes no data | `PersonalDataTests.CreatingARequestDeletesNothing` | Written |
+| A34-T: repeating the same request starts no second deletion | `PersonalDataTests.RepeatingARequestOrADecisionStartsNoSecondDeletion` | Written |
+| A34-T: the result and the pending fields are visible | `PersonalDataTests.ResultAndPendingFieldsAreVisible`, `personalData.test.tsx` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -148,7 +160,7 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | G2 (F1) | Interface languages and images | G2-T | Planned |
 | B1 (F1) | CSV import | B1-T | Planned |
 | B2 (F1) | Registration of people and organizations | B2-T | Planned |
-| WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Planned |
+| WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Written |
 | C2 (F1) | Files, identity and production | C2-T | Planned |
 | G3 (F1) | Phone verification and invitations | G3-T | Planned |
 | C3 (F1) | Recovery and pilot | C3-T | Planned |

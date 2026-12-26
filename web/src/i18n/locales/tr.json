@@ -120,7 +120,9 @@
     "preferences": "Bildirim ayarları",
     "dashboard": "Gösterge paneli",
     "reports": "Raporlar",
-    "activity": "Son hareketler"
+    "activity": "Son hareketler",
+    "personalData": "Kişisel veriler",
+    "dataRequests": "Kişisel veri istekleri"
   },
   "home": {
     "title": "Genel bakış",
@@ -586,7 +588,8 @@
     "asked": "İsteğiniz gönderildi. Bir yönetici onaylayınca e-posta alırsınız.",
     "linkMissing": "Bu bağlantı eksik. QR kodunu yeniden okutun veya bağlantıyı yeniden açın.",
     "accountIntro": "Adınızı yazın ve yeni hesabınız için bir parola seçin.",
-    "knownIntro": "E-posta adresiniz doğrulandı. Şimdi isteğinizi gönderebilirsiniz."
+    "knownIntro": "E-posta adresiniz doğrulandı. Şimdi isteğinizi gönderebilirsiniz.",
+    "Withdrawn": "Geri çekildi"
   },
   "unsaved": {
     "title": "Kaydetmeden çıkılsın mı?",
@@ -630,6 +633,7 @@
     "location_inactive": "Üstteki konum pasif. Önce onu etkinleştirin.",
     "location_parent_kind": "Bu türde bir konum oraya konamaz.",
     "member_grant_scope": "Kuruluş yöneticisi rolü bütün kuruluşa, diğer her rol bir tesise verilir.",
+    "member_cannot_reopen": "Bu erişim yeniden açılamaz. Kişiyi yeniden davet edin.",
     "member_last_admin": "Kuruluşta en az bir yönetici kalmalı.",
     "member_last_emergency_admin": "Bu kişi son acil durum yöneticisi. O olmadan, giriş sağlayıcısı çalışmadığında kimse giriş yapamaz.",
     "member_not_found": "Bu e-posta adresine sahip üye yok.",
@@ -708,6 +712,9 @@
     "join_invalid": "Bu bağlantı artık geçerli değil. Yeni bir bağlantı isteyin.",
     "join_not_found": "Bu kayıt yok veya görme yetkiniz yok.",
     "join_pending": "Zaten katılmak istediniz. Kararı bir yönetici verecek.",
+    "personal_data_already_requested": "Bu talebi zaten gönderdiniz. Durumu profilinizde.",
+    "personal_data_closed": "Bu talep hakkında zaten karar verildi.",
+    "personal_data_own_request": "Kendi talebiniz hakkında başka bir yönetici karar vermelidir.",
     "file_busy": "Şu anda başka bir görsel hazırlanıyor. Az sonra yeniden deneyin.",
     "file_dimensions": "Bu görsel çok büyük. En fazla 50 megapiksel olabilir.",
     "file_scan_failed": "Bu dosya şu anda denetlenemiyor, bu yüzden kapalı kalıyor. Daha sonra yeniden deneyin.",
@@ -926,7 +933,10 @@
     "Locations": "Konumları ekleyin",
     "Members": "Üyeleri davet edin",
     "Categories": "Varlık kategorileri ekleyin",
-    "Assets": "Varlıkları ekleyin"
+    "Assets": "Varlıkları ekleyin",
+    "dataNote": "Kişisel veriler",
+    "dataNoteHelp": "Kişiler verileriyle ilgili bir istekte bulunmadan önce bu metni okur.",
+    "dataNoteLabel": "Bu kuruluş kişisel verileri ne kadar süre ve neden saklıyor"
   },
   "labels": {
     "label": "Etiket",
@@ -1505,5 +1515,78 @@
     "none": "Bu filtrelere uyan bir şey yok.",
     "anyPerson": "Herkes",
     "chosenPerson": "Seçilen kişi"
+  },
+  "personalData": {
+    "title": "Kişisel veriler",
+    "ask": "Verilerinizle ilgili istekte bulunun",
+    "askHelp": "{{name}} isteğinizi okur ve karar verir. İstek tek başına hiçbir şeyi değiştirmez ve silmez.",
+    "kind": "Ne istiyorsunuz?",
+    "Correction": "Verilerimi düzeltin",
+    "correctionHelp": "Neyin yanlış, neyin doğru olduğunu yazın.",
+    "Deletion": "Kişisel verilerimi silin",
+    "deletionHelp": "Yalnızca bu kuruluşun tuttuğu kişisel alanlar. Üyeliğiniz ve hesabınız kalır.",
+    "details": "Ayrıntılar",
+    "send": "İsteği gönder",
+    "sent": "İsteğiniz gönderildi. Henüz hiçbir şey değişmedi.",
+    "history": "İstekleriniz",
+    "noHistory": "Henüz bir istekte bulunmadınız.",
+    "request": "İstek",
+    "askedAt": "İstek zamanı",
+    "result": "Sonuç",
+    "Open": "Açık",
+    "Approved": "Onaylandı",
+    "Rejected": "Reddedildi",
+    "noteOf": "{{name}} kişisel veriler hakkında ne diyor",
+    "checkTitle": "Kim olduğunuzu doğrulayın",
+    "checkHelp": "Kuruluşunuz üzerinden giriş yaptınız. Bu sayfada bir şey göndermeden önce bu giriş en fazla on dakikalık olmalı.",
+    "check": "Yeniden doğrula",
+    "checkDirectory": "Çıkış yapıp yeniden giriş yapın. Dizininiz o sırada parolanızı denetler.",
+    "confirmQuestion": "Devam etmek istiyor musunuz?",
+    "leave": "{{name}} kuruluşundan ayrıl",
+    "leaveHelp": "Hesabınız ve diğer kuruluşlardaki üyelikleriniz kalır. Kişisel verileriniz, bir silme isteği onaylanana kadar kalır.",
+    "leaveWarning": "{{name}} erişiminiz hemen biter. Bir yönetici sizi yeniden alabilir.",
+    "close": "Hesabı kapat",
+    "closeHelp": "Tüm üyeliklerinizi bitirir ve katılma isteklerinizi geri çeker. Kuruluşların tuttuğu verileri silmez.",
+    "closeWarning": "Bu hesabı kimse yeniden açamaz ve artık giriş yapamazsınız. Verilerinizin silinmesini istiyorsanız önce onu isteyin.",
+    "adminTitle": "Kişisel veri istekleri",
+    "adminHelp": "Kişiler bu kuruluştaki verilerinin düzeltilmesini veya silinmesini burada ister. Neyi ne kadar saklamanız gerektiğine kuruluşunuz karar verir.",
+    "status": "Durum",
+    "anyStatus": "Tümü",
+    "none": "İstek yok.",
+    "person": "Kişi",
+    "formerMember": "Artık üye değil",
+    "confirmation": "Doğrulama yolu",
+    "byAccount": "Parola",
+    "byProvider": "Giriş bağlantısı",
+    "decidedBy": "Karar veren: {{name}}",
+    "own": "Bu isteğe başka bir yönetici karar vermeli.",
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "approved": "{{name}} adlı kişinin isteği onaylandı.",
+    "rejected": "{{name}} adlı kişinin isteği reddedildi.",
+    "reason": "Gerekçe",
+    "reasonHelp": "Kişi bu metni okur.",
+    "correctionEffect": "Onay tek başına hiçbir veriyi değiştirmez. Verileri üye listesinde veya kayıtlarda düzeltin.",
+    "laterEffect": "Bu kişi hâlâ üye. Kişisel alanlar üyelik bitince temizlenir.",
+    "deletionEffect": "Bu kuruluşun tuttuğu kişisel alanlar temizlenir. Bu geri alınamaz. İş geçmişi ve denetim kaydı kalır ve tarafsız bir ad gösterir.",
+    "rejectEffect": "Hiçbir şey değişmez ve silinmez. Kişi yeniden istekte bulunabilir.",
+    "field": {
+      "Profile": "Bu kuruluştaki kişisel bilgiler",
+      "Copies": "Davetlerdeki ve katılma isteklerindeki kopyalar",
+      "Account": "Hesabın adı ve adresi",
+      "WorkHistory": "İş geçmişi",
+      "AuditTrail": "Denetim kaydı"
+    },
+    "state": {
+      "Cleared": "temizlendi",
+      "Pending": "bekliyor",
+      "Kept": "saklandı"
+    },
+    "why": {
+      "StillMember": "Kişi hâlâ üye.",
+      "AccountInUse": "Hesap hâlâ kullanılıyor.",
+      "WorkEvidence": "İş kayıtları kanıt olarak kalır ve tarafsız bir ad gösterir.",
+      "Traceability": "Kimin neyi değiştirdiğini sonradan gösterir."
+    }
   }
 }

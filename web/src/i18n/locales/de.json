@@ -120,7 +120,9 @@
     "preferences": "Benachrichtigungen einstellen",
     "dashboard": "Dashboard",
     "reports": "Berichte",
-    "activity": "Letzte Aktivitäten"
+    "activity": "Letzte Aktivitäten",
+    "personalData": "Persönliche Daten",
+    "dataRequests": "Anfragen zu persönlichen Daten"
   },
   "home": {
     "title": "Übersicht",
@@ -586,7 +588,8 @@
     "asked": "Ihre Anfrage wurde gesendet. Sie erhalten eine E-Mail, sobald sie genehmigt ist.",
     "linkMissing": "Dieser Link ist nicht vollständig. Scannen Sie den QR-Code oder öffnen Sie den Link erneut.",
     "accountIntro": "Geben Sie Ihren Namen an und wählen Sie ein Passwort für Ihr neues Konto.",
-    "knownIntro": "Ihre E-Mail-Adresse ist bestätigt. Sie können Ihre Anfrage jetzt senden."
+    "knownIntro": "Ihre E-Mail-Adresse ist bestätigt. Sie können Ihre Anfrage jetzt senden.",
+    "Withdrawn": "Zurückgezogen"
   },
   "unsaved": {
     "title": "Ohne Speichern verlassen?",
@@ -630,6 +633,7 @@
     "location_inactive": "Der Ort darüber ist inaktiv. Aktivieren Sie ihn zuerst.",
     "location_parent_kind": "Diese Art von Ort passt dort nicht hin.",
     "member_grant_scope": "Die Administratorrolle gilt für die ganze Organisation, jede andere Rolle für einen Standort.",
+    "member_cannot_reopen": "Dieser Zugang kann nicht wieder geöffnet werden. Laden Sie die Person neu ein.",
     "member_last_admin": "Die Organisation braucht mindestens einen Administrator.",
     "member_last_emergency_admin": "Das ist der letzte Notfall-Administrator. Ohne ihn kann sich niemand anmelden, wenn der Anmeldedienst ausfällt.",
     "member_not_found": "Kein Mitglied hat diese E-Mail-Adresse.",
@@ -708,6 +712,9 @@
     "join_invalid": "Dieser Link ist nicht mehr gültig. Bitten Sie um einen neuen.",
     "join_not_found": "Das gibt es nicht, oder Sie dürfen es nicht sehen.",
     "join_pending": "Sie haben den Beitritt schon angefragt. Die Administration entscheidet darüber.",
+    "personal_data_already_requested": "Sie haben diese Anfrage bereits gesendet. Der Stand steht in Ihrem Profil.",
+    "personal_data_closed": "Über diese Anfrage wurde bereits entschieden.",
+    "personal_data_own_request": "Über Ihre eigene Anfrage muss jemand anderes aus der Administration entscheiden.",
     "file_busy": "Gerade wird ein anderes Bild vorbereitet. Versuchen Sie es gleich noch einmal.",
     "file_dimensions": "Dieses Bild ist zu groß. Möglich sind höchstens 50 Megapixel.",
     "file_scan_failed": "Diese Datei kann im Moment nicht geprüft werden und bleibt deshalb geschlossen. Versuchen Sie es später noch einmal.",
@@ -926,7 +933,10 @@
     "Locations": "Standorte hinzufügen",
     "Members": "Mitglieder einladen",
     "Categories": "Anlagenkategorien hinzufügen",
-    "Assets": "Anlagen hinzufügen"
+    "Assets": "Anlagen hinzufügen",
+    "dataNote": "Persönliche Daten",
+    "dataNoteHelp": "Personen lesen diesen Text, bevor sie etwas zu ihren Daten beantragen.",
+    "dataNoteLabel": "Wie lange und warum diese Organisation persönliche Daten aufbewahrt"
   },
   "labels": {
     "label": "Etikett",
@@ -1505,5 +1515,78 @@
     "none": "Nichts passt zu diesen Filtern.",
     "anyPerson": "Jede Person",
     "chosenPerson": "Gewählte Person"
+  },
+  "personalData": {
+    "title": "Persönliche Daten",
+    "ask": "Anfrage zu Ihren Daten stellen",
+    "askHelp": "{{name}} liest Ihre Anfrage und entscheidet. Die Anfrage allein ändert und löscht nichts.",
+    "kind": "Was möchten Sie?",
+    "Correction": "Meine Daten berichtigen",
+    "correctionHelp": "Schreiben Sie, was falsch ist und was richtig ist.",
+    "Deletion": "Meine persönlichen Daten löschen",
+    "deletionHelp": "Nur die persönlichen Felder, die diese Organisation führt. Ihre Mitgliedschaft und Ihr Konto bleiben.",
+    "details": "Einzelheiten",
+    "send": "Anfrage senden",
+    "sent": "Ihre Anfrage ist gesendet. Noch hat sich nichts geändert.",
+    "history": "Ihre Anfragen",
+    "noHistory": "Sie haben noch nichts angefragt.",
+    "request": "Anfrage",
+    "askedAt": "Angefragt am",
+    "result": "Ergebnis",
+    "Open": "Offen",
+    "Approved": "Genehmigt",
+    "Rejected": "Abgelehnt",
+    "noteOf": "Was {{name}} zu persönlichen Daten sagt",
+    "checkTitle": "Bestätigen Sie, wer Sie sind",
+    "checkHelp": "Sie haben sich über Ihre Organisation angemeldet. Bevor Sie auf dieser Seite etwas senden, darf diese Anmeldung höchstens zehn Minuten alt sein.",
+    "check": "Erneut bestätigen",
+    "checkDirectory": "Melden Sie sich ab und wieder an. Ihr Verzeichnis prüft dann Ihr Passwort.",
+    "confirmQuestion": "Möchten Sie fortfahren?",
+    "leave": "{{name}} verlassen",
+    "leaveHelp": "Ihr Konto und Ihre Mitgliedschaften in anderen Organisationen bleiben. Ihre persönlichen Daten bleiben, bis eine Anfrage zur Löschung genehmigt ist.",
+    "leaveWarning": "Sie verlieren sofort den Zugang zu {{name}}. Eine Administratorin oder ein Administrator kann Sie wieder aufnehmen.",
+    "close": "Konto schließen",
+    "closeHelp": "Beendet alle Ihre Mitgliedschaften und zieht Ihre Beitrittsanfragen zurück. Die Daten, die Organisationen führen, werden dadurch nicht gelöscht.",
+    "closeWarning": "Niemand kann dieses Konto wieder öffnen, und Sie können sich nicht mehr anmelden. Fragen Sie vorher die Löschung Ihrer Daten an, wenn Sie sie wünschen.",
+    "adminTitle": "Anfragen zu persönlichen Daten",
+    "adminHelp": "Hier bitten Personen darum, ihre Daten in dieser Organisation zu berichtigen oder zu löschen. Was Sie wie lange aufbewahren müssen, entscheidet Ihre Organisation.",
+    "status": "Status",
+    "anyStatus": "Alle",
+    "none": "Es gibt keine Anfragen.",
+    "person": "Person",
+    "formerMember": "Kein Mitglied mehr",
+    "confirmation": "Bestätigt mit",
+    "byAccount": "Passwort",
+    "byProvider": "Anmeldeverbindung",
+    "decidedBy": "Entschieden von {{name}}",
+    "own": "Diese Anfrage muss eine andere Person aus der Administration entscheiden.",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "approved": "Die Anfrage von {{name}} ist genehmigt.",
+    "rejected": "Die Anfrage von {{name}} ist abgelehnt.",
+    "reason": "Begründung",
+    "reasonHelp": "Die Person liest diesen Text.",
+    "correctionEffect": "Die Genehmigung allein ändert keine Daten. Berichtigen Sie die Daten in der Mitgliederliste oder in den Datensätzen.",
+    "laterEffect": "Diese Person ist noch Mitglied. Die persönlichen Felder werden geleert, wenn die Mitgliedschaft endet.",
+    "deletionEffect": "Die persönlichen Felder, die diese Organisation führt, werden geleert. Das lässt sich nicht rückgängig machen. Arbeitsverlauf und Prüfprotokoll bleiben und zeigen einen neutralen Namen.",
+    "rejectEffect": "Nichts wird geändert oder gelöscht. Die Person kann erneut anfragen.",
+    "field": {
+      "Profile": "Persönliche Angaben in dieser Organisation",
+      "Copies": "Kopien in Einladungen und Beitrittsanfragen",
+      "Account": "Name und Adresse des Kontos",
+      "WorkHistory": "Arbeitsverlauf",
+      "AuditTrail": "Prüfprotokoll"
+    },
+    "state": {
+      "Cleared": "geleert",
+      "Pending": "ausstehend",
+      "Kept": "aufbewahrt"
+    },
+    "why": {
+      "StillMember": "Die Person ist noch Mitglied.",
+      "AccountInUse": "Das Konto wird noch benutzt.",
+      "WorkEvidence": "Arbeitsnachweise bleiben als Beleg und zeigen einen neutralen Namen.",
+      "Traceability": "Es zeigt später, wer was geändert hat."
+    }
   }
 }

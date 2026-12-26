@@ -95,6 +95,29 @@ has saved in the meantime, nothing is overwritten and the page offers the curren
 
 Side effects: a new password ends all other sessions. Removing a connection asks first and ends its sessions.
 
+## `/profile/data` Personal data
+
+- **Who:** every member, only the own requests. **API:** `GET` and `POST /profile/data-requests`, `POST /profile/leave`,
+  `POST /profile/close`, `POST /profile/reauthenticate`, `GET /orgs/{orgId}/settings`.
+- **Tests:** `personalData.test.tsx`, `personalData.spec.ts`, `screens.spec.ts`, `PersonalDataTests`, `OidcSignInTests`,
+  `LdapSignInTests`.
+
+| Part | Fields | What it does |
+| --- | --- | --- |
+| Confirm who you are | None | Sends the person to the provider again. Shown only after a sign-in at a provider |
+| What the organization says | None | The text that the organization has written about keeping data, if there is one |
+| Ask about your data | Kind (correction or deletion), details (required for a correction, up to 1,000 characters) | Creates a request. Nothing is changed or deleted |
+| Your requests | None | State, reason, and for an approved deletion each field: cleared, pending or kept, with the cause |
+| Leave the organization | None | Ends this one membership. The account and other memberships stay |
+| Close account | None | Ends every membership, withdraws open requests to join, and makes the account unusable. It deletes no data |
+
+- **Confirmation:** the password, and the second factor if there is one. After a sign-in at a provider, a sign-in there
+  that is at most ten minutes old counts instead. Closing an account that has a password always needs that password.
+- **History:** a local sign-in sees the requests in every organization, a sign-in at a provider only those in its own.
+- **Refused:** a wrong password, a sign-in that is too old, a second open request of the same kind, and leaving or
+  closing as the last administrator.
+- **Side effects:** leaving and closing end the session. The audit trail and the outbox get an event for each of them.
+
 ## `/notifications` Notifications
 
 - **Who:** every member, only their own.
@@ -261,8 +284,26 @@ connection shows.
 - **Settings:** name, language and time zone. The language and the time zone apply to people who have not chosen their
   own. The short name cannot change. A change by somebody else in the meantime is not overwritten.
 - **Logo:** JPEG, PNG or WebP up to 20 MB. A new one replaces the one before.
+- **Personal data:** a text of up to 2,000 characters about how long and why the organization keeps data. Everybody reads
+  it in `/profile/data`. The product itself promises no period.
 - **First steps:** logo, locations, members, categories and assets, each with a link and whether it is done.
 - **Tests:** `organization.test.tsx`, `files.spec.ts`, `screens.spec.ts`, and the installation test for the logo.
+
+## `/admin/personal-data` Personal data requests
+
+- **Who:** `ManagePersonalData`, which only an administrator of the organization has.
+  **API:** `GET /orgs/{orgId}/personal-data-requests`, `POST .../{id}/approve`, `POST .../{id}/reject`.
+- **List:** person, former member or not, kind, details, time, state, reason, and what was cleared, waits or stays. A filter
+  for the state and the page stand in the address.
+- **Actions:** approve or reject an open request, each with a reason (required, up to 1,000 characters) that the person reads. The dialog says
+  first what an approval does.
+- **Approved deletion:** clears the personal fields that this organization holds, at once for a former member, otherwise
+  when the membership ends. It cannot be undone. Work history and audit trail stay and show a neutral name.
+  A file of people that waits for its confirmation and names the person has to be checked again.
+- **Approved correction:** changes nothing by itself. The administrator corrects the data where it is kept.
+- **Refused:** the own request, a request that was already decided, a changed version, a request of another organization.
+- **Side effect:** a mail that says that there is an answer, but not which one.
+- **Tests:** `personalData.test.tsx`, `personalData.spec.ts`, `screens.spec.ts`, `PersonalDataTests`.
 
 ## `/admin/categories`
 
@@ -385,6 +426,7 @@ connection shows.
 - **Who:** `AssignRoles`. A site administrator sees and decides only requests and links of the own sites.
   **API:** `GET /orgs/{orgId}/join-requests`, `POST .../{id}/approve`, `POST .../{id}/reject`,
   `GET` and `POST /orgs/{orgId}/join-links`, `POST .../{id}/revoke`.
+- **Withdrawn:** the person has closed the account. The request keeps neither name nor address.
 - **Requests:** name, address and state, the role and site asked for, time. Search by name or address, filter for the
   state, 25 rows on each page. All three stand in the address of the page.
 - **Actions:** approve or reject an open request, each after a question.

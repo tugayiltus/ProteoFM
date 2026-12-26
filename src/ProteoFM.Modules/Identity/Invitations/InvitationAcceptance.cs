@@ -54,7 +54,7 @@ public sealed class InvitationAcceptance(
 
             await JoinAsync(invitation, userId, token);
             var key = active is null ? sessions.Start(found.TenantId, userId, providerId: null) : null;
-            await context.SaveChangesAsync(token);
+            await context.SaveForOpenAccountAsync("version.conflict", token);
             return new AcceptedInvitation(found.TenantId, key);
         }, cancellationToken);
     }
