@@ -262,7 +262,9 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 
 ## N3, free trial and samples
 
-The state changes to Passed with the first green run. The page `/trial` is not built yet.
+The state changes to Passed with the first green run.
+
+Lists and details do not show yet which records are samples, because no answer of the server carries the mark.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -277,6 +279,10 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | An administrator sees how many samples carry recorded time | `SampleTests.TheAnswerCountsTheSamplesWithRecordedTime` | Written |
 | The removal and the worker do not wait for each other in a circle | `SampleServiceLevelTests.TheRemovalTakesTheWorkBeforeItsPeriod` | Written |
 | Samples send nothing to anybody | `SampleSilenceTests`, `SampleTests.ASampleIsNotSentAndDoesNotRepeat` | Written |
+| The page names the state, the last day in the time zone of the organization and what the end means | `trialPage.test.tsx`, `trial.spec.ts` | Written |
+| Without the setting there is no page, no menu entry and no notice | `trialPage.test.tsx` | Written |
+| The removal asks first, names the samples with recorded time, and says what stayed and why | `trialPage.test.tsx`, `trial.spec.ts` | Written |
+| After a read-only end a refused change gives its reason and keeps what was typed, and an access can be closed | `trialPage.test.tsx`, `trial.spec.ts` | Written |
 | Isolation and upgrade | `TrialIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheTrialMigrationLeavesNothingBehindAndRunsAgain` | Written |
 
 ## Planned cards
@@ -319,7 +325,7 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
 | S7 (F3) | Own roles, states and rules | S7-T | Planned |
 | G10 (F3) | Automatic translation of content | G10-T | Planned |
-| N3 (F3) | Free trial | N3-T | Server part written, the page is planned |
+| N3 (F3) | Free trial | N3-T | Written, the mark of samples in lists is planned |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | Planned |
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |
 | I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | Planned |
