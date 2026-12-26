@@ -1,0 +1,149 @@
+import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Link } from '@astryxdesign/core/Link';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router';
+import { api, unwrap } from '../../api/client';
+import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SettingsGroup } from '../../shell/SettingsGroup';
+import { Unconfirmed } from '../../shell/Unconfirmed';
+import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
+import { assetEntry, placeName } from '../assets/assets';
+import { allFields, labelOf } from '../procedures/definition';
+import { workOrderAddress } from '../workOrders/workOrders';
+import { CancelInspectionDialog } from './CancelInspectionDialog';
+import { InspectionForm } from './InspectionForm';
+import { InspectionReading } from './InspectionReading';
+import { Result } from './Result';
+import {
+  INSPECTIONS_ADDRESS, STATUS_COLORS, useInspection, useInspectionChanges, useInspectionForm, type InspectionDetails, type QuestionForm,
+} from './inspections';
+import { useAnswerQueue } from './useAnswerQueue';
+
+/** What is inspected, by whom and when. */
+function Facts({ inspection: { item, handedInByName, cancelledAt, cancelReason } }: { inspection: InspectionDetails }) {
+  const { t } = useTranslation();
+  const { dateTimeIn } = useDates();
+  const { status, isLate, work, path, asset, assigneeName, dueAt, startedAt, handedInAt, timeZone } = item;
+  const time = (instant: string | null) => (instant ? `${dateTimeIn(timeZone, instant)} (${timeZone})` : '–');
+  return (
+    <SettingsGroup title={t('requests.status')}>
+      <HStack gap={1} wrap="wrap">
+        <Badge variant={STATUS_COLORS[status]} label={t(`inspections.states.${status}`)} />
+        {isLate && <Badge variant="error" label={t('inspections.states.Late')} />}
+      </HStack>
+      {cancelReason && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{cancelReason}</Text>}
+      <MetadataList>
+        {work && (
+          <MetadataListItem label={t('inspections.work')}>
+            <Link href={workOrderAddress(work.id)}>{`${work.number} ${work.title}`}</Link>
+          </MetadataListItem>
+        )}
+        <MetadataListItem label={t('requests.place')}>{placeName(path)}</MetadataListItem>
+        {asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(asset).label}</MetadataListItem>}
+        <MetadataListItem label={t('inspections.filledBy')}>{assigneeName ?? '–'}</MetadataListItem>
+        <MetadataListItem label={t('workOrders.due')}>{time(dueAt)}</MetadataListItem>
+        <MetadataListItem label={t('inspections.timeIn')}>{time(startedAt)}</MetadataListItem>
+        {status === 'HandedIn' && <MetadataListItem label={t('inspections.timeOut')}>{time(handedInAt)}</MetadataListItem>}
+        {status === 'HandedIn' && <MetadataListItem label={t('inspections.handedInBy')}>{handedInByName ?? '–'}</MetadataListItem>}
+        {cancelledAt && <MetadataListItem label={t('inspections.cancelledAt')}>{time(cancelledAt)}</MetadataListItem>}
+      </MetadataList>
+    </SettingsGroup>
+  );
+}
+
+/** The button with which the technician begins an inspection that somebody planned. */
+function Start({ inspection: { id, version } }: { inspection: InspectionDetails }) {
+  const { t } = useTranslation();
+  const { orgId, send } = useInspectionChanges(id);
+  const start = useMutation({
+    mutationFn: () => send(['start', version], (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/inspections/{id}/start', { params: { path: { orgId, id } }, body: { version }, headers }))
+    )),
+  });
+  return (
+    <VStack gap={2}>
+      <ProblemBanner error={start.error} />
+      <Unconfirmed error={start.error} />
+      <Text>{t('inspections.startHelp')}</Text>
+      <HStack><Button label={t('inspections.start')} variant="primary" isLoading={start.isPending} onClick={() => start.mutate()} /></HStack>
+    </VStack>
+  );
+}
+
+/** The questions of an inspection: to fill in for its technician, to read for everybody else. */
+function Contents({ inspection, form }: { inspection: InspectionDetails; form: QuestionForm }) {
+  const { t } = useTranslation();
+  const answers = useAnswerQueue(inspection.id);
+  const { status, work } = inspection.item;
+  // The button that handed the inspection in, or that began it, is gone afterwards.
+  useFocusAfter(inspection.canAnswer);
+  useFocusAfter(inspection.canStart);
+  if (inspection.canAnswer) {
+    return <InspectionForm inspection={inspection} form={form} answers={answers} />;
+  }
+
+  const lost = allFields(form.definition).filter(({ id }) => answers.drafts[id]);
+  return (
+    <VStack gap={6}>
+      {lost.length > 0 && (
+        <Banner
+          status="warning"
+          container="card"
+          title={t('inspections.closedUnsaved', { questions: lost.map(labelOf).join(', ') })}
+          endContent={<Button label={t('inspections.save.giveUp')} onClick={() => lost.forEach(({ id }) => { answers.queue.drop(id); })} />}
+        />
+      )}
+      {inspection.canStart && <Start inspection={inspection} />}
+      {status === 'Open' && !inspection.canStart && (
+        <Text color="secondary">{t(work ? 'inspections.onlyInProgress' : 'inspections.onlyAssignee')}</Text>
+      )}
+      {status === 'HandedIn' && <Result inspection={inspection} form={form} />}
+      <InspectionReading inspection={inspection} form={form} />
+    </VStack>
+  );
+}
+
+function Inspection({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const { data, error } = useInspection(id);
+  const form = useInspectionForm(id);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const problem = error ?? form.error;
+  return (
+    <Page
+      title={data?.item.procedure.title ?? t('inspections.one')}
+      actions={(
+        <>
+          {data?.canCancel && <Button label={t('inspections.cancel')} onClick={() => setIsCancelling(true)} />}
+          <Link href={INSPECTIONS_ADDRESS}>{t('inspections.all')}</Link>
+        </>
+      )}
+    >
+      <ProblemBanner error={problem} />
+      {!(data && form.data) && !problem && <Spinner label={t('common.loading')} />}
+      {data && (
+        <VStack gap={6}>
+          <Facts inspection={data} />
+          {form.data && <Contents inspection={data} form={form.data} />}
+        </VStack>
+      )}
+      {data && isCancelling && <CancelInspectionDialog inspection={data} onClose={() => setIsCancelling(false)} />}
+    </Page>
+  );
+}
+
+/** One inspection. Another address is another inspection, so nothing of the one before stays. */
+export default function InspectionPage() {
+  const { id = '' } = useParams();
+  return <Inspection key={id} id={id} />;
+}

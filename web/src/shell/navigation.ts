@@ -10,6 +10,7 @@ import {
   ChartBarIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
+  CheckCircleIcon,
   ClipboardDocumentCheckIcon,
   ClipboardDocumentListIcon,
   ClockIcon,
@@ -73,6 +74,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
+    groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
   }
 
   if (canReadProcedures(account)) {

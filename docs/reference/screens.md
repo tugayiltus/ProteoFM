@@ -641,6 +641,35 @@ connection shows.
   list then loads again.
 - **Tests:** `approvals.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
 
+## `/inspections` Inspections
+
+- Lists the inspections that the person may see, newest first. The filters stand in the address: "Mine", the status
+  (open, late, handed in, cancelled), the site and the page.
+- Each line shows the procedure, the status, the place or asset, the person, the due time and the result.
+- "New inspection" is offered to people who plan work.
+
+## `/inspections/new` New inspection
+
+- Starts an inspection that belongs to no work order: site, place or asset, procedure, person and due time.
+- An inspection for oneself starts at once. Another person starts it on its page.
+- The same key goes with a repeated attempt, so a lost answer creates no second inspection.
+
+## `/inspections/:id` One inspection
+
+- Shows status, work order, place, asset, person, due time, and the times of start and end in the time zone of the site.
+- The technician fills it in, on a phone in one column. Each answer is saved by itself with its version, and each question
+  says "Saving", "Saved" or why it was not saved. While something is not saved, a notice stays and leaving the page asks.
+- Unsaved answers wait in the memory of the open page, also when the person signs in again. They are sent again when the
+  network returns. Closing the browser loses them.
+- When two people changed one answer, both answers are shown and the person chooses.
+- A question takes files with a note. A photo can get marks: the marked picture is a second file, and the original stays.
+- The position is read only after a press on the button. Without it the question can be answered with a reason.
+- A signature is drawn or typed and has a role and a declaration. The page says when a name was typed, and says that this
+  is not a qualified signature. When an answer changes, the signature is shown as no longer valid.
+- Before handing in, the page lists what is missing, and each entry leads to its question.
+- A finished inspection shows passed or failed, points, failed items and critical failures, and is only for reading.
+- Whoever manages work can cancel an open inspection with a reason.
+
 ## `/work-orders` Work orders, `/work-orders/:id` One work order
 
 - **Who:** the navigation shows it with `ViewWorkOrders`. Planners see the work of their sites, others the work they are part of.
@@ -683,6 +712,9 @@ connection shows.
   link brings the template and the asset or the place. The new work has no link back.
 - **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
+
+- Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
+  Whoever manages work is told when the work was handed in without a completed inspection.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 
