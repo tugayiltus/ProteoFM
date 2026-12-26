@@ -2147,7 +2147,15 @@
       "ConditionDoesNotFit": "Une condition ne convient pas au type de son champ.",
       "UnknownComparison": "Choisissez comment une condition compare.",
       "ConditionNeverHolds": "Une condition ne peut jamais être remplie.",
-      "PictureNotStored": "Les images ne peuvent pas encore être publiées. Retirez ce champ."
+      "PictureNotStored": "Un fichier choisi n’existe plus. Choisissez-en un autre.",
+      "TwoResponsible": "Choisissez soit un rôle, soit une personne comme responsable, pas les deux.",
+      "UnknownRole": "Ce rôle n’existe pas. Choisissez-en un autre.",
+      "WrongAddress": "L’adresse web doit être complète et commencer par https://. Elle ne doit contenir ni nom d’utilisateur ni mot de passe.",
+      "FileNotStored": "Un fichier choisi n’existe plus. Choisissez-en un autre.",
+      "WrongFileKind": "Un fichier choisi ne convient pas. Une image doit être un fichier image, un document un PDF et une vidéo un MP4.",
+      "FileNotClean": "Un fichier choisi n’est pas encore contrôlé, ou le contrôle l’a bloqué. Attendez le contrôle ou choisissez un autre fichier.",
+      "UnknownPerson": "La personne responsable n’est plus un membre actif. Choisissez quelqu’un d’autre.",
+      "UnknownAsset": "L’équipement choisi n’existe plus. Choisissez-en un autre."
     },
     "conflict": {
       "title": "Quelqu’un d’autre a enregistré ce brouillon",

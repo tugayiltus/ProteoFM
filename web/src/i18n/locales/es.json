@@ -2147,7 +2147,15 @@
       "ConditionDoesNotFit": "Una condición no encaja con el tipo de su campo.",
       "UnknownComparison": "Elija cómo compara una condición.",
       "ConditionNeverHolds": "Una condición no se puede cumplir nunca.",
-      "PictureNotStored": "Las imágenes todavía no se pueden publicar. Quite este campo."
+      "PictureNotStored": "Un archivo elegido ya no existe. Elija otro.",
+      "TwoResponsible": "Elija como responsable un rol o una persona, no ambos.",
+      "UnknownRole": "Este rol no existe. Elija otro.",
+      "WrongAddress": "La dirección web debe estar completa y empezar por https://. No puede contener un nombre de usuario ni una contraseña.",
+      "FileNotStored": "Un archivo elegido ya no existe. Elija otro.",
+      "WrongFileKind": "Un archivo elegido no es adecuado. Una imagen debe ser un archivo de imagen, un documento un PDF y un vídeo un MP4.",
+      "FileNotClean": "Un archivo elegido todavía no se ha comprobado, o la comprobación lo ha bloqueado. Espere la comprobación o elija otro archivo.",
+      "UnknownPerson": "La persona responsable ya no es un miembro activo. Elija a otra persona.",
+      "UnknownAsset": "El activo elegido ya no existe. Elija otro."
     },
     "conflict": {
       "title": "Otra persona ha guardado este borrador",

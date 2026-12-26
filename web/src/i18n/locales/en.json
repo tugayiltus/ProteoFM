@@ -2120,7 +2120,15 @@
       "ConditionDoesNotFit": "A condition does not fit the kind of its field.",
       "UnknownComparison": "Choose how a condition compares.",
       "ConditionNeverHolds": "A condition can never hold.",
-      "PictureNotStored": "Pictures cannot be published yet. Remove this field."
+      "PictureNotStored": "A chosen file is no longer there. Choose another one.",
+      "TwoResponsible": "Choose either a role or a person as responsible, not both.",
+      "UnknownRole": "This role does not exist. Choose another one.",
+      "WrongAddress": "The web address must be complete and start with https://. It must not contain a name or a password.",
+      "FileNotStored": "A chosen file is no longer there. Choose another one.",
+      "WrongFileKind": "A chosen file does not fit. A picture must be an image, a document a PDF, and a video an MP4.",
+      "FileNotClean": "A chosen file is not checked yet, or the check has closed it. Wait for the check or choose another file.",
+      "UnknownPerson": "The responsible person is no longer an active member. Choose somebody else.",
+      "UnknownAsset": "The chosen asset is no longer there. Choose another one."
     },
     "conflict": {
       "title": "Somebody else has saved this draft",

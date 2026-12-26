@@ -11,7 +11,7 @@ export const BOUND: Schemas['WorkOrderDetails'] = {
   ...PUMP_CHECK, procedure: { procedureId: PUMP_ROUND.id, number: 1, title: 'First pump round' }, canBindProcedure: true,
 };
 export const READING: Schemas['PublishedProcedureDetail'] = {
-  number: 1, title: 'First pump round', description: 'Walk around the pump.', publishedAt: '2026-11-01T08:00:00Z', definition: FORM,
+  number: 1, title: 'First pump round', description: 'Walk around the pump.', publishedAt: '2026-11-01T08:00:00Z', definition: FORM, files: [],
 };
 
 /** A template with a department, a procedure and the work that can follow from a leak. */
