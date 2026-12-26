@@ -4,6 +4,10 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../openapi-baseline.json" Link="openapi-baseline.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../web/src/api/openapi.json" Link="openapi.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="PdfPig" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/ProteoFM.Modules/ProteoFM.Modules.csproj" />
