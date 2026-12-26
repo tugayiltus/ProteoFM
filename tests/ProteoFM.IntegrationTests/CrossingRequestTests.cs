@@ -309,7 +309,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
                     new
                     {
                         version = 1, title = "N", workTypeId = type, priority = "Low", diagnosis = "N", reason = "N",
-                        isRequired = true,
+                        isRequired = true, assignment = new { assigneeId = member },
                     }),
                 await client.PostAsync(
                     $"work-orders/{work}/dependents/link",
