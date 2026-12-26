@@ -24,11 +24,15 @@ public sealed record DependentWorkLink(
     [property: JsonRequired] int Version, [property: JsonRequired] Guid WorkOrderId, string Diagnosis, string Reason,
     [property: JsonRequired] bool IsRequired);
 
+/// <summary>What everybody who sees one side of a link reads about the other side.</summary>
+/// <param name="Details">Null when the person may not open the other work.</param>
+public sealed record LinkedWork(string Number, WorkOrderStatus Status, string? TeamName, LinkedWorkDetails? Details);
+
 /// <param name="WorkOrderId">The other side of the link.</param>
 /// <param name="AssigneeName">Null when nobody has the work, or the person is not a member any more.</param>
-public sealed record LinkedWork(
-    Guid WorkOrderId, string Number, string Title, WorkOrderStatus Status, string? AssigneeName, string? TeamName,
-    DateTimeOffset? DueAt, bool IsRequired, string Diagnosis, string Reason, DateTimeOffset LinkedAt);
+public sealed record LinkedWorkDetails(
+    Guid WorkOrderId, string Title, string? AssigneeName, DateTimeOffset? DueAt, bool IsRequired, string Diagnosis,
+    string Reason, DateTimeOffset LinkedAt);
 
 /// <param name="Version">The present version of the work itself.</param>
 /// <param name="Main">The work that it was opened for.</param>
@@ -260,11 +264,13 @@ public sealed class DependentWork(
         var otherIds = links.Select(link => OtherOf(link, row.Id)).ToList();
         var others = await context.WorkOrders.AsNoTracking().Where(work => otherIds.Contains(work.Id))
             .ToDictionaryAsync(work => work.Id, cancellationToken);
+        var openable = await reader.Visible(grants, userId).Where(work => otherIds.Contains(work.Id))
+            .Select(work => work.Id).ToListAsync(cancellationToken);
         var teamIds = others.Values.Select(work => work.TeamId).ToList();
         var teams = await context.Teams.Where(team => teamIds.Contains(team.Id))
             .ToDictionaryAsync(team => team.Id, team => team.Name, cancellationToken);
-        var members = (await people.ReadAsync(
-            [.. others.Values.Select(work => work.AssigneeId).OfType<Guid>().Distinct()], cancellationToken))
+        var assignees = others.Values.Where(work => openable.Contains(work.Id)).Select(work => work.AssigneeId);
+        var members = (await people.ReadAsync([.. assignees.OfType<Guid>().Distinct()], cancellationToken))
             .ToDictionary(person => person.Id, person => person.Name);
         var shown = links.ConvertAll(link => (Link: link, Shown: Describe(link, others[OtherOf(link, row.Id)])));
         var isOpen = WorkOrderRules.Allows(row.Status, WorkOrderAction.AddDependent) && row.SampleSetId is null;
@@ -275,10 +281,12 @@ public sealed class DependentWork(
             isOpen && AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId));
 
         LinkedWork Describe(WorkOrderDependency link, WorkOrder other) => new(
-            other.Id, other.Number, other.Title, other.Status,
-            other.AssigneeId is { } assignee ? members.GetValueOrDefault(assignee) : null,
-            other.TeamId is { } team ? teams[team] : null, other.DueAt, link.IsRequired, link.Diagnosis, link.Reason,
-            link.CreatedAt);
+            other.Number, other.Status, other.TeamId is { } team ? teams[team] : null,
+            openable.Contains(other.Id)
+                ? new LinkedWorkDetails(
+                    other.Id, other.Title, other.AssigneeId is { } assignee ? members.GetValueOrDefault(assignee) : null,
+                    other.DueAt, link.IsRequired, link.Diagnosis, link.Reason, link.CreatedAt)
+                : null);
     }
 
     private static Guid OtherOf(WorkOrderDependency link, Guid id) =>

@@ -141,3 +141,16 @@ exists, because the version before cannot read them.
 ### Risks
 - A cancelled corrective work stays with its finding. The planner has to open it again or make other work by hand.
 - An inspection beyond the 500 oldest open ones is missing in its queue until older ones are done.
+
+## Amendment 2026-12-26
+
+Work and its dependent work often belong to different teams, and not everybody may open both. Whoever may not open the
+other work reads only its number, its state and its team: no link, no title, no person, no due time and neither the
+diagnosis nor the reason. This holds in both directions, and also for the person who opened the dependent work. The server
+leaves these fields out, so the page has nothing to hide
+(`DependentWorkTests.WorkThatThePersonMayNotOpenShowsOnlyItsNumberStateAndTeam`).
+
+A finding also says whether its reader may see the inspection it comes from. Only then does its page ask for the records of
+that inspection.
+
+A late finding keeps its due time while only the person or the severity changes. Any other due time in the past is refused.
