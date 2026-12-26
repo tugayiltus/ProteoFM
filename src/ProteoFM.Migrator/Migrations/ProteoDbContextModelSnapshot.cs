@@ -3867,6 +3867,246 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Measurements.MeasurementAlarm", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<Guid?>("EndingReadingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ending_reading_id");
+
+                    b.Property<Guid>("LimitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("limit_id");
+
+                    b.Property<Guid>("MeterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("meter_id");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<Guid>("ReadingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reading_id");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_measurement_alarms");
+
+                    b.HasIndex("TenantId", "MeterId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_measurement_alarms_tenant_id_meter_id")
+                        .HasFilter("ended_at IS NULL");
+
+                    b.HasIndex("TenantId", "WorkOrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_measurement_alarms_tenant_id_work_order_id");
+
+                    b.HasIndex("TenantId", "MeterId", "EndingReadingId")
+                        .HasDatabaseName("ix_measurement_alarms_tenant_id_meter_id_ending_reading_id");
+
+                    b.HasIndex("TenantId", "MeterId", "LimitId")
+                        .HasDatabaseName("ix_measurement_alarms_tenant_id_meter_id_limit_id");
+
+                    b.HasIndex("TenantId", "MeterId", "ReadingId")
+                        .HasDatabaseName("ix_measurement_alarms_tenant_id_meter_id_reading_id");
+
+                    b.HasIndex("TenantId", "MeterId", "StartedAt")
+                        .HasDatabaseName("ix_measurement_alarms_tenant_id_meter_id_started_at");
+
+                    b.ToTable("measurement_alarms", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_measurement_alarms_end", "(ended_at IS NULL) = (ending_reading_id IS NULL) AND (ended_at IS NULL OR ended_at >= started_at)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Measurements.MeasurementDefinition", b =>
+                {
+                    b.Property<Guid>("MeterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("meter_id");
+
+                    b.Property<int>("Decimals")
+                        .HasColumnType("integer")
+                        .HasColumnName("decimals");
+
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("device_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kind");
+
+                    b.Property<bool>("ReviewsInvalidDevice")
+                        .HasColumnType("boolean")
+                        .HasColumnName("reviews_invalid_device");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("MeterId")
+                        .HasName("pk_measurement_definitions");
+
+                    b.HasIndex("TenantId", "DeviceId")
+                        .HasDatabaseName("ix_measurement_definitions_tenant_id_device_id");
+
+                    b.HasIndex("TenantId", "MeterId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_measurement_definitions_tenant_id_meter_id");
+
+                    b.ToTable("measurement_definitions", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_measurement_definitions_decimals", "decimals BETWEEN 0 AND 4");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Measurements.MeasurementLimit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal?>("Lower")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("lower");
+
+                    b.Property<bool>("MakesWork")
+                        .HasColumnType("boolean")
+                        .HasColumnName("makes_work");
+
+                    b.Property<Guid>("MeterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("meter_id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<string>("Operator")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("operator");
+
+                    b.Property<string>("Priority")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("priority");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<decimal?>("Upper")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("upper");
+
+                    b.Property<DateTimeOffset>("ValidFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_from");
+
+                    b.HasKey("Id")
+                        .HasName("pk_measurement_limits");
+
+                    b.HasAlternateKey("TenantId", "MeterId", "Id")
+                        .HasName("ak_measurement_limits_tenant_id_meter_id_id");
+
+                    b.HasIndex("TenantId", "MeterId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_measurement_limits_tenant_id_meter_id_number");
+
+                    b.ToTable("measurement_limits", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_measurement_limits_lower", "(lower IS NOT NULL) = (operator IN ('Below', 'AtOrBelow', 'Outside'))");
+
+                            t.HasCheckConstraint("ck_measurement_limits_number", "number >= 1");
+
+                            t.HasCheckConstraint("ck_measurement_limits_order", "lower < upper");
+
+                            t.HasCheckConstraint("ck_measurement_limits_upper", "(upper IS NOT NULL) = (operator IN ('Above', 'AtOrAbove', 'Outside'))");
+
+                            t.HasCheckConstraint("ck_measurement_limits_work", "num_nonnulls(title, priority) = CASE WHEN makes_work THEN 2 ELSE 0 END");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Measurements.MeasurementReview", b =>
+                {
+                    b.Property<Guid>("ReadingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reading_id");
+
+                    b.Property<DateTimeOffset>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<bool>("IsAccepted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_accepted");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("ReadingId")
+                        .HasName("pk_measurement_reviews");
+
+                    b.HasIndex("TenantId", "ReadingId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_measurement_reviews_tenant_id_reading_id");
+
+                    b.ToTable("measurement_reviews", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Meters.Meter", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3878,7 +4118,7 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ask_at");
 
-                    b.Property<Guid>("AssetId")
+                    b.Property<Guid?>("AssetId")
                         .HasColumnType("uuid")
                         .HasColumnName("asset_id");
 
@@ -3911,6 +4151,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasColumnName("kind");
+
+                    b.Property<Guid?>("LocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("location_id");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -3964,6 +4208,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "AssetId")
                         .HasDatabaseName("ix_meters_tenant_id_asset_id");
 
+                    b.HasIndex("TenantId", "LocationId")
+                        .HasDatabaseName("ix_meters_tenant_id_location_id");
+
                     b.HasIndex("TenantId", "ReadingTeamId")
                         .HasDatabaseName("ix_meters_tenant_id_reading_team_id");
 
@@ -3977,6 +4224,8 @@ namespace ProteoFM.Migrator.Migrations
                             t.HasCheckConstraint("ck_meters_epoch", "epoch >= 0 AND (epoch = 0 OR kind = 'Counter')");
 
                             t.HasCheckConstraint("ck_meters_interval", "interval_days BETWEEN 1 AND 365");
+
+                            t.HasCheckConstraint("ck_meters_place", "num_nonnulls(asset_id, location_id) = 1");
                         });
                 });
 
@@ -4046,9 +4295,18 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("corrects_id");
 
+                    b.Property<Guid?>("DeviceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("device_id");
+
                     b.Property<int>("Epoch")
                         .HasColumnType("integer")
                         .HasColumnName("epoch");
+
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("external_id");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -4064,6 +4322,11 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("observed_at");
 
+                    b.Property<string>("Origin")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("origin");
+
                     b.Property<string>("Reason")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
@@ -4076,6 +4339,11 @@ namespace ProteoFM.Migrator.Migrations
                     b.Property<Guid>("RecordedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("recorded_by");
+
+                    b.Property<string>("ReviewReason")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("review_reason");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
@@ -4099,6 +4367,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasAlternateKey("TenantId", "MeterId", "Id")
                         .HasName("ak_meter_readings_tenant_id_meter_id_id");
 
+                    b.HasIndex("TenantId", "DeviceId")
+                        .HasDatabaseName("ix_meter_readings_tenant_id_device_id");
+
                     b.HasIndex("TenantId", "WorkOrderId")
                         .HasDatabaseName("ix_meter_readings_tenant_id_work_order_id");
 
@@ -4110,8 +4381,15 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "MeterId", "ObservedAt")
                         .HasDatabaseName("ix_meter_readings_tenant_id_meter_id_observed_at");
 
+                    b.HasIndex("TenantId", "MeterId", "Origin", "ExternalId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_meter_readings_tenant_id_meter_id_origin_external_id")
+                        .HasFilter("origin IS NOT NULL");
+
                     b.ToTable("meter_readings", "org", t =>
                         {
+                            t.HasCheckConstraint("ck_meter_readings_origin", "(origin IS NULL) = (external_id IS NULL)");
+
                             t.HasCheckConstraint("ck_meter_readings_reason", "(reason IS NOT NULL) = (kind = 'Reset' OR corrects_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_meter_readings_time", "observed_at <= recorded_at");
@@ -8291,6 +8569,87 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_maintenance_plan_revisions_work_types_tenant_id_work_type_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Measurements.MeasurementAlarm", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Meters.Meter", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MeterId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_measurement_alarms_meters_tenant_id_meter_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_measurement_alarms_work_orders_tenant_id_work_order_id");
+
+                    b.HasOne("ProteoFM.Modules.Meters.MeterReading", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MeterId", "EndingReadingId")
+                        .HasPrincipalKey("TenantId", "MeterId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_measurement_alarms_meter_readings_tenant_id_meter_id_ending");
+
+                    b.HasOne("ProteoFM.Modules.Measurements.MeasurementLimit", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MeterId", "LimitId")
+                        .HasPrincipalKey("TenantId", "MeterId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_measurement_alarms_measurement_limits_tenant_id_meter_id_li");
+
+                    b.HasOne("ProteoFM.Modules.Meters.MeterReading", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MeterId", "ReadingId")
+                        .HasPrincipalKey("TenantId", "MeterId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_measurement_alarms_meter_readings_tenant_id_meter_id_readin");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Measurements.MeasurementDefinition", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DeviceId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_measurement_definitions_assets_tenant_id_device_id");
+
+                    b.HasOne("ProteoFM.Modules.Meters.Meter", null)
+                        .WithOne()
+                        .HasForeignKey("ProteoFM.Modules.Measurements.MeasurementDefinition", "TenantId", "MeterId")
+                        .HasPrincipalKey("ProteoFM.Modules.Meters.Meter", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_measurement_definitions_meters_tenant_id_meter_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Measurements.MeasurementLimit", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Meters.Meter", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "MeterId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_measurement_limits_meters_tenant_id_meter_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Measurements.MeasurementReview", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Meters.MeterReading", null)
+                        .WithOne()
+                        .HasForeignKey("ProteoFM.Modules.Measurements.MeasurementReview", "TenantId", "ReadingId")
+                        .HasPrincipalKey("ProteoFM.Modules.Meters.MeterReading", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_measurement_reviews_meter_readings_tenant_id_reading_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Meters.Meter", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -8305,8 +8664,14 @@ namespace ProteoFM.Migrator.Migrations
                         .HasForeignKey("TenantId", "AssetId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_meters_assets_tenant_id_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "LocationId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_meters_locations_tenant_id_location_id");
 
                     b.HasOne("ProteoFM.Modules.Organizations.Team", null)
                         .WithMany()
@@ -8354,6 +8719,13 @@ namespace ProteoFM.Migrator.Migrations
 
             modelBuilder.Entity("ProteoFM.Modules.Meters.MeterReading", b =>
                 {
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DeviceId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_meter_readings_assets_tenant_id_device_id");
+
                     b.HasOne("ProteoFM.Modules.Meters.Meter", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "MeterId")
