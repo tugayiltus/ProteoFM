@@ -35,14 +35,14 @@ internal static class ProviderEndpoints
         providers.MapPut("/{id:guid}", UpdateAsync).WithName("UpdateAuthProvider");
         providers.MapPost("/{id:guid}/test", TestAsync).WithName("TestAuthProvider");
         providers.MapPost("/{id:guid}/enable", EnableAsync).WithName("EnableAuthProvider");
-        providers.MapPost("/{id:guid}/disable", DisableAsync).WithName("DisableAuthProvider");
+        providers.MapPost("/{id:guid}/disable", DisableAsync).WithName("DisableAuthProvider").AllowAfterTrial();
         providers.MapPost("/{id:guid}/end-sessions", EndSessionsAsync).WithName("EndAuthProviderSessions").AllowAfterTrial();
         providers.MapGet("/{id:guid}/events", ListEventsAsync).WithName("ListAuthProviderEvents");
         providers.MapPut("/{id:guid}/domains/{domain}", SetDomainAsync).WithName("SetAuthProviderDomain");
-        providers.MapDelete("/{id:guid}/domains/{domain}", RemoveDomainAsync).WithName("RemoveAuthProviderDomain");
+        providers.MapDelete("/{id:guid}/domains/{domain}", RemoveDomainAsync).WithName("RemoveAuthProviderDomain").AllowAfterTrial();
         providers.MapGet("/{id:guid}/identities", ListIdentitiesAsync).WithName("ListAuthProviderIdentities");
         providers.MapDelete("/{id:guid}/identities/{identityId:guid}", RemoveIdentityAsync)
-            .WithName("RemoveAuthProviderIdentity");
+            .WithName("RemoveAuthProviderIdentity").AllowAfterTrial();
 
         var requests = organization.MapGroup("/link-requests");
         requests.MapGet("", ListRequestsAsync).WithName("ListLinkRequests");

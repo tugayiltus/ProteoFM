@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Migrator;
 using ProteoFM.Modules.Identity;
@@ -126,6 +128,16 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
 {
     private static readonly (HttpStatusCode, string) Ended = (HttpStatusCode.Forbidden, "trial.ended");
 
+    /// <summary>Whoever opens another step after the end names it here, too.</summary>
+    private static readonly string[] OpenSteps =
+    [
+        "ApprovePersonalDataRequest", "DeactivateMember", "DeleteFile", "DisableAuthProvider", "EndAuthProviderSessions",
+        "HandOverAdministration", "MarkAllNotificationsRead", "MarkNotificationRead", "RejectJoinRequest",
+        "RejectLinkRequest", "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity",
+        "RemoveSamples", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "SetMemberRoles", "StartTrial",
+        "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateNotificationPreferences",
+    ];
+
     protected override IReadOnlyDictionary<string, string?> Settings =>
         new Dictionary<string, string?>(base.Settings) { ["Trial:AtEnd"] = "ReadOnly" };
 
@@ -157,4 +169,81 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
         Assert.Equal(MigratorCli.Success, await ContinueAsync(Organization.Slug));
         Assert.Equal(HttpStatusCode.Created, (await CommentAsync(Admin, work)).Status);
     }
+
+    /// <summary>The records do not exist, so an open step answers that it finds none. A closed one is refused earlier.</summary>
+    [Fact]
+    public async Task EveryStepThatStaysOpenIsNamedHereAndIsNotRefused()
+    {
+        await StartAsync();
+        Admin = await PassTheEndAsync();
+        var open = Api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+            .Where(endpoint => endpoint.Metadata.Any(item => item.GetType().Name == "AllowedAfterTrial"))
+            .ToDictionary(endpoint => endpoint.Metadata.GetRequiredMetadata<IEndpointNameMetadata>().EndpointName);
+
+        Assert.Equal(OpenSteps, open.Keys.Order(StringComparer.Ordinal));
+        foreach (var (name, endpoint) in open)
+        {
+            var answer = await SendAsync(name, endpoint);
+            Assert.True(
+                answer.Status is not HttpStatusCode.BadRequest && CodeOf(answer) != Ended.Item2,
+                $"{name}: {answer.Status} {answer.Body}");
+        }
+    }
+
+    [Fact]
+    public async Task AfterTheEndARoleCanGoButNotCome()
+    {
+        var person = await SignInAsync("person", Role.Technician);
+        await Organization.GrantAsync(person.Member, Organization.FacilityId, Role.Requester);
+        await StartAsync();
+        Admin = await PassTheEndAsync();
+
+        Assert.Equal(Ended, (await SetRolesAsync(person.Member, Role.Technician, Role.Requester, Role.Planner)).Refusal);
+        Assert.Equal(Ended, (await SetRolesAsync(person.Member, Role.Planner)).Refusal);
+        Assert.Equal(2, await CountRolesAsync(person.Member));
+        Assert.Equal(HttpStatusCode.OK, (await SetRolesAsync(person.Member, Role.Requester)).Status);
+        Assert.Equal(1, await CountRolesAsync(person.Member));
+
+        Assert.Equal(MigratorCli.Success, await ContinueAsync(Organization.Slug));
+        Assert.Equal(HttpStatusCode.OK, (await SetRolesAsync(person.Member, Role.Requester, Role.Planner)).Status);
+    }
+
+    private static string? CodeOf(Answer answer) =>
+        answer.Body.ValueKind is JsonValueKind.Object && answer.Body.TryGetProperty("code", out var code)
+            ? code.GetString() : null;
+
+    private Task<Answer> SendAsync(string name, RouteEndpoint endpoint)
+    {
+        var path = endpoint.RoutePattern.RawText!.Split("{orgId:guid}/")[1].TrimEnd('/')
+            .Replace("{id:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
+            .Replace("{identityId:guid}", $"{Guid.NewGuid()}", StringComparison.Ordinal)
+            .Replace("{domain}", "example.test", StringComparison.Ordinal);
+        object body = name switch
+        {
+            "ApprovePersonalDataRequest" or "RejectPersonalDataRequest" or "SuspendMaintenancePlan" =>
+                new { version = 1, reason = "The trial is over." },
+            "SetMemberRoles" =>
+                new { version = 1, grants = new[] { new { role = "Technician", facilityId = Organization.FacilityId } } },
+            "UpdateNotificationPreferences" =>
+                new { comments = true, mentions = true, overdue = true, status = true, email = false },
+            _ => new { version = 1 },
+        };
+        return Assert.Single(endpoint.Metadata.GetRequiredMetadata<IHttpMethodMetadata>().HttpMethods) switch
+        {
+            "DELETE" => Admin.DeleteAsync(path),
+            "PUT" => Admin.PutAsync(path, body),
+            _ => Admin.PostAsync(path, body),
+        };
+    }
+
+    private async Task<Answer> SetRolesAsync(Guid member, params Role[] roles)
+    {
+        var version = (int)(await Organization.ExecuteAsync(
+            "SELECT version FROM identity.memberships WHERE id = $1", member))!;
+        var grants = roles.Select(role => new { role = role.ToString(), facilityId = Organization.FacilityId });
+        return await Admin.PutAsync($"members/{member}/roles", new { version, grants });
+    }
+
+    private Task<long> CountRolesAsync(Guid member) =>
+        CountAsync("identity.role_assignments", $"membership_id = '{member}'");
 }

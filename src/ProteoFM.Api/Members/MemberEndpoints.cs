@@ -13,7 +13,7 @@ internal static class MemberEndpoints
     {
         var members = organization.MapGroup("/members");
         members.MapGet("", ListAsync).WithName("ListMembers");
-        members.MapPut("/{id:guid}/roles", SetRolesAsync).WithName("SetMemberRoles");
+        members.MapPut("/{id:guid}/roles", SetRolesAsync).WithName("SetMemberRoles").AllowAfterTrial();
         members.MapPost("/{id:guid}/deactivate", DeactivateAsync).WithName("DeactivateMember").AllowAfterTrial();
         members.MapPost("/{id:guid}/activate", ActivateAsync).WithName("ActivateMember");
         members.MapPost("/{id:guid}/hand-over", HandOverAsync).WithName("HandOverAdministration").AllowAfterTrial();
