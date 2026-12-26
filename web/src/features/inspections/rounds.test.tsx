@@ -38,7 +38,7 @@ test('the list shows the state, the progress and the result, and keeps its filte
   expect(table.getAllByRole('link', { name: 'Morning round' })[0]).toHaveAttribute('href', PAGE);
   expect(screen.getByText('Program: Morning round')).toBeInTheDocument();
 
-  const status = screen.getByRole('combobox', { name: 'Status' });
+  const status = screen.getByRole('combobox', { name: /^Status/ });
   await user.click(status);
   await user.click(listOf(status).getByRole('option', { name: 'Missed', hidden: true }));
   await waitFor(() => expect(address()).toBe(`/inspection-rounds?program=${MORNING.id}&status=Missed`));
@@ -129,7 +129,8 @@ test('a finished round shows its score, and one without a counted checkpoint say
 test('the score of a finished round stands with its state', async () => {
   await openApp(`/inspection-rounds/${FINISHED_ROUND.id}`, server());
   expect(await screen.findByText('66.67%')).toBeInTheDocument();
-  expect(screen.getByText('Finished')).toBeInTheDocument();
+  // The state, and the name of the time at which it was finished.
+  expect(screen.getAllByText('Finished')).toHaveLength(2);
 });
 
 test('a missed round cannot begin any more and says what to do', async () => {

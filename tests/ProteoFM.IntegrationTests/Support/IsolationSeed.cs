@@ -143,6 +143,18 @@ internal static class IsolationSeed
         answers AS (
             INSERT INTO org.request_answer_sets (tenant_id, work_order_id, definition_version_id, answers, created_at)
             SELECT $1, work.id, form.id, '[]', now() FROM work, form),
+        routing AS (
+            INSERT INTO org.request_routings (tenant_id, id, draft, updated_at, version)
+            VALUES ($1, gen_random_uuid(), '[]', now(), 1)),
+        routing_rules AS (
+            INSERT INTO org.request_routing_rule_versions (tenant_id, id, number, rules, published_at)
+            VALUES ($1, gen_random_uuid(), 1, '[]', now()) RETURNING id),
+        route AS (
+            INSERT INTO org.request_routes (tenant_id, work_order_id, rule_version_id, rule_id)
+            SELECT $1, work.id, routing_rules.id, gen_random_uuid() FROM work, routing_rules),
+        step AS (
+            INSERT INTO org.request_approval_steps (tenant_id, id, work_order_id, position, approver_id, opened_at, due_at)
+            SELECT $1, gen_random_uuid(), id, 1, {{Member}}, now(), '2099-01-01Z' FROM work),
         period AS (
             INSERT INTO org.sla_periods (tenant_id, id, work_order_id, policy_id, calendar_id, started_at, is_reopened,
                 priority, paused_time, next_escalation_at)
@@ -279,6 +291,15 @@ internal static class IsolationSeed
         VALUES ($1, gen_random_uuid(), 'isolation.seed', 'seed', $1, '{"{}"}', now())
         """,
         $"""
+        WITH link AS (
+            INSERT INTO org.guest_links (tenant_id, id, facility_id, definition_ids, code_hash, created_at, version)
+            VALUES ($1, gen_random_uuid(), {Site}, '{"{}"}', sha256($1::text::bytea), now(), 1) RETURNING id)
+        INSERT INTO org.guest_requests (tenant_id, id, guest_link_id, work_order_id, key_hash, content_hash, title,
+            description, created_at)
+        SELECT $1, gen_random_uuid(), link.id, work.id, sha256($1::text::bytea), sha256('C'), 'T', 'D', now()
+        FROM link, org.work_orders AS work WHERE work.tenant_id = $1
+        """,
+        $"""
         WITH batch AS (
             INSERT INTO org.import_batches (tenant_id, id, facility_id, created_by_membership_id, kind, file_hash,
                 mapping_hash, source_hash, status, row_count, valid_count, invalid_count, skipped_count, error_count,
@@ -313,9 +334,10 @@ internal static class IsolationSeed
             SELECT id FROM org.locations WHERE tenant_id = $1 AND facility_id = {{Site}} ORDER BY id LIMIT 1),
         program AS (
             INSERT INTO org.inspection_programs (tenant_id, id, facility_id, name, unit, every, starts_on, local_minute,
-                time_zone, months, skipped_days, window_minutes, is_active, next_at, created_by, created_at, version)
+                time_zone, months, skipped_days, window_minutes, is_active, last_on, next_at, created_by, created_at,
+                version)
             VALUES ($1, gen_random_uuid(), {{Site}}, 'R', 'Day', 1, '2099-01-01', 0, 'UTC', '{}', '{}', 60, true,
-                '2099-01-01Z', {{Person}}, now(), 1) RETURNING id),
+                '2098-12-31', '2099-01-01Z', {{Person}}, now(), 1) RETURNING id),
         planned AS (
             INSERT INTO org.inspection_program_checkpoints (tenant_id, program_id, position, facility_id, location_id,
                 procedure_id, assignee_id)

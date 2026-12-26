@@ -27,11 +27,12 @@ import { programAddress } from './programs';
 import { ROUND_COLORS, ROUNDS_ADDRESS, useRound, useRoundSteps, type RoundCheckpoint, type RoundDetails } from './rounds';
 
 /** What is to be done now: the next checkpoint in its order, with the ways to go on. */
-function NextStep({ round, checkpoint, onSettled }: { round: string; checkpoint: RoundCheckpoint; onSettled: () => void }) {
+function NextStep({ round, checkpoint, isSettling, onSettling, onSettled }: {
+  round: string; checkpoint: RoundCheckpoint; isSettling: boolean; onSettling: (isSettling: boolean) => void; onSettled: () => void;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { open } = useRoundSteps(round);
-  const [isSettling, setIsSettling] = useState(false);
   const { id, path, asset, hint, procedure, assigneeName, inspectionId, canOpen, canSettle } = checkpoint;
   const begin = useMutation({
     mutationFn: async () => {
@@ -55,17 +56,17 @@ function NextStep({ round, checkpoint, onSettled }: { round: string; checkpoint:
         {canOpen && <Button label={t('inspectionRounds.open')} variant="primary" isLoading={begin.isPending} onClick={() => begin.mutate()} />}
         {inspectionId && <Button label={t('inspectionRounds.goOn')} variant="primary" href={inspectionAddress(inspectionId)} />}
         {!canOpen && !inspectionId && <Text color="secondary">{t('inspectionRounds.waitsFor', { name: assigneeName ?? '–' })}</Text>}
-        {canSettle && <Button label={t('inspectionRounds.settle')} onClick={() => setIsSettling(true)} />}
+        {canSettle && <Button label={t('inspectionRounds.settle')} onClick={() => onSettling(true)} />}
       </VStack>
       {isSettling && (
         <SettleDialog
           round={round}
           checkpoint={checkpoint}
           onSettled={() => {
-            setIsSettling(false);
+            onSettling(false);
             onSettled();
           }}
-          onClose={() => setIsSettling(false)}
+          onClose={() => onSettling(false)}
         />
       )}
     </SettingsGroup>
@@ -155,9 +156,10 @@ function Round({ id }: { id: string }) {
   const { t } = useTranslation();
   const { data, error } = useRound(id);
   const [hasSettled, setHasSettled] = useState(false);
+  const [isSettling, setIsSettling] = useState(false);
   const next = data?.checkpoints.find((one) => one.id === data.nextCheckpointId);
-  // With the last checkpoint the buttons go too.
-  useFocusAfter(next?.canSettle ?? false);
+  // With the last checkpoint the buttons go too, and the dialog can close before or after them.
+  useFocusAfter(isSettling || (next?.canSettle ?? false));
   return (
     <Page title={data?.item.programName ?? t('inspectionRounds.one')} actions={<Link href={ROUNDS_ADDRESS}>{t('inspectionRounds.all')}</Link>}>
       <ProblemBanner error={error} />
@@ -166,7 +168,15 @@ function Round({ id }: { id: string }) {
         <VStack gap={6}>
           {hasSettled && <Done text={t('common.saved')} />}
           {data.item.state === 'Missed' && <Banner status="warning" container="card" title={t('inspectionRounds.missedHelp')} />}
-          {next && <NextStep round={id} checkpoint={next} onSettled={() => setHasSettled(true)} />}
+          {next && (
+            <NextStep
+              round={id}
+              checkpoint={next}
+              isSettling={isSettling}
+              onSettling={setIsSettling}
+              onSettled={() => setHasSettled(true)}
+            />
+          )}
           <Checkpoints round={data} />
           <Facts round={data} />
         </VStack>

@@ -10,6 +10,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `asset.inactive` | 409 | This asset is out of use. Its status cannot change. | The operating status of a deactivated asset is changed. |
 | `asset.has_children` | 409 | This asset has active parts. Take them out of use first. | An asset with active parts cannot be deactivated. |
 | `antiforgery.invalid` | 400 | Your session has changed. Load the page again. | The `X-CSRF-TOKEN` header is missing or belongs to another session. Get a new one from `GET /api/v1/antiforgery`. |
+| `approval.not_yours` | 403 | This step waits for another person. If that person cannot decide any more, pass the step on. | A step is decided by its approver. Somebody else can pass it on once the approver lost the right or let the time pass. |
+| `approval.step_open` | 409 | This request still waits for an earlier approval. | The last approval, or a refusal in its place, comes after the steps of the rule. |
 | `auth.access_revoked` | 403, redirect | Your access has ended. Sign in again. | The identity is known, but its membership has ended. |
 | `auth.federation_failed` | 401, redirect | The sign-in was not accepted. Your administrator may have to approve it first. | The answer of the provider did not pass the checks. The log has the reason. |
 | `auth.forbidden` | 403 | You are not allowed to do this. | The role does not allow the action. |
@@ -31,7 +33,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `department.cycle` | 409 | A department cannot be below itself. | The new parent is the department or something below it. |
 | `department.inactive` | 409 | This department or the one above is inactive. Activate it first. | Nothing new can be linked to an inactive department. |
 | `escalation_rule_set.exists` | 409 | There are already rules for this scope. | The organization and each site have at most one set of levels. |
-| `file.busy` | 503 | Another image is being prepared at the moment. Try again shortly. | Images are prepared one at a time, and an organization has one in work at a time. Another one of the organization was in work, the turn did not come in 45 seconds, or the image took longer than 20 seconds. Nothing was saved. |
+| `file.busy` | 503 | Another image is being prepared at the moment. Try again shortly. | Images are prepared one at a time, and an organization has one in work at a time. The same counts for prints with pictures. Another one of the organization was in work, the turn did not come in 45 seconds, or the image took longer than 20 seconds. Nothing was saved. |
 | `file.dimensions` | 400 | This image is too large. At most 50 megapixels are possible. | Width times height counts, not the size in bytes. |
 | `file.scan_failed` | 503 | This file cannot be checked at the moment, so it stays closed. Try again later. | The scanner does not answer or has broken off. The worker repeats the check on its own. |
 | `file.scan_refused` | 409 | The check found harmful content in this file. It cannot be opened. | The scanner has refused the content. It is deleted at the end of the quarantine. |
@@ -39,6 +41,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `file.scan_waiting` | 409 | This file is still being checked. Try again shortly. | Nobody can open a file before the scanner has passed it. |
 | `file.too_large` | 413 | This file is too large. At most 20 MB are possible. | The gateway answers with it too, for every request that is too large. |
 | `file.type` | 400 | This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document. | The type is unknown, or the content does not match it. A logo has to be an image. Only work takes a sound: MP3, MP4, Ogg or WAV, recognized by its content. Only a procedure takes a video: MP4 with a picture track, sent as `video/mp4`. |
+| `guest.closed` | 409 | This link was already withdrawn. | A link is withdrawn once. |
+| `guest.invalid` | 400 | This link is not valid any more. Ask the organization for a new one. | The answer is the same for an unknown, expired or withdrawn code, for an inactive place, and after the end of a trial. |
+| `guest.limit` | 409 | Too many requests came in here. Try again later. | It counts for one link in an hour and for the organization in a day, for requests and for photos. |
+| `guest.unknown` | 404 | There is no request with this key. Check the address that you kept. | The answer is the same for every unknown key. |
 | `idempotency.in_progress` | 409 | The same request is still running. Wait a moment. | Send it again a little later. |
 | `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
 | `idempotency.key_required` | 400 | The request cannot be repeated safely. Load the page again. | Opening an organization needs the header `Idempotency-Key`. |
@@ -122,6 +128,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request_definition.faulty` | 409 | The form still has faults. Correct them before you publish. | The draft lists its faults and the fields that a request form does not support. |
 | `request_definition.required` | 409 | Choose a service of this category for your request. | The category offers this person at least one service, so a request without a form is refused. |
 | `request_definition.too_many_files` | 409 | A form can have at most ten file fields. Remove some before you publish. | Every such field takes one photo, and a request takes at most ten. |
+| `request_routing.contradiction` | 409 | Two rules of the same rank fit the same requests but give different results. Change their order or their conditions. | Raised at the publication. `errors` names both rules as `rules.<id>`. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |

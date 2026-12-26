@@ -20,7 +20,7 @@ import { TYPING_PAUSE_MS, type AnswerQueue, type Draft } from './answerQueue';
 import type { InspectionDetails } from './inspections';
 import { questionId } from './questionId';
 import type { useEvidenceChanges } from './useEvidenceChanges';
-import type { MarkPending } from './usePending';
+import { useMarkPending, type MarkPending } from './usePending';
 
 interface Props {
   field: Field;
@@ -55,6 +55,9 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
   const isPlace = isOfType(field, 'place');
   const isOwnKind = isMedia || isSignature || isPlace;
   const isNotApplicable = without !== null || isWithout;
+  // Until the reason is there, the server still counts the answer from before.
+  const isReasonMissing = isNotApplicable && without === null;
+  useMarkPending(onPending, `reason:${field.id}`, isReasonMissing);
   const give = (next: Answer | null, pause = 0) => queue.change(field.id, next, saved?.version ?? 0, pause);
   const chooseWithout = (isChosen: boolean) => {
     setIsWithout(isChosen);
@@ -98,10 +101,13 @@ export function InspectionQuestion({ field, state, files, inspection, draft, que
           isChosen={isNotApplicable}
           reason={without?.reason ?? ''}
           onChoose={chooseWithout}
-          onAnswer={(next) => give(next, TYPING_PAUSE_MS)}
+          onAnswer={(next) => {
+            setIsWithout(true);
+            give(next, TYPING_PAUSE_MS);
+          }}
         />
       )}
-      <SaveState field={field} draft={draft} saved={saved} queue={queue} />
+      {(draft || !isReasonMissing) && <SaveState field={field} draft={draft} saved={saved} queue={queue} />}
       {showsFiles && pieces.map((piece) => (
         <EvidencePiece key={piece.id} piece={piece} zone={inspection.item.timeZone} changes={changes} onPending={onPending} />
       ))}

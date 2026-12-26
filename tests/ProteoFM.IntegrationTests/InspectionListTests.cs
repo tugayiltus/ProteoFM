@@ -19,9 +19,11 @@ public sealed class InspectionListTests(DatabaseFixture database) : InspectionTe
             Technician.Client, Alone(procedure, Technician.Member, dueAt: now.AddDays(1)))).Id;
         var cancelled = await OwnAsync(procedure);
         await CancelAsync(Admin, cancelled);
-        var handedIn = await OfWorkAsync(procedure);
+        var work = await StartedWorkAsync(procedure);
+        var handedIn = (await BeginAsync(Technician.Client, new { workOrderId = work })).Id;
         await AnswerAsync(handedIn, YesNo(Seal, true), Seal);
         Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, handedIn, "submit")).Status);
+        await ActAsync(Technician.Client, work, "hold", version => new { version, reason = "Parts" });
         var lateWork = await OfWorkAsync(procedure);
         await Organization.ExecuteAsync(
             "UPDATE org.work_orders SET due_at = now() - interval '1 day' "

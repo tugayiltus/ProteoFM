@@ -21,6 +21,8 @@ interface Props {
   add: (file: File) => Promise<string | undefined>;
   /** Keeps the marks of that copy as data, for whoever cannot see the picture. */
   keep: (copy: string, marks: PhotoMark[]) => Promise<unknown>;
+  /** Takes a copy back that arrived without its marks. */
+  remove: (copy: string) => Promise<unknown>;
   onPending: MarkPending;
   onClose: () => void;
 }
@@ -28,7 +30,7 @@ interface Props {
 const NO_MARKS: readonly Mark[] = [];
 
 /** Draws on a photo and adds the result as a second picture. The photo itself stays as it is. */
-export function PhotoDrawing({ photo: { id, name }, add, keep, onPending, onClose }: Props) {
+export function PhotoDrawing({ photo: { id, name }, add, keep, remove, onPending, onClose }: Props) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const [marks, setMarks] = useState(NO_MARKS);
@@ -38,9 +40,16 @@ export function PhotoDrawing({ photo: { id, name }, add, keep, onPending, onClos
     queryKey: ['photo', orgId, id],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/files/{id}/content', { params: { path: { orgId, id } }, parseAs: 'blob', signal })),
   });
+  const takeBack = async () => {
+    if (made.current?.copy) {
+      await remove(made.current.copy);
+      made.current = null;
+    }
+  };
   const save = useMutation({
     mutationFn: async (original: Blob) => {
       if (made.current?.marks !== marks) {
+        await takeBack();
         made.current = { marks, file: await pictureWithMarks(original, marks, name) };
       }
 
@@ -52,10 +61,11 @@ export function PhotoDrawing({ photo: { id, name }, add, keep, onPending, onClos
     },
     onSuccess: onClose,
   });
+  const cancel = useMutation({ mutationFn: takeBack, onSuccess: onClose });
   useMarkPending(onPending, `marks:${id}`, marks.length > 0);
   return (
     <VStack gap={3}>
-      <ProblemBanner error={photo.error ?? save.error} />
+      <ProblemBanner error={photo.error ?? cancel.error ?? save.error} />
       <Unconfirmed error={save.error} />
       {photo.isPending && <Spinner label={t('common.loading')} />}
       {photo.data && <PhotoMarks photo={photo.data} name={name} onChange={setMarks} />}
@@ -65,12 +75,12 @@ export function PhotoDrawing({ photo: { id, name }, add, keep, onPending, onClos
           <Button
             label={t('inspections.evidence.saveMarks')}
             variant="primary"
-            isDisabled={marks.length === 0 || marks.length > MOST_MARKS}
+            isDisabled={marks.length === 0 || marks.length > MOST_MARKS || cancel.isPending}
             isLoading={save.isPending}
             onClick={() => save.mutate(photo.data)}
           />
         )}
-        <Button label={t('common.cancel')} isDisabled={save.isPending} onClick={onClose} />
+        <Button label={t('common.cancel')} isDisabled={save.isPending} isLoading={cancel.isPending} onClick={() => cancel.mutate()} />
       </HStack>
     </VStack>
   );

@@ -8,8 +8,9 @@ import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
 import { galleryServer } from '../test/gallery';
+import { GUEST_LINKS, GUEST_PLACE, GUEST_STATUS } from '../test/guests';
 import { importAnswers } from '../test/imports';
-import { answered, evidence, FAILED, INSPECTIONS, inspectionServer, LATE, LEAKING, OPEN, signature, SIGNED } from '../test/inspections';
+import { answered, evidence, EVIDENCE_IDS, FAILED, INSPECTIONS, inspectionServer, LATE, LEAKING, OPEN, signature, SIGNED } from '../test/inspections';
 import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
@@ -24,6 +25,7 @@ import { POLICIES } from '../test/policies';
 import { LEAKS, procedureServer } from '../test/procedures';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
+import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { inspectionRounds } from '../test/rounds';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
@@ -89,6 +91,9 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/personal-data-requests`]: () => ({ items: DATA_REQUESTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-requests`]: () => ({ items: REQUESTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-links`]: () => ({ items: LINKS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/guest-links`]: () => ({ items: GUEST_LINKS, total: 60 }),
+    'POST /guest/requests/preview': () => GUEST_PLACE,
+    'POST /guest/requests/status': () => GUEST_STATUS,
     'GET /registration': () => ({ isOpen: true }),
     'POST /registration/preview': { email: 'gul@mail.test', hasAccount: false },
     'GET /onboarding': () => founder({ invitations: [INVITED] }),
@@ -98,6 +103,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/settings/setup-tour`]: () => TOUR,
     [`GET /orgs/${NORTH.id}/settings/logo`]: picture,
     [`GET /orgs/${NORTH.id}/files/${PHOTO.id}/thumbnail`]: picture,
+    ...Object.fromEntries([PHOTO.id, ...EVIDENCE_IDS].map((id) => [`GET /orgs/${NORTH.id}/files/${id}/content`, picture])),
     [`GET /orgs/${NORTH.id}/link-requests`]: () => [{
       id: '0199b3a0-0000-7000-8000-0000000000e1', providerId: OIDC.id, providerName: OIDC.name, subjectId: 's-1',
       email: 'c.demir@north.test', displayName: 'Can Demir', expiresAt: '2026-12-31T08:00:00Z',
@@ -195,7 +201,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onMaintenance(onCatalogAdministration(api));
+  return onRouting(onMaintenance(onCatalogAdministration(api)));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

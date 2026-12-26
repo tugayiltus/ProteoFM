@@ -23,11 +23,12 @@ an inch it is up to 8.5 cm wide on paper. The PDF keeps it as JPEG.
 
 **What is shown.** Of a photo that was marked, the marked copy, as before, and the picture of a signature. A file that is not
 scanned yet, one whose preview is gone, and everything after the 40th picture is named with the sentence that the picture is not
-on this print.
+on this print. Signatures take their places first, so many photos cannot push them out.
 
 **No print with gaps by chance.** While the image service or the store is away, the print is refused with
 `images.unavailable` or `storage.unavailable`. The API makes one print with pictures at a time and lets another one wait for up
-to 45 seconds, then it answers `file.busy`.
+to 45 seconds, then it answers `file.busy`. An organization has one such print in work or waiting; a second one gets
+`file.busy` at once, so nobody can fill the queue for the others.
 
 **The guard is finer now.** The architecture test still refuses every type that decodes. `SKImage` is allowed with the
 single member `FromPixelCopy`, and the test looks at each member that the code uses. This changes the sentence of ADR-0031 that

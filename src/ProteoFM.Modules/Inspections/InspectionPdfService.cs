@@ -45,7 +45,7 @@ public sealed class InspectionPdfService(
             return Print(sheet);
         }
 
-        using var turn = await turns.TakeAsync(cancellationToken);
+        using var turn = await turns.TakeAsync(active.TenantId, cancellationToken);
         return Print(sheet with { Pictures = await pictures.ReadAsync(active.TenantId, pictured, cancellationToken) });
 
         PdfFile Print(InspectionSheet ready) =>

@@ -6,7 +6,14 @@ import { useFindTargets } from './useFindTargets';
 import type { useTarget } from './useTarget';
 import type { TargetName } from './workOrders';
 
-interface Props { target: ReturnType<typeof useTarget>; field: Form<TargetName>['field']; site: string }
+type Status = ReturnType<Form<TargetName>['field']>['status'];
+
+interface Props {
+  target: Omit<ReturnType<typeof useTarget>, 'clear'>;
+  field: (name: TargetName) => { status?: Status };
+  /** Without a site every member and every team is offered. */
+  site: string | null;
+}
 
 /** The person, the team and the department for work in a site. */
 export function TargetFields({ target, field, site }: Props) {

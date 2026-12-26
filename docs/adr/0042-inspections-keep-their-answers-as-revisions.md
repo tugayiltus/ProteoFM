@@ -175,3 +175,7 @@ read them.
 ### Risks
 - The hand-in waits for the scan of the evidence. When the scanner stands still, nobody can hand in a form with photos.
 - The role in a signature is what the person writes. Who drew it stands beside it as the account that sent it.
+
+## Amendment 2026-12-26
+
+The print shows photos and signatures as pictures now (ADR-0047). This replaces the sentences here that it only names them.

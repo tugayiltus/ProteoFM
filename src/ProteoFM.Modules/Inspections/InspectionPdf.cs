@@ -37,7 +37,7 @@ public static class InspectionPdf
     // A heading and two lines below it.
     private const float SectionStart = 60;
 
-    /// <summary>The files that the print shows as a picture, in the order of the questions.</summary>
+    /// <summary>The files that the print shows as a picture. Signatures come first, so that many photos cannot push them out.</summary>
     public static IReadOnlyList<Guid> PicturedFilesOf(InspectionSheet sheet)
     {
         ArgumentNullException.ThrowIfNull(sheet);
@@ -45,7 +45,7 @@ public static class InspectionPdf
         return [.. sheet.Procedure.Sections.SelectMany(section => section.Fields)
             .Where(field => visible.Contains(field.Id))
             .SelectMany(field => sheet.Inspection.Evidence.Where(piece => piece.FieldId == field.Id && piece.IsShown))
-            .Where(IsPicture).Select(piece => piece.File).OfType<FileItem>()
+            .Where(IsPicture).OrderBy(piece => piece.Category != EvidenceCategory.Signature).Select(piece => piece.File).OfType<FileItem>()
             .Where(file => file is { HasThumbnail: true, ScanState: FileScanState.Clean })
             .Select(file => file.Id).Take(MostPictures)];
     }

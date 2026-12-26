@@ -157,6 +157,7 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
         var original = await AddAsync(id, Photo);
         var edited = await AddAsync(id, Photo, IdOf(original));
         await Organization.PassFilesAsync();
+        var before = EvidenceOf(await ReadInspectionAsync(id))[0].GetProperty("file").GetRawText();
         Guid[] files = [.. new[] { original, edited }.Select(piece => IdOf(piece.GetProperty("file")))];
 
         Assert.Equal(
@@ -168,7 +169,7 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
         Assert.Equal(IdOf(original), edited.GetProperty("originalId").GetGuid());
         var left = EvidenceOf(await ReadInspectionAsync(id));
         Assert.Equal([IdOf(original), IdOf(edited)], left.Select(IdOf));
-        Assert.Equal(original.GetProperty("file").GetRawText(), left[0].GetProperty("file").GetRawText());
+        Assert.Equal(before, left[0].GetProperty("file").GetRawText());
         Assert.Equal([("Photo", true), ("MarkedPhoto", false)], left.Select(ShownAs));
 
         // Both versions have the same readers: the technician and the planners, and nobody else.

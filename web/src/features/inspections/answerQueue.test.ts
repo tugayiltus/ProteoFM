@@ -6,7 +6,7 @@ import type { Answer } from '../procedures/answers';
 import { AnswerQueue, TYPING_PAUSE_MS } from './answerQueue';
 import type { InspectionDetails } from './inspections';
 
-const LOST = new TypeError('Failed to fetch');
+const LOST = new ApiError(0, 'network');
 const CONFLICT = new ApiError(409, 'version.conflict');
 const text = (value: string): Answer => ({ type: 'text', fieldId: CAUSE, value });
 const detailsWith = (...answers: ReturnType<typeof answered>[]) => inspectionServer({ answers }).details();

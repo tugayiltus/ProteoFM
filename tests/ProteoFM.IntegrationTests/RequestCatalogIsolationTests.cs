@@ -28,6 +28,18 @@ public sealed class RequestCatalogIsolationTests(DatabaseFixture database) : IAs
     [InlineData("UPDATE org.request_answer_sets SET answers = '[]'")]
     [InlineData("DELETE FROM org.request_answer_sets")]
     [InlineData("DELETE FROM org.request_definitions")]
+    [InlineData("UPDATE org.request_routing_rule_versions SET rules = '[]'")]
+    [InlineData("DELETE FROM org.request_routing_rule_versions")]
+    [InlineData("UPDATE org.request_routes SET rule_id = gen_random_uuid()")]
+    [InlineData("DELETE FROM org.request_routes")]
+    [InlineData("UPDATE org.request_approval_steps SET position = 2")]
+    [InlineData("DELETE FROM org.request_approval_steps")]
+    [InlineData("UPDATE org.guest_links SET code_hash = sha256('x')")]
+    [InlineData("UPDATE org.guest_links SET expires_at = NULL")]
+    [InlineData("UPDATE org.guest_links SET definition_ids = '{}'")]
+    [InlineData("DELETE FROM org.guest_links")]
+    [InlineData("UPDATE org.guest_requests SET key_hash = sha256('x')")]
+    [InlineData("DELETE FROM org.guest_requests")]
     [InlineData("UPDATE org.request_category_teams SET team_id = gen_random_uuid()")]
     public async Task WhatWasPublishedOrAnsweredCannotChange(string statement)
     {
@@ -41,12 +53,36 @@ public sealed class RequestCatalogIsolationTests(DatabaseFixture database) : IAs
     [InlineData("org.request_definitions")]
     [InlineData("org.request_definition_versions")]
     [InlineData("org.request_answer_sets")]
+    [InlineData("org.request_routings")]
+    [InlineData("org.request_routing_rule_versions")]
+    [InlineData("org.request_routes")]
+    [InlineData("org.request_approval_steps")]
+    [InlineData("org.guest_links")]
+    [InlineData("org.guest_requests")]
     public async Task AnOrganizationReadsOnlyItsOwnRows(string table)
     {
         var present = await own.ExecuteAsync($"SELECT count(*) FROM {table} WHERE tenant_id = $1", own.Id);
 
         Assert.NotEqual(0L, present);
         Assert.Equal(present, await RunAsync(database.ApiConnection, $"SELECT count(*) FROM {table}"));
+    }
+
+    [Theory]
+    [InlineData("org.guest_links", "app.guest_code_hash")]
+    [InlineData("org.guest_requests", "app.guest_key_hash")]
+    public async Task WithoutAnOrganizationAKeyOpensOnlyItsOwnRow(string table, string setting)
+    {
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await using var command = new NpgsqlCommand($"SELECT string_agg(tenant_id::text, ',') FROM {table}", connection);
+        var closed = await command.ExecuteScalarAsync(Token);
+        await using var choose = new NpgsqlCommand(
+            $"SELECT set_config('{setting}', encode(sha256($1::text::bytea), 'hex'), true)", connection);
+        choose.Parameters.AddWithValue(other.Id.ToString());
+        await choose.ExecuteNonQueryAsync(Token);
+
+        Assert.Equal(DBNull.Value, closed);
+        Assert.Equal(other.Id.ToString(), await command.ExecuteScalarAsync(Token));
     }
 
     [Fact]
@@ -56,6 +92,22 @@ public sealed class RequestCatalogIsolationTests(DatabaseFixture database) : IAs
             () => RunAsync(database.WorkerConnection, "SELECT count(*) FROM org.request_definitions"));
 
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+    }
+
+    [Fact]
+    public async Task ADecidedStepStaysAndTheWorkerDecidesNothing()
+    {
+        const string Decide =
+            "UPDATE org.request_approval_steps SET decided_at = now(), decision = 'Approved' RETURNING id";
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(database.WorkerConnection, Decide));
+        Assert.NotNull(await RunAsync(database.ApiConnection, Decide));
+
+        await own.ExecuteAsync(
+            "UPDATE org.request_approval_steps SET decided_at = now(), decision = 'Approved' WHERE tenant_id = $1", own.Id);
+
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+        Assert.Null(await RunAsync(
+            database.ApiConnection, "UPDATE org.request_approval_steps SET decision = 'Rejected' RETURNING id"));
     }
 
     /// <summary>The worker keeps a category as it is while it makes work with it. For that it needs a right to change.</summary>
@@ -117,6 +169,22 @@ public sealed class RequestCatalogIsolationTests(DatabaseFixture database) : IAs
         VALUES ($1, gen_random_uuid(), $2, 2, 'S', '', '{}', now())
         """,
         "fk_request_definition_versions_request_definitions_tenant_id_d")]
+    [InlineData(
+        "identity.memberships",
+        """
+        INSERT INTO org.request_approval_steps (tenant_id, id, work_order_id, position, approver_id)
+        SELECT $1, gen_random_uuid(), id,
+            (SELECT max(position) + 1 FROM org.request_approval_steps WHERE tenant_id = $1), $2
+        FROM org.work_orders WHERE tenant_id = $1 LIMIT 1
+        """,
+        "fk_request_approval_steps_memberships_tenant_id_approver_id")]
+    [InlineData(
+        "org.facilities",
+        """
+        INSERT INTO org.guest_links (tenant_id, id, facility_id, definition_ids, code_hash, created_at, version)
+        VALUES ($1, gen_random_uuid(), $2, '{}', sha256($2::text::bytea), now(), 1)
+        """,
+        "fk_guest_links_facilities_tenant_id_facility_id")]
     public async Task ARelationStaysInsideItsOrganization(string table, string statement, string guard)
     {
         Assert.Null(await InsertAsync(own));

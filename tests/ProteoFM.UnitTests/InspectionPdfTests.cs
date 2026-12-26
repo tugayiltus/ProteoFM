@@ -112,6 +112,20 @@ public sealed class InspectionPdfTests
         Assert.Empty(InspectionPdf.PicturedFilesOf(Sheet(InspectionStatus.HandedIn)));
     }
 
+    [Fact]
+    public void ManyPhotosDoNotPushTheSignatureOut()
+    {
+        var sheet = WithPhotos(60, FileScanState.Clean);
+        var last = sheet.Inspection.Evidence[^1];
+        var signature = last with { Category = EvidenceCategory.Signature };
+        var inspection = sheet.Inspection with { Evidence = [.. sheet.Inspection.Evidence.SkipLast(1), signature] };
+
+        var files = InspectionPdf.PicturedFilesOf(sheet with { Inspection = inspection });
+
+        Assert.Equal(40, files.Count);
+        Assert.Contains(last.File!.Id, files);
+    }
+
     private static InspectionSheet WithPhotos(int count, FileScanState state)
     {
         var sheet = Sheet(InspectionStatus.HandedIn);

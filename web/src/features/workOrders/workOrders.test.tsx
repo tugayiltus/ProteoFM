@@ -347,6 +347,24 @@ test('the page shows the work and its history', async () => {
   expect(history.getByText('Work order entered')).toBeInTheDocument();
 });
 
+test('work that a guest asked for names a guest in place of a person', async () => {
+  const asked = { ...PUMP_CHECK, isGuest: true, requesterName: null };
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work({
+    [`GET ${ONE}`]: () => asked,
+    [`GET ${ONE}/history`]: () => ({
+      items: [
+        { id: 'approved', action: 'request.approved', actorName: 'Bora Kaya', occurredAt: '2026-12-24T10:00:00Z', fromName: null, toName: null },
+        { id: 'created', action: 'request.created', actorName: null, occurredAt: '2026-12-24T09:00:00Z', fromName: null, toName: null },
+      ],
+      total: 2,
+    }),
+  }));
+  const history = within(await screen.findByRole('table', { name: 'History' }));
+  expect(history.getAllByText('A guest without an account')).toHaveLength(1);
+  // The other place is the one of the requester.
+  expect(screen.getAllByText('A guest without an account')).toHaveLength(2);
+});
+
 test('ended work shows its reason and offers no action', async () => {
   const path = `${ORG}/work-orders/${DRIP.id}`;
   await openApp(`/work-orders/${DRIP.id}`, work({

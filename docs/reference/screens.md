@@ -365,6 +365,23 @@ connection shows.
 - **Refused:** a parent below the category itself, more than five levels, and a confidential category without a team.
 - **Tests:** `requestCatalog.test.tsx`, `catalog.spec.ts`, `screens.spec.ts`, `RequestCatalogTests`.
 
+## `/admin/request-routing` Request rules, `/admin/request-routing/preview` Try the rules, `/admin/request-routing/versions/:number` One version
+
+- **Who:** `ManageCategories`. The navigation shows it in the administration.
+- **Rules:** the list shows them in their order, which changes by dragging or with the keyboard. A rule has conditions (site,
+  category, service, asset, department, answers in the form) and a result (person, team or department, estimated time, and up
+  to five approvers in order, each with the minutes for a decision). The rule with the most conditions decides, then the
+  higher place.
+- **Saving and publishing:** saving keeps a draft. Publishing makes a new version that counts for new requests; requests that
+  were sent before keep theirs. The published versions can be read.
+- **Refused:** a fault stands at its rule and its field. Two rules that contradict each other are both named, and each name
+  leads to its rule.
+- **Conflict:** when somebody else has saved, the own rules stay on the page. The dialog shows what is different and asks
+  whose rules count.
+- **Try the rules:** a made-up request with a site, a category and, if wanted, a service, answers, an asset and a department.
+  The page names the rule that decides, why, and who has to agree. It says when no rule fits. It changes nothing.
+- **Tests:** `requestRouting.test.tsx`, `routing.spec.ts`, `screens.spec.ts`, `RequestRoutingTests`.
+
 ## `/admin/request-catalog/:id` One service, `/admin/request-catalog/:id/draft` Its draft, `/admin/request-catalog/:id/preview` Preview
 
 - **Service:** category, sites, departments, order and picture count at once. The form is published as a new version, and a
@@ -622,6 +639,42 @@ connection shows.
 - **Refused:** no confirmed address, a used or expired code, too many organizations of one person.
 - **Tests:** `onboarding.test.tsx`, `onboarding.spec.ts`, `screens.spec.ts`, `OnboardingTests`.
 
+## `/admin/guest-links` Links for guests
+
+- **Who:** `ManageLocations`. A site administrator sees and creates only links of the own sites.
+  **API:** `GET` and `POST /orgs/{orgId}/guest-links`, `GET .../services`, `POST .../{id}/revoke`, `GET .../locations/tree`.
+- **List:** place, state, services, end of validity, number of requests, 25 rows on each page. The page does not stand in
+  the address.
+- **Create a link:** site and at least one service (required), a place in the site, until it is withdrawn or 1 to 365 days.
+  Only published services that are open to everybody and in no sensitive category are offered. Another site clears place
+  and services.
+- The link and its QR code are shown once, because the server keeps only a hash of the code.
+- Withdrawing asks first. Requests that were already sent go on, and their guests still see the state.
+- **Refused:** a link that somebody else has withdrawn, a changed version, an inactive place.
+- **Tests:** `guestLinks.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestLinkTests`.
+
+## `/guest/requests/new` Request of a guest
+
+- **Who:** everybody who holds the link. No account, and no name, address or phone number is asked for.
+  **API:** `POST /guest/requests/preview`, `POST /guest/requests/photos`, `POST /guest/requests`.
+- **Steps:** choose a service of the link, fill in its form, check, send. Five photos at most beside the form.
+- The language is chosen on the page. What was typed stays.
+- **No answer:** the same request is sent again with the same key and makes one work order only. Until then nothing can be
+  changed, because the first try may have arrived.
+- **A newer form:** answers that still fit stay, the others are named. A service that is gone leads back to the choice.
+- **End:** the address of the state is shown once. Nobody can send it to the guest later.
+- The code stands behind the `#`. **Refused:** a withdrawn, expired or unknown link with one and the same answer; too many
+  requests of one link, organization or network address.
+- **Tests:** `guestRequest.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestRequestTests`, `GuestRequestPhotoTests`.
+
+## `/guest/requests/status` State of a guest request
+
+- **Who:** everybody who holds the address from the end of the request. **API:** `POST /guest/requests/status`.
+- Shows the state, the service, the own words and the time in the zone of the browser. No number, no person, no reason of a
+  refusal: approvers are told that a guest does not read their texts.
+- The key stands behind the `#`. The number of the work order opens nothing.
+- **Refused:** an unknown key. **Tests:** `guestRequest.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestRequestTests`.
+
 ## `/join` and `/join/request` Ask to join
 
 - **Who:** everybody who holds the link. **API:** `POST /join/preview`, `POST /join/account`, `POST /join/request`.
@@ -660,13 +713,17 @@ connection shows.
 ## `/operations/approvals` Approvals
 
 - **Who:** the navigation shows it with `ManageWorkOrders`. The list has only requests of the sites of the person.
-- **Filters:** search, site, category and age stand in the address. The oldest request comes first.
+- **Filters:** those that wait for the person, search, site, category, department and age stand in the address. The oldest
+  request comes first. Each row says for whom the request waits, and whether that person is late.
+- **Approval steps:** when a rule names approvers, each of them approves, rejects with a reason or passes the step on with a
+  reason. Anybody else with the right can only pass it on, also for an approver who has left. The new approver comes from the
+  people who may decide on the request. The dialog shows what the earlier approvers said. The last decision comes after all steps.
 - **Decision:** the dialog shows the request, its photos and unfinished work about the same thing. Approving sets priority,
   type, and a person, a team or a department. Rejecting needs a reason, which the person who asked can read.
 - **Person:** the field shows only with `ViewMembers`. Without it, work goes to a team, a department or to nobody yet.
 - **Refused:** a person who is no technician of the site, a team of another site, and a decision that came too late. The
   list then loads again.
-- **Tests:** `approvals.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
+- **Tests:** `approvals.test.tsx`, `approvalSteps.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
 
 ## `/inspections` Inspections
 
@@ -765,6 +822,8 @@ connection shows.
 - **Review:** who may review closes finished work, returns it or opens closed work again. Returning and reopening need a
   reason. The page shows recorded time, files, summary, service target and what the category asks for.
 - **Former technician:** the page says so when the person can no longer do work at the site.
+- **Approval steps:** a request with approvers shows each step with its times, its reason and who passed it on. Nobody is
+  offered a start before the last decision. The person who asked only sees that the request waits.
 - **Comments:** whoever sees the work reads and writes them, in every state, also on the page of the technician. A comment can
   mention up to 20 people who see the work. It cannot be changed or removed. When the answer to a comment is missing, the page
   keeps it and sends it again as the same request.

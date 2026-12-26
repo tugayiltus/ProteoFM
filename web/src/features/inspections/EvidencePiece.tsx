@@ -76,6 +76,7 @@ export function EvidencePiece({ piece, zone, changes, onPending }: Props) {
               .sort((one, other) => other.createdAt.localeCompare(one.createdAt))[0]?.id;
           }}
           keep={changes.keepMarks}
+          remove={changes.remove}
           onPending={onPending}
           onClose={() => setIsDrawing(false)}
         />

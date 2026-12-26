@@ -19,6 +19,7 @@ using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.WorkOrders.Guests;
 
 namespace ProteoFM.Modules.Data;
 
@@ -54,6 +55,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<RequestDefinitionVersion> RequestDefinitionVersions => Set<RequestDefinitionVersion>();
 
     public DbSet<RequestAnswerSet> RequestAnswerSets => Set<RequestAnswerSet>();
+
+    public DbSet<RequestRouting> RequestRoutings => Set<RequestRouting>();
+
+    public DbSet<RequestRoutingRuleVersion> RequestRoutingRuleVersions => Set<RequestRoutingRuleVersion>();
+
+    public DbSet<RequestRoute> RequestRoutes => Set<RequestRoute>();
+
+    public DbSet<RequestApprovalStep> RequestApprovalSteps => Set<RequestApprovalStep>();
+
+    public DbSet<GuestLink> GuestLinks => Set<GuestLink>();
+
+    public DbSet<GuestRequest> GuestRequests => Set<GuestRequest>();
 
     public DbSet<WorkCalendar> WorkCalendars => Set<WorkCalendar>();
 
@@ -266,6 +279,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<RequestDefinition>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestDefinitionVersion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestAnswerSet>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestRouting>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestRoutingRuleVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestRoute>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestApprovalStep>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<GuestLink>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<GuestRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Recurrence>().HasQueryFilter(row => row.TenantId == TenantId);

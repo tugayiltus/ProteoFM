@@ -31,6 +31,7 @@ using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.WorkOrders.Guests;
 
 namespace ProteoFM.Modules;
 
@@ -58,6 +59,7 @@ public static class ModuleServices
         services.AddScoped<EventRecorder>();
         services.AddScoped<Notifier>();
         services.AddScoped<WorkOrderAccess>();
+        services.AddScoped<ApprovalSteps>();
         services.AddScoped<NotificationAccess>();
         services.AddScoped<IdempotencyGuard>();
         services.AddScoped<DeadLetterService>();
@@ -88,6 +90,8 @@ public static class ModuleServices
         services.AddOptions<OnboardingOptions>().BindConfiguration(OnboardingOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<TrialOptions>().BindConfiguration(TrialOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<GuestOptions>().BindConfiguration(GuestOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
@@ -212,6 +216,8 @@ public static class ModuleServices
             .AddScoped<RequestDefinitionService>()
             .AddScoped<RequestCatalogService>()
             .AddScoped<RequestForms>()
+            .AddScoped<RequestRoutingService>()
+            .AddScoped<RequestRouter>()
             .AddScoped<ClosureCodeService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
@@ -224,11 +230,17 @@ public static class ModuleServices
             .AddScoped<SlaClock>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkOrderNumbers>()
+            .AddScoped<RequestIntake>()
             .AddScoped<RequestService>()
+            .AddScoped<GuestServices>()
+            .AddScoped<GuestLimits>()
+            .AddScoped<GuestLinkService>()
+            .AddScoped<GuestRequestService>()
             .AddScoped<AssignmentRules>()
             .AddScoped<ApprovalService>()
             .AddScoped<PlaceRules>()
             .AddScoped<WorkMeasures>()
+            .AddScoped<ApprovalStepReader>()
             .AddScoped<WorkOrderReader>()
             .AddScoped<DashboardService>()
             .AddScoped<ActivityService>()
@@ -337,6 +349,7 @@ public static class ModuleServices
             .AddScoped<PersonDirectory>()
             .AddScoped<AssignmentRules>()
             .AddScoped<WorkMeasures>()
+            .AddScoped<ApprovalStepReader>()
             .AddScoped<WorkOrderReader>()
             .AddScoped<RequestForms>()
             .AddScoped<ProcedureVersions>()

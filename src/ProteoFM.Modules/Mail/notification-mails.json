@@ -15,7 +15,8 @@
       "Escalated": "A promised time needs attention",
       "Rescheduled": "The target of your work moved",
       "FileRefused": "A file you added was refused, because something harmful was found in it",
-      "FileUncheckable": "A file you added cannot be checked and stays closed. Remove its password, if it has one, and add it again"
+      "FileUncheckable": "A file you added cannot be checked and stays closed. Remove its password, if it has one, and add it again",
+      "ApprovalRequested": "A request waits for your decision"
     },
     "body": "Hello,\n\n{line}:\n\n{number} {title}\n\nOpen it here:\n{link}\n\nYou can choose which messages you get in your profile in ProteoFM.\n\n{organization}"
   },
@@ -35,7 +36,8 @@
       "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit",
       "Rescheduled": "Der Zieltermin Ihrer Arbeit wurde verschoben",
       "FileRefused": "Eine Datei von Ihnen wurde abgelehnt, weil etwas Schädliches darin gefunden wurde",
-      "FileUncheckable": "Eine Datei von Ihnen kann nicht geprüft werden und bleibt geschlossen. Entfernen Sie das Passwort, falls sie eines hat, und fügen Sie sie erneut hinzu"
+      "FileUncheckable": "Eine Datei von Ihnen kann nicht geprüft werden und bleibt geschlossen. Entfernen Sie das Passwort, falls sie eines hat, und fügen Sie sie erneut hinzu",
+      "ApprovalRequested": "Eine Anfrage wartet auf Ihre Entscheidung"
     },
     "body": "Guten Tag,\n\n{line}:\n\n{number} {title}\n\nHier öffnen:\n{link}\n\nWelche Nachrichten Sie erhalten, legen Sie in Ihrem Profil in ProteoFM fest.\n\n{organization}"
   },
@@ -55,7 +57,8 @@
       "Escalated": "Un délai promis demande votre attention",
       "Rescheduled": "L'échéance de votre travail a été déplacée",
       "FileRefused": "Un fichier que vous avez ajouté a été refusé, car un contenu dangereux y a été trouvé",
-      "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié et reste fermé. Retirez son mot de passe, s'il en a un, et ajoutez-le de nouveau"
+      "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié et reste fermé. Retirez son mot de passe, s'il en a un, et ajoutez-le de nouveau",
+      "ApprovalRequested": "Une demande attend votre décision"
     },
     "body": "Bonjour,\n\n{line} :\n\n{number} {title}\n\nOuvrir ici :\n{link}\n\nVous pouvez choisir les messages que vous recevez dans votre profil ProteoFM.\n\n{organization}"
   },
@@ -75,7 +78,8 @@
       "Escalated": "Un plazo prometido necesita atención",
       "Rescheduled": "Se cambió la fecha límite de su trabajo",
       "FileRefused": "Se rechazó un archivo que usted añadió, porque contiene algo dañino",
-      "FileUncheckable": "Un archivo que usted añadió no se puede comprobar y permanece cerrado. Quite la contraseña, si tiene una, y añádalo de nuevo"
+      "FileUncheckable": "Un archivo que usted añadió no se puede comprobar y permanece cerrado. Quite la contraseña, si tiene una, y añádalo de nuevo",
+      "ApprovalRequested": "Una solicitud espera su decisión"
     },
     "body": "Hola:\n\n{line}:\n\n{number} {title}\n\nÁbralo aquí:\n{link}\n\nPuede elegir qué mensajes recibe en su perfil de ProteoFM.\n\n{organization}"
   },
@@ -95,7 +99,8 @@
       "Escalated": "Söz verilen bir süre ilgi bekliyor",
       "Rescheduled": "İşinizin hedef tarihi değişti",
       "FileRefused": "Eklediğiniz bir dosya, içinde zararlı bir şey bulunduğu için reddedildi",
-      "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor ve kapalı kalıyor. Parolası varsa kaldırın ve dosyayı yeniden ekleyin"
+      "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor ve kapalı kalıyor. Parolası varsa kaldırın ve dosyayı yeniden ekleyin",
+      "ApprovalRequested": "Bir talep kararınızı bekliyor"
     },
     "body": "Merhaba,\n\n{line}:\n\n{number} {title}\n\nBuradan açın:\n{link}\n\nHangi mesajları alacağınızı ProteoFM profilinizde seçebilirsiniz.\n\n{organization}"
   }

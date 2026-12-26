@@ -37,13 +37,13 @@ test('the list shows work, state and result, and keeps its filters in the addres
   expect(table.getByText('Failed')).toBeInTheDocument();
   expect(table.getAllByRole('link', { name: 'Pump round' })[0]).toHaveAttribute('href', `/inspections/${OPEN.id}`);
 
-  const status = screen.getByRole('combobox', { name: 'Status' });
+  const status = screen.getByRole('combobox', { name: /^Status/ });
   await user.click(status);
   await user.click(listOf(status).getByRole('option', { name: 'Late', hidden: true }));
   // Another filter begins with the first page.
   await waitFor(() => expect(address()).toBe('/inspections?status=Late'));
   await waitFor(() => expect(new URLSearchParams(api.asked(LIST).at(-1)).get('state')).toBe('Late'));
-  const show = screen.getByRole('combobox', { name: 'Show' });
+  const show = screen.getByRole('combobox', { name: /^Show/ });
   await user.click(show);
   await user.click(listOf(show).getByRole('option', { name: 'My inspections', hidden: true }));
   await waitFor(() => expect(new URLSearchParams(api.asked(LIST).at(-1)).get('mine')).toBe('true'));

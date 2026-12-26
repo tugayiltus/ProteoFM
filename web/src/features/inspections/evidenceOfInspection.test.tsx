@@ -7,6 +7,7 @@ import { answered, DRY, evidence, INSPECTIONS, inspectionServer, LEAKING, OPEN, 
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { LEAKS } from '../../../test/procedures';
+import type { Schemas } from '../../api/client';
 
 // jsdom has no canvas. How the pictures look is tested in the browser.
 vi.mock('../evidence/signaturePicture', () => ({
@@ -108,6 +109,26 @@ test('the marks of a photo are kept as data beside the copy, and a second try se
   expect(state.pieces[0]).toEqual(evidence(0));
 });
 
+test('a copy that arrived without its marks goes again when the person cancels', async () => {
+  const { routes, state } = inspectionServer({ pieces: [evidence(0)] });
+  const copy = evidence(1).id;
+  const api = apiOf({
+    ...routes,
+    [`GET /orgs/${NORTH.id}/files/${PHOTO.id}/content`]: () => new Response('photo', { headers: { 'Content-Type': 'image/jpeg' } }),
+    [`PUT ${ONE}/evidence/${copy}`]: () => { throw new TypeError('Failed to fetch'); },
+  });
+  const { user } = await openApp(PAGE, api);
+  await user.click(within(await screen.findByRole('group', { name: `File ${PHOTO.name}` })).getByRole('button', { name: 'Draw on the photo' }));
+  await user.click(await screen.findByRole('button', { name: 'Arrow' }));
+  await user.click(screen.getByRole('button', { name: 'Place in the middle' }));
+  await user.click(screen.getByRole('button', { name: 'Save the photo with the marks' }));
+  expect(await screen.findByText(/^It is not certain that this was saved/)).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Save the photo with the marks' })).not.toBeInTheDocument());
+  expect(state.pieces.map(({ id, removedAt }) => [id, removedAt !== null])).toEqual([[PIECE, false], [copy, true]]);
+});
+
 test('a removed file no longer counts, and a file whose check runs offers no drawing', async () => {
   const waiting = evidence(1, { file: { ...PHOTO, name: 'new.jpg', scanState: 'Waiting' } });
   const { routes } = inspectionServer({ pieces: [evidence(0), waiting] });
@@ -150,6 +171,37 @@ test('whoever does not give the position goes on with a reason', async () => {
   await user.type(await place.findByRole('textbox', { name: /^Reason/ }), 'No signal');
   expect(await place.findByText('Saved')).toBeInTheDocument();
   expect(api.sent(PLACE)).toEqual([{ version: 0, answer: { type: 'notApplicable', fieldId: POSITION, reason: 'No signal' } }]);
+});
+
+test('an answer that was saved does not count on while the reason why it does not apply is missing', async () => {
+  const given: Schemas['ProcedureAnswer'] = { type: 'notApplicable', fieldId: POSITION, reason: 'No signal' };
+  const { user } = await openApp(PAGE, apiOf(inspectionServer({ answers: [answered(given)] }).routes));
+  const place = await question('Where were you?');
+  const handIn = screen.getByRole('button', { name: 'Hand in the inspection' });
+  await waitFor(() => expect(handIn).not.toHaveAttribute('aria-disabled', 'true'));
+
+  await user.clear(place.getByRole('textbox', { name: /^Reason/ }));
+  // The field stays, so that another reason can be written.
+  expect(place.getByRole('textbox', { name: /^Reason/ })).toHaveValue('');
+  expect(place.getByRole('checkbox', { name: /does not apply here/ })).toBeChecked();
+  await waitFor(() => expect(handIn).toHaveAttribute('aria-disabled', 'true'));
+  await user.type(place.getByRole('textbox', { name: /^Reason/ }), 'Roof of steel');
+  expect(await place.findByText('Saved')).toBeInTheDocument();
+  await waitFor(() => expect(handIn).not.toHaveAttribute('aria-disabled', 'true'));
+});
+
+test('a saved position waits with the hand-in from the moment that it is said not to apply', async () => {
+  const given: Schemas['ProcedureAnswer'] = { type: 'place', fieldId: POSITION, latitude: 41.01, longitude: 29.02, accuracyMeters: 12 };
+  const { user } = await openApp(PAGE, apiOf(inspectionServer({ answers: [answered(given)] }).routes));
+  const place = await question('Where were you?');
+  const handIn = screen.getByRole('button', { name: 'Hand in the inspection' });
+  await waitFor(() => expect(handIn).not.toHaveAttribute('aria-disabled', 'true'));
+
+  await user.click(place.getByRole('checkbox', { name: /does not apply here/ }));
+  await waitFor(() => expect(handIn).toHaveAttribute('aria-disabled', 'true'));
+  expect(place.queryByText('Saved')).not.toBeInTheDocument();
+  await user.click(place.getByRole('checkbox', { name: /does not apply here/ }));
+  await waitFor(() => expect(handIn).not.toHaveAttribute('aria-disabled', 'true'));
 });
 
 test('a typed signature sends role, declaration and the version of the answers, and ends when an answer changes', async () => {

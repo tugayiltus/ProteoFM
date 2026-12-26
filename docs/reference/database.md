@@ -72,6 +72,11 @@ erDiagram
   org_locations ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
   org_work_orders ||--o{ org_files : ""
+  org_facilities ||--o{ org_guest_links : ""
+  org_locations ||--o{ org_guest_links : ""
+  platform_tenants ||--o{ org_guest_links : ""
+  org_guest_links ||--o{ org_guest_requests : ""
+  org_work_orders ||--o{ org_guest_requests : ""
   org_facilities ||--o{ org_import_batches : ""
   identity_memberships ||--o{ org_import_batches : ""
   platform_tenants ||--o{ org_import_batches : ""
@@ -146,6 +151,8 @@ erDiagram
   org_work_types ||--o{ org_procedures : ""
   org_request_definition_versions ||--o{ org_request_answer_sets : ""
   org_work_orders ||--o{ org_request_answer_sets : ""
+  identity_memberships ||--o{ org_request_approval_steps : ""
+  org_work_orders ||--o{ org_request_approval_steps : ""
   org_request_categories ||--o{ org_request_categories : ""
   platform_tenants ||--o{ org_request_categories : ""
   org_request_categories ||--o{ org_request_category_teams : ""
@@ -153,6 +160,10 @@ erDiagram
   org_request_definitions ||--o{ org_request_definition_versions : ""
   org_request_categories ||--o{ org_request_definitions : ""
   platform_tenants ||--o{ org_request_definitions : ""
+  org_request_routing_rule_versions ||--o{ org_request_routes : ""
+  org_work_orders ||--o{ org_request_routes : ""
+  platform_tenants ||--o{ org_request_routing_rule_versions : ""
+  platform_tenants ||--o{ org_request_routings : ""
   org_sla_policies ||--o{ org_sla_periods : ""
   platform_tenants ||--o{ org_sla_periods : ""
   org_work_calendars ||--o{ org_sla_periods : ""
@@ -969,6 +980,53 @@ API: read, add, change, delete. Worker: read, change, delete.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.guest_links
+
+Places that an administrator opened for requests of people without an account.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `location_id` | uuid | yes |  |
+| `definition_ids` | uuid[] | no | The services that the administrator chose. Each one is checked again whenever a guest asks. |
+| `code_hash` | bytea | no | The hash of the code in the address. The code itself is shown once and not stored. |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | yes | Empty for a printed label, which works until somebody revokes it. |
+| `revoked_at` | timestamp with time zone | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.guest_requests
+
+What makes a request one of a guest. The guest has no name and no address here.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no | Stands for the guest where a person with an account would be named. It cannot be turned into the key. |
+| `tenant_id` | uuid | no |  |
+| `guest_link_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `key_hash` | bytea | no | The hash of the key with which the guest reads the state. The key is not stored. |
+| `content_hash` | bytea | no | Shows whether a repeat has the same content. |
+| `title` | character varying(200) | no | What the guest wrote. The title of the work can be changed by the organization. |
+| `description` | character varying(4000) | no | What the guest wrote. The guest reads this one again. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, guest_link_id` refers to `org.guest_links`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.import_batches
 
 One checked CSV file. The file itself is never kept.
@@ -1569,6 +1627,31 @@ API: read, add. Worker: read.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.request_approval_steps
+
+The people who decide about a request before the last approval, one after the other.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `position` | integer | no |  |
+| `approver_id` | uuid | no | Who decides now. The history of the work names the people before. |
+| `allowed_minutes` | integer | yes |  |
+| `opened_at` | timestamp with time zone | yes | Since when the approver is asked. Empty while an earlier step is open. |
+| `due_at` | timestamp with time zone | yes | Starts again when the step is passed on. Empty for a step without a time. |
+| `escalated_at` | timestamp with time zone | yes | When others were told that the time has passed. |
+| `decided_at` | timestamp with time zone | yes |  |
+| `decision` | character varying(50) | yes | Ended means that the request was taken back. |
+| `reason` | character varying(1000) | yes |  |
+
+`tenant_id, approver_id` refers to `identity.memberships`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.request_categories
 
 What requests are about. A category belongs to the whole organization.
@@ -1656,6 +1739,55 @@ API: read, add, change. Worker: nothing.
 | `version` | integer | no |  |
 
 `tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.request_routes
+
+Which rule of which version decided about a request. A request that no rule fits has no row.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `work_order_id` (key) | uuid | no |  |
+| `rule_version_id` | uuid | no |  |
+| `rule_id` | uuid | no | The rule inside the version. Rules have no table of their own. |
+
+`tenant_id, rule_version_id` refers to `org.request_routing_rule_versions`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.request_routing_rule_versions
+
+Published rules. The API can only add a version, never change one.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `number` | integer | no | Counts from 1. The highest one decides about new requests. |
+| `rules` | jsonb | no |  |
+| `published_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.request_routings
+
+The draft of the rules that send requests to teams and approvers. An organization has one.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `draft` | jsonb | no | The rules that are worked on. Requests never use them. |
+| `updated_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
 

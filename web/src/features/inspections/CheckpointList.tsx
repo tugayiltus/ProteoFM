@@ -34,7 +34,11 @@ export function CheckpointList({ drafts, faults, status, canAdd, addVisit, onCha
   const { t } = useTranslation();
   const addButton = useFocusOnVisit<HTMLButtonElement>(addVisit);
   const isWrong = status !== undefined || faults.length > 0;
-  const reorderable = createReorderable({ onReorder: ({ key, to }) => onChange(move(drafts, key, to)) });
+  const reorderable = createReorderable({
+    onReorder: ({ key, to }) => onChange(move(drafts, key, to)),
+    // At the end of the row it would stand too close to the button that removes the checkpoint.
+    handle: { placement: 'start' },
+  });
   const nameOf = ({ place, asset }: CheckpointDraft) => asset?.label ?? place?.label ?? t('assets.inSite');
   return (
     <SettingsGroup title={t('inspectionRounds.checkpoints')} help={t('inspectionPrograms.checkpointsHelp')}>

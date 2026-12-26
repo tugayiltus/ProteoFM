@@ -1360,4 +1360,72 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>
+    /// Published rules and what they said about a request are only added. A decided step never changes. The worker finds
+    /// the steps whose time ends, and notes only that it has told somebody.
+    /// </summary>
+    public const string RequestRouting =
+        """
+        ALTER TABLE org.request_routings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_routings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_routings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (draft, updated_at, version) ON org.request_routings TO proteofm_api;
+
+        ALTER TABLE org.request_routing_rule_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_routing_rule_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_routing_rule_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.request_routing_rule_versions TO proteofm_api;
+
+        ALTER TABLE org.request_routes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_routes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_routes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.request_routes TO proteofm_api;
+
+        ALTER TABLE org.request_approval_steps ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_approval_steps FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_approval_steps USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_steps_change ON org.request_approval_steps AS RESTRICTIVE FOR UPDATE
+            USING (decided_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_late_steps ON org.request_approval_steps FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND due_at IS NOT NULL AND decided_at IS NULL
+                AND escalated_at IS NULL);
+        GRANT SELECT, INSERT, UPDATE (approver_id, opened_at, due_at, escalated_at, decided_at, decision, reason)
+            ON org.request_approval_steps TO proteofm_api;
+        GRANT SELECT, UPDATE (escalated_at) ON org.request_approval_steps TO proteofm_worker;
+        """;
+
+    /// <summary>The older version does not know this kind. The tables go with their own rules.</summary>
+    public const string RequestRoutingDown =
+        """
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE kind = 'ApprovalRequested';
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// A person without an account reads one link with its code and one request with its key, before the organization is
+    /// known. A link can only be closed, and what a guest sent never changes.
+    /// </summary>
+    public const string GuestRequests =
+        """
+        ALTER TABLE org.guest_links ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.guest_links FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.guest_links USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY guest_link_by_code ON org.guest_links FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.guest_code_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT, UPDATE (revoked_at, version) ON org.guest_links TO proteofm_api;
+        ALTER TABLE org.guest_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.guest_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.guest_requests USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY guest_request_by_key ON org.guest_requests FOR SELECT TO proteofm_api
+            USING (key_hash = decode(nullif(current_setting('app.guest_key_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT ON org.guest_requests TO proteofm_api;
+        """;
 }

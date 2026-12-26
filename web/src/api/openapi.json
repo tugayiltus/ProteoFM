@@ -788,6 +788,150 @@
         }
       }
     },
+    "/api/v1/guest/requests/preview": {
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "PreviewGuestRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestPlace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guest/requests/photos": {
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "AddGuestPhoto",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Guest-Code",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Guest-Send-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestPhoto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guest/requests": {
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "CreateGuestRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewGuestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestReceipt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guest/requests/status": {
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "GetGuestRequestStatus",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestTrackingKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestRequestStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/registration": {
       "get": {
         "tags": [
@@ -2040,6 +2184,22 @@
             }
           },
           {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "waitingForMe",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -2163,6 +2323,69 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WorkOrderState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/approvers": {
+      "get": {
+        "tags": [
+          "ApprovalEndpoints"
+        ],
+        "operationId": "ListApprovers",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfPersonItem"
                 }
               }
             }
@@ -2639,85 +2862,6 @@
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
                 "schema": {
                   "$ref": "#/components/schemas/Stream"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/reports/inspections/weekly": {
-      "get": {
-        "tags": [
-          "ReportEndpoints"
-        ],
-        "operationId": "GetInspectionHistory",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "from",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          },
-          {
-            "name": "to",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          },
-          {
-            "name": "by",
-            "in": "query",
-            "schema": {
-              "default": "Facility",
-              "$ref": "#/components/schemas/InspectionHistoryGrouping"
-            }
-          },
-          {
-            "name": "facilityId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "teamId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "programId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionHistory"
                 }
               }
             }
@@ -7537,6 +7681,245 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/request-routing": {
+      "get": {
+        "tags": [
+          "RequestRoutingEndpoints"
+        ],
+        "operationId": "GetRequestRouting",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestRoutingDraft"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "RequestRoutingEndpoints"
+        ],
+        "operationId": "SaveRequestRouting",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestRoutingChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestRoutingDraft"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/request-routing/publish": {
+      "post": {
+        "tags": [
+          "RequestRoutingEndpoints"
+        ],
+        "operationId": "PublishRequestRouting",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestRoutingDraft"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/request-routing/preview": {
+      "post": {
+        "tags": [
+          "RequestRoutingEndpoints"
+        ],
+        "operationId": "PreviewRequestRouting",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingSample"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/request-routing/versions": {
+      "get": {
+        "tags": [
+          "RequestRoutingEndpoints"
+        ],
+        "operationId": "ListRequestRoutingVersions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfPublishedRoutingItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/request-routing/versions/{number}": {
+      "get": {
+        "tags": [
+          "RequestRoutingEndpoints"
+        ],
+        "operationId": "GetRequestRoutingVersion",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedRouting"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/request-catalog": {
       "get": {
         "tags": [
@@ -10377,6 +10760,362 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/guest-links": {
+      "get": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "ListGuestLinks",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfGuestLinkItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "CreateGuestLink",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewGuestLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedGuestLink"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/guest-links/services": {
+      "get": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "ListGuestServices",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NamedReference"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/guest-links/{id}/revoke": {
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "RevokeGuestLink",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestLinkItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/approval-steps/{stepId}/approve": {
+      "post": {
+        "tags": [
+          "ApprovalEndpoints"
+        ],
+        "operationId": "ApproveStep",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "stepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/approval-steps/{stepId}/reject": {
+      "post": {
+        "tags": [
+          "ApprovalEndpoints"
+        ],
+        "operationId": "RejectStep",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "stepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rejection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/approval-steps/{stepId}/pass-on": {
+      "post": {
+        "tags": [
+          "ApprovalEndpoints"
+        ],
+        "operationId": "PassStepOn",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "stepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepTransfer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders": {
       "get": {
         "tags": [
@@ -12157,1202 +12896,6 @@
                   "items": {
                     "$ref": "#/components/schemas/BulkResult"
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections": {
-      "get": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "ListInspections",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "mine",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
-            "name": "state",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/InspectionState"
-            }
-          },
-          {
-            "name": "facilityId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "workOrderId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageOfInspectionItem"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "CreateInspection",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewInspection"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/procedures": {
-      "get": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "ListInspectionProcedures",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "search",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageOfInspectionProcedure"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/{id}": {
-      "get": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "GetInspection",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/{id}/procedure": {
-      "get": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "GetInspectionProcedure",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublishedProcedureDetail"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/{id}/pdf": {
-      "get": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "DownloadInspectionPdf",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/pdf": {
-                "schema": {
-                  "type": "string",
-                  "format": "byte"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/{id}/start": {
-      "post": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "StartInspection",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VersionBody"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/{id}/answers/{field}": {
-      "put": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "AnswerInspection",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "field",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InspectionAnswerChange"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/{id}/evidence": {
-      "post": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "AddInspectionEvidence",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "field",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "name",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "originalId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "*/*": {
-              "schema": {
-                "$ref": "#/components/schemas/Stream"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/{id}/evidence/{piece}": {
-      "put": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "NoteInspectionEvidence",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "piece",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InspectionEvidenceNote"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "RemoveInspectionEvidence",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "piece",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/{id}/evidence/{piece}/sign": {
-      "post": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "SignInspection",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "piece",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InspectionDeclaration"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/{id}/submit": {
-      "post": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "HandInInspection",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VersionBody"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspections/{id}/cancel": {
-      "post": {
-        "tags": [
-          "InspectionEndpoints"
-        ],
-        "operationId": "CancelInspection",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InspectionCancellation"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspection-programs": {
-      "get": {
-        "tags": [
-          "InspectionRoundEndpoints"
-        ],
-        "operationId": "ListInspectionPrograms",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "facilityId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageOfInspectionProgramItem"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "InspectionRoundEndpoints"
-        ],
-        "operationId": "CreateInspectionProgram",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewInspectionProgram"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionProgramDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspection-programs/{id}": {
-      "get": {
-        "tags": [
-          "InspectionRoundEndpoints"
-        ],
-        "operationId": "GetInspectionProgram",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionProgramDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "InspectionRoundEndpoints"
-        ],
-        "operationId": "ChangeInspectionProgram",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InspectionProgramChange"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionProgramDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspection-programs/{id}/rounds": {
-      "post": {
-        "tags": [
-          "InspectionRoundEndpoints"
-        ],
-        "operationId": "StartInspectionRound",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionRoundDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspection-rounds": {
-      "get": {
-        "tags": [
-          "InspectionRoundEndpoints"
-        ],
-        "operationId": "ListInspectionRounds",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "mine",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
-            "name": "state",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/InspectionRoundState"
-            }
-          },
-          {
-            "name": "facilityId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "programId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageOfInspectionRoundItem"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspection-rounds/{id}": {
-      "get": {
-        "tags": [
-          "InspectionRoundEndpoints"
-        ],
-        "operationId": "GetInspectionRound",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionRoundDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspection-rounds/{id}/checkpoints/{checkpoint}/open": {
-      "post": {
-        "tags": [
-          "InspectionRoundEndpoints"
-        ],
-        "operationId": "OpenRoundCheckpoint",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "checkpoint",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/inspection-rounds/{id}/checkpoints/{checkpoint}/settle": {
-      "post": {
-        "tags": [
-          "InspectionRoundEndpoints"
-        ],
-        "operationId": "SettleRoundCheckpoint",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "checkpoint",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckpointSettlement"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InspectionRoundDetails"
                 }
               }
             }
@@ -15733,9 +15276,6 @@
           "TooManyOptions",
           "WrongContentType",
           "WrongFileSize",
-          "PhotoMissing",
-          "FileWaiting",
-          "FileRefused",
           null
         ]
       },
@@ -15789,6 +15329,14 @@
           }
         }
       },
+      "ApprovalDecision": {
+        "enum": [
+          "Approved",
+          "Rejected",
+          "Ended",
+          null
+        ]
+      },
       "ApprovalItem": {
         "required": [
           "id",
@@ -15806,7 +15354,11 @@
           "files",
           "hasForm",
           "similar",
-          "version"
+          "version",
+          "form",
+          "route",
+          "steps",
+          "isGuest"
         ],
         "type": "object",
         "properties": {
@@ -15878,6 +15430,188 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "form": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RequestForm"
+              }
+            ]
+          },
+          "route": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ApprovalRoute"
+              }
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalStepItem"
+            }
+          },
+          "isGuest": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApprovalRoute": {
+        "required": [
+          "number",
+          "ruleId",
+          "ruleName",
+          "target",
+          "estimateMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ruleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ruleName": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Assignment"
+          },
+          "estimateMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ApprovalStepItem": {
+        "required": [
+          "id",
+          "position",
+          "approverId",
+          "approverName",
+          "isMine",
+          "mayDecide",
+          "openedAt",
+          "dueAt",
+          "decidedAt",
+          "decision",
+          "reason",
+          "transfers"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "approverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "approverName": {
+            "type": "string"
+          },
+          "isMine": {
+            "type": "boolean"
+          },
+          "mayDecide": {
+            "type": "boolean"
+          },
+          "openedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "decision": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ApprovalDecision"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "transfers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalStepTransfer"
+            }
+          }
+        }
+      },
+      "ApprovalStepTransfer": {
+        "required": [
+          "fromName",
+          "toName",
+          "actorName",
+          "passedOnAt",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "fromName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "toName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "passedOnAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
           }
         }
       },
@@ -17162,28 +16896,6 @@
           }
         }
       },
-      "CheckpointOutcome": {
-        "enum": [
-          "NotApplicable",
-          "LeftOut",
-          null
-        ]
-      },
-      "CheckpointSettlement": {
-        "required": [
-          "outcome",
-          "reason"
-        ],
-        "type": "object",
-        "properties": {
-          "outcome": {
-            "$ref": "#/components/schemas/CheckpointOutcome"
-          },
-          "reason": {
-            "type": "string"
-          }
-        }
-      },
       "ChoiceOption": {
         "required": [
           "id",
@@ -17292,6 +17004,25 @@
             "format": "uuid"
           },
           "token": {
+            "type": "string"
+          }
+        }
+      },
+      "CreatedGuestLink": {
+        "required": [
+          "link",
+          "address",
+          "qrCode"
+        ],
+        "type": "object",
+        "properties": {
+          "link": {
+            "$ref": "#/components/schemas/GuestLinkItem"
+          },
+          "address": {
+            "type": "string"
+          },
+          "qrCode": {
             "type": "string"
           }
         }
@@ -17896,15 +17627,6 @@
           }
         }
       },
-      "EvidenceCategory": {
-        "enum": [
-          "Photo",
-          "MarkedPhoto",
-          "Sound",
-          "File",
-          "Signature"
-        ]
-      },
       "EvidenceRule": {
         "required": [
           "requiresPhoto",
@@ -18209,6 +17931,232 @@
           }
         }
       },
+      "GuestCode": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "GuestLinkItem": {
+        "required": [
+          "id",
+          "facilityId",
+          "locationId",
+          "place",
+          "services",
+          "status",
+          "createdAt",
+          "expiresAt",
+          "requests",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "place": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedReference"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/GuestLinkStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "requests": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GuestLinkStatus": {
+        "enum": [
+          "Active",
+          "Expired",
+          "Revoked"
+        ]
+      },
+      "GuestPhoto": {
+        "required": [
+          "id",
+          "name",
+          "size"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "GuestPlace": {
+        "required": [
+          "organizationName",
+          "place",
+          "services"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationName": {
+            "type": "string"
+          },
+          "place": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuestServiceItem"
+            }
+          }
+        }
+      },
+      "GuestReceipt": {
+        "required": [
+          "trackingKey",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "trackingKey": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PortalStatus"
+          }
+        }
+      },
+      "GuestRequestStatus": {
+        "required": [
+          "status",
+          "serviceTitle",
+          "title",
+          "description",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/PortalStatus"
+          },
+          "serviceTitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GuestServiceItem": {
+        "required": [
+          "id",
+          "versionId",
+          "title",
+          "description",
+          "icon",
+          "definition"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "definition": {
+            "$ref": "#/components/schemas/ProcedureDefinition"
+          }
+        }
+      },
+      "GuestTrackingKey": {
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "HoldReason": {
         "enum": [
           "Parts",
@@ -18395,1098 +18343,6 @@
           "Blocked",
           "Applied",
           "Expired"
-        ]
-      },
-      "InspectedWork": {
-        "required": [
-          "id",
-          "number",
-          "title"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "number": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          }
-        }
-      },
-      "InspectionAnswerChange": {
-        "required": [
-          "version",
-          "answer"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "answer": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ProcedureAnswer"
-              }
-            ]
-          }
-        }
-      },
-      "InspectionAnswerItem": {
-        "required": [
-          "fieldId",
-          "version",
-          "answer",
-          "answeredByName",
-          "answeredAt"
-        ],
-        "type": "object",
-        "properties": {
-          "fieldId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "answer": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ProcedureAnswer"
-              }
-            ]
-          },
-          "answeredByName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "answeredAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "InspectionCancellation": {
-        "required": [
-          "version",
-          "reason"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "reason": {
-            "type": "string"
-          }
-        }
-      },
-      "InspectionDeclaration": {
-        "required": [
-          "answersVersion",
-          "role",
-          "declaration"
-        ],
-        "type": "object",
-        "properties": {
-          "answersVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "role": {
-            "type": "string"
-          },
-          "declaration": {
-            "type": "string"
-          }
-        }
-      },
-      "InspectionDetails": {
-        "required": [
-          "id",
-          "version",
-          "item",
-          "answers",
-          "evidence",
-          "fields",
-          "result",
-          "answersVersion",
-          "createdByName",
-          "createdAt",
-          "handedInByName",
-          "cancelledAt",
-          "cancelReason",
-          "canStart",
-          "canAnswer",
-          "canCancel"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "item": {
-            "$ref": "#/components/schemas/InspectionItem"
-          },
-          "answers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InspectionAnswerItem"
-            }
-          },
-          "evidence": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InspectionEvidenceItem"
-            }
-          },
-          "fields": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FieldState"
-            }
-          },
-          "result": {
-            "$ref": "#/components/schemas/InspectionResult"
-          },
-          "answersVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "createdByName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "handedInByName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "cancelledAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "cancelReason": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "canStart": {
-            "type": "boolean"
-          },
-          "canAnswer": {
-            "type": "boolean"
-          },
-          "canCancel": {
-            "type": "boolean"
-          }
-        }
-      },
-      "InspectionEvidenceItem": {
-        "required": [
-          "id",
-          "fieldId",
-          "version",
-          "category",
-          "originalId",
-          "isShown",
-          "file",
-          "note",
-          "createdByName",
-          "createdAt",
-          "removedAt",
-          "signature",
-          "marks"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "fieldId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "category": {
-            "$ref": "#/components/schemas/EvidenceCategory"
-          },
-          "originalId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "isShown": {
-            "type": "boolean"
-          },
-          "file": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FileItem"
-              }
-            ]
-          },
-          "note": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdByName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "removedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "signature": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/InspectionSignature"
-              }
-            ]
-          },
-          "marks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PhotoMark"
-            }
-          }
-        }
-      },
-      "InspectionEvidenceNote": {
-        "required": [
-          "version",
-          "note"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "note": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "marks": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/PhotoMark"
-            }
-          }
-        }
-      },
-      "InspectionHistory": {
-        "required": [
-          "asOf",
-          "from",
-          "to",
-          "by",
-          "groups"
-        ],
-        "type": "object",
-        "properties": {
-          "asOf": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "from": {
-            "type": "string",
-            "format": "date"
-          },
-          "to": {
-            "type": "string",
-            "format": "date"
-          },
-          "by": {
-            "$ref": "#/components/schemas/InspectionHistoryGrouping"
-          },
-          "groups": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InspectionHistoryGroup"
-            }
-          }
-        }
-      },
-      "InspectionHistoryCounts": {
-        "required": [
-          "planned",
-          "done",
-          "late",
-          "missed",
-          "nonconforming",
-          "score",
-          "scored"
-        ],
-        "type": "object",
-        "properties": {
-          "planned": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "done": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "late": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "missed": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "nonconforming": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "score": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "scored": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "InspectionHistoryGroup": {
-        "required": [
-          "id",
-          "name",
-          "weeks"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "name": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "weeks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InspectionHistoryWeek"
-            }
-          }
-        }
-      },
-      "InspectionHistoryGrouping": {
-        "enum": [
-          "Facility",
-          "Team",
-          "Program"
-        ]
-      },
-      "InspectionHistoryWeek": {
-        "required": [
-          "weekOn",
-          "rounds",
-          "inspections"
-        ],
-        "type": "object",
-        "properties": {
-          "weekOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "rounds": {
-            "$ref": "#/components/schemas/InspectionHistoryCounts"
-          },
-          "inspections": {
-            "$ref": "#/components/schemas/InspectionHistoryCounts"
-          }
-        }
-      },
-      "InspectionItem": {
-        "required": [
-          "id",
-          "status",
-          "isLate",
-          "procedure",
-          "work",
-          "facilityId",
-          "path",
-          "asset",
-          "assigneeName",
-          "dueAt",
-          "timeZone",
-          "startedAt",
-          "handedInAt",
-          "score",
-          "isNonconforming",
-          "version",
-          "roundId"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "$ref": "#/components/schemas/InspectionStatus"
-          },
-          "isLate": {
-            "type": "boolean"
-          },
-          "procedure": {
-            "$ref": "#/components/schemas/BoundProcedure"
-          },
-          "work": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/InspectedWork"
-              }
-            ]
-          },
-          "facilityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "path": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "asset": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AssetReference"
-              }
-            ]
-          },
-          "assigneeName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "dueAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "timeZone": {
-            "type": "string"
-          },
-          "startedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "handedInAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "score": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "isNonconforming": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "roundId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          }
-        }
-      },
-      "InspectionProcedure": {
-        "required": [
-          "id",
-          "code",
-          "title",
-          "number"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "number": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "InspectionProgramChange": {
-        "required": [
-          "version",
-          "terms"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "terms": {
-            "$ref": "#/components/schemas/InspectionProgramTerms"
-          }
-        }
-      },
-      "InspectionProgramDetails": {
-        "required": [
-          "id",
-          "version",
-          "item",
-          "terms",
-          "labels",
-          "createdAt",
-          "canChange",
-          "canStart"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "item": {
-            "$ref": "#/components/schemas/InspectionProgramItem"
-          },
-          "terms": {
-            "$ref": "#/components/schemas/InspectionProgramTerms"
-          },
-          "labels": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProgramCheckpointLabel"
-            }
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "canChange": {
-            "type": "boolean"
-          },
-          "canStart": {
-            "type": "boolean"
-          }
-        }
-      },
-      "InspectionProgramItem": {
-        "required": [
-          "id",
-          "name",
-          "facilityId",
-          "facilityName",
-          "teamName",
-          "unit",
-          "every",
-          "startsOn",
-          "endsOn",
-          "localMinute",
-          "timeZone",
-          "windowMinutes",
-          "isActive",
-          "checkpoints",
-          "nextAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "facilityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "facilityName": {
-            "type": "string"
-          },
-          "teamName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "unit": {
-            "$ref": "#/components/schemas/RecurrenceUnit"
-          },
-          "every": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "startsOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "endsOn": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "localMinute": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "timeZone": {
-            "type": "string"
-          },
-          "windowMinutes": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "checkpoints": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "nextAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          }
-        }
-      },
-      "InspectionProgramTerms": {
-        "required": [
-          "name",
-          "teamId",
-          "unit",
-          "every",
-          "startsOn",
-          "endsOn",
-          "localMinute",
-          "timeZone",
-          "months",
-          "skippedDays",
-          "windowMinutes",
-          "isActive",
-          "checkpoints"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "teamId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "unit": {
-            "$ref": "#/components/schemas/RecurrenceUnit"
-          },
-          "every": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "startsOn": {
-            "type": "string",
-            "format": "date"
-          },
-          "endsOn": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "localMinute": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "timeZone": {
-            "type": "string"
-          },
-          "months": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          "skippedDays": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "date"
-            }
-          },
-          "windowMinutes": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "checkpoints": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProgramCheckpoint"
-            }
-          }
-        }
-      },
-      "InspectionResult": {
-        "required": [
-          "score",
-          "points",
-          "highestPoints",
-          "failedFieldIds",
-          "criticalFieldIds",
-          "isNonconforming"
-        ],
-        "type": "object",
-        "properties": {
-          "score": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "points": {
-            "type": "number",
-            "format": "double"
-          },
-          "highestPoints": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "failedFieldIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "criticalFieldIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "isNonconforming": {
-            "type": "boolean"
-          }
-        }
-      },
-      "InspectionRoundDetails": {
-        "required": [
-          "id",
-          "item",
-          "nextCheckpointId",
-          "checkpoints",
-          "createdByName",
-          "createdAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "item": {
-            "$ref": "#/components/schemas/InspectionRoundItem"
-          },
-          "nextCheckpointId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "checkpoints": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RoundCheckpointItem"
-            }
-          },
-          "createdByName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "InspectionRoundItem": {
-        "required": [
-          "id",
-          "programId",
-          "programName",
-          "facilityId",
-          "facilityName",
-          "teamName",
-          "timeZone",
-          "state",
-          "periodOn",
-          "startsAt",
-          "dueAt",
-          "startedAt",
-          "finishedAt",
-          "checkpoints",
-          "settled",
-          "score",
-          "isNonconforming"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "programId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "programName": {
-            "type": "string"
-          },
-          "facilityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "facilityName": {
-            "type": "string"
-          },
-          "teamName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "timeZone": {
-            "type": "string"
-          },
-          "state": {
-            "$ref": "#/components/schemas/InspectionRoundState"
-          },
-          "periodOn": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "startsAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "dueAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "startedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "finishedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "checkpoints": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "settled": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "score": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "isNonconforming": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          }
-        }
-      },
-      "InspectionRoundState": {
-        "enum": [
-          "Waiting",
-          "InProgress",
-          "Late",
-          "Finished",
-          "Missed"
-        ]
-      },
-      "InspectionSignature": {
-        "required": [
-          "role",
-          "declaration",
-          "answersVersion",
-          "signedAt",
-          "isCurrent"
-        ],
-        "type": "object",
-        "properties": {
-          "role": {
-            "type": "string"
-          },
-          "declaration": {
-            "type": "string"
-          },
-          "answersVersion": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "signedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "isCurrent": {
-            "type": "boolean"
-          }
-        }
-      },
-      "InspectionState": {
-        "enum": [
-          "Open",
-          "Late",
-          "HandedIn",
-          "Cancelled",
-          null
-        ]
-      },
-      "InspectionStatus": {
-        "enum": [
-          "Open",
-          "HandedIn",
-          "Cancelled"
         ]
       },
       "InvitationAnswer": {
@@ -21521,21 +20377,17 @@
           }
         }
       },
-      "NewInspection": {
+      "NewGuestLink": {
+        "required": [
+          "facilityId",
+          "locationId",
+          "definitionIds",
+          "validDays"
+        ],
         "type": "object",
         "properties": {
-          "workOrderId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
           "facilityId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": "string",
             "format": "uuid"
           },
           "locationId": {
@@ -21545,52 +20397,72 @@
             ],
             "format": "uuid"
           },
-          "assetId": {
+          "definitionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "validDays": {
             "type": [
               "null",
-              "string"
+              "integer"
             ],
-            "format": "uuid"
-          },
-          "procedure": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ProcedureChoice"
-              }
-            ]
-          },
-          "assigneeId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "dueAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
+            "format": "int32"
           }
         }
       },
-      "NewInspectionProgram": {
+      "NewGuestRequest": {
         "required": [
-          "facilityId",
-          "terms"
+          "code",
+          "sendKey",
+          "definitionVersionId",
+          "title",
+          "description"
         ],
         "type": "object",
         "properties": {
-          "facilityId": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sendKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "definitionVersionId": {
             "type": "string",
             "format": "uuid"
           },
-          "terms": {
-            "$ref": "#/components/schemas/InspectionProgramTerms"
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "answers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RequestAnswer"
+            }
+          },
+          "photoIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -22269,7 +21141,8 @@
           "Escalated",
           "Rescheduled",
           "FileRefused",
-          "FileUncheckable"
+          "FileUncheckable",
+          "ApprovalRequested"
         ]
       },
       "NotificationPreferences": {
@@ -22850,6 +21723,25 @@
           }
         }
       },
+      "PageOfGuestLinkItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuestLinkItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfImportIssue": {
         "required": [
           "items",
@@ -22861,82 +21753,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ImportIssue"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfInspectionItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InspectionItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfInspectionProcedure": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InspectionProcedure"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfInspectionProgramItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InspectionProgramItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfInspectionRoundItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InspectionRoundItem"
             }
           },
           "total": {
@@ -23260,6 +22076,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PublishedProcedureItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfPublishedRoutingItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishedRoutingItem"
             }
           },
           "total": {
@@ -23763,66 +22598,6 @@
           }
         }
       },
-      "PhotoMark": {
-        "required": [
-          "kind",
-          "color",
-          "x",
-          "y"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/PhotoMarkKind"
-          },
-          "color": {
-            "$ref": "#/components/schemas/PhotoMarkColor"
-          },
-          "x": {
-            "type": "number",
-            "format": "double"
-          },
-          "y": {
-            "type": "number",
-            "format": "double"
-          },
-          "toX": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "toY": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "words": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "PhotoMarkColor": {
-        "enum": [
-          "Red",
-          "Yellow",
-          "Blue",
-          "White"
-        ]
-      },
-      "PhotoMarkKind": {
-        "enum": [
-          "Arrow",
-          "Line",
-          "Text"
-        ]
-      },
       "PolicyDraftChange": {
         "required": [
           "version",
@@ -24141,9 +22916,6 @@
           },
           {
             "$ref": "#/components/schemas/ProcedureAnswerFileAnswer"
-          },
-          {
-            "$ref": "#/components/schemas/ProcedureAnswerNotApplicableAnswer"
           }
         ],
         "discriminator": {
@@ -24155,8 +22927,7 @@
             "choice": "#/components/schemas/ProcedureAnswerChoiceAnswer",
             "date": "#/components/schemas/ProcedureAnswerDateAnswer",
             "place": "#/components/schemas/ProcedureAnswerPlaceAnswer",
-            "file": "#/components/schemas/ProcedureAnswerFileAnswer",
-            "notApplicable": "#/components/schemas/ProcedureAnswerNotApplicableAnswer"
+            "file": "#/components/schemas/ProcedureAnswerFileAnswer"
           }
         }
       },
@@ -24259,27 +23030,6 @@
           }
         }
       },
-      "ProcedureAnswerNotApplicableAnswer": {
-        "required": [
-          "reason",
-          "fieldId"
-        ],
-        "properties": {
-          "type": {
-            "enum": [
-              "notApplicable"
-            ],
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "fieldId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
       "ProcedureAnswerNumberAnswer": {
         "required": [
           "value",
@@ -24321,13 +23071,6 @@
           },
           "longitude": {
             "type": "number",
-            "format": "double"
-          },
-          "accuracyMeters": {
-            "type": [
-              "null",
-              "number"
-            ],
             "format": "double"
           },
           "fieldId": {
@@ -24820,9 +23563,7 @@
           "ConditionOnUnknownOption",
           "ConditionDoesNotFit",
           "UnknownComparison",
-          "ConditionNeverHolds",
-          "MisplacedMark",
-          "WrongWeight"
+          "ConditionNeverHolds"
         ]
       },
       "ProcedureField": {
@@ -25005,31 +23746,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -25140,31 +23856,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -25275,31 +23966,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -25422,31 +24088,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -25564,31 +24205,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -25728,31 +24344,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -25875,31 +24466,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -26015,31 +24581,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -26150,31 +24691,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -26305,31 +24821,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -26452,31 +24943,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -26594,31 +25060,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -26741,31 +25182,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -26876,31 +25292,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -27011,31 +25402,6 @@
               "string"
             ],
             "format": "uuid"
-          },
-          "mayBeNotApplicable": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "weight": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "isCritical": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "needsPhotoOnFailure": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -27290,85 +25656,6 @@
           "version": {
             "type": "integer",
             "format": "int32"
-          }
-        }
-      },
-      "ProgramCheckpoint": {
-        "required": [
-          "locationId",
-          "assetId",
-          "procedureId",
-          "assigneeId",
-          "hint"
-        ],
-        "type": "object",
-        "properties": {
-          "locationId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "assetId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "procedureId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "assigneeId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "hint": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "ProgramCheckpointLabel": {
-        "required": [
-          "path",
-          "asset",
-          "procedureTitle",
-          "assigneeName"
-        ],
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "asset": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AssetReference"
-              }
-            ]
-          },
-          "procedureTitle": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "assigneeName": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },
@@ -27730,6 +26017,57 @@
           },
           "description": {
             "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PublishedRouting": {
+        "required": [
+          "id",
+          "number",
+          "publishedAt",
+          "rules"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutingRule"
+            }
+          }
+        }
+      },
+      "PublishedRoutingItem": {
+        "required": [
+          "id",
+          "number",
+          "publishedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
           },
           "publishedAt": {
             "type": "string",
@@ -28548,6 +26886,52 @@
           }
         }
       },
+      "RequestRoutingChange": {
+        "required": [
+          "rules",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutingRule"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "RequestRoutingDraft": {
+        "required": [
+          "rules",
+          "publishedNumber",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutingRule"
+            }
+          },
+          "publishedNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ResetPasswordRequest": {
         "required": [
           "organization",
@@ -28600,25 +26984,151 @@
           }
         }
       },
-      "RoundCheckpointItem": {
+      "RoutingAnswer": {
+        "required": [
+          "fieldId"
+        ],
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "optionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "yes": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "RoutingApprover": {
+        "required": [
+          "approverId"
+        ],
+        "type": "object",
+        "properties": {
+          "approverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allowedMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "RoutingConditions": {
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "definitionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "departmentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "answers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RoutingAnswer"
+            }
+          }
+        }
+      },
+      "RoutingPreview": {
+        "required": [
+          "rule"
+        ],
+        "type": "object",
+        "properties": {
+          "rule": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RoutingRule"
+              }
+            ]
+          }
+        }
+      },
+      "RoutingResult": {
+        "required": [
+          "target"
+        ],
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/Assignment"
+          },
+          "estimateMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "approvers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RoutingApprover"
+            }
+          }
+        }
+      },
+      "RoutingRule": {
         "required": [
           "id",
-          "position",
-          "path",
-          "asset",
-          "hint",
-          "procedure",
-          "assigneeName",
-          "inspectionId",
-          "inspectionStatus",
-          "score",
-          "isNonconforming",
-          "outcome",
-          "outcomeReason",
-          "outcomeByName",
-          "outcomeAt",
-          "canOpen",
-          "canSettle"
+          "name",
+          "order",
+          "conditions",
+          "result"
         ],
         "type": "object",
         "properties": {
@@ -28626,105 +27136,75 @@
             "type": "string",
             "format": "uuid"
           },
-          "position": {
+          "name": {
+            "type": "string"
+          },
+          "order": {
             "type": "integer",
             "format": "int32"
           },
-          "path": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "conditions": {
+            "$ref": "#/components/schemas/RoutingConditions"
           },
-          "asset": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/AssetReference"
-              }
-            ]
+          "result": {
+            "$ref": "#/components/schemas/RoutingResult"
+          }
+        }
+      },
+      "RoutingSample": {
+        "required": [
+          "facilityId",
+          "categoryId"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
           },
-          "hint": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
             "type": [
               "null",
-              "string"
-            ]
+              "integer"
+            ],
+            "format": "int32"
           },
-          "procedure": {
-            "$ref": "#/components/schemas/BoundProcedure"
-          },
-          "assigneeName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "inspectionId": {
+          "definitionId": {
             "type": [
               "null",
               "string"
             ],
             "format": "uuid"
           },
-          "inspectionStatus": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/InspectionStatus"
-              }
-            ]
-          },
-          "score": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "isNonconforming": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "outcome": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/CheckpointOutcome"
-              }
-            ]
-          },
-          "outcomeReason": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "outcomeByName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "outcomeAt": {
+          "assetId": {
             "type": [
               "null",
               "string"
             ],
-            "format": "date-time"
+            "format": "uuid"
           },
-          "canOpen": {
-            "type": "boolean"
+          "departmentIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           },
-          "canSettle": {
-            "type": "boolean"
+          "answers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RequestAnswer"
+            }
           }
         }
       },
@@ -29007,6 +27487,46 @@
           "resolutionMinutes": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "StepApproval": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "StepTransfer": {
+        "required": [
+          "version",
+          "approverId",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "approverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
           }
         }
       },
@@ -29604,6 +28124,7 @@
           "form",
           "sla",
           "escalations",
+          "steps",
           "template",
           "procedure",
           "canBindProcedure",
@@ -29616,7 +28137,8 @@
           "canWork",
           "canReview",
           "version",
-          "isSample"
+          "isSample",
+          "isGuest"
         ],
         "type": "object",
         "properties": {
@@ -29865,6 +28387,12 @@
               "$ref": "#/components/schemas/EscalationItem"
             }
           },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalStepItem"
+            }
+          },
           "template": {
             "oneOf": [
               {
@@ -29917,6 +28445,9 @@
             "format": "int32"
           },
           "isSample": {
+            "type": "boolean"
+          },
+          "isGuest": {
             "type": "boolean"
           }
         }
@@ -30753,6 +29284,9 @@
       "name": "JoinEndpoints"
     },
     {
+      "name": "GuestEndpoints"
+    },
+    {
       "name": "OnboardingEndpoints"
     },
     {
@@ -30807,6 +29341,9 @@
       "name": "RequestDefinitionEndpoints"
     },
     {
+      "name": "RequestRoutingEndpoints"
+    },
+    {
       "name": "RequestCatalogEndpoints"
     },
     {
@@ -30838,12 +29375,6 @@
     },
     {
       "name": "WorkOrderEndpoints"
-    },
-    {
-      "name": "InspectionEndpoints"
-    },
-    {
-      "name": "InspectionRoundEndpoints"
     },
     {
       "name": "RecurrenceEndpoints"

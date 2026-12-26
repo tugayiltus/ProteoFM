@@ -4,6 +4,7 @@ import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
 import { HEATING_PUMP } from '../test/gallery';
 import { FAILED, OPEN } from '../test/inspections';
+import { GUEST_CODE, TRACKING_KEY } from '../test/guests';
 import { CODE } from '../test/invitations';
 import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
@@ -29,6 +30,7 @@ const PUBLIC = [
   '/invitations', '/invitations/accept', `/invitations/accept#code=${CODE}`, '/invitations/phone', `/invitations/phone#code=${CODE}`,
   '/register', `/register/confirm#code=${REGISTRATION_CODE}`, `/organizations/new?attempt=${ATTEMPT}`,
   '/join', `/join#code=${LINK_CODE}`, `/join/request#code=${PROOF_CODE}`,
+  '/guest/requests/new', `/guest/requests/new#code=${GUEST_CODE}`, '/guest/requests/status', `/guest/requests/status#key=${TRACKING_KEY}`,
 ];
 const PRIVATE = [
   '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/profile/data', '/notifications', '/profile/notifications', '/admin/authentication',
@@ -45,6 +47,7 @@ const PRIVATE = [
   '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/request-catalog', '/admin/request-catalog?search=pos&state=active&page=2', '/admin/request-catalog?tab=categories',
   ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
+  ...['', '/preview', '/versions/2'].map((part) => `/admin/request-routing${part}`),
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
   '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2',
   '/admin/templates', '/admin/templates?state=inactive&page=2',
@@ -73,7 +76,7 @@ const PRIVATE = [
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
   '/admin/organization', '/admin/imports',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
-  '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
+  '/admin/guest-links', '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',
   '/trial', '/trial/evidence', '/trial/form', '/trial/table', '/no-such-page',
 ];

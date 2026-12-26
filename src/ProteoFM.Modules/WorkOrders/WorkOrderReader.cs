@@ -73,6 +73,9 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="CanCancel">True when this person may cancel it in its present state.</param>
 /// <param name="CanAssign">True when this person may give it to somebody else in its present state.</param>
 /// <param name="Escalations">The oldest first.</param>
+/// <param name="Steps">
+/// Who had to agree before the last approval, for the people who may manage the work. Empty for everybody else and without a rule.
+/// </param>
 /// <param name="CanEscalate">True when this person may say that the work needs attention.</param>
 /// <param name="CanPostpone">True when this person may put it aside until a later time.</param>
 /// <param name="CanClaim">True when this person may take it out of the queue.</param>
@@ -80,6 +83,7 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="CanReview">True when this person may close, return or reopen it. The state decides which.</param>
 /// <param name="Version">Has to come back with a change.</param>
 /// <param name="IsSample">True for a record that came with the samples of a trial.</param>
+/// <param name="IsGuest">True for a request of somebody without an account. The name of the person is empty then.</param>
 public sealed record WorkOrderDetails(
     Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, Guid FacilityId, string TimeZone, Guid? LocationId,
     IReadOnlyList<string> Place, AssetReference? Asset, NamedReference? Category, WorkTypeReference WorkType,
@@ -89,9 +93,9 @@ public sealed record WorkOrderDetails(
     string? CancelReason, HoldReason? HoldReason, string? HoldNote, string? Solution, NamedReference? ClosureCode,
     DateTimeOffset? SubmittedAt, string? ReviewNote, DateTimeOffset? PostponedUntil, DateTimeOffset? ClosedAt,
     EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, RequestForm? Form, SlaSummary? Sla,
-    IReadOnlyList<EscalationItem> Escalations, NamedReference? Template, BoundProcedure? Procedure, bool CanBindProcedure,
+    IReadOnlyList<EscalationItem> Escalations, IReadOnlyList<ApprovalStepItem> Steps, NamedReference? Template, BoundProcedure? Procedure, bool CanBindProcedure,
     bool CanEdit, bool CanCancel, bool CanAssign, bool CanEscalate,
-    bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version, bool IsSample);
+    bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version, bool IsSample, bool IsGuest);
 
 /// <param name="Level">1 to 3 when its time ran out, empty when a person escalated.</param>
 /// <param name="ActorName">Empty for a level, and when the person is not a member any more.</param>
@@ -118,7 +122,8 @@ public sealed record WorkOrderHistoryItem(
 /// <summary>Reads work orders. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
 public sealed class WorkOrderReader(
     ProteoDbContext context, OrganizationAccess access, LocationReader locations, PersonDirectory people,
-    AssignmentRules rules, WorkMeasures measures, RequestForms forms, ProcedureVersions versions, TimeProvider clock)
+    AssignmentRules rules, WorkMeasures measures, RequestForms forms, ProcedureVersions versions,
+    ApprovalStepReader stepReader, TimeProvider clock)
 {
     public Task<Page<WorkOrderItem>> ListAsync(
         ActiveSession active, WorkOrderFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -324,6 +329,9 @@ public sealed class WorkOrderReader(
         var template = await context.WorkOrderTemplates.Where(template => template.Id == row.TemplateId)
             .Select(template => new NamedReference(template.Id, template.Name)).SingleOrDefaultAsync(cancellationToken);
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
+        IReadOnlyList<ApprovalStepItem> steps = plans && row.IsRequest
+            ? [.. (await stepReader.ReadAsync([row], userId, cancellationToken))[row.Id]]
+            : [];
         var claims = WorkOrderRules.Allows(row.Status, WorkOrderAction.Claim)
             && AssignmentRules.IsTechnician(grants, row.FacilityId)
             && await InQueuesOf(await MembershipsOf(userId).SingleAsync(cancellationToken), userId)
@@ -339,7 +347,7 @@ public sealed class WorkOrderReader(
             row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote,
             row.Solution, closureCode, row.SubmittedAt, row.ReviewNote, row.PostponedUntil, row.ClosedAt, evidence, files,
             await forms.ReadAsync(row.Id, files, cancellationToken),
-            await ReadSlaAsync(row.Id, cancellationToken), escalations, template,
+            await ReadSlaAsync(row.Id, cancellationToken), escalations, steps, template,
             await versions.DescribeAsync(row.ProcedureVersionId, cancellationToken),
             plans && WorkOrderRules.MayBindProcedure(row),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
@@ -348,7 +356,8 @@ public sealed class WorkOrderReader(
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Escalate),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Postpone), claims,
             await IsWorkerAsync(row, grants, userId, cancellationToken), reviews, row.Version,
-            row.SampleSetId != null);
+            row.SampleSetId != null,
+            row.IsRequest && await context.GuestRequests.AnyAsync(guest => guest.WorkOrderId == row.Id, cancellationToken));
     }
 
     private async Task<SlaSummary?> ReadSlaAsync(Guid workOrderId, CancellationToken cancellationToken)
