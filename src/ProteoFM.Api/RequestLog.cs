@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
 
 namespace ProteoFM.Api;
 
@@ -18,7 +19,9 @@ internal sealed partial class RequestLog(RequestDelegate next, ILogger<RequestLo
         var level = status >= StatusCodes.Status500InternalServerError ? LogLevel.Error : LogLevel.Information;
         if (logger.IsEnabled(level))
         {
-            var route = (context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? UnknownRoute;
+            // The exception handler takes the endpoint off the request and keeps it with the error.
+            var endpoint = context.GetEndpoint() ?? context.Features.Get<IExceptionHandlerFeature>()?.Endpoint;
+            var route = (endpoint as RouteEndpoint)?.RoutePattern.RawText ?? UnknownRoute;
             var milliseconds = Math.Round(Stopwatch.GetElapsedTime(start).TotalMilliseconds, 1);
             var trace = Activity.Current?.TraceId.ToString();
             LogRequest(logger, level, context.Request.Method, route, status, milliseconds, trace);

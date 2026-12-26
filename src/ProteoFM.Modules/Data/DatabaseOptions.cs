@@ -24,10 +24,13 @@ public sealed class DatabaseOptions
 
     public string? PasswordFile { get; set; }
 
+    /// <summary>Reads the password from its file, or from the settings when there is no file.</summary>
+    internal string? ReadCredential() => PasswordFile is { } file ? File.ReadAllText(file).Trim() : Password;
+
     public string ToConnectionString()
     {
-        var password = PasswordFile is null ? Password : File.ReadAllText(PasswordFile).Trim();
-        return string.IsNullOrEmpty(password)
+        var value = ReadCredential();
+        return string.IsNullOrEmpty(value)
             ? throw new InvalidOperationException("Database:Password or Database:PasswordFile is required.")
             : new NpgsqlConnectionStringBuilder
             {
@@ -35,7 +38,7 @@ public sealed class DatabaseOptions
                 Port = Port,
                 Database = Name,
                 Username = User,
-                Password = password,
+                Password = value,
             }.ConnectionString;
     }
 }

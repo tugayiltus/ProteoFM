@@ -77,7 +77,8 @@ works from 360 px and with the keyboard.
 - **Sign-in never tells which part was wrong**, nor whether an account exists. Mail requests always get the same answer.
 - **Five wrong passwords** lock an account for 15 minutes.
 - **A session** ends after 8 hours without use, after 10 hours, after a password change elsewhere, when the membership
-  ends, or when an administrator ends it. An organization can set shorter limits for a provider.
+  ends, or when an administrator ends it. The installation can change both limits. An organization can set shorter ones
+  for a provider.
 - **A provider** can be turned on only after a passed test of its current settings. A change turns it off. A failed
   password is never tried at another provider.
 - **An unknown person** from a provider gets no account. A request waits 24 hours for the administrator.

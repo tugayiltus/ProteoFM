@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Net;
+using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using ProteoFM.IntegrationTests.Support;
@@ -25,6 +27,62 @@ public sealed class LogTests(DatabaseFixture database) : IDisposable
 
         Assert.NotEmpty(log.Lines);
         Assert.DoesNotContain(log.Lines, line => line.Contains(SignInCode, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TypicalRequestsLeaveNothingPrivateInTheLog(bool databaseAnswers)
+    {
+        using var logs = new LogRecorder();
+        var organization = await TestOrganization.CreateAsync(database);
+        await using var api = new ApiHost(database, keys);
+        using var browser = await api.SignInAsync(organization);
+        await using var broken = new ApiHost(database, keys)
+        {
+            Settings = new Dictionary<string, string?> { ["Database:Port"] = "1" },
+        };
+        logs.Listen(databaseAnswers ? api.Services : broken.Services);
+        // Without a database each of these requests ends in an exception.
+        using var visitor = databaseAnswers ? api.CreateBrowser() : broken.CreateBrowser();
+        var root = $"/api/v1/orgs/{organization.Id}";
+        const string Typed = "typed-pass-phrase";
+        const string Link = "reset-link-value";
+        const string Invitation = "invitation-code-value";
+        const string Search = "searched-person";
+        const string FileName = "private-plan";
+        const string Broken = "unfinished-text";
+
+        await SendAsync("/api/v1/auth/local/sign-in", new { organization = organization.Slug, email = organization.AdminEmail, password = Typed });
+        await SendAsync("/api/v1/auth/password/forgot", new { organization = organization.Slug, email = organization.AdminEmail });
+        await SendAsync("/api/v1/auth/password/reset", new { organization = organization.Slug, userId = Guid.NewGuid(), token = Link, newPassword = Typed });
+        await SendAsync("/api/v1/invitations/accept", new { code = Invitation, displayName = Search, password = Typed });
+        await SendAsync("/api/v1/auth/local/sign-in", new StringContent($"{{\"email\":\"{Broken}", Encoding.UTF8, "application/json"));
+        visitor.SessionKey = browser.SessionKey;
+        using var picture = new ByteArrayContent([1, 2, 3]);
+        var upload = $"{root}/assets/{Guid.NewGuid()}/files?name={FileName}.pdf";
+        using var uploaded = databaseAnswers
+            ? await visitor.PostAsync(upload, picture)
+            : await visitor.PostWithoutTokenAsync(upload, picture);
+        using var found = await visitor.GetAsync($"{root}/members?search={Search}");
+        using var missing = await visitor.GetAsync($"/api/v1/{FileName}?email={organization.AdminEmail}");
+
+        Assert.Equal(databaseAnswers ? HttpStatusCode.OK : HttpStatusCode.InternalServerError, found.StatusCode);
+        var written = databaseAnswers ? "/api/v1/auth/password/reset" : "unhandled exception";
+        Assert.Contains(logs.Lines, line => line.Contains(written, StringComparison.Ordinal));
+        string[] secrets =
+        [
+            Typed, TestOrganization.Password, Link, Invitation, Search, FileName, Broken, organization.AdminEmail,
+            browser.SessionKey!,
+        ];
+        Assert.All(secrets, secret =>
+            Assert.DoesNotContain(logs.Lines, line => line.Contains(secret, StringComparison.OrdinalIgnoreCase)));
+
+        async Task SendAsync(string path, object body)
+        {
+            using var response = await visitor.PostAsync(path, body);
+            Assert.NotEqual(HttpStatusCode.NotFound, response.StatusCode);
+        }
     }
 
     [Fact]

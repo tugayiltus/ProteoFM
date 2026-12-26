@@ -16,6 +16,11 @@ x-database: &database
   Database__Host: database
   Database__Name: proteofm
 
+# The volume holds the keys, encrypted with the certificate. Neither is of use without the other.
+x-keys: &keys
+  DataProtection__KeysPath: /keys
+  DataProtection__CertificateFile: /run/secrets/key_ring
+
 x-storage: &storage
   Storage__ServiceUrl: http://storage:8333
   Storage__Bucket: proteofm
@@ -63,17 +68,16 @@ services:
     image: proteofm/api
     build: { context: .., dockerfile: deploy/app.Dockerfile, target: api }
     environment:
-      <<: [*database, *storage]
+      <<: [*database, *storage, *keys]
       Database__User: proteofm_api
       Database__PasswordFile: /run/secrets/database_api
-      DataProtection__KeysPath: /keys
       Gateway__Network: ${PROTEOFM_EDGE_SUBNET:?}
       # "localhost" is the health check inside the container.
       AllowedHosts: ${PROTEOFM_DOMAIN};localhost
       Federation__TrustedCertificatesPath: ${DIRECTORY_CERTIFICATES:-}
-    secrets: [database_api, storage]
+    secrets: [database_api, key_ring, storage]
     volumes: ["keys:/keys", "${STATE}/certificates:/certificates:ro"]
-    networks: [edge, data]
+    networks: [edge, database-api, storage-api]
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:
@@ -87,16 +91,15 @@ services:
     image: proteofm/worker
     build: { context: .., dockerfile: deploy/app.Dockerfile, target: worker }
     environment:
-      <<: [*database, *storage]
+      <<: [*database, *storage, *keys]
       Database__User: proteofm_worker
       Database__PasswordFile: /run/secrets/database_worker
-      DataProtection__KeysPath: /keys
       Worker__HeartbeatPath: /tmp/heartbeat
       Scanner__Host: scanner
-    secrets: [database_worker, storage]
+    secrets: [database_worker, key_ring, storage]
     volumes: ["keys:/keys"]
     # It does not wait for the scanner: without it the files stay closed, and everything else goes on.
-    networks: [data, mail, scan]
+    networks: [database-worker, storage-worker, mail, scan]
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:
@@ -156,7 +159,7 @@ services:
       Database__User: proteofm_owner
       Database__PasswordFile: /run/secrets/database_owner
     secrets: [database_owner]
-    networks: [data]
+    networks: [database-migrate]
     depends_on:
       database: { condition: service_healthy }
 
@@ -165,6 +168,8 @@ services:
     image: postgres:17.12-alpine
     # The start script of the image changes the owner of the data folder and then gives up root.
     cap_add: [CHOWN, DAC_READ_SEARCH, FOWNER, SETGID, SETUID]
+    # The details of an error repeat the values of a row, such as a mail address, and the log is not the place for them.
+    command: [postgres, -c, log_error_verbosity=terse]
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/database_admin
       PROTEOFM_OWNER_PASSWORD_FILE: /run/secrets/database_owner
@@ -174,7 +179,7 @@ services:
     volumes:
       - database:/var/lib/postgresql/data
       - ./postgres/10-roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
-    networks: [data]
+    networks: [database-api, database-worker, database-migrate]
     shm_size: 128mb
     healthcheck:
       # Over TCP, because the temporary server of the first start listens on the socket only.
@@ -215,7 +220,7 @@ services:
       WEED_GRPC_CLIENT_KEY: /run/secrets/storage_key
     secrets: [storage, storage_certificate, storage_key]
     volumes: ["storage:/data"]
-    networks: [data]
+    networks: [storage-api, storage-worker]
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
       interval: 10s
@@ -238,8 +243,18 @@ networks:
   edge:
     # The API believes the client address only when it comes from this network.
     ipam: { config: [{ subnet: "${PROTEOFM_EDGE_SUBNET}" }] }
-  data:
+  # One network for each pair, so that the API and the worker do not reach each other, and no way out for either store.
+  database-api:
     internal: true
+  database-migrate:
+    internal: true
+  database-worker:
+    internal: true
+  storage-api:
+    internal: true
+  storage-worker:
+    internal: true
+  # The way of the worker to the mail server.
   mail: {}
   # Between the worker and the scanner only.
   scan:
@@ -259,6 +274,7 @@ secrets:
   database_api: { file: "${STATE}/database_api" }
   database_owner: { file: "${STATE}/database_owner" }
   database_worker: { file: "${STATE}/database_worker" }
+  key_ring: { file: "${STATE}/key_ring" }
   storage: { file: "${STATE}/storage" }
   storage_certificate: { file: "${STATE}/storage_certificate" }
   storage_key: { file: "${STATE}/storage_key" }
