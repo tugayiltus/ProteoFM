@@ -1,0 +1,126 @@
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Link } from '@astryxdesign/core/Link';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router';
+import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { useAddressFilter } from '../../shell/useAddressFilter';
+import { useSignedIn } from '../../shell/useSignedIn';
+import { typeName } from '../workCatalog/workCatalog';
+import { CopyReadyFormDialog } from './CopyReadyFormDialog';
+import { FormLanguage } from './FormLanguage';
+import { PhoneForm } from './PhoneForm';
+import { typeOf, type Definition } from './definition';
+import { languageOf, READY_FORMS_ADDRESS, useReadyForm, useRefreshReadyForms, type ReadyForm } from './gallery';
+import { Sector } from './labels';
+import { canWriteProcedures } from './procedures';
+
+function Details({ form, language }: { form: ReadyForm; language: string }) {
+  const { t } = useTranslation();
+  return (
+    <VStack gap={3}>
+      <Text><span lang={language}>{form.description}</span></Text>
+      <MetadataList>
+        <MetadataListItem label={t('procedures.origin')}>{t('procedures.shipped')}</MetadataListItem>
+        <MetadataListItem label={t('locations.code')}>{form.code}</MetadataListItem>
+        <MetadataListItem label={t('procedures.version')}>{form.version}</MetadataListItem>
+        <MetadataListItem label={t('procedures.sector')}>
+          <Sector procedure={{ sector: form.sector, subSector: form.subSector.name }} />
+        </MetadataListItem>
+        <MetadataListItem label={t('procedures.equipmentKind')}>{form.equipmentKind.name}</MetadataListItem>
+        <MetadataListItem label={t('approvals.workType')}>{typeName(t, { key: form.workKind, name: null })}</MetadataListItem>
+      </MetadataList>
+    </VStack>
+  );
+}
+
+/** Everything that the form asks, also what the preview shows only after certain answers. */
+function Contents({ definition }: { definition: Definition }) {
+  const { t } = useTranslation();
+  return (
+    <VStack gap={3}>
+      <Heading level={3} accessibilityLevel={2}>{t('procedures.formContents')}</Heading>
+      {definition.sections.map((section) => (
+        <VStack key={section.id} gap={2}>
+          <Heading level={4} accessibilityLevel={3}>{section.title}</Heading>
+          <List aria-label={section.title}>
+            {section.fields.map((field) => (
+              <ListItem key={field.id} label={field.label} description={t(`procedures.type.${typeOf(field)}`)} />
+            ))}
+          </List>
+        </VStack>
+      ))}
+    </VStack>
+  );
+}
+
+/** One ready form with its preview. Whoever writes the library can copy it. */
+export default function ReadyFormPage() {
+  const { t, i18n } = useTranslation();
+  const { code = '' } = useParams();
+  const address = useAddressFilter();
+  const language = languageOf(address.text('language'), i18n.language);
+  const canWrite = canWriteProcedures(useSignedIn());
+  const { data, error } = useReadyForm(code, language);
+  const refresh = useRefreshReadyForms();
+  const [round, setRound] = useState(0);
+  const [isCopying, setIsCopying] = useState(false);
+  /** The version that was out of date when the person wanted to copy it. */
+  const [outdated, setOutdated] = useState<number | null>(null);
+  const form = data?.form;
+  return (
+    <Page
+      title={form?.title ?? t('procedures.readyForm')}
+      actions={(
+        <>
+          {canWrite && form && <Button label={t('procedures.copyToLibrary')} variant="primary" onClick={() => setIsCopying(true)} />}
+          <Link href={`${READY_FORMS_ADDRESS}?${new URLSearchParams({ language })}`}>{t('procedures.toReadyForms')}</Link>
+        </>
+      )}
+    >
+      <ProblemBanner error={error} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
+      {data && form && (
+        <>
+          {outdated !== null && form.version !== outdated && (
+            <Banner role="status" status="info" container="card" title={t('procedures.newerForm', { number: form.version })} />
+          )}
+          <FormLanguage value={language} onChange={(value) => address.change('language', value)} />
+          <Details form={form} language={data.language} />
+          <Contents definition={data.definition} />
+          <VStack gap={3}>
+            <Heading level={3} accessibilityLevel={2}>{t('procedures.preview')}</Heading>
+            <Text type="supporting" color="secondary">{t('procedures.previewVersionHelp', { number: form.version })}</Text>
+            <PhoneForm
+              key={`${form.code} ${form.version} ${round}`}
+              tried={{ readyForm: form.code, version: form.version }}
+              title={form.title}
+              definition={data.definition}
+              files={[]}
+              onRestart={() => setRound((last) => last + 1)}
+            />
+          </VStack>
+          {isCopying && (
+            <CopyReadyFormDialog
+              form={form}
+              language={language}
+              onReload={(version) => {
+                setOutdated(version);
+                void refresh();
+              }}
+              onClose={() => setIsCopying(false)}
+            />
+          )}
+        </>
+      )}
+    </Page>
+  );
+}

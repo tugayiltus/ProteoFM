@@ -414,14 +414,17 @@ connection shows.
 - **Use:** the procedures of the organization by title, code, sector, sub sector, kind of equipment, kind of work and state
   (draft, published, archived). The code tells two procedures with the same title apart. The menu of a row edits, copies,
   archives and brings back.
+- **Ready forms:** a link leads to `/ready-forms`, also from the empty list. A copy of a ready form names its origin. While the
+  title of a new procedure is typed, up to three ready forms that fit are shown below it. They open in a tab of their own, and
+  neither the focus nor the text changes.
 - **Copy:** a copy is a draft of its own. It takes the steps and questions, never answers, files or people of earlier work.
 - **Refused:** a code in use, and a change of an archived procedure.
-- **Tests:** `procedures.test.tsx`, `procedures.spec.ts`, `screens.spec.ts`.
+- **Tests:** `procedures.test.tsx`, `gallery.test.tsx`, `procedures.spec.ts`, `screens.spec.ts`.
 
 ## `/procedures/:id`
 
 - **Who:** as in the list. Whoever only reads sees the details and the versions, without the draft.
-- **Use:** the details, the faults of the draft, and every published version with its number and time. Each version can be tried
+- **Use:** the details with the ready form that it was copied from, the faults of the draft, and every published version with its number and time. Each version can be tried
   out and copied.
 - **Publishing:** asks once and says that a version can no longer be changed. A draft with faults cannot be published.
 - **Tests:** `procedures.test.tsx`, `procedures.spec.ts`.
@@ -463,6 +466,23 @@ connection shows.
   video never starts by itself, and it starts without sound. The memory is released when the page is left.
 - **Refused:** a draft with faults. The page leads to the editor.
 - **Tests:** `procedurePreview.test.tsx`, `stepContents.test.tsx`, `procedures.spec.ts`.
+
+## `/ready-forms`
+
+- **Who:** as `/procedures`.
+- **Use:** the forms that ship with the application, by words, sector, sub sector, kind of equipment, kind of work and language.
+  The filters and the page stand in the address. Title, code, description and sub sector tell two forms with the same title apart.
+- **Tests:** `gallery.test.tsx`, `gallery.spec.ts`, `screens.spec.ts`.
+
+## `/ready-forms/:code`
+
+- **Who:** as `/procedures`. Only `ManageCategories` for the whole organization sees the button that copies.
+- **Use:** the details, all steps and questions, and the phone preview of one form, in the language of the address. The preview
+  stores nothing.
+- **Copy:** asks for language, title and code, and leads to the new draft. Without a title the copy takes the one of the form.
+- **Conflict:** when the form is newer than the one on the page, nothing is copied. The page shows the newer form first.
+- **Repeat:** after a lost connection the same request is sent again and makes no second copy.
+- **Tests:** `gallery.test.tsx`, `gallery.spec.ts`, `screens.spec.ts`.
 
 ## `/forms`
 
