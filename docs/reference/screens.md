@@ -321,7 +321,7 @@ connection shows.
 
 - **Who:** `ManageOrgSettings` for the whole organization.
 - **Choice:** whether corrective work is created never, only for critical findings or for every finding. It counts for
-  inspections that are handed in from now on. A change by somebody else in the meantime is not overwritten.
+  inspections that are handed in and measurements outside of their limits from now on. A change by somebody else in the meantime is not overwritten.
 - **Tests:** `findings.test.tsx`, `screens.spec.ts`, `CorrectiveWorkTests`.
 
 ## `/admin/organization` Organization
@@ -842,16 +842,18 @@ connection shows.
 - **One finding:** state, severity, responsible person, due time in the time zone of the site, the work in which it was found
   and the corrective work. Work that the person may not open shows only its number, its state and its team. The page links
   to the inspection when the person may see it.
+- **Measurement:** a finding that comes from a measurement outside of its limits shows the first value, the limits and the
+  last value, in words and never by colour alone. A later value within the limits is noted and closes nothing (ADR-0058).
 - **Sensitive work:** its findings show only to the teams of its category, to the responsible person and to whoever has the
   corrective work. An administrator outside the teams does not see them either.
 - **Buttons:** each one shows only when the server allows it. Assigning asks for a person, a due time and a severity; the
   severity of a critical question stays. Corrective work is created once, also after a lost answer.
-- **Second person:** whoever had a part in the correction cannot verify it, and the page says so. A decision is chosen by
+- **Second person:** whoever had a part in the correction, or measured the value, cannot verify it, and the page says so. A decision is chosen by
   hand and always needs a reason.
 - **Corrections:** all of them stay on the page, each with the decisions about it.
 - **Forms:** each one has a link to its inspection.
 - **Tests:** `findings.test.tsx`, `findings.spec.ts`, `screens.spec.ts`, `FindingVerificationTests`, `FindingQueueTests`,
-  `FindingProgramTests`, `SensitiveFindingTests`.
+  `FindingProgramTests`, `SensitiveFindingTests`, `MeasurementFindingTests`.
 
 ## `/work-orders` Work orders, `/work-orders/:id` One work order
 
@@ -898,7 +900,8 @@ connection shows.
 - **Work of other teams:** the work that has to be finished first or can wait, with its state, team, due time, diagnosis and
   reason, and the work that needs this one. A technician of the work chooses a team, a planner also a person. A planner can
   link existing work. A circle is refused.
-- **Findings:** what was found during the work. Whoever does the work or plans it reports a finding.
+- **Findings:** what was found during the work, also each measurement outside of its limits. Whoever does the work or plans
+  it reports a finding.
 - **Maintenance records:** one PDF for each approved closing of maintenance work, the newest first. Earlier ones stay. The
   page calls it an internal record. When a record holds forms or findings that the person may not see, the page gives this
   reason instead of the download. A planner asks again for a record that could not be made.
