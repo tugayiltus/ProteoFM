@@ -23,7 +23,7 @@ import { procedureServer } from '../test/procedures';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
-import { TEMPLATES } from '../test/templates';
+import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
 import { CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
 
@@ -57,6 +57,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/asset-categories`]: () => ({ items: CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/request-categories`]: () => ({ items: REQUEST_CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
+    [`GET /orgs/${NORTH.id}/work-order-templates/${FILTER_CHANGE.id}`]: FILTER_CHANGE,
     ...procedureServer().routes,
     [`GET /orgs/${NORTH.id}/sla/calendars`]: () => ({ items: CALENDARS, total: CALENDARS.length }),
     [`GET /orgs/${NORTH.id}/sla/policies`]: () => ({ items: POLICIES, total: POLICIES.length }),
