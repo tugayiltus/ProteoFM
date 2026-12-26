@@ -14,6 +14,10 @@ public static class PhoneNumbers
     internal const string Pattern = @"^\+[1-9][0-9]{6,14}$";
 
     internal const int LongestNumber = 16;
+
+    /// <summary>The error of a field whose text is no phone number with its country.</summary>
+    internal const string NoNumber = "phone_number";
+
     private const int FewestDigits = 7;
     private const int MostDigits = 15;
     private const string InternationalPrefix = "00";
@@ -71,8 +75,14 @@ public static class PhoneNumbers
             errors[field] = ["required"];
         }
 
+        var phone = Normalize(text);
+        if (phone is null)
+        {
+            errors.TryAdd(field, [NoNumber]);
+        }
+
         RejectedException.ThrowIfAny(errors);
-        return Normalize(text) ?? throw FieldChecks.NotSupported(field);
+        return phone!;
     }
 
     private static int CountryLength(string digits) =>

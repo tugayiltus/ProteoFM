@@ -83,7 +83,8 @@
     "import_other_facility": "Dosya başka bir tesis için.",
     "import_wrong_date": "Tarihi yıl, ay ve gün olarak yazın, örneğin 2026-12-31.",
     "import_column_duplicate": "Bu alan için zaten başka bir sütun var.",
-    "import_column_unknown": "Bu başlık bilinmiyor. Bir alan seçin veya sütunu dışarıda bırakın."
+    "import_column_unknown": "Bu başlık bilinmiyor. Bir alan seçin veya sütunu dışarıda bırakın.",
+    "phone_number": "Ülke koduyla başlayın, örneğin +44 20 7946 0000."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -169,7 +170,28 @@
     "personalHelp": "Diğer üyeler adınızı görür.",
     "regional": "Dil ve saat",
     "regionalHelp": "Metinler, tarihler ve saatler bu ayarlara uyar.",
-    "emailHelp": "E-posta adresi buradan değiştirilemez."
+    "emailHelp": "E-posta adresi buradan değiştirilemez.",
+    "phone": "Telefon numarası",
+    "phoneHelp": "Numarayı bir kodla doğrularsınız. Oturum açmak için kullanılmaz.",
+    "phoneConfirmed": "Doğrulandı",
+    "phoneOpen": "Henüz doğrulanmadı",
+    "phoneDone": "Telefon numaranız doğrulandı.",
+    "phoneConfirm": "Numarayı doğrula",
+    "phoneChange": "Numarayı değiştir",
+    "phoneRemove": "Numarayı kaldır",
+    "phoneRemoveQuestion": "Numara profilinizden silinir."
+  },
+  "phone": {
+    "number": "Telefon numarası",
+    "numberHelp": "Ülke koduyla birlikte, örneğin +44 20 7946 0000.",
+    "sendCode": "Bana kod gönder",
+    "sendAgain": "Yeni kod gönder",
+    "code": "SMS ile gelen kod",
+    "codeHelp": "Kod 6 rakamdır ve 10 dakika geçerlidir.",
+    "pick": "Kişilerimden seç",
+    "pickFailed": "Kişileriniz açılamıyor. Numarayı yazın.",
+    "pickEmpty": "Bu kişinin telefon numarası yok. Başka birini seçin veya numarayı yazın.",
+    "pickOne": "Bu kişinin numarası"
   },
   "security": {
     "title": "Güvenlik",
@@ -512,7 +534,7 @@
     "title": "Davetler",
     "add": "Kişi davet et",
     "addHelp": "Kişiye bir kez ve 7 gün boyunca çalışan bir bağlantı e-postayla gider.",
-    "search": "E-posta adresine göre ara",
+    "search": "E-posta adresine veya telefon numarasına göre ara",
     "status": "Durum",
     "anyStatus": "Tümü",
     "Pending": "Açık",
@@ -541,7 +563,17 @@
     "join": "Kuruluşa katıl",
     "create": "Hesabı oluştur",
     "name": "Adınız",
-    "sent": "Bağlantıyı içeren e-posta {{email}} adresine gidiyor."
+    "sent": "Bağlantıyı içeren e-posta {{email}} adresine gidiyor.",
+    "receiver": "E-posta adresi veya telefon numarası",
+    "by": "Davetin gönderileceği yol",
+    "byEmail": "E-posta",
+    "byPhone": "SMS",
+    "addByPhoneHelp": "Kişiye 7 gün geçerli bir bağlantı SMS ile gider. Kişi orada bir e-posta adresi yazar.",
+    "sentByPhone": "Bağlantıyı içeren SMS {{phone}} numarasına gidiyor.",
+    "revokeByPhoneQuestion": "{{phone}} için gönderilen bütün bağlantılar hemen geçersiz olur.",
+    "phoneIntro": "Hesabınız için e-posta adresinizi yazın. Devam etmeniz için size bir bağlantı göndeririz.",
+    "phoneSent": "Bu adres kullanılabiliyorsa bağlantıyı içeren bir e-posta yola çıktı. Hiçbir şey gelmezse bir dakika sonra SMS içindeki bağlantıyı yeniden açın.",
+    "phoneLinkMissing": "Bu bağlantı eksik. SMS içindeki bağlantıyı yeniden açın."
   },
   "join": {
     "title": "Katılma istekleri",
@@ -595,7 +627,8 @@
     "accountIntro": "Adınızı yazın ve yeni hesabınız için bir parola seçin.",
     "knownIntro": "E-posta adresiniz doğrulandı. Şimdi isteğinizi gönderebilirsiniz.",
     "Withdrawn": "Geri çekildi",
-    "mailLimit": "Yeni bir kuruluş ilk günlerinde yalnızca az sayıda adrese yazabildiği için bağlantılar şu anda e-posta göndermiyor. Yabancıların kullandığı bağlantıyı geri çekin."
+    "mailLimit": "Yeni bir kuruluş ilk günlerinde yalnızca az sayıda adrese yazabildiği için bağlantılar şu anda e-posta göndermiyor. Yabancıların kullandığı bağlantıyı geri çekin.",
+    "phoneHelp": "Burayı boş bırakabilirsiniz. Karar veren kişi numarayı isteğinizle birlikte görür."
   },
   "onboarding": {
     "registerTitle": "Kuruluş aç",

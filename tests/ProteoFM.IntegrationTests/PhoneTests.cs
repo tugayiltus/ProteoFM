@@ -393,6 +393,7 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
             Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), answer.Refusal);
             Assert.Equal(["phone"], answer.Fields);
         });
+        Assert.Equal("phone_number", local.Body.GetProperty("errors").GetProperty("phone")[0].GetString());
     }
 
     [Fact]

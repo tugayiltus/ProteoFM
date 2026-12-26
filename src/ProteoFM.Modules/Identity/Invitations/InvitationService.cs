@@ -213,7 +213,7 @@ public sealed class InvitationService(
         var errors = isByPhone ? [] : CheckEmail(email);
         if (isByPhone && (phone is null || email.Length > 0))
         {
-            errors["phone"] = ["not_supported"];
+            errors["phone"] = [phone is null ? PhoneNumbers.NoNumber : "not_supported"];
         }
 
         if (input.Grants is { Count: 0 })

@@ -83,7 +83,8 @@
     "import_other_facility": "The file is for another site.",
     "import_wrong_date": "Write the date as year, month and day, such as 2026-12-31.",
     "import_column_duplicate": "Another column stands for this field already.",
-    "import_column_unknown": "This header is not known. Choose a field or leave the column out."
+    "import_column_unknown": "This header is not known. Choose a field or leave the column out.",
+    "phone_number": "Start with the country, such as +44 20 7946 0000."
   },
   "nav": {
     "main": "Main navigation",
@@ -169,7 +170,28 @@
     "personalHelp": "Other members see your name.",
     "regional": "Language and time",
     "regionalHelp": "Texts, dates and times follow these settings.",
-    "emailHelp": "The email address cannot be changed here."
+    "emailHelp": "The email address cannot be changed here.",
+    "phone": "Phone number",
+    "phoneHelp": "You confirm the number with a code. It is not used for signing in.",
+    "phoneConfirmed": "Confirmed",
+    "phoneOpen": "Not confirmed yet",
+    "phoneDone": "Your phone number is confirmed.",
+    "phoneConfirm": "Confirm the number",
+    "phoneChange": "Change the number",
+    "phoneRemove": "Remove the number",
+    "phoneRemoveQuestion": "The number is deleted from your profile."
+  },
+  "phone": {
+    "number": "Phone number",
+    "numberHelp": "With the country, such as +44 20 7946 0000.",
+    "sendCode": "Send me a code",
+    "sendAgain": "Send another code",
+    "code": "Code from the text message",
+    "codeHelp": "The code has 6 digits and is valid for 10 minutes.",
+    "pick": "Choose from my contacts",
+    "pickFailed": "Your contacts cannot be opened. Type the number.",
+    "pickEmpty": "This contact has no phone number. Choose another one, or type the number.",
+    "pickOne": "Number of this contact"
   },
   "security": {
     "title": "Security",
@@ -512,7 +534,7 @@
     "title": "Invitations",
     "add": "Invite a person",
     "addHelp": "The person gets an email with a link that works once and for 7 days.",
-    "search": "Search by email address",
+    "search": "Search by email address or phone number",
     "status": "Status",
     "anyStatus": "All",
     "Pending": "Open",
@@ -541,7 +563,17 @@
     "join": "Join the organization",
     "create": "Create the account",
     "name": "Your name",
-    "sent": "An email with the link is on its way to {{email}}."
+    "sent": "An email with the link is on its way to {{email}}.",
+    "receiver": "Email address or phone number",
+    "by": "Send the invitation by",
+    "byEmail": "Email",
+    "byPhone": "Text message",
+    "addByPhoneHelp": "The person gets a text message with a link that is valid for 7 days, and names an email address there.",
+    "sentByPhone": "A text message with the link is on its way to {{phone}}.",
+    "revokeByPhoneQuestion": "All links that were sent for {{phone}} stop working at once.",
+    "phoneIntro": "Type the email address for your account. We send you a link to go on.",
+    "phoneSent": "If this address can be used, an email with a link is on its way to it. If nothing comes, open the link in the text message again after a minute.",
+    "phoneLinkMissing": "This link is not complete. Open the link in the text message again."
   },
   "join": {
     "title": "Requests to join",
@@ -595,7 +627,8 @@
     "accountIntro": "Tell us your name and choose a password for your new account.",
     "knownIntro": "Your email address is confirmed. You can send your request now.",
     "Withdrawn": "Withdrawn",
-    "mailLimit": "The links send no emails at the moment, because a new organization may write to only a few addresses in its first days. Withdraw a link that strangers use."
+    "mailLimit": "The links send no emails at the moment, because a new organization may write to only a few addresses in its first days. Withdraw a link that strangers use.",
+    "phoneHelp": "You can leave this empty. Whoever decides sees the number with your request."
   },
   "onboarding": {
     "registerTitle": "Open an organization",
