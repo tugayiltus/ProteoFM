@@ -52,14 +52,14 @@ public sealed class ZeroCharacterTests(DatabaseFixture database) : IAsyncLifetim
         const string Text = "a\0b";
 
         var department = await admin.PostAsync("departments", new { code = "D-1", name = Text });
-        var category = await admin.PostAsync("asset-categories", new
+        var created = await admin.PostAsync("asset-categories", new { code = "C-1", name = "Pumps" });
+        var category = await admin.PutAsync($"asset-categories/{created.Id}/attributes", new
         {
-            code = "C-1",
-            name = "Pumps",
+            version = created.Version,
             attributes = new object[]
             {
-                new { key = "power", label = "Power", type = "Number", unit = Text },
-                new { key = "shape", label = "Shape", type = "Choice", options = new[] { Text } },
+                new { key = "power", group = "Physical", label = "Power", type = "Number", unit = Text },
+                new { key = "shape", group = "Physical", label = "Shape", type = "Choice", options = new[] { Text } },
             },
         });
 
