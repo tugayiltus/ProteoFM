@@ -106,7 +106,7 @@ test('files and contents of a step are added and shown on a phone', async ({ pag
   await page.getByRole('button', { name: 'Upload' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByText('The file is saved.')).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Files of the procedure' }).getByText('bleeding.mp4')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Files of the procedure' }).getByRole('link', { name: 'bleeding.mp4' })).toBeVisible();
 
   await page.getByRole('list', { name: 'Fields of the section' }).getByRole('button', { name: /^Pressure/ }).click();
   await page.getByRole('textbox', { name: /^Note/ }).fill('Close the valve first.');

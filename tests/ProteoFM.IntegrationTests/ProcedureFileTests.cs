@@ -420,7 +420,8 @@ public sealed class ProcedureFileTests(DatabaseFixture database, StorageFixture 
             number => AddAsync(id, $"{number}.pdf", Pdf, Encoding.ASCII.GetBytes(Harmless))));
 
         Assert.Single(answers, answer => answer.Status == HttpStatusCode.Created);
-        Assert.Single(answers, answer => answer.Refusal == (HttpStatusCode.Conflict, "procedure.too_many_files"));
+        var refused = Assert.Single(answers, answer => answer.Status != HttpStatusCode.Created);
+        Assert.Equal((HttpStatusCode.Conflict, "procedure.too_many_files"), refused.Refusal);
         Assert.Equal((long)ProcedureLimits.MostFiles, await LinksAsync());
     }
 
