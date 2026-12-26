@@ -24,6 +24,7 @@ internal static class FieldRuleEndpoints
         conditions.MapPost("/{conditionId:guid}/proof", RecordProofAsync).WithName("RecordFieldProof");
         conditions.MapPost("/{conditionId:guid}/position", CheckPlaceAsync).WithName("CheckFieldPlace");
         conditions.MapPost("/{conditionId:guid}/review", ReviewPlaceAsync).WithName("ReviewFieldPlace");
+        conditions.MapPost("/{conditionId:guid}/release", ReleaseAsync).WithName("ReleaseFieldCondition");
 
         organization.MapGet("/locations/{id:guid}/center", ReadFacilityCenterAsync).WithName("ReadFacilityCenter");
         organization.MapPut("/locations/{id:guid}/center", SetFacilityCenterAsync).WithName("SetFacilityCenter");
@@ -122,4 +123,12 @@ internal static class FieldRuleEndpoints
             http.GetSession(), PlaceTarget.Asset, id, center,
             WriteKeys.Read(http.Request, $"SetAssetCenter:{id}", center),
             $"/api/v1/orgs/{http.GetSession().TenantId}/assets/{id}/center", cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> ReleaseAsync(
+        Guid id, Guid conditionId, ConditionRelease release, HttpContext http, FieldConditionService conditions,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await conditions.ReleaseAsync(
+            http.GetSession(), id, conditionId, release,
+            WriteKeys.Read(http.Request, $"ReleaseFieldCondition:{id}:{conditionId}", release), ConditionsOf(http, id),
+            cancellationToken));
 }

@@ -17,10 +17,13 @@ public sealed record CreationCondition(
 /// <param name="Refusal">The code with which the stage is refused. Null when the condition is met.</param>
 /// <param name="Source">How sure the source of the live picture is. Null without one.</param>
 /// <param name="Place">The last check of the place. Null without one.</param>
+/// <param name="IsReleased">A planner gave an exception, so the condition counts as met without its proof.</param>
+/// <param name="ReleaseReason">Shown to the assigned person and to planners.</param>
 public sealed record FieldConditionItem(
     Guid Id, FieldStage Stage, FieldConditionKind Kind, string? Subject, PlaceTarget? Target, int? RadiusMeters,
     MeasuredQuantity? Quantity, MeasuredUnit? Unit, decimal? Least, decimal? Most, int? LeastCharacters, bool IsMet,
-    string? Refusal, PictureSource? Source, PlaceState? Place);
+    string? Refusal, PictureSource? Source, PlaceState? Place,
+    bool IsReleased, string? ReleaseReason);
 
 /// <summary>The last check of a place. The numbers are shown to the measured person and to planners, and not for ever.</summary>
 /// <param name="IsAccepted">What a planner decided about an uncertain result. Null without a decision.</param>
@@ -34,6 +37,9 @@ public sealed record PlaceState(
 public sealed record PlaceReview(
     [property: JsonRequired] int Version, [property: JsonRequired] Guid CheckId, [property: JsonRequired] bool Accept,
     string Reason);
+
+/// <param name="Version">The version of the work that the decision is based on.</param>
+public sealed record ConditionRelease([property: JsonRequired] int Version, string Reason);
 
 /// <summary>What the person records for a condition. Which fields are needed depends on its kind.</summary>
 /// <param name="FileId">A picture that the person added to the work: for a signature or a live picture.</param>
@@ -185,6 +191,54 @@ public sealed class FieldConditionService(
             }, cancellationToken);
     }
 
+    /// <summary>
+    /// A planner of the facility lets one condition of this work go, with a reason. Nobody does it for work of their own.
+    /// </summary>
+    public Task<WorkOrderDetails> ReleaseAsync(
+        ActiveSession active, Guid id, Guid conditionId, ConditionRelease release, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(release);
+        return workOrders.ChangeAsync(
+            active, id, release.Version, WorkOrderAction.Edit, key, location, async (work, token) =>
+            {
+                RequireReason(release.Reason);
+                var conditions = await gate.ConditionsOfAsync(work, token);
+                if (!conditions.Any(one => one.Id == conditionId && one.Stage != FieldStage.Create))
+                {
+                    throw FieldRuleRefusals.NotFound();
+                }
+
+                if (await context.Memberships.AnyAsync(
+                    row => row.Id == work.AssigneeId && row.UserId == active.UserId, token))
+                {
+                    throw FieldRuleRefusals.OwnException();
+                }
+
+                if (await context.FieldRuleReleases.AnyAsync(
+                    row => row.WorkOrderId == id && row.FieldRuleVersionId == work.FieldRuleVersionId
+                        && row.ConditionId == conditionId && row.GrantedBy == active.UserId, token))
+                {
+                    throw FieldRuleRefusals.Changed();
+                }
+
+                context.Add(new FieldRuleRelease
+                {
+                    Id = Guid.CreateVersion7(),
+                    TenantId = work.TenantId,
+                    WorkOrderId = id,
+                    FieldRuleVersionId = work.FieldRuleVersionId!.Value,
+                    ConditionId = conditionId,
+                    Reason = release.Reason.Trim(),
+                    GrantedBy = active.UserId,
+                    GrantedAt = clock.GetUtcNow(),
+                });
+                events.Audit(
+                    "work_order.condition_released", WorkOrder.Subject, id, active.UserId, new { conditionId });
+            }, cancellationToken);
+    }
+
     private static void RequireReason(string? reason)
     {
         var errors = new Dictionary<string, string[]>();
@@ -270,7 +324,7 @@ public sealed class FieldConditionService(
 
         var workerId = await context.Memberships.Where(row => row.Id == work.AssigneeId)
             .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(cancellationToken) ?? readerId;
-        var showsNumbers = workerId == readerId
+        var showsDetails = workerId == readerId
             || AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId);
         var facts = await gate.FactsAsync(work, workerId, work.Solution, cancellationToken);
         return
@@ -278,18 +332,20 @@ public sealed class FieldConditionService(
             .. from condition in conditions
                where condition.Stage != FieldStage.Create
                let refusal = facts.RefusalOf(condition)
+               let release = facts.ReleaseOf(condition)
                select new FieldConditionItem(
                    condition.Id, condition.Stage, condition.Kind, condition.Subject, condition.Target,
                    condition.RadiusMeters, condition.Quantity, condition.Unit, condition.Least, condition.Most,
                    condition.LeastCharacters, refusal is null, refusal,
                    facts.Proofs.FirstOrDefault(proof => proof.ConditionId == condition.Id)?.Source,
-                   StateOf(facts.LastPlaceOf(condition), showsNumbers)),
+                   StateOf(facts.LastPlaceOf(condition), showsDetails), release is not null,
+                   showsDetails ? release?.Reason : null),
         ];
     }
 
-    private static PlaceState? StateOf(PlaceCheck? check, bool showsNumbers) => check is null
+    private static PlaceState? StateOf(PlaceCheck? check, bool showsDetails) => check is null
         ? null
         : new PlaceState(
-            check.Id, check.Outcome, check.CheckedAt, check.IsAccepted, showsNumbers ? check.DistanceMeters : null,
-            showsNumbers ? check.AccuracyMeters : null, showsNumbers ? check.MeasuredAt : null);
+            check.Id, check.Outcome, check.CheckedAt, check.IsAccepted, showsDetails ? check.DistanceMeters : null,
+            showsDetails ? check.AccuracyMeters : null, showsDetails ? check.MeasuredAt : null);
 }

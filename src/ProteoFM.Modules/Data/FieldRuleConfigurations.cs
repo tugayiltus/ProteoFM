@@ -110,3 +110,21 @@ internal sealed class PlaceCheckConfiguration : IEntityTypeConfiguration<PlaceCh
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class FieldRuleReleaseConfiguration : IEntityTypeConfiguration<FieldRuleRelease>
+{
+    public void Configure(EntityTypeBuilder<FieldRuleRelease> builder)
+    {
+        builder.ToTable("field_rule_releases", Schemas.Organization);
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.HasIndex(row => new
+        {
+            row.TenantId, row.WorkOrderId, row.FieldRuleVersionId, row.ConditionId, row.GrantedBy,
+        }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<FieldRuleVersion>().WithMany().HasForeignKey(row => new { row.TenantId, row.FieldRuleVersionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}

@@ -151,9 +151,14 @@ public sealed class FieldRuleGate(
             .Where(row => row.WorkOrderId == work.Id && row.FieldRuleVersionId == work.FieldRuleVersionId
                 && row.CheckedBy == userId && row.CheckedAt >= since)
             .ToListAsync(cancellationToken);
+        var releases = await context.FieldRuleReleases.AsNoTracking()
+            .Where(row => row.WorkOrderId == work.Id && row.FieldRuleVersionId == work.FieldRuleVersionId
+                && row.GrantedBy != userId)
+            .OrderBy(row => row.GrantedAt).ToListAsync(cancellationToken);
         return await PersonAsync(userId, cancellationToken) with
         {
             Proofs = proofs,
+            Releases = releases,
             Places = checks,
             Now = clock.GetUtcNow(),
             HasEvidence = types.Count > 0,

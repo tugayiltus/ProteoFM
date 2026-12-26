@@ -10,10 +10,12 @@ namespace ProteoFM.Modules.FieldRules;
 /// <param name="Solution">The note about what was done.</param>
 /// <param name="Places">The checks of the place of this person in this round.</param>
 /// <param name="Now">The time at which the condition is judged.</param>
+/// <param name="Releases">The exceptions that other people gave for this work.</param>
 public sealed record FieldFacts(
     Guid? MemberId, IReadOnlyCollection<Guid> TeamIds, IReadOnlyCollection<Guid> DepartmentIds,
     IReadOnlyCollection<FieldProof> Proofs, bool HasEvidence = false, bool HasSound = false, string? Solution = null,
-    IReadOnlyCollection<PlaceCheck>? Places = null, DateTimeOffset Now = default)
+    IReadOnlyCollection<PlaceCheck>? Places = null, DateTimeOffset Now = default,
+    IReadOnlyCollection<FieldRuleRelease>? Releases = null)
 {
     /// <summary>So long somebody is believed to be where the check found them.</summary>
     public static readonly TimeSpan PlaceCounts = TimeSpan.FromMinutes(15);
@@ -22,12 +24,23 @@ public sealed record FieldFacts(
     public string? RefusalOf(FieldCondition condition)
     {
         ArgumentNullException.ThrowIfNull(condition);
+        if (ReleaseOf(condition) is not null)
+        {
+            return null;
+        }
+
         if (condition.Kind == FieldConditionKind.Place)
         {
             return RefusalOfPlace(condition);
         }
 
         return IsMet(condition) ? null : CodeOf(condition.Kind);
+    }
+
+    public FieldRuleRelease? ReleaseOf(FieldCondition condition)
+    {
+        ArgumentNullException.ThrowIfNull(condition);
+        return Releases?.FirstOrDefault(release => release.ConditionId == condition.Id);
     }
 
     /// <summary>Only the last check counts: whoever left the place does not profit from an earlier one.</summary>
