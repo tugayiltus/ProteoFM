@@ -1539,7 +1539,14 @@
     "escalated": "Yükseltildi",
     "countedBy": "Diğer filtreler",
     "dependentAdded": "Başka bir ekip için iş eklendi",
-    "anyType": "Tüm iş türleri"
+    "anyType": "Tüm iş türleri",
+    "AllMine": "Bana ait olan her şey",
+    "late": "{{time}} gecikti",
+    "left": "{{time}} kaldı",
+    "anyCategory": "Tüm kategoriler",
+    "anyDepartment": "Tüm departmanlar",
+    "anyAsset": "Tüm varlıklar",
+    "moreFilters": "Diğer filtreler"
   },
   "fieldWork": {
     "title": "İşlerim",
@@ -2473,5 +2480,58 @@
     "allHelp": "Yeni türler de bu kişiye açık olur.",
     "only": "Yalnızca bu türler",
     "missing": "En az bir tür seçin."
+  },
+  "workStage": {
+    "title": "Aşama",
+    "any": "Tüm aşamalar",
+    "New": "Yeni",
+    "Read": "Okundu",
+    "Started": "Başladı",
+    "Completed": "Tamamlandı"
+  },
+  "workSource": {
+    "title": "Kaynağı",
+    "any": "Tüm kaynaklar",
+    "Event": "Denetim bulgusu",
+    "Template": "Şablon"
+  },
+  "workWeek": {
+    "title": "Hafta",
+    "before": "Önceki hafta",
+    "current": "Bu hafta",
+    "next": "Sonraki hafta",
+    "help": "Seçilen grup, tesis, ekip, kişi, departman, varlık, kategori ve türe göre sayılır. Arama, durum ve öncelik burada sayılmaz.",
+    "due_one": "{{count}} iş bitmeli",
+    "due_other": "{{count}} iş bitmeli",
+    "completed_one": "{{count}} iş tamamlandı",
+    "completed_other": "{{count}} iş tamamlandı"
+  },
+  "savedFilters": {
+    "title": "Kayıtlı filtre",
+    "choose": "Filtre seç",
+    "none": "Henüz kayıtlı filtre yok",
+    "save": "Bu filtreyi kaydet",
+    "replace": "Değişiklikleri {{name}} filtresine kaydet",
+    "rename": "Filtrenin adını değiştir",
+    "delete": "Filtreyi sil",
+    "question": "{{name}} silinir. İş emirleri olduğu gibi kalır.",
+    "name": "Filtrenin adı",
+    "nameHelp": "Bu filtreyi yalnız siz görürsünüz.",
+    "withoutDueDays": "“Son tarih” günleri filtreyle birlikte kaydedilmez."
+  },
+  "workBoard": {
+    "view": "Görünüm",
+    "list": "Liste",
+    "board": "Pano",
+    "help": "Onay bekleyen, reddedilen veya iptal edilen iş yalnız listede görünür.",
+    "none": "Burada iş yok.",
+    "move": "Taşı",
+    "moveOne": "Taşı: {{title}}",
+    "moveTitle": "İşi taşı",
+    "state": "Şu anki durum",
+    "nothing": "Bu işte şu an atabileceğiniz bir adım yok.",
+    "open": "İşin sayfasını aç",
+    "all_one": "Tümünü göster: {{count}}",
+    "all_other": "Tümünü göster: {{count}}"
   }
 }

@@ -1555,7 +1555,14 @@
     "escalated": "Escaladé",
     "countedBy": "Autres filtres",
     "dependentAdded": "Un travail pour une autre équipe a été ajouté",
-    "anyType": "Tous les types de travail"
+    "anyType": "Tous les types de travail",
+    "AllMine": "Tout ce qui me concerne",
+    "late": "{{time}} de retard",
+    "left": "Temps restant : {{time}}",
+    "anyCategory": "Toutes les catégories",
+    "anyDepartment": "Tous les départements",
+    "anyAsset": "Tous les équipements",
+    "moreFilters": "Plus de filtres"
   },
   "fieldWork": {
     "title": "Mes travaux",
@@ -2504,5 +2511,61 @@
     "allHelp": "Les nouveaux types sont ouverts à cette personne aussi.",
     "only": "Seulement ces types",
     "missing": "Choisissez au moins un type."
+  },
+  "workStage": {
+    "title": "Étape",
+    "any": "Toutes les étapes",
+    "New": "Nouveau",
+    "Read": "Lu",
+    "Started": "Commencé",
+    "Completed": "Terminé"
+  },
+  "workSource": {
+    "title": "Origine",
+    "any": "Toutes les origines",
+    "Event": "Constat d’une inspection",
+    "Template": "Modèle"
+  },
+  "workWeek": {
+    "title": "La semaine",
+    "before": "Semaine précédente",
+    "current": "Cette semaine",
+    "next": "Semaine suivante",
+    "help": "Compté pour le groupe, le site, l’équipe, la personne, le département, l’équipement, la catégorie et le type choisis. La recherche, l’état et la priorité ne comptent pas ici.",
+    "due_one": "{{count}} à terminer",
+    "due_other": "{{count}} à terminer",
+    "due_many": "{{count}} à terminer",
+    "completed_one": "{{count}} terminé",
+    "completed_other": "{{count}} terminés",
+    "completed_many": "{{count}} terminés"
+  },
+  "savedFilters": {
+    "title": "Filtre enregistré",
+    "choose": "Choisir un filtre",
+    "none": "Aucun filtre enregistré",
+    "save": "Enregistrer ce filtre",
+    "replace": "Enregistrer les changements dans {{name}}",
+    "rename": "Renommer le filtre",
+    "delete": "Supprimer le filtre",
+    "question": "{{name}} disparaît. Les ordres de travail restent tels quels.",
+    "name": "Nom du filtre",
+    "nameHelp": "Vous seul voyez ce filtre.",
+    "withoutDueDays": "Les jours d’échéance ne sont pas enregistrés avec le filtre."
+  },
+  "workBoard": {
+    "view": "Affichage",
+    "list": "Liste",
+    "board": "Tableau",
+    "help": "Le travail en attente d’approbation, refusé ou annulé figure seulement dans la liste.",
+    "none": "Aucun travail ici.",
+    "move": "Déplacer",
+    "moveOne": "Déplacer {{title}}",
+    "moveTitle": "Déplacer le travail",
+    "state": "État actuel",
+    "nothing": "Vous ne pouvez faire aucune étape avec ce travail pour le moment.",
+    "open": "Ouvrir la page du travail",
+    "all_one": "Tout afficher : {{count}}",
+    "all_other": "Tout afficher : {{count}}",
+    "all_many": "Tout afficher : {{count}}"
   }
 }

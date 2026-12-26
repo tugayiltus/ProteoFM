@@ -1539,7 +1539,14 @@
     "escalated": "Escalated",
     "countedBy": "Also filtered by",
     "dependentAdded": "Work for another team was added",
-    "anyType": "Any work type"
+    "anyType": "Any work type",
+    "AllMine": "Mine in any way",
+    "late": "{{time}} late",
+    "left": "{{time}} left",
+    "anyCategory": "Any category",
+    "anyDepartment": "Any department",
+    "anyAsset": "Any asset",
+    "moreFilters": "More filters"
   },
   "fieldWork": {
     "title": "My jobs",
@@ -2473,5 +2480,58 @@
     "allHelp": "New types are open to this person too.",
     "only": "Only these types",
     "missing": "Choose at least one type."
+  },
+  "workStage": {
+    "title": "Stage",
+    "any": "Any stage",
+    "New": "New",
+    "Read": "Read",
+    "Started": "Started",
+    "Completed": "Completed"
+  },
+  "workSource": {
+    "title": "Made by",
+    "any": "Anything",
+    "Event": "A finding of an inspection",
+    "Template": "A template"
+  },
+  "workWeek": {
+    "title": "The week",
+    "before": "Week before",
+    "current": "This week",
+    "next": "Next week",
+    "help": "Counted for the chosen group, site, team, person, department, asset, category and type. Search, state and priority do not count here.",
+    "due_one": "{{count}} due",
+    "due_other": "{{count}} due",
+    "completed_one": "{{count}} completed",
+    "completed_other": "{{count}} completed"
+  },
+  "savedFilters": {
+    "title": "Saved filter",
+    "choose": "Choose a filter",
+    "none": "No filter saved yet",
+    "save": "Save this filter",
+    "replace": "Save the changes in {{name}}",
+    "rename": "Rename the filter",
+    "delete": "Delete the filter",
+    "question": "{{name}} goes away. The work orders stay as they are.",
+    "name": "Name of the filter",
+    "nameHelp": "Only you see this filter.",
+    "withoutDueDays": "The days “Due from” and “Due until” are not saved with the filter."
+  },
+  "workBoard": {
+    "view": "View",
+    "list": "List",
+    "board": "Board",
+    "help": "Work that waits for approval, was rejected or was cancelled stands only in the list.",
+    "none": "No work here.",
+    "move": "Move",
+    "moveOne": "Move {{title}}",
+    "moveTitle": "Move the work",
+    "state": "State now",
+    "nothing": "There is no step that you can take with this work now.",
+    "open": "Open the page of the work",
+    "all_one": "Show all: {{count}}",
+    "all_other": "Show all: {{count}}"
   }
 }

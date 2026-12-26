@@ -6,6 +6,8 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
+import { useAmounts } from '../reports/useAmounts';
+import { RemainingTime } from './RemainingTime';
 import { STATUS_COLORS, workOrderAddress, type WorkOrderItem } from './workOrders';
 
 type Row = WorkOrderItem & Record<string, unknown>;
@@ -20,6 +22,7 @@ export function WorkOrderTable({ label, items, plugins }: {
 }) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
+  const { lasting } = useAmounts();
   return (
     <Table<Row>
       aria-label={label}
@@ -59,7 +62,20 @@ export function WorkOrderTable({ label, items, plugins }: {
         },
         {
           key: 'dueAt', header: t('workOrders.due'), width: proportional(1, { minWidth: CELL_WIDTH }),
-          renderCell: ({ dueAt, timeZone: zone }) => <Text>{dueAt ? dateTimeIn(zone, dueAt) : '–'}</Text>,
+          renderCell: ({ dueAt, timeZone: zone, remainingMinutes }) => (
+            <VStack gap={1}>
+              <Text>{dueAt ? dateTimeIn(zone, dueAt) : '–'}</Text>
+              <RemainingTime minutes={remainingMinutes} />
+            </VStack>
+          ),
+        },
+        {
+          key: 'estimateMinutes', header: t('workOrders.estimate'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          renderCell: ({ estimateMinutes }) => <Text>{estimateMinutes === null ? '–' : lasting(estimateMinutes)}</Text>,
+        },
+        {
+          key: 'createdByName', header: t('workOrders.enteredBy'), width: proportional(1, { minWidth: CELL_WIDTH }),
+          renderCell: ({ createdByName }) => <Text>{createdByName ?? '–'}</Text>,
         },
       ]}
     />

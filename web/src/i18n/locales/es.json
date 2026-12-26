@@ -1555,7 +1555,14 @@
     "escalated": "Escalado",
     "countedBy": "Otros filtros",
     "dependentAdded": "Se añadió un trabajo para otro equipo",
-    "anyType": "Todos los tipos de trabajo"
+    "anyType": "Todos los tipos de trabajo",
+    "AllMine": "Todo lo que me concierne",
+    "late": "{{time}} de retraso",
+    "left": "Tiempo restante: {{time}}",
+    "anyCategory": "Cualquier categoría",
+    "anyDepartment": "Cualquier departamento",
+    "anyAsset": "Cualquier activo",
+    "moreFilters": "Más filtros"
   },
   "fieldWork": {
     "title": "Mis trabajos",
@@ -2504,5 +2511,61 @@
     "allHelp": "Los tipos nuevos también quedan abiertos para esta persona.",
     "only": "Solo estos tipos",
     "missing": "Elija al menos un tipo."
+  },
+  "workStage": {
+    "title": "Etapa",
+    "any": "Cualquier etapa",
+    "New": "Nuevo",
+    "Read": "Leído",
+    "Started": "Empezado",
+    "Completed": "Terminado"
+  },
+  "workSource": {
+    "title": "Origen",
+    "any": "Cualquier origen",
+    "Event": "Hallazgo de una inspección",
+    "Template": "Plantilla"
+  },
+  "workWeek": {
+    "title": "La semana",
+    "before": "Semana anterior",
+    "current": "Esta semana",
+    "next": "Semana siguiente",
+    "help": "Se cuenta para el grupo, el sitio, el equipo, la persona, el departamento, el activo, la categoría y el tipo elegidos. La búsqueda, el estado y la prioridad no cuentan aquí.",
+    "due_one": "Vence {{count}}",
+    "due_other": "Vencen {{count}}",
+    "due_many": "Vencen {{count}}",
+    "completed_one": "{{count}} terminado",
+    "completed_other": "{{count}} terminados",
+    "completed_many": "{{count}} terminados"
+  },
+  "savedFilters": {
+    "title": "Filtro guardado",
+    "choose": "Elegir un filtro",
+    "none": "Todavía no hay filtros",
+    "save": "Guardar este filtro",
+    "replace": "Guardar los cambios en {{name}}",
+    "rename": "Cambiar el nombre del filtro",
+    "delete": "Eliminar el filtro",
+    "question": "{{name}} se elimina. Las órdenes de trabajo quedan como están.",
+    "name": "Nombre del filtro",
+    "nameHelp": "Solo usted ve este filtro.",
+    "withoutDueDays": "Los días de vencimiento no se guardan con el filtro."
+  },
+  "workBoard": {
+    "view": "Vista",
+    "list": "Lista",
+    "board": "Tablero",
+    "help": "El trabajo que espera aprobación, rechazado o cancelado está solo en la lista.",
+    "none": "No hay trabajo aquí.",
+    "move": "Mover",
+    "moveOne": "Mover {{title}}",
+    "moveTitle": "Mover el trabajo",
+    "state": "Estado actual",
+    "nothing": "Ahora no hay ningún paso que pueda dar con este trabajo.",
+    "open": "Abrir la página del trabajo",
+    "all_one": "Mostrar todo: {{count}}",
+    "all_other": "Mostrar todo: {{count}}",
+    "all_many": "Mostrar todo: {{count}}"
   }
 }

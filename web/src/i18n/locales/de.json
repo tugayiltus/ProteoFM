@@ -1539,7 +1539,14 @@
     "escalated": "Eskaliert",
     "countedBy": "Weitere Filter",
     "dependentAdded": "Arbeit für ein anderes Team wurde hinzugefügt",
-    "anyType": "Alle Arbeitsarten"
+    "anyType": "Alle Arbeitsarten",
+    "AllMine": "Alles, was mich betrifft",
+    "late": "{{time}} überfällig",
+    "left": "Noch {{time}}",
+    "anyCategory": "Jede Kategorie",
+    "anyDepartment": "Jede Abteilung",
+    "anyAsset": "Jede Anlage",
+    "moreFilters": "Weitere Filter"
   },
   "fieldWork": {
     "title": "Meine Arbeiten",
@@ -2473,5 +2480,58 @@
     "allHelp": "Auch neue Arten sind für diese Person offen.",
     "only": "Nur diese Arten",
     "missing": "Wählen Sie mindestens eine Art."
+  },
+  "workStage": {
+    "title": "Stufe",
+    "any": "Jede Stufe",
+    "New": "Neu",
+    "Read": "Gelesen",
+    "Started": "Begonnen",
+    "Completed": "Abgeschlossen"
+  },
+  "workSource": {
+    "title": "Entstanden durch",
+    "any": "Alles",
+    "Event": "Feststellung einer Prüfung",
+    "Template": "Vorlage"
+  },
+  "workWeek": {
+    "title": "Die Woche",
+    "before": "Woche davor",
+    "current": "Diese Woche",
+    "next": "Nächste Woche",
+    "help": "Gezählt für die gewählte Gruppe, den Standort, das Team, die Person, Abteilung, Anlage, Kategorie und Art. Suche, Status und Priorität zählen hier nicht.",
+    "due_one": "{{count}} fällig",
+    "due_other": "{{count}} fällig",
+    "completed_one": "{{count}} abgeschlossen",
+    "completed_other": "{{count}} abgeschlossen"
+  },
+  "savedFilters": {
+    "title": "Gespeicherter Filter",
+    "choose": "Filter wählen",
+    "none": "Noch kein Filter gespeichert",
+    "save": "Diesen Filter speichern",
+    "replace": "Änderungen in {{name}} speichern",
+    "rename": "Filter umbenennen",
+    "delete": "Filter löschen",
+    "question": "{{name}} wird gelöscht. Die Arbeitsaufträge bleiben, wie sie sind.",
+    "name": "Name des Filters",
+    "nameHelp": "Nur Sie sehen diesen Filter.",
+    "withoutDueDays": "Die Tage der Fälligkeit werden nicht mit dem Filter gespeichert."
+  },
+  "workBoard": {
+    "view": "Ansicht",
+    "list": "Liste",
+    "board": "Tafel",
+    "help": "Arbeit, die auf Freigabe wartet, abgelehnt oder storniert wurde, steht nur in der Liste.",
+    "none": "Hier ist keine Arbeit.",
+    "move": "Verschieben",
+    "moveOne": "Verschieben: {{title}}",
+    "moveTitle": "Arbeit verschieben",
+    "state": "Status jetzt",
+    "nothing": "Mit dieser Arbeit können Sie jetzt keinen Schritt tun.",
+    "open": "Seite der Arbeit öffnen",
+    "all_one": "Alle zeigen: {{count}}",
+    "all_other": "Alle zeigen: {{count}}"
   }
 }

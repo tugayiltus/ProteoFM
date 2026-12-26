@@ -64,13 +64,14 @@ export function useActiveClosureCodes() {
 }
 
 /** Every category, also the inactive ones, for a filter. The address of the page holds only the id, so the choice needs them all. */
-export function useAllRequestCategories() {
+export function useAllRequestCategories(isNeeded = true) {
   const orgId = useSignedIn().organization.id;
   return useQuery({
     queryKey: [...categories(orgId), 'all'],
     queryFn: ({ signal }) => readAll((query) => (
       unwrap(api.GET('/api/v1/orgs/{orgId}/request-categories', { params: { path: { orgId }, query }, signal }))
     )),
+    enabled: isNeeded,
   });
 }
 
