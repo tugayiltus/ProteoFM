@@ -20392,6 +20392,13 @@
             "type": "integer",
             "format": "int32"
           },
+          "procedureNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
           "isConfirmed": {
             "type": "boolean",
             "default": false

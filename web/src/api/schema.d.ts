@@ -5628,6 +5628,8 @@ export interface components {
             templateId: string;
             /** Format: int32 */
             templateVersion: number;
+            /** Format: int32 */
+            procedureNumber?: null | number;
             /** @default false */
             isConfirmed: boolean;
         };
