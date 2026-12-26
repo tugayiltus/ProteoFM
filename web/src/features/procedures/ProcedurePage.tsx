@@ -20,6 +20,7 @@ import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { typeName } from '../workCatalog/workCatalog';
 import { ProcedureAction, type Choice } from './ProcedureAction';
+import { readyFormAddress } from './gallery';
 import { ProcedureBadge, Sector } from './labels';
 import {
   canWriteProcedures, editProcedureAddress, previewAddress, PROCEDURES_ADDRESS, useDraft, useProcedure, useVersions, type ProcedureItem,
@@ -69,7 +70,8 @@ function Versions({ procedure, onCopy }: { procedure: ProcedureItem; onCopy: ((n
 }
 
 function Details({ procedure }: { procedure: ProcedureItem }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { origin } = procedure;
   return (
     <VStack gap={3}>
       <HStack gap={2}><ProcedureBadge procedure={procedure} /></HStack>
@@ -80,6 +82,11 @@ function Details({ procedure }: { procedure: ProcedureItem }) {
         <MetadataListItem label={t('procedures.sector')}><Sector procedure={procedure} /></MetadataListItem>
         <MetadataListItem label={t('categories.category')}>{procedure.assetCategory?.name ?? '–'}</MetadataListItem>
         <MetadataListItem label={t('approvals.workType')}>{procedure.workType ? typeName(t, procedure.workType) : '–'}</MetadataListItem>
+        {origin && (
+          <MetadataListItem label={t('procedures.origin')}>
+            <Link href={readyFormAddress(origin.code, i18n.language)}>{t('procedures.readyVersion', { code: origin.code, number: origin.version })}</Link>
+          </MetadataListItem>
+        )}
       </MetadataList>
     </VStack>
   );
