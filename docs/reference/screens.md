@@ -273,6 +273,21 @@ connection shows.
 - **Tests:** `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
+## `/assets/:id/downtime` Downtime of one asset
+
+- **Who:** everybody with `ViewAssets` in the site reads it. `ViewWorkOrders` in the site records and ends a downtime,
+  `ManageAssets` corrects one. A sample asset is read-only.
+- **Figures:** standing time, unplanned standing time, failures, mean time between failures, planned maintenance done and age.
+  The period stands in the address, and its days are days of the site. A figure without records says that it is unknown,
+  never that it is zero. The age counts only from the day of commissioning.
+- **Chart:** the times of running and standing in two rows, and the same times as a table.
+- **Operating state:** what the asset does now, since when, how that is known and why. It is changed on the page of the asset.
+  It changes no downtime and no work, and work on a running asset adds no downtime.
+- **Record:** start, end, planned or not, failure mode, reason, effect, root cause and the work on the asset. Without an end
+  the downtime is still going on, and an asset has at most one of these.
+- **Correct:** needs a reason. The values before stay in the details.
+- **Tests:** `reliability.test.tsx`, `stretches.test.ts`, `reliability.spec.ts`, `screens.spec.ts`.
+
 ## `/locations/:id/label` Label of a location
 
 - **Shows and prints:** the same as the label of an asset. One valid label, and a question before a new one or a revocation.
@@ -436,6 +451,14 @@ connection shows.
 - **Inactive:** nobody can choose the code any more. Delivered work keeps it.
 - **Refused:** a name in use, also by an inactive code.
 - **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
+
+## `/admin/failure-modes`
+
+- **Who:** the navigation shows it with `ManageCategories`. Everybody with `ViewAssets` reads the list.
+- **Use:** the way in which an asset broke is chosen with an unplanned downtime.
+- **Inactive:** nobody can choose the failure mode any more. Recorded downtimes keep it.
+- **Refused:** a name in use, also by an inactive failure mode.
+- **Tests:** `reliability.test.tsx`, `screens.spec.ts`.
 
 ## `/admin/work-types`
 
@@ -757,6 +780,15 @@ connection shows.
   The day in the name follows the site, or the organization when no site is chosen.
 - **Too large:** above the limit of the server nothing is saved, and the page asks for a shorter period or more filters.
 - **Tests:** `report.test.tsx`, `reports.spec.ts`, `screens.spec.ts`.
+
+## `/reports/critical-assets` Reliability of critical assets
+
+- **Who:** the page of the critical assets leads here with `ViewReports`. The report covers the sites in which the person
+  has this right.
+- **Filters:** period and site stand in the address. Without a period the figures cover the last 30 days.
+- **Content:** the figures of each critical asset in use side by side. What is unknown says so. The name leads to the
+  downtimes of the asset.
+- **Tests:** `reliability.test.tsx`, `screens.spec.ts`.
 
 ## `/activity` Recent activity
 

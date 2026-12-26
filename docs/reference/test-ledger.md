@@ -422,7 +422,9 @@ The server says for every record whether it is a sample, and the pages show it a
 | The same request twice counts once, and an asset has one open downtime also for requests at the same moment | `DowntimeTests.ARepeatedRequestCountsOnce`, `DowntimeTests.AnAssetHasOneOpenDowntimeAlsoForRequestsAtTheSameMoment` | Written |
 | A planner corrects with a reason, a technician does not, and the history keeps both | `DowntimeTests.APlannerCorrectsWithAReasonAndTheHistoryKeepsBoth`, `DowntimeTests.ATechnicianDoesNotCorrectAndARequesterDoesNotEvenRecord` | Written |
 | The operating state keeps its start, its source and its reason | `OperatingStateTests.AStateKeepsItsStartItsSourceAndItsReason` | Written |
-| Without a record there is no figure | `ReliabilityTests.WithoutARecordThereIsNoFigure` | Written |
+| Without a record there is no figure | `ReliabilityTests.WithoutARecordThereIsNoFigure`, `reliability.test.tsx` | Written |
+| The times of running and standing are a chart and a table | `stretches.test.ts`, `reliability.test.tsx`, `reliability.spec.ts` | Written |
+| Downtimes are recorded, ended and corrected, and failure modes are kept, in the web app | `reliability.test.tsx`, `reliability.spec.ts`, `screens.spec.ts` | Written |
 | Organizations stay apart, and a trial that is over is read-only | `DowntimeIsolationTests`, `DowntimeTests.AnotherOrganizationNeitherSeesNorChangesADowntime`, `DowntimeTrialTests.ATrialThatIsOverReadsAndRecordsNothing` | Written |
 
 ## Planned cards
