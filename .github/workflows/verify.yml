@@ -18,8 +18,8 @@ jobs:
       # A failure in one part must not hide the result of the others.
       fail-fast: false
       matrix:
-        # The numbered parts share the integration tests. tools/test-parts.mjs checks that none is missing here.
-        part: [code, integration-1, integration-2, integration-3, integration-4, pages, deployment, recovery]
+        # The numbered parts share the integration tests. tools/test-parts.mjs checks that no part is missing here.
+        part: [code, integration-1, integration-2, integration-3, integration-4, pages, deployment, recovery, clean-install]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -36,7 +36,10 @@ jobs:
           node-version: 26.9.0
           cache: npm
           cache-dependency-path: web/package-lock.json
+      # Only the tests of the pages and of the installation open a browser. tools/test-parts.mjs compares this condition
+      # with the scripts. The other parts get the packages of the client from tools/build.sh.
       - name: Install the browsers
+        if: matrix.part == 'pages' || matrix.part == 'deployment'
         run: |
           npm --prefix web ci --no-audit --no-fund
           npm --prefix web exec -- playwright install --with-deps chromium webkit

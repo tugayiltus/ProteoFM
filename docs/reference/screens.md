@@ -672,7 +672,8 @@ connection shows.
 - **Who:** the navigation shows it with `ViewWorkOrders`. It lists only the unfinished work assigned to the person.
 - **Order:** priority first, then the due date. Work without a due date comes last. The browser sorts, because the server
   lists the newest first.
-- **Row:** subject, state, priority, number, place, asset and due date in the time zone of the site. Late work says so.
+- **Row:** subject, state, priority, number, place, asset and due date in the time zone of the site. Late work says so. The
+  server decides what is late, with the same rule as the dashboard and the report: also work that waits for a review.
 - **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`.
 
 ## `/field/my-jobs/:id` One of my jobs

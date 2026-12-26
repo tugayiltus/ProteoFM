@@ -12,12 +12,10 @@ import { assetEntry, placeName } from '../assets/assets';
 import { myJobAddress, useMyJobs } from '../workOrders/fulfilment';
 import { STATUS_COLORS, type WorkOrderItem } from '../workOrders/workOrders';
 
-function Job({ job, readAt }: { job: WorkOrderItem; readAt: number }) {
+function Job({ job }: { job: WorkOrderItem & { isOverdue: boolean } }) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
-  const { id, number, title, status, priority, place, asset, dueAt, timeZone } = job;
-  // Submitted work waits for the reviewer, so the technician is no longer late with it.
-  const isOverdue = dueAt !== null && status !== 'PendingReview' && Date.parse(dueAt) < readAt;
+  const { id, number, title, status, priority, place, asset, dueAt, timeZone, isOverdue } = job;
   return (
     <ListItem
       href={myJobAddress(id)}
@@ -41,7 +39,7 @@ function Job({ job, readAt }: { job: WorkOrderItem; readAt: number }) {
 /** The unfinished work of a technician, the most urgent first. */
 export default function MyJobsPage() {
   const { t } = useTranslation();
-  const { data, error, dataUpdatedAt } = useMyJobs();
+  const { data, error } = useMyJobs();
   return (
     <Page title={t('fieldWork.title')}>
       <ProblemBanner error={error} />
@@ -49,7 +47,7 @@ export default function MyJobsPage() {
       {data?.length === 0 && <EmptyState title={t('fieldWork.none')} />}
       {data && data.length > 0 && (
         <List hasDividers aria-label={t('fieldWork.title')}>
-          {data.map((job) => <Job key={job.id} job={job} readAt={dataUpdatedAt} />)}
+          {data.map((job) => <Job key={job.id} job={job} />)}
         </List>
       )}
     </Page>

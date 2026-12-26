@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Installs the last commit twice from nothing, each time in a fresh copy of the repository with an empty database, and
 # uses only commands that README.md names. The second time proves that nothing from the first one was needed.
+# Each installation ends with tools/test-deployment.sh. WITHOUT_DEPLOYMENT_TEST=1 leaves that out: tools/verify.sh runs it
+# as a part of its own, on the same commit.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -87,7 +89,11 @@ install() {
   if curl --silent --insecure --output /dev/null "$url/"; then echo "It still answers after the stop." >&2; return 1; fi
   step "tools/server.sh stop"
 
-  tools/test-deployment.sh
+  if [[ "${WITHOUT_DEPLOYMENT_TEST:-0}" == 1 ]]; then
+    echo "left    tools/test-deployment.sh, which the part deployment of tools/verify.sh runs"
+  else
+    tools/test-deployment.sh
+  fi
   cd "$repository"
 }
 
