@@ -708,7 +708,12 @@
     "join_invalid": "This link is not valid any more. Ask for a new one.",
     "join_not_found": "This does not exist, or you may not see it.",
     "join_pending": "You have already asked to join. An administrator will decide.",
+    "file_busy": "Another image is being prepared at the moment. Try again shortly.",
     "file_dimensions": "This image is too large. At most 50 megapixels are possible.",
+    "file_scan_failed": "This file cannot be checked at the moment, so it stays closed. Try again later.",
+    "file_scan_refused": "The check found harmful content in this file. It cannot be opened.",
+    "file_scan_uncheckable": "This file cannot be checked, for example because it has a password, so it stays closed. Remove the password and upload it again.",
+    "file_scan_waiting": "This file is still being checked. Try again shortly.",
     "file_too_large": "This file is too large. At most 20 MB are possible.",
     "file_type": "This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document.",
     "storage_unavailable": "Files are not available at the moment. Try again later.",
@@ -811,7 +816,13 @@
     "size": "Size",
     "by": "Added by",
     "delete": "Delete {{name}}",
-    "question": "The file is deleted for everybody. This cannot be undone."
+    "question": "The file is deleted for everybody. This cannot be undone.",
+    "state": {
+      "Waiting": "Being checked for harmful content. It opens after that.",
+      "Refused": "Closed, because something harmful was found in it.",
+      "Failed": "It cannot be checked now. The check is repeated.",
+      "Uncheckable": "Closed, because it cannot be checked, for example because of a password. Remove the password and upload it again."
+    }
   },
   "imports": {
     "title": "Import from CSV",
@@ -1395,7 +1406,9 @@
       "Commented": "There is a new comment",
       "Mentioned": "Somebody mentioned you in a comment",
       "Reminder": "Reminder",
-      "Escalated": "A promised time needs attention"
+      "Escalated": "A promised time needs attention",
+      "FileRefused": "A file you added was refused",
+      "FileUncheckable": "A file you added cannot be checked"
     }
   },
   "preferences": {

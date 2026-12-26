@@ -48,6 +48,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         var asset = await CreateAssetAsync();
         var file = await UploadAsync(ownerClient, asset);
         Assert.Equal(HttpStatusCode.Created, file.Status);
+        await owner.PassFilesAsync();
         var label = await ownerClient.PostAsync($"assets/{asset}/labels", new { });
         Assert.Equal(HttpStatusCode.Created, label.Status);
         var code = label.Body.GetProperty("code").GetString()!;

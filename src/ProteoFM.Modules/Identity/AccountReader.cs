@@ -15,7 +15,7 @@ public sealed record PermissionScope(Permission Permission, IReadOnlyList<Guid>?
 public sealed record AccountProvider(Guid Id, AuthProviderKind Kind, string Name);
 
 /// <param name="Provider">Nothing after a sign-in with a local password.</param>
-/// <param name="LogoId">Changes with the logo of the organization. Null means that there is none.</param>
+/// <param name="LogoId">Changes with the logo of the organization. Null means that there is none to show.</param>
 public sealed record Account(
     AccountUser User, AccountOrganization Organization, IReadOnlyList<AccountOrganization> Organizations,
     IReadOnlyList<PermissionScope> Permissions, AccountProvider? Provider, Guid? LogoId);
@@ -43,7 +43,7 @@ public sealed class AccountReader(ProteoDbContext context, ITenantSession sessio
             var provider = await context.AuthProviders.Where(row => row.Id == active.ProviderId)
                 .Select(row => new AccountProvider(row.Id, row.Kind, row.Name))
                 .SingleOrDefaultAsync(token);
-            var logoId = await context.Files.Where(row => row.Purpose == FilePurpose.Logo)
+            var logoId = await context.Files.Where(row => row.Purpose == FilePurpose.Logo && row.ScanState == FileScanState.Clean)
                 .Select(row => (Guid?)row.Id).SingleOrDefaultAsync(token);
             return new Account(
                 user, organizations.Single(row => row.Id == active.TenantId), organizations, AccessRules.Summarize(grants),

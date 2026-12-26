@@ -1,5 +1,5 @@
 import { expect, type Browser, type Page } from '@playwright/test';
-import { picture, sessionFile, test } from './installation';
+import { CHECKED, picture, sessionFile, test } from './installation';
 import { change, join, made } from './people';
 
 const TITLE = 'Pump is loud';
@@ -64,7 +64,7 @@ async function prepare(browser: Browser, organization: string) {
 async function addPhoto(page: Page, name: string) {
   await page.locator('input[type=file]').setInputFiles({ name, mimeType: 'image/png', buffer: picture() });
   await page.getByRole('button', { name: 'Upload' }).click();
-  await expect(page.getByRole('link', { name })).toBeVisible();
+  await expect(page.getByRole('link', { name })).toBeVisible(CHECKED);
 }
 
 async function submit(page: Page, solution: string) {

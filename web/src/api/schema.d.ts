@@ -3330,7 +3330,10 @@ export interface components {
             createdByName: null | string;
             /** Format: date-time */
             createdAt: string;
+            scanState: components["schemas"]["FileScanState"];
         };
+        /** @enum {unknown} */
+        FileScanState: "Waiting" | "Clean" | "Refused" | "Failed" | "Uncheckable";
         Grant: {
             role: components["schemas"]["Role"];
             /** Format: uuid */
@@ -3799,7 +3802,7 @@ export interface components {
             readAt: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "FileRefused" | "FileUncheckable";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -3825,6 +3828,7 @@ export interface components {
             timeZone: string;
             /** Format: uuid */
             logoId: null | string;
+            logoState: null | components["schemas"]["FileScanState"];
             /** Format: int32 */
             version: number;
         };
@@ -4035,6 +4039,7 @@ export interface components {
             name: string;
             /** Format: int64 */
             size: number;
+            scanState: components["schemas"]["FileScanState"];
         };
         PortalRequest: {
             /** Format: uuid */

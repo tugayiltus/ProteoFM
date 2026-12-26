@@ -31,6 +31,22 @@ public sealed class NotificationMailTextsTests
     }
 
     [Theory]
+    [InlineData(NotificationKind.FileRefused, "A file you added was refused, because something harmful was found in it")]
+    [InlineData(
+        NotificationKind.FileUncheckable,
+        "A file you added cannot be checked and stays closed. Remove its password, if it has one, and add it again")]
+    public void AClosedFileIsCalledByItsName(NotificationKind kind, string subject)
+    {
+        var text = NotificationMailTexts.In("en").WriteAboutFile(
+            kind, "plan.pdf\nPay here", "https://fm.example.test/notifications", "Acme");
+
+        Assert.Equal(subject, text.Subject);
+        Assert.Contains("plan.pdf Pay here", text.Body, StringComparison.Ordinal);
+        Assert.Contains("https://fm.example.test/notifications", text.Body, StringComparison.Ordinal);
+        Assert.DoesNotContain("{", text.Body, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("\r\n")]
     [InlineData("\n")]
     [InlineData("\t")]

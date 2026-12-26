@@ -143,7 +143,8 @@ up() {
     docker run --rm --user 0 --network none --volume "$STATE/certificates:/certificates" --entrypoint openssl \
       proteofm/api rehash /certificates
   fi
-  compose up --detach --wait --wait-timeout 180
+  # The scanner loads its signatures for a minute or more.
+  compose up --detach --wait --wait-timeout 300
   if ! echo "s3.bucket.list" | compose exec -T storage weed shell -master 127.0.0.1:9333 2> /dev/null \
     | grep -q "^ *${bucket}[[:space:]]"; then
     echo "s3.bucket.create -name $bucket" | compose exec -T storage weed shell -master 127.0.0.1:9333 > /dev/null

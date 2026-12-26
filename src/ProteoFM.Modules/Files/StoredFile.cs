@@ -11,6 +11,27 @@ public enum FilePurpose
     Work,
 }
 
+/// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>
+public enum FileScanState
+{
+    /// <summary>Nobody has looked at it yet.</summary>
+    Waiting,
+
+    Clean,
+
+    /// <summary>Something harmful was found. The content stays in quarantine for a while and is then deleted.</summary>
+    Refused,
+
+    /// <summary>The last look could not be finished. It is tried again.</summary>
+    Failed,
+
+    /// <summary>
+    /// The scanner cannot see all of the content, for example behind a password. Nobody can open it, and it is not tried
+    /// again. It stays until somebody deletes it, because nothing harmful is known about it.
+    /// </summary>
+    Uncheckable,
+}
+
 /// <summary>Describes a file. Its content is in the object store.</summary>
 public sealed class StoredFile : ITenantOwned
 {
@@ -36,4 +57,17 @@ public sealed class StoredFile : ITenantOwned
     public required Guid CreatedBy { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }
+
+    public FileScanState ScanState { get; set; }
+
+    /// <summary>How often a scan was begun. It also tells two scans of one file apart.</summary>
+    public int ScanAttempts { get; set; }
+
+    /// <summary>
+    /// When the worker has to do something: the next scan, or the end of the quarantine. Null exactly when the file is
+    /// clean.
+    /// </summary>
+    public DateTimeOffset? ActionDueAt { get; set; }
+
+    public DateTimeOffset? ScannedAt { get; set; }
 }

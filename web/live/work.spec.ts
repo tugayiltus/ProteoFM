@@ -1,5 +1,5 @@
 import { expect, type Browser } from '@playwright/test';
-import { picture, sessionFile, test } from './installation';
+import { CHECKED, picture, sessionFile, test } from './installation';
 import { change, choose, join, made } from './people';
 
 const NOTE = 'Ask the landlord about the bill';
@@ -50,7 +50,7 @@ test('a request with a photo is approved for a team and taken by a member, under
   const id = page.url().split('/').pop() ?? '';
   await page.locator('input[type=file]').setInputFiles({ name: 'tap.png', mimeType: 'image/png', buffer: picture() });
   await page.getByRole('button', { name: 'Upload' }).click();
-  await expect(page.getByRole('link', { name: 'tap.png' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'tap.png' })).toBeVisible(CHECKED);
   const number = await page.getByText(/^\D*\d{4}-\d+$/).first().innerText();
 
   await planner.goto('/operations/approvals');
