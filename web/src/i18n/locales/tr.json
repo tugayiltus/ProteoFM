@@ -1340,7 +1340,14 @@
       "inspection": "Denetim",
       "compliance": "Uygunluk",
       "emergency": "Acil",
-      "service_request": "Hizmet talebi"
+      "service_request": "Hizmet talebi",
+      "project_task": "Proje görevi",
+      "order_task": "Sipariş görevi",
+      "general": "Genel iş",
+      "downtime": "Duruş",
+      "condition_monitoring": "Durum izleme",
+      "safety_incident": "Güvenlik olayı",
+      "periodic": "Periyodik görev"
     }
   },
   "requests": {

@@ -111,15 +111,18 @@ internal static class WorkOrderEndpoints
         Guid? teamId = null, Guid? departmentId = null, Guid? assigneeId = null, Guid? workTypeId = null,
         Guid? categoryId = null, DateTimeOffset? dueFrom = null, DateTimeOffset? dueTo = null, bool? unassigned = null,
         bool? isRequest = null, WorkOrderGroup? group = null, WorkMeasure? measure = null, bool? today = null,
-        DateOnly? from = null, DateOnly? to = null, int? page = null, int? pageSize = null)
+        DateOnly? from = null, DateOnly? to = null, WorkSource? source = null, WorkStage? stage = null,
+        int? page = null, int? pageSize = null)
     {
-        QueryValues.Check(("status", status), ("priority", priority), ("group", group), ("measure", measure));
+        QueryValues.Check(
+            ("status", status), ("priority", priority), ("group", group), ("measure", measure), ("source", source),
+            ("stage", stage));
         return TypedResults.Ok(await reader.ListAsync(
             http.GetSession(),
             new WorkOrderFilter(
                 search, status, priority, facilityId, assetId, teamId, departmentId, assigneeId, workTypeId, categoryId,
                 dueFrom?.ToUniversalTime(), dueTo?.ToUniversalTime(), unassigned, isRequest, group, measure,
-                WorkPeriod.Read(today, from, to)),
+                WorkPeriod.Read(today, from, to), source, stage),
             new PageRequest(page, pageSize), cancellationToken));
     }
 

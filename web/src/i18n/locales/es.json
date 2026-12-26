@@ -1351,7 +1351,14 @@
       "inspection": "Inspección",
       "compliance": "Normativa",
       "emergency": "Emergencia",
-      "service_request": "Solicitud de servicio"
+      "service_request": "Solicitud de servicio",
+      "project_task": "Tarea de proyecto",
+      "order_task": "Tarea de pedido",
+      "general": "Trabajo general",
+      "downtime": "Parada",
+      "condition_monitoring": "Monitoreo de condición",
+      "safety_incident": "Incidente de seguridad",
+      "periodic": "Tarea periódica"
     }
   },
   "requests": {

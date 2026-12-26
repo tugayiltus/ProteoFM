@@ -14,6 +14,9 @@ public enum WorkMeasure
     WaitingForApproval,
     Completed,
     Cancelled,
+
+    /// <summary>Open work whose due date is on a day of the period.</summary>
+    Due,
 }
 
 /// <summary>The only place that knows which states and which dates belong to a figure.</summary>
@@ -26,6 +29,8 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
         WorkOrderStatus.Open, WorkOrderStatus.Assigned, WorkOrderStatus.Viewed, WorkOrderStatus.InProgress,
         WorkOrderStatus.OnHold, WorkOrderStatus.Postponed, WorkOrderStatus.PendingReview,
     ];
+
+    internal static bool IsOpen(WorkOrderStatus status) => OpenStates.Contains(status);
 
     /// <summary>
     /// Leaves the work that a figure counts. With a period, only work that was there on at least one of its days, and
@@ -47,13 +52,14 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
             WorkMeasure.Open => open,
             WorkMeasure.Unassigned => open.Where(row => row.AssigneeId == null),
             WorkMeasure.Overdue => Overdue(open),
-            WorkMeasure.DueToday => await DueTodayAsync(open, cancellationToken),
+            WorkMeasure.DueToday => await DueDuringAsync(open, WorkPeriod.Today, cancellationToken),
             WorkMeasure.WaitingForApproval => rows.Where(row => row.Status == WorkOrderStatus.PendingApproval),
             WorkMeasure.Completed => work.Where(row => row.Status == WorkOrderStatus.Closed),
             WorkMeasure.Cancelled => work.Where(row => row.Status == WorkOrderStatus.Cancelled),
+            WorkMeasure.Due => await DueDuringAsync(open, period ?? WorkPeriod.Always, cancellationToken),
             _ => throw new ArgumentOutOfRangeException(nameof(measure), measure, null),
         };
-        return period is null ? counted : await DuringAsync(counted, measure, period, cancellationToken);
+        return period is null || measure is WorkMeasure.Due ? counted : await DuringAsync(counted, measure, period, cancellationToken);
     }
 
     /// <summary>
@@ -93,6 +99,9 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
         DueAt = row.DueAt ?? context.SlaPeriods.Where(period => period.WorkOrderId == row.Id)
             .OrderByDescending(period => period.StartedAt).ThenByDescending(period => period.Id)
             .Select(period => period.ResolutionDueAt).FirstOrDefault(),
+        StoppedAt = row.DueAt != null ? null : context.SlaPeriods.Where(period => period.WorkOrderId == row.Id)
+            .OrderByDescending(period => period.StartedAt).ThenByDescending(period => period.Id)
+            .Select(period => period.PausedAt).FirstOrDefault(),
     });
 
     /// <summary>
@@ -110,10 +119,10 @@ public sealed class WorkMeasures(ProteoDbContext context, TimeProvider clock)
                 .FirstOrDefault() == true));
     }
 
-    private async Task<IQueryable<WorkOrder>> DueTodayAsync(
-        IQueryable<WorkOrder> open, CancellationToken cancellationToken)
+    private async Task<IQueryable<WorkOrder>> DueDuringAsync(
+        IQueryable<WorkOrder> open, WorkPeriod period, CancellationToken cancellationToken)
     {
-        var windows = await WindowsAsync(WorkPeriod.Today, cancellationToken);
+        var windows = await WindowsAsync(period, cancellationToken);
         return from row in WithDue(open)
                join window in windows on row.Work.FacilityId equals window.FacilityId
                where row.DueAt >= window.StartAt && row.DueAt < window.EndAt
@@ -153,4 +162,7 @@ internal sealed class DueWork
     public required WorkOrder Work { get; init; }
 
     public required DateTimeOffset? DueAt { get; init; }
+
+    /// <summary>Since when the clock of the policy stands still. A date that a planner has set goes on.</summary>
+    public required DateTimeOffset? StoppedAt { get; init; }
 }

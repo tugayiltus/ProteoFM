@@ -1340,7 +1340,14 @@
       "inspection": "Inspection",
       "compliance": "Compliance",
       "emergency": "Emergency",
-      "service_request": "Service request"
+      "service_request": "Service request",
+      "project_task": "Project task",
+      "order_task": "Order task",
+      "general": "General work",
+      "downtime": "Downtime",
+      "condition_monitoring": "Condition monitoring",
+      "safety_incident": "Safety incident",
+      "periodic": "Periodic task"
     }
   },
   "requests": {

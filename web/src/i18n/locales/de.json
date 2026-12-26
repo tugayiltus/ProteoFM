@@ -1340,7 +1340,14 @@
       "inspection": "Inspektion",
       "compliance": "Vorschriften",
       "emergency": "Notfall",
-      "service_request": "Serviceanfrage"
+      "service_request": "Serviceanfrage",
+      "project_task": "Projektaufgabe",
+      "order_task": "Auftragsaufgabe",
+      "general": "Allgemeine Arbeit",
+      "downtime": "Stillstand",
+      "condition_monitoring": "Zustandsüberwachung",
+      "safety_incident": "Sicherheitsvorfall",
+      "periodic": "Regelmäßige Aufgabe"
     }
   },
   "requests": {

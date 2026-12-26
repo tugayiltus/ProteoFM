@@ -17,6 +17,7 @@ export const PRIORITIES = ['None', 'Low', 'Medium', 'High', 'VeryHigh'] as const
 
 const SYSTEM_TYPES = [
   'preventive', 'corrective', 'predictive', 'calibration', 'inspection', 'compliance', 'emergency', 'service_request',
+  'project_task', 'order_task', 'general', 'downtime', 'condition_monitoring', 'safety_incident', 'periodic',
 ] as const;
 
 interface Filter { search: string; state: StateFilter; page: number }
