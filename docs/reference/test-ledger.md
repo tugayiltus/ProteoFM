@@ -377,6 +377,8 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | E08-T: a form without its signature does not close as conforming | `InspectionQueueTests.AnUnsignedFormIsNotConforming` | Written, not run yet |
 | E08-T: the same reminder goes once, and a waiting one of a closed finding is dropped | `FindingReminderTests.TheSameReminderGoesOnce`, `FindingReminderTests.AWaitingReminderOfAClosedFindingIsDropped` | Written, not run yet |
 | U31: the responsible person is reminded, and a superior hears of it | `FindingReminderTests.TheResponsiblePersonAndASuperiorHearOfIt` | Written, not run yet |
+| M4-T: a finding of sensitive work shows only to its teams, the responsible person and whoever has the corrective work | `SensitiveFindingTests`, `FindingReminderTests.NobodyOutsideTheTeamsHearsOfAFindingOfSensitiveWork`, `ComplianceDocumentTests.AFindingOfSensitiveWorkKeepsTheDocumentClosedForPlannersToo` | Written, not run yet |
+| M4-T: work that was made earlier is hidden when the category becomes sensitive, linked work is not | `SensitiveFindingTests.WorkMadeEarlierIsHiddenWhenTheCategoryBecomesSensitive` | Written, not run yet |
 | M4-E: one document when the worker repeats | `ComplianceDocumentTests.ARepeatedEventMakesOneDocument` | Written, not run yet |
 | M4-E: reopened work keeps its first document, and the new one names it | `ComplianceDocumentTests.ReopenedWorkKeepsItsFirstDocument`, `compliance.test.tsx` | Written, not run yet |
 | M4-E: a fault of the store does not lose the closing, and the document can be asked for again | `ComplianceDocumentTests.AFaultOfTheStoreDoesNotLoseTheClosing`, `compliance.test.tsx` | Written, not run yet |
