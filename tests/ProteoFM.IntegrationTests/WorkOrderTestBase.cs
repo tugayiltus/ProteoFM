@@ -24,9 +24,12 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
 
     protected Guid WorkType { get; private set; }
 
+    /// <summary>More settings of the server, for a test that needs another service.</summary>
+    protected virtual IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>();
+
     public virtual async ValueTask InitializeAsync()
     {
-        Api = new ApiHost(database, keys);
+        Api = new ApiHost(database, keys) { Settings = Settings };
         Organization = await TestOrganization.CreateAsync(database);
         Admin = new OrganizationClient(await Api.SignInAsync(Organization), Organization);
         WorkType = (Guid)(await Organization.ExecuteAsync(
