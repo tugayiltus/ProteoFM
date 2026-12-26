@@ -1,15 +1,27 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Findings;
 
+/// <summary>What an alarm of a measurement asks for (ADR-0057).</summary>
+/// <param name="Meter">The measurement. Its team is the responsible one.</param>
+/// <param name="Title">The title that the limit names.</param>
+/// <param name="Priority">How urgent it is.</param>
+/// <param name="Description">What was measured.</param>
+/// <param name="AuthorId">Who set the limit.</param>
+/// <param name="OriginId">The work during which the value was read, or that asked for it.</param>
+internal sealed record AlarmOrder(
+    Meter Meter, string Title, WorkPriority Priority, string Description, Guid AuthorId, Guid? OriginId);
+
 /// <summary>
 /// Makes the one corrective work of a finding, for the button and for the rule. The caller holds the finding, or has just
 /// made it.
 /// </summary>
-public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works, EventRecorder events)
+public sealed class CorrectiveWork(
+    ProteoDbContext context, ScheduledWork works, DependentWork dependents, EventRecorder events)
 {
     private const string PreferredType = "corrective";
 
@@ -48,6 +60,46 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
         var type = await FindTypeAsync(cancellationToken) ?? throw FindingRefusals.NoWorkType();
         var place = await FindPlaceAsync(finding, cancellationToken) ?? throw FindingRefusals.WrongTarget("facilityId");
         await MakeAsync(finding, type, place, userId, userId, cancellationToken);
+    }
+
+    /// <summary>
+    /// The corrective work of an alarm. It keeps the category of the work during which the value was read, so nobody else sees
+    /// work of a sensitive category, and both works name each other. A reading never fails because of it.
+    /// </summary>
+    /// <returns>Null when the organization has no active type of work.</returns>
+    internal async Task<Guid?> MakeForAlarmAsync(AlarmOrder order, WorkPlace place, CancellationToken cancellationToken)
+    {
+        if (await FindTypeAsync(cancellationToken) is not { } typeId)
+        {
+            return null;
+        }
+
+        WorkOrder? origin = null;
+        if (order.OriginId is { } originId)
+        {
+            await context.LockWorkOrderAsync(originId, cancellationToken);
+            origin = await context.WorkOrders.AsNoTracking().SingleAsync(row => row.Id == originId, cancellationToken);
+        }
+
+        await context.ShareCategoryAsync(origin?.CategoryId, cancellationToken);
+        var isSensitive = await context.IsSensitiveAsync(origin?.CategoryId, cancellationToken);
+        var made = await works.MakeAsync(
+            new WorkTemplate(
+                order.Meter.TenantId, order.Meter.AssetId, origin?.CategoryId, typeId, order.Priority, order.Title,
+                order.Description, EstimateMinutes: null, DueAt: null, AssigneeId: null,
+                isSensitive ? origin!.TeamId : order.Meter.ReadingTeamId, DepartmentId: null, RecursFromId: null,
+                order.AuthorId, KeepsCategory: true),
+            place, cancellationToken);
+        events.Audit("work_order.created", WorkOrder.Subject, made.Id, null, new { meterId = order.Meter.Id });
+
+        // Work of two sites cannot be linked. The measurement still names both.
+        if (origin?.FacilityId == place.FacilityId)
+        {
+            dependents.Link(
+                origin, made.Id, isOpened: true, isRequired: false, order.Description, order.Title, order.AuthorId);
+        }
+
+        return made.Id;
     }
 
     private static WorkPriority PriorityOf(FindingSeverity severity) => severity switch

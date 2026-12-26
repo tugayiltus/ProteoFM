@@ -24,6 +24,7 @@ using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
@@ -269,6 +270,13 @@ public static class ModuleServices
             .AddScoped<MeterWriter>()
             .AddScoped<MeterService>()
             .AddScoped<MeterReadingService>()
+            .AddScoped<IDeviceCheck, DeviceInUseCheck>()
+            .AddScoped<MeasurementSettlement>()
+            .AddScoped<MeasurementReader>()
+            .AddScoped<MeasurementChart>()
+            .AddScoped<MeasurementWriter>()
+            .AddScoped<MeasurementService>()
+            .AddScoped<MeasurementReadingService>()
             .AddScoped<WorkOrderService>()
             .AddScoped<DependentWork>()
             .AddScoped<AssignmentService>()

@@ -8,7 +8,7 @@ namespace ProteoFM.Modules.Meters;
 
 /// <summary>Writes the history of a meter. Whoever sees the asset may read its meters; planners correct and reset them.</summary>
 public sealed class MeterReadingService(
-    ProteoDbContext context, MeterWriter writer, EventRecorder events, TimeProvider clock)
+    ProteoDbContext context, MeterWriter writer, MeterSettlement settlement, EventRecorder events, TimeProvider clock)
 {
     /// <summary>Adds a reading. A late one takes its place in the history, and the present value stays.</summary>
     public Task<MeterDetails> RecordAsync(
@@ -18,19 +18,19 @@ public sealed class MeterReadingService(
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
         var now = clock.GetUtcNow();
-        var observedAt = TimeOf(request.ObservedAt, now, []);
+        var errors = new Dictionary<string, string[]>();
+        var source = ReadingSource.Of(request.Origin, request.ExternalId, request.ObservedAt, errors);
+        var observedAt = TimeOf(request.ObservedAt, now, errors);
         return writer.ChangeAsync(
             active, Permission.ViewAssets, id, version: null, key, location, async (meter, scope, token) =>
             {
-                await RequireInUseAsync(meter, token);
-                if (!string.Equals(request.Unit?.Trim(), meter.Unit, StringComparison.Ordinal))
+                RequireUnit(meter, request.Unit);
+                if (await context.FindSentAsync(source, id, request.Value, observedAt, token) is not null)
                 {
-                    throw new RejectedException(RejectionKind.Mismatch, "meter.unit_mismatch")
-                    {
-                        Errors = new Dictionary<string, string[]> { ["unit"] = ["meter.unit_mismatch"] },
-                    };
+                    return;
                 }
 
+                await RequireInUseAsync(meter, token);
                 RequireValue(meter, request.Value);
                 await RequireWorkAsync(context.SeenWork(scope, active.UserId), id, request.WorkOrderId, token);
                 var epoch = await context.CountingReadings(id)
@@ -48,9 +48,12 @@ public sealed class MeterReadingService(
                     RecordedAt = now,
                     RecordedBy = active.UserId,
                     WorkOrderId = request.WorkOrderId,
+                    Origin = source?.Origin,
+                    ExternalId = source?.ExternalId,
                 };
                 await RequireOrderAsync(meter, reading, token);
-                await AddAsync(meter, reading, token);
+                context.Add(reading);
+                await settlement.AnswerAsync(meter, reading, token);
                 events.Audit("meter.read", MeterSettlement.Subject, id, active.UserId, new { readingId = reading.Id });
             }, cancellationToken);
     }
@@ -148,35 +151,14 @@ public sealed class MeterReadingService(
                     RecordedBy = active.UserId,
                     Reason = request.Reason.Trim(),
                 };
-                await AddAsync(meter, reading, token);
+                context.Add(reading);
+                await settlement.AnswerAsync(meter, reading, token);
                 events.Audit("meter.reset", MeterSettlement.Subject, id, active.UserId, new { readingId = reading.Id });
             }, cancellationToken);
     }
 
-    /// <summary>Only a reading that is the present one moves the next one and answers the work that asked for it.</summary>
-    private async Task AddAsync(Meter meter, MeterReading reading, CancellationToken cancellationToken)
-    {
-        var present = await context.FindPresentAsync(meter, cancellationToken);
-        context.Add(reading);
-        if (present is not null
-            && (reading.Epoch < present.Epoch
-                || (reading.Epoch == present.Epoch && reading.ObservedAt < present.ObservedAt)))
-        {
-            return;
-        }
-
-        meter.NextReadingAt = reading.ObservedAt.AddDays(meter.IntervalDays);
-        var asked = await context.MeterReadingTasks.SingleOrDefaultAsync(
-            row => row.MeterId == meter.Id && row.AnsweredAt == null, cancellationToken);
-        if (asked is not null && meter.NextReadingAt > reading.RecordedAt)
-        {
-            asked.AnsweredAt = reading.RecordedAt;
-        }
-
-        meter.AskAt = meter.NextReadingAt;
-    }
-
-    private static DateTimeOffset TimeOf(DateTimeOffset? observedAt, DateTimeOffset now, Dictionary<string, string[]> errors)
+    internal static DateTimeOffset TimeOf(
+        DateTimeOffset? observedAt, DateTimeOffset now, Dictionary<string, string[]> errors)
     {
         if (observedAt > now)
         {
@@ -190,6 +172,18 @@ public sealed class MeterReadingService(
     /// <summary>A form names no seconds, so its time can lie a little before a reading of the same minute.</summary>
     private static bool IsMinuteOf(DateTimeOffset minute, DateTimeOffset moment) =>
         minute.Ticks % TimeSpan.TicksPerMinute == 0 && moment > minute && moment - minute < TimeSpan.FromMinutes(1);
+
+    /// <summary>A value is never converted.</summary>
+    internal static void RequireUnit(Meter meter, string? unit)
+    {
+        if (!string.Equals(unit?.Trim(), meter.Unit, StringComparison.Ordinal))
+        {
+            throw new RejectedException(RejectionKind.Mismatch, "meter.unit_mismatch")
+            {
+                Errors = new Dictionary<string, string[]> { ["unit"] = ["meter.unit_mismatch"] },
+            };
+        }
+    }
 
     private static void RequireValue(Meter meter, decimal value)
     {

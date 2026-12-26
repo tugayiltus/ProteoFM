@@ -14,6 +14,7 @@ using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Measurements;
 using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
@@ -119,6 +120,14 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<MeterCrossing> MeterCrossings => Set<MeterCrossing>();
 
     public DbSet<MeterReadingTask> MeterReadingTasks => Set<MeterReadingTask>();
+
+    public DbSet<MeasurementDefinition> MeasurementDefinitions => Set<MeasurementDefinition>();
+
+    public DbSet<MeasurementLimit> MeasurementLimits => Set<MeasurementLimit>();
+
+    public DbSet<MeasurementAlarm> MeasurementAlarms => Set<MeasurementAlarm>();
+
+    public DbSet<MeasurementReview> MeasurementReviews => Set<MeasurementReview>();
 
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
 
@@ -337,6 +346,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<MeterRule>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MeterCrossing>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MeterReadingTask>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeasurementDefinition>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeasurementLimit>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeasurementAlarm>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeasurementReview>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TemplateFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
