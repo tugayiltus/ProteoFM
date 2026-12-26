@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
@@ -23,12 +24,24 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
             AutomaticWork.CriticalOnly => finding.IsCriticalQuestion,
             _ => false,
         };
-        if (isWanted && !await IsSampleAsync(finding, cancellationToken)
-            && await FindTypeAsync(cancellationToken) is { } type
-            && await FindPlaceAsync(finding, cancellationToken) is { } place)
+        if (isWanted)
         {
-            await MakeAsync(finding, type, place, rule!.ChangedBy, actorUserId: null, cancellationToken);
+            await TryMakeAsync(finding, rule!.ChangedBy, cancellationToken);
         }
+    }
+
+    /// <returns>False for a sample, and while the organization has no type of work or the facility is out of use.</returns>
+    internal async Task<bool> TryMakeAsync(Finding finding, Guid authorId, CancellationToken cancellationToken)
+    {
+        if (await IsSampleAsync(finding, cancellationToken)
+            || await FindTypeAsync(cancellationToken) is not { } type
+            || await FindPlaceAsync(finding, cancellationToken) is not { } place)
+        {
+            return false;
+        }
+
+        await MakeAsync(finding, type, place, authorId, actorUserId: null, cancellationToken);
+        return true;
     }
 
     /// <summary>What a planner asks for. The work that is there stays the only one, also when it was cancelled.</summary>
@@ -40,6 +53,11 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
         }
 
         FindingService.RequireOwed(finding);
+        if (await context.HasFollowUpAsync(finding, cancellationToken))
+        {
+            throw CleaningRefusals.WorkExists();
+        }
+
         if (await IsSampleAsync(finding, cancellationToken))
         {
             throw WorkOrderRefusals.SampleNotAllowed();

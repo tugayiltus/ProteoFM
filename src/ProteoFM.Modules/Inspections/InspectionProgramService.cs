@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
@@ -11,16 +12,27 @@ namespace ProteoFM.Modules.Inspections;
 public sealed class InspectionProgramService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     InspectionProgramReader reader, InspectionRoundMaker maker, PlaceRules places, AssignmentRules assignments,
-    TimeProvider clock)
+    CleaningTargets cleaningTargets, TimeProvider clock)
 {
     public Task<InspectionProgramDetails> CreateAsync(
         ActiveSession active, NewInspectionProgram request, WriteKey? key, string collection,
+        CancellationToken cancellationToken) =>
+        CreateAsync(
+            active, request, cleaning: null, key, collection, static (_, details, _) => Task.FromResult(details),
+            cancellationToken);
+
+    /// <param name="cleaning">What a program of cleaning says besides. Null for a program of inspections.</param>
+    /// <param name="describe">Makes the answer inside the same transaction.</param>
+    internal Task<TDetails> CreateAsync<TDetails>(
+        ActiveSession active, NewInspectionProgram request, CleaningTerms? cleaning, WriteKey? key, string collection,
+        Func<IReadOnlyCollection<Grant>, InspectionProgramDetails, CancellationToken, Task<TDetails>> describe,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
         var now = clock.GetUtcNow();
         request.Terms.Validate(now);
+        cleaning?.Validate(request.Terms);
         return access.ExecuteForMemberAsync(active, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
@@ -41,22 +53,34 @@ public sealed class InspectionProgramService(
             };
             Write(program, request.Terms, now);
             context.Add(program);
+            await cleaningTargets.WriteAsync(program, request.Terms, cleaning, token);
             events.Audit("inspection_program.created", InspectionProgram.Subject, program.Id, active.UserId);
             idempotency.Complete(key, $"{collection}/{program.Id}");
             await context.SaveChangesAsync(token);
-            return await reader.DescribeAsync(program, grants, token);
+            return await describe(grants, await reader.DescribeAsync(program, grants, token), token);
         }, cancellationToken);
     }
 
     /// <summary>A period that is due already is still made with what the program said until now.</summary>
     public Task<InspectionProgramDetails> ChangeAsync(
         ActiveSession active, Guid id, InspectionProgramChange change, WriteKey? key, string location,
+        CancellationToken cancellationToken) =>
+        ChangeAsync(
+            active, id, change, cleaning: null, key, location, static (_, details, _) => Task.FromResult(details),
+            cancellationToken);
+
+    /// <param name="cleaning">Null for a program of inspections. A program of the other kind is not found.</param>
+    /// <param name="describe">Makes the answer inside the same transaction.</param>
+    internal Task<TDetails> ChangeAsync<TDetails>(
+        ActiveSession active, Guid id, InspectionProgramChange change, CleaningTerms? cleaning, WriteKey? key,
+        string location, Func<IReadOnlyCollection<Grant>, InspectionProgramDetails, CancellationToken, Task<TDetails>> describe,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(change);
         var now = clock.GetUtcNow();
         change.Terms.Validate(now);
+        cleaning?.Validate(change.Terms);
         return access.ExecuteForMemberAsync(active, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
@@ -68,6 +92,7 @@ public sealed class InspectionProgramService(
                 throw InspectionRefusals.Forbidden();
             }
 
+            await cleaningTargets.RequireKindAsync(id, cleaning is not null, token);
             if (program.Version != change.Version)
             {
                 throw InspectionRefusals.Outdated();
@@ -84,11 +109,12 @@ public sealed class InspectionProgramService(
 
             await context.InspectionProgramCheckpoints.Where(row => row.ProgramId == id).ExecuteDeleteAsync(token);
             Write(program, change.Terms, now);
+            await cleaningTargets.WriteAsync(program, change.Terms, cleaning, token);
             program.Version++;
             events.Audit("inspection_program.changed", InspectionProgram.Subject, id, active.UserId);
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
-            return await reader.DescribeAsync(program, grants, token);
+            return await describe(grants, await reader.DescribeAsync(program, grants, token), token);
         }, cancellationToken);
     }
 

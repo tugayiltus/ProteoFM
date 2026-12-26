@@ -20,7 +20,9 @@
       "FindingDue": "A correction is due soon",
       "FindingOverdue": "A correction is overdue",
       "FindingEscalated": "A correction needs attention",
-      "FindingReopened": "A correction was not enough and is needed again"
+      "FindingReopened": "A correction was not enough and is needed again",
+      "CleaningRoundLate": "A cleaning round is late",
+      "CleaningPlaceLeftOut": "A cleaning round ended without all of its places"
     },
     "body": "Hello,\n\n{line}:\n\n{number} {title}\n\nOpen it here:\n{link}\n\nYou can choose which messages you get in your profile in ProteoFM.\n\n{organization}"
   },
@@ -45,7 +47,9 @@
       "FindingDue": "Eine Korrektur ist bald fällig",
       "FindingOverdue": "Eine Korrektur ist überfällig",
       "FindingEscalated": "Eine Korrektur braucht Aufmerksamkeit",
-      "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig"
+      "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig",
+      "CleaningRoundLate": "Ein Reinigungsrundgang ist verspätet",
+      "CleaningPlaceLeftOut": "Ein Reinigungsrundgang endete, ohne dass alle Orte gereinigt wurden"
     },
     "body": "Guten Tag,\n\n{line}:\n\n{number} {title}\n\nHier öffnen:\n{link}\n\nWelche Nachrichten Sie erhalten, legen Sie in Ihrem Profil in ProteoFM fest.\n\n{organization}"
   },
@@ -70,7 +74,9 @@
       "FindingDue": "Une correction arrive bientôt à échéance",
       "FindingOverdue": "Une correction est en retard",
       "FindingEscalated": "Une correction demande votre attention",
-      "FindingReopened": "Une correction n'a pas suffi et doit être refaite"
+      "FindingReopened": "Une correction n'a pas suffi et doit être refaite",
+      "CleaningRoundLate": "Une ronde de nettoyage est en retard",
+      "CleaningPlaceLeftOut": "Une ronde de nettoyage s'est terminée sans que tous les lieux soient nettoyés"
     },
     "body": "Bonjour,\n\n{line} :\n\n{number} {title}\n\nOuvrir ici :\n{link}\n\nVous pouvez choisir les messages que vous recevez dans votre profil ProteoFM.\n\n{organization}"
   },
@@ -95,7 +101,9 @@
       "FindingDue": "Una corrección vence pronto",
       "FindingOverdue": "Una corrección está vencida",
       "FindingEscalated": "Una corrección necesita atención",
-      "FindingReopened": "Una corrección no fue suficiente y se necesita de nuevo"
+      "FindingReopened": "Una corrección no fue suficiente y se necesita de nuevo",
+      "CleaningRoundLate": "Una ronda de limpieza va con retraso",
+      "CleaningPlaceLeftOut": "Una ronda de limpieza terminó sin limpiar todos los lugares"
     },
     "body": "Hola:\n\n{line}:\n\n{number} {title}\n\nÁbralo aquí:\n{link}\n\nPuede elegir qué mensajes recibe en su perfil de ProteoFM.\n\n{organization}"
   },
@@ -120,7 +128,9 @@
       "FindingDue": "Bir düzeltmenin süresi yakında doluyor",
       "FindingOverdue": "Bir düzeltmenin süresi geçti",
       "FindingEscalated": "Bir düzeltme ilgi bekliyor",
-      "FindingReopened": "Bir düzeltme yeterli olmadı ve yeniden gerekiyor"
+      "FindingReopened": "Bir düzeltme yeterli olmadı ve yeniden gerekiyor",
+      "CleaningRoundLate": "Bir temizlik turu gecikti",
+      "CleaningPlaceLeftOut": "Bir temizlik turu bazı yerler temizlenmeden bitti"
     },
     "body": "Merhaba,\n\n{line}:\n\n{number} {title}\n\nBuradan açın:\n{link}\n\nHangi mesajları alacağınızı ProteoFM profilinizde seçebilirsiniz.\n\n{organization}"
   }

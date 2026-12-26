@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
@@ -11,11 +12,18 @@ public sealed class InspectionRoundService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     InspectionProgramReader programs, InspectionRoundReader reader, InspectionRoundMaker maker,
     InspectionRoundClosing closing, InspectionService inspections, InspectionReader inspectionReader, PlaceRules places,
-    TimeProvider clock)
+    CleaningGate cleaning, TimeProvider clock)
 {
     /// <summary>Also for an inactive program, so that a person can go round when it is needed.</summary>
     public Task<InspectionRoundDetails> StartAsync(
-        ActiveSession active, Guid programId, WriteKey? key, string collection, CancellationToken cancellationToken)
+        ActiveSession active, Guid programId, WriteKey? key, string collection, CancellationToken cancellationToken) =>
+        StartAsync(active, programId, key, collection, static (_, details, _) => Task.FromResult(details), cancellationToken);
+
+    /// <param name="describe">Makes the answer inside the same transaction.</param>
+    internal Task<TDetails> StartAsync<TDetails>(
+        ActiveSession active, Guid programId, WriteKey? key, string collection,
+        Func<IReadOnlyCollection<Grant>, InspectionRoundDetails, CancellationToken, Task<TDetails>> describe,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         return access.ExecuteForMemberAsync(active, async (_, token) =>
@@ -36,13 +44,19 @@ public sealed class InspectionRoundService(
             var round = await maker.StartAsync(program, active.UserId, clock.GetUtcNow(), token);
             idempotency.Complete(key, $"{collection}/{round.Id}");
             await context.SaveChangesAsync(token);
-            return await reader.DescribeAsync(round, grants, active.UserId, token);
+            return await describe(grants, await reader.DescribeAsync(round, grants, active.UserId, token), token);
         }, cancellationToken);
     }
 
     /// <summary>Opens the inspection of the next checkpoint, with the version of the round. The first one begins the round.</summary>
     public Task<InspectionDetails> OpenAsync(
         ActiveSession active, Guid id, Guid checkpointId, WriteKey? key, string collection,
+        CancellationToken cancellationToken) =>
+        OpenAsync(active, id, checkpointId, code: null, key, collection, cancellationToken);
+
+    /// <param name="code">What stands on the label at the place. Only rounds of cleaning ask for it.</param>
+    internal Task<InspectionDetails> OpenAsync(
+        ActiveSession active, Guid id, Guid checkpointId, string? code, WriteKey? key, string collection,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -62,6 +76,8 @@ public sealed class InspectionRoundService(
             {
                 throw InspectionRefusals.AlreadyOpen();
             }
+
+            await cleaning.AdmitAsync(round, checkpoint, code, active.UserId, now, token);
 
             round.StartedAt ??= now;
             var inspection = new Inspection
@@ -90,6 +106,15 @@ public sealed class InspectionRoundService(
     /// <summary>Goes on without an inspection of the next checkpoint. An open one is cancelled with the same reason.</summary>
     public Task<InspectionRoundDetails> SettleAsync(
         ActiveSession active, Guid id, Guid checkpointId, CheckpointSettlement settlement, WriteKey? key, string location,
+        CancellationToken cancellationToken) =>
+        SettleAsync(
+            active, id, checkpointId, settlement, key, location, static (_, details, _) => Task.FromResult(details),
+            cancellationToken);
+
+    /// <param name="describe">Makes the answer inside the same transaction.</param>
+    internal Task<TDetails> SettleAsync<TDetails>(
+        ActiveSession active, Guid id, Guid checkpointId, CheckpointSettlement settlement, WriteKey? key, string location,
+        Func<IReadOnlyCollection<Grant>, InspectionRoundDetails, CancellationToken, Task<TDetails>> describe,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
@@ -109,6 +134,7 @@ public sealed class InspectionRoundService(
                 throw InspectionRefusals.Forbidden();
             }
 
+            await cleaning.RequireLeftOutAsync(round, settlement.Outcome, token);
             round.StartedAt ??= now;
             checkpoint.Outcome = settlement.Outcome;
             checkpoint.OutcomeReason = settlement.Reason.Trim();
@@ -121,7 +147,7 @@ public sealed class InspectionRoundService(
             await closing.CloseWhenSettledAsync(round, active.UserId, now, token);
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
-            return await reader.DescribeAsync(round, grants, active.UserId, token);
+            return await describe(grants, await reader.DescribeAsync(round, grants, active.UserId, token), token);
         }, cancellationToken);
     }
 

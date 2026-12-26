@@ -13,6 +13,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Identity.Invitations;
@@ -273,6 +274,14 @@ public static class ModuleServices
             .AddScoped<InspectionRoundClosing>()
             .AddScoped<InspectionRoundService>()
             .AddScoped<InspectionQueues>()
+            .AddScoped<CleaningTargets>()
+            .AddScoped<CleaningGate>()
+            .AddScoped<CleaningClosing>()
+            .AddScoped<CleaningFollowUps>()
+            .AddScoped<CleaningProgramService>()
+            .AddScoped<CleaningRoundReader>()
+            .AddScoped<CleaningRoundService>()
+            .AddScoped<CleaningReport>()
             .AddScoped<InspectionFindings>()
             .AddScoped<FindingReader>()
             .AddScoped<ComplianceRecorder>()
@@ -303,7 +312,8 @@ public static class ModuleServices
             .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
-            .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>();
+            .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>()
+            .AddSingleton<CleaningDelaySweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)

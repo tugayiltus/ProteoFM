@@ -1,3 +1,4 @@
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
@@ -6,13 +7,18 @@ namespace ProteoFM.Modules.Findings;
 
 /// <summary>Makes the findings of an inspection, in the transaction that takes the inspection.</summary>
 public sealed class InspectionFindings(
-    ProteoDbContext context, CorrectiveWork correctiveWork, EventRecorder events, TimeProvider clock)
+    ProteoDbContext context, CorrectiveWork correctiveWork, CleaningFollowUps followUps, EventRecorder events, TimeProvider clock)
 {
-    /// <summary>One finding for each failed item. The place and the asset are those that were inspected.</summary>
+    /// <summary>
+    /// One finding for each failed item. The place and the asset are those that were inspected. In a round of cleaning, one
+    /// work follows from all of them, whatever the rule of the organization says (ADR-0053).
+    /// </summary>
     internal async Task RecordAsync(
         Inspection inspection, InspectionForm form, Guid userId, CancellationToken cancellationToken)
     {
         var result = form.Result;
+        var cleaningProgramId = await context.CleaningProgramOfAsync(inspection.Id, cancellationToken);
+        var made = new List<Finding>();
         foreach (var fieldId in result.FailedFieldIds)
         {
             var isCritical = result.CriticalFieldIds.Contains(fieldId);
@@ -34,7 +40,16 @@ public sealed class InspectionFindings(
             };
             context.Add(finding);
             events.Audit("finding.created", Finding.Subject, finding.Id, userId);
-            await correctiveWork.FollowRuleAsync(finding, cancellationToken);
+            made.Add(finding);
+            if (cleaningProgramId is null)
+            {
+                await correctiveWork.FollowRuleAsync(finding, cancellationToken);
+            }
+        }
+
+        if (cleaningProgramId is { } programId)
+        {
+            await followUps.ReportAsync(programId, made, userId, cancellationToken);
         }
     }
 }

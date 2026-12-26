@@ -4,6 +4,7 @@ using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Identity.Invitations;
@@ -110,6 +111,16 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<FindingVerification> FindingVerifications => Set<FindingVerification>();
 
     public DbSet<FindingRule> FindingRules => Set<FindingRule>();
+
+    public DbSet<CleaningProgram> CleaningPrograms => Set<CleaningProgram>();
+
+    public DbSet<CleaningRound> CleaningRounds => Set<CleaningRound>();
+
+    public DbSet<CleaningConfirmation> CleaningConfirmations => Set<CleaningConfirmation>();
+
+    public DbSet<CleaningCheck> CleaningChecks => Set<CleaningCheck>();
+
+    public DbSet<CleaningFollowUp> CleaningFollowUps => Set<CleaningFollowUp>();
 
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
@@ -294,6 +305,11 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<FindingCorrection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FindingVerification>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FindingRule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<CleaningProgram>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<CleaningRound>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<CleaningConfirmation>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<CleaningCheck>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<CleaningFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);

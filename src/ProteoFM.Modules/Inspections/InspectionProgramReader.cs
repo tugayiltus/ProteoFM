@@ -9,18 +9,31 @@ namespace ProteoFM.Modules.Inspections;
 /// <summary>Shows a program to whoever plans work in its facility, and to the people who are responsible in it.</summary>
 public sealed class InspectionProgramReader(ProteoDbContext context, OrganizationAccess access, InspectionStops stops)
 {
+    /// <summary>By name. Programs of cleaning have a list of their own.</summary>
     public Task<Page<InspectionProgramItem>> ListAsync(
-        ActiveSession active, Guid? facilityId, PageRequest page, CancellationToken cancellationToken)
+        ActiveSession active, Guid? facilityId, PageRequest page, CancellationToken cancellationToken) =>
+        ListAsync(
+            active, facilityId,
+            rows => rows.Where(row => !context.CleaningPrograms.Any(cleaning => cleaning.ProgramId == row.Id)),
+            static (items, _) => Task.FromResult(items), page, cancellationToken);
+
+    /// <param name="narrow">Which kind of programs the list has.</param>
+    /// <param name="describe">Makes the items of the answer inside the same transaction, in the same order.</param>
+    internal Task<Page<TItem>> ListAsync<TItem>(
+        ActiveSession active, Guid? facilityId, Func<IQueryable<InspectionProgram>, IQueryable<InspectionProgram>> narrow,
+        Func<List<InspectionProgramItem>, CancellationToken, Task<List<TItem>>> describe, PageRequest page,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(page);
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
-            var rows = Visible(grants, active.UserId).AsNoTracking()
+            var rows = narrow(Visible(grants, active.UserId)).AsNoTracking()
                 .Where(row => facilityId == null || row.FacilityId == facilityId);
             var found = await rows.OrderBy(row => row.Name).ThenBy(row => row.Id).Skip(page.Offset).Take(page.Size)
                 .ToListAsync(token);
-            return new Page<InspectionProgramItem>(await ToItemsAsync(found, token), await rows.CountAsync(token));
+            return new Page<TItem>(
+                await describe(await ToItemsAsync(found, token), token), await rows.CountAsync(token));
         }, cancellationToken);
     }
 
