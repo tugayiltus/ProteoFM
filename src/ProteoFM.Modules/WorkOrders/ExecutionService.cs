@@ -68,8 +68,9 @@ public sealed class ExecutionService(
         {
             await fieldRules.RequireAsync(row, FieldStage.Start, active.UserId, solution: null, token);
             row.Status = WorkOrderStatus.InProgress;
-            row.RoundStartedAt ??= clock.GetUtcNow();
-            timer.Start(row, active.UserId);
+            var entry = timer.Start(row, active.UserId);
+            // The same moment, so that the round shows who has begun it.
+            row.RoundStartedAt ??= entry.StartedAt;
             events.Audit("work_order.started", WorkOrder.Subject, id, active.UserId);
         }, cancellationToken);
     }

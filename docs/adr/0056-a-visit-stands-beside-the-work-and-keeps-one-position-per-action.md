@@ -43,15 +43,20 @@ technician are personal data, and nobody may be forced to give a position away.
   is for somebody who was deactivated, has another role or cannot finish, and it is the way to give the work to
   somebody else.
 - When the work becomes sensitive or its person leaves the teams that handle it, the server ends the running visit in
-  the same transaction. The cause is stored in place of a reason, because the person must not read more.
+  the same transaction. The cause is stored in place of a reason, because the person must not read more. Whoever does
+  not see the work reads neither the reason nor the name of who ended the visit, also for the own visit. The own note
+  stays readable.
 - A visit never starts, holds, delivers, closes or approves work, and it does not touch the timer. Every end of
   a visit gives the booking back, so that another visit can be planned.
 - The photo, the service form and the signature of a visit are the files, the procedure and the signature of the work
   (ADR-0027, ADR-0042). The technician of the visit has the work, so they reach all three. A visit has no evidence of
   its own.
-- A visit is no way around a field rule (ADR-0046). When the start of the work asks for the place, the arrival asks
-  for the same proof until the work has begun. Photos and measurements are made after the arrival, so the start, the
-  steps and the hand-in ask for them as before. The position and the note of a visit never count as a proof.
+- A visit is no way around a field rule (ADR-0046). When the start of the work asks for the place, the arrival asks for
+  the same proof. Only the person who has begun the present round, or has proven the place in it, is not asked again
+  while the work is in progress. A start of somebody else, or of a round before a return or a reopening, does not
+  count. While such a visit waits, its person can prove the place of the start also in begun work. Photos and
+  measurements are made after the arrival, so the start, the steps and the hand-in ask for them as before. The position
+  and the note of a visit never count as a proof.
 
 ### Position
 
@@ -62,7 +67,8 @@ technician are personal data, and nobody may be forced to give a position away.
   says which positions were kept. Whoever reads a position gets its age too. No answer calls a position live, and
   nothing is followed between two actions.
 - The point of the fault and the position of a device are two fields of different records. One never fills the other.
-- A position is shown only to people who plan the site of the visit. Clearing personal data deletes it.
+- A position is shown only to people who plan the site of the visit. Clearing personal data deletes it and overwrites
+  the notes of the visits and the reasons why somebody else ended them.
 - The day is a list. Today it also has every visit of the site that has begun and not ended, whoever is there and
   whenever it was planned. A map needs a provider and is a connection point: the setting `FieldService:MapProvider`
   knows only `None` today, and the server does not start with another value.

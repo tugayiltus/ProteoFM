@@ -145,22 +145,35 @@ public sealed class FieldRuleGate(
 
     /// <summary>
     /// Refuses the arrival of a visit while the place that the start asks for is not proven. Pictures and measurements are
-    /// made after the arrival, so they wait for the start, the steps and the hand-in. Begun work has passed this already.
+    /// made after the arrival, so they wait for the start, the steps and the hand-in. Only the person who has begun this
+    /// round, or has proven the place in it, is not asked again. A start of somebody else or of an earlier round proves nothing.
     /// </summary>
     internal async Task RequireArrivalAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken)
     {
-        if (work.RoundStartedAt is not null)
+        var conditions = (await ConditionsOfAsync(work, cancellationToken))
+            .Where(condition => condition is { Stage: FieldStage.Start, Kind: FieldConditionKind.Place }).ToList();
+        var isBegun = IsBegun(work);
+        if (conditions.Count == 0 || (isBegun && await HasBegunRoundAsync(work, userId, cancellationToken)))
         {
             return;
         }
 
-        var conditions = (await ConditionsOfAsync(work, cancellationToken))
-            .Where(condition => condition is { Stage: FieldStage.Start, Kind: FieldConditionKind.Place }).ToList();
-        if (conditions.Count > 0)
-        {
-            ThrowIfAny(conditions, await FactsAsync(work, userId, solution: null, cancellationToken));
-        }
+        var facts = await FactsAsync(work, userId, solution: null, cancellationToken);
+        // In begun work a proof of this round does not get too old. Without a present time, no check has an age.
+        ThrowIfAny(conditions, isBegun ? facts with { Now = default } : facts);
     }
+
+    internal static bool IsBegun(WorkOrder work) => work.Status is WorkOrderStatus.InProgress or WorkOrderStatus.OnHold;
+
+    /// <summary>
+    /// The start that begins a round starts the timer at the same moment. A return and a reopening begin a round without a
+    /// timer, and a timer that goes on after a hold has another time.
+    /// </summary>
+    private Task<bool> HasBegunRoundAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken) =>
+        context.TimeEntries.AnyAsync(
+            row => row.WorkOrderId == work.Id && row.UserId == userId && row.Kind == TimeEntryKind.Timer
+                && row.StartedAt == work.RoundStartedAt,
+            cancellationToken);
 
     /// <summary>Refuses a step of an inspection. One that belongs to no work has no field rules.</summary>
     internal async Task RequireStepAsync(Guid? workOrderId, Guid userId, CancellationToken cancellationToken)

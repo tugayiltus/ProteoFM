@@ -1,5 +1,6 @@
 using System.Net;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -91,6 +92,69 @@ public sealed class VisitFieldRuleTests(DatabaseFixture database) : FieldService
         await ArriveAsync(visit);
     }
 
+    /// <summary>A handover does not stop begun work, so its state says nothing about the new person.</summary>
+    [Fact]
+    public async Task TheStartOfSomebodyElseProvesNothing()
+    {
+        await RuleAsync(PlaceAtTheStart());
+        var next = await SignInAsync("next", Role.Technician);
+        await AddShiftAsync("Second", Eight, Four, next.Member);
+        var work = await TakeCallAsync(Telephone);
+        var visit = await PlanVisitAsync(work);
+        await MeasureAsync(work, 0);
+        await ActAsync(Technician, work, "start");
+        var handed = await Planner.PostAsync($"bookings/{visit.Body.GetProperty("bookingId").GetGuid()}/handover", new
+        {
+            version = visit.Body.GetProperty("bookingVersion").GetInt32(),
+            membershipId = next.Member,
+            startsAt = At(Today, Noon),
+            reason = "End of the shift.",
+        });
+        Assert.True(handed.Status is HttpStatusCode.OK or HttpStatusCode.Created, $"handover: {handed.Status} {handed.Body}");
+        Assert.Equal("InProgress", TextOf(await ReadWorkAsync(work), "status"));
+
+        var own = visit with { Body = await next.Client.ReadAsync($"visits/{visit.Id}") };
+        Assert.Equal(Unmet("place_required"), (await TryArriveAsync(next.Client, own)).Refusal);
+        await MeasureAsync(work, 0, next.Client);
+        Api.Clock.Advance(TimeSpan.FromMinutes(16));
+        Assert.Equal(HttpStatusCode.OK, (await TryArriveAsync(next.Client, own)).Status);
+    }
+
+    /// <summary>A new round asks again, also when the timer of the same person has gone on in it.</summary>
+    [Theory]
+    [InlineData("return")]
+    [InlineData("reopen")]
+    public async Task AStartBeforeANewRoundProvesNothing(string step)
+    {
+        await RuleAsync(PlaceAtTheStart());
+        var work = await TakeCallAsync(Telephone);
+        await PlanVisitAsync(work);
+        await MeasureAsync(work, 0);
+        await ActAsync(Technician, work, "start");
+        Api.Clock.Advance(TimeSpan.FromMinutes(1));
+        await ActAsync(Technician, work, "submit", version => new { version, solution = "New seal." });
+        if (step == "reopen")
+        {
+            await ActAsync(Planner, work, "close");
+        }
+
+        Api.Clock.Advance(TimeSpan.FromMinutes(1));
+        await ActAsync(Planner, work, step, version => new { version, reason = "It leaks again." });
+        if (step == "return")
+        {
+            Api.Clock.Advance(TimeSpan.FromMinutes(1));
+            await ActAsync(Technician, work, "hold", version => new { version, reason = "Other", note = "Lunch." });
+            await ActAsync(Technician, work, "resume");
+            // Nobody is asked where they are while no visit waits.
+            Assert.Equal(WrongStatus, (await TryMeasureAsync(work, 0)).Refusal);
+        }
+
+        var visit = await PlanVisitAsync(work);
+        Assert.Equal(Unmet("place_required"), (await TryArriveAsync(Technician, visit)).Refusal);
+        await MeasureAsync(work, 0);
+        await ArriveAsync(visit);
+    }
+
     private static (HttpStatusCode, string) Unmet(string code) =>
         (HttpStatusCode.UnprocessableEntity, $"field_rule.{code}");
 
@@ -109,17 +173,20 @@ public sealed class VisitFieldRuleTests(DatabaseFixture database) : FieldService
     }
 
     /// <summary>Proves the place with a position in the north of the center.</summary>
-    private async Task MeasureAsync(Guid work, double meters)
+    private async Task MeasureAsync(Guid work, double meters, OrganizationClient? person = null)
     {
-        var sent = await Technician.PostAsync($"work-orders/{work}/field-conditions/{AtTheSite}/position", new
+        var sent = await TryMeasureAsync(work, meters, person);
+        Assert.True(sent.Status == HttpStatusCode.OK, $"position: {sent.Status} {sent.Body}");
+    }
+
+    private Task<Answer> TryMeasureAsync(Guid work, double meters, OrganizationClient? person = null) =>
+        (person ?? Technician).PostAsync($"work-orders/{work}/field-conditions/{AtTheSite}/position", new
         {
             latitude = Gate.Latitude + (meters / MetersOfADegree),
             longitude = Gate.Longitude,
             accuracyMeters = 10,
             measuredAt = Api.Clock.GetUtcNow(),
         });
-        Assert.True(sent.Status == HttpStatusCode.OK, $"position: {sent.Status} {sent.Body}");
-    }
 
     private async Task<Answer> StepAsync(Guid work, string step, Func<int, object> createBody) =>
         await Technician.PostAsync($"work-orders/{work}/{step}", createBody(await WorkVersionAsync(work)));
