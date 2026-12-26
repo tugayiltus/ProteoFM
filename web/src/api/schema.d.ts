@@ -11183,6 +11183,7 @@ export interface operations {
     ListMaintenancePlans: {
         parameters: {
             query?: {
+                search?: string;
                 facilityId?: string;
                 assetId?: string;
                 state?: components["schemas"]["MaintenancePlanState"];

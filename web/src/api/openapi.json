@@ -9790,6 +9790,13 @@
             }
           },
           {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "facilityId",
             "in": "query",
             "schema": {

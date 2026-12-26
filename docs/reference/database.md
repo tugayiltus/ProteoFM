@@ -1007,6 +1007,7 @@ API: read, add, change. Worker: read.
 | `warning_days` | integer | no | The work is made this many days before its target. |
 | `reason` | character varying(1000) | yes | Why the plan was changed. |
 | `published_at` | timestamp with time zone | yes |  |
+| `published_by` | uuid | yes | The work of this revision names this person. Set exactly together with the time. |
 | `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
 
