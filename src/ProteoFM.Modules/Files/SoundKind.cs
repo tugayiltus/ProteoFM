@@ -1,10 +1,12 @@
 using System.Buffers.Binary;
+using System.Text;
 
 namespace ProteoFM.Modules.Files;
 
 /// <summary>
 /// Finds out from its content what kind of sound a file is. It follows the parts of the file and decodes nothing. A
-/// container that also holds a picture, a film or anything else but sound is no sound.
+/// container with a track, a stream or a part that is not known to belong to a sound is refused. What stands inside the sound
+/// itself, in a tag or in a box without a track is not looked at (ADR-0036).
 /// </summary>
 public static class SoundKind
 {
@@ -12,6 +14,12 @@ public static class SoundKind
     private const int Mp3TagFooter = 10;
     private const byte Mp3HasFooter = 0x10;
     private const int Mp3FrameHead = 4;
+
+    private const int Mp3OldTag = 128;
+    private const int Mp3ApeTag = 32;
+    private const int Mp3ApeSize = 12;
+    private const int Mp3ApeFlags = 20;
+    private const uint Mp3ApeHasHead = 0x8000_0000;
 
     // Any two bytes can look like the start of a frame by chance. Frames that follow each other exactly do not.
     private const int Mp3LeastFrames = 3;
@@ -26,6 +34,15 @@ public static class SoundKind
 
     private const int WavStart = 12;
     private const int WavPartHead = 8;
+
+    // Whoever writes to a stream does not know the length yet, and leaves 0 or a number near the largest one.
+    private const uint WavOpenLength = 0x7FFF_F000;
+
+    private static readonly string[] WavParts =
+    [
+        "fmt ", "data", "fact", "LIST", "cue ", "smpl", "inst", "bext", "iXML", "id3 ", "ID3 ", "PEAK", "PAD ", "JUNK", "junk",
+        "FLLR",
+    ];
 
     // Kilobits per second of layer III, by the number in the head of the frame. The first line is for MPEG 1.
     private static ReadOnlySpan<short> Mp3Rates => [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
@@ -42,33 +59,52 @@ public static class SoundKind
         : IsMp3(sound) ? FileKinds.Mp3
         : null;
 
-    /// <summary>Each part is a name, a length and the content, filled up to an even length. The format comes before the sound.</summary>
+    /// <summary>
+    /// Each part is a name, a length and the content, filled up to an even length. Only known parts are allowed, and the
+    /// format comes before the sound. Some programs leave the filling byte of the last part out. A sound without a length
+    /// runs to the end of the file.
+    /// </summary>
     private static bool IsWav(ReadOnlySpan<byte> sound)
     {
-        if (sound.Length < WavStart || !sound[8..].StartsWith("WAVE"u8)
-            || BinaryPrimitives.ReadUInt32LittleEndian(sound[4..]) != sound.Length - WavPartHead)
+        if (sound.Length < WavStart || !sound[8..].StartsWith("WAVE"u8))
         {
             return false;
         }
 
+        var declared = BinaryPrimitives.ReadUInt32LittleEndian(sound[4..]);
+        var isStream = declared is 0 or >= WavOpenLength;
+        var length = sound.Length - WavPartHead;
         var hasFormat = false;
         var hasSound = false;
+        var isFilled = true;
         var rest = sound[WavStart..];
         while (rest.Length >= WavPartHead)
         {
-            long length = BinaryPrimitives.ReadUInt32LittleEndian(rest[4..]);
-            var whole = WavPartHead + length + (length % 2);
+            if (!WavParts.Contains(Encoding.ASCII.GetString(rest[..4])))
+            {
+                return false;
+            }
+
+            long part = BinaryPrimitives.ReadUInt32LittleEndian(rest[4..]);
+            var isSound = rest.StartsWith("data"u8);
+            if (isSound && (part >= WavOpenLength || (part == 0 && isStream)))
+            {
+                return hasFormat && (isStream || declared == length);
+            }
+
+            isFilled = part % 2 == 0 || WavPartHead + part < rest.Length;
+            var whole = WavPartHead + part + (isFilled ? part % 2 : 0);
             if (whole > rest.Length)
             {
                 return false;
             }
 
             hasFormat |= rest.StartsWith("fmt "u8);
-            hasSound |= hasFormat && rest.StartsWith("data"u8);
+            hasSound |= hasFormat && isSound;
             rest = rest[(int)whole..];
         }
 
-        return hasSound && rest.IsEmpty;
+        return hasSound && rest.IsEmpty && (isStream || declared == length || (!isFilled && declared == length + 1));
     }
 
     /// <summary>The file is a row of pages. The first page of each stream says what the stream is.</summary>
@@ -219,18 +255,56 @@ public static class SoundKind
             rest = rest[tag..];
         }
 
-        for (var frame = 0; frame < Mp3LeastFrames; frame++)
+        rest = WithoutLastTags(rest);
+        var frames = 0;
+        while (!rest.IsEmpty)
         {
             var length = Mp3FrameLength(rest);
-            if (length == 0 || length > rest.Length)
+            if (length == 0)
             {
                 return false;
             }
 
+            if (length > rest.Length)
+            {
+                // A recording that was broken off ends in the middle of a frame.
+                break;
+            }
+
             rest = rest[length..];
+            frames++;
         }
 
-        return true;
+        return frames >= Mp3LeastFrames;
+    }
+
+    /// <summary>Takes off the tags that can stand behind the last frame: ID3 of the first version, and APE.</summary>
+    private static ReadOnlySpan<byte> WithoutLastTags(ReadOnlySpan<byte> sound)
+    {
+        while (true)
+        {
+            if (sound.Length >= Mp3OldTag && sound[^Mp3OldTag..].StartsWith("TAG"u8))
+            {
+                sound = sound[..^Mp3OldTag];
+                continue;
+            }
+
+            if (sound.Length < Mp3ApeTag || !sound[^Mp3ApeTag..].StartsWith("APETAGEX"u8))
+            {
+                return sound;
+            }
+
+            // The tag names the length of its entries and its end. Its head comes on top of that, when it has one.
+            var end = sound[^Mp3ApeTag..];
+            long length = BinaryPrimitives.ReadUInt32LittleEndian(end[Mp3ApeSize..]);
+            length += (BinaryPrimitives.ReadUInt32LittleEndian(end[Mp3ApeFlags..]) & Mp3ApeHasHead) != 0 ? Mp3ApeTag : 0;
+            if (length < Mp3ApeTag || length > sound.Length)
+            {
+                return sound;
+            }
+
+            sound = sound[..^(int)length];
+        }
     }
 
     /// <summary>Returns 0 when no frame of layer III starts here.</summary>

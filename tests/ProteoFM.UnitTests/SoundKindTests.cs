@@ -8,6 +8,10 @@ public sealed class SoundKindTests
 {
     private const int Mp3FrameLength = 417;
 
+    // Where the length of the whole file and that of the second part stand.
+    private const int WavPlace = 4;
+    private const int WavDataPlace = 28;
+
     public static TheoryData<string, byte[]> Sounds => new()
     {
         { "audio/mpeg", Mp3(frames: 3) },
@@ -18,6 +22,16 @@ public sealed class SoundKindTests
         { "audio/ogg", OggPage(begins: true, "\u0001vorbis"u8) },
         { "audio/wav", Wav("fmt ", "data") },
         { "audio/wav", Wav("LIST", "fmt ", "data") },
+        { "audio/mpeg", [.. Mp3(frames: 3), .. Mp3OldTag()] },
+        { "audio/mpeg", [.. Mp3(frames: 3), .. ApeTag(hasHead: true), .. Mp3OldTag()] },
+        { "audio/mpeg", [.. Mp3(frames: 3), .. ApeTag(hasHead: false)] },
+        { "audio/mpeg", Mp3(frames: 4)[..^100] },
+        { "audio/wav", Wav("fmt ", "data", "id3 ") },
+        { "audio/wav", Wav("fmt ", "data")[..^1] },
+        { "audio/wav", WithLength(Wav("fmt ", "data")[..^1], WavPlace, 27) },
+        { "audio/wav", WithLength(WithLength(Wav("fmt ", "data"), WavPlace, uint.MaxValue), WavDataPlace, uint.MaxValue) },
+        { "audio/wav", WithLength(WithLength(Wav("fmt ", "data"), WavPlace, 0), WavDataPlace, 0) },
+        { "audio/wav", WithLength(WithLength(Wav("fmt ", "data"), WavPlace, 0x7FFF_F024), WavDataPlace, 0x7FFF_F000) },
     };
 
     public static TheoryData<string, byte[]> Others => new()
@@ -27,6 +41,10 @@ public sealed class SoundKindTests
         { "a program", [0x4D, 0x5A, .. new byte[100]] },
         { "too few frames", Mp3(frames: 2) },
         { "frames with a gap", [.. Mp3(frames: 2), 0, .. Mp3(frames: 2)] },
+        { "something behind the frames", [.. Mp3(frames: 5), .. "<html><script>alert(1)</script></html>"u8] },
+        { "something between the frames and the tag", [.. Mp3(frames: 5), .. "<html>"u8, .. Mp3OldTag()] },
+        { "an end tag that is longer than the file", [.. Mp3(frames: 3), .. WithLength(ApeTag(hasHead: false), 22, 5000)] },
+        { "too few frames with a cut one", Mp3(frames: 3)[..^1] },
         { "a tag without a sound", Mp3Tag(length: 200) },
         { "a tag that is longer than the file", [.. "ID3"u8, 3, 0, 0, 0x7F, 0x7F, 0x7F, 0x7F, .. Mp3(frames: 3)] },
         { "a film", Mp4("vide") },
@@ -41,6 +59,11 @@ public sealed class SoundKindTests
         { "no format", Wav("data") },
         { "the format behind the sound", Wav("data", "fmt ") },
         { "no sound", Wav("fmt ") },
+        { "an unknown part", Wav("fmt ", "data", "html") },
+        { "an unknown part before the sound", Wav("fmt ", "html", "data") },
+        { "a sound without a length and without a format", WithLength(WithLength(Wav("data"), WavPlace, 0), 16, 0) },
+        { "a length that is wrong", WithLength(Wav("fmt ", "data"), WavPlace, 1000) },
+        { "a sound that is longer than the file", WithLength(Wav("fmt ", "data"), WavDataPlace, 1000) },
         { "something behind the sound", [.. Wav("fmt ", "data"), .. "<html>"u8] },
         { "an image in the same container", [.. "RIFF"u8, 4, 0, 0, 0, .. "WEBP"u8] },
     };
@@ -85,6 +108,22 @@ public sealed class SoundKindTests
 
     private static byte[] Mp3Tag(int length) =>
         [.. "ID3"u8, 3, 0, 0, 0, 0, (byte)(length >> 7), (byte)(length & 0x7F), .. new byte[length]];
+
+    private static byte[] Mp3OldTag() => [.. "TAG"u8, .. new byte[125]];
+
+    /// <summary>One entry of ten bytes and the end of the tag, which names both together.</summary>
+    private static byte[] ApeTag(bool hasHead)
+    {
+        byte flag = hasHead ? (byte)0x80 : (byte)0;
+        byte[] Border(byte kind) => [.. "APETAGEX"u8, 0xD0, 7, 0, 0, 42, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, (byte)(flag | kind), .. new byte[8]];
+        return [.. hasHead ? Border(0x20) : [], .. new byte[10], .. Border(0)];
+    }
+
+    private static byte[] WithLength(byte[] sound, int place, uint length)
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(sound.AsSpan(place), length);
+        return sound;
+    }
 
     private static byte[] Mp4(params string[] tracks) =>
     [

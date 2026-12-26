@@ -265,6 +265,9 @@ public sealed class SubmissionTests(DatabaseFixture database, StorageFixture sto
         Assert.Equal(["nosniff"], opened.Headers.GetValues("X-Content-Type-Options"));
         Assert.True(opened.Headers.CacheControl?.NoStore);
         Assert.Equal(NotFound, (await technician.GetAsync($"files/{sound.Id}/thumbnail")).Refusal);
+        var named = await UploadAsync(technician, id, "application/ogg", TestImages.Sound);
+        Assert.Equal((HttpStatusCode.Created, "audio/ogg"), (named.Status, named.Body.GetProperty("contentType").GetString()));
+        Assert.Equal(wrongType, (await UploadAsync(technician, id, "application/ogg", "<html>"u8.ToArray())).Refusal);
         Assert.Equal(wrongType, (await UploadAsync(technician, id, "audio/ogg", "<html>"u8.ToArray())).Refusal);
         Assert.Equal(wrongType, (await UploadAsync(technician, id, "video/ogg", TestImages.Sound)).Refusal);
         Assert.Equal(wrongType, (await UploadAsync(technician, id, "application/pdf", TestImages.Sound)).Refusal);
