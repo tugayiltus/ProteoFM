@@ -3,7 +3,6 @@ import { HStack } from '@astryxdesign/core/Stack';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
-import { choiceOfDevice } from '../../i18n';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useForm, type Form } from '../../shell/useForm';
@@ -13,13 +12,13 @@ type PhoneForm = Pick<Form<'phone' | 'phoneCode'>, 'field' | 'reset' | 'set' | '
 
 /** A number that a guest may add to the request, with the code that proves it. */
 export function GuestPhone({ code, form }: { code: string; form: PhoneForm }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // The number is sent for its code before the request itself, so it has errors of its own.
   const asking = useForm({
     initial: { phone: '' },
     required: ['phone'],
     submit: ({ phone }) => unwrap(api.POST('/api/v1/join/phone-code', {
-      body: { code, phone: phone.trim(), language: choiceOfDevice() ?? undefined },
+      body: { code, phone: phone.trim(), language: i18n.language },
     })),
   });
   const change = (phone: string) => {
