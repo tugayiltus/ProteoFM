@@ -2,7 +2,7 @@
 // Run by tools/test.sh parts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collectionsIn, faults, gateFaults, split } from './test-parts.mjs';
+import { browserFaults, collectionsIn, faults, gateFaults, split } from './test-parts.mjs';
 
 const COLLECTIONS = ['', '', 'RunsAlone', 'SendsMail'];
 const classes = Array.from({ length: 40 }, (_, index) => ({
@@ -68,6 +68,21 @@ test('a part of the gate that the workflow does not start is a fault', () => {
   assert.deepEqual(gateFaults(gate, workflow(...started, 'clean-install')), []);
   assert.deepEqual(gateFaults(gate, workflow(...started)), ['the workflow does not start clean-install']);
   assert.deepEqual(gateFaults('', workflow(...started)), ['tools/verify.sh names no parts']);
+});
+
+test('browsers in other parts than those that open one are a fault', () => {
+  const gate = 'if wants pages; then\n  run_together browser "tools/test.sh browser"\nfi\n'
+    + 'if wants deployment; then\n  run_together deployment "env SKIP_BUILD=0 tools/test-deployment.sh"\nfi\n'
+    + 'if wants recovery; then\n  if wants deployment; then ready=1; else ready=0; fi\n'
+    + '  run_together recovery "tools/test-recovery.sh"\nfi\n';
+  const scripts = { 'test-deployment.sh': 'npm exec -- playwright test --config live', 'test-recovery.sh': 'curl' };
+  const step = (...parts) => '      - name: Install the browsers\n'
+    + `        if: ${parts.map((part) => `matrix.part == '${part}'`).join(' || ')}\n        run: |\n`;
+  assert.deepEqual(browserFaults(gate, step('pages', 'deployment'), scripts), []);
+  for (const other of [step('pages'), step('pages', 'deployment', 'recovery'), '']) {
+    assert.equal(browserFaults(gate, other, scripts).length, 1, other);
+  }
+  assert.equal(browserFaults('', '', scripts).length, 1);
 });
 
 test('the collection is read from the source', () => {
