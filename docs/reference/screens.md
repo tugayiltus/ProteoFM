@@ -404,6 +404,51 @@ connection shows.
 - **Refused:** a name in use, and deactivating the type that every request starts with.
 - **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
 
+## `/procedures`
+
+- **Who:** `ManageCategories` for the whole organization reads and writes. `ManageWorkOrders` at any place reads, and sees only
+  what is published. The navigation shows the page to both.
+- **Use:** the procedures of the organization by title, code, sector, sub sector, kind of equipment, kind of work and state
+  (draft, published, archived). The code tells two procedures with the same title apart. The menu of a row edits, copies,
+  archives and brings back.
+- **Copy:** a copy is a draft of its own. It takes the steps and questions, never answers, files or people of earlier work.
+- **Refused:** a code in use, and a change of an archived procedure.
+- **Tests:** `procedures.test.tsx`, `procedures.spec.ts`, `screens.spec.ts`.
+
+## `/procedures/:id`
+
+- **Who:** as in the list. Whoever only reads sees the details and the versions, without the draft.
+- **Use:** the details, the faults of the draft, and every published version with its number and time. Each version can be tried
+  out and copied.
+- **Publishing:** asks once and says that a version can no longer be changed. A draft with faults cannot be published.
+- **Tests:** `procedures.test.tsx`, `procedures.spec.ts`.
+
+## `/procedures/:id/edit`
+
+- **Who:** `ManageCategories` for the whole organization. An archived procedure has to be brought back first.
+- **Use:** sections and fields of every kind, their instructions, conditions, limits, expected range and stage. A handle sorts
+  sections, fields and options by dragging, and by keyboard: Space or Enter starts, the arrow keys move, Escape ends. A screen
+  reader hears each step. A field gets into another section through its own form.
+- **Faults:** they come from the check of the server at the last save. They stand at their field and in a list that leads there.
+- **Conflict:** when somebody else has saved the draft, the page shows what is different. Nothing is overwritten before the
+  person decides, and nothing typed is lost.
+- **Not offered:** the picture as a field, because it cannot be published yet.
+- **Tests:** `procedureEditor.test.tsx`, `procedureDraft.test.ts`, `procedures.spec.ts`.
+
+## `/procedures/:id/preview`
+
+- **Who:** the draft with `ManageCategories` for the whole organization, a version (`?version=2`) for everybody who reads it.
+- **Use:** the form in one narrow column, as on a phone. The server evaluates every answer: what is shown, what is required and
+  what is wrong. No work, no notification and no file is made.
+- **Refused:** a draft with faults. The page leads to the editor.
+- **Tests:** `procedurePreview.test.tsx`, `procedures.spec.ts`.
+
+## `/forms`
+
+- **Who:** as `/procedures`.
+- **Use:** the published procedures that are in use, to try them out. It shows the same data as `/procedures`.
+- **Tests:** `procedures.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/templates`
 
 - **Who:** the navigation shows it with `ManageCategories`. Whoever plans work reads the active ones in the form.

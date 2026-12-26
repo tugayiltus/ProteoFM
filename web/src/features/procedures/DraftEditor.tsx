@@ -1,0 +1,127 @@
+import { Button } from '@astryxdesign/core/Button';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Grid } from '@astryxdesign/core/Grid';
+import { Link } from '@astryxdesign/core/Link';
+import { VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { Done } from '../../shell/Done';
+import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { Unconfirmed } from '../../shell/Unconfirmed';
+import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { ConflictDialog } from './ConflictDialog';
+import { FaultList } from './FaultList';
+import { FieldPanel } from './FieldPanel';
+import { SectionList } from './SectionList';
+import { SectionPanel } from './SectionPanel';
+import { StepDialog } from './StepDialog';
+import { changeField, changeSection, type Definition } from './definition';
+import { previewAddress, procedureAddress, type ProcedureDraft, type ProcedureItem } from './procedures';
+import { useDraftEditor } from './useDraftEditor';
+
+/** The narrowest column of the editor, in pixels. On a phone the field stands below the list. */
+const COLUMN_WIDTH = 320;
+
+/** What is open in the editor. The number grows with every choice, so that the same place can take the focus again. */
+interface Place { sectionId: string | null; fieldId: string | null; visit: number }
+
+const placeOf = ({ sections }: Definition, { sectionId, fieldId }: Place) => {
+  const section = sections.find(({ id, fields }) => (fieldId ? fields.some((field) => field.id === fieldId) : id === sectionId))
+    ?? sections.find(({ id }) => id === sectionId) ?? sections[0];
+  return { section, field: section?.fields.find(({ id }) => id === fieldId) };
+};
+
+export function DraftEditor({ procedure, draft }: { procedure: ProcedureItem; draft: ProcedureDraft }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const editor = useDraftEditor(procedure.id, draft);
+  const { definition, saved, change, isUnsaved } = editor;
+  const [place, setPlace] = useState<Place>({ sectionId: null, fieldId: null, visit: 0 });
+  // Counts the questions, so that publishing can be asked for again after a refusal. Zero means that nobody asks.
+  const [publishing, setPublishing] = useState(0);
+  const { section, field } = placeOf(definition, place);
+  const go = (sectionId: string | null, fieldId: string | null) => setPlace(({ visit }) => ({ sectionId, fieldId, visit: visit + 1 }));
+  const canPublish = !isUnsaved && !editor.isSaving && saved.faults.length === 0;
+  return (
+    <Page
+      title={t('procedures.editTitle', { name: procedure.title })}
+      actions={(
+        <>
+          <Button label={t('common.save')} variant="primary" isDisabled={!isUnsaved} isLoading={editor.isSaving} onClick={editor.save} />
+          <Button label={t('procedures.step.publish.action')} isDisabled={!canPublish} onClick={() => setPublishing((last) => last + 1)} />
+          <Link href={procedureAddress(procedure.id)}>{t('procedures.toProcedure')}</Link>
+        </>
+      )}
+    >
+      <UnsavedChanges isUnsaved={isUnsaved && !editor.isSaving} />
+      <ProblemBanner error={editor.error} />
+      <Unconfirmed error={editor.error} />
+      {editor.isSaved && <Done text={t('procedures.draftSaved')} />}
+      {publishing > 0 && (
+        <StepDialog
+          key={publishing}
+          step="publish"
+          procedure={{ id: procedure.id, title: procedure.title, version: saved.version }}
+          onDone={() => void navigate(procedureAddress(procedure.id))}
+          onClose={() => setPublishing(0)}
+        />
+      )}
+      {editor.conflict && (
+        <ConflictDialog
+          differences={editor.conflict.differences}
+          isSaving={editor.isSaving}
+          error={editor.error}
+          onOverwrite={editor.overwrite}
+          onTakeTheirs={editor.takeTheirs}
+          onClose={editor.keepEditing}
+        />
+      )}
+      <Text type="supporting" color="secondary">
+        {isUnsaved ? t('procedures.saveFirst') : t('procedures.editorHelp')}
+      </Text>
+      {!isUnsaved && saved.faults.length === 0 && <Link href={previewAddress(procedure.id)}>{t('procedures.previewDraft')}</Link>}
+      <FaultList definition={definition} faults={saved.faults} isUnsaved={isUnsaved} onChoose={go} />
+      <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
+        <VStack gap={6}>
+          <SectionList definition={definition} chosen={section?.id ?? null} faults={saved.faults} onChange={change} onChoose={(id) => go(id, null)} />
+          {section && (
+            <SectionPanel
+              key={section.id}
+              section={section}
+              definition={definition}
+              chosen={field?.id ?? null}
+              faults={saved.faults}
+              visit={place.fieldId ? 0 : place.visit}
+              onChange={(next) => change(changeSection(definition, next))}
+              onChoose={(id) => go(section.id, id)}
+              onRemove={() => {
+                change({ ...definition, sections: definition.sections.filter(({ id }) => id !== section.id) });
+                go(null, null);
+              }}
+            />
+          )}
+        </VStack>
+        {section && field && (
+          <FieldPanel
+            key={field.id}
+            field={field}
+            section={section}
+            definition={definition}
+            faults={saved.faults.filter(({ fieldId }) => fieldId === field.id)}
+            visit={place.visit}
+            onChange={(next) => change(changeField(definition, next, section.id))}
+            onMove={(sectionId) => change(changeField(definition, field, sectionId))}
+            onRemove={() => {
+              change(changeSection(definition, { ...section, fields: section.fields.filter(({ id }) => id !== field.id) }));
+              go(section.id, null);
+            }}
+          />
+        )}
+        {section && !field && <EmptyState title={t(section.fields.length > 0 ? 'procedures.chooseField' : 'procedures.noFields')} />}
+      </Grid>
+    </Page>
+  );
+}

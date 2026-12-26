@@ -1,0 +1,48 @@
+import { createReorderable } from '@astryxdesign/core';
+import { Button } from '@astryxdesign/core/Button';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { useTranslation } from 'react-i18next';
+import { MAX_OPTIONS, move, newOption, replace, type ChoiceOption } from './definition';
+
+/** The options of a choice. The upper part writes them, the list below it sorts them. */
+export function OptionsEditor({ options, onChange }: { options: ChoiceOption[]; onChange: (options: ChoiceOption[]) => void }) {
+  const { t } = useTranslation();
+  const reorderable = createReorderable({ onReorder: ({ key, to }) => onChange(move(options, key, to)) });
+  return (
+    <VStack gap={3} role="group" aria-label={t('procedures.part.options')}>
+      {options.map((option, index) => (
+        <HStack key={option.id} gap={2} vAlign="end">
+          <TextInput
+            label={t('procedures.option', { number: index + 1 })}
+            value={option.label}
+            onChange={(label) => onChange(replace(options, { ...option, label }))}
+            isRequired
+          />
+          <Button
+            label={t('procedures.removeOption', { name: option.label.trim() || index + 1 })}
+            variant="ghost"
+            onClick={() => onChange(options.filter(({ id }) => id !== option.id))}
+          >
+            {t('common.remove')}
+          </Button>
+        </HStack>
+      ))}
+      <HStack>
+        <Button label={t('procedures.addOption')} isDisabled={options.length >= MAX_OPTIONS} onClick={() => onChange([...options, newOption()])} />
+      </HStack>
+      {options.length > 1 && (
+        <>
+          <Text type="label">{t('procedures.optionOrder')}</Text>
+          <List aria-label={t('procedures.optionOrder')} density="compact" reorderable={reorderable}>
+            {options.map((option, index) => (
+              <ListItem key={option.id} itemKey={option.id} label={option.label.trim() || t('procedures.option', { number: index + 1 })} />
+            ))}
+          </List>
+        </>
+      )}
+    </VStack>
+  );
+}
