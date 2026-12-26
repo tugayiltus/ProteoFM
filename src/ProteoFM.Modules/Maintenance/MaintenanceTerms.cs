@@ -19,13 +19,14 @@ namespace ProteoFM.Modules.Maintenance;
 /// <param name="Months">The months of the season, 1 to 12. Empty means the whole year.</param>
 /// <param name="SkippedDays">At most 100 days that are left out.</param>
 /// <param name="WarningDays">0 to 90. The work is made this many days before its target, at most one distance.</param>
+/// <param name="ProcedureId">A procedure that is not archived and has a published version.</param>
 public sealed record MaintenanceTerms(
     string Title, string Description, [property: JsonRequired] Guid WorkTypeId, [property: JsonRequired] Guid CategoryId,
     [property: JsonRequired] WorkPriority Priority, [property: JsonRequired] int EstimateMinutes, Guid? AssigneeId,
     Guid? TeamId, Guid? DepartmentId, [property: JsonRequired] RecurrenceUnit Unit, [property: JsonRequired] int Every,
     [property: JsonRequired] DateOnly StartsOn, DateOnly? EndsOn, [property: JsonRequired] int LocalMinute,
     string TimeZone, IReadOnlyList<int> Months, IReadOnlyList<DateOnly> SkippedDays,
-    [property: JsonRequired] int WarningDays)
+    [property: JsonRequired] int WarningDays, Guid? ProcedureId = null)
 {
     private const int LongestWarning = 90;
     private const int MostSkippedDays = 100;
@@ -37,7 +38,7 @@ public sealed record MaintenanceTerms(
     internal static MaintenanceTerms Of(MaintenancePlanRevision row) => new(
         row.Title, row.Description, row.WorkTypeId, row.CategoryId, row.Priority, row.EstimateMinutes, row.AssigneeId,
         row.TeamId, row.DepartmentId, row.Unit, row.Every, row.StartsOn, row.EndsOn, row.LocalMinute, row.TimeZone,
-        row.Months, row.SkippedDays, row.WarningDays);
+        row.Months, row.SkippedDays, row.WarningDays, row.ProcedureId);
 
     internal void WriteTo(MaintenancePlanRevision row)
     {
@@ -59,6 +60,7 @@ public sealed record MaintenanceTerms(
         row.Months = [.. Months.Distinct().Order()];
         row.SkippedDays = [.. SkippedDays.Distinct().Order()];
         row.WarningDays = WarningDays;
+        row.ProcedureId = ProcedureId;
     }
 
     /// <summary>Whether the periods stay the same.</summary>

@@ -78,7 +78,8 @@ public sealed class MaintenanceReader(
         var asset = (await names.ReadAssetsAsync([plan.AssetId], cancellationToken))[plan.AssetId];
         var revisions = rows.ConvertAll(row => new MaintenanceRevisionDetails(
             row.Number, MaintenanceTerms.Of(row), labels.Categories[row.CategoryId], labels.WorkTypes[row.WorkTypeId],
-            labels.MaintainerOf(row), row.Reason, row.PublishedAt, users.GetValueOrDefault(row.CreatedBy), row.CreatedAt));
+            labels.MaintainerOf(row), labels.ProcedureOf(row), row.Reason, row.PublishedAt,
+            users.GetValueOrDefault(row.CreatedBy), row.CreatedAt));
         var shown = ShownOf(rows);
         return new MaintenancePlanDetails(
             plan.Id, plan.Version, asset.Reference, asset.FacilityId, StateOf(plan, shown), NextDueOf(plan, shown),

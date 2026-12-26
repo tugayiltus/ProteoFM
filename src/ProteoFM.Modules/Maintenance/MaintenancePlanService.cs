@@ -347,6 +347,13 @@ public sealed class MaintenancePlanService(
             throw WorkOrderRefusals.WrongTarget("workTypeId");
         }
 
+        if (terms.ProcedureId is { } procedureId && !await context.Procedures.AnyAsync(
+            row => row.Id == procedureId && row.IsActive
+                && context.PublishedProcedures.Any(version => version.ProcedureId == row.Id), cancellationToken))
+        {
+            throw WorkOrderRefusals.WrongTarget("procedureId");
+        }
+
         await assignments.RequireAsync(terms.Maintainer, facilityId, cancellationToken);
     }
 }
