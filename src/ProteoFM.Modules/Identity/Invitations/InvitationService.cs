@@ -282,7 +282,8 @@ public sealed class InvitationService(
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             var pattern = SearchPattern.Containing(filter.Search);
-            rows = rows.Where(row => EF.Functions.ILike(row.Email!, pattern, SearchPattern.Escape)
+            rows = rows.Where(row =>
+                EF.Functions.ILike(row.Email!.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape)
                 || EF.Functions.ILike(row.Phone!, pattern, SearchPattern.Escape));
         }
 

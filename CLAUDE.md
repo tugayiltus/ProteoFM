@@ -30,6 +30,7 @@ Open-source, multi-tenant facility management: requests, work orders, maintenanc
 | Tests | `tools/test.sh unit`, `names`, `parts`, `integration [<part>]`, `ldap`, `web`, `browser`, `only <TestClass>` |
 | Everything, with a fresh installation | `tools/verify.sh` |
 | Only the installation test | `tools/test-deployment.sh` |
+| Backup, restore, their rehearsal | `tools/backup.sh`, `tools/restore.sh`, `tools/test-recovery.sh` (GitHub only) |
 | Local server, demo data | `tools/server.sh start`, `tools/server.sh demo` |
 | New migration | `tools/add-migration.sh <Name>` |
 | Rewrite contract and client types | `tools/api-types.sh` |

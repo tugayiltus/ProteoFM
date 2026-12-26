@@ -36,4 +36,5 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0030](0030-encrypted-keys-and-checks-before-the-start.md) | Encrypted keys, and checks before the start | accepted | 2026-12-26 |
 | [0031](0031-images-in-a-container-of-their-own.md) | Images are decoded in a container of their own | accepted | 2026-12-26 |
 | [0032](0032-one-language-for-each-person.md) | One language for each person, chosen in one order everywhere | accepted | 2026-12-26 |
+| [0033](0033-encrypted-signed-backups-and-an-isolated-restore.md) | Encrypted, signed backups and an isolated restore | accepted | 2026-12-26 |
 | [0034](0034-phone-numbers-and-text-messages.md) | A phone number is confirmed by a code, and an invitation by phone still ends at an email address | accepted | 2026-12-26 |

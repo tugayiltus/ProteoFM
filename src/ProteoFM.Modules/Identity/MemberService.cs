@@ -133,8 +133,8 @@ public sealed class MemberService(
         {
             var pattern = SearchPattern.Containing(filter.Search);
             rows = rows.Where(row =>
-                EF.Functions.ILike(row.Profile.DisplayName, pattern, SearchPattern.Escape)
-                || EF.Functions.ILike(row.Profile.Email!, pattern, SearchPattern.Escape));
+                EF.Functions.ILike(row.Profile.DisplayName.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape)
+                || EF.Functions.ILike(row.Profile.Email!.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
         }
 
         if (filter.Role is not null || filter.FacilityId is not null)

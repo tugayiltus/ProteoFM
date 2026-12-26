@@ -247,6 +247,23 @@ public sealed class WorkOrderTests(DatabaseFixture database) : IAsyncLifetime
         Assert.All(history, row => Assert.False(string.IsNullOrEmpty(row.GetProperty("actorName").GetString())));
     }
 
+    [Theory]
+    [InlineData("ışık")]
+    [InlineData("IŞIK")]
+    [InlineData("işik")]
+    [InlineData("İŞİK")]
+    public async Task ASearchFindsTurkishTextInCapitalsAndSmallLetters(string search)
+    {
+        var small = await CreateAsync(new Work("Koridorda ışık yanmıyor"));
+        var capital = await CreateAsync(new Work("KORİDORDA IŞIK YANMIYOR"));
+        await CreateAsync(new Work("Koridorda isik yok"));
+        await admin.AddFacilityAsync("IŞIK HAN");
+
+        await AssertFindsAsync($"search={Uri.EscapeDataString(search)}", capital, small);
+        var places = await admin.ReadAsync($"locations?search={Uri.EscapeDataString(search)}");
+        Assert.Equal(1, places.GetProperty("total").GetInt32());
+    }
+
     [Fact]
     public async Task EveryFilterFindsItsWork()
     {

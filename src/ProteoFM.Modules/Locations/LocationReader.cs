@@ -132,8 +132,8 @@ public sealed class LocationReader(ProteoDbContext context, OrganizationAccess a
         {
             var pattern = SearchPattern.Containing(filter.Search);
             rows = rows.Where(row =>
-                EF.Functions.ILike(row.Name, pattern, SearchPattern.Escape)
-                || EF.Functions.ILike(row.Code, pattern, SearchPattern.Escape));
+                EF.Functions.ILike(row.Name.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape)
+                || EF.Functions.ILike(row.Code.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
         }
 
         return rows.Where(row =>

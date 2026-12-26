@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.Federation;
 
@@ -21,7 +22,8 @@ public sealed class FederationOptions
 /// Organization administrators type the addresses of their providers. Without this list they could make the
 /// server call anything inside its own network.
 /// </summary>
-public sealed class ApprovedDestinations(IOptions<FederationOptions> options)
+public sealed class ApprovedDestinations(
+    IOptions<FederationOptions> options, IOptions<OutboundOptions> outbound)
 {
     /// <summary>The HTTP client for all requests to identity providers.</summary>
     public const string HttpClientName = "identity-providers";
@@ -31,7 +33,7 @@ public sealed class ApprovedDestinations(IOptions<FederationOptions> options)
         .Select(entry => entry.Contains(':', StringComparison.Ordinal) ? entry : $"{entry}:{HttpsPort}")
         .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-    public bool Allows(string host, int port) => hosts.Contains($"{host}:{port}");
+    public bool Allows(string host, int port) => !outbound.Value.Paused && hosts.Contains($"{host}:{port}");
 
     public bool Allows(Uri? address) => IsWebAddress(address) && Allows(address!.IdnHost, address.Port);
 

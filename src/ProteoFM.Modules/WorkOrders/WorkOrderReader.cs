@@ -347,8 +347,8 @@ public sealed class WorkOrderReader(
         var search = text.Trim();
         var pattern = SearchPattern.Containing(search);
         var (year, sequence) = ReadNumber(search);
-        return rows.Where(row => EF.Functions.ILike(row.Title, pattern, SearchPattern.Escape)
-            || EF.Functions.ILike(row.Description, pattern, SearchPattern.Escape)
+        return rows.Where(row => EF.Functions.ILike(row.Title.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape)
+            || EF.Functions.ILike(row.Description.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape)
             || (row.Year == year && row.Sequence == sequence));
     }
 

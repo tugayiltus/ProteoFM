@@ -1,10 +1,13 @@
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.Modules;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 
@@ -21,14 +24,18 @@ public static class MigratorCli
         """
         Usage:
           migrate
+          migrations
           create-tenant --slug <slug> --name <name> --facility-code <code> --facility-name <name>
                         --admin-email <address> --admin-name <name> [--locale <code>] [--time-zone <id>]
           end-sessions --slug <slug> | --all
+          invalidate-links --slug <slug> | --all
           verify-domain --slug <slug> --domain <domain>
           dead-letters --slug <slug> | --all
           retry-dead-letters --slug <slug> | --all
+          set-aside-mail --slug <slug> | --all
 
         create-tenant reads the administrator password from standard input.
+        migrations lists the migrations this version knows. It needs no database.
         """;
 
     public static async Task<int> RunAsync(
@@ -38,6 +45,18 @@ public static class MigratorCli
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(output);
+        if (args is ["migrations"])
+        {
+            foreach (var id in typeof(MigratorCli).Assembly.GetTypes()
+                .Select(type => type.GetCustomAttribute<MigrationAttribute>()?.Id)
+                .OfType<string>().Order(StringComparer.Ordinal))
+            {
+                await output.WriteLineAsync(id);
+            }
+
+            return Success;
+        }
+
         await using var services = new ServiceCollection()
             .AddSingleton(configuration)
             .AddLogging()
@@ -56,7 +75,8 @@ public static class MigratorCli
                 return await CreateTenantAsync(
                     scope.ServiceProvider.GetRequiredService<TenantBootstrapper>(), request, input, output,
                     cancellationToken);
-            case "end-sessions" or "dead-letters" or "retry-dead-letters" when args is [_, "--slug", _] or [_, "--all"]:
+            case "end-sessions" or "invalidate-links" or "dead-letters" or "retry-dead-letters" or "set-aside-mail"
+                when args is [_, "--slug", _] or [_, "--all"]:
                 return await RunForTenantsAsync(
                     args[0], scope.ServiceProvider, args.ElementAtOrDefault(2), output, cancellationToken);
             case "verify-domain" when args is [_, "--slug", var slug, "--domain", var domain]:
@@ -129,6 +149,13 @@ public static class MigratorCli
                     count += await services.GetRequiredService<SessionTerminator>()
                         .EndAllAsync(tenant.Id, cancellationToken);
                     break;
+                case "invalidate-links":
+                    count += await services.GetRequiredService<LinkInvalidator>()
+                        .InvalidateAllAsync(tenant.Id, cancellationToken);
+                    break;
+                case "set-aside-mail":
+                    count += await deadLetters.SetAsideAsync(tenant.Id, OutboundEvents.Types, cancellationToken);
+                    break;
                 case "retry-dead-letters":
                     count += await deadLetters.RetryAllAsync(tenant.Id, cancellationToken);
                     break;
@@ -142,6 +169,11 @@ public static class MigratorCli
 
                     break;
             }
+        }
+
+        if (command == "invalidate-links" && slug is null)
+        {
+            await services.GetRequiredService<LinkInvalidator>().ForgetRegistrationsAsync(cancellationToken);
         }
 
         await output.WriteLineAsync($"{command}: {count} in {tenants.Count} organizations.");

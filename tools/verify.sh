@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The merge gate: one build, then every independent check at the same time, then the tests of the pages, and
-# a complete installation in containers last.
-# Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment]...
+# a complete installation in containers and the rehearsal of backup and restore last.
+# Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment|recovery]...
 # Without a part it runs everything. GitHub runs each part on its own machine at the same time, and there the integration
 # tests are split into the numbered parts of tools/test-parts.mjs.
 # Logs and exit codes stay in artifacts/checks. tools/dashboard.sh shows them.
@@ -9,12 +9,12 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 parts=("$@")
-if ((${#parts[@]} == 0)); then parts=(code integration pages deployment); fi
+if ((${#parts[@]} == 0)); then parts=(code integration pages deployment recovery); fi
 for part in "${parts[@]}"; do
   case "$part" in
-    code | integration | integration-[1-9] | pages | deployment) ;;
+    code | integration | integration-[1-9] | pages | deployment | recovery) ;;
     *)
-      echo "Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment]..." >&2
+      echo "Usage: tools/verify.sh [code|integration|integration-<number>|pages|deployment|recovery]..." >&2
       exit 2
       ;;
   esac
@@ -93,6 +93,11 @@ if wants pages; then
 fi
 if wants deployment; then
   run_together deployment "env SKIP_BUILD=0 tools/test-deployment.sh"
+fi
+# Nothing goes live while a backup cannot be restored. The images of the installation test are the same.
+if wants recovery; then
+  if wants deployment; then images_ready=1; else images_ready=0; fi
+  run_together recovery "env SKIP_BUILD=$images_ready tools/test-recovery.sh"
 fi
 # The builds and the containers above leave empty space in the disk of Docker. It says nothing about the code, so a
 # failure here is only told.
