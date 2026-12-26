@@ -56,7 +56,11 @@ public sealed class WorkLabelTests(DatabaseFixture database) : FindingTestBase(d
         await CreateWorkAsync();
         var template = await Admin.PostAsync("work-order-templates", new
         {
-            name = "Pump", title = "Pump", description = "Look at it.", workTypeId = WorkType, priority = "Low",
+            name = "Pump",
+            title = "Pump",
+            description = "Look at it.",
+            workTypeId = WorkType,
+            priority = "Low",
         });
         Assert.Equal(HttpStatusCode.Created, template.Status);
         var created = await Admin.PostAsync("work-orders", Body(WorkType, template.Id));

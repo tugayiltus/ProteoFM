@@ -181,7 +181,11 @@ public sealed class WorkOverviewTests(DatabaseFixture database) : WorkOrderTestB
     {
         var asset = await Admin.PostAsync("assets", new
         {
-            code, name = code, categoryId, facilityId = Organization.FacilityId, criticality,
+            code,
+            name = code,
+            categoryId,
+            facilityId = Organization.FacilityId,
+            criticality,
         });
         Assert.Equal(HttpStatusCode.Created, asset.Status);
         return asset.Id;
