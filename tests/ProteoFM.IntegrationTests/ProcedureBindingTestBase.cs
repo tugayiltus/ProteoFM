@@ -45,7 +45,22 @@ public abstract class ProcedureBindingTestBase(DatabaseFixture database) : WorkO
         return created.Id;
     }
 
-    protected async Task PublishAsync(Guid procedure, string label)
+    /// <summary>A procedure whose first version has the given fields in one section.</summary>
+    protected async Task<Guid> PublishedWithAsync(params object[] fields)
+    {
+        var code = $"P-{Guid.NewGuid():N}"[..12];
+        var created = await Admin.PostAsync("procedures", new { code, title = "Check the pump" });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        await PublishFieldsAsync(created.Id, fields);
+        return created.Id;
+    }
+
+    protected Task PublishAsync(Guid procedure, string label) => PublishFieldsAsync(
+        procedure,
+        new { type = "yesNo", id = Seal, phase = "Work", label, isRequired = true },
+        new { type = "yesNo", id = Noise, phase = "Work", label = "Is it quiet?" });
+
+    protected async Task PublishFieldsAsync(Guid procedure, params object[] fields)
     {
         var path = $"procedures/{procedure}";
         var saved = await Admin.PutAsync($"{path}/draft", new
@@ -55,16 +70,7 @@ public abstract class ProcedureBindingTestBase(DatabaseFixture database) : WorkO
             {
                 sections = new[]
                 {
-                    new
-                    {
-                        id = new Guid("00000200-0000-0000-0000-000000000009"),
-                        title = "Pump",
-                        fields = new object[]
-                        {
-                            new { type = "yesNo", id = Seal, phase = "Work", label, isRequired = true },
-                            new { type = "yesNo", id = Noise, phase = "Work", label = "Is it quiet?" },
-                        },
-                    },
+                    new { id = new Guid("00000200-0000-0000-0000-000000000009"), title = "Pump", fields },
                 },
             },
         });

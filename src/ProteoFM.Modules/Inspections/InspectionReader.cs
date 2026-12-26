@@ -1,0 +1,245 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Modules.Inspections;
+
+/// <summary>Reads inspections. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
+public sealed class InspectionReader(
+    ProteoDbContext context, OrganizationAccess access, WorkMeasures measures, LocationReader locations,
+    PersonDirectory people, InspectionForms forms, TimeProvider clock)
+{
+    public Task<InspectionDetails> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var row = await FindAsync(grants, active.UserId, id, token);
+            return await DescribeAsync(row, grants, active.UserId, token);
+        }, cancellationToken);
+    }
+
+    /// <summary>The newest first.</summary>
+    public Task<Page<InspectionItem>> ListAsync(
+        ActiveSession active, InspectionFilter filter, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(filter);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var rows = InState(Visible(grants, active.UserId), filter.State).AsNoTracking();
+            if (filter.Mine)
+            {
+                var mine = FilledBy(active.UserId);
+                rows = rows.Where(row => mine.Any(own => own.Id == row.Id));
+            }
+
+            if (filter.FacilityId is { } facilityId)
+            {
+                rows = rows.Where(row => row.FacilityId == facilityId);
+            }
+
+            if (filter.WorkOrderId is { } workOrderId)
+            {
+                rows = rows.Where(row => row.WorkOrderId == workOrderId);
+            }
+
+            var total = await rows.CountAsync(token);
+            var found = await rows.OrderByDescending(row => row.Id).Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            return new Page<InspectionItem>(await ToItemsAsync(found, token), total);
+        }, cancellationToken);
+    }
+
+    /// <summary>The version that the inspection asks. It never changes, so a client can keep it.</summary>
+    public Task<PublishedProcedureDetail> ReadProcedureAsync(
+        ActiveSession active, Guid id, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var row = await FindAsync(grants, active.UserId, id, token);
+            return await context.DescribeAsync(
+                await context.PublishedProcedures.SingleAsync(version => version.Id == row.ProcedureVersionId, token), token);
+        }, cancellationToken);
+    }
+
+    /// <summary>All inspections of the facilities that a person plans for, and elsewhere those that they fill.</summary>
+    internal IQueryable<Inspection> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    {
+        var seen = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) ?? throw InspectionRefusals.Forbidden();
+        var planned = AccessRules.ScopeOf(grants, Permission.ManageWorkOrders);
+        var plansAll = planned is { IsWholeOrganization: true };
+        var plannedIds = planned?.FacilityIds ?? [];
+        var seesAll = seen.IsWholeOrganization;
+        var seenIds = seen.FacilityIds ?? [];
+        var mine = MembershipsOf(userId);
+        return context.Inspections.Where(row => plansAll || plannedIds.Contains(row.FacilityId)
+            || ((seesAll || seenIds.Contains(row.FacilityId))
+                && (mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
+                    work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId)))));
+    }
+
+    /// <summary>Those that name the person, and those of work that is assigned to them now.</summary>
+    internal IQueryable<Inspection> FilledBy(Guid userId)
+    {
+        var mine = MembershipsOf(userId);
+        return context.Inspections.Where(row => mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
+            work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId)));
+    }
+
+    internal async Task<Inspection> FindAsync(
+        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
+        await Visible(grants, userId).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
+        ?? throw InspectionRefusals.NotFound();
+
+    /// <summary>True for the person who fills it, as long as they are a technician of the facility.</summary>
+    internal async Task<bool> IsFilledByAsync(
+        Inspection row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        AssignmentRules.IsTechnician(grants, row.FacilityId)
+        && await FilledBy(userId).AnyAsync(mine => mine.Id == row.Id, cancellationToken);
+
+    /// <summary>Work that rests or was delivered takes no answers, so its present time records cover the filling.</summary>
+    internal async Task<bool> TakesAnswersAsync(Inspection row, CancellationToken cancellationToken) =>
+        row is { Status: InspectionStatus.Open, StartedAt: not null }
+        && (row.WorkOrderId is not { } workId || await context.WorkOrders.AnyAsync(
+            work => work.Id == workId && work.Status == WorkOrderStatus.InProgress, cancellationToken));
+
+    internal async Task<InspectionDetails> DescribeAsync(
+        Inspection row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+    {
+        var item = (await ToItemsAsync([row], cancellationToken)).Single();
+        var form = await forms.ReadAsync(row, cancellationToken);
+        var fills = await IsFilledByAsync(row, grants, userId, cancellationToken);
+        return new InspectionDetails(
+            row.Id, row.Version, item, await DescribeAnswersAsync(form, cancellationToken),
+            await DescribeEvidenceAsync(row, form, cancellationToken), form.Evaluation.Fields,
+            form.Result, row.AnswersVersion, await NameOfAsync(row.CreatedBy, cancellationToken), row.CreatedAt,
+            await NameOfAsync(row.HandedInBy, cancellationToken), row.CancelledAt, row.CancelReason,
+            fills && row is { Status: InspectionStatus.Open, StartedAt: null },
+            fills && await TakesAnswersAsync(row, cancellationToken),
+            row.Status == InspectionStatus.Open
+                && AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId));
+    }
+
+    internal async Task<IReadOnlyList<InspectionItem>> ToItemsAsync(
+        IReadOnlyCollection<Inspection> rows, CancellationToken cancellationToken)
+    {
+        var workIds = rows.Select(row => row.WorkOrderId).OfType<Guid>().ToList();
+        var works = await measures.WithDue(context.WorkOrders.Where(work => workIds.Contains(work.Id)))
+            .Select(row => new { row.Work, row.DueAt })
+            .ToDictionaryAsync(row => row.Work.Id, cancellationToken);
+        var versionIds = rows.Select(row => row.ProcedureVersionId).ToList();
+        var versions = await context.PublishedProcedures.Where(version => versionIds.Contains(version.Id))
+            .Select(version => new { version.Id, Bound = new BoundProcedure(version.ProcedureId, version.Number, version.Title) })
+            .ToDictionaryAsync(version => version.Id, version => version.Bound, cancellationToken);
+        var facilityIds = rows.Select(row => row.FacilityId).ToList();
+        var zones = await context.Facilities.Where(facility => facilityIds.Contains(facility.Id))
+            .ToDictionaryAsync(facility => facility.Id, facility => facility.TimeZone, cancellationToken);
+
+        // The place, the asset, the person and the due time of a form of work are those of the work at this moment.
+        var placed = rows.Select(row =>
+        {
+            var work = row.WorkOrderId is { } id ? works[id] : null;
+            return new
+            {
+                Row = row,
+                work?.Work,
+                Place = (work is null ? row.LocationId : work.Work.LocationId) ?? row.FacilityId,
+                AssetId = work is null ? row.AssetId : work.Work.AssetId,
+                AssigneeId = work is null ? row.AssigneeId : work.Work.AssigneeId,
+                DueAt = work is null ? row.DueAt : work.DueAt,
+            };
+        }).ToList();
+        var assetIds = placed.Select(entry => entry.AssetId).ToList();
+        var assets = await context.Assets.Where(asset => assetIds.Contains(asset.Id))
+            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name))
+            .ToDictionaryAsync(asset => asset.Id, cancellationToken);
+        var members = (await people.ReadAsync(
+            [.. placed.Select(entry => entry.AssigneeId).OfType<Guid>().Distinct()], cancellationToken))
+            .ToDictionary(person => person.Id, person => person.Name);
+        var paths = await locations.PathAsync([.. placed.Select(entry => entry.Place).Distinct()], cancellationToken);
+        var now = clock.GetUtcNow();
+        return
+        [
+            .. placed.Select(entry => new InspectionItem(
+                entry.Row.Id, entry.Row.Status, entry.Row.Status == InspectionStatus.Open && entry.DueAt < now,
+                versions[entry.Row.ProcedureVersionId],
+                entry.Work is { } work ? new InspectedWork(work.Id, work.Number, work.Title) : null,
+                entry.Row.FacilityId, [.. paths[entry.Place].Select(step => step.Name)],
+                entry.AssetId is { } assetId ? assets[assetId] : null,
+                entry.AssigneeId is { } assigneeId ? members.GetValueOrDefault(assigneeId) : null,
+                entry.DueAt, zones[entry.Row.FacilityId], entry.Row.StartedAt, entry.Row.HandedInAt,
+                entry.Row.Score, entry.Row.IsNonconforming, entry.Row.Version)),
+        ];
+    }
+
+    /// <summary>A form of work is late when its work is.</summary>
+    private IQueryable<Inspection> InState(IQueryable<Inspection> rows, InspectionState? state)
+    {
+        var open = rows.Where(row => row.Status == InspectionStatus.Open);
+        var now = clock.GetUtcNow();
+        var lateWork = measures.WithDue(context.WorkOrders).Where(row => row.DueAt < now).Select(row => row.Work.Id);
+        return state switch
+        {
+            null => rows,
+            InspectionState.Open => open,
+            InspectionState.Late => open.Where(
+                row => row.DueAt < now || (row.WorkOrderId != null && lateWork.Contains(row.WorkOrderId.Value))),
+            InspectionState.HandedIn => rows.Where(row => row.Status == InspectionStatus.HandedIn),
+            InspectionState.Cancelled => rows.Where(row => row.Status == InspectionStatus.Cancelled),
+            _ => throw new ArgumentOutOfRangeException(nameof(state)),
+        };
+    }
+
+    private async Task<IReadOnlyList<InspectionAnswerItem>> DescribeAnswersAsync(
+        InspectionForm form, CancellationToken cancellationToken)
+    {
+        var names = await NamesOfAsync([.. form.Answers.Select(answer => answer.Row.AnsweredBy)], cancellationToken);
+        return
+        [
+            .. form.Answers.Select(answer => new InspectionAnswerItem(
+                answer.Row.FieldId, answer.Row.Version, form.IsVisible(answer.Row.FieldId) ? answer.Content : null,
+                names.GetValueOrDefault(answer.Row.AnsweredBy), answer.Row.AnsweredAt)),
+        ];
+    }
+
+    private async Task<IReadOnlyList<InspectionEvidenceItem>> DescribeEvidenceAsync(
+        Inspection row, InspectionForm form, CancellationToken cancellationToken)
+    {
+        var shown = form.Evidence.Where(piece => form.IsVisible(piece.Row.FieldId)).Select(piece => piece.Row).ToList();
+        var names = await NamesOfAsync([.. shown.Select(piece => piece.CreatedBy)], cancellationToken);
+        var fileIds = shown.Select(piece => piece.FileId).OfType<Guid>().ToList();
+        var files = await context.DescribeFiles(context.Files.Where(file => fileIds.Contains(file.Id)))
+            .ToDictionaryAsync(file => file.Id, cancellationToken);
+        return
+        [
+            .. shown.Select(piece => new InspectionEvidenceItem(
+                piece.Id, piece.FieldId, piece.Version, piece.OriginalId,
+                piece.FileId is { } fileId ? files[fileId] : null, piece.Note, names.GetValueOrDefault(piece.CreatedBy),
+                piece.CreatedAt, piece.RemovedAt,
+                piece.SignedAt is { } signedAt
+                    ? new InspectionSignature(
+                        piece.SignerRole!, piece.Declaration!, piece.SignedAnswersVersion!.Value, signedAt, piece.Covers(row))
+                    : null)),
+        ];
+    }
+
+    private Task<Dictionary<Guid, string>> NamesOfAsync(Guid[] userIds, CancellationToken cancellationToken) =>
+        context.MemberProfiles.Where(profile => userIds.Contains(profile.UserId))
+            .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
+
+    private IQueryable<Guid> MembershipsOf(Guid userId) =>
+        context.Memberships.Where(member => member.UserId == userId).Select(member => member.Id);
+
+    private Task<string?> NameOfAsync(Guid? userId, CancellationToken cancellationToken) =>
+        context.MemberProfiles.Where(profile => profile.UserId == userId)
+            .Select(profile => profile.DisplayName).FirstOrDefaultAsync(cancellationToken);
+}

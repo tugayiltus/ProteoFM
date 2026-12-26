@@ -1,0 +1,129 @@
+using System.Net;
+
+using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
+
+namespace ProteoFM.IntegrationTests;
+
+/// <summary>Photos, edited copies and signatures of an inspection.</summary>
+public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFixture storage)
+    : InspectionFileTestBase(database, storage), IClassFixture<StorageFixture>
+{
+    [Fact]
+    public async Task ARepeatMakesNoSecondPiece()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(FilterField(), MediaField("photo", Photo)));
+        var key = Guid.NewGuid().ToString();
+
+        var first = await SendAsync(Technician.Client, id, Photo, TestImages.Photo(), key);
+        await SendAsync(Technician.Client, id, Photo, TestImages.Photo(), key);
+
+        Assert.Equal(HttpStatusCode.OK, first.Status);
+        Assert.Single(EvidenceOf(await ReadInspectionAsync(id)));
+        Assert.Equal(1L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.files WHERE tenant_id = $1 AND purpose = 'Inspection'", Organization.Id));
+    }
+
+    [Fact]
+    public async Task ANoteStandsWithItsPhoto()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(FilterField()));
+        var piece = await AddAsync(id, Seal);
+        var path = $"{Inspections}/{id}/evidence/{IdOf(piece)}";
+
+        var noted = await Technician.Client.PutAsync(path, new { version = 1, note = "Dust on the left side." });
+        var slower = await Technician.Client.PutAsync(path, new { version = 1, note = "Clean." });
+
+        Assert.Equal(HttpStatusCode.OK, noted.Status);
+        Assert.Equal("Dust on the left side.", TextOf(EvidenceOf(noted.Body).Single(), "note"));
+        Assert.Equal(Outdated, slower.Refusal);
+    }
+
+    [Fact]
+    public async Task ALaterAnswerEndsTheSignature()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(FilterField(), MediaField("signature", Signature, isRequired: true)));
+        await AnswerAsync(id, YesNo(Seal, true), Seal);
+        var first = IdOf(await AddAsync(id, Signature));
+
+        Assert.Equal(Outdated, (await SignAsync(Technician.Client, id, first, 0)).Refusal);
+        Assert.Equal(HttpStatusCode.OK, (await SignAsync(Technician.Client, id, first, 1)).Status);
+        Assert.Equal(NotOpen, (await SignAsync(Technician.Client, id, first, 1)).Refusal);
+        var changed = await AnswerAsync(
+            Technician.Client, id, Seal, 1, new { type = "boolean", fieldId = Seal, value = true });
+        var refused = await StepAsync(Technician.Client, id, "submit");
+
+        var kept = EvidenceOf(changed.Body).Single().GetProperty("signature");
+        Assert.False(kept.GetProperty("isCurrent").GetBoolean());
+        Assert.Equal("Caretaker", TextOf(kept, "role"));
+        Assert.Equal(Incomplete, refused.Refusal);
+
+        var second = IdOf(await AddAsync(id, Signature));
+        await SignAsync(Technician.Client, id, second, 2);
+        Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, id, "submit")).Status);
+        Assert.Equal(2, EvidenceOf(await ReadInspectionAsync(id)).Count);
+    }
+
+    [Fact]
+    public async Task AnEditedPhotoLeavesItsOriginal()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(FilterField(), MediaField("photo", Photo, isRequired: true)));
+        var original = await AddAsync(id, Photo);
+        var edited = await AddAsync(id, Photo, IdOf(original));
+        await Organization.PassFilesAsync();
+        Guid[] files = [.. new[] { original, edited }.Select(piece => IdOf(piece.GetProperty("file")))];
+
+        var removed = await Technician.Client.DeleteAsync($"{Inspections}/{id}/evidence/{IdOf(edited)}");
+
+        Assert.Equal(HttpStatusCode.OK, removed.Status);
+        Assert.Equal(IdOf(original), edited.GetProperty("originalId").GetGuid());
+        var left = EvidenceOf(await ReadInspectionAsync(id));
+        Assert.Equal([IdOf(original), IdOf(edited)], left.Select(IdOf));
+        Assert.Equal(original.GetProperty("file").GetRawText(), left[0].GetProperty("file").GetRawText());
+
+        // Both versions have the same readers: the technician and the planners, and nobody else.
+        var requester = await SignInAsync("req", Role.Requester);
+        foreach (var file in files)
+        {
+            Assert.Equal(HttpStatusCode.OK, await OpenAsync(Technician.Client, file));
+            Assert.Equal(HttpStatusCode.OK, await OpenAsync(Admin, file));
+            Assert.Equal(HttpStatusCode.NotFound, await OpenAsync(requester.Client, file));
+        }
+    }
+
+    [Fact]
+    public async Task AFileHasToFitItsQuestion()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(FilterField(), MediaField("photo", Photo)));
+        var original = IdOf(await AddAsync(id, Photo));
+
+        var document = await SendAsync(
+            Technician.Client, id, Photo, "%PDF-1.7 harmless"u8.ToArray(), contentType: "application/pdf");
+        var unknown = await SendAsync(Technician.Client, id, Noise, TestImages.Photo());
+        var elsewhere = await SendAsync(Technician.Client, id, Seal, TestImages.Photo(), original: original);
+        var planner = await SendAsync(Admin, id, Photo, TestImages.Photo());
+
+        Assert.Equal((HttpStatusCode.BadRequest, "inspection.wrong_answer"), document.Refusal);
+        Assert.Equal(NotFound, unknown.Refusal);
+        Assert.Equal(HttpStatusCode.BadRequest, elsewhere.Status);
+        Assert.Equal(Forbidden, planner.Refusal);
+        Assert.Single(EvidenceOf(await ReadInspectionAsync(id)));
+    }
+
+    [Fact]
+    public async Task APositionIsSentOnlyByWill()
+    {
+        var place = new Guid("00000200-0000-0000-0000-000000000005");
+        var id = await OwnAsync(await PublishedWithAsync(
+            new { type = "place", id = place, phase = "Work", label = "Where are you?", isRequired = true }));
+
+        var refused = await StepAsync(Technician.Client, id, "submit");
+        await AnswerAsync(id, new { type = "notApplicable", fieldId = place, reason = "I do not share it." }, place);
+
+        Assert.Equal(Incomplete, refused.Refusal);
+        Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, id, "submit")).Status);
+    }
+
+    private static async Task<HttpStatusCode> OpenAsync(OrganizationClient person, Guid file) =>
+        (await person.GetAsync($"files/{file}/content")).Status;
+}

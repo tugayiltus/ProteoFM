@@ -152,6 +152,10 @@ public sealed partial class FileCleanup(
 
             // Only drafts can name a refused file, and they are told that it is gone. A version never has one.
             await context.ProcedureFiles.Where(row => row.FileId == file.Id && due.Any()).ExecuteDeleteAsync(token);
+
+            // The piece of evidence stays and says that it has no file any more.
+            await context.InspectionEvidence.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(piece => piece.FileId, (Guid?)null), token);
             if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;

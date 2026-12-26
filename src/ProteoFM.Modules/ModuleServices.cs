@@ -11,6 +11,7 @@ using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
@@ -244,6 +245,13 @@ public static class ModuleServices
             .AddScoped<TemplateFilling>()
             .AddScoped<ProcedureVersions>()
             .AddScoped<ProcedureBinding>()
+            .AddScoped<InspectionReader>()
+            .AddScoped<InspectionService>()
+            .AddScoped<InspectionForms>()
+            .AddScoped<InspectionWriter>()
+            .AddScoped<InspectionAnswerService>()
+            .AddScoped<InspectionEvidenceService>()
+            .AddScoped<InspectionHandIn>()
             .AddScoped<ProcedureService>()
             .AddScoped<AssetReader>()
             .AddScoped<AssetService>()

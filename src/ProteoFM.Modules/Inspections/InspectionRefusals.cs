@@ -1,0 +1,37 @@
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
+
+namespace ProteoFM.Modules.Inspections;
+
+internal static class InspectionRefusals
+{
+    public static RejectedException NotFound() => new(RejectionKind.NotFound, "not_found");
+
+    public static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
+
+    /// <summary>It is handed in or cancelled, or nobody has begun, or its work is not in progress.</summary>
+    public static RejectedException WrongStatus() => new(RejectionKind.Conflict, "inspection.wrong_status");
+
+    public static RejectedException AlreadyOpen() => new(RejectionKind.Conflict, "inspection.already_open");
+
+    public static RejectedException NoProcedure() => new(RejectionKind.Mismatch, "inspection.no_procedure");
+
+    public static RejectedException HiddenField() => new(RejectionKind.Mismatch, "inspection.hidden_field");
+
+    /// <param name="fault">The value of a field says it by the name of the fault.</param>
+    public static RejectedException WrongAnswer(AnswerFault fault) => new(RejectionKind.Invalid, "inspection.wrong_answer")
+    {
+        Errors = new Dictionary<string, string[]> { ["answer"] = [fault.ToString()] },
+    };
+
+    /// <param name="faults">What is missing or wrong, by the field. The values are names of <see cref="AnswerFault"/>.</param>
+    public static RejectedException Incomplete(ILookup<Guid, AnswerFault> faults) =>
+        new(RejectionKind.Mismatch, "inspection.incomplete")
+        {
+            Errors = faults.ToDictionary(field => field.Key.ToString(), field => field.Select(fault => fault.ToString()).ToArray()),
+        };
+
+    public static RejectedException TooManyFiles() => new(RejectionKind.Conflict, "inspection.too_many_files");
+
+    public static RejectedException Outdated() => new(RejectionKind.Conflict, "version.conflict");
+}

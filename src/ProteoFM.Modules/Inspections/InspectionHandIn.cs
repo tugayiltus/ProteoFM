@@ -1,0 +1,57 @@
+using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
+
+namespace ProteoFM.Modules.Inspections;
+
+/// <summary>Takes a filled inspection. The server alone decides whether it is complete.</summary>
+public sealed class InspectionHandIn(
+    InspectionWriter writer, InspectionForms forms, EventRecorder events, TimeProvider clock)
+{
+    /// <param name="version">The inspection as the person has seen it.</param>
+    public Task<InspectionDetails> HandInAsync(
+        ActiveSession active, Guid id, int version, WriteKey? key, string location, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return writer.FillAsync(active, id, key, location, async (row, token) =>
+        {
+            if (row.Version != version)
+            {
+                throw InspectionRefusals.Outdated();
+            }
+
+            var form = await forms.ReadAsync(row, token);
+            var faults = FaultsOf(form).ToLookup(entry => entry.FieldId, entry => entry.Fault);
+            if (faults.Count > 0)
+            {
+                throw InspectionRefusals.Incomplete(faults);
+            }
+
+            row.Status = InspectionStatus.HandedIn;
+            row.HandedInAt = clock.GetUtcNow();
+            row.HandedInBy = active.UserId;
+            row.Score = form.Result.Score;
+            row.IsNonconforming = form.Result.IsNonconforming;
+            events.Audit("inspection.handed_in", Inspection.Subject, id, active.UserId);
+        }, cancellationToken);
+    }
+
+    private static IEnumerable<(Guid FieldId, AnswerFault Fault)> FaultsOf(InspectionForm form)
+    {
+        foreach (var state in form.Evaluation.FaultsUpToAndIncluding(ProcedurePhase.HandOver))
+        {
+            yield return (state.FieldId, state.Fault!.Value);
+        }
+
+        foreach (var fieldId in form.Result.FailedFieldIds)
+        {
+            if (form.Find(fieldId)!.NeedsPhotoOnFailure == true
+                && !form.Evidence.Any(piece => piece.Row.FieldId == fieldId && piece.IsUsable
+                    && FileKinds.IsImage(piece.File!.ContentType)))
+            {
+                yield return (fieldId, AnswerFault.PhotoMissing);
+            }
+        }
+    }
+}

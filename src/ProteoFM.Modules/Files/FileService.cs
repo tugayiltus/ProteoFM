@@ -4,6 +4,7 @@ using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.WorkOrders;
@@ -22,12 +23,13 @@ public sealed record FileItem(
 public sealed record FileContent(Stream Content, string ContentType, string Name);
 
 /// <summary>
-/// Keeps the photos and documents of assets, the photos of requests, the evidence of work, the files that explain a
-/// procedure and the logo of the organization.
+/// Keeps the photos and documents of assets, the photos of requests, the evidence of work and of inspections, the files that
+/// explain a procedure and the logo of the organization.
 /// </summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, WorkOrderReader workOrders,
-    IObjectStorage storage, ImageServiceClient images, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    InspectionReader inspections, IObjectStorage storage, ImageServiceClient images, IdempotencyGuard idempotency,
+    EventRecorder events, TimeProvider clock)
 {
     public const string DeletedEvent = "file.deleted";
     internal const string ThumbnailEnding = "-thumbnail";
@@ -270,6 +272,7 @@ public sealed class FileService(
                 { Purpose: FilePurpose.Request or FilePurpose.Work } =>
                     await CheckWorkAsync(found, grants, active.UserId, token),
                 { Purpose: FilePurpose.Procedure } => await CheckProcedureAsync(found, grants, active.UserId, token),
+                { Purpose: FilePurpose.Inspection } => await CheckInspectionAsync(found, grants, active.UserId, token),
                 _ => await FindOfAssetAsync(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token),
             };
@@ -306,7 +309,7 @@ public sealed class FileService(
                     AccessRules.ScopeOf(grants, Permission.ManageAssets) ?? throw Forbidden(), assetId, token);
                 events.Audit("asset.file_deleted", AssetReader.Subject, assetId, active.UserId, new { fileId = id });
             }
-            else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure)
+            else if (file.Purpose is FilePurpose.Request or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection)
             {
                 // It belongs to what the planner decides about, or goes only through the procedure that has it.
                 throw NotFound();
@@ -385,14 +388,14 @@ public sealed class FileService(
 
     /// <summary>A file of a wrong type is refused for that, also when there is no room for another one.</summary>
     /// <returns>What the sender claims. Which kind of sound it is, only the content says.</returns>
-    private static string CheckType(Upload upload, FilePurpose purpose)
+    internal static string CheckType(Upload upload, FilePurpose purpose)
     {
         var claimed = upload.ContentType ?? string.Empty;
         var fits = FileKinds.MayBeSound(claimed)
-            ? purpose == FilePurpose.Work
+            ? purpose is FilePurpose.Work or FilePurpose.Inspection
             : FileKinds.IsImage(claimed)
                 || (claimed == FileKinds.Pdf
-                    && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Procedure)
+                    && purpose is FilePurpose.Asset or FilePurpose.Work or FilePurpose.Procedure or FilePurpose.Inspection)
                 || (claimed == FileKinds.Video && purpose == FilePurpose.Procedure);
         return fits ? claimed : throw WrongType();
     }
@@ -437,9 +440,10 @@ public sealed class FileService(
         return buffer.ToArray();
     }
 
-    private async Task<FileItem> StoreAsync(
+    /// <param name="save">Writes the record in a transaction of its own. After a refusal the content goes again.</param>
+    internal async Task<T> StoreAsync<T>(
         ActiveSession active, FilePurpose purpose, Guid? ownerId, Upload upload,
-        Func<StoredFile, CancellationToken, Task<FileItem>> save, CancellationToken cancellationToken)
+        Func<StoredFile, CancellationToken, Task<T>> save, CancellationToken cancellationToken)
     {
         var contentType = CheckType(upload, purpose);
         var name = CheckName(upload.Name);
@@ -582,8 +586,8 @@ public sealed class FileService(
 
     /// <summary>
     /// Whoever writes the library sees all files of the procedures. Whoever plans work sees those of the published versions,
-    /// like the versions themselves. Whoever sees work sees those of the version that the work is bound to. For everybody else
-    /// the file does not exist.
+    /// like the versions themselves. Whoever sees work or an inspection sees those of the version that it is bound to. For
+    /// everybody else the file does not exist.
     /// </summary>
     private async Task<StoredFile> CheckProcedureAsync(
         StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
@@ -593,6 +597,19 @@ public sealed class FileService(
             || await workOrders.Visible(grants, userId).AnyAsync(
                 work => context.PublishedProcedureFiles.Any(
                     row => row.FileId == file.Id && row.VersionId == work.ProcedureVersionId), cancellationToken)
+            || await inspections.Visible(grants, userId).AnyAsync(
+                row => context.PublishedProcedureFiles.Any(
+                    link => link.FileId == file.Id && link.VersionId == row.ProcedureVersionId), cancellationToken)
+            ? file
+            : throw NotFound();
+
+    /// <summary>Whoever sees an inspection sees all its evidence, also what was taken away.</summary>
+    private async Task<StoredFile> CheckInspectionAsync(
+        StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
+        AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null
+            && await inspections.Visible(grants, userId).AnyAsync(
+                row => context.InspectionEvidence.Any(
+                    piece => piece.FileId == file.Id && piece.InspectionId == row.Id), cancellationToken)
             ? file
             : throw NotFound();
 

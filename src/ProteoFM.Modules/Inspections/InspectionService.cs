@@ -1,0 +1,218 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Modules.Inspections;
+
+/// <summary>Begins, starts and cancels inspections.</summary>
+public sealed class InspectionService(
+    ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
+    InspectionReader reader, WorkOrderReader workOrders, PlaceRules places, AssignmentRules assignments,
+    ProcedureVersions versions, TimeProvider clock)
+{
+    public Task<InspectionDetails> CreateAsync(
+        ActiveSession active, NewInspection request, WriteKey? key, string collection, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(request);
+        RejectedException.ThrowIfAny(ErrorsOf(request));
+        return access.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            await idempotency.EnterAsync(key, token);
+            var grants = await context.HoldGrantsAsync(active, token);
+            var row = request.WorkOrderId is { } workId
+                ? await ForWorkAsync(active, grants, workId, token)
+                : await AloneAsync(active, grants, request, token);
+            context.Add(row);
+            events.Audit(
+                "inspection.created", Inspection.Subject, row.Id, active.UserId, new { workOrderId = row.WorkOrderId });
+            idempotency.Complete(key, $"{collection}/{row.Id}");
+            await context.SaveOrRejectAsync("inspection.already_open", token);
+            return await reader.DescribeAsync(row, grants, active.UserId, token);
+        }, cancellationToken);
+    }
+
+    /// <summary>The time in. An inspection of work, and one that a technician plans for themselves, starts at once.</summary>
+    public Task<InspectionDetails> StartAsync(
+        ActiveSession active, Guid id, int version, WriteKey? key, string location, CancellationToken cancellationToken) =>
+        ChangeAsync(active, id, version, key, location, async (row, grants, token) =>
+        {
+            if (!await reader.IsFilledByAsync(row, grants, active.UserId, token))
+            {
+                throw InspectionRefusals.Forbidden();
+            }
+
+            if (row.StartedAt is not null)
+            {
+                throw InspectionRefusals.WrongStatus();
+            }
+
+            row.StartedAt = clock.GetUtcNow();
+            events.Audit("inspection.started", Inspection.Subject, id, active.UserId);
+        }, cancellationToken);
+
+    public Task<InspectionDetails> CancelAsync(
+        ActiveSession active, Guid id, InspectionCancellation cancellation, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(cancellation);
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("reason", cancellation.Reason, Lengths.Reason);
+        RejectedException.ThrowIfAny(errors);
+        return ChangeAsync(active, id, cancellation.Version, key, location, (row, grants, _) =>
+        {
+            if (!AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId))
+            {
+                throw InspectionRefusals.Forbidden();
+            }
+
+            Cancel(row, cancellation.Reason.Trim(), active.UserId);
+            return Task.CompletedTask;
+        }, cancellationToken);
+    }
+
+    /// <summary>Work that is cancelled takes its open inspection along. The caller holds the work and saves.</summary>
+    internal async Task CancelForWorkAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken)
+    {
+        if (await context.Inspections.SingleOrDefaultAsync(
+            row => row.WorkOrderId == work.Id && row.Status == InspectionStatus.Open, cancellationToken) is { } open)
+        {
+            Cancel(open, work.CancelReason!, userId);
+            open.Version++;
+        }
+    }
+
+    private void Cancel(Inspection row, string reason, Guid userId)
+    {
+        row.Status = InspectionStatus.Cancelled;
+        row.CancelledAt = clock.GetUtcNow();
+        row.CancelReason = reason;
+        events.Audit("inspection.cancelled", Inspection.Subject, row.Id, userId);
+    }
+
+    private static Dictionary<string, string[]> ErrorsOf(NewInspection request)
+    {
+        var errors = new Dictionary<string, string[]>();
+        (string Name, object? Value)[] ofAlone =
+        [
+            ("facilityId", request.FacilityId), ("procedure", request.Procedure), ("assigneeId", request.AssigneeId),
+        ];
+        (string Name, object? Value)[] optional =
+        [
+            ("locationId", request.LocationId), ("assetId", request.AssetId), ("dueAt", request.DueAt),
+        ];
+        if (request.WorkOrderId is null)
+        {
+            foreach (var (name, _) in ofAlone.Where(field => field.Value is null))
+            {
+                errors[name] = ["required"];
+            }
+        }
+        else
+        {
+            foreach (var (name, _) in ofAlone.Concat(optional).Where(field => field.Value is not null))
+            {
+                errors[name] = ["not_supported"];
+            }
+        }
+
+        return errors;
+    }
+
+    private async Task<Inspection> ForWorkAsync(
+        ActiveSession active, IReadOnlyCollection<Grant> grants, Guid workId, CancellationToken cancellationToken)
+    {
+        await context.LockWorkOrderAsync(workId, cancellationToken);
+        var work = await workOrders.FindAsync(grants, active.UserId, workId, cancellationToken);
+        if (!await workOrders.IsWorkerAsync(work, grants, active.UserId, cancellationToken))
+        {
+            throw InspectionRefusals.Forbidden();
+        }
+
+        var version = work.ProcedureVersionId ?? throw InspectionRefusals.NoProcedure();
+        if (work.Status != WorkOrderStatus.InProgress)
+        {
+            throw InspectionRefusals.WrongStatus();
+        }
+
+        if (await context.Inspections.AnyAsync(
+            row => row.WorkOrderId == workId && row.Status == InspectionStatus.Open, cancellationToken))
+        {
+            throw InspectionRefusals.AlreadyOpen();
+        }
+
+        var now = clock.GetUtcNow();
+        return new Inspection
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = active.TenantId,
+            FacilityId = work.FacilityId,
+            ProcedureVersionId = version,
+            WorkOrderId = workId,
+            StartedAt = now,
+            CreatedBy = active.UserId,
+            CreatedAt = now,
+        };
+    }
+
+    private async Task<Inspection> AloneAsync(
+        ActiveSession active, IReadOnlyCollection<Grant> grants, NewInspection request, CancellationToken cancellationToken)
+    {
+        var facilityId = request.FacilityId!.Value;
+        var isOwn = AssignmentRules.IsTechnician(grants, facilityId) && await context.Memberships.AnyAsync(
+            member => member.Id == request.AssigneeId && member.UserId == active.UserId, cancellationToken);
+        if (!isOwn && !AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId))
+        {
+            throw InspectionRefusals.Forbidden();
+        }
+
+        var locationId = await places.FindAsync(facilityId, request.LocationId, request.AssetId, cancellationToken);
+        await assignments.RequireAsync(new Assignment(request.AssigneeId, null, null), facilityId, cancellationToken);
+        var now = clock.GetUtcNow();
+        return new Inspection
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = active.TenantId,
+            FacilityId = facilityId,
+            ProcedureVersionId = await versions.ChooseAsync(request.Procedure!, cancellationToken),
+            LocationId = locationId,
+            AssetId = request.AssetId,
+            AssigneeId = request.AssigneeId,
+            DueAt = request.DueAt?.ToUniversalTime(),
+            StartedAt = isOwn ? now : null,
+            CreatedBy = active.UserId,
+            CreatedAt = now,
+        };
+    }
+
+    private Task<InspectionDetails> ChangeAsync(
+        ActiveSession active, Guid id, int version, WriteKey? key, string location,
+        Func<Inspection, IReadOnlyCollection<Grant>, CancellationToken, Task> change, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return access.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            await idempotency.EnterAsync(key, token);
+            var grants = await context.HoldGrantsAsync(active, token);
+            await context.LockInspectionAsync(id, token);
+            var row = await reader.FindAsync(grants, active.UserId, id, token);
+            if (row.Status != InspectionStatus.Open)
+            {
+                throw InspectionRefusals.WrongStatus();
+            }
+
+            if (row.Version != version)
+            {
+                throw InspectionRefusals.Outdated();
+            }
+
+            await change(row, grants, token);
+            row.Version++;
+            idempotency.Complete(key, location);
+            await context.SaveOrRejectAsync("version.conflict", token);
+            return await reader.DescribeAsync(row, grants, active.UserId, token);
+        }, cancellationToken);
+    }
+}
