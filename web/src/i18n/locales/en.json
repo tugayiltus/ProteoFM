@@ -98,7 +98,10 @@
     "import_column_duplicate": "Another column stands for this field already.",
     "import_column_unknown": "This header is not known. Choose a field or leave the column out.",
     "phone_number": "Start with the country, such as +44 20 7946 0000.",
-    "work_order_template_circle": "This template would lead back to the one that you edit. Choose another template for the follow-up."
+    "work_order_template_circle": "This template would lead back to the one that you edit. Choose another template for the follow-up.",
+    "location_code_taken": "This code is already in use.",
+    "location_inactive": "This place is inactive. Choose another one.",
+    "location_parent_kind": "This kind of location does not fit there. Choose another place."
   },
   "nav": {
     "main": "Main navigation",
@@ -458,7 +461,13 @@
     "closed": "This location is inactive. Its history stays, but no new request or work order can be made here.",
     "notHere": "Nothing new can be recorded at this place. It is inactive, or you may not use it. Choose another place.",
     "created": "Created",
-    "copied": "Copied from another location"
+    "copied": "Copied from another location",
+    "copy": "Copy",
+    "copyTitle": "Copy this location",
+    "copyHelp": "The code has to be new in its site. Names below it stay the same. Labels, assets, files, work and history are not copied.",
+    "copyBelow_zero": "There is no location below it.",
+    "copyBelow_one": "{{count}} location below it is copied as well and gets a new code.",
+    "copyBelow_other": "{{count}} locations below it are copied as well and get new codes."
   },
   "members": {
     "title": "Members",

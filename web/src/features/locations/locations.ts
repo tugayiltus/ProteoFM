@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { sendOnce } from '../../api/sendOnce';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { pauseWhileChecked } from '../files/files';
@@ -18,7 +19,8 @@ export const KINDS_BELOW: Record<LocationKind, readonly LocationKind[]> = {
 };
 
 export const NEW = 'new';
-export const locationAddress = (id: string) => `/locations/${id}`;
+export const LOCATIONS_ADDRESS = '/locations';
+export const locationAddress = (id: string) => `${LOCATIONS_ADDRESS}/${id}`;
 export const newLocationAddress = (parentId: string) => `/locations/${NEW}?parent=${parentId}`;
 
 const ACTIONS = {
@@ -101,6 +103,24 @@ export function useRefresh() {
   return () => client.invalidateQueries({ queryKey: locationRoot(orgId) });
 }
 
+/** Copies a location with everything below it. A second try after a lost connection makes no second copy. */
+export function useCopy({ id, kind }: LocationDetails) {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  const refresh = useRefresh();
+  return async (body: components['schemas']['LocationCopy']) => {
+    await sendOnce(['location-copy', orgId, id, body], (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/locations/{id}/copy', { params: { path: { orgId, id } }, body, headers }))
+    ));
+    await refresh();
+    // A repeated answer says only that the copy is there. Its code leads to it, because no other place in the site has it.
+    const items = client.getQueryData<LocationItem[]>([...locationRoot(orgId), 'tree']) ?? [];
+    const site = items.find((item) => item.id === body.parentId)?.facilityId;
+    const isCopy = (item: LocationItem) => (kind === 'Facility' ? item.kind === kind : item.kind !== 'Facility' && item.facilityId === site);
+    return items.find((item) => item.code === body.code && isCopy(item))?.id;
+  };
+}
+
 /** The location itself and everything above it, from the site down. */
 export function wayTo(byId: ReadonlyMap<string, LocationItem>, item: LocationItem): LocationItem[] {
   const parent = item.parentId === null ? undefined : byId.get(item.parentId);
@@ -113,4 +133,18 @@ export function placesIn(tree: LocationItem[], site: string, present: string | n
   return tree
     .filter((item) => item.facilityId === site && item.kind !== 'Facility' && (item.isActive || item.id === present))
     .map((item) => ({ value: item.id, label: wayTo(byId, item).slice(1).map(({ name }) => name).join(' / ') }));
+}
+
+/** How many locations are below the given one, the inactive ones as well. */
+export function countBelow(items: LocationItem[], id: string) {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  return items.filter((item) => item.id !== id && wayTo(byId, item).some((step) => step.id === id)).length;
+}
+
+/** The active places that can hold a copy of the given kind, in every site that the person manages. */
+export function placesForCopy(items: LocationItem[], kind: LocationKind, isManaged: (site: string) => boolean) {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  return items
+    .filter((item) => item.isActive && KINDS_BELOW[item.kind].includes(kind) && isManaged(item.facilityId))
+    .map((item) => ({ value: item.id, label: wayTo(byId, item).map(({ name }) => name).join(' / ') }));
 }

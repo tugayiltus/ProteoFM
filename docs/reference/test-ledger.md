@@ -405,7 +405,7 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 
 ## M10, operation screens and rights
 
-The tests are written and have not run yet. The page for copying a location is not there yet.
+The tests are written and have not run yet.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -422,7 +422,7 @@ The tests are written and have not run yet. The page for copying a location is n
 | E03-T: without data a target is not reached | `RepairTargetTests.WithoutDataNoTargetIsReached`, `dashboard.test.tsx` | Written, not run yet |
 | The week shows what is due and what was finished, and a number opens its records | `WorkOverviewTests.TheWeekShowsWhatIsDueAndWhatWasFinished`, `weekStrip.test.tsx` | Written, not run yet |
 | A person keeps, opens, changes and deletes filters, and nobody else sees them | `SavedFilterTests`, `savedFilters.test.tsx`, `workOrders.spec.ts` | Written, not run yet |
-| A location is copied with everything below it under new codes, without labels, assets, work and history | `LocationCopyTests`, `LocationCodesTests` | Written, not run yet |
+| A location is copied with everything below it under new codes, without labels, assets, work and history | `LocationCopyTests`, `LocationCodesTests`, `locations.test.tsx`, `locations.spec.ts` | Written, not run yet |
 | Pages: limits by work type | `workTypeLimits.test.tsx`, `members.spec.ts` | Written, not run yet |
 
 ## Planned cards
@@ -446,7 +446,7 @@ The tests are written and have not run yet. The page for copying a location is n
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Planned |
 | M8 (F2) | Workforce and work schedule | M8-T, M8-E, A08-T, A32-T, E04-T, U01, U02 | Planned |
 | M9 (F2) | Field service | M9-T, M9-E, E05-T | Planned |
-| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Tests are written and not run yet. The page for copying a location is missing |
+| M10 (F2) | Operation screens and rights | M10-T, M10-E, A11-T, E01-T, E02-T, E03-T | Tests are written and not run yet |
 | D4 (F2) | Regional planning and skills | D4-T, A04-T | Planned |
 | WB4 (F2) | Operation panel and navigation by role | WB4-T, A20-T | Planned |
 | G6 (F2) | Physical security | G6-T | Planned |

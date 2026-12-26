@@ -98,7 +98,10 @@
     "import_column_duplicate": "Bu alan için zaten başka bir sütun var.",
     "import_column_unknown": "Bu başlık bilinmiyor. Bir alan seçin veya sütunu dışarıda bırakın.",
     "phone_number": "Ülke koduyla başlayın, örneğin +44 20 7946 0000.",
-    "work_order_template_circle": "Bu şablon, düzenlediğiniz şablona geri döner. Devam işi için başka bir şablon seçin."
+    "work_order_template_circle": "Bu şablon, düzenlediğiniz şablona geri döner. Devam işi için başka bir şablon seçin.",
+    "location_code_taken": "Bu kod zaten kullanılıyor.",
+    "location_inactive": "Bu yer pasif. Başka bir yer seçin.",
+    "location_parent_kind": "Bu türde bir konum oraya konamaz. Başka bir yer seçin."
   },
   "nav": {
     "main": "Ana gezinme",
@@ -458,7 +461,13 @@
     "closed": "Bu konum pasif. Geçmişi durur, ama burası için yeni talep veya iş emri açılamaz.",
     "notHere": "Bu yere yeni kayıt açılamaz. Yer pasif, ya da kullanma izniniz yok. Başka bir yer seçin.",
     "created": "Oluşturuldu",
-    "copied": "Başka bir yerden kopyalandı"
+    "copied": "Başka bir yerden kopyalandı",
+    "copy": "Kopyala",
+    "copyTitle": "Bu konumu kopyala",
+    "copyHelp": "Kod bulunduğu tesiste yeni olmalı. Altındaki adlar aynı kalır. Etiketler, varlıklar, dosyalar, işler ve geçmiş kopyalanmaz.",
+    "copyBelow_zero": "Altında konum yok.",
+    "copyBelow_one": "Altındaki {{count}} konum da kopyalanır ve yeni kod alır.",
+    "copyBelow_other": "Altındaki {{count}} konum da kopyalanır ve yeni kodlar alır."
   },
   "members": {
     "title": "Üyeler",

@@ -98,7 +98,10 @@
     "import_column_duplicate": "Otra columna ya corresponde a este campo.",
     "import_column_unknown": "Este encabezado no se conoce. Elija un campo o deje la columna fuera.",
     "phone_number": "Empiece por el país, por ejemplo +44 20 7946 0000.",
-    "work_order_template_circle": "Esta plantilla volvería a la que está editando. Elija otra plantilla para el seguimiento."
+    "work_order_template_circle": "Esta plantilla volvería a la que está editando. Elija otra plantilla para el seguimiento.",
+    "location_code_taken": "Este código ya está en uso.",
+    "location_inactive": "Esta ubicación está inactiva. Elija otra.",
+    "location_parent_kind": "Este tipo de ubicación no encaja ahí. Elija otra."
   },
   "nav": {
     "main": "Navegación principal",
@@ -462,7 +465,14 @@
     "closed": "Esta ubicación está inactiva. Su historial se conserva, pero aquí no se pueden crear solicitudes ni órdenes de trabajo nuevas.",
     "notHere": "No se puede registrar nada nuevo en este lugar. Está inactivo, o usted no puede usarlo. Elija otro lugar.",
     "created": "Creada",
-    "copied": "Copiado de otra ubicación"
+    "copied": "Copiado de otra ubicación",
+    "copy": "Copiar",
+    "copyTitle": "Copiar esta ubicación",
+    "copyHelp": "El código debe ser nuevo en su centro. Los nombres que están debajo no cambian. No se copian las etiquetas, los activos, los archivos, el trabajo ni el historial.",
+    "copyBelow_zero": "No hay ninguna ubicación debajo.",
+    "copyBelow_one": "También se copia {{count}} ubicación que está debajo, con un código nuevo.",
+    "copyBelow_many": "También se copian {{count}} ubicaciones que están debajo, con códigos nuevos.",
+    "copyBelow_other": "También se copian {{count}} ubicaciones que están debajo, con códigos nuevos."
   },
   "members": {
     "title": "Miembros",

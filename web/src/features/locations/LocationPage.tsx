@@ -22,6 +22,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
 import { newRequestAtAddress } from '../requests/requests';
 import { newWorkOrderAtAddress } from '../workOrders/workOrders';
+import { CopyLocation } from './CopyLocation';
 import { LocationForm, type LocationValues } from './LocationForm';
 import { AssetsHere, Below, History, LocationFiles, WorkHere } from './LocationSections';
 import { ListLink, WaitingForLocation } from './WaitingForLocation';
@@ -189,8 +190,10 @@ function OneLocation({ location }: { location: LocationDetails }) {
   const account = useSignedIn();
   const panelId = useId();
   const address = useAddressFilter();
-  const { id, name, isActive, facilityId } = location;
+  const { id, name, kind, isActive, facilityId } = location;
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
+  // A copy of a site is a new site, and only somebody with rights in the whole organization adds one.
+  const mayCopy = kind === 'Facility' ? isAllowed(account, 'ManageLocations') : mayChange;
   const tabs = TABS.filter((value) => value !== 'assets' || isAllowedIn(account, 'ViewAssets', facilityId));
   const tab = oneOf(tabs, address.text('tab')) ?? 'details';
   // The address of the first section is shorter, so a click on it would count as leaving the page.
@@ -205,6 +208,7 @@ function OneLocation({ location }: { location: LocationDetails }) {
       actions={(
         <>
           {mayChange && isActive && <Button label={t('locations.addBelow')} href={newLocationAddress(id)} />}
+          {mayCopy && <CopyLocation location={location} />}
           {isActive && isAllowedIn(account, 'CreateRequests', facilityId) && <Button label={t('requests.report')} href={newRequestAtAddress(id)} />}
           {isActive && isAllowedIn(account, 'ManageWorkOrders', facilityId) && <Button label={t('workOrders.new')} href={newWorkOrderAtAddress(id)} />}
           <Button label={t('labels.label')} href={locationLabelAddress(id)} />

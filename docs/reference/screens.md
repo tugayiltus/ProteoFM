@@ -209,6 +209,11 @@ connection shows.
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
   location are offered, never the location itself or something below it.
+- **Copy:** **Copy this location** opens a dialog with a name, a new code and the place, and says how many locations below
+  are copied too. They keep their names, get new codes, and stay inactive when they are inactive. The place can be any active
+  one that holds this kind, in every site that the person manages. A whole site has no place, and is copied only with rights in
+  the whole organization. Labels, assets, files, work and history are not copied. A refusal stands beside its field. After a lost
+  answer the second try makes no second copy. The copy opens, with the focus on its title. **API:** `POST /locations/{id}/copy`.
 - **State:** **Deactivate** first tells how many active locations below become inactive too, and how many assets
   there stay in use. **Activate** changes only this location and needs an active one above. A whole site is switched only with rights in the whole organization.
 - **Unsaved text:** leaving the page or the section asks first. A new state keeps the text. When another person changed
