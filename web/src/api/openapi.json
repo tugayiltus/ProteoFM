@@ -15170,6 +15170,7 @@
           "position",
           "approverId",
           "approverName",
+          "isMine",
           "mayDecide",
           "openedAt",
           "dueAt",
@@ -15194,6 +15195,9 @@
           },
           "approverName": {
             "type": "string"
+          },
+          "isMine": {
+            "type": "boolean"
           },
           "mayDecide": {
             "type": "boolean"

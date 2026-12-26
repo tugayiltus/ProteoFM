@@ -4371,6 +4371,7 @@ export interface components {
             /** Format: uuid */
             approverId: string;
             approverName: string;
+            isMine: boolean;
             mayDecide: boolean;
             /** Format: date-time */
             openedAt: null | string;
