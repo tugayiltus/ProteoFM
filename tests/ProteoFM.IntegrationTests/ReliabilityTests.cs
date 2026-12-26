@@ -91,6 +91,70 @@ public sealed class ReliabilityTests(DatabaseFixture database) : DowntimeTestBas
     }
 
     [Fact]
+    public async Task ThePlannedMaintenanceLeavesOutSensitiveWorkOfOthers()
+    {
+        var handler = await SignInAsync("handler", Role.Planner);
+        var category = await AddCategoryAsync("Private");
+        Assert.Equal(
+            HttpStatusCode.OK,
+            (await MakeSensitiveAsync(category, await CreateTeamAsync(handler.Member))).Status);
+        var plan = await PlanAsync(Daily());
+        var day = Today.AddDays(1);
+        await GoToAsync(At(day));
+        await SweepAsync();
+        var work = Assert.Single(await WorkOfAsync(plan));
+        await GoToAsync(At(day, Noon));
+        var other = new OrganizationClient(await Api.SignInAsync(Organization, handler.Email), Organization);
+        var address = $"assets/{Pump}/reliability?from={Text(day)}&to={Text(day)}";
+        Assert.Equal((1, 0), Maintenance(await FiguresAsync(Pump, Text(day), Text(day))));
+
+        await Organization.ExecuteAsync(
+            "UPDATE org.work_orders SET category_id = $2, status = 'Closed', closed_at = created_at WHERE id = $1",
+            work, category);
+        var hidden = await FiguresAsync(Pump, Text(day), Text(day));
+        var seen = (await other.ReadAsync(address)).GetProperty("figures");
+
+        // Neither done nor late: both would tell that there is work, and in which state.
+        Assert.Equal((0, 0), Maintenance(hidden));
+        Assert.Equal(JsonValueKind.Null, hidden.GetProperty("maintenance").GetProperty("share").ValueKind);
+        Assert.Equal((1, 1), Maintenance(seen));
+    }
+
+    [Fact]
+    public async Task NothingCountsBeforeTheDayOfCommissioning()
+    {
+        var asset = await AddAssetAsync("B-1", await AddSiteAsync("BER", "Europe/Berlin"));
+        await RecordAsync(Stop(ShortDay.AddDays(-5), ShortDay.AddDays(-5).AddHours(1)), asset);
+        await RecordAsync(Stop(ShortDay.AddHours(-1), ShortDay.AddHours(2)), asset);
+        await Organization.ExecuteAsync(
+            "UPDATE org.assets SET installed_on = $2 WHERE id = $1", asset, new DateOnly(2026, 3, 29));
+
+        var figures = await FiguresAsync(asset, "2026-03-20", "2026-03-31");
+
+        // The range and the first record begin earlier.
+        Assert.Equal(ShortDay, figures.GetProperty("observedFrom").GetDateTimeOffset());
+        Assert.Equal((2.0, 0), (Hours(figures, "standingHours"), Failures(figures)));
+    }
+
+    [Fact]
+    public async Task NothingCountsAfterAnAssetWasTakenOutOfUse()
+    {
+        await RecordAsync(Stop(Now.AddHours(-2)));
+        var asset = await Planner.ReadAsync($"assets/{Pump}");
+        var moment = Now;
+        var closed = await Planner.PostAsync(
+            $"assets/{Pump}/deactivate", new { version = asset.GetProperty("version").GetInt32() });
+        Assert.Equal(HttpStatusCode.OK, closed.Status);
+        await GoToAsync(moment.AddDays(2));
+
+        var figures = await FiguresAsync(Pump);
+
+        // The downtime has no end, and the range goes on until now.
+        Assert.Equal(moment, figures.GetProperty("observedTo").GetDateTimeOffset(), TimeSpan.FromMinutes(1));
+        Assert.Equal(2, Hours(figures, "standingHours"), 0.05);
+    }
+
+    [Fact]
     public async Task TheAgeIsUnknownWithoutTheDayOfCommissioning()
     {
         var known = await AddAssetAsync("P-2");

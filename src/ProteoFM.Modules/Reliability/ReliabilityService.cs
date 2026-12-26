@@ -59,7 +59,7 @@ public sealed class ReliabilityService(
         access.ExecuteAsync(active, Permission.ViewAssets, async (scope, token) =>
         {
             var asset = await assets.FindAsync(scope, id, token);
-            return (await ReadFiguresAsync([asset], period, token))[0];
+            return (await ReadFiguresAsync([asset], period, active.UserId, token))[0];
         }, cancellationToken);
 
     /// <summary>The critical assets in use, without samples.</summary>
@@ -74,7 +74,7 @@ public sealed class ReliabilityService(
                 && row.Criticality == Criticality.Critical && (facilityId == null || row.FacilityId == facilityId));
             var found = await rows.OrderBy(row => row.Code).ThenBy(row => row.Id)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
-            var figures = await ReadFiguresAsync(found, period, token);
+            var figures = await ReadFiguresAsync(found, period, active.UserId, token);
             return new Page<CriticalAssetReliability>(
                 [
                     .. found.Select((row, index) => new CriticalAssetReliability(
@@ -86,7 +86,7 @@ public sealed class ReliabilityService(
     }
 
     private async Task<List<AssetReliabilityDetails>> ReadFiguresAsync(
-        List<Asset> rows, WorkPeriod? period, CancellationToken cancellationToken)
+        List<Asset> rows, WorkPeriod? period, Guid userId, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var facilities = rows.Select(row => row.FacilityId).Distinct().ToList();
@@ -109,17 +109,20 @@ public sealed class ReliabilityService(
                 && (row.EndedAt == null || row.EndedAt >= first))
             .Select(row => new { row.AssetId, Stop = new Standstill(row.StartedAt, row.EndedAt, row.IsPlanned) })
             .ToListAsync(cancellationToken)).ToLookup(row => row.AssetId, row => row.Stop);
+        // A period whose work this person may not know is not counted at all: as open or done it would tell about the work.
+        var known = context.WorkOrders.WithoutForeignSensitive(context, userId);
         var due = (await (
             from occurrence in context.MaintenanceOccurrences
             join plan in context.MaintenancePlans on occurrence.PlanId equals plan.Id
             where ids.Contains(plan.AssetId) && occurrence.DueAt >= first && occurrence.DueAt < last
                 && occurrence.State != MaintenanceOccurrenceState.Suspended
                 && occurrence.State != MaintenanceOccurrenceState.Withdrawn
+                && (occurrence.WorkOrderId == null || known.Any(work => work.Id == occurrence.WorkOrderId))
             select new
             {
                 plan.AssetId,
                 occurrence.DueAt,
-                IsDone = context.WorkOrders.Any(
+                IsDone = known.Any(
                     work => work.Id == occurrence.WorkOrderId && work.Status == WorkOrderStatus.Closed),
             }).ToListAsync(cancellationToken)).ToLookup(row => row.AssetId, row => (row.DueAt, row.IsDone));
         var outOfUse = await ReadOutOfUseAsync(rows, cancellationToken);
