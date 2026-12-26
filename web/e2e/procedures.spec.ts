@@ -30,7 +30,7 @@ test('a procedure is written, tried out, published and copied', async ({ page })
 
   await expect(page).toHaveURL(`/procedures/${NEW_ROUND.id}/edit`);
   await expect(page.getByText('The form has no fields.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Publish' })).toHaveAttribute('aria-disabled', 'true');
   await page.getByRole('button', { name: 'Add section' }).click();
   await page.getByRole('textbox', { name: /^Title of the section/ }).fill('Checks');
   for (const label of ['Second question', 'First question']) {
