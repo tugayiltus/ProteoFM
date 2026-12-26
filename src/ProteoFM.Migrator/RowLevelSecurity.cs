@@ -1304,4 +1304,30 @@ internal static class RowLevelSecurity
         """;
 
     public const string WorkforceDown = "DROP EXTENSION btree_gist;";
+
+    /// <summary>
+    /// Calls and visits. A stored call changes only when a person is cleared, and a position is deleted with that person.
+    /// The worker has no right here, because no job reads who called or where somebody was.
+    /// </summary>
+    public const string FieldService =
+        """
+        ALTER TABLE org.service_calls ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.service_calls FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.service_calls USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.visits ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.visits FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.visits USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        ALTER TABLE org.visit_positions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.visit_positions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.visit_positions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+
+        GRANT SELECT, INSERT, UPDATE (caller_name, caller_phone) ON org.service_calls TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (booking_id, arrived_at, finished_at, note, version) ON org.visits TO proteofm_api;
+        GRANT SELECT, INSERT, DELETE ON org.visit_positions TO proteofm_api;
+        """;
 }
