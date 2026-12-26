@@ -627,6 +627,299 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Findings.Finding", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<DateTimeOffset?>("CorrectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("corrected_at");
+
+                    b.Property<Guid?>("CorrectiveWorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("corrective_work_order_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("description");
+
+                    b.Property<DateTimeOffset?>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<DateTimeOffset?>("DueSetAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_set_at");
+
+                    b.Property<string>("EscalationLevels")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("escalation_levels")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<Guid?>("FieldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("field_id");
+
+                    b.Property<Guid?>("InspectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inspection_id");
+
+                    b.Property<bool>("IsCriticalQuestion")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_critical_question");
+
+                    b.Property<Guid?>("LocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("location_id");
+
+                    b.Property<DateTimeOffset?>("NextNoticeAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_notice_at");
+
+                    b.Property<int>("NoticesSent")
+                        .HasColumnType("integer")
+                        .HasColumnName("notices_sent");
+
+                    b.Property<Guid?>("ResponsibleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("responsible_id");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("severity");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("title");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_findings");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_findings_tenant_id_id");
+
+                    b.HasIndex("NextNoticeAt")
+                        .HasDatabaseName("ix_findings_next_notice_at")
+                        .HasFilter("next_notice_at IS NOT NULL");
+
+                    b.HasIndex("TenantId", "AssetId")
+                        .HasDatabaseName("ix_findings_tenant_id_asset_id");
+
+                    b.HasIndex("TenantId", "CorrectiveWorkOrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_findings_tenant_id_corrective_work_order_id");
+
+                    b.HasIndex("TenantId", "ResponsibleId")
+                        .HasDatabaseName("ix_findings_tenant_id_responsible_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "CorrectiveWorkOrderId")
+                        .HasDatabaseName("ix_findings_tenant_id_facility_id_corrective_work_order_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "LocationId")
+                        .HasDatabaseName("ix_findings_tenant_id_facility_id_location_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "State")
+                        .HasDatabaseName("ix_findings_tenant_id_facility_id_state");
+
+                    b.HasIndex("TenantId", "FacilityId", "WorkOrderId")
+                        .HasDatabaseName("ix_findings_tenant_id_facility_id_work_order_id");
+
+                    b.HasIndex("TenantId", "InspectionId", "FieldId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_findings_tenant_id_inspection_id_field_id");
+
+                    b.ToTable("findings", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_findings_closed", "(state = 'Closed') = (closed_at IS NOT NULL) AND (state NOT IN ('AwaitingVerification', 'Closed', 'Reopened') OR corrected_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_findings_due", "(responsible_id IS NULL) = (due_at IS NULL) AND (due_at IS NULL) = (due_set_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_findings_notice", "notices_sent >= 0 AND (next_notice_at IS NULL OR (due_at IS NOT NULL AND state IN ('Open', 'InCorrection', 'Reopened')))");
+
+                            t.HasCheckConstraint("ck_findings_owner", "state <> 'InCorrection' OR responsible_id IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_findings_question", "(inspection_id IS NULL) = (field_id IS NULL) AND (inspection_id IS NOT NULL OR NOT is_critical_question) AND (NOT is_critical_question OR severity = 'Critical')");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Findings.FindingCorrection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CorrectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("corrected_at");
+
+                    b.Property<Guid>("CorrectedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("corrected_by");
+
+                    b.Property<string>("Correction")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("correction");
+
+                    b.Property<Guid>("FindingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("finding_id");
+
+                    b.Property<string>("Prevention")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("prevention");
+
+                    b.Property<string>("RootCause")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("root_cause");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_finding_corrections");
+
+                    b.HasAlternateKey("TenantId", "FindingId", "Id")
+                        .HasName("ak_finding_corrections_tenant_id_finding_id_id");
+
+                    b.ToTable("finding_corrections", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Findings.FindingRule", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("AutomaticWork")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("automatic_work");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid>("ChangedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("changed_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("TenantId")
+                        .HasName("pk_finding_rules");
+
+                    b.ToTable("finding_rules", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Findings.FindingVerification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CorrectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("correction_id");
+
+                    b.Property<DateTimeOffset>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<Guid>("FindingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("finding_id");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_finding_verifications");
+
+                    b.HasIndex("TenantId", "FindingId", "CorrectionId", "Outcome")
+                        .IsUnique()
+                        .HasDatabaseName("ix_finding_verifications_tenant_id_finding_id_correction_id_ou");
+
+                    b.ToTable("finding_verifications", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Identity.AuthProvider", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2706,6 +2999,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("file_id");
 
+                    b.Property<Guid?>("FindingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("finding_id");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -2731,6 +3028,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasKey("Id")
                         .HasName("pk_notifications");
 
+                    b.HasIndex("TenantId", "FindingId")
+                        .HasDatabaseName("ix_notifications_tenant_id_finding_id");
+
                     b.HasIndex("TenantId", "WorkOrderId")
                         .HasDatabaseName("ix_notifications_tenant_id_work_order_id");
 
@@ -2743,7 +3043,7 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.ToTable("notifications", "org", t =>
                         {
-                            t.HasCheckConstraint("ck_notifications_subject", "(kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (work_order_id IS NULL) = (file_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_notifications_subject", "num_nonnulls(work_order_id, file_id, finding_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL)");
                         });
                 });
 
@@ -4744,6 +5044,63 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("work_order_counters", "org");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkOrderDependency", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Diagnosis")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("diagnosis");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_required");
+
+                    b.Property<Guid>("MainWorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("main_work_order_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("TenantId", "WorkOrderId")
+                        .HasName("pk_work_order_dependencies");
+
+                    b.HasIndex("TenantId", "FacilityId", "MainWorkOrderId")
+                        .HasDatabaseName("ix_work_order_dependencies_tenant_id_facility_id_main_work_ord");
+
+                    b.HasIndex("TenantId", "FacilityId", "WorkOrderId")
+                        .HasDatabaseName("ix_work_order_dependencies_tenant_id_facility_id_work_order_id");
+
+                    b.ToTable("work_order_dependencies", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_work_order_dependencies_other", "work_order_id <> main_work_order_id");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkOrderTemplate", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5089,6 +5446,112 @@ namespace ProteoFM.Migrator.Migrations
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_files_work_orders_tenant_id_work_order_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Findings.Finding", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_findings_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_findings_assets_tenant_id_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_findings_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Inspections.Inspection", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "InspectionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_findings_inspections_tenant_id_inspection_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ResponsibleId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_findings_memberships_tenant_id_responsible_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "CorrectiveWorkOrderId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_findings_work_orders_tenant_id_facility_id_corrective_work_");
+
+                    b.HasOne("ProteoFM.Modules.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "LocationId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_findings_locations_tenant_id_facility_id_location_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_findings_work_orders_tenant_id_facility_id_work_order_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Findings.FindingCorrection", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_finding_corrections_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Findings.Finding", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FindingId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_finding_corrections_findings_tenant_id_finding_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Findings.FindingRule", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_finding_rules_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Findings.FindingVerification", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_finding_verifications_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Findings.FindingCorrection", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FindingId", "CorrectionId")
+                        .HasPrincipalKey("TenantId", "FindingId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_finding_verifications_finding_corrections_tenant_id_finding");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Identity.AuthProvider", b =>
@@ -5650,6 +6113,13 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_notifications_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Findings.Finding", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FindingId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_notifications_findings_tenant_id_finding_id");
 
                     b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
                         .WithMany()
@@ -6263,6 +6733,32 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_work_order_counters_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkOrderDependency", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_dependencies_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "MainWorkOrderId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_dependencies_work_orders_tenant_id_facility_id_m");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_dependencies_work_orders_tenant_id_facility_id_w");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkOrderTemplate", b =>
