@@ -20,6 +20,8 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { focusFirstWrong, isFieldError } from '../../shell/useForm';
 import { useOrgId } from '../assets/assets';
+import { CreationConditions } from '../fieldRules/CreationConditions';
+import { useCreationConditions } from '../fieldRules/creation';
 import { fileBody } from '../files/files';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { FormFields } from '../requestCatalog/FormFields';
@@ -74,6 +76,7 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
   const [isLeaving, setIsLeaving] = useState(false);
   /** Whether the person is asked if the first request may have arrived. */
   const [isAsking, setIsAsking] = useState(false);
+  const creation = useCreationConditions(null);
   // Each step leads the focus to its own heading, and a refused form to its first wrong field.
   const [visit, setVisit] = useState(isReturn ? 1 : 0);
   const [refused, setRefused] = useState(0);
@@ -159,6 +162,7 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
     },
   });
 
+  /** Without the proof: a new measurement must not make a second request out of a repeated try. */
   const bodyOf = ({ service, versionId }: Chosen) => ({
     ...whereOf(asset, place),
     categoryId: service.categoryId,
@@ -184,7 +188,9 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
       let address = REQUESTS_ADDRESS;
       try {
         await sendOnce([orgId, body], async (headers) => {
-          const { id } = await unwrap(api.POST('/api/v1/orgs/{orgId}/requests', { params: { path: { orgId } }, body, headers }));
+          const { id } = await unwrap(api.POST('/api/v1/orgs/{orgId}/requests', {
+            params: { path: { orgId } }, body: { ...body, ...creation.body }, headers,
+          }));
           address = requestAddress(id);
         });
       } catch (error) {
@@ -220,7 +226,12 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
         found.forEach(([id]) => answers[id]?.file && sentFiles.current.delete(answers[id].file));
         setRefusals(Object.fromEntries(found));
         setIsSummary(false);
-        setRefused((count) => count + 1);
+        if (found.every(([id]) => creation.conditions.some((condition) => condition.id === id))) {
+          // A condition has no input that could be marked as wrong.
+          setVisit((count) => count + 1);
+        } else {
+          setRefused((count) => count + 1);
+        }
       }
     },
   });
@@ -369,6 +380,7 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
                 drop(fieldId);
               }}
             />
+            <CreationConditions creation={creation} error={send.error} />
             <HStack ref={bar} paddingBlock={3} style={{ position: 'sticky', bottom: 0, background: 'var(--color-background-surface)' }}>
               <Button type="submit" variant="primary" label={t('common.continue')} isDisabled={isBusy} />
             </HStack>

@@ -126,7 +126,8 @@ public sealed class MeterSettlement(ProteoDbContext context, ScheduledWork work,
             new WorkTemplate(
                 meter.TenantId, meter.AssetId, CategoryId: null, meter.ReadingWorkTypeId, WorkPriority.Medium,
                 meter.ReadingTitle, $"{meter.Name} ({meter.Unit})", EstimateMinutes: null, meter.NextReadingAt,
-                AssigneeId: null, meter.ReadingTeamId, DepartmentId: null, RecursFromId: null, meter.ChangedBy),
+                AssigneeId: null, meter.ReadingTeamId, DepartmentId: null, RecursFromId: null, meter.ChangedBy,
+                KeepsCategory: false),
             place, cancellationToken);
         context.Add(new MeterReadingTask
         {
@@ -148,7 +149,7 @@ public sealed class MeterSettlement(ProteoDbContext context, ScheduledWork work,
             new WorkTemplate(
                 meter.TenantId, meter.AssetId, rule.CategoryId, rule.WorkTypeId, rule.Priority, rule.Title,
                 rule.Description, EstimateMinutes: null, DueAt: null, AssigneeId: null, rule.TeamId, DepartmentId: null,
-                RecursFromId: null, rule.ChangedBy),
+                RecursFromId: null, rule.ChangedBy, KeepsCategory: false),
             place, cancellationToken);
         context.Add(new MeterCrossing
         {

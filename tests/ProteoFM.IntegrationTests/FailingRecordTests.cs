@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.WorkOrders;
 
@@ -96,6 +97,28 @@ public sealed class FailingRecordTests(DatabaseFixture database) : SlaTestBase(d
         await PassesAsync(
             "org.work_orders", "id", id, "reminded_at IS NULL",
             worker => worker.GetRequiredService<ReminderSweep>().RunAsync(Token), "could not be sent");
+    }
+
+    [Fact]
+    public async Task AFindingIsRemindedBehindFindingsThatFail()
+    {
+        var created = await Admin.PostAsync(
+            "findings", new { title = "The door sticks.", severity = "Medium", locationId = Organization.FacilityId });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        var assigned = await Admin.PostAsync(
+            $"findings/{created.Id}/assign",
+            new { version = 1, severity = "Medium", responsibleId = Member, dueAt = Now + TimeSpan.FromDays(3) });
+        Assert.Equal(HttpStatusCode.OK, assigned.Status);
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.findings SELECT copy.* FROM org.findings source CROSS JOIN generate_series(1, $2) number "
+            + "CROSS JOIN LATERAL jsonb_populate_record(source, jsonb_build_object('id', gen_random_uuid(), "
+            + "'next_notice_at', source.next_notice_at - number * interval '1 second')) copy WHERE source.id = $1",
+            created.Id, Broken);
+        Api.Clock.Advance(TimeSpan.FromHours(49));
+
+        await PassesAsync(
+            "org.findings", "id", created.Id, "notices_sent = 0",
+            worker => worker.GetRequiredService<FindingSweep>().RunAsync(Token), "could not be sent");
     }
 
     private static Task RunDueAsync(IServiceProvider worker) => worker.GetRequiredService<DueSweep>().RunAsync(Token);

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
@@ -27,6 +28,15 @@ public sealed class EvidenceCheck(ProteoDbContext context)
             row => row.WorkOrderId == work.Id && row.Status == InspectionStatus.Open, cancellationToken))
         {
             throw Missing("work_order.inspection_open");
+        }
+
+        if (await context.WorkOrderDependencies.AnyAsync(
+            link => link.MainWorkOrderId == work.Id && link.IsRequired && context.WorkOrders.Any(
+                other => other.Id == link.WorkOrderId && other.Status != WorkOrderStatus.Closed
+                    && other.Status != WorkOrderStatus.Cancelled && other.Status != WorkOrderStatus.Rejected),
+            cancellationToken))
+        {
+            throw Missing("work_order.dependent_open");
         }
 
         var category = await context.RequestCategories.AsNoTracking()
@@ -58,12 +68,16 @@ public sealed class EvidenceCheck(ProteoDbContext context)
         }
     }
 
-    private Task<bool> HasPhotoAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken) =>
-        context.Files.AnyAsync(
+    private Task<bool> HasPhotoAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken)
+    {
+        var signatures = context.SignaturesOf(work.Id);
+        return context.Files.AnyAsync(
             file => file.WorkOrderId == work.Id && file.Purpose == FilePurpose.Work && file.CreatedBy == userId
                 && file.CreatedAt >= work.RoundStartedAt && FileKinds.Images.Contains(file.ContentType)
+                && !signatures.Contains(file.Id)
                 && file.ScanState != FileScanState.Refused && file.ScanState != FileScanState.Uncheckable,
             cancellationToken);
+    }
 
     private static RejectedException Missing(string code) => new(RejectionKind.Mismatch, code);
 }

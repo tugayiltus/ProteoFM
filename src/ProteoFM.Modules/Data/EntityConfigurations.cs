@@ -5,7 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -1212,14 +1214,18 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
     {
         builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
             "ck_notifications_subject",
-            "(kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
-            + "AND (work_order_id IS NULL) = (file_id IS NOT NULL)"));
+            "num_nonnulls(work_order_id, file_id, finding_id) = 1 "
+            + "AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
+            + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL)"));
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.EventKey).HasMaxLength(Lengths.Key);
         builder.HasIndex(row => new { row.TenantId, row.EventKey, row.UserId }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.UserId, row.CreatedAt });
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FindingId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
@@ -1290,6 +1296,8 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
         builder.HasOne<WorkOrderTemplate>().WithMany().HasForeignKey(row => new { row.TenantId, row.TemplateId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<PublishedProcedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureVersionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<FieldRuleVersion>().WithMany().HasForeignKey(row => new { row.TenantId, row.FieldRuleVersionId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkTypeId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);

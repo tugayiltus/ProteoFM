@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
@@ -32,10 +33,12 @@ public enum PortalStatus
 /// newest one.
 /// </param>
 /// <param name="Answers">The answers to the fields of that version. One to a hidden field is refused.</param>
+/// <param name="Proof">What the field rules of service requests ask for before the request exists.</param>
 public sealed record NewRequest(
     [property: JsonRequired] Guid FacilityId, Guid? LocationId, Guid? AssetId,
     [property: JsonRequired] Guid CategoryId, string Title, string Description,
-    Guid? DefinitionVersionId = null, IReadOnlyList<RequestAnswer>? Answers = null);
+    Guid? DefinitionVersionId = null, IReadOnlyList<RequestAnswer>? Answers = null,
+    CreationProof? Proof = null);
 
 /// <summary>A place that a person can choose for a request.</summary>
 public sealed record RequestLocation(Guid Id, Guid FacilityId, LocationKind Kind, IReadOnlyList<string> Path);

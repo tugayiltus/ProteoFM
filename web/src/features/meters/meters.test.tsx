@@ -327,7 +327,7 @@ test('an edited meter keeps the time that nobody changed, and a conflict can be 
   }]));
 
   await press(app, 'Load the current version');
-  await waitFor(() => expect(screen.getByRole('spinbutton', { name: /^Time between readings/ })).toHaveValue(30));
+  await waitFor(() => expect(screen.getByRole('spinbutton', { name: /^Time between readings/ })).toHaveValue('30'));
 });
 
 test('a meter out of use shows its history but takes no reading', async () => {

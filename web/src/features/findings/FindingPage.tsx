@@ -1,0 +1,180 @@
+import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
+import { Link } from '@astryxdesign/core/Link';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router';
+import { api, unwrap } from '../../api/client';
+import { isAllowedIn } from '../../api/session';
+import { Page } from '../../shell/Page';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SettingsGroup } from '../../shell/SettingsGroup';
+import { Unconfirmed } from '../../shell/Unconfirmed';
+import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
+import { useSignedIn } from '../../shell/useSignedIn';
+import { assetAddress, assetEntry, placeName, useOrgId } from '../assets/assets';
+import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
+import { inspectionAddress } from '../inspections/inspections';
+import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
+import { AssignFindingDialog } from './AssignFindingDialog';
+import { CorrectDialog } from './CorrectDialog';
+import { FindingHistory } from './FindingHistory';
+import { VerdictDialog } from './VerdictDialog';
+import { FINDINGS_ADDRESS, SEVERITY_COLORS, STATE_COLORS, useFinding, useSendFinding, type FindingDetails, type FindingWork } from './findings';
+
+const OUTCOME_COLORS = { Passed: 'success', Failed: 'error', Reopened: 'warning' } as const;
+
+/** Every correction with the decisions about it. An earlier one stays when a later one follows. */
+function Corrections({ finding: { corrections, verifications } }: { finding: FindingDetails }) {
+  const { t } = useTranslation();
+  const { dateTime } = useDates();
+  const signed = (name: string | null, at: string) => `${name ?? t('workPage.formerMember')}, ${dateTime(at)}`;
+  return (
+    <SettingsGroup title={t('findings.corrections')}>
+      {corrections.length === 0 && <Text color="secondary">{t('findings.noCorrections')}</Text>}
+      {corrections.length > 0 && (
+        <List hasDividers aria-label={t('findings.corrections')}>
+          {corrections.map(({ id, rootCause, correction, prevention, correctedByName, correctedAt }) => (
+            <ListItem
+              key={id}
+              label={signed(correctedByName, correctedAt)}
+              description={(
+                <VStack gap={2}>
+                  <Text>{`${t('findings.rootCause')}: ${rootCause}`}</Text>
+                  <Text>{`${t('findings.correction')}: ${correction}`}</Text>
+                  {prevention && <Text>{`${t('findings.prevention')}: ${prevention}`}</Text>}
+                  {verifications.filter(({ correctionId }) => correctionId === id).map((one) => (
+                    <VStack key={one.id} gap={1}>
+                      <HStack><Badge variant={OUTCOME_COLORS[one.outcome]} label={t(`findings.outcome.${one.outcome}`)} /></HStack>
+                      <Text>{one.reason}</Text>
+                      <Text color="secondary">{signed(one.decidedByName, one.decidedAt)}</Text>
+                    </VStack>
+                  ))}
+                </VStack>
+              )}
+            />
+          ))}
+        </List>
+      )}
+    </SettingsGroup>
+  );
+}
+
+/** Work of the finding. Whoever may not open it reads only its number, its state and its team. */
+function RelatedWork({ work: { number, status, teamName, details } }: { work: FindingWork }) {
+  const { t } = useTranslation();
+  return (
+    <VStack gap={1}>
+      {details ? <Link href={workOrderAddress(details.workOrderId)}>{`${number} ${details.title}`}</Link> : <Text>{number}</Text>}
+      <HStack><Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} /></HStack>
+      {!details && teamName && <Text>{`${t('approvals.team')}: ${teamName}`}</Text>}
+    </VStack>
+  );
+}
+
+function Details({ finding: { item, description, createdByName, canSeeInspection } }: { finding: FindingDetails }) {
+  const { t } = useTranslation();
+  const { dateTime, dateTimeIn } = useDates();
+  const account = useSignedIn();
+  const { state, severity, isOverdue, asset, work, correctiveWork, dueAt, timeZone } = item;
+  return (
+    <SettingsGroup title={t('requests.status')}>
+      <HStack gap={2} wrap="wrap">
+        <Badge variant={STATE_COLORS[state]} label={t(`findings.state.${state}`)} />
+        {isOverdue && <Badge variant="error" label={t('findings.overdue')} />}
+      </HStack>
+      {description && <Text>{description}</Text>}
+      <MetadataList>
+        <MetadataListItem label={t('findings.severity')}>
+          <Badge variant={SEVERITY_COLORS[severity]} label={t(`assets.${severity}`)} />
+        </MetadataListItem>
+        <MetadataListItem label={t('workOrders.responsible')}>{item.responsibleName ?? t('people.nobody')}</MetadataListItem>
+        <MetadataListItem label={t('workOrders.due')}>{dueAt ? `${dateTimeIn(timeZone, dueAt)} (${timeZone})` : '–'}</MetadataListItem>
+        <MetadataListItem label={t('requests.place')}>{placeName(item.path)}</MetadataListItem>
+        {asset && (
+          <MetadataListItem label={t('requests.asset')}>
+            {isAllowedIn(account, 'ViewAssets', item.facilityId)
+              ? <Link href={assetAddress(asset.id)}>{assetEntry(t, asset).label}</Link>
+              : assetEntry(t, asset).label}
+          </MetadataListItem>
+        )}
+        {work && (
+          <MetadataListItem label={t('findings.foundDuring')}>
+            <RelatedWork work={work} />
+          </MetadataListItem>
+        )}
+        {canSeeInspection && item.inspectionId && (
+          <MetadataListItem label={t('findings.form')}>
+            <Link href={inspectionAddress(item.inspectionId)}>{t('inspections.one')}</Link>
+          </MetadataListItem>
+        )}
+        {correctiveWork && (
+          <MetadataListItem label={t('findings.correctiveWork')}>
+            <RelatedWork work={correctiveWork} />
+          </MetadataListItem>
+        )}
+        <MetadataListItem label={t('workOrders.enteredBy')}>{createdByName ?? '–'}</MetadataListItem>
+        <MetadataListItem label={t('workOrders.enteredAt')}>{dateTime(item.createdAt)}</MetadataListItem>
+        {item.closedAt && <MetadataListItem label={t('findings.closedAt')}>{dateTime(item.closedAt)}</MetadataListItem>}
+      </MetadataList>
+    </SettingsGroup>
+  );
+}
+
+type OpenDialog = 'assign' | 'correct' | 'verify' | 'reopen';
+
+/** One finding: who corrects it, what was done and who confirmed it. */
+export default function FindingPage() {
+  const { t } = useTranslation();
+  const { id = '' } = useParams();
+  const orgId = useOrgId();
+  const send = useSendFinding();
+  const { data, error } = useFinding(id);
+  const [open, setOpen] = useState<OpenDialog | null>(null);
+  const close = () => setOpen(null);
+  const order = useMutation({
+    // The finding has one corrective work at most, whoever asks and however often.
+    mutationFn: () => send([orgId, id, 'create-order'], (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/findings/{id}/create-order', { params: { path: { orgId, id } }, headers }))
+    )),
+  });
+  useFocusAfter(open !== null || order.isPending);
+  return (
+    <Page
+      title={data?.item.title ?? t('findings.finding')}
+      actions={(
+        <>
+          {data?.canVerify && <Button label={t('findings.verify')} variant="primary" onClick={() => setOpen('verify')} />}
+          {data?.canCorrect && <Button label={t('findings.correct')} onClick={() => setOpen('correct')} />}
+          {data?.canAssign && <Button label={t('findings.assign')} onClick={() => setOpen('assign')} />}
+          {data?.canCreateOrder && <Button label={t('findings.createOrder')} isLoading={order.isPending} onClick={() => order.mutate()} />}
+          {data?.canReopen && <Button label={t('findings.reopen')} onClick={() => setOpen('reopen')} />}
+          <Link href={FINDINGS_ADDRESS}>{t('findings.all')}</Link>
+        </>
+      )}
+    >
+      <ProblemBanner error={error ?? order.error} />
+      <Unconfirmed error={order.error} />
+      {!data && !error && <Spinner label={t('common.loading')} />}
+      {data && (
+        <>
+          {data.item.state === 'AwaitingVerification' && !data.canVerify && <Text color="secondary">{t('findings.waitsForSecond')}</Text>}
+          <Details finding={data} />
+          <Corrections finding={data} />
+          {data.canSeeInspection && data.item.inspectionId && <ComplianceDocuments source={{ inspectionId: data.item.inspectionId }} />}
+          <FindingHistory id={id} />
+        </>
+      )}
+      {data && open === 'assign' && <AssignFindingDialog finding={data} onClose={close} />}
+      {data && open === 'correct' && <CorrectDialog finding={data} onClose={close} />}
+      {data && (open === 'verify' || open === 'reopen') && <VerdictDialog finding={data} kind={open} onClose={close} />}
+    </Page>
+  );
+}

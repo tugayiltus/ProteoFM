@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { BOOSTER, SCRAPPED } from '../test/assets';
 import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
+import { FINDING_LIST, PROGRAM } from '../test/findings';
 import { HEATING_PUMP } from '../test/gallery';
 import { GUEST_CODE, TRACKING_KEY } from '../test/guests';
 import { FAILED, OPEN } from '../test/inspections';
@@ -20,7 +21,7 @@ import { LEAK, REFUSED } from '../test/requests';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import { FILTER_CHANGE } from '../test/templates';
 import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
-import { INSPECTION } from '../test/workCatalog';
+import { CLEANING, INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -50,6 +51,7 @@ const PRIVATE = [
   ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
   ...['', '/preview', '/versions/2'].map((part) => `/admin/request-routing${part}`),
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
+  `/admin/work-types/${CLEANING.id}/rules`,
   '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2',
   '/admin/templates', '/admin/templates?state=inactive&page=2',
   '/procedures', '/procedures?state=Archived&page=2', `/procedures/${PUMP_ROUND.id}`, `/procedures/${PUMP_ROUND.id}/edit`,
@@ -67,6 +69,8 @@ const PRIVATE = [
   `/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`, '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`, `/work-orders/new?location=${BUILDING.id}`,
   `/work-orders/new?template=${FILTER_CHANGE.id}&location=${BUILDING.id}`,
   `/work-orders/${PUMP_CHECK.id}`, `/work-orders/${PUMP_CHECK.id}/edit`, `/work-orders/${DRIP.id}`,
+  '/findings', '/findings?queue=Overdue&severity=High&mine=true&page=2', `/findings?queue=WaitingSignature&site=${SITE.id}&program=${PROGRAM.id}`,
+  '/findings?queue=MissingEvidence', ...FINDING_LIST.map(({ id }) => `/findings/${id}`), '/admin/finding-rule',
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,
   ...[ACTIVE_PLAN, SUSPENDED_PLAN, DRAFT_PLAN].map(({ id }) => `/maintenance/plans/${id}`), `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/${MOVED_PERIOD.periodOn}`,

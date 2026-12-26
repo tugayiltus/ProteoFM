@@ -1514,4 +1514,161 @@ internal static class RowLevelSecurity
             USING (key_hash = decode(nullif(current_setting('app.guest_key_hash', true), ''), 'hex'));
         GRANT SELECT, INSERT ON org.guest_requests TO proteofm_api;
         """;
+
+    /// <summary>
+    /// Published rules, proofs, exceptions and follow-ups are only added. The worker takes the name of a refused file out of a
+    /// proof and empties a measured place when its days are over.
+    /// </summary>
+    public const string FieldRules =
+        """
+        GRANT UPDATE (field_rule_version_id) ON org.work_orders TO proteofm_api;
+
+        ALTER TABLE org.field_rule_sets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.field_rule_sets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.field_rule_sets USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (draft, version) ON org.field_rule_sets TO proteofm_api;
+
+        ALTER TABLE org.field_rule_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.field_rule_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.field_rule_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.field_rule_versions TO proteofm_api;
+        GRANT SELECT (tenant_id, id, work_type_id, number) ON org.field_rule_versions TO proteofm_worker;
+
+        ALTER TABLE org.field_proofs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.field_proofs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.field_proofs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.field_proofs TO proteofm_api;
+        GRANT SELECT (tenant_id, id, file_id), UPDATE (file_id) ON org.field_proofs TO proteofm_worker;
+
+        ALTER TABLE org.place_centers ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.place_centers FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.place_centers USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (latitude, longitude, version) ON org.place_centers TO proteofm_api;
+
+        ALTER TABLE org.place_checks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.place_checks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.place_checks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_measured ON org.place_checks FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND measured_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (measured_at, accuracy_meters, distance_meters, reviewed_by, reviewed_at, is_accepted,
+            review_reason) ON org.place_checks TO proteofm_api;
+        GRANT SELECT (tenant_id, id, keep_until, measured_at), UPDATE (measured_at, accuracy_meters, distance_meters)
+            ON org.place_checks TO proteofm_worker;
+
+        ALTER TABLE org.field_rule_releases ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.field_rule_releases FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.field_rule_releases USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.field_rule_releases TO proteofm_api;
+
+        ALTER TABLE org.threshold_follow_ups ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.threshold_follow_ups FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.threshold_follow_ups USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.threshold_follow_ups TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before does not check the conditions, and the proofs and exceptions would go. So the way back stops while
+    /// there are published rules, before it takes anything away. The tables go with their own rules. The owner sees the rows
+    /// only while the rules do not bind it.
+    /// </summary>
+    public const string FieldRulesDown =
+        """
+        ALTER TABLE org.field_rule_versions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.field_rule_versions) THEN
+                RAISE EXCEPTION 'There are published field rules. The version before does not check them.';
+            END IF;
+        END $$;
+        ALTER TABLE org.field_rule_versions FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// A finding begins open. Corrections, verifications, the ties between work and the records of approvals are only added.
+    /// The worker reads the due findings of every organization, and counts what it has told inside the organization of the
+    /// finding. It also makes the files of the records.
+    /// </summary>
+    public const string Findings =
+        """
+        ALTER TABLE org.findings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.findings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.findings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.findings AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Open');
+        CREATE POLICY worker_due ON org.findings FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (severity, state, corrective_work_order_id, responsible_id, due_at, due_set_at,
+            escalation_levels, notices_sent, next_notice_at, corrected_at, closed_at, version) ON org.findings TO proteofm_api;
+        GRANT SELECT, UPDATE (notices_sent, next_notice_at) ON org.findings TO proteofm_worker;
+
+        -- A finding of work or of an inspection takes the asset from there. It may have moved since.
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.findings FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL AND NEW.work_order_id IS NULL AND NEW.inspection_id IS NULL)
+            EXECUTE FUNCTION org.check_inspection_asset();
+
+        ALTER TABLE org.finding_corrections ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_corrections FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.finding_corrections USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.finding_corrections TO proteofm_api;
+
+        ALTER TABLE org.finding_verifications ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_verifications FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.finding_verifications USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.finding_verifications TO proteofm_api;
+
+        ALTER TABLE org.finding_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.finding_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (automatic_work, changed_by, changed_at, version) ON org.finding_rules TO proteofm_api;
+
+        ALTER TABLE org.work_order_dependencies ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_dependencies FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_dependencies USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.work_order_dependencies TO proteofm_api;
+
+        ALTER TABLE org.compliance_documents ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.compliance_documents FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.compliance_documents USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_have_no_file ON org.compliance_documents AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (stored_at IS NULL);
+        GRANT SELECT, INSERT, UPDATE (requested_at) ON org.compliance_documents TO proteofm_api;
+        GRANT SELECT, UPDATE (size, stored_at) ON org.compliance_documents TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The version before knows neither findings, nor ties between work, nor records of approvals. So the way back stops while there is one, before it
+    /// takes anything away. A notification about a finding cannot be there without the finding.
+    /// </summary>
+    public const string FindingsDown =
+        """
+        ALTER TABLE org.findings NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_rules NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_dependencies NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.compliance_documents NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.findings) OR EXISTS (SELECT 1 FROM org.finding_rules) THEN
+                RAISE EXCEPTION 'There are findings or a rule for them. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.work_order_dependencies) THEN
+                RAISE EXCEPTION 'There is work that belongs to other work. The version before cannot keep the tie.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.compliance_documents) THEN
+                RAISE EXCEPTION 'There are records of approvals. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
 }

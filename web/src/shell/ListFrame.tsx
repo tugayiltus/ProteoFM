@@ -55,7 +55,7 @@ export function ListFrame({ address, searchLabel, state, filters, none, noneActi
       </VStack>
       {isBeyond && address.page > lastPage && <Navigate to={address.linkWith({ page: String(lastPage) })} replace />}
       {(!data || isBeyond) && !error && <Spinner label={t('common.loading')} />}
-      {data?.total === 0 && <EmptyState title={none} actions={noneActions} />}
+      {data?.total === 0 && <EmptyState title={none} actions={noneActions} headingLevel={2} />}
       {data && data.items.length > 0 && children}
       {data && data.total > PAGE_SIZE && (
         <Pagination page={address.page} onChange={(page) => address.change('page', String(page))} totalItems={data.total} pageSize={PAGE_SIZE} />

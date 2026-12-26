@@ -161,7 +161,9 @@
     "inspections": "Inspections",
     "inspectionRounds": "Inspection rounds",
     "inspectionPrograms": "Inspection programs",
-    "inspectionHistory": "Weekly inspections"
+    "inspectionHistory": "Weekly inspections",
+    "findings": "Findings",
+    "findingRule": "Rule for findings"
   },
   "home": {
     "title": "Overview",
@@ -457,6 +459,7 @@
     "files": "Files",
     "history": "History",
     "changed": "Details changed",
+    "centerSet": "Center set",
     "deactivated": "Deactivated",
     "activated": "Activated",
     "closed": "This location is inactive. Its history stays, but no new request or work order can be made here.",
@@ -885,6 +888,9 @@
     "asset_code_taken": "This code is already in use.",
     "asset_has_children": "This asset has active parts. Take them out of use first.",
     "asset_inactive": "This asset is out of use. Its status cannot change.",
+    "compliance_document_hidden_content": "This document holds forms or findings that you may not see. Somebody who plans the work can open it.",
+    "compliance_document_not_ready": "The document is not ready yet. Try again in a few minutes.",
+    "compliance_document_nothing_to_repeat": "The document is already there or still being made.",
     "department_code_taken": "This code is already in use.",
     "department_cycle": "A department cannot be below itself.",
     "department_inactive": "This department or the one above is inactive. Activate it first.",
@@ -958,6 +964,15 @@
     "member_handover_not_possible": "Choose another member whose access is open.",
     "member_already_administrator": "This person is already an administrator.",
     "member_handover_needs_password": "This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down.",
+    "finding_critical_question": "The procedure calls this question critical, so its severity stays critical.",
+    "finding_no_work_type": "No work type is in use. Activate one first.",
+    "finding_not_independent": "Another person has to verify this, because you had a part in the correction.",
+    "finding_order_open": "The corrective work is still open. Finish it first.",
+    "finding_wrong_state": "This finding has already moved on. Load it again.",
+    "finding_wrong_target": "This choice is not possible here. Choose something else.",
+    "work_order_dependency_circle": "This work would depend on itself. Choose other work.",
+    "work_order_dependent_open": "Work for another team is needed first and is not finished yet.",
+    "work_order_has_main": "This work already belongs to other work.",
     "inspection_already_handed_in": "This work was already inspected in this round.",
     "inspection_already_open": "This work already has an open inspection.",
     "inspection_evidence_not_clean": "The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file.",
@@ -969,7 +984,26 @@
     "inspection_original_in_use": "An edited copy of this photo is still in the inspection. Remove the copy first.",
     "inspection_round_missed": "Nobody began this round in time. Start a new one by hand.",
     "inspection_round_not_next": "Settle the checkpoints in their order. Load the round again.",
-    "inspection_wrong_status": "This inspection does not take changes now. Load it again."
+    "inspection_wrong_status": "This inspection does not take changes now. Load it again.",
+    "field_rule_conflicts": "The rules contradict a category. Change the marked conditions or the category first.",
+    "field_rule_document_required": "Read the document and confirm it first.",
+    "field_rule_evidence_required": "Add a file as evidence first.",
+    "field_rule_has_faults": "The rules still have mistakes. Correct the draft first.",
+    "field_rule_live_picture_required": "Take a picture with the camera first. A file from the gallery does not count.",
+    "field_rule_measurement_required": "Enter the final measurement first.",
+    "field_rule_own_exception": "Somebody else has to decide this. It is about your own work.",
+    "field_rule_place_no_center": "This place has no center yet. Ask a manager to set it.",
+    "field_rule_place_outside": "You are too far away for this work.",
+    "field_rule_place_required": "Confirm your place first.",
+    "field_rule_place_uncertain": "Your place is not certain. Measure again or ask for a review.",
+    "field_rule_position_time": "The measured place is too old or its time is wrong. Measure again.",
+    "field_rule_signature_required": "Get the signature of the reporting person first.",
+    "field_rule_solution_too_short": "Describe the solution in more detail.",
+    "field_rule_sound_required": "Add a sound recording first.",
+    "field_rule_unit_not_confirmed": "Confirm the unit that is asked for.",
+    "field_rule_video_required": "Watch the video and declare it first.",
+    "field_rule_wrong_group": "Your team or department may not do this work.",
+    "field_rule_wrong_person": "Another person is authorized for this."
   },
   "assets": {
     "title": "Assets",
@@ -1046,6 +1080,7 @@
     "created": "Created",
     "updated": "Card changed",
     "statusChanged": "Status changed",
+    "centerSet": "Center set",
     "deactivated": "Taken out of use",
     "files": "Files",
     "fileAdded": "File added",
@@ -1460,7 +1495,8 @@
     "toServices": "Back to the services",
     "onlyServices": "Everything that you can ask for here has its own service. Go back and choose one.",
     "maybeSent": "Your first request may have arrived, although no answer came back. Look at your requests first. If it is there, sending again makes a second one.",
-    "sendChanged": "Send the changed request"
+    "sendChanged": "Send the changed request",
+    "alreadySent": "This request was already sent. You find it in your requests."
   },
   "approvals": {
     "title": "Approvals",
@@ -1600,6 +1636,11 @@
     "planned": "Made by a maintenance plan",
     "metered": "Made by a meter",
     "rescheduled": "Target moved with the maintenance plan",
+    "conditionRecorded": "Condition proven",
+    "placeChecked": "Place compared",
+    "placeReviewed": "Uncertain place reviewed",
+    "conditionReleased": "Exception for a condition",
+    "thresholdExceeded": "Measurement outside its limits",
     "closed": "Work closed",
     "returned": "Work returned",
     "reopened": "Work reopened",
@@ -1625,7 +1666,10 @@
     "countedBy": "Also filtered by",
     "stepApproved": "Approval step approved",
     "stepPassedOn": "Approval step passed on",
-    "stepEscalated": "Approval step took too long"
+    "stepEscalated": "Approval step took too long",
+    "fieldRulesChanged": "Field rules changed",
+    "alreadySent": "This work order was already created. You find it in the list of work orders.",
+    "dependentAdded": "Work for another team was added"
   },
   "fieldWork": {
     "title": "My jobs",
@@ -1779,7 +1823,12 @@
       "Rescheduled": "The target of your work moved",
       "FileRefused": "A file you added was refused",
       "FileUncheckable": "A file you added cannot be checked",
-      "ApprovalRequested": "A request waits for your decision"
+      "ApprovalRequested": "A request waits for your decision",
+      "FindingAssigned": "A correction was assigned to you",
+      "FindingDue": "A correction is due soon",
+      "FindingOverdue": "A correction is overdue",
+      "FindingEscalated": "A correction needs attention",
+      "FindingReopened": "A correction was not enough and is needed again"
     }
   },
   "preferences": {
@@ -3288,5 +3337,318 @@
       "Team": "Without a team",
       "Program": "Without a program"
     }
+  },
+  "fieldRules": {
+    "title": "Field rules",
+    "titleOf": "Field rules: {{type}}",
+    "stage": {
+      "Create": "New work",
+      "Start": "Start",
+      "Step": "Each step",
+      "HandIn": "Hand-in"
+    },
+    "stageHelp": {
+      "Create": "What somebody needs to create work of this type.",
+      "Start": "What has to be there before the technician can start.",
+      "Step": "What has to be there for every step of the procedure. This works only with an inspection: work without one never asks for it.",
+      "HandIn": "What has to be there before finished work can be handed in."
+    },
+    "kind": {
+      "AllowedGroups": "Allowed teams and departments",
+      "AuthorizedPerson": "One authorized person",
+      "Place": "Being at the place",
+      "LivePicture": "Picture with the camera",
+      "Evidence": "A file as evidence",
+      "DocumentRead": "Document read",
+      "VideoWatched": "Video watched",
+      "SoundRecording": "Sound recording",
+      "ReporterSignature": "Signature of the reporting person",
+      "FinalMeasurement": "Final measurement",
+      "SolutionNote": "Description of the solution"
+    },
+    "help": {
+      "LivePicture": "The technician takes the picture in the app. A file from the gallery does not count. The server cannot prove that the picture is new, and the work says so.",
+      "Evidence": "Any picture or document that is added to the work counts.",
+      "SoundRecording": "A recording made in the app counts, and so does a sound file.",
+      "ReporterSignature": "The person who reported the problem signs on the device of the technician."
+    },
+    "field": {
+      "teamIds": "Teams",
+      "departmentIds": "Departments",
+      "memberId": "Person",
+      "target": "Measured from",
+      "radiusMeters": "Radius",
+      "keepDays": "Days to keep the position",
+      "subject": "Name",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "least": "Lowest normal value",
+      "most": "Highest normal value",
+      "leastCharacters": "Fewest characters"
+    },
+    "target": {
+      "Facility": "Center of the site",
+      "Asset": "The asset"
+    },
+    "quantity": {
+      "Pressure": "Pressure",
+      "Temperature": "Temperature",
+      "Acidity": "Acidity"
+    },
+    "unit": {
+      "Bar": "bar",
+      "Kilopascal": "kPa",
+      "Megapascal": "MPa",
+      "PoundPerSquareInch": "psi",
+      "Celsius": "°C",
+      "Fahrenheit": "°F",
+      "Kelvin": "K",
+      "Ph": "pH"
+    },
+    "within": {
+      "Facility": "At most {{radius}} m from the center of the site",
+      "Asset": "At most {{radius}} m from the asset"
+    },
+    "atLeastCharacters": "At least {{characters}} characters",
+    "measuredIn": "{{quantity}} in {{unit}}",
+    "from": "from {{value}}",
+    "upTo": "up to {{value}}",
+    "keptFor_one": "The position is kept for {{count}} day.",
+    "keptFor_other": "The position is kept for {{count}} days.",
+    "find": "Search by name",
+    "nothingFound": "Nothing has this name.",
+    "groupsHelp": "Whoever belongs to one of these teams or departments may do it.",
+    "unknownPerson": "A person who is not active any more",
+    "unknownGroup": "Unknown",
+    "targetHelp": "The center is set on the page of the site or of the asset. Without a center nobody can confirm the place.",
+    "radiusHelp": "A device often knows its place only to 20 m or worse. Close to the border the result is uncertain.",
+    "keepHelp": "After these days the distance and the accuracy are deleted. The result stays.",
+    "measuredThing": "What is measured",
+    "limitsHelp": "A value outside these limits is recorded and marks the work for a follow-up. It does not stop the hand-in.",
+    "subjectOf": {
+      "DocumentRead": "Document to read",
+      "VideoWatched": "Video to watch"
+    },
+    "subjectHelp": "The name as people know it. They read it before they confirm.",
+    "add": "Add a condition",
+    "addTo": "Add a condition: {{stage}}",
+    "condition": "Condition",
+    "empty": "Nothing is asked for.",
+    "conflictsTitle": "Published field rules do not fit any more",
+    "conflictsHelp": "Something changed after they were published. They still count for new work until somebody corrects them.",
+    "contradicts": "These categories ask for another kind of photo: {{categories}}",
+    "targetGone": "A team, a department or a person in them is not active any more.",
+    "version": "Version {{number}}",
+    "showVersion": "Show version {{number}}",
+    "versions": "Published versions",
+    "versionsHelp": "Work keeps the version that it was created with.",
+    "noVersions": "Nothing is published yet.",
+    "fault": {
+      "DuplicateId": "This condition is there twice. Remove one.",
+      "Twice": "This stage already asks for the same thing.",
+      "WrongStage": "This cannot be asked for at this stage.",
+      "MissingField": "Something is missing. Open the condition and complete it.",
+      "UnusedField": "This condition has a value that it does not use. Remove it and add it again.",
+      "WrongValue": "A value is not possible. Open the condition and correct it.",
+      "UnknownTarget": "A team, a department or the person is not active any more. Choose again.",
+      "CategoryConflict": "The category {{category}} takes any photo for the same hand-in. Change the category or remove this condition."
+    },
+    "fieldFault": {
+      "MissingField": "Missing: {{field}}",
+      "WrongValue": "Not possible: {{field}}"
+    },
+    "faults_one": "{{count}} thing has to be corrected before the rules can be published.",
+    "faults_other": "{{count}} things have to be corrected before the rules can be published.",
+    "neverPublished": "Draft. Nothing is asked for until these rules are published.",
+    "isPublished": "Version {{number}} counts for new work.",
+    "isChanged": "The draft has changes. Version {{number}} still counts for new work.",
+    "published": "The rules are published. They count for work that is created from now on.",
+    "publish": "Publish the rules",
+    "removeTitle": "Remove {{name}}?",
+    "removeQuestion": "The draft does not ask for it any more. Published versions stay as they are.",
+    "center": "Center for field rules",
+    "centerHelp": {
+      "Facility": "Rules about the place measure the distance from here. The radius stands in the rules of the work type.",
+      "Asset": "Rules that ask for the asset measure the distance from here. The radius stands in the rules of the work type."
+    },
+    "centerAt": "Latitude {{latitude}}, longitude {{longitude}}",
+    "noCenter": "No center is set. Work with a rule about this place cannot go on.",
+    "setCenter": "Set the center",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "useMyPosition": "Use my position",
+    "measuredHere": "The device measured this place to {{accuracy}} m.",
+    "position": {
+      "unsupported": "This device cannot measure its place.",
+      "denied": "The browser may not use the place. Allow it in the settings of the browser and measure again. Nothing is confirmed.",
+      "timeout": "The device took too long to find its place. Go near a window or outside and measure again.",
+      "unavailable": "The device could not find its place. Measure again."
+    },
+    "conditionsFor": "Rules: {{stage}}",
+    "state": {
+      "open": "Still open",
+      "met": "Fulfilled",
+      "uncertain": "Not certain",
+      "released": "Released"
+    },
+    "stillOpen": "Still missing before you can hand in: {{conditions}}",
+    "solutionLater": "You write it when you submit the work.",
+    "evidenceBelow": "Add a picture or a document under the files of the work.",
+    "confirmPlace": "Confirm my place",
+    "measurePlace": "Measure my place",
+    "measureAgain": "Measure again",
+    "placeOnce": "The device measures its place once, when you press the button. It is not followed.",
+    "placeConfirmed": "Your place is confirmed.",
+    "placeMeasured": "Measured, accurate to about {{accuracy}} m. The server checks the distance when you send the form.",
+    "measuredAt": "Measured on {{time}}: {{distance}} m away, accurate to ±{{accuracy}} m",
+    "placeAccepted": "A planner has accepted this place.",
+    "haveRead": "I have read it",
+    "haveWatched": "I have watched it",
+    "openCamera": "Open the camera",
+    "closeCamera": "Close the camera",
+    "takePicture": "Take the picture",
+    "cameraPicture": "What the camera shows",
+    "sendPictureAgain": "Send the picture again",
+    "device": {
+      "camera": {
+        "denied": "The browser may not use the camera. Allow it in the settings of the browser and try again. Nothing is recorded.",
+        "missing": "No camera can be used here. Nothing is recorded."
+      },
+      "microphone": {
+        "denied": "The browser may not use the microphone. Allow it in the settings of the browser and try again. Nothing is recorded.",
+        "missing": "No microphone can be used here. Nothing is recorded."
+      }
+    },
+    "fromGallery": "Add a picture from the device",
+    "fromGalleryHelp": "It is added to the files of the work, but it does not replace a picture with the camera. A planner can release you from this rule.",
+    "galleryNotProven": "The picture is added, but nothing proves that it is new. This rule is still open.",
+    "sourceNotProven": "The picture was sent as taken with the camera. The app cannot prove where it comes from.",
+    "startRecording": "Start the recording",
+    "stopRecording": "Stop and send the recording",
+    "recording": "The microphone is recording. It stops after {{minutes}} minutes.",
+    "sendSoundAgain": "Send the recording again",
+    "soundFile": "Add a sound file",
+    "soundFileHelp": "MP3, M4A, OGG or WAV",
+    "takeSignature": "Get the signature",
+    "signedText": "I reported this problem and have seen the finished work: {{number}}, {{title}}",
+    "enterMeasurement": "Enter the measurement",
+    "unitShown": "Unit on the instrument",
+    "unitShownHelp": "Choose the unit that the instrument shows. The value is not converted.",
+    "decision": {
+      "accept": "Accept the place",
+      "refuse": "Refuse the place",
+      "release": "Release from this rule"
+    },
+    "decisionHelp": {
+      "accept": "The place counts as confirmed, although the measurement was not certain.",
+      "refuse": "The technician has to measure again.",
+      "release": "Only this rule stops counting, and only for this work."
+    },
+    "reasonHelp": "It stays with the work.",
+    "releasedBecause": "Released, because: {{reason}}",
+    "creationHelp": "The server checks this before it creates the work.",
+    "checkedOnSend": "It is checked when you send the form."
+  },
+  "findings": {
+    "title": "Findings",
+    "finding": "Finding",
+    "all": "All findings",
+    "queue": "Queue",
+    "queues": {
+      "Open": "Open findings",
+      "Overdue": "Correction overdue",
+      "AwaitingVerification": "Waiting for verification",
+      "ClosedInTime": "Closed in time",
+      "Closed": "Closed",
+      "WaitingSignature": "Signature missing",
+      "MissingEvidence": "Evidence missing"
+    },
+    "state": {
+      "Open": "Open",
+      "InCorrection": "In correction",
+      "AwaitingVerification": "Waits for verification",
+      "Closed": "Closed",
+      "Reopened": "Needed again"
+    },
+    "overdue": "Overdue",
+    "severity": "Severity",
+    "anySeverity": "Any severity",
+    "program": "Inspection program",
+    "anyProgram": "Any program",
+    "mine": "Only my corrections",
+    "none": "No finding matches this selection.",
+    "noForms": "No form waits here.",
+    "noneHere": "Nothing was found during this work.",
+    "form": "Form",
+    "pages": "Pages of findings",
+    "report": "Report a finding",
+    "what": "What is wrong",
+    "assign": "Assign the correction",
+    "criticalQuestion": "The procedure calls this question critical, so the severity stays.",
+    "correct": "Record the correction",
+    "correctHelp": "A second person reads this and decides whether it is enough.",
+    "handOver": "Hand over for verification",
+    "rootCause": "Cause",
+    "correction": "What was done",
+    "prevention": "What keeps it from happening again",
+    "corrections": "Corrections",
+    "noCorrections": "Nobody has recorded a correction yet.",
+    "createOrder": "Create corrective work",
+    "verify": "Verify the correction",
+    "verdict": "Is the correction enough?",
+    "saveVerdict": "Save the decision",
+    "outcome": {
+      "Passed": "Enough",
+      "Failed": "Not enough",
+      "Reopened": "Opened again"
+    },
+    "reasonHelp": "The reason stays with the finding.",
+    "reopen": "Open again",
+    "waitsForSecond": "Another person has to verify this correction.",
+    "foundDuring": "Found during",
+    "correctiveWork": "Corrective work",
+    "closedAt": "Closed on",
+    "actions": {
+      "created": "Finding recorded",
+      "assigned": "Correction assigned",
+      "orderCreated": "Corrective work created",
+      "corrected": "Correction recorded",
+      "verified": "Correction was enough",
+      "verificationFailed": "Correction was not enough",
+      "reopened": "Opened again",
+      "changed": "Changed"
+    },
+    "automaticWork": "Create corrective work automatically",
+    "ruleHelp": "The rule counts for every inspection that is handed in from now on.",
+    "automatic": {
+      "Never": "Never",
+      "CriticalOnly": "Only for critical findings",
+      "EveryFailure": "For every finding"
+    }
+  },
+  "compliance": {
+    "title": "Maintenance records",
+    "help": "An internal record of what was done and approved. It is not an official certificate.",
+    "approved": "Approved by {{name}}, {{when}}",
+    "follows": "Follows version {{number}}",
+    "waiting": "The record is being made. This can take a few minutes.",
+    "failed": "The record could not be made.",
+    "download": "Download version {{number}}",
+    "retry": "Make version {{number}} again",
+    "pages": "Pages of records"
+  },
+  "dependents": {
+    "title": "Work of other teams",
+    "help": "Work that another team does so that this work can be finished.",
+    "main": "Needed by",
+    "none": "No other team is needed.",
+    "required": "Has to be finished first",
+    "optional": "Can be finished later",
+    "add": "Open work for another team",
+    "link": "Link existing work",
+    "diagnosis": "Diagnosis",
+    "diagnosisHelp": "What you found, so that the other team can begin.",
+    "reasonHelp": "Why this work cannot go on without it.",
+    "mustBeDone": "This work has to be finished first"
   }
 }

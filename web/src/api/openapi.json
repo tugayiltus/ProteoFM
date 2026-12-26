@@ -2393,6 +2393,407 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/inspection-queues/{queue}": {
+      "get": {
+        "tags": [
+          "InspectionEndpoints"
+        ],
+        "operationId": "ListInspectionQueue",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "queue",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/InspectionGap"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "procedureId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "programId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfInspectionItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/field-rules/conflicts": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ListFieldRuleConflicts",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldRuleConflictItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/field-rules/creation": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReadCreationConditions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreationCondition"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/locations/{id}/center": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReadFacilityCenter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCenterDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "SetFacilityCenter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceCenterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCenterDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{id}/center": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReadAssetCenter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCenterDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "SetAssetCenter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceCenterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCenterDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/finding-rule": {
+      "get": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "GetFindingRule",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingRuleItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "ChangeFindingRule",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingRuleChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingRuleItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/summary": {
       "get": {
         "tags": [
@@ -11820,6 +12221,207 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/dependents": {
+      "get": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "GetWorkOrderDependents",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkLinks"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "OpenDependentWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDependentWork"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkLinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/dependents/teams": {
+      "get": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "ListWorkOrderDependentTeams",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfNamedReference"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/dependents/link": {
+      "post": {
+        "tags": [
+          "WorkOrderEndpoints"
+        ],
+        "operationId": "LinkDependentWorkOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DependentWorkLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkLinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/{id}/template-difference": {
       "get": {
         "tags": [
@@ -13730,6 +14332,536 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReadFieldRules",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRuleItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/draft": {
+      "put": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "SaveFieldRules",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FieldRuleDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRuleItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/publish": {
+      "post": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "PublishFieldRules",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRuleItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/versions": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ListFieldRuleVersions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfFieldRuleVersionItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/versions/{number}": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReadFieldRuleVersion",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRuleVersionDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ListFieldConditions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldConditionItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/proof": {
+      "post": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "RecordFieldProof",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "conditionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFieldProof"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldConditionItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/position": {
+      "post": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "CheckFieldPlace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "conditionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Position"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldConditionItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/review": {
+      "post": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReviewFieldPlace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "conditionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/release": {
+      "post": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReleaseFieldCondition",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "conditionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConditionRelease"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/inspection-programs": {
       "get": {
         "tags": [
@@ -14174,6 +15306,627 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/findings": {
+      "get": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "ListFindings",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "inspectionId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workOrderId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/FindingSeverity"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/FindingListState"
+            }
+          },
+          {
+            "name": "procedureId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "programId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfFindingItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "CreateFinding",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFinding"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/findings/{id}": {
+      "get": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "GetFinding",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/findings/{id}/history": {
+      "get": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "GetFindingHistory",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfFindingHistoryItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/findings/{id}/assign": {
+      "post": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "AssignFinding",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingAssignment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/findings/{id}/correct": {
+      "post": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "CorrectFinding",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCorrection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/findings/{id}/create-order": {
+      "post": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "CreateFindingOrder",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/findings/{id}/verify": {
+      "post": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "VerifyFinding",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingVerdict"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/findings/{id}/reopen": {
+      "post": {
+        "tags": [
+          "FindingEndpoints"
+        ],
+        "operationId": "ReopenFinding",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingReopening"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/compliance-documents": {
+      "get": {
+        "tags": [
+          "ComplianceDocumentEndpoints"
+        ],
+        "operationId": "ListComplianceDocuments",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "inspectionId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workOrderId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfComplianceDocumentItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/compliance-documents/{id}": {
+      "get": {
+        "tags": [
+          "ComplianceDocumentEndpoints"
+        ],
+        "operationId": "DownloadComplianceDocument",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/compliance-documents/{id}/retry": {
+      "post": {
+        "tags": [
+          "ComplianceDocumentEndpoints"
+        ],
+        "operationId": "RetryComplianceDocument",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -15050,534 +16803,6 @@
                   "items": {
                     "$ref": "#/components/schemas/MaintenanceCount"
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/meters": {
-      "get": {
-        "tags": [
-          "MeterEndpoints"
-        ],
-        "operationId": "ListMeters",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "search",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "facilityId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "assetId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "overdue",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageOfMeterItem"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "MeterEndpoints"
-        ],
-        "operationId": "CreateMeter",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewMeter"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeterDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/meters/{id}": {
-      "get": {
-        "tags": [
-          "MeterEndpoints"
-        ],
-        "operationId": "GetMeter",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeterDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "MeterEndpoints"
-        ],
-        "operationId": "ChangeMeter",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MeterChange"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeterDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/meters/{id}/history": {
-      "get": {
-        "tags": [
-          "MeterEndpoints"
-        ],
-        "operationId": "ListMeterHistory",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageOfMeterHistoryItem"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/meters/{id}/readings": {
-      "post": {
-        "tags": [
-          "MeterEndpoints"
-        ],
-        "operationId": "RecordMeterReading",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewMeterReading"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeterDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/meters/{id}/readings/{readingId}/correct": {
-      "post": {
-        "tags": [
-          "MeterEndpoints"
-        ],
-        "operationId": "CorrectMeterReading",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "readingId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MeterCorrection"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeterDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/meters/{id}/reset": {
-      "post": {
-        "tags": [
-          "MeterEndpoints"
-        ],
-        "operationId": "ResetMeter",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MeterReset"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeterDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/meters/{id}/rules": {
-      "post": {
-        "tags": [
-          "MeterEndpoints"
-        ],
-        "operationId": "AddMeterRule",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewMeterRule"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeterDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/meters/{id}/rules/{ruleId}": {
-      "put": {
-        "tags": [
-          "MeterEndpoints"
-        ],
-        "operationId": "ChangeMeterRule",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "ruleId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MeterRuleChange"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeterDetails"
                 }
               }
             }
@@ -18207,6 +19432,13 @@
           "Oidc"
         ]
       },
+      "AutomaticWork": {
+        "enum": [
+          "Never",
+          "CriticalOnly",
+          "EveryFailure"
+        ]
+      },
       "BoundProcedure": {
         "required": [
           "procedureId",
@@ -18816,6 +20048,98 @@
           }
         }
       },
+      "ComplianceDocumentItem": {
+        "required": [
+          "id",
+          "source",
+          "sourceId",
+          "number",
+          "previousId",
+          "approvedAt",
+          "approvedByName",
+          "size",
+          "storedAt",
+          "canOpen",
+          "canRetry"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ComplianceSource"
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "previousId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approvedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "size": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "storedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "canOpen": {
+            "type": "boolean"
+          },
+          "canRetry": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ComplianceSource": {
+        "enum": [
+          "WorkOrder",
+          "Inspection"
+        ]
+      },
+      "ConditionRelease": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "ConfirmEmailRequest": {
         "required": [
           "organization",
@@ -18905,6 +20229,73 @@
               },
               {
                 "$ref": "#/components/schemas/IdentityConfirmationRequest"
+              }
+            ]
+          }
+        }
+      },
+      "CreationCondition": {
+        "required": [
+          "id",
+          "kind",
+          "subject",
+          "target",
+          "radiusMeters"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldConditionKind"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceTarget"
+              }
+            ]
+          },
+          "radiusMeters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CreationProof": {
+        "type": "object",
+        "properties": {
+          "declared": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Position"
               }
             ]
           }
@@ -19201,6 +20592,35 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "DependentWorkLink": {
+        "required": [
+          "version",
+          "workOrderId",
+          "diagnosis",
+          "reason",
+          "isRequired"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "diagnosis": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "isRequired": {
+            "type": "boolean"
           }
         }
       },
@@ -19510,6 +20930,481 @@
           "Xlsx"
         ]
       },
+      "FieldCondition": {
+        "required": [
+          "id",
+          "stage",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/FieldStage"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldConditionKind"
+          },
+          "teamIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "departmentIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "memberId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceTarget"
+              }
+            ]
+          },
+          "radiusMeters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "keepDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quantity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasuredQuantity"
+              }
+            ]
+          },
+          "unit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasuredUnit"
+              }
+            ]
+          },
+          "least": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "most": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "leastCharacters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FieldConditionItem": {
+        "required": [
+          "id",
+          "stage",
+          "kind",
+          "subject",
+          "target",
+          "radiusMeters",
+          "quantity",
+          "unit",
+          "least",
+          "most",
+          "leastCharacters",
+          "isMet",
+          "refusal",
+          "source",
+          "place",
+          "isReleased",
+          "releaseReason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/FieldStage"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldConditionKind"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceTarget"
+              }
+            ]
+          },
+          "radiusMeters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "quantity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasuredQuantity"
+              }
+            ]
+          },
+          "unit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasuredUnit"
+              }
+            ]
+          },
+          "least": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "most": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "leastCharacters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "isMet": {
+            "type": "boolean"
+          },
+          "refusal": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PictureSource"
+              }
+            ]
+          },
+          "place": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceState"
+              }
+            ]
+          },
+          "isReleased": {
+            "type": "boolean"
+          },
+          "releaseReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FieldConditionKind": {
+        "enum": [
+          "AllowedGroups",
+          "AuthorizedPerson",
+          "Place",
+          "LivePicture",
+          "Evidence",
+          "DocumentRead",
+          "VideoWatched",
+          "SoundRecording",
+          "ReporterSignature",
+          "FinalMeasurement",
+          "SolutionNote"
+        ]
+      },
+      "FieldRuleConflictItem": {
+        "required": [
+          "workTypeId",
+          "workTypeKey",
+          "workTypeName",
+          "number",
+          "faults"
+        ],
+        "type": "object",
+        "properties": {
+          "workTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workTypeKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "workTypeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "faults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldRuleFault"
+            }
+          }
+        }
+      },
+      "FieldRuleDraft": {
+        "required": [
+          "version",
+          "conditions"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldCondition"
+            }
+          }
+        }
+      },
+      "FieldRuleFault": {
+        "required": [
+          "kind",
+          "conditionId"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/FieldRuleFaultKind"
+          },
+          "conditionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "field": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FieldRuleFaultKind": {
+        "enum": [
+          "DuplicateId",
+          "Twice",
+          "WrongStage",
+          "MissingField",
+          "UnusedField",
+          "WrongValue",
+          "UnknownTarget",
+          "CategoryConflict"
+        ]
+      },
+      "FieldRuleItem": {
+        "required": [
+          "workTypeId",
+          "version",
+          "conditions",
+          "faults",
+          "publishedNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "workTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldCondition"
+            }
+          },
+          "faults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldRuleFault"
+            }
+          },
+          "publishedNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FieldRuleVersionDetails": {
+        "required": [
+          "number",
+          "publishedAt",
+          "publishedByName",
+          "conditions"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldCondition"
+            }
+          }
+        }
+      },
+      "FieldRuleVersionItem": {
+        "required": [
+          "number",
+          "publishedAt",
+          "publishedByName"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FieldStage": {
+        "enum": [
+          "Create",
+          "Start",
+          "Step",
+          "HandIn"
+        ]
+      },
       "FieldState": {
         "required": [
           "fieldId",
@@ -19602,6 +21497,505 @@
           "Failed",
           "Uncheckable"
         ]
+      },
+      "FindingAssignment": {
+        "required": [
+          "version",
+          "severity",
+          "responsibleId",
+          "dueAt"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/FindingSeverity"
+          },
+          "responsibleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FindingCorrectionItem": {
+        "required": [
+          "id",
+          "rootCause",
+          "correction",
+          "prevention",
+          "correctedByName",
+          "correctedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rootCause": {
+            "type": "string"
+          },
+          "correction": {
+            "type": "string"
+          },
+          "prevention": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "correctedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "correctedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FindingDetails": {
+        "required": [
+          "id",
+          "version",
+          "item",
+          "description",
+          "createdByName",
+          "corrections",
+          "verifications",
+          "canSeeInspection",
+          "canAssign",
+          "canCreateOrder",
+          "canCorrect",
+          "canVerify",
+          "canReopen"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "item": {
+            "$ref": "#/components/schemas/FindingItem"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "corrections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingCorrectionItem"
+            }
+          },
+          "verifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingVerificationItem"
+            }
+          },
+          "canSeeInspection": {
+            "type": "boolean"
+          },
+          "canAssign": {
+            "type": "boolean"
+          },
+          "canCreateOrder": {
+            "type": "boolean"
+          },
+          "canCorrect": {
+            "type": "boolean"
+          },
+          "canVerify": {
+            "type": "boolean"
+          },
+          "canReopen": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FindingHistoryItem": {
+        "required": [
+          "id",
+          "action",
+          "actorName",
+          "occurredAt",
+          "fromName",
+          "toName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "actorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fromName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "toName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FindingItem": {
+        "required": [
+          "id",
+          "state",
+          "severity",
+          "isCriticalQuestion",
+          "isOverdue",
+          "title",
+          "facilityId",
+          "path",
+          "asset",
+          "inspectionId",
+          "work",
+          "correctiveWork",
+          "responsibleId",
+          "responsibleName",
+          "dueAt",
+          "timeZone",
+          "createdAt",
+          "correctedAt",
+          "closedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FindingState"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/FindingSeverity"
+          },
+          "isCriticalQuestion": {
+            "type": "boolean"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "asset": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssetReference"
+              }
+            ]
+          },
+          "inspectionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "work": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FindingWork"
+              }
+            ]
+          },
+          "correctiveWork": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FindingWork"
+              }
+            ]
+          },
+          "responsibleId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "responsibleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "correctedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "FindingListState": {
+        "enum": [
+          "Open",
+          "Overdue",
+          "AwaitingVerification",
+          "Closed",
+          "ClosedInTime",
+          null
+        ]
+      },
+      "FindingReopening": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "FindingRuleChange": {
+        "required": [
+          "version",
+          "automaticWork"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automaticWork": {
+            "$ref": "#/components/schemas/AutomaticWork"
+          }
+        }
+      },
+      "FindingRuleItem": {
+        "required": [
+          "automaticWork",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "automaticWork": {
+            "$ref": "#/components/schemas/AutomaticWork"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "FindingSeverity": {
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ]
+      },
+      "FindingState": {
+        "enum": [
+          "Open",
+          "InCorrection",
+          "AwaitingVerification",
+          "Closed",
+          "Reopened"
+        ]
+      },
+      "FindingVerdict": {
+        "required": [
+          "version",
+          "passed",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "FindingVerificationItem": {
+        "required": [
+          "id",
+          "correctionId",
+          "outcome",
+          "reason",
+          "decidedByName",
+          "decidedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "correctionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/VerificationOutcome"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "decidedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FindingWork": {
+        "required": [
+          "number",
+          "status",
+          "teamName",
+          "details"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          },
+          "teamName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FindingWorkDetails"
+              }
+            ]
+          }
+        }
+      },
+      "FindingWorkDetails": {
+        "required": [
+          "workOrderId",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
       },
       "FollowUpChoice": {
         "required": [
@@ -20520,6 +22914,12 @@
           }
         }
       },
+      "InspectionGap": {
+        "enum": [
+          "WaitingSignature",
+          "MissingEvidence"
+        ]
+      },
       "InspectionHistory": {
         "required": [
           "asOf",
@@ -20671,6 +23071,7 @@
           "handedInAt",
           "score",
           "isNonconforming",
+          "isConforming",
           "version",
           "roundId"
         ],
@@ -20757,6 +23158,12 @@
             "format": "double"
           },
           "isNonconforming": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "isConforming": {
             "type": [
               "null",
               "boolean"
@@ -21857,6 +24264,87 @@
           }
         }
       },
+      "LinkedWork": {
+        "required": [
+          "number",
+          "status",
+          "teamName",
+          "details"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          },
+          "teamName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkedWorkDetails"
+              }
+            ]
+          }
+        }
+      },
+      "LinkedWorkDetails": {
+        "required": [
+          "workOrderId",
+          "title",
+          "assigneeName",
+          "dueAt",
+          "isRequired",
+          "diagnosis",
+          "reason",
+          "linkedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "assigneeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "diagnosis": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "linkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "LinkRedirectResponse": {
         "required": [
           "redirectUrl"
@@ -22910,6 +25398,27 @@
           }
         }
       },
+      "MeasuredQuantity": {
+        "enum": [
+          "Pressure",
+          "Temperature",
+          "Acidity",
+          null
+        ]
+      },
+      "MeasuredUnit": {
+        "enum": [
+          "Bar",
+          "Kilopascal",
+          "Megapascal",
+          "PoundPerSquareInch",
+          "Celsius",
+          "Fahrenheit",
+          "Kelvin",
+          "Ph",
+          null
+        ]
+      },
       "MemberIdentity": {
         "required": [
           "id",
@@ -23012,534 +25521,6 @@
               "type": "string",
               "format": "uuid"
             }
-          }
-        }
-      },
-      "MeterChange": {
-        "required": [
-          "version",
-          "isActive",
-          "terms"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "terms": {
-            "$ref": "#/components/schemas/MeterTerms"
-          }
-        }
-      },
-      "MeterCondition": {
-        "enum": [
-          "Above",
-          "Below",
-          "Equal",
-          "EveryUse"
-        ]
-      },
-      "MeterCorrection": {
-        "required": [
-          "value",
-          "reason"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "number",
-            "format": "double"
-          },
-          "reason": {
-            "type": "string"
-          }
-        }
-      },
-      "MeterDetails": {
-        "required": [
-          "meter",
-          "version",
-          "intervalDays",
-          "readingTitle",
-          "readingWorkType",
-          "readingTeam",
-          "readingWork",
-          "rules"
-        ],
-        "type": "object",
-        "properties": {
-          "meter": {
-            "$ref": "#/components/schemas/MeterItem"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "intervalDays": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "readingTitle": {
-            "type": "string"
-          },
-          "readingWorkType": {
-            "$ref": "#/components/schemas/WorkTypeReference"
-          },
-          "readingTeam": {
-            "$ref": "#/components/schemas/NamedReference"
-          },
-          "readingWork": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeterWork"
-              }
-            ]
-          },
-          "rules": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MeterRuleDetails"
-            }
-          }
-        }
-      },
-      "MeterHistoryItem": {
-        "required": [
-          "id",
-          "kind",
-          "epoch",
-          "value",
-          "observedAt",
-          "recordedAt",
-          "recordedBy",
-          "work",
-          "correctsId",
-          "correctedById",
-          "reason"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/MeterReadingKind"
-          },
-          "epoch": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "value": {
-            "type": "number",
-            "format": "double"
-          },
-          "observedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "recordedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "recordedBy": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "work": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeterWork"
-              }
-            ]
-          },
-          "correctsId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "correctedById": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "reason": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "MeterItem": {
-        "required": [
-          "id",
-          "name",
-          "unit",
-          "kind",
-          "asset",
-          "facilityId",
-          "isActive",
-          "present",
-          "nextReadingAt",
-          "isOverdue"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "unit": {
-            "type": "string"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/MeterKind"
-          },
-          "asset": {
-            "$ref": "#/components/schemas/AssetReference"
-          },
-          "facilityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "present": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeterValue"
-              }
-            ]
-          },
-          "nextReadingAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "isOverdue": {
-            "type": "boolean"
-          }
-        }
-      },
-      "MeterKind": {
-        "enum": [
-          "Counter",
-          "Gauge"
-        ]
-      },
-      "MeterReadingKind": {
-        "enum": [
-          "Reading",
-          "Reset"
-        ]
-      },
-      "MeterReset": {
-        "required": [
-          "version",
-          "value",
-          "observedAt",
-          "reason"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "value": {
-            "type": "number",
-            "format": "double"
-          },
-          "observedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "reason": {
-            "type": "string"
-          }
-        }
-      },
-      "MeterRuleChange": {
-        "required": [
-          "version",
-          "isActive",
-          "terms"
-        ],
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "terms": {
-            "$ref": "#/components/schemas/MeterRuleTerms"
-          }
-        }
-      },
-      "MeterRuleDetails": {
-        "required": [
-          "id",
-          "version",
-          "condition",
-          "threshold",
-          "isActive",
-          "title",
-          "description",
-          "workType",
-          "category",
-          "priority",
-          "team",
-          "use",
-          "openWork"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "condition": {
-            "$ref": "#/components/schemas/MeterCondition"
-          },
-          "threshold": {
-            "type": "number",
-            "format": "double"
-          },
-          "isActive": {
-            "type": "boolean"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "workType": {
-            "$ref": "#/components/schemas/WorkTypeReference"
-          },
-          "category": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/NamedReference"
-              }
-            ]
-          },
-          "priority": {
-            "$ref": "#/components/schemas/WorkPriority"
-          },
-          "team": {
-            "$ref": "#/components/schemas/NamedReference"
-          },
-          "use": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeterUseState"
-              }
-            ]
-          },
-          "openWork": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MeterWork"
-              }
-            ]
-          }
-        }
-      },
-      "MeterRuleTerms": {
-        "required": [
-          "threshold",
-          "startValue",
-          "title",
-          "description",
-          "workTypeId",
-          "categoryId",
-          "priority",
-          "teamId"
-        ],
-        "type": "object",
-        "properties": {
-          "threshold": {
-            "type": "number",
-            "format": "double"
-          },
-          "startValue": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "workTypeId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "categoryId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          },
-          "priority": {
-            "$ref": "#/components/schemas/WorkPriority"
-          },
-          "teamId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "MeterTerms": {
-        "required": [
-          "name",
-          "intervalDays",
-          "nextReadingAt",
-          "readingTitle",
-          "readingWorkTypeId",
-          "readingTeamId"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "intervalDays": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "nextReadingAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "readingTitle": {
-            "type": "string"
-          },
-          "readingWorkTypeId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "readingTeamId": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      },
-      "MeterUseState": {
-        "required": [
-          "lastValue",
-          "lastAt",
-          "target",
-          "remaining"
-        ],
-        "type": "object",
-        "properties": {
-          "lastValue": {
-            "type": "number",
-            "format": "double"
-          },
-          "lastAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "target": {
-            "type": "number",
-            "format": "double"
-          },
-          "remaining": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          }
-        }
-      },
-      "MeterValue": {
-        "required": [
-          "value",
-          "observedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "number",
-            "format": "double"
-          },
-          "observedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "MeterWork": {
-        "required": [
-          "id",
-          "number",
-          "status"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "number": {
-            "type": "string"
-          },
-          "status": {
-            "$ref": "#/components/schemas/WorkOrderStatus"
           }
         }
       },
@@ -23783,6 +25764,33 @@
           }
         }
       },
+      "NewCorrection": {
+        "required": [
+          "version",
+          "rootCause",
+          "correction",
+          "prevention"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rootCause": {
+            "type": "string"
+          },
+          "correction": {
+            "type": "string"
+          },
+          "prevention": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "NewDepartment": {
         "required": [
           "code",
@@ -23812,6 +25820,62 @@
           }
         }
       },
+      "NewDependentWork": {
+        "required": [
+          "version",
+          "title",
+          "workTypeId",
+          "priority",
+          "assignment",
+          "dueAt",
+          "diagnosis",
+          "reason",
+          "isRequired"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "workTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/WorkPriority"
+          },
+          "assignment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Assignment"
+              }
+            ]
+          },
+          "dueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "diagnosis": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "isRequired": {
+            "type": "boolean"
+          }
+        }
+      },
       "NewEscalationRuleSet": {
         "required": [
           "facilityId",
@@ -23831,6 +25895,88 @@
             "items": {
               "$ref": "#/components/schemas/EscalationLevel"
             }
+          }
+        }
+      },
+      "NewFieldProof": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "value": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasuredUnit"
+              }
+            ]
+          },
+          "origin": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PictureOrigin"
+              }
+            ]
+          }
+        }
+      },
+      "NewFinding": {
+        "required": [
+          "title",
+          "description",
+          "severity"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "severity": {
+            "$ref": "#/components/schemas/FindingSeverity"
+          },
+          "workOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -24096,77 +26242,6 @@
           }
         }
       },
-      "NewMeter": {
-        "required": [
-          "assetId",
-          "unit",
-          "kind",
-          "terms"
-        ],
-        "type": "object",
-        "properties": {
-          "assetId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "unit": {
-            "type": "string"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/MeterKind"
-          },
-          "terms": {
-            "$ref": "#/components/schemas/MeterTerms"
-          }
-        }
-      },
-      "NewMeterReading": {
-        "required": [
-          "value",
-          "unit",
-          "observedAt",
-          "workOrderId"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "number",
-            "format": "double"
-          },
-          "unit": {
-            "type": "string"
-          },
-          "observedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "workOrderId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "uuid"
-          }
-        }
-      },
-      "NewMeterRule": {
-        "required": [
-          "condition",
-          "terms"
-        ],
-        "type": "object",
-        "properties": {
-          "condition": {
-            "$ref": "#/components/schemas/MeterCondition"
-          },
-          "terms": {
-            "$ref": "#/components/schemas/MeterRuleTerms"
-          }
-        }
-      },
       "NewOrganization": {
         "required": [
           "name",
@@ -24367,6 +26442,16 @@
             "items": {
               "$ref": "#/components/schemas/RequestAnswer"
             }
+          },
+          "proof": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CreationProof"
+              }
+            ]
           }
         }
       },
@@ -24595,6 +26680,16 @@
                 "$ref": "#/components/schemas/ProcedureChoice"
               }
             ]
+          },
+          "proof": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CreationProof"
+              }
+            ]
           }
         }
       },
@@ -24723,6 +26818,13 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "findingId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -24743,6 +26845,11 @@
           "Rescheduled",
           "FileRefused",
           "FileUncheckable",
+          "FindingAssigned",
+          "FindingDue",
+          "FindingOverdue",
+          "FindingEscalated",
+          "FindingReopened",
           "ApprovalRequested"
         ]
       },
@@ -25248,6 +27355,25 @@
           }
         }
       },
+      "PageOfComplianceDocumentItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceDocumentItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfDepartmentItem": {
         "required": [
           "items",
@@ -25286,6 +27412,25 @@
           }
         }
       },
+      "PageOfFieldRuleVersionItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldRuleVersionItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfFileItem": {
         "required": [
           "items",
@@ -25297,6 +27442,44 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FileItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfFindingHistoryItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingHistoryItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfFindingItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingItem"
             }
           },
           "total": {
@@ -25590,7 +27773,7 @@
           }
         }
       },
-      "PageOfMeterHistoryItem": {
+      "PageOfNamedReference": {
         "required": [
           "items",
           "total"
@@ -25600,26 +27783,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MeterHistoryItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfMeterItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MeterItem"
+              "$ref": "#/components/schemas/NamedReference"
             }
           },
           "total": {
@@ -26373,6 +28537,161 @@
           "Text"
         ]
       },
+      "PictureOrigin": {
+        "enum": [
+          "Camera",
+          "Gallery",
+          "PermissionRefused",
+          null
+        ]
+      },
+      "PictureSource": {
+        "enum": [
+          "NotProven",
+          null
+        ]
+      },
+      "PlaceCenterDetails": {
+        "required": [
+          "latitude",
+          "longitude",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "longitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PlaceCenterInput": {
+        "required": [
+          "version",
+          "latitude",
+          "longitude"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "PlaceOutcome": {
+        "enum": [
+          "Inside",
+          "Outside",
+          "Uncertain"
+        ]
+      },
+      "PlaceReview": {
+        "required": [
+          "version",
+          "checkId",
+          "accept",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accept": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaceState": {
+        "required": [
+          "id",
+          "outcome",
+          "checkedAt",
+          "isAccepted",
+          "distanceMeters",
+          "accuracyMeters",
+          "measuredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/PlaceOutcome"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isAccepted": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "distanceMeters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "PlaceTarget": {
+        "enum": [
+          "Facility",
+          "Asset",
+          null
+        ]
+      },
       "PolicyDraftChange": {
         "required": [
           "version",
@@ -26628,6 +28947,33 @@
           "Rejected",
           "Cancelled"
         ]
+      },
+      "Position": {
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracyMeters",
+          "measuredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "type": "number",
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "ProblemDetails": {
         "type": "object",
@@ -32324,6 +34670,13 @@
           }
         }
       },
+      "VerificationOutcome": {
+        "enum": [
+          "Passed",
+          "Failed",
+          "Reopened"
+        ]
+      },
       "VersionBody": {
         "required": [
           "version"
@@ -32354,6 +34707,49 @@
           "toMinute": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "WorkLinks": {
+        "required": [
+          "workOrderId",
+          "version",
+          "main",
+          "dependents",
+          "canAdd",
+          "canLink"
+        ],
+        "type": "object",
+        "properties": {
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "main": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkedWork"
+              }
+            ]
+          },
+          "dependents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkedWork"
+            }
+          },
+          "canAdd": {
+            "type": "boolean"
+          },
+          "canLink": {
+            "type": "boolean"
           }
         }
       },
@@ -33690,6 +36086,15 @@
       "name": "ApprovalEndpoints"
     },
     {
+      "name": "InspectionEndpoints"
+    },
+    {
+      "name": "FieldRuleEndpoints"
+    },
+    {
+      "name": "FindingEndpoints"
+    },
+    {
       "name": "ReportEndpoints"
     },
     {
@@ -33768,16 +36173,13 @@
       "name": "WorkOrderEndpoints"
     },
     {
-      "name": "InspectionEndpoints"
-    },
-    {
       "name": "InspectionRoundEndpoints"
     },
     {
-      "name": "RecurrenceEndpoints"
+      "name": "ComplianceDocumentEndpoints"
     },
     {
-      "name": "MeterEndpoints"
+      "name": "RecurrenceEndpoints"
     },
     {
       "name": "ImportEndpoints"

@@ -13,10 +13,10 @@ public sealed record NotificationTarget(Guid UserId, NotificationKind Kind);
 /// <summary>What the outbox carries: identifiers only.</summary>
 internal sealed record NotificationRequest(
     int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
-    Guid? FileId = null);
+    Guid? FileId = null, Guid? FindingId = null);
 
 /// <summary>
-/// The way to tell people about work and their files, for the API and the worker. Rights and preferences are checked when the event is
+/// The way to tell people about work, findings and their files, for the API and the worker. Rights and preferences are checked when the event is
 /// delivered, so a caller names everybody whom it concerns.
 /// </summary>
 public sealed class Notifier(ProteoDbContext context, EventRecorder events)
@@ -40,14 +40,14 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
         bool tellsActor = false)
     {
         ArgumentNullException.ThrowIfNull(work);
-        List<NotificationTarget> others =
-            [.. targets.Where(target => tellsActor || target.UserId != actorUserId).Distinct()];
-        if (others.Count > 0)
-        {
-            events.Publish(
-                RequestedEvent, eventKey, new NotificationRequest(Schema, work.Id, eventKey, actorUserId, others));
-        }
+        Request(new NotificationRequest(Schema, work.Id, eventKey, actorUserId, [.. targets]), tellsActor);
     }
+
+    /// <summary>The same for a finding. Only people who still have a part in it get the notification.</summary>
+    internal void NotifyAboutFinding(
+        Guid findingId, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets) =>
+        Request(new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, actorUserId, [.. targets], FindingId: findingId));
 
     /// <summary>Tells the person who added a file that it stays closed for good.</summary>
     internal void NotifyFileClosed(Guid fileId, Guid addedBy, NotificationKind kind)
@@ -114,12 +114,8 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
     /// </summary>
     public async Task<List<Guid>> PlannersOfAsync(WorkOrder work, CancellationToken cancellationToken)
     {
-        var users = await HoldersOfAsync(work, Role.Planner, cancellationToken);
-        if (users.Count == 0)
-        {
-            users = await HoldersOfAsync(work, AccessRules.RolesWith(Permission.ManageWorkOrders), cancellationToken);
-        }
-
+        ArgumentNullException.ThrowIfNull(work);
+        var users = await PlannersOfAsync(work.FacilityId, cancellationToken);
         if (!work.IsRequest && !users.Contains(work.CreatedBy))
         {
             users.Add(work.CreatedBy);
@@ -132,14 +128,33 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
     public Task<List<Guid>> HoldersOfAsync(WorkOrder work, Role role, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(work);
-        return HoldersOfAsync(work, [role], cancellationToken);
+        return HoldersOfAsync(work.FacilityId, [role], cancellationToken);
     }
 
-    private Task<List<Guid>> HoldersOfAsync(WorkOrder work, List<Role> roles, CancellationToken cancellationToken) =>
+    /// <summary>The planners of a facility. Without one, everybody who may manage work there.</summary>
+    internal async Task<List<Guid>> PlannersOfAsync(Guid facilityId, CancellationToken cancellationToken)
+    {
+        var users = await HoldersOfAsync(facilityId, [Role.Planner], cancellationToken);
+        return users.Count > 0
+            ? users
+            : await HoldersOfAsync(facilityId, AccessRules.RolesWith(Permission.ManageWorkOrders), cancellationToken);
+    }
+
+    internal Task<List<Guid>> HoldersOfAsync(Guid facilityId, List<Role> roles, CancellationToken cancellationToken) =>
         context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(grant =>
                 grant.MembershipId == member.Id && roles.Contains(grant.Role)
-                && (grant.FacilityId == null || grant.FacilityId == work.FacilityId)))
+                && (grant.FacilityId == null || grant.FacilityId == facilityId)))
             .Select(member => member.UserId).ToListAsync(cancellationToken);
+
+    private void Request(NotificationRequest request, bool tellsActor = false)
+    {
+        List<NotificationTarget> others =
+            [.. request.Targets.Where(target => tellsActor || target.UserId != request.ActorId).Distinct()];
+        if (others.Count > 0)
+        {
+            events.Publish(RequestedEvent, request.EventKey, request with { Targets = others });
+        }
+    }
 
     private async Task<IEnumerable<NotificationTarget>> AssigneeAsync(
         WorkOrder work, NotificationKind kind, CancellationToken cancellationToken) =>

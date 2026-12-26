@@ -88,6 +88,11 @@ public sealed class CategoryTreeService(
                 throw new RejectedException(RejectionKind.Conflict, "meter.category_in_use");
             }
 
+            if (change.IsSensitive && !category.IsSensitive)
+            {
+                await handover.RestoreAsync(id, token);
+            }
+
             await RequireParentAsync(id, change.ParentId, token);
             var handlersChange = await SetTeamsAsync(category, change.TeamIds.ToHashSet(), token);
             handlersChange |= change.IsSensitive != category.IsSensitive;

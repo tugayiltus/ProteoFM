@@ -6,7 +6,9 @@ import { CATEGORIES } from '../test/categories';
 import { LDAP, OIDC } from '../test/connections';
 import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
+import { conflictOf, rulesAnswers } from '../test/fieldRules';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
+import { onFindings } from '../test/findings';
 import { galleryServer } from '../test/gallery';
 import { GUEST_LINKS, GUEST_PLACE, GUEST_STATUS } from '../test/guests';
 import { importAnswers } from '../test/imports';
@@ -31,7 +33,7 @@ import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { inspectionRounds } from '../test/rounds';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
-import { CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
+import { CLEANING, CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
@@ -85,6 +87,8 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/escalation-rule-sets`]: () => ({ items: RULE_SETS, total: RULE_SETS.length }),
     [`GET /orgs/${NORTH.id}/closure-codes`]: () => ({ items: CLOSURE_CODES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: WORK_TYPES, total: 60 }),
+    ...rulesAnswers(CLEANING.id),
+    [`GET /orgs/${NORTH.id}/field-rules/conflicts`]: () => [conflictOf(CLEANING)],
     ...importAnswers(),
     [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: true }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
@@ -202,7 +206,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onMeters(onRouting(onMaintenance(onCatalogAdministration(api))));
+  return onMeters(onFindings(onRouting(onMaintenance(onCatalogAdministration(api)))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */
