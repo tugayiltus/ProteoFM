@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Procedures;
@@ -11,7 +12,8 @@ namespace ProteoFM.Modules.Compliance;
 /// <param name="Procedure">The questions of the version that was filled, in their storage format.</param>
 public sealed record ComplianceForm(InspectionHeading Heading, string Procedure, InspectionDetails Inspection)
 {
-    internal InspectionSheet ToSheet() => new(Heading, ProcedureJson.Read(Procedure), Inspection);
+    internal InspectionSheet ToSheet() => new(
+        Heading, ProcedureJson.Read(Procedure), Inspection, new Dictionary<Guid, PicturePixels>());
 }
 
 /// <summary>A file that was added to the work. The record names it and does not hold it.</summary>

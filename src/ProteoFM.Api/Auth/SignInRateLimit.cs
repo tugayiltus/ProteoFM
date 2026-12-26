@@ -26,7 +26,7 @@ internal sealed class SignInRateLimit
             });
 
     // One IPv6 customer usually owns a whole /64, so single addresses would not limit anything.
-    private static string GetNetwork(IPAddress? address) => address switch
+    public static string GetNetwork(IPAddress? address) => address switch
     {
         null => "unknown",
         { IsIPv4MappedToIPv6: true } => address.MapToIPv4().ToString(),

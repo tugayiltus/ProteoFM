@@ -68,6 +68,75 @@ public sealed class InspectionPdfTests
         Assert.DoesNotContain("Nonconformities", Print(open, "en"), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void ThePictureOfTheCopyStandsOnThePage()
+    {
+        var sheet = Sheet(InspectionStatus.HandedIn);
+        var copy = sheet.Inspection.Evidence.Single(piece => piece.IsShown).File!.Id;
+
+        var printed = InspectionPdf.Draw(WithPicture(copy), "en", HandedIn);
+        using var document = PdfDocument.Open(printed);
+        var picture = Assert.Single(document.GetPages().SelectMany(page => page.GetImages()));
+
+        Assert.Equal((480, 360), (picture.WidthInSamples, picture.HeightInSamples));
+        Assert.Equal(240, picture.BoundingBox.Width, 1.0);
+        Assert.Equal(printed, InspectionPdf.Draw(WithPicture(copy), "en", HandedIn.AddDays(9)));
+        Assert.DoesNotContain("Thepictureisnotonthisprint.", Print(WithPicture(copy), "en"), StringComparison.Ordinal);
+        Assert.Contains("Thepictureisnotonthisprint.", Print(sheet, "en"), StringComparison.Ordinal);
+
+        InspectionSheet WithPicture(Guid file) => sheet with
+        {
+            Pictures = new Dictionary<Guid, PicturePixels> { [file] = new(480, 360, new byte[480 * 360 * 4]) },
+        };
+    }
+
+    [Fact]
+    public void ManyPicturesGoOnToFurtherPages()
+    {
+        var sheet = WithPhotos(9, FileScanState.Clean);
+        var files = InspectionPdf.PicturedFilesOf(sheet);
+        var pictures = files.ToDictionary(file => file, _ => new PicturePixels(480, 480, new byte[480 * 480 * 4]));
+
+        using var document = PdfDocument.Open(InspectionPdf.Draw(sheet with { Pictures = pictures }, "en", HandedIn));
+
+        Assert.Equal(9, document.GetPages().Sum(page => page.GetImages().Count()));
+        Assert.All(document.GetPages(), page => Assert.All(
+            page.GetImages(), picture => Assert.InRange(picture.BoundingBox.Bottom, 60, page.Height)));
+    }
+
+    [Fact]
+    public void OnlyCleanPicturesArePrintedAndNotWithoutEnd()
+    {
+        Assert.Equal(40, InspectionPdf.PicturedFilesOf(WithPhotos(200, FileScanState.Clean)).Count);
+        Assert.Empty(InspectionPdf.PicturedFilesOf(WithPhotos(3, FileScanState.Waiting)));
+        Assert.Empty(InspectionPdf.PicturedFilesOf(Sheet(InspectionStatus.HandedIn)));
+    }
+
+    [Fact]
+    public void ManyPhotosDoNotPushTheSignatureOut()
+    {
+        var sheet = WithPhotos(60, FileScanState.Clean);
+        var last = sheet.Inspection.Evidence[^1];
+        var signature = last with { Category = EvidenceCategory.Signature };
+        var inspection = sheet.Inspection with { Evidence = [.. sheet.Inspection.Evidence.SkipLast(1), signature] };
+
+        var files = InspectionPdf.PicturedFilesOf(sheet with { Inspection = inspection });
+
+        Assert.Equal(40, files.Count);
+        Assert.Contains(last.File!.Id, files);
+    }
+
+    private static InspectionSheet WithPhotos(int count, FileScanState state)
+    {
+        var sheet = Sheet(InspectionStatus.HandedIn);
+        var photos = Enumerable.Range(0, count).Select(_ =>
+        {
+            var piece = Piece(Guid.NewGuid(), null, true, "pump.jpg", null);
+            return piece with { File = piece.File! with { HasThumbnail = true, ScanState = state } };
+        });
+        return sheet with { Inspection = sheet.Inspection with { Evidence = [.. photos] } };
+    }
+
     /// <returns>The letters without spaces, because the reader of the file guesses those.</returns>
     private static string Print(InspectionSheet sheet, string locale, DateTimeOffset? now = null)
     {
@@ -114,11 +183,12 @@ public sealed class InspectionPdfTests
                 [Piece(Original, null, false, "pump.jpg", null), Piece(Guid.NewGuid(), Original, true, "marked.jpg", "Leak at the valve")],
                 [.. fields.Select(field => new FieldState(field.Id, field.Phase, field.Id != Hidden, false, null))],
                 new InspectionResult(62.5m, 5, 8, [Seal], [Seal], true), 4, "Ada", HandedIn, isFinal ? "Ada" : null, null,
-                null, false, false, false));
+                null, false, false, false),
+            new Dictionary<Guid, PicturePixels>());
     }
 
     private static InspectionEvidenceItem Piece(Guid id, Guid? originalId, bool isShown, string name, string? note) => new(
         id, Photo, 1, originalId is null ? EvidenceCategory.Photo : EvidenceCategory.MarkedPhoto, originalId, isShown,
         new FileItem(id, name, "image/jpeg", 900, false, "Ada", HandedIn, FileScanState.Clean), note, "Ada", HandedIn, null,
-        null);
+        null, []);
 }

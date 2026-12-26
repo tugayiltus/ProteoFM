@@ -39,22 +39,27 @@ public sealed class ScheduledWork(
 
     /// <summary>
     /// Whoever can no longer do the work is left out, and so is a category out of use. A work type stays, because work
-    /// needs one.
+    /// needs one. A sensitive category stays too: without it, the new work would be open to everybody.
     /// </summary>
     internal async Task<WorkOrder> MakeAsync(
         WorkTemplate template, WorkPlace place, CancellationToken cancellationToken)
     {
+        await context.ShareCategoryAsync(template.CategoryId, cancellationToken);
+        var isSensitive = await context.IsSensitiveAsync(template.CategoryId, cancellationToken);
         var assigneeId = await assignments.TechniciansOf(place.FacilityId)
+            .WhoMayHandle(context, template.CategoryId, place.FacilityId)
             .Where(member => member.Id == template.AssigneeId).Select(member => (Guid?)member.Id)
             .SingleOrDefaultAsync(cancellationToken);
         var teamId = await context.Teams
-            .Where(team => team.Id == template.TeamId && team.FacilityId == place.FacilityId && team.IsActive)
+            .Where(team => team.Id == template.TeamId && team.FacilityId == place.FacilityId && team.IsActive
+                && (!isSensitive || context.RequestCategoryTeams.Any(
+                    link => link.CategoryId == template.CategoryId && link.TeamId == team.Id)))
             .Select(team => (Guid?)team.Id).SingleOrDefaultAsync(cancellationToken);
         var departmentId = await context.Departments
-            .Where(department => department.Id == template.DepartmentId && department.IsActive)
+            .Where(department => department.Id == template.DepartmentId && department.IsActive && !isSensitive)
             .Select(department => (Guid?)department.Id).SingleOrDefaultAsync(cancellationToken);
         var categoryId = await context.RequestCategories
-            .Where(category => category.Id == template.CategoryId && category.IsActive)
+            .Where(category => category.Id == template.CategoryId && (category.IsActive || isSensitive))
             .Select(category => (Guid?)category.Id).SingleOrDefaultAsync(cancellationToken);
 
         // Work that is new asks the newest questions. The worker reads no other column of the versions.

@@ -16,7 +16,20 @@ internal static class RequestCategoryEndpoints
         group.MapPut("/{id:guid}", UpdateAsync).WithName("UpdateRequestCategory");
         group.MapPost("/{id:guid}/deactivate", DeactivateAsync).WithName("DeactivateRequestCategory");
         group.MapPost("/{id:guid}/activate", ActivateAsync).WithName("ActivateRequestCategory");
+        group.MapGet("/{id:guid}/placement", GetPlacementAsync).WithName("GetRequestCategoryPlacement");
+        group.MapPut("/{id:guid}/placement", UpdatePlacementAsync).WithName("UpdateRequestCategoryPlacement");
     }
+
+    private static async Task<Ok<CategoryPlacement>> GetPlacementAsync(
+        Guid id, HttpContext http, CategoryTreeService tree, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await tree.GetAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<CategoryPlacement>> UpdatePlacementAsync(
+        Guid id, CategoryPlacementChange change, HttpContext http, CategoryTreeService tree,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await tree.UpdateAsync(
+            http.GetSession(), id, change, WriteKeys.Read(http.Request, $"UpdateRequestCategoryPlacement:{id}", change),
+            $"{Collection(http)}/{id}/placement", cancellationToken));
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/request-categories";
 

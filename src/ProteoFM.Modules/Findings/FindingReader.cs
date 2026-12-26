@@ -231,7 +231,7 @@ public sealed class FindingReader(
             .ToDictionaryAsync(facility => facility.Id, facility => facility.TimeZone, cancellationToken);
         var assetIds = rows.Select(row => row.AssetId).ToList();
         var assets = await context.Assets.Where(asset => assetIds.Contains(asset.Id))
-            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name))
+            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name, asset.SampleSetId != null))
             .ToDictionaryAsync(asset => asset.Id, cancellationToken);
         var names = await MemberNamesAsync(rows.Select(row => row.ResponsibleId), cancellationToken);
         var paths = await locations.PathAsync(

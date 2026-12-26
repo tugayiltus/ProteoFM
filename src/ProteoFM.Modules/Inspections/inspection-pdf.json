@@ -40,6 +40,7 @@
       "Signature": "Gezeichnete Unterschrift"
     },
     "markedCopy": "Das ist eine markierte Kopie von {name}. Das Original bleibt unverändert.",
+    "noPicture": "Das Bild ist nicht auf diesem Ausdruck. Es steht in der Anwendung.",
     "signature": {
       "role": "Funktion",
       "signedBy": "Unterschrieben von",
@@ -94,6 +95,7 @@
       "Signature": "Drawn signature"
     },
     "markedCopy": "This is a marked copy of {name}. The original is kept unchanged.",
+    "noPicture": "The picture is not on this print. It is in the application.",
     "signature": {
       "role": "Role",
       "signedBy": "Signed by",
@@ -148,6 +150,7 @@
       "Signature": "Firma dibujada"
     },
     "markedCopy": "Esta es una copia marcada de {name}. El original se conserva sin cambios.",
+    "noPicture": "La imagen no está en esta impresión. Está en la aplicación.",
     "signature": {
       "role": "Función",
       "signedBy": "Firmado por",
@@ -202,6 +205,7 @@
       "Signature": "Signature dessinée"
     },
     "markedCopy": "Ceci est une copie annotée de {name}. L’original est conservé sans changement.",
+    "noPicture": "L’image n’est pas sur cette impression. Elle est dans l’application.",
     "signature": {
       "role": "Fonction",
       "signedBy": "Signé par",
@@ -256,6 +260,7 @@
       "Signature": "Çizilmiş imza"
     },
     "markedCopy": "Bu, {name} dosyasının işaretli bir kopyasıdır. Özgün dosya değişmeden saklanır.",
+    "noPicture": "Resim bu çıktıda yok. Uygulamada görülebilir.",
     "signature": {
       "role": "Görev",
       "signedBy": "İmzalayan",

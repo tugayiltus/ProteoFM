@@ -48,6 +48,9 @@ public enum NotificationKind
 
     /// <summary>The correction was not enough and is owed again.</summary>
     FindingReopened,
+
+    /// <summary>A request waits for the word of this person before the planners decide.</summary>
+    ApprovalRequested,
 }
 
 /// <summary>

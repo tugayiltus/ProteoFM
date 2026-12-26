@@ -22,6 +22,8 @@ public sealed class InspectionEvidenceService(
     /// <summary>All rows of one inspection, so that nobody fills the store by adding and taking away.</summary>
     private const int MostRows = 1000;
 
+    private const string MarksField = "marks";
+
     public async Task<InspectionDetails> AddAsync(
         ActiveSession active, Guid id, NewEvidence evidence, WriteKey? key, string location,
         CancellationToken cancellationToken)
@@ -40,7 +42,7 @@ public sealed class InspectionEvidenceService(
             return true;
         }, cancellationToken);
         return await files.StoreAsync(
-            active, new FileService.FileOwner(FilePurpose.Inspection), evidence.Upload,
+            active.TenantId, active.UserId, new FileService.FileOwner(FilePurpose.Inspection), evidence.Upload,
             (file, stored) => writer.FillAsync(active, id, key, location, async (row, token) =>
             {
                 var form = await CheckAsync(row, evidence, file.ContentType, token);
@@ -71,6 +73,11 @@ public sealed class InspectionEvidenceService(
         ArgumentNullException.ThrowIfNull(note);
         var errors = new Dictionary<string, string[]>();
         errors.CheckOptionalText("note", note.Note, Lengths.Reason);
+        if (note.Marks is { } named && (named.Count is 0 or > PhotoMark.Most || named.Any(mark => mark is not { IsSound: true })))
+        {
+            errors[MarksField] = ["not_supported"];
+        }
+
         RejectedException.ThrowIfAny(errors);
         return ChangeAsync(active, id, pieceId, key, location, (row, form, piece) =>
         {
@@ -82,6 +89,16 @@ public sealed class InspectionEvidenceService(
             if (piece.Version != note.Version)
             {
                 throw InspectionRefusals.Outdated();
+            }
+
+            if (note.Marks is { } marks)
+            {
+                if (piece.OriginalId is null || piece.Marks.Count > 0)
+                {
+                    throw FieldChecks.NotSupported(MarksField);
+                }
+
+                piece.Marks = [.. marks];
             }
 
             piece.Note = string.IsNullOrWhiteSpace(note.Note) ? null : note.Note.Trim();

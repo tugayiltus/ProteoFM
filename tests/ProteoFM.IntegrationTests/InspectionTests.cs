@@ -113,6 +113,51 @@ public sealed class InspectionTests(DatabaseFixture database) : InspectionTestBa
         await OwnAsync(procedure);
     }
 
+    /// <summary>A technician chooses among the published procedures and does not have to know their own membership.</summary>
+    [Fact]
+    public async Task ATechnicianFindsAProcedureAndBeginsWithIt()
+    {
+        var procedure = await PublishedAsync();
+        await PublishAsync(procedure, "Is the seal new?");
+        await ArchiveAsync(await PublishedAsync());
+
+        var offered = (await Technician.Client.ReadAsync($"{Inspections}/procedures?search=pump")).GetProperty("items");
+
+        var choice = Assert.Single(offered.EnumerateArray());
+        Assert.Equal(["code", "id", "number", "title"], choice.EnumerateObject().Select(value => value.Name).Order());
+        Assert.Equal(procedure, choice.GetProperty("id").GetGuid());
+        Assert.Equal(2, choice.GetProperty("number").GetInt32());
+        Assert.Equal(Forbidden, (await Technician.Client.GetAsync("procedures")).Refusal);
+
+        var begun = await BeginAsync(Technician.Client, new
+        {
+            facilityId = Organization.FacilityId,
+            procedure = new { procedureId = procedure, number = 2 },
+        });
+        Assert.Equal(JsonValueKind.String, begun.Body.GetProperty("item").GetProperty("startedAt").ValueKind);
+        Assert.True(begun.Body.GetProperty("canAnswer").GetBoolean());
+    }
+
+    [Fact]
+    public async Task OnlyATechnicianCanLeaveThePersonOut()
+    {
+        var procedure = await PublishedAsync();
+        var requester = await SignInAsync("req", Role.Requester);
+        var body = new
+        {
+            facilityId = Organization.FacilityId,
+            procedure = new { procedureId = procedure, number = 1 },
+        };
+
+        var planner = await Admin.PostAsync(Inspections, body);
+
+        Assert.Equal(HttpStatusCode.BadRequest, planner.Status);
+        Assert.Equal(["assigneeId"], planner.Fields);
+        Assert.Equal(Forbidden, (await requester.Client.PostAsync(Inspections, body)).Refusal);
+        Assert.Equal(Forbidden, (await requester.Client.GetAsync($"{Inspections}/procedures")).Refusal);
+        Assert.Single((await Admin.ReadAsync($"{Inspections}/procedures")).GetProperty("items").EnumerateArray());
+    }
+
     [Fact]
     public async Task APlaceOfAnotherFacilityIsRefused()
     {

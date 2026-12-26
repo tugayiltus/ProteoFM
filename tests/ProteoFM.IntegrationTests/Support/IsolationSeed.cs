@@ -71,6 +71,19 @@ internal static class IsolationSeed
         WITH category AS (
             INSERT INTO org.request_categories (tenant_id, id, name, priority, is_active, created_at, version)
             VALUES ($1, gen_random_uuid(), 'C', 'Low', true, now(), 1) RETURNING id),
+        handler AS (
+            INSERT INTO org.request_category_teams (tenant_id, category_id, team_id, facility_id)
+            SELECT $1, category.id, team.id, team.facility_id
+            FROM category, org.teams AS team WHERE team.tenant_id = $1),
+        service AS (
+            INSERT INTO org.request_definitions (tenant_id, id, category_id, title, description, position, facility_ids,
+                department_ids, draft, is_active, created_at, version)
+            SELECT $1, gen_random_uuid(), id, 'S', 'D', 0, '{}', '{}', '{"format":1,"sections":[]}', false, now(), 1
+            FROM category RETURNING id),
+        form AS (
+            INSERT INTO org.request_definition_versions (tenant_id, id, definition_id, number, title, description,
+                definition, published_at)
+            SELECT $1, gen_random_uuid(), id, 1, 'S', 'D', '{"format":1,"sections":[]}', now() FROM service RETURNING id),
         code AS (
             INSERT INTO org.closure_codes (tenant_id, id, name, is_active, created_at, version)
             VALUES ($1, gen_random_uuid(), 'C', true, now(), 1)),
@@ -127,6 +140,21 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), 2026, 1, false, 'Postponed', '2099-01-01Z', {{Site}}, id, 'Low', 'T', 'D',
                 gen_random_uuid(), now(), 1
             FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id),
+        answers AS (
+            INSERT INTO org.request_answer_sets (tenant_id, work_order_id, definition_version_id, answers, created_at)
+            SELECT $1, work.id, form.id, '[]', now() FROM work, form),
+        routing AS (
+            INSERT INTO org.request_routings (tenant_id, id, draft, updated_at, version)
+            VALUES ($1, gen_random_uuid(), '[]', now(), 1)),
+        routing_rules AS (
+            INSERT INTO org.request_routing_rule_versions (tenant_id, id, number, rules, published_at)
+            VALUES ($1, gen_random_uuid(), 1, '[]', now()) RETURNING id),
+        route AS (
+            INSERT INTO org.request_routes (tenant_id, work_order_id, rule_version_id, rule_id)
+            SELECT $1, work.id, routing_rules.id, gen_random_uuid() FROM work, routing_rules),
+        step AS (
+            INSERT INTO org.request_approval_steps (tenant_id, id, work_order_id, position, approver_id, opened_at, due_at)
+            SELECT $1, gen_random_uuid(), id, 1, {{Member}}, now(), '2099-01-01Z' FROM work),
         period AS (
             INSERT INTO org.sla_periods (tenant_id, id, work_order_id, policy_id, calendar_id, started_at, is_reopened,
                 priority, paused_time, next_escalation_at)
@@ -261,6 +289,15 @@ internal static class IsolationSeed
             VALUES ($1, {Person}, 'seed', 'seed', sha256('seed'), '/', now()))
         INSERT INTO platform.audit_events (tenant_id, id, action, subject_type, subject_id, details, occurred_at)
         VALUES ($1, gen_random_uuid(), 'isolation.seed', 'seed', $1, '{"{}"}', now())
+        """,
+        $"""
+        WITH link AS (
+            INSERT INTO org.guest_links (tenant_id, id, facility_id, definition_ids, code_hash, created_at, version)
+            VALUES ($1, gen_random_uuid(), {Site}, '{"{}"}', sha256($1::text::bytea), now(), 1) RETURNING id)
+        INSERT INTO org.guest_requests (tenant_id, id, guest_link_id, work_order_id, key_hash, content_hash, title,
+            description, created_at)
+        SELECT $1, gen_random_uuid(), link.id, work.id, sha256($1::text::bytea), sha256('C'), 'T', 'D', now()
+        FROM link, org.work_orders AS work WHERE work.tenant_id = $1
         """,
         $"""
         WITH batch AS (

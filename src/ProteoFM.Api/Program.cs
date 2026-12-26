@@ -79,6 +79,8 @@ builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 builder.Services.AddOptions<SignInRateLimit>().BindConfiguration(SignInRateLimit.Section)
     .ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddOptions<GuestRateLimit>().BindConfiguration(GuestRateLimit.Section)
+    .ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -93,6 +95,9 @@ builder.Services.AddRateLimiter(options =>
         return ValueTask.CompletedTask;
     };
     options.AddPolicy(SignInRateLimit.PolicyName, SignInRateLimit.CreatePartition);
+    options.AddPolicy(GuestRateLimit.Read, GuestRateLimit.LimitReads);
+    options.AddPolicy(GuestRateLimit.Send, GuestRateLimit.LimitRequests);
+    options.AddPolicy(GuestRateLimit.Photo, GuestRateLimit.LimitPhotos);
 });
 
 var app = builder.Build();
@@ -117,6 +122,7 @@ api.MapAuth();
 api.MapAccountRecovery();
 api.MapInvitationAcceptance();
 api.MapJoining();
+api.MapGuests();
 api.MapOnboarding();
 api.MapProfile();
 api.MapAccountSecurity();
@@ -136,6 +142,9 @@ organization.MapTeams();
 organization.MapAssetCategories();
 organization.MapAssets();
 organization.MapRequestCategories();
+organization.MapRequestDefinitions();
+organization.MapRequestRouting();
+organization.MapRequestCatalog();
 organization.MapClosureCodes();
 organization.MapCalendars();
 organization.MapPolicies();
@@ -145,6 +154,7 @@ organization.MapProcedures();
 organization.MapProcedureGallery();
 organization.MapWorkTypes();
 organization.MapRequests();
+organization.MapGuestLinks();
 organization.MapApprovals();
 organization.MapWorkOrders();
 organization.MapInspections();

@@ -55,7 +55,7 @@ public sealed class TemplateFilling(
             row.RequireNotBegun();
             var template = await versions.FindTemplateAsync(templateId, token);
             var before = Filling.Of(row);
-            var after = await FillAsync(before, template, row.FacilityId, token);
+            var after = await FillAsync(before, template, row, token);
             return new TemplateDifference(
                 template.Id, template.Version, before.LostIn(after), await DescribeAsync(before, token),
                 await DescribeAsync(after, token), row.Version);
@@ -79,7 +79,7 @@ public sealed class TemplateFilling(
             }
 
             var before = Filling.Of(row);
-            var after = await FillAsync(before, template, row.FacilityId, token);
+            var after = await FillAsync(before, template, row, token);
             if (after.ProcedureVersionId != before.ProcedureVersionId
                 && (await versions.DescribeAsync(after.ProcedureVersionId, token))?.Number != application.ProcedureNumber)
             {
@@ -109,19 +109,20 @@ public sealed class TemplateFilling(
 
     /// <summary>The values after the change. Work that already follows the procedure of the template keeps its version.</summary>
     private async Task<Filling> FillAsync(
-        Filling work, WorkOrderTemplate template, Guid facilityId, CancellationToken cancellationToken)
+        Filling before, WorkOrderTemplate template, WorkOrder work, CancellationToken cancellationToken)
     {
-        if (template.DepartmentId is { } departmentId && departmentId != work.DepartmentId)
+        if (template.DepartmentId is { } departmentId && departmentId != before.DepartmentId)
         {
-            await assignments.RequireAsync(new Assignment(null, null, departmentId), facilityId, cancellationToken);
+            await assignments.RequireAsync(
+                new Assignment(null, null, departmentId), work.FacilityId, work.CategoryId, cancellationToken);
         }
 
         var keeps = template.ProcedureId is null || await context.PublishedProcedures.AnyAsync(
-            row => row.Id == work.ProcedureVersionId && row.ProcedureId == template.ProcedureId, cancellationToken);
+            row => row.Id == before.ProcedureVersionId && row.ProcedureId == template.ProcedureId, cancellationToken);
         return new Filling(
-            template.Description, template.EstimateMinutes ?? work.EstimateMinutes,
-            template.DepartmentId is null ? work.TeamId : null, template.DepartmentId ?? work.DepartmentId,
-            keeps ? work.ProcedureVersionId
+            template.Description, template.EstimateMinutes ?? before.EstimateMinutes,
+            template.DepartmentId is null ? before.TeamId : null, template.DepartmentId ?? before.DepartmentId,
+            keeps ? before.ProcedureVersionId
                 : await versions.ChooseAsync(new ProcedureChoice(template.ProcedureId!.Value), cancellationToken));
     }
 

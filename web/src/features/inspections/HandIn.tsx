@@ -1,0 +1,99 @@
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { api, ApiError, unwrap } from '../../api/client';
+import { isPassing } from '../../api/queries';
+import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SettingsGroup } from '../../shell/SettingsGroup';
+import { Unconfirmed } from '../../shell/Unconfirmed';
+import { allFields, labelOf } from '../procedures/definition';
+import { useInspectionChanges, type InspectionDetails, type QuestionForm } from './inspections';
+import { goToQuestion } from './questionId';
+
+interface Props {
+  inspection: InspectionDetails;
+  form: QuestionForm;
+  isSaved: boolean;
+  isChecked: boolean;
+  onCheck: () => void;
+}
+
+/** What is still missing, each entry with the way to its question, and the button that hands the inspection in. */
+export function HandIn({ inspection, form, isSaved, isChecked, onCheck }: Props) {
+  const { t } = useTranslation();
+  const [isAsking, setIsAsking] = useState(false);
+  const { orgId, read, send } = useInspectionChanges(inspection.id);
+  const { id, version } = inspection;
+  const handIn = useMutation({
+    mutationFn: async () => {
+      try {
+        await send(['hand in', version], (headers) => (
+          unwrap(api.POST('/api/v1/orgs/{orgId}/inspections/{id}/submit', { params: { path: { orgId, id } }, body: { version }, headers }))
+        ));
+      } catch (error) {
+        if (error instanceof ApiError && !isPassing(error)) {
+          // The reasons stand at the questions once the present state is here.
+          await read();
+        }
+
+        throw error;
+      }
+    },
+    onSettled: () => setIsAsking(false),
+  });
+  const faults = new Map(inspection.fields.flatMap(({ fieldId, isVisible, fault }) => (isVisible && fault ? [[fieldId, fault] as const] : [])));
+  const open = allFields(form.definition).filter((field) => faults.has(field.id));
+  const press = () => {
+    onCheck();
+    handIn.reset();
+    if (open.length === 0) {
+      setIsAsking(true);
+    }
+  };
+  return (
+    <SettingsGroup title={t('inspections.handIn.title')}>
+      <Text>{open.length > 0 ? t('inspections.handIn.open', { count: open.length }) : t('inspections.handIn.ready')}</Text>
+      {open.length > 0 && (
+        <List>
+          {open.map((field) => {
+            const fault = faults.get(field.id);
+            return (
+              <ListItem
+                key={field.id}
+                label={labelOf(field)}
+                {...(fault && { description: t(`procedures.answerFaults.${fault}`) })}
+                onClick={() => goToQuestion(field.id)}
+              />
+            );
+          })}
+        </List>
+      )}
+      {isChecked && open.length > 0 && <Banner role="status" status="info" container="card" title={t('inspections.handIn.first')} />}
+      <ProblemBanner error={handIn.error} />
+      <Unconfirmed error={handIn.error} />
+      <VStack gap={2}>
+        {!isSaved && <Text color="secondary">{t('inspections.handIn.saveFirst')}</Text>}
+        <HStack>
+          <Button label={t('inspections.handIn.send')} variant="primary" isDisabled={!isSaved} isLoading={handIn.isPending} onClick={press} />
+        </HStack>
+      </VStack>
+      <AlertDialog
+        isOpen={isAsking}
+        onOpenChange={setIsAsking}
+        title={t('inspections.handIn.send')}
+        description={t('inspections.handIn.question')}
+        actionLabel={t('inspections.handIn.send')}
+        actionVariant="primary"
+        cancelLabel={t('common.cancel')}
+        isActionLoading={handIn.isPending}
+        onAction={() => handIn.mutate()}
+      />
+    </SettingsGroup>
+  );
+}

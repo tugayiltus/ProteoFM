@@ -22,7 +22,7 @@ public sealed class InspectionStops(ProteoDbContext context, LocationReader loca
     {
         var assetIds = stops.Select(stop => stop.AssetId).OfType<Guid>().Distinct().ToList();
         var assets = await context.Assets.Where(asset => assetIds.Contains(asset.Id))
-            .Select(asset => new { asset.LocationId, Reference = new AssetReference(asset.Id, asset.Code, asset.Name) })
+            .Select(asset => new { asset.LocationId, Reference = new AssetReference(asset.Id, asset.Code, asset.Name, asset.SampleSetId != null) })
             .ToDictionaryAsync(asset => asset.Reference.Id, cancellationToken);
         var names = (await people.ReadAsync([.. stops.Select(stop => stop.AssigneeId).Distinct()], cancellationToken))
             .ToDictionary(person => person.Id, person => person.Name);

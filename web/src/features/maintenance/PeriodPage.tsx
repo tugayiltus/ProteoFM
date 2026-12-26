@@ -12,6 +12,7 @@ import { useParams } from 'react-router';
 import type { components } from '../../api/schema';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { assetAddress } from '../assets/assets';
 import { workOrderAddress } from '../workOrders/workOrders';
@@ -71,7 +72,7 @@ function Details({ period }: { period: Period }) {
       <MetadataListItem label={t('workOrders.due')}>{dateTimeIn(timeZone, dueAt)}</MetadataListItem>
       <MetadataListItem label={t('maintenance.first')}>{dateTimeIn(timeZone, firstDueAt)}</MetadataListItem>
       <MetadataListItem label={t('maintenance.end')}>{dateTimeIn(timeZone, endsAt)}</MetadataListItem>
-      <MetadataListItem label={t('requests.asset')}><Link href={assetAddress(asset.id)}>{asset.name}</Link></MetadataListItem>
+      <MetadataListItem label={t('requests.asset')}><Link href={assetAddress(asset.id)}>{sampleName(t, asset)}</Link></MetadataListItem>
       <MetadataListItem label={t('maintenance.plan')}><Link href={planAddress(planId)}>{title}</Link></MetadataListItem>
       <MetadataListItem label={t('categories.category')}>{category.name}</MetadataListItem>
       <MetadataListItem label={t('maintenance.maintainer')}><Maintainer of={maintainer} /></MetadataListItem>

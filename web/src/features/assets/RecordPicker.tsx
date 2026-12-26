@@ -46,8 +46,8 @@ export function AssetPicker({ site, ownId, ...props }: SiteProps & { label: stri
   const find = useMemo(() => async (search: string) => {
     const query = { ...(search.trim() && { search: search.trim() }), facilityId: site, active: true, pageSize: LARGEST_ANSWER };
     const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/assets', { params: { path: { orgId }, query } }));
-    return items.filter(({ id }) => id !== ownId).map(assetEntry);
-  }, [orgId, site, ownId]);
+    return items.filter(({ id }) => id !== ownId).map((item) => assetEntry(t, item));
+  }, [orgId, site, ownId, t]);
   return <RecordPicker {...props} none={t('assets.none')} find={find} />;
 }
 

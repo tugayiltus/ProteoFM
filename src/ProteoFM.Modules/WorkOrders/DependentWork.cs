@@ -130,7 +130,7 @@ public sealed class DependentWork(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
-            await assignments.RequireAsync(assignment, main.FacilityId, token);
+            await assignments.RequireAsync(assignment, main.FacilityId, categoryId: null, token);
             var made = await works.MakeAsync(
                 new WorkTemplate(
                     main.TenantId, main.AssetId, CategoryId: null, request.WorkTypeId, request.Priority, request.Title.Trim(),
