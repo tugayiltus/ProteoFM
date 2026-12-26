@@ -271,6 +271,7 @@
   "org.place_centers": "The center of a facility or an asset. The place of a person is compared with it.",
   "org.place_checks": "The result of comparing a place with a center. The position itself is not stored.",
   "org.place_checks.condition_id": "A condition in the definition of the version.",
+  "org.place_checks.target_id": "The asset or the facility whose center was compared. The check counts only while the work still has it. No foreign key.",
   "org.place_checks.measured_at": "Personal data. Empty after `keep_until`, and when the data of the person is cleared. The same holds for the accuracy and the distance.",
   "org.place_checks.keep_until": "When the worker empties the measurement. The outcome stays.",
   "org.field_rule_releases": "Exceptions: one condition of one work order that a planner released, with the reason. It never counts for that planner.",

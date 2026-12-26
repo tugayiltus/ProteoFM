@@ -13,7 +13,7 @@ using ProteoFM.Modules.Data;
 namespace ProteoFM.Migrator.Migrations
 {
     [DbContext(typeof(ProteoDbContext))]
-    [Migration("20261226135536_FieldRules")]
+    [Migration("20261226171713_FieldRules")]
     partial class FieldRules
     {
         /// <inheritdoc />
@@ -797,6 +797,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.Property<Guid?>("ReviewedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("reviewed_by");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")

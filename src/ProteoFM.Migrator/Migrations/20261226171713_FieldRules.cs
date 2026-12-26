@@ -228,6 +228,7 @@ namespace ProteoFM.Migrator.Migrations
                     work_order_id = table.Column<Guid>(type: "uuid", nullable: false),
                     field_rule_version_id = table.Column<Guid>(type: "uuid", nullable: false),
                     condition_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    target_id = table.Column<Guid>(type: "uuid", nullable: false),
                     checked_by = table.Column<Guid>(type: "uuid", nullable: false),
                     checked_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     measured_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
