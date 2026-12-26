@@ -121,7 +121,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `team.name_taken` | 409 | A team of this site already has this name. | A name is unique in its site. |
 | `team.site_inactive` | 409 | The site is inactive. Activate it first. | An inactive site takes no new or activated team. |
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
-| `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
+| `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`, or a copy names another version of a ready form than the application has. Load it again. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
 | `work_order_template.circle` | 409 | These templates would open each other in a circle. Choose another one. | A template would open itself, directly or over others. Inactive templates count too. |
 | `work_order.template_overwrites` | 409 | The template would replace values of this work. Check them and confirm. | A template fills work that has other values, and nobody confirmed it. `errors` names the fields. Nothing is changed. |

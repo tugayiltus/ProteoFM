@@ -1,0 +1,369 @@
+{
+  "code": "cleaning-inspection",
+  "version": 1,
+  "sector": "Hospitality",
+  "subSector": "hotel",
+  "equipmentKind": "room",
+  "workKind": "inspection",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "f2e699c2-463e-584d-ac8c-b36fa38fbeae",
+        "title": "sectionPoints",
+        "number": "1",
+        "fields": [
+          {
+            "type": "score",
+            "id": "da0f542d-b979-56a0-ae60-eb0f34e7bf15",
+            "itemCode": "1.1",
+            "phase": "work",
+            "label": "floor",
+            "instructions": "floorHelp",
+            "isRequired": true,
+            "minimum": 1,
+            "maximum": 5,
+            "expected": {
+              "minimum": 4,
+              "maximum": 5
+            }
+          },
+          {
+            "type": "score",
+            "id": "8dd91561-0d19-5ce2-92a6-69b5103dcba6",
+            "itemCode": "1.2",
+            "phase": "work",
+            "label": "surfaces",
+            "instructions": "surfacesHelp",
+            "isRequired": true,
+            "minimum": 1,
+            "maximum": 5,
+            "expected": {
+              "minimum": 4,
+              "maximum": 5
+            }
+          },
+          {
+            "type": "score",
+            "id": "93fbc7d2-02ba-5fae-84cd-b2fc12a8ead3",
+            "itemCode": "1.3",
+            "phase": "work",
+            "label": "bathroom",
+            "instructions": "bathroomHelp",
+            "isRequired": true,
+            "minimum": 1,
+            "maximum": 5,
+            "expected": {
+              "minimum": 4,
+              "maximum": 5
+            }
+          },
+          {
+            "type": "score",
+            "id": "543597cf-8818-5041-ab1c-700448723815",
+            "itemCode": "1.4",
+            "phase": "work",
+            "label": "smell",
+            "instructions": "smellHelp",
+            "isRequired": true,
+            "minimum": 1,
+            "maximum": 5,
+            "expected": {
+              "minimum": 4,
+              "maximum": 5
+            }
+          }
+        ]
+      },
+      {
+        "id": "9bbd560c-3549-52f3-8729-fdcd06a6f0cd",
+        "title": "sectionSupplies",
+        "number": "2",
+        "fields": [
+          {
+            "type": "multipleChoice",
+            "id": "4fe56c76-44fd-5822-968d-a253b4b04a2f",
+            "itemCode": "2.1",
+            "phase": "work",
+            "label": "missing",
+            "isRequired": false,
+            "options": [
+              {
+                "id": "05e60ad1-b150-5aab-ac8c-80f719a6dea8",
+                "label": "missingTowels"
+              },
+              {
+                "id": "76f404f2-d625-566b-a3dc-11d205252c5e",
+                "label": "missingSoap"
+              },
+              {
+                "id": "f270f55a-cc97-534f-883f-ed068776c0d5",
+                "label": "missingPaper"
+              },
+              {
+                "id": "4d9ecc99-fde8-595d-bca8-cbca2103e898",
+                "label": "missingBags"
+              }
+            ]
+          },
+          {
+            "type": "yesNo",
+            "id": "2a373960-8d17-5298-9bfc-0e0815161ee6",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "isRepeated",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "da0f542d-b979-56a0-ae60-eb0f34e7bf15"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "8dd91561-0d19-5ce2-92a6-69b5103dcba6"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "93fbc7d2-02ba-5fae-84cd-b2fc12a8ead3"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "543597cf-8818-5041-ab1c-700448723815"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "0272c81e-2bbf-5b4b-aaff-e5a6f07eddb7",
+        "title": "sectionClose",
+        "number": "3",
+        "fields": [
+          {
+            "type": "text",
+            "id": "775eaa02-7826-5ac5-8f29-607e82bbba98",
+            "itemCode": "3.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "da0f542d-b979-56a0-ae60-eb0f34e7bf15"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "8dd91561-0d19-5ce2-92a6-69b5103dcba6"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "93fbc7d2-02ba-5fae-84cd-b2fc12a8ead3"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "543597cf-8818-5041-ab1c-700448723815"
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "f5f355aa-6bd3-58d9-844a-ca52be735f54",
+            "itemCode": "3.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "da0f542d-b979-56a0-ae60-eb0f34e7bf15"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "8dd91561-0d19-5ce2-92a6-69b5103dcba6"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "93fbc7d2-02ba-5fae-84cd-b2fc12a8ead3"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "543597cf-8818-5041-ab1c-700448723815"
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "fdd01182-9b4a-513e-bc76-d70f7436df68",
+            "itemCode": "3.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "e2827180-cf61-574f-a4a5-1a0cd35c0ee0",
+            "itemCode": "3.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Cleaning inspection",
+      "description": "Points for each part of a cleaned room, with a second look when a part is weak.",
+      "labels": {
+        "sectionPoints": "Points",
+        "floor": "Floor",
+        "floorHelp": "1 is poor, 5 is very good.",
+        "surfaces": "Furniture and surfaces",
+        "surfacesHelp": "1 is poor, 5 is very good.",
+        "bathroom": "Bathroom",
+        "bathroomHelp": "1 is poor, 5 is very good.",
+        "smell": "Smell and fresh air",
+        "smellHelp": "1 is poor, 5 is very good.",
+        "sectionSupplies": "Supplies",
+        "missingTowels": "Towels",
+        "missingSoap": "Soap",
+        "missingPaper": "Toilet paper",
+        "missingBags": "Waste bags",
+        "missing": "What is missing?",
+        "isRepeated": "Was the weak part cleaned again?",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Temizlik denetimi",
+      "description": "Temizlenen odanın her bölümü için puan, zayıf bölümde ikinci kontrol.",
+      "labels": {
+        "sectionPoints": "Puanlar",
+        "floor": "Zemin",
+        "floorHelp": "1 kötü, 5 çok iyi.",
+        "surfaces": "Mobilya ve yüzeyler",
+        "surfacesHelp": "1 kötü, 5 çok iyi.",
+        "bathroom": "Banyo",
+        "bathroomHelp": "1 kötü, 5 çok iyi.",
+        "smell": "Koku ve temiz hava",
+        "smellHelp": "1 kötü, 5 çok iyi.",
+        "sectionSupplies": "Malzemeler",
+        "missingTowels": "Havlu",
+        "missingSoap": "Sabun",
+        "missingPaper": "Tuvalet kâğıdı",
+        "missingBags": "Çöp torbası",
+        "missing": "Ne eksik?",
+        "isRepeated": "Zayıf bölüm yeniden temizlendi mi?",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Reinigungskontrolle",
+      "description": "Punkte für jeden Teil eines gereinigten Raums, mit Nachkontrolle bei Schwächen.",
+      "labels": {
+        "sectionPoints": "Punkte",
+        "floor": "Boden",
+        "floorHelp": "1 ist schlecht, 5 ist sehr gut.",
+        "surfaces": "Möbel und Oberflächen",
+        "surfacesHelp": "1 ist schlecht, 5 ist sehr gut.",
+        "bathroom": "Bad",
+        "bathroomHelp": "1 ist schlecht, 5 ist sehr gut.",
+        "smell": "Geruch und Frischluft",
+        "smellHelp": "1 ist schlecht, 5 ist sehr gut.",
+        "sectionSupplies": "Verbrauchsmaterial",
+        "missingTowels": "Handtücher",
+        "missingSoap": "Seife",
+        "missingPaper": "Toilettenpapier",
+        "missingBags": "Müllbeutel",
+        "missing": "Was fehlt?",
+        "isRepeated": "Wurde der schwache Teil nachgereinigt?",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Contrôle du nettoyage",
+      "description": "Des points pour chaque partie d’une pièce nettoyée, avec un second contrôle en cas de faiblesse.",
+      "labels": {
+        "sectionPoints": "Points",
+        "floor": "Sol",
+        "floorHelp": "1 : mauvais, 5 : très bon.",
+        "surfaces": "Mobilier et surfaces",
+        "surfacesHelp": "1 : mauvais, 5 : très bon.",
+        "bathroom": "Salle de bains",
+        "bathroomHelp": "1 : mauvais, 5 : très bon.",
+        "smell": "Odeur et air frais",
+        "smellHelp": "1 : mauvais, 5 : très bon.",
+        "sectionSupplies": "Consommables",
+        "missingTowels": "Serviettes",
+        "missingSoap": "Savon",
+        "missingPaper": "Papier toilette",
+        "missingBags": "Sacs-poubelle",
+        "missing": "Que manque-t-il ?",
+        "isRepeated": "La partie insuffisante a-t-elle été renettoyée ?",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Inspección de limpieza",
+      "description": "Puntos para cada parte de una habitación limpia, con segunda revisión si algo flojea.",
+      "labels": {
+        "sectionPoints": "Puntos",
+        "floor": "Suelo",
+        "floorHelp": "1 es malo, 5 es muy bueno.",
+        "surfaces": "Muebles y superficies",
+        "surfacesHelp": "1 es malo, 5 es muy bueno.",
+        "bathroom": "Baño",
+        "bathroomHelp": "1 es malo, 5 es muy bueno.",
+        "smell": "Olor y aire fresco",
+        "smellHelp": "1 es malo, 5 es muy bueno.",
+        "sectionSupplies": "Consumibles",
+        "missingTowels": "Toallas",
+        "missingSoap": "Jabón",
+        "missingPaper": "Papel higiénico",
+        "missingBags": "Bolsas de basura",
+        "missing": "¿Qué falta?",
+        "isRepeated": "¿Se ha vuelto a limpiar la parte deficiente?",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}

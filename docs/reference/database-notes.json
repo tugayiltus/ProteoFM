@@ -211,6 +211,8 @@
   "org.procedures.sub_sector": "A free text that narrows the sector.",
   "org.procedures.asset_category_id": "The kind of equipment that the procedure is made for.",
   "org.procedures.draft": "Sections, fields and conditions with the number of their format. It can have faults.",
+  "org.procedures.gallery_code": "The ready form that the procedure was copied from. Empty for every other procedure. The application has no right to change it.",
+  "org.procedures.gallery_version": "The version of the ready form at the moment of the copy.",
   "org.procedures.version": "Counts every change of the procedure and of its draft.",
   "org.procedure_versions": "What was published. The application can add and read a version. No role of it has the right to change or delete one.",
   "org.procedure_versions.number": "1, 2, 3 and so on for one procedure.",

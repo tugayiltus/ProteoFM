@@ -136,6 +136,7 @@ organization.MapPolicies();
 organization.MapEscalations();
 organization.MapWorkOrderTemplates();
 organization.MapProcedures();
+organization.MapProcedureGallery();
 organization.MapWorkTypes();
 organization.MapRequests();
 organization.MapApprovals();

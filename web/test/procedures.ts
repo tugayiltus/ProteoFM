@@ -18,7 +18,7 @@ export const PROCEDURES = `/orgs/${NORTH.id}/procedures`;
 
 export const PUMP_ROUND: ProcedureItem = {
   id: id('a1'), code: 'PMP-1', title: 'Pump round', description: 'Every week.', sector: 'Industry', subSector: 'Water',
-  assetCategory: { id: id('b1'), code: 'PUMP', name: 'Pumps' }, workType: INSPECTION, isActive: true, publishedNumber: 2, version: 7,
+  assetCategory: { id: id('b1'), code: 'PUMP', name: 'Pumps' }, workType: INSPECTION, isActive: true, publishedNumber: 2, origin: null, version: 7,
 };
 /** Has the same title as another one, and was never published. */
 export const NEW_ROUND: ProcedureItem = {

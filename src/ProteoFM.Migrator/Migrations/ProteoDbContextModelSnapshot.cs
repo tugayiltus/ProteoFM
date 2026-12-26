@@ -3107,6 +3107,15 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("draft");
 
+                    b.Property<string>("GalleryCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("gallery_code");
+
+                    b.Property<int?>("GalleryVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("gallery_version");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
@@ -3156,7 +3165,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "WorkTypeId")
                         .HasDatabaseName("ix_procedures_tenant_id_work_type_id");
 
-                    b.ToTable("procedures", "org");
+                    b.ToTable("procedures", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_procedures_gallery", "(gallery_code IS NULL) = (gallery_version IS NULL) AND gallery_version > 0");
+                        });
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Procedures.ProcedureFile", b =>

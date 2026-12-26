@@ -1,0 +1,402 @@
+{
+  "code": "room-handover",
+  "version": 1,
+  "sector": "Offices",
+  "subSector": "office_building",
+  "equipmentKind": "room",
+  "workKind": "inspection",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "61d0966c-bb9f-5790-8eca-c694bb068003",
+        "title": "sectionOccasion",
+        "number": "1",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "18faebe8-a69a-5527-9209-f010479f2a2a",
+            "itemCode": "1.1",
+            "phase": "start",
+            "label": "direction",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "ba1fe65b-03dd-54c4-a784-9a54a031c1bf",
+                "label": "directionIn"
+              },
+              {
+                "id": "86a03106-cdd3-547c-a219-c92cf5a24501",
+                "label": "directionOut"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "70078b03-efba-5b0f-95d8-c4992c0a5e1b",
+        "title": "sectionState",
+        "number": "2",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "6fee2eac-ea02-5d4b-b3b8-2e5d127913ee",
+            "itemCode": "2.1",
+            "phase": "work",
+            "label": "walls",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "4bb302c0-8ad2-5584-b985-84db99d7494b",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "windows",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "a1935a9a-d84b-58d8-87a8-141e7a7d4dec",
+            "itemCode": "2.3",
+            "phase": "work",
+            "label": "installations",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "38181705-1551-5ead-a90a-8dc01ee25211",
+            "itemCode": "2.4",
+            "phase": "work",
+            "label": "furniture",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "photo",
+            "id": "f59df428-e032-5c14-b64e-a5ab26e52f8c",
+            "itemCode": "2.5",
+            "phase": "work",
+            "label": "overview",
+            "isRequired": true,
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "yesNo",
+            "id": "7299f393-5b0b-5ecb-b44a-e64598d118a5",
+            "itemCode": "2.6",
+            "phase": "work",
+            "label": "isEmpty",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "option",
+              "fieldId": "18faebe8-a69a-5527-9209-f010479f2a2a",
+              "optionId": "86a03106-cdd3-547c-a219-c92cf5a24501"
+            }
+          }
+        ]
+      },
+      {
+        "id": "17439746-6282-5489-81e5-e3f0f1619573",
+        "title": "sectionKeys",
+        "number": "3",
+        "fields": [
+          {
+            "type": "number",
+            "id": "c71a03ec-58c2-5bec-949b-7a23e5918bea",
+            "itemCode": "3.1",
+            "phase": "handOver",
+            "label": "keys",
+            "isRequired": true,
+            "unit": "pcs",
+            "precision": 0,
+            "minimum": 0,
+            "maximum": 100
+          }
+        ]
+      },
+      {
+        "id": "eeed9bc9-3d7d-5626-85cf-37166d1b230a",
+        "title": "sectionClose",
+        "number": "4",
+        "fields": [
+          {
+            "type": "text",
+            "id": "7b949676-9106-5c73-8d90-795ded553d0f",
+            "itemCode": "4.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "6fee2eac-ea02-5d4b-b3b8-2e5d127913ee",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "4bb302c0-8ad2-5584-b985-84db99d7494b",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "a1935a9a-d84b-58d8-87a8-141e7a7d4dec",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "38181705-1551-5ead-a90a-8dc01ee25211",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "7299f393-5b0b-5ecb-b44a-e64598d118a5",
+                  "value": false
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "0126e598-9105-5925-bac6-18e966105e12",
+            "itemCode": "4.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "6fee2eac-ea02-5d4b-b3b8-2e5d127913ee",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "4bb302c0-8ad2-5584-b985-84db99d7494b",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "a1935a9a-d84b-58d8-87a8-141e7a7d4dec",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "38181705-1551-5ead-a90a-8dc01ee25211",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "7299f393-5b0b-5ecb-b44a-e64598d118a5",
+                  "value": false
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "ac0c8ad5-7ab6-585c-9771-f8671aa12cdf",
+            "itemCode": "4.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "1fc944ed-a3e6-5634-a9d3-f0ccba811dd3",
+            "itemCode": "4.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Handover of a room",
+      "description": "Records the state of a room when it changes hands, with keys and open points.",
+      "labels": {
+        "sectionOccasion": "Occasion",
+        "directionIn": "Somebody moves in",
+        "directionOut": "Somebody moves out",
+        "direction": "What happens to the room?",
+        "sectionState": "State",
+        "passed": "In order",
+        "failed": "Not in order",
+        "walls": "Walls, ceiling and floor",
+        "windows": "Windows, doors and locks",
+        "installations": "Light, sockets, heating and cooling",
+        "furniture": "Furniture and equipment complete",
+        "overview": "Photo of the whole room",
+        "isEmpty": "Is the room empty and clean?",
+        "sectionKeys": "Keys",
+        "keys": "Number of keys and cards handed over",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Oda teslimi",
+      "description": "Bir oda el değiştirirken durumunu, anahtarları ve açık konuları kaydeder.",
+      "labels": {
+        "sectionOccasion": "Neden",
+        "directionIn": "Biri taşınıyor",
+        "directionOut": "Biri çıkıyor",
+        "direction": "Odaya ne oluyor?",
+        "sectionState": "Durum",
+        "passed": "Uygun",
+        "failed": "Uygun değil",
+        "walls": "Duvarlar, tavan ve zemin",
+        "windows": "Pencereler, kapılar ve kilitler",
+        "installations": "Aydınlatma, prizler, ısıtma ve soğutma",
+        "furniture": "Mobilya ve donanım eksiksiz",
+        "overview": "Odanın genel fotoğrafı",
+        "isEmpty": "Oda boş ve temiz mi?",
+        "sectionKeys": "Anahtarlar",
+        "keys": "Teslim edilen anahtar ve kart sayısı",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Übergabe eines Raums",
+      "description": "Hält den Zustand eines Raums beim Wechsel fest, mit Schlüsseln und offenen Punkten.",
+      "labels": {
+        "sectionOccasion": "Anlass",
+        "directionIn": "Jemand zieht ein",
+        "directionOut": "Jemand zieht aus",
+        "direction": "Was geschieht mit dem Raum?",
+        "sectionState": "Zustand",
+        "passed": "In Ordnung",
+        "failed": "Nicht in Ordnung",
+        "walls": "Wände, Decke und Boden",
+        "windows": "Fenster, Türen und Schlösser",
+        "installations": "Licht, Steckdosen, Heizung und Kühlung",
+        "furniture": "Möbel und Ausstattung vollständig",
+        "overview": "Foto des ganzen Raums",
+        "isEmpty": "Ist der Raum leer und sauber?",
+        "sectionKeys": "Schlüssel",
+        "keys": "Zahl der übergebenen Schlüssel und Karten",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Remise d’une pièce",
+      "description": "Consigne l’état d’une pièce lors d’un changement d’occupant, avec clés et points ouverts.",
+      "labels": {
+        "sectionOccasion": "Motif",
+        "directionIn": "Quelqu’un s’installe",
+        "directionOut": "Quelqu’un part",
+        "direction": "Que se passe-t-il pour la pièce ?",
+        "sectionState": "État",
+        "passed": "Conforme",
+        "failed": "Non conforme",
+        "walls": "Murs, plafond et sol",
+        "windows": "Fenêtres, portes et serrures",
+        "installations": "Éclairage, prises, chauffage et climatisation",
+        "furniture": "Mobilier et équipement complets",
+        "overview": "Photo de l’ensemble de la pièce",
+        "isEmpty": "La pièce est-elle vide et propre ?",
+        "sectionKeys": "Clés",
+        "keys": "Nombre de clés et de cartes remises",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Entrega de una sala",
+      "description": "Registra el estado de una sala cuando cambia de usuario, con llaves y puntos pendientes.",
+      "labels": {
+        "sectionOccasion": "Motivo",
+        "directionIn": "Alguien se instala",
+        "directionOut": "Alguien se va",
+        "direction": "¿Qué ocurre con la sala?",
+        "sectionState": "Estado",
+        "passed": "Correcto",
+        "failed": "Incorrecto",
+        "walls": "Paredes, techo y suelo",
+        "windows": "Ventanas, puertas y cerraduras",
+        "installations": "Luz, enchufes, calefacción y refrigeración",
+        "furniture": "Mobiliario y equipo completos",
+        "overview": "Foto de toda la sala",
+        "isEmpty": "¿Está la sala vacía y limpia?",
+        "sectionKeys": "Llaves",
+        "keys": "Número de llaves y tarjetas entregadas",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}

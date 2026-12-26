@@ -1,0 +1,437 @@
+{
+  "code": "lift-visual-check",
+  "version": 1,
+  "sector": "Housing",
+  "subSector": "apartment_building",
+  "equipmentKind": "lift",
+  "workKind": "inspection",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "1eb3de34-c607-50cb-a7bb-1d4a36f29076",
+        "title": "sectionCar",
+        "number": "1",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "781f7740-934e-5f14-8b8a-327dd079d6be",
+            "itemCode": "1.1",
+            "phase": "work",
+            "label": "doors",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "20467a5c-7736-5da2-aaa9-cb519f001392",
+            "itemCode": "1.2",
+            "phase": "work",
+            "label": "doorReversal",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "number",
+            "id": "b79370d0-0f12-5641-a4d5-b70a9f794144",
+            "itemCode": "1.3",
+            "phase": "work",
+            "label": "step",
+            "isRequired": true,
+            "unit": "mm",
+            "precision": 0,
+            "minimum": 0,
+            "maximum": 300,
+            "expected": {
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          {
+            "type": "singleChoice",
+            "id": "f6a82ddd-7ba2-5ebc-a74c-af22cfcd9d45",
+            "itemCode": "1.4",
+            "phase": "work",
+            "label": "lighting",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "1d028278-85dc-5224-a8cc-ad2a14cb1202",
+        "title": "sectionRide",
+        "number": "2",
+        "fields": [
+          {
+            "type": "multipleChoice",
+            "id": "2dafe3db-a09e-58be-8718-6ed3591a3edf",
+            "itemCode": "2.1",
+            "phase": "work",
+            "label": "ride",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "d7f608d6-7697-554c-959b-fc7f472612e9",
+                "label": "rideNothing"
+              },
+              {
+                "id": "a1ba79cd-d526-55bd-9c74-af9c84e885d0",
+                "label": "rideNoise"
+              },
+              {
+                "id": "1fcca63e-7fed-5e3b-899e-3a0f0c4d4480",
+                "label": "rideShaking"
+              },
+              {
+                "id": "292eada2-ccca-5892-9d8d-718f89f0f26d",
+                "label": "rideSmell"
+              }
+            ]
+          },
+          {
+            "type": "yesNo",
+            "id": "63702982-a56c-536e-946d-1bec6103824f",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "callAnswered",
+            "instructions": "callAnsweredHelp",
+            "isRequired": true
+          },
+          {
+            "type": "yesNo",
+            "id": "7b96ae2f-97d1-5b76-af28-968d3aee9a63",
+            "itemCode": "2.3",
+            "phase": "work",
+            "label": "isStopped",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "781f7740-934e-5f14-8b8a-327dd079d6be",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "20467a5c-7736-5da2-aaa9-cb519f001392",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "b79370d0-0f12-5641-a4d5-b70a9f794144"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "63702982-a56c-536e-946d-1bec6103824f",
+                  "value": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "6d5affa1-d765-5ffb-93de-9efe20ee2503",
+        "title": "sectionClose",
+        "number": "3",
+        "fields": [
+          {
+            "type": "text",
+            "id": "cf0bf6a4-509d-5f38-bc24-cb538ac237b3",
+            "itemCode": "3.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "781f7740-934e-5f14-8b8a-327dd079d6be",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "20467a5c-7736-5da2-aaa9-cb519f001392",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "b79370d0-0f12-5641-a4d5-b70a9f794144"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "f6a82ddd-7ba2-5ebc-a74c-af22cfcd9d45",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "2dafe3db-a09e-58be-8718-6ed3591a3edf",
+                  "optionId": "a1ba79cd-d526-55bd-9c74-af9c84e885d0"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "2dafe3db-a09e-58be-8718-6ed3591a3edf",
+                  "optionId": "1fcca63e-7fed-5e3b-899e-3a0f0c4d4480"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "2dafe3db-a09e-58be-8718-6ed3591a3edf",
+                  "optionId": "292eada2-ccca-5892-9d8d-718f89f0f26d"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "63702982-a56c-536e-946d-1bec6103824f",
+                  "value": false
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "26aabd6b-b34b-5e76-931d-2ffc5e9d2da0",
+            "itemCode": "3.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "781f7740-934e-5f14-8b8a-327dd079d6be",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "20467a5c-7736-5da2-aaa9-cb519f001392",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "b79370d0-0f12-5641-a4d5-b70a9f794144"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "f6a82ddd-7ba2-5ebc-a74c-af22cfcd9d45",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "2dafe3db-a09e-58be-8718-6ed3591a3edf",
+                  "optionId": "a1ba79cd-d526-55bd-9c74-af9c84e885d0"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "2dafe3db-a09e-58be-8718-6ed3591a3edf",
+                  "optionId": "1fcca63e-7fed-5e3b-899e-3a0f0c4d4480"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "2dafe3db-a09e-58be-8718-6ed3591a3edf",
+                  "optionId": "292eada2-ccca-5892-9d8d-718f89f0f26d"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "63702982-a56c-536e-946d-1bec6103824f",
+                  "value": false
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "9433b699-812e-5fc0-8987-7b33493ce1cd",
+            "itemCode": "3.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "dd615a4d-d1a5-593f-ae89-4ad9ef71ca05",
+            "itemCode": "3.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Lift visual check",
+      "description": "What a caretaker can see and hear while riding along. It does not replace the inspection or the service by a specialist company.",
+      "labels": {
+        "sectionCar": "Car and doors",
+        "passed": "In order",
+        "failed": "Not in order",
+        "doors": "Doors open and close without a jerk",
+        "doorReversal": "Doors open again when something is in the way",
+        "step": "Step between the car and the floor",
+        "lighting": "Light, buttons and displays",
+        "sectionRide": "Ride and emergency call",
+        "rideNothing": "Nothing unusual",
+        "rideNoise": "Noise",
+        "rideShaking": "Shaking",
+        "rideSmell": "Smell",
+        "ride": "What do you notice during the ride?",
+        "callAnswered": "Did somebody answer the emergency call?",
+        "callAnsweredHelp": "Say at the start that it is a test.",
+        "isStopped": "Did you take the lift out of use?",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Asansör göz kontrolü",
+      "description": "Bina görevlisinin asansörle giderken görüp duyabilecekleri. Uzman firmanın muayenesinin veya bakımının yerine geçmez.",
+      "labels": {
+        "sectionCar": "Kabin ve kapılar",
+        "passed": "Uygun",
+        "failed": "Uygun değil",
+        "doors": "Kapılar sarsılmadan açılıp kapanıyor",
+        "doorReversal": "Arada bir şey varsa kapılar yeniden açılıyor",
+        "step": "Kabin ile kat arasındaki seviye farkı",
+        "lighting": "Aydınlatma, düğmeler ve göstergeler",
+        "sectionRide": "Sürüş ve acil çağrı",
+        "rideNothing": "Olağan dışı bir şey yok",
+        "rideNoise": "Ses",
+        "rideShaking": "Sarsıntı",
+        "rideSmell": "Koku",
+        "ride": "Sürüş sırasında ne fark ediyorsunuz?",
+        "callAnswered": "Acil çağrıya yanıt veren oldu mu?",
+        "callAnsweredHelp": "Başta bunun bir test olduğunu söyleyin.",
+        "isStopped": "Asansörü kullanımdan aldınız mı?",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Sichtkontrolle Aufzug",
+      "description": "Was ein Hausmeister bei einer Mitfahrt sehen und hören kann. Ersetzt weder die Prüfung noch die Wartung durch eine Fachfirma.",
+      "labels": {
+        "sectionCar": "Kabine und Türen",
+        "passed": "In Ordnung",
+        "failed": "Nicht in Ordnung",
+        "doors": "Türen öffnen und schließen ruckfrei",
+        "doorReversal": "Türen öffnen wieder, wenn etwas im Weg ist",
+        "step": "Stufe zwischen Kabine und Boden",
+        "lighting": "Licht, Tasten und Anzeigen",
+        "sectionRide": "Fahrt und Notruf",
+        "rideNothing": "Nichts Ungewöhnliches",
+        "rideNoise": "Geräusche",
+        "rideShaking": "Ruckeln",
+        "rideSmell": "Geruch",
+        "ride": "Was fällt während der Fahrt auf?",
+        "callAnswered": "Hat jemand auf den Notruf geantwortet?",
+        "callAnsweredHelp": "Sagen Sie zu Beginn, dass es ein Test ist.",
+        "isStopped": "Haben Sie den Aufzug außer Betrieb genommen?",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Contrôle visuel d’un ascenseur",
+      "description": "Ce qu’un gardien peut voir et entendre pendant un trajet. Ne remplace ni l’inspection ni l’entretien par une société spécialisée.",
+      "labels": {
+        "sectionCar": "Cabine et portes",
+        "passed": "Conforme",
+        "failed": "Non conforme",
+        "doors": "Les portes s’ouvrent et se ferment sans à-coup",
+        "doorReversal": "Les portes se rouvrent en présence d’un obstacle",
+        "step": "Écart de niveau entre la cabine et le palier",
+        "lighting": "Éclairage, boutons et affichages",
+        "sectionRide": "Trajet et appel d’urgence",
+        "rideNothing": "Rien d’inhabituel",
+        "rideNoise": "Bruit",
+        "rideShaking": "Secousses",
+        "rideSmell": "Odeur",
+        "ride": "Que remarquez-vous pendant le trajet ?",
+        "callAnswered": "Quelqu’un a-t-il répondu à l’appel d’urgence ?",
+        "callAnsweredHelp": "Précisez d’emblée qu’il s’agit d’un essai.",
+        "isStopped": "Avez-vous mis l’ascenseur hors service ?",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Revisión visual del ascensor",
+      "description": "Lo que un conserje puede ver y oír durante un viaje. No sustituye la inspección ni el mantenimiento por una empresa especializada.",
+      "labels": {
+        "sectionCar": "Cabina y puertas",
+        "passed": "Correcto",
+        "failed": "Incorrecto",
+        "doors": "Las puertas abren y cierran sin tirones",
+        "doorReversal": "Las puertas se reabren si hay un obstáculo",
+        "step": "Escalón entre la cabina y el piso",
+        "lighting": "Luz, botones e indicadores",
+        "sectionRide": "Viaje y llamada de emergencia",
+        "rideNothing": "Nada extraño",
+        "rideNoise": "Ruido",
+        "rideShaking": "Sacudidas",
+        "rideSmell": "Olor",
+        "ride": "¿Qué se nota durante el viaje?",
+        "callAnswered": "¿Respondió alguien a la llamada de emergencia?",
+        "callAnsweredHelp": "Diga al principio que es una prueba.",
+        "isStopped": "¿Ha puesto el ascensor fuera de servicio?",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}
