@@ -1,3 +1,5 @@
+import { currentPath } from '../../oldAddresses';
+
 const ACCEPT = '/invitations/accept';
 
 /** Reads the code after the #, the part of an address that browsers never send to a server. */
@@ -16,5 +18,5 @@ export function codeOfLink(link: string): string | undefined {
   }
 
   const { pathname, hash } = new URL(link.trim());
-  return pathname === ACCEPT ? readCode(hash) : undefined;
+  return currentPath(pathname) === ACCEPT ? readCode(hash) : undefined;
 }

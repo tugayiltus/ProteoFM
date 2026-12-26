@@ -40,3 +40,7 @@ Implemented in `c2b9228`.
 ## Verification
 
 - `web/src/i18n/i18n.test.ts` compares keys and placeholders; browser tests open pages in all five languages.
+
+## Amendment 2026-12-26
+
+ESLint refuses a text that is fixed in a component, and the naming scan checks the translation keys (ADR-0028).

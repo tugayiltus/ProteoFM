@@ -47,3 +47,9 @@ Implemented in `7164540` and `d0961ff`.
 ## Verification
 
 - `tools/test-deployment.sh` checks headers, redirects, published ports, the limit and other spellings of the limited addresses.
+
+## Amendment 2026-12-26
+
+The gateway answers `/assets/…` with a file only when the address has a file ending. Before, a reload of the page of an
+asset, such as `/assets/new`, ended with 404, because the built files stand under the same path. Old addresses are not
+redirected here but in the client (ADR-0028).

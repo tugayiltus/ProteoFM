@@ -667,19 +667,19 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         var admin = await ProviderAdmin.SignInAsync(api, organization);
         using var browser = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
         var provider = await FindProviderAsync(admin);
-        const string refused = $"{PersonalData}?error={Reauthenticate}";
+        const string Refused = $"{PersonalData}?error={Reauthenticate}";
 
         // The session is new, but nobody says when the person was asked.
         Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Deletion"));
-        Assert.Equal(refused, await ConfirmAsync(browser, issuer));
+        Assert.Equal(Refused, await ConfirmAsync(browser, issuer));
 
         // The provider still knows the person and opens another session without a question.
         issuer.AuthenticatedAt = DateTimeOffset.UtcNow.AddMinutes(-11);
         Assert.Equal("/", await SignInAsync(browser, provider, issuer));
         Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Deletion"));
-        Assert.Equal(refused, await ConfirmAsync(browser, issuer));
+        Assert.Equal(Refused, await ConfirmAsync(browser, issuer));
         issuer.AuthenticatedAt = DateTimeOffset.UtcNow.AddHours(1);
-        Assert.Equal(refused, await ConfirmAsync(browser, issuer));
+        Assert.Equal(Refused, await ConfirmAsync(browser, issuer));
         Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Deletion"));
 
         issuer.AuthenticatedAt = DateTimeOffset.UtcNow;
@@ -697,7 +697,7 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
     [Fact]
     public async Task OnlyThePersonAndTheSessionThatAskedCanConfirm()
     {
-        const string failed = $"{PersonalData}?error=auth.federation_failed";
+        const string Failed = $"{PersonalData}?error=auth.federation_failed";
         await using var api = CreateApi();
         var organization = await TestOrganization.CreateAsync(database);
         var admin = await ProviderAdmin.SignInAsync(api, organization);
@@ -707,11 +707,11 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         var started = issuer.AuthorizeAgain(await StartConfirmationAsync(browser));
         Assert.Equal("/", await SignInAsync(browser, provider, issuer));
         issuer.AuthenticatedAt = DateTimeOffset.UtcNow;
-        Assert.Equal(failed, await FollowAsync(browser, started));
+        Assert.Equal(Failed, await FollowAsync(browser, started));
 
         var again = await StartConfirmationAsync(browser);
         issuer.SignIn(new OidcPerson("eve", $"eve@{organization.Slug}.test"));
-        Assert.Equal(failed, await FollowAsync(browser, issuer.AuthorizeAgain(again)));
+        Assert.Equal(Failed, await FollowAsync(browser, issuer.AuthorizeAgain(again)));
         Assert.Equal((HttpStatusCode.Forbidden, Reauthenticate), await AskAsync(browser, "Deletion"));
 
         // A local session has a password to ask for, and no provider to send the person to.
@@ -811,11 +811,11 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
     /// <returns>The value from before.</returns>
     private static async Task<object?> ChangePasswordHashAsync(TestOrganization organization, object hash)
     {
-        const string who = "(SELECT user_id FROM identity.external_identities WHERE tenant_id = $1)";
+        const string Who = "(SELECT user_id FROM identity.external_identities WHERE tenant_id = $1)";
         var before = await organization.ExecuteAsync(
-            $"SELECT password_hash FROM identity.users WHERE id = {who}", organization.Id);
+            $"SELECT password_hash FROM identity.users WHERE id = {Who}", organization.Id);
         await organization.ExecuteAsync(
-            $"UPDATE identity.users SET password_hash = $2::text WHERE id = {who}", organization.Id, hash);
+            $"UPDATE identity.users SET password_hash = $2::text WHERE id = {Who}", organization.Id, hash);
         return before;
     }
 
