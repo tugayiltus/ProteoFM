@@ -17,7 +17,7 @@ const NARROW = { width: 360, height: 740 };
 const LOCALES = ['en', 'tr', 'de', 'fr', 'es'];
 const PUBLIC = [
   '/sign-in', '/forgot-password', '/reset-password', '/verify-email',
-  '/invitations', '/invitations/accept', `/invitations/accept#code=${CODE}`,
+  '/invitations', '/invitations/accept', `/invitations/accept#code=${CODE}`, '/invitations/phone', `/invitations/phone#code=${CODE}`,
   '/register', `/register/confirm#code=${REGISTRATION_CODE}`, `/organizations/new?attempt=${ATTEMPT}`,
   '/join', `/join#code=${LINK_CODE}`, `/join/request#code=${PROOF_CODE}`,
 ];
