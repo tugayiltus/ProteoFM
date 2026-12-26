@@ -1,9 +1,11 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Link } from '@astryxdesign/core/Link';
-import { VStack } from '@astryxdesign/core/Stack';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table, type TablePlugin } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { SampleMark } from '../../shell/SampleMark';
+import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { STATUS_COLORS, workOrderAddress, type WorkOrderItem } from './workOrders';
@@ -29,10 +31,11 @@ export function WorkOrderTable({ label, items, plugins }: {
       columns={[
         {
           key: 'title', header: t('requests.subject'), width: proportional(2, { minWidth: TITLE_WIDTH }),
-          renderCell: ({ id, title, number }) => (
+          renderCell: ({ id, title, number, isSample }) => (
             <VStack gap={0}>
               <Link href={workOrderAddress(id)}>{title}</Link>
               <Text type="supporting" color="secondary">{number}</Text>
+              {isSample && <HStack><SampleMark /></HStack>}
             </VStack>
           ),
         },
@@ -49,7 +52,7 @@ export function WorkOrderTable({ label, items, plugins }: {
           renderCell: ({ place, asset }) => (
             <VStack gap={0}>
               <Text>{placeName(place)}</Text>
-              {asset && <Text type="supporting" color="secondary">{asset.name}</Text>}
+              {asset && <Text type="supporting" color="secondary">{sampleName(t, asset)}</Text>}
             </VStack>
           ),
         },

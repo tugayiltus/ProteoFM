@@ -12,6 +12,7 @@ import { ApiError } from '../../api/client';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { namedOption } from '../../shell/samples';
 import { saveFile } from '../../shell/saveFile';
 import { useLocationTree, useOrgId } from '../locations/locations';
 import { ColumnFields } from './ColumnFields';
@@ -161,7 +162,7 @@ export function ImportSteps({ onStartAgain }: { onStartAgain: () => void }) {
             label={t('members.site')}
             value={site ?? ''}
             placeholder={t('common.choose')}
-            options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+            options={sites.map((item) => namedOption(t, item))}
             onChange={(value) => {
               startOver();
               setChosenSite(value);

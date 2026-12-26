@@ -13,12 +13,14 @@ import { useParams } from 'react-router';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
 import { WorkInspection } from '../inspections/WorkInspection';
+import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { Photos } from '../requests/Photos';
 import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
@@ -100,7 +102,10 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
   return (
     <VStack gap={6}>
       <SettingsGroup title={t('requests.status')}>
-        <HStack><Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} /></HStack>
+        <HStack gap={1} wrap="wrap">
+          <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
+          {workOrder.isSample && <SampleMark />}
+        </HStack>
         {workOrder.cancelReason && <Text>{workOrder.cancelReason}</Text>}
         <MetadataList>
           <MetadataListItem label={t('requests.number')}>{workOrder.number}</MetadataListItem>
@@ -123,8 +128,8 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           {asset && (
             <MetadataListItem label={t('requests.asset')}>
               {isAllowedIn(account, 'ViewAssets', facilityId)
-                ? <Link href={assetAddress(asset.id)}>{assetEntry(asset).label}</Link>
-                : assetEntry(asset).label}
+                ? <Link href={assetAddress(asset.id)}>{assetEntry(t, asset).label}</Link>
+                : assetEntry(t, asset).label}
             </MetadataListItem>
           )}
           <MetadataListItem label={t('approvals.workType')}>{typeName(t, workOrder.workType)}</MetadataListItem>
@@ -137,6 +142,9 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           {workOrder.internalNote && <MetadataListItem label={t('approvals.note')}>{workOrder.internalNote}</MetadataListItem>}
         </MetadataList>
       </SettingsGroup>
+      {workOrder.form && (
+        <SettingsGroup title={workOrder.form.title}><FormAnswers fields={workOrder.form.fields} /></SettingsGroup>
+      )}
       <WorkProcedure workOrder={workOrder} />
       <WorkInspection workOrder={workOrder} />
       <WorkProgress workOrder={workOrder} />

@@ -64,6 +64,10 @@ export const routePaths = [
   '/admin/join-requests',
   '/admin/departments',
   '/admin/categories',
+  '/admin/request-catalog',
+  '/admin/request-catalog/:id',
+  '/admin/request-catalog/:id/draft',
+  '/admin/request-catalog/:id/preview',
   '/admin/request-categories',
   '/admin/calendars',
   '/admin/sla',
@@ -79,6 +83,7 @@ export const routePaths = [
   '/admin/templates',
   '/admin/work-types',
   '/admin/teams',
+  '/trial',
   '/profile/security',
   '/profile/data',
 ] as const;

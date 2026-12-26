@@ -208,6 +208,10 @@ public static class ModuleServices
             .AddScoped<TeamService>()
             .AddScoped<CategoryService>()
             .AddScoped<RequestCategoryService>()
+            .AddScoped<CategoryTreeService>()
+            .AddScoped<RequestDefinitionService>()
+            .AddScoped<RequestCatalogService>()
+            .AddScoped<RequestForms>()
             .AddScoped<ClosureCodeService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
@@ -231,7 +235,7 @@ public static class ModuleServices
             .AddScoped<WorkOrderReportService>()
             .AddScoped<InspectionHistoryService>()
             .AddScoped<ReportExportService>()
-            .AddScoped<WorkTimer>()
+            .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
             .AddScoped<ExecutionService>()
             .AddScoped<RecurrenceService>()
@@ -297,7 +301,7 @@ public static class ModuleServices
         services.AddOptions<ScannerOptions>().BindConfiguration(ScannerOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         return services.AddSingleton<IFileScanner, ClamAvScanner>().AddSingleton<ScannerProof>().AddSingleton<FileScanSweep>()
-            .AddSingleton<FileCleanup>().AddSingleton<FileStatusReader>();
+            .AddSingleton<FileCleanup>().AddSingleton<AnswerFileSweep>().AddSingleton<FileStatusReader>();
     }
 
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
@@ -333,6 +337,7 @@ public static class ModuleServices
             .AddScoped<AssignmentRules>()
             .AddScoped<WorkMeasures>()
             .AddScoped<WorkOrderReader>()
+            .AddScoped<RequestForms>()
             .AddScoped<ProcedureVersions>()
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()

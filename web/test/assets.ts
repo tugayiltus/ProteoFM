@@ -17,17 +17,17 @@ export const BOOSTER: AssetDetails = {
     { definitionId: POWER.id, group: 'Physical', label: 'Power', type: 'Number', unit: 'kW', value: '5.5' },
     { definitionId: DRIVE.id, group: 'Functional', label: 'Drive', type: 'Choice', unit: null, value: 'Belt' },
   ],
-  otherAttributes: [], isActive: true, version: 3,
+  otherAttributes: [], isActive: true, isSample: false, version: 3,
 };
 export const MOTOR: AssetDetails = {
-  ...BOOSTER, id: id('f2'), code: 'P-1-M', name: 'Pump motor', parent: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name },
+  ...BOOSTER, id: id('f2'), code: 'P-1-M', name: 'Pump motor', parent: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name, isSample: false },
   responsible: null, attributes: [], operatingStatus: 'NotTracked', criticality: 'Low',
 };
 export const SCRAPPED: AssetDetails = { ...BOOSTER, id: id('f3'), code: 'P-0', name: 'Old pump', operatingStatus: 'Down', isActive: false };
 export const ASSETS = [BOOSTER, MOTOR, SCRAPPED];
 
-export const itemOf = ({ id: assetId, code, name, categoryId, categoryName, serialNumber, criticality, operatingStatus, path, isActive }: AssetDetails): AssetItem =>
-  ({ id: assetId, code, name, categoryId, categoryName, serialNumber, criticality, operatingStatus, path, isActive });
+export const itemOf = ({ id: assetId, code, name, categoryId, categoryName, serialNumber, criticality, operatingStatus, path, isActive, isSample }: AssetDetails): AssetItem =>
+  ({ id: assetId, code, name, categoryId, categoryName, serialNumber, criticality, operatingStatus, path, isActive, isSample });
 
 export const HISTORY: components['schemas']['AssetHistoryItem'][] = [
   { id: id('e9'), action: 'asset.updated', actorName: 'Ada Yılmaz', occurredAt: '2026-12-24T09:00:00Z' },

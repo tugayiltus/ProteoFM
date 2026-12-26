@@ -139,7 +139,7 @@ public sealed partial class DueSweep(
                     return false;
                 }
 
-                if (!await rules.TechniciansOf(row.FacilityId).AnyAsync(member => member.Id == row.AssigneeId, token))
+                if (!await rules.TechniciansFor(row).AnyAsync(member => member.Id == row.AssigneeId, token))
                 {
                     row.AssigneeId = null;
                 }

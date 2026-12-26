@@ -49,7 +49,7 @@ function Facts({ inspection: { item, handedInByName, cancelledAt, cancelReason }
           </MetadataListItem>
         )}
         <MetadataListItem label={t('requests.place')}>{placeName(path)}</MetadataListItem>
-        {asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(asset).label}</MetadataListItem>}
+        {asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, asset).label}</MetadataListItem>}
         <MetadataListItem label={t('inspections.filledBy')}>{assigneeName ?? '–'}</MetadataListItem>
         <MetadataListItem label={t('workOrders.due')}>{time(dueAt)}</MetadataListItem>
         <MetadataListItem label={t('inspections.timeIn')}>{time(startedAt)}</MetadataListItem>

@@ -355,6 +355,28 @@ connection shows.
   list can be read again.
 - **Tests:** `categories.test.tsx`, `categories.spec.ts`, `screens.spec.ts`.
 
+## `/admin/request-catalog` Request catalog
+
+- **Who:** `ManageCategories`. The navigation shows it in the administration.
+- **Services:** filters for search, state and category stand in the address. Each row says whether the service is published,
+  only a draft or archived.
+- **Categories:** the tree with parent, order and picture. A category can be made confidential, with at least one team. The
+  dialog says that this cannot be undone and that administrators and planners are shut out too, and asks once more.
+- **Refused:** a parent below the category itself, more than five levels, and a confidential category without a team.
+- **Tests:** `requestCatalog.test.tsx`, `catalog.spec.ts`, `screens.spec.ts`, `RequestCatalogTests`.
+
+## `/admin/request-catalog/:id` One service, `/admin/request-catalog/:id/draft` Its draft, `/admin/request-catalog/:id/preview` Preview
+
+- **Service:** category, sites, departments, order and picture count at once. The form is published as a new version, and a
+  published version is only read. Archiving takes the service out of the portal.
+- **Draft:** sections, fields and conditions. The faults of the last save stand at their place and in a list that leads there.
+  A kind of field that a request cannot keep is not offered.
+- **Preview:** the saved draft for a site, a role and a department, as the server answers it. Nothing is stored.
+- **Conflict:** when somebody else has saved, the page shows the differences. The person goes on editing, takes the other
+  draft or overwrites it. Nothing that was typed is lost before that.
+- **Unsaved:** leaving a changed draft asks first.
+- **Tests:** `requestCatalog.test.tsx`, `catalog.spec.ts`, `screens.spec.ts`, `RequestDefinitionTests`.
+
 ## `/admin/request-categories`
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody who can ask for something reads the list.
@@ -627,8 +649,13 @@ connection shows.
   `/portal/requests/new?location=<id>` takes the place the same way, and the request then has no asset. An inactive place, or
   one the person may not use, is named as closed, and the form stays open for another place.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
-- **Unsaved:** leaving a filled form asks first.
-- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`.
+- **Catalog:** as soon as a service is open to the person, the page asks for the place, then for a service by category or
+  search, then for its form, and shows a summary before sending. "None of these fits" leads to the simple form.
+- **Form:** hidden fields are not sent. A photo of the form is sent once, and the request once, however often it is tried.
+- **Changed form:** a new version is explained. The entries that still fit are kept, and the lost ones are named.
+- **Unsaved:** leaving a filled form asks first, and so does choosing another service. Another organization starts again.
+- **Tests:** `requests.test.tsx`, `catalogRequest.test.tsx`, `answers.test.ts`, `requests.spec.ts`, `catalog.spec.ts`,
+  `screens.spec.ts`, `RequestTests`, `RequestCatalogTests`.
 
 ## `/operations/approvals` Approvals
 
@@ -852,6 +879,30 @@ connection shows.
   answer stays, also in a closed dialog, until it is confirmed or the person decides to enter other time. Loading the page
   again forgets it. Without a connection the pages say so and offer another try.
 - **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
+
+## `/trial` Free trial
+
+- **Off:** without `Trial__Enabled` the page answers like an address that does not exist. No menu entry and no notice show.
+  Samples that are still there can be removed at this address also after the operator has turned trials off. The page then stays and
+  shows the result.
+- **Who:** every member sees the state and what the end means. The server gives the start, the samples and the contact address only to an
+  administrator of the whole organization, who also has the page in the menu.
+- **State:** not started, running, ended and open, ended and read-only, or continued by the operator. The last day and the
+  exact end are in the time zone of the organization. There is no countdown and no price. An open
+  page reads the state again one time shortly after the end, and when somebody comes back to the window. It asks nothing by the
+  clock before that, because each request keeps an idle session alive.
+- **End:** nothing is deleted. While the trial runs, the server does not say what the operator chose for the time after it, so the
+  page says that the operator decides. The last day of keeping data is shown when the operator set one.
+  Before the start the page says for how many days data is kept after the end, or that there is no limit.
+- **Samples:** the page shows how many records there are and when they were added. The page reads this again before the question
+  opens. The question names how many samples have recorded time, and says that everything changed or entered on a sample is deleted
+  too. Afterwards the page lists what stayed, by kind, and why. When the answer of the removal is lost, the page says so and offers
+  another try. While the trial runs, a new set can be added when all samples are gone.
+- **Mark:** lists, pages and choices of assets, asset categories, locations, work orders, maintenance and activities show the word
+  "Sample" at each sample. Names of sites and assets without that information from the server, for example in reports, have no mark.
+- **Notice:** one line with the exact end and its time zone above every page while the trial runs and after a read-only end. A refused change shows the text of
+  `trial.ended` at its form, which keeps what was typed.
+- **Tests:** `trialPage.test.tsx`, `samples.test.tsx`, `trial.spec.ts`, `screens.spec.ts`, `TrialTests`, `SampleTests`.
 
 ## Not found, not allowed, broken
 

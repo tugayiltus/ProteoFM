@@ -2,6 +2,7 @@ import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { MultiSelector } from '@astryxdesign/core/MultiSelector';
 import { useTranslation } from 'react-i18next';
 import { isAllowed, isAllowedIn } from '../../api/session';
+import { namedOption } from '../../shell/samples';
 import { useSignedIn } from '../../shell/useSignedIn';
 import type { LocationItem } from '../locations/locations';
 import { SITE_ROLES, type Grant } from './members';
@@ -22,7 +23,7 @@ export function RoleFields({ locations, given, choice, onChange }: Props) {
   const isGiven = (id: string) => given?.some(({ facilityId }) => facilityId === id) ?? false;
   const options = locations
     .filter(({ id, kind, isActive }) => kind === 'Facility' && (isActive || isGiven(id)) && isAllowedIn(account, 'AssignRoles', id))
-    .map(({ id, name }) => ({ value: id, label: name }));
+    .map((item) => namedOption(t, item));
   return (
     <>
       {isAllowed(account, 'AssignRoles') && (

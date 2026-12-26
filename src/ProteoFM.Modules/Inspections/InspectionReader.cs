@@ -160,7 +160,7 @@ public sealed class InspectionReader(
         }).ToList();
         var assetIds = placed.Select(entry => entry.AssetId).ToList();
         var assets = await context.Assets.Where(asset => assetIds.Contains(asset.Id))
-            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name))
+            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name, asset.SampleSetId != null))
             .ToDictionaryAsync(asset => asset.Id, cancellationToken);
         var members = (await people.ReadAsync(
             [.. placed.Select(entry => entry.AssigneeId).OfType<Guid>().Distinct()], cancellationToken))

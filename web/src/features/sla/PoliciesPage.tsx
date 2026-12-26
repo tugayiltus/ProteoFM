@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { namedOption } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useCalendars } from '../calendars/calendars';
@@ -151,7 +152,7 @@ export default function PoliciesPage() {
         <PolicyDialog
           source={open.what === 'edit' ? open.item : null}
           name={open.what === 'edit' ? nameOf(open.item) : ''}
-          sites={sites.filter(({ isActive }) => isActive).map(({ id, name }) => ({ value: id, label: name }))}
+          sites={sites.filter(({ isActive }) => isActive).map((item) => namedOption(t, item))}
           calendars={choices}
           onClose={close}
         />

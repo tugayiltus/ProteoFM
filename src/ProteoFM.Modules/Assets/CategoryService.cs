@@ -46,8 +46,10 @@ public sealed record AttributeItem(
 /// <param name="Attributes">The active ones in their order, then the inactive ones.</param>
 /// <param name="IsActive">An inactive category takes no new assets.</param>
 /// <param name="Version">Has to come back with the next change.</param>
+/// <param name="IsSample">True for a record that came with the samples of a trial.</param>
 public sealed record CategoryItem(
-    Guid Id, string Code, string Name, IReadOnlyList<AttributeItem> Attributes, bool IsActive, int Version);
+    Guid Id, string Code, string Name, IReadOnlyList<AttributeItem> Attributes, bool IsActive, int Version,
+    bool IsSample);
 
 /// <summary>The categories of an organization. No change here ever deletes a value of an asset.</summary>
 public sealed partial class CategoryService(
@@ -320,6 +322,6 @@ public sealed partial class CategoryService(
             [.. attributes[row.Id].Select(item => new AttributeItem(
                 item.Id, item.Key, item.Group, item.Label, item.Type, item.Unit, item.Options, item.IsRequired,
                 item.IsActive))],
-            row.IsActive, row.Version))];
+            row.IsActive, row.Version, row.SampleSetId != null))];
     }
 }

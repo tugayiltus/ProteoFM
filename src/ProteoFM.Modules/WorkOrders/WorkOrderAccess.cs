@@ -59,6 +59,7 @@ public sealed class WorkOrderAccess(ProteoDbContext context)
                             && (context.TeamMembers.Any(row =>
                                     row.TeamId == work.TeamId && row.MembershipId == member.Id)
                                 || context.DepartmentMembers.Any(row =>
-                                    row.DepartmentId == work.DepartmentId && row.MembershipId == member.Id)))))));
+                                    row.DepartmentId == work.DepartmentId && row.MembershipId == member.Id)))))))
+            .WhoMayHandle(context, work.CategoryId, work.FacilityId);
     }
 }

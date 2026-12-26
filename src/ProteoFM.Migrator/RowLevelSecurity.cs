@@ -1164,6 +1164,67 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// A published form and the answers to it are only added. A file that waits for its request can only become a file of
+    /// that request. The worker checks who may see sensitive work, and reads a request with its answers for the mail. It holds
+    /// a category while it makes work with it, which needs the right to change a column, but no change passes. To find the
+    /// photos of requests that were not sent, it sees those of all organizations once they are a day old.
+    /// </summary>
+    public const string RequestCatalog =
+        """
+        GRANT UPDATE (parent_id, position, description, icon, is_sensitive) ON org.request_categories TO proteofm_api;
+        GRANT SELECT (is_sensitive, version), UPDATE (version) ON org.request_categories TO proteofm_worker;
+        CREATE POLICY worker_only_locks ON org.request_categories AS RESTRICTIVE FOR UPDATE TO proteofm_worker
+            USING (true) WITH CHECK (false);
+
+        ALTER TABLE org.request_category_teams ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_category_teams FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_category_teams USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.request_category_teams TO proteofm_api;
+        GRANT SELECT ON org.request_category_teams TO proteofm_worker;
+
+        ALTER TABLE org.request_definitions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_definitions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_definitions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (category_id, title, description, icon, position, facility_ids, department_ids, draft,
+            is_active, version) ON org.request_definitions TO proteofm_api;
+
+        ALTER TABLE org.request_definition_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_definition_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_definition_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.request_definition_versions TO proteofm_api;
+        GRANT SELECT ON org.request_definition_versions TO proteofm_worker;
+
+        ALTER TABLE org.request_answer_sets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_answer_sets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_answer_sets USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.request_answer_sets TO proteofm_api;
+        GRANT SELECT ON org.request_answer_sets TO proteofm_worker;
+
+        CREATE POLICY only_answer_files_change ON org.files AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (purpose = 'Answer') WITH CHECK (purpose = 'Request');
+        GRANT UPDATE (purpose, work_order_id) ON org.files TO proteofm_api;
+        CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND purpose = 'Answer' AND created_at < now() - interval '1 day');
+        """;
+
+    /// <summary>The older version knows no files that wait for a request.</summary>
+    public const string RequestCatalogDown =
+        """
+        REVOKE SELECT (version), UPDATE (version) ON org.request_categories FROM proteofm_worker;
+        DROP POLICY worker_only_locks ON org.request_categories;
+        DROP POLICY worker_unused_answers ON org.files;
+        REVOKE UPDATE (purpose, work_order_id) ON org.files FROM proteofm_api;
+        DROP POLICY only_answer_files_change ON org.files;
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.files WHERE purpose = 'Answer';
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
     /// An inspection begins open and changes only while it is, and so do its answers and its evidence. An answer is only added. The worker
     /// takes the name of a refused file out of the evidence.
     /// </summary>
@@ -1286,7 +1347,7 @@ internal static class RowLevelSecurity
 
     /// <summary>
     /// The version before does not know rounds, so the way back stops while there is a program or a round, before it takes
-    /// anything away. The heading of a handed-in inspection goes: its print then uses the present names.
+    /// anything away.
     /// </summary>
     public const string InspectionRoundsDown =
         """
