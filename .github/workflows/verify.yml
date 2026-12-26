@@ -18,7 +18,7 @@ jobs:
       # A failure in one part must not hide the result of the others.
       fail-fast: false
       matrix:
-        part: [code, pages, deployment]
+        part: [code, pages, deployment, recovery]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -50,6 +50,14 @@ jobs:
       - name: Show the space that is left
         if: always()
         run: df -h /
+      - name: Keep the report of the rehearsal
+        if: always() && matrix.part == 'recovery'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recovery-report
+          path: artifacts/recovery-report.md
+          if-no-files-found: warn
+          retention-days: 90
       - name: Keep the logs of a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
