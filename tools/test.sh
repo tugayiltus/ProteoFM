@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: tools/test.sh unit|integration|ldap|web|browser|only <TestClass>...
+# Usage: tools/test.sh unit|names|integration|ldap|web|browser|only <TestClass>...
 # SKIP_BUILD=1 tests the output of an earlier build. tools/verify.sh uses it to build only once.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -51,6 +51,9 @@ case "${1:-}" in
     wait "$architecture" || status=1
     exit "$status"
     ;;
+  names)
+    node --test tools/naming-scan.test.mjs
+    ;;
   integration)
     use_docker
     build
@@ -86,7 +89,7 @@ case "${1:-}" in
     run_ldap_in_container "${@:2}"
     ;;
   *)
-    echo "Usage: tools/test.sh unit|integration|ldap|web|browser|only <TestClass>..." >&2
+    echo "Usage: tools/test.sh unit|names|integration|ldap|web|browser|only <TestClass>..." >&2
     exit 2
     ;;
 esac

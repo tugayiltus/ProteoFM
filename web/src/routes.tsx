@@ -1,14 +1,20 @@
 import type { RouteObject } from 'react-router';
+import { movedPages, movedTrialPages, type OldAddress } from './oldAddresses';
 import { BrokenPage, NotFoundPage } from './shell/ErrorPages';
+import { MovedPage } from './shell/MovedPage';
 import { SignedIn } from './shell/SignedIn';
 
 const page = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default });
+
+const moved = (addresses: readonly OldAddress[]): RouteObject[] =>
+  addresses.map(({ from, to }) => ({ path: from, element: <MovedPage to={to} /> }));
 
 /** Pages to try components with. The production build leaves them out. `npm run e2e` builds with the mode `trial`. */
 const trialRoutes: RouteObject[] = import.meta.env.DEV || import.meta.env.MODE === 'trial'
   ? [
     { path: '/trial/form', lazy: page(() => import('./trial/FormPage')) },
     { path: '/trial/table', lazy: page(() => import('./trial/TablePage')) },
+    ...moved(movedTrialPages),
   ]
   : [];
 
@@ -25,6 +31,7 @@ export const routes: RouteObject[] = [
       { path: '/invitations/accept', lazy: page(() => import('./features/invitations/AcceptInvitationPage')) },
       { path: '/join', lazy: page(() => import('./features/joining/JoinPage')) },
       { path: '/join/request', lazy: page(() => import('./features/joining/JoinRequestPage')) },
+      ...moved(movedPages),
       {
         element: <SignedIn />,
         children: [

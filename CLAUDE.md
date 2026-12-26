@@ -27,7 +27,7 @@ Open-source, multi-tenant facility management: requests, work orders, maintenanc
 | Task | Command |
 | --- | --- |
 | Build, lint | `tools/build.sh`, `tools/lint.sh` |
-| Tests | `tools/test.sh unit`, `integration`, `ldap`, `web`, `browser`, `only <TestClass>` |
+| Tests | `tools/test.sh unit`, `names`, `integration`, `ldap`, `web`, `browser`, `only <TestClass>` |
 | Everything, with a fresh installation | `tools/verify.sh` |
 | Only the installation test | `tools/test-deployment.sh` |
 | Local server, demo data | `tools/server.sh start`, `tools/server.sh demo` |
@@ -61,6 +61,7 @@ Open-source, multi-tenant facility management: requests, work orders, maintenanc
 - Database work for an organization goes through `ITenantSession`. Side effects go through the outbox, in the same
   transaction as the change.
 - A new error code goes into `docs/reference/errors.md` and into the five languages.
+- A new address goes into `web/src/routeManifest.ts`. `tools/naming-scan.mjs` refuses Turkish technical names (ADR-0028).
 - A new screen goes into `docs/reference/screens.md`, a finished card into `docs/reference/test-ledger.md`.
 - Never edit an applied migration or a generated file.
 - Package versions stand in `Directory.Packages.props` and `web/package.json`, always exact.

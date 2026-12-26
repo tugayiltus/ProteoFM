@@ -73,6 +73,7 @@ if wants code; then
   run_together \
     lint "tools/lint.sh" \
     unit "tools/test.sh unit" \
+    names "tools/test.sh names" \
     integration "tools/test.sh integration"
 fi
 # These wait for pages to appear. Next to the containers of the other checks they run into their time limits.
