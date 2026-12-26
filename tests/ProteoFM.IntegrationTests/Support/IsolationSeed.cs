@@ -411,6 +411,52 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), id, 1, '{}', '{}', '{}', {{Person}}, now(), now() FROM org.inspections WHERE tenant_id = $1
         """,
 
+        $$"""
+        WITH part AS (
+            INSERT INTO org.parts (tenant_id, id, sku, normalized_sku, name, unit, properties, is_active, created_at,
+                version)
+            VALUES ($1, gen_random_uuid(), 'part', 'PART', 'P', 'Piece', '[]', true, now(), 1) RETURNING id),
+        other AS (
+            INSERT INTO org.parts (tenant_id, id, sku, normalized_sku, name, unit, properties, is_active, created_at,
+                version)
+            VALUES ($1, gen_random_uuid(), 'other', 'OTHER', 'O', 'Piece', '[]', true, now(), 1) RETURNING id),
+        equivalent AS (
+            INSERT INTO org.part_equivalents (tenant_id, part_id, equivalent_id, reason, created_by, created_at)
+            SELECT $1, part.id, other.id, 'R', {{Person}}, now() FROM part, other),
+        used AS (
+            INSERT INTO org.part_assets (tenant_id, part_id, asset_id, created_at)
+            SELECT $1, part.id, (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1), now() FROM part),
+        warehouse AS (
+            INSERT INTO org.warehouses (tenant_id, id, facility_id, code, name, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), {{Site}}, 'W', 'W', true, now(), 1) RETURNING id),
+        bin AS (
+            INSERT INTO org.bins (tenant_id, id, facility_id, warehouse_id, code, is_active, created_at, version)
+            SELECT $1, gen_random_uuid(), {{Site}}, id, 'B', true, now(), 1 FROM warehouse RETURNING id),
+        balance AS (
+            INSERT INTO org.stock_balances (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, on_hand, reserved,
+                check_due_at)
+            SELECT $1, gen_random_uuid(), part.id, bin.id, warehouse.id, {{Site}}, 2, 1, '2099-01-01Z'
+            FROM part, bin, warehouse RETURNING part_id, bin_id, warehouse_id),
+        movement AS (
+            INSERT INTO org.stock_movements (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, kind, quantity,
+                on_hand_after, moved_by, moved_at)
+            SELECT $1, gen_random_uuid(), part_id, bin_id, warehouse_id, {{Site}}, 'Receipt', 2, 2, {{Person}}, now()
+            FROM balance),
+        work AS (
+            SELECT id FROM org.work_orders WHERE tenant_id = $1 AND facility_id = {{Site}} ORDER BY id LIMIT 1),
+        need AS (
+            INSERT INTO org.part_needs (tenant_id, work_order_id, part_id, quantity, changed_by, changed_at, version)
+            SELECT $1, work.id, part.id, 1, {{Person}}, now(), 1 FROM work, part),
+        reservation AS (
+            INSERT INTO org.stock_reservations (tenant_id, id, work_order_id, part_id, bin_id, warehouse_id, facility_id,
+                quantity, remaining, created_by, created_at)
+            SELECT $1, gen_random_uuid(), work.id, part_id, bin_id, warehouse_id, {{Site}}, 1, 1, {{Person}}, now()
+            FROM work, balance)
+        INSERT INTO org.stock_proposals (tenant_id, id, part_id, warehouse_id, facility_id, state, quantity, on_hand,
+            reserved, open_orders, target, created_at, version)
+        SELECT $1, gen_random_uuid(), part_id, warehouse_id, {{Site}}, 'Open', 1, 2, 1, 0, 2, now(), 1 FROM balance
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

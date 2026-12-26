@@ -19,6 +19,7 @@ using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Sla;
@@ -293,6 +294,7 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
             table.HasCheckConstraint(
                 "ck_files_owner",
                 "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL) "
+                + "AND (purpose = 'Part') = (part_id IS NOT NULL) "
                 + "AND num_nonnulls(location_id, owner_facility_id) = CASE purpose WHEN 'Location' THEN 1 ELSE 0 END");
             table.HasCheckConstraint("ck_files_scan", "(scan_state IN ('Clean', 'Uncheckable')) = (action_due_at IS NULL)");
             table.HasCheckConstraint(
@@ -312,6 +314,7 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
         builder.Property(row => row.Name).HasMaxLength(Lengths.FileName);
         builder.Property(row => row.ContentType).HasMaxLength(Lengths.Code);
         builder.HasIndex(row => new { row.TenantId, row.AssetId, row.CreatedAt });
+        builder.HasIndex(row => new { row.TenantId, row.PartId, row.CreatedAt });
         builder.HasIndex(row => new { row.TenantId, row.LocationId, row.CreatedAt });
         builder.HasIndex(row => new { row.TenantId, row.OwnerFacilityId, row.CreatedAt });
         builder.HasIndex(row => row.TenantId).IsUnique().HasFilter("purpose = 'Logo'");
@@ -324,6 +327,9 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.LocationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Part>().WithMany().HasForeignKey(row => new { row.TenantId, row.PartId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.OwnerFacilityId })
@@ -1214,9 +1220,10 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
     {
         builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
             "ck_notifications_subject",
-            "num_nonnulls(work_order_id, file_id, finding_id) = 1 "
+            "num_nonnulls(work_order_id, file_id, finding_id, proposal_id) = 1 "
             + "AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
-            + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL)"));
+            + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) "
+            + "AND (kind = 'StockLow') = (proposal_id IS NOT NULL)"));
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.EventKey).HasMaxLength(Lengths.Key);
         builder.HasIndex(row => new { row.TenantId, row.EventKey, row.UserId }).IsUnique();
@@ -1226,6 +1233,9 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FindingId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<StockProposal>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProposalId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }

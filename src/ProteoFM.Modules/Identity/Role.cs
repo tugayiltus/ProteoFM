@@ -7,4 +7,7 @@ public enum Role
     Planner,
     Technician,
     Requester,
+
+    /// <summary>Looks after the stores of a facility: receives, issues, moves and counts parts.</summary>
+    StoreKeeper,
 }

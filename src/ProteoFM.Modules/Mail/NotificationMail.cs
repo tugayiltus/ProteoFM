@@ -26,7 +26,8 @@ public sealed class NotificationMail(
         var person = await context.MemberProfiles.Where(profile => profile.UserId == row.UserId)
             .Select(profile => new { profile.Email, profile.Locale }).SingleOrDefaultAsync(cancellationToken);
         if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind)
-            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.Kind, cancellationToken))
+            || !await access.MayReadAsync(
+                row.UserId, row.WorkOrderId, row.FindingId, row.ProposalId, row.Kind, cancellationToken))
         {
             return;
         }
@@ -34,7 +35,11 @@ public sealed class NotificationMail(
         if (row.WorkOrderId is null)
         {
             // Without the record nobody can do anything about the file any more.
-            var name = row.FindingId is { } findingId
+            var name = row.ProposalId is { } proposalId
+                ? await context.Parts.Where(part => context.StockProposals.Any(
+                        proposal => proposal.Id == proposalId && proposal.PartId == part.Id))
+                    .Select(part => part.Name).SingleAsync(cancellationToken)
+                : row.FindingId is { } findingId
                 ? await context.Findings.Where(finding => finding.Id == findingId).Select(finding => finding.Title)
                     .SingleAsync(cancellationToken)
                 : await context.Files.Where(file => file.Id == row.FileId).Select(file => file.Name)
@@ -64,7 +69,7 @@ public sealed class NotificationMail(
             cancellationToken);
     }
 
-    /// <summary>For a file or a finding, which have no number.</summary>
+    /// <summary>For a file, a finding or low stock, which have no number.</summary>
     private async Task SendWithoutNumberAsync(
         OutboxMessage message, string address, string? locale, NotificationKind kind, string name,
         string link, CancellationToken cancellationToken)

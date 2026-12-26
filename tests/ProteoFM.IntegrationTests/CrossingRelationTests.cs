@@ -99,6 +99,39 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         ["asset of a checkpoint"] = new(
             "org.assets", NewCheckpoint, "tr_inspection_program_checkpoints_asset_facility",
             "fk_inspection_program_checkpoints_assets_tenant_id_asset_id"),
+        ["warehouse of a bin"] = new(
+            "org.warehouses",
+            """
+            INSERT INTO org.bins (tenant_id, id, facility_id, warehouse_id, code, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), $2, $3, 'N', true, now(), 1)
+            """,
+            "fk_bins_warehouses_tenant_id_facility_id_warehouse_id"),
+        ["bin of a stock"] = new(
+            "org.bins",
+            """
+            INSERT INTO org.stock_balances (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, on_hand, reserved)
+            SELECT $1, gen_random_uuid(), part.id, $3, warehouse.id, $2, 1, 0
+            FROM org.parts part, org.warehouses warehouse WHERE part.sku = 'other' AND warehouse.facility_id = $2
+            """,
+            "fk_stock_balances_bins_tenant_id_facility_id_warehouse_id_bin_"),
+        ["work of a reservation"] = new(
+            "org.work_orders",
+            """
+            INSERT INTO org.stock_reservations (tenant_id, id, work_order_id, part_id, bin_id, warehouse_id, facility_id,
+                quantity, remaining, created_by, created_at)
+            SELECT $1, gen_random_uuid(), $3, part_id, bin_id, warehouse_id, $2, 1, 1, gen_random_uuid(), now()
+            FROM org.stock_balances WHERE facility_id = $2
+            """,
+            "fk_stock_reservations_work_orders_tenant_id_facility_id_work_o"),
+        ["work of a stock movement"] = new(
+            "org.work_orders",
+            """
+            INSERT INTO org.stock_movements (tenant_id, id, part_id, bin_id, warehouse_id, facility_id, kind, quantity,
+                on_hand_after, work_order_id, moved_by, moved_at)
+            SELECT $1, gen_random_uuid(), part_id, bin_id, warehouse_id, $2, 'Issue', -1, 1, $3, gen_random_uuid(), now()
+            FROM org.stock_balances WHERE facility_id = $2
+            """,
+            "fk_stock_movements_work_orders_tenant_id_facility_id_work_orde"),
     };
 
     private const string NewCheckpoint =
@@ -172,6 +205,30 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             (PostgresErrorCodes.ForeignKeyViolation, "fk_files_assets_tenant_id_asset_id"),
             await TryAsync(own, File, await TargetAsync(other, "org.assets", other.FacilityId)));
     }
+
+    [Fact]
+    public async Task APhotoBelongsToAPartOfItsOrganization()
+    {
+        const string Photo =
+            """
+            INSERT INTO org.files (tenant_id, id, purpose, part_id, name, content_type, size, created_by, created_at)
+            SELECT $1, gen_random_uuid(), 'Part', $3, 'N', 'image/webp', 1, gen_random_uuid(), now()
+            FROM org.facilities WHERE id = $2
+            """;
+        var own = await TestOrganization.CreateAsync(database);
+        var other = await TestOrganization.CreateAsync(database);
+        await FillAsync(own);
+        await FillAsync(other);
+
+        Assert.Null(await TryAsync(own, Photo, await PartAsync(own)));
+        Assert.Equal(
+            (PostgresErrorCodes.ForeignKeyViolation, "fk_files_parts_tenant_id_part_id"),
+            await TryAsync(own, Photo, await PartAsync(other)));
+    }
+
+    private static async Task<Guid> PartAsync(TestOrganization organization) =>
+        (Guid)(await organization.ExecuteAsync(
+            "SELECT id FROM org.parts WHERE tenant_id = $1 AND sku = 'part'", organization.Id))!;
 
     /// <summary>The work keeps its site when its asset moves, and it still goes on (ADR-0018).</summary>
     [Fact]
@@ -284,6 +341,12 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
                 SELECT $1, gen_random_uuid(), site.id, version.id, member.id, 'Open', member.user_id, now(), 1, 1
                 FROM site, (SELECT id FROM org.procedure_versions WHERE tenant_id = $1 LIMIT 1) version,
                     (SELECT id, user_id FROM identity.memberships WHERE tenant_id = $1 LIMIT 1) member),
+            warehouse AS (
+                INSERT INTO org.warehouses (tenant_id, id, facility_id, code, name, is_active, created_at, version)
+                SELECT $1, gen_random_uuid(), id, 'S', 'S', true, now(), 1 FROM site RETURNING id, facility_id),
+            bin AS (
+                INSERT INTO org.bins (tenant_id, id, facility_id, warehouse_id, code, is_active, created_at, version)
+                SELECT $1, gen_random_uuid(), facility_id, id, 'S', true, now(), 1 FROM warehouse),
             link AS (
                 INSERT INTO identity.join_links (tenant_id, id, facility_id, role, code_hash, created_at, expires_at,
                     max_uses, uses, version)

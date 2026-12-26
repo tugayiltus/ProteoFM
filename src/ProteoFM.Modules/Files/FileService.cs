@@ -6,6 +6,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.WorkOrders;
@@ -25,7 +26,7 @@ public sealed record FileContent(Stream Content, string ContentType, string Name
 
 /// <summary>
 /// Keeps the photos and documents of assets and locations, the photos of requests, the evidence of work and of inspections, the
-/// files that explain a procedure and the logo of the organization.
+/// files that explain a procedure, the photos of parts and the logo of the organization.
 /// </summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
@@ -70,6 +71,39 @@ public sealed class FileService(
                 await assets.FindAsync(scope, assetId, inner);
                 context.Add(file);
                 events.Audit("asset.file_added", AssetReader.Subject, assetId, active.UserId, new { fileId = file.Id });
+                idempotency.Complete(key, collection);
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
+
+    public Task<Page<FileItem>> ListForPartAsync(
+        ActiveSession active, Guid partId, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteAsync(active, Permission.ViewStock, async (AccessScope _, CancellationToken token) =>
+        {
+            await RequirePartAsync(partId, token);
+            return await PageAsync(context.Files.Where(row => row.PartId == partId), page, token);
+        }, cancellationToken);
+    }
+
+    /// <summary>A photo of a part. The catalogue belongs to the organization, so whoever keeps it adds the photos.</summary>
+    public async Task<FileItem> AddToPartAsync(
+        ActiveSession active, Guid partId, Upload upload, WriteKey? key, string collection,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+        await access.ExecuteAsync(
+            active, Permission.ManageParts, token => RequirePartAsync(partId, token), cancellationToken);
+        return await StoreAsync(active.TenantId, active.UserId, FileOwner.OfPart(partId), upload, (file, token) => access.ExecuteAsync(
+            active, Permission.ManageParts, async inner =>
+            {
+                await idempotency.EnterAsync(key, inner);
+                await RequirePartAsync(partId, inner);
+                context.Add(file);
+                events.Audit("part.file_added", Part.Subject, partId, active.UserId, new { fileId = file.Id });
                 idempotency.Complete(key, collection);
                 await context.SaveChangesAsync(inner);
                 return await DescribeAsync(file, inner);
@@ -355,6 +389,8 @@ public sealed class FileService(
                     found, AccessRules.ScopeOf(grants, Permission.ViewLocations) ?? throw Forbidden(), token),
                 { Purpose: FilePurpose.Procedure } => await CheckProcedureAsync(found, grants, active.UserId, token),
                 { Purpose: FilePurpose.Inspection } => await CheckInspectionAsync(found, grants, active.UserId, token),
+                { Purpose: FilePurpose.Part } =>
+                    AccessRules.ScopeOf(grants, Permission.ViewStock) is not null ? found : throw NotFound(),
                 _ => await FindOfAssetAsync(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token),
             };
@@ -390,6 +426,20 @@ public sealed class FileService(
                 await assets.FindAsync(
                     AccessRules.ScopeOf(grants, Permission.ManageAssets) ?? throw Forbidden(), assetId, token);
                 events.Audit("asset.file_deleted", AssetReader.Subject, assetId, active.UserId, new { fileId = id });
+            }
+            else if (file.PartId is { } partId)
+            {
+                if (AccessRules.ScopeOf(grants, Permission.ViewStock) is null)
+                {
+                    throw NotFound();
+                }
+
+                if (!AccessRules.IsAllowed(grants, Permission.ManageParts, facilityId: null))
+                {
+                    throw Forbidden();
+                }
+
+                events.Audit("part.file_deleted", Part.Subject, partId, active.UserId, new { fileId = id });
             }
             else if (file.Purpose == FilePurpose.Location)
             {
@@ -497,6 +547,9 @@ public sealed class FileService(
         }
     }
 
+    private async Task<bool> RequirePartAsync(Guid id, CancellationToken cancellationToken) =>
+        await context.Parts.AnyAsync(row => row.Id == id, cancellationToken) ? true : throw NotFound();
+
     // Not tracked: the check runs again after the upload, and has to see the state of that moment.
     private async Task<Procedure> FindProcedureAsync(Guid id, CancellationToken cancellationToken) =>
         await context.Procedures.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
@@ -591,6 +644,7 @@ public sealed class FileService(
             Purpose = owner.Purpose,
             AssetId = owner.AssetId,
             WorkOrderId = owner.WorkOrderId,
+            PartId = owner.PartId,
             LocationId = owner.LocationId,
             OwnerFacilityId = owner.FacilityId,
             Name = FileKinds.AddEnding(name, contentType),
@@ -776,7 +830,7 @@ public sealed class FileService(
     /// <summary>What a new file belongs to. The logo belongs to the organization and has no more than its purpose.</summary>
     internal sealed record FileOwner(
         FilePurpose Purpose, Guid? AssetId = null, Guid? WorkOrderId = null, Guid? LocationId = null,
-        Guid? FacilityId = null)
+        Guid? FacilityId = null, Guid? PartId = null)
     {
         public static FileOwner OfAsset(Guid id) => new(FilePurpose.Asset, AssetId: id);
 
@@ -785,6 +839,8 @@ public sealed class FileService(
         public static FileOwner OfWork(Guid id) => new(FilePurpose.Work, WorkOrderId: id);
 
         public static FileOwner OfLocation(Guid id) => new(FilePurpose.Location, LocationId: id);
+
+        public static FileOwner OfPart(Guid id) => new(FilePurpose.Part, PartId: id);
 
         public static FileOwner OfFacility(Guid id) => new(FilePurpose.Location, FacilityId: id);
     }

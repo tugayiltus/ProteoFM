@@ -15,11 +15,12 @@ namespace ProteoFM.Modules.Notifications;
 /// Who caused it. Null for the system, for somebody who is not a member any more, and for a decision about a request.
 /// </param>
 /// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
-/// <param name="Title">The title of the work or the finding, or the name of a refused file as long as its record exists.</param>
+/// <param name="Title">The title of the work or the finding, the name of the part, or the name of a refused file as long as its record exists.</param>
 /// <param name="FindingId">The finding, when the notification is about one that the person may see.</param>
+/// <param name="ProposalId">The proposed order, when the notification is about low stock that the person may see.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
-    DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null);
+    DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ProposalId = null);
 
 public sealed record UnreadCount(int Count);
 
@@ -132,6 +133,7 @@ public sealed class NotificationService(
             ? []
             : await findings.Visible(grants, userId).Where(row => findingIds.Contains(row.Id))
                 .ToDictionaryAsync(row => row.Id, row => row.Title, cancellationToken);
+        var proposals = await DescribeProposalsAsync(rows, grants, cancellationToken);
         var actorIds = rows.Select(row => row.ActorId).ToList();
         var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
@@ -144,7 +146,8 @@ public sealed class NotificationService(
                     ? (isForRequester ? requests : work).GetValueOrDefault(workId)
                     : null;
                 var findingId = row.FindingId is { } id && found.ContainsKey(id) ? row.FindingId : null;
-                var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
+                var proposalId = row.ProposalId is { } low && proposals.ContainsKey(low) ? row.ProposalId : null;
+                var title = proposalId is { } shown ? proposals[shown] : row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
                     : findingId is { } known ? found[known] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
@@ -152,8 +155,25 @@ public sealed class NotificationService(
                     ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
-                    findingId);
+                    findingId, proposalId);
             }),
         ];
+    }
+
+    /// <summary>The names of the parts, for the proposals of the facilities whose stock the person sees.</summary>
+    private async Task<Dictionary<Guid, string>> DescribeProposalsAsync(
+        List<Notification> rows, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
+    {
+        if (AccessRules.ScopeOf(grants, Permission.ViewStock) is not { } scope)
+        {
+            return [];
+        }
+
+        var ids = rows.Select(row => row.ProposalId).ToList();
+        return await context.StockProposals
+            .Where(row => ids.Contains(row.Id)
+                && (scope.FacilityIds == null || scope.FacilityIds.Contains(row.FacilityId)))
+            .Select(row => new { row.Id, Name = context.Parts.First(part => part.Id == row.PartId).Name })
+            .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
     }
 }

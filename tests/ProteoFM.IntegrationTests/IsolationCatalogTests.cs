@@ -18,7 +18,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     [
         "org.file_deletions", "org.files", "org.findings", "org.import_batches", "org.inspection_programs",
         "org.maintenance_plans", "org.place_checks", "org.request_approval_steps", "org.sla_periods",
-        "org.work_order_recurrences",
+        "org.stock_balances", "org.work_order_recurrences",
         "org.work_orders", "platform.outbox",
     ];
 
@@ -90,6 +90,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.notifications.actor_id", // History. Only the name is shown, and only of a member.
         "org.notifications.file_id", // May outlive the file. Only the name is shown, and only of an own file.
         "org.notifications.user_id", // The person. The rows open only for that person.
+        "org.part_equivalents.created_by", // History.
+        "org.part_needs.changed_by", // History.
         "org.place_checks.checked_by", // History.
         "org.place_checks.condition_id", // Stands inside the version of the rules. It is only compared.
         "org.place_checks.reviewed_by", // History.
@@ -97,6 +99,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.request_definitions.department_ids", // Checked when they are written, and only compared after that.
         "org.request_definitions.facility_ids", // Checked when they are written, and only compared after that.
         "org.request_routes.rule_id", // A rule inside the published version. It is only looked up there.
+        "org.stock_movements.moved_by", // History. The ledger outlives the person.
+        "org.stock_movements.transfer_id", // Joins the two lines of a transfer. There is no table of transfers.
+        "org.stock_proposals.decided_by", // History.
+        "org.stock_reservations.created_by", // History.
         "org.time_entries.user_id", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
         "org.work_order_comments.author_id", // History.
@@ -288,6 +294,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY only_drafts_change ON org.sla_policies AS RESTRICTIVE FOR UPDATE USING (published_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY only_drafts_go ON org.sla_policies AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);
+        CREATE POLICY worker_due ON org.stock_balances FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND check_due_at IS NOT NULL);
+        CREATE POLICY only_open_ones_change ON org.stock_proposals AS RESTRICTIVE FOR UPDATE TO proteofm_api USING
+            (state = 'Open') WITH CHECK (true);
         CREATE POLICY only_drafts_change ON org.work_calendars AS RESTRICTIVE FOR UPDATE USING (published_at IS
             NULL) WITH CHECK (true);
         CREATE POLICY only_drafts_go ON org.work_calendars AS RESTRICTIVE FOR DELETE USING (published_at IS NULL);

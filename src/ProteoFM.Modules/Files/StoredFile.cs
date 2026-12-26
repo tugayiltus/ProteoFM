@@ -22,6 +22,9 @@ public enum FilePurpose
     /// one of <see cref="Request"/>.
     /// </summary>
     Answer,
+
+    /// <summary>A photo that tells a part apart from similar ones.</summary>
+    Part,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>
@@ -56,6 +59,9 @@ public sealed class StoredFile : ITenantOwned
 
     /// <summary>Set exactly when the purpose is an asset.</summary>
     public Guid? AssetId { get; init; }
+
+    /// <summary>Set exactly when the purpose is a part.</summary>
+    public Guid? PartId { get; init; }
 
     /// <summary>Set exactly when the purpose is a request or work.</summary>
     public Guid? WorkOrderId { get; init; }

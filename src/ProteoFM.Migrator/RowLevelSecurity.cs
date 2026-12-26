@@ -1628,4 +1628,106 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>
+    /// The ledger of stock is only added to. The worker reads the balances of every organization that changed, and proposes
+    /// orders inside the organization of the balance. A person decides about a proposal once.
+    /// </summary>
+    public const string Parts =
+        """
+        ALTER TABLE org.parts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.parts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.parts USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (sku, normalized_sku, name, category, barcode, unit, properties, supplier_code,
+            supplier_name, lead_time_days, minimum_stock, maximum_stock, reorder_point, unit_cost, currency, is_active,
+            version) ON org.parts TO proteofm_api;
+        GRANT SELECT ON org.parts TO proteofm_worker;
+
+        ALTER TABLE org.part_equivalents ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_equivalents FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.part_equivalents USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.part_equivalents TO proteofm_api;
+
+        ALTER TABLE org.part_assets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_assets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.part_assets USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.part_assets TO proteofm_api;
+
+        ALTER TABLE org.warehouses ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.warehouses FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.warehouses USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (code, name, is_active, version) ON org.warehouses TO proteofm_api;
+        GRANT SELECT ON org.warehouses TO proteofm_worker;
+
+        ALTER TABLE org.bins ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.bins FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.bins USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (code, is_active, version) ON org.bins TO proteofm_api;
+
+        ALTER TABLE org.stock_balances ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_balances FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_balances USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.stock_balances FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND check_due_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (on_hand, reserved, check_due_at) ON org.stock_balances TO proteofm_api;
+        GRANT SELECT, UPDATE (check_due_at) ON org.stock_balances TO proteofm_worker;
+
+        -- The ledger. No role of the application can change a line or take one away.
+        ALTER TABLE org.stock_movements ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_movements FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_movements USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.stock_movements TO proteofm_api;
+
+        ALTER TABLE org.part_needs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.part_needs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.part_needs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (quantity, changed_by, changed_at, version) ON org.part_needs TO proteofm_api;
+
+        ALTER TABLE org.stock_reservations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_reservations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_reservations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (remaining, closed_at) ON org.stock_reservations TO proteofm_api;
+
+        ALTER TABLE org.stock_proposals ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.stock_proposals FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.stock_proposals USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_ones_change ON org.stock_proposals AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (state = 'Open') WITH CHECK (true);
+        GRANT SELECT, UPDATE (state, decided_by, decided_at, reason, version) ON org.stock_proposals TO proteofm_api;
+        GRANT SELECT, INSERT ON org.stock_proposals TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The version before knows neither parts nor stores. So the way back stops while there is one, before it takes anything
+    /// away. Nothing else of this version can be there without a part or a store.
+    /// </summary>
+    public const string PartsDown =
+        """
+        ALTER TABLE org.parts NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.warehouses NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.role_assignments NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.parts) OR EXISTS (SELECT 1 FROM org.warehouses) THEN
+                RAISE EXCEPTION 'There are parts or stores. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM identity.role_assignments WHERE role = 'StoreKeeper')
+                OR EXISTS (SELECT 1 FROM identity.invitation_grants WHERE role = 'StoreKeeper') THEN
+                RAISE EXCEPTION 'There are store keepers. The version before does not know this role.';
+            END IF;
+        END $$;
+        ALTER TABLE identity.role_assignments FORCE ROW LEVEL SECURITY;
+        ALTER TABLE identity.invitation_grants FORCE ROW LEVEL SECURITY;
+        """;
 }
