@@ -18,6 +18,7 @@ import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
+import { WorkInspection } from '../inspections/WorkInspection';
 import { Photos } from '../requests/Photos';
 import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
@@ -137,6 +138,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
         </MetadataList>
       </SettingsGroup>
       <WorkProcedure workOrder={workOrder} />
+      <WorkInspection workOrder={workOrder} />
       <WorkProgress workOrder={workOrder} />
       <Comments workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
