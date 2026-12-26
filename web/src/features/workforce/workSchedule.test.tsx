@@ -12,7 +12,8 @@ import { NIGHT, TEAMS } from '../../../test/teams';
 import { WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, ECE } from '../../../test/workOrders';
 import {
-  BOOKINGS, CAPACITY, DISPATCH, FILTER, LAMP, LIFT, NIGHT_BOOKING, onWorkforce, PLAN, POLICY, POOL, PREVIEW, PUMP_BOOKING, WEDNESDAY_LOAD,
+  BOOKINGS, CAN_LOAD, CAPACITY, DISPATCH, ECE_LOAD, FILTER, LAMP, LIFT, NIGHT_BOOKING, PLAN, POLICY, POOL, PREVIEW,
+  PUMP_BOOKING, WEDNESDAY_LOAD, onWorkforce,
 } from '../../../test/workforce';
 import type { Permission } from '../../api/session';
 
@@ -298,13 +299,25 @@ test('a handover needs a reason and shows the earlier ones', async () => {
 
 test('work can be taken out of the schedule', async () => {
   const route = `POST ${BOOKINGS}/${NIGHT_BOOKING.id}/release`;
-  const server = schedule({ [route]: () => undefined });
+  let isReleased = false;
+  const server = schedule({
+    [route]: () => {
+      isReleased = true;
+      return undefined;
+    },
+    [`GET ${CAPACITY}`]: () => ({
+      timeZone: 'Europe/Istanbul', from: '2027-01-18', days: 7, total: 2,
+      items: [CAN_LOAD, isReleased ? { ...ECE_LOAD, bookings: [] } : ECE_LOAD],
+    }),
+  });
   const app = await openApp(WEEK, server);
   await board();
   await choose(app.user, 'Check the doors', 'Take out');
   await app.user.click(within(await screen.findByRole('dialog', { name: 'Take out' })).getByRole('button', { name: 'Take out' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: 2 }]));
   expect(await screen.findByText('Check the doors is open again.')).toBeInTheDocument();
+  // The button that opened the dialog is gone, so the keyboard goes on at the title.
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
 });
 
 test('proposals show person, load and reason, and each piece of work gets its own answer', async () => {

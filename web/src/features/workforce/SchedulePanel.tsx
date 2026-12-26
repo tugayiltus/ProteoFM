@@ -15,6 +15,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PAGE_SIZE, type useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { dayOf } from '../../shell/zonedTime';
 import { oneOf } from '../assets/assets';
@@ -69,6 +70,8 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
   const [placed, place] = useState<Placed | null>(null);
   const [asked, ask] = useState<Asked | null>(null);
   const [done, setDone] = useState<{ text: string } | { outcome: Outcome } | null>(null);
+  // Planned work leaves the list and a released booking the board, and their buttons go with them.
+  useFocusAfter(asked !== null);
   const timeZone = data?.timeZone ?? siteZone;
   const people = placeBooking(data?.items ?? [], placed, timeZone);
   const open = (next: Asked) => {
