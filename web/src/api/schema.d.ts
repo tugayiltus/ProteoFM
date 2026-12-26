@@ -4001,6 +4001,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             isActive: boolean;
+            /** Format: uuid */
+            facilityId: string;
         };
         LabelItem: {
             /** Format: uuid */

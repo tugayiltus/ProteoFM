@@ -13722,7 +13722,8 @@
         "required": [
           "kind",
           "id",
-          "isActive"
+          "isActive",
+          "facilityId"
         ],
         "type": "object",
         "properties": {
@@ -13735,6 +13736,10 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
