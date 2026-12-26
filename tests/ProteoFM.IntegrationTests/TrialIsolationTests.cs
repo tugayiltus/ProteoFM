@@ -1,3 +1,4 @@
+using System.Net;
 using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 
@@ -33,6 +34,36 @@ public sealed class TrialIsolationTests(DatabaseFixture database) : TrialTestBas
             false));
     }
 
+    /// <summary>Nothing refers to the real record, so only the policy keeps it. The owner of the database could delete it.</summary>
+    [Theory]
+    [MemberData(nameof(MarkedTables))]
+    public async Task ARealRecordThatNothingRefersToStays(string table)
+    {
+        await AddSamplesAsync();
+        var real = table switch
+        {
+            "org.facilities" => await Admin.AddFacilityAsync("NEW"),
+            "org.locations" => await AddAsync(
+                "locations", new { kind = "Building", parentId = Organization.FacilityId, code = "NEW", name = "New" }),
+            "org.asset_categories" => await AddCategoryAsync(),
+            "org.assets" => await AddAsync("assets", new
+            {
+                code = "NEW",
+                name = "New",
+                categoryId = await AddCategoryAsync(),
+                facilityId = Organization.FacilityId,
+                criticality = "Low",
+            }),
+            _ => await CreateWorkAsync(),
+        };
+        var delete = $"DELETE FROM {table} WHERE tenant_id = $1 AND id = $2";
+
+        Assert.Equal(0, await RunAsync(Organization.Id, delete, real));
+
+        await Organization.ExecuteAsync(delete, Organization.Id, real);
+        Assert.Equal(0, await CountAsync(table, $"id = '{real}'"));
+    }
+
     [Theory]
     [MemberData(nameof(MarkedTables))]
     public async Task NoRightTurnsARealRecordIntoASample(string table)
@@ -63,6 +94,15 @@ public sealed class TrialIsolationTests(DatabaseFixture database) : TrialTestBas
         Assert.Equal("Available", TextOf(entitlement, "state"));
         Assert.Equal(0, (await client.DeleteAsync("samples")).Body.GetProperty("removed").GetInt32());
         Assert.Equal(5, await CountAsync("org.work_orders"));
+    }
+
+    private Task<Guid> AddCategoryAsync() => AddAsync("asset-categories", new { code = "NEW", name = "New" });
+
+    private async Task<Guid> AddAsync(string path, object body)
+    {
+        var added = await Admin.PostAsync(path, body);
+        Assert.Equal(HttpStatusCode.Created, added.Status);
+        return added.Id;
     }
 
     /// <summary>Runs one statement about this organization while <paramref name="chosen"/> is chosen, and undoes it.</summary>
