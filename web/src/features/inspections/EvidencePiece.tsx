@@ -70,7 +70,12 @@ export function EvidencePiece({ piece, zone, changes, onPending }: Props) {
       {file && isDrawing && (
         <PhotoDrawing
           photo={file}
-          send={(marked) => changes.add(piece.fieldId, marked, piece.id)}
+          add={async (marked) => {
+            const { evidence } = await changes.add(piece.fieldId, marked, piece.id);
+            return evidence.filter(({ originalId }) => originalId === piece.id)
+              .sort((one, other) => other.createdAt.localeCompare(one.createdAt))[0]?.id;
+          }}
+          keep={changes.keepMarks}
           onPending={onPending}
           onClose={() => setIsDrawing(false)}
         />

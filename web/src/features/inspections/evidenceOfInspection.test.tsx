@@ -5,7 +5,7 @@ import { FakeApi, type Handler, type Reply } from '../../../test/fakeApi';
 import { chosenFile, PHOTO } from '../../../test/files';
 import { answered, DRY, evidence, INSPECTIONS, inspectionServer, LEAKING, OPEN, PICTURES, POSITION, signature, SIGNED } from '../../../test/inspections';
 import { openApp } from '../../../test/openApp';
-import { account } from '../../../test/people';
+import { account, NORTH } from '../../../test/people';
 import { LEAKS } from '../../../test/procedures';
 
 // jsdom has no canvas. How the pictures look is tested in the browser.
@@ -13,6 +13,12 @@ vi.mock('../evidence/signaturePicture', () => ({
   TYPED_SIGNATURE_NAME: 'signature-typed.png',
   pictureOfSignature: () => Promise.reject(new Error('Nobody draws in these tests.')),
   pictureOfName: () => Promise.resolve(chosenFile('signature-typed.png', 'image/png')),
+}));
+
+vi.mock('../evidence/pictures', async (original) => ({
+  ...await original<object>(),
+  openPhoto: () => Promise.resolve({ address: 'data:,', picture: new Image(), width: 2000, height: 1000 }),
+  pictureWithMarks: () => Promise.resolve(chosenFile('pump-marked.jpg', 'image/jpeg')),
 }));
 
 const TECHNICIAN = account({ permissions: [{ permission: 'ViewWorkOrders', facilityIds: null }] });
@@ -63,6 +69,43 @@ test('a photo that is sent again after a lost answer has the same key, and then 
   await user.click(piece.getByRole('button', { name: 'Save the note' }));
   await waitFor(() => expect(state.pieces[0]?.note).toBe('Wet below the seal'));
   await waitFor(() => expect(piece.queryByRole('button', { name: 'Save the note' })).not.toBeInTheDocument());
+});
+
+test('the marks of a photo are kept as data beside the copy, and a second try sends only them', async () => {
+  const { routes, state } = inspectionServer({ pieces: [evidence(0)] });
+  const keep = `PUT ${ONE}/evidence/${evidence(1).id}`;
+  let isLost = true;
+  const api = apiOf({
+    ...routes,
+    [`GET /orgs/${NORTH.id}/files/${PHOTO.id}/content`]: () => new Response('photo', { headers: { 'Content-Type': 'image/jpeg' } }),
+    [keep]: (body, path, query) => {
+      if (isLost) {
+        isLost = false;
+        throw new TypeError('Failed to fetch');
+      }
+
+      return (routes[keep] as Handler)(body, path, query);
+    },
+  });
+  const { user } = await openApp(PAGE, api);
+  await user.click(within(await screen.findByRole('group', { name: `File ${PHOTO.name}` })).getByRole('button', { name: 'Draw on the photo' }));
+  await user.click(await screen.findByRole('button', { name: 'Arrow' }));
+  await user.click(screen.getByRole('button', { name: 'Place in the middle' }));
+  const save = screen.getByRole('button', { name: 'Save the photo with the marks' });
+  await user.click(save);
+  expect(await screen.findByText(/^It is not certain that this was saved/)).toBeInTheDocument();
+  await user.click(save);
+
+  const copy = within(await screen.findByRole('group', { name: 'File pump-marked.jpg' }));
+  expect(await copy.findByText(/^Red, from /)).toBeInTheDocument();
+  expect(api.asked(UPLOAD)).toHaveLength(1);
+  expect(new URLSearchParams(api.asked(UPLOAD)[0]).get('originalId')).toBe(PIECE);
+  const sent = api.calls.filter(({ route }) => route === keep);
+  expect(sent).toHaveLength(2);
+  expect(sent[1]?.body).toEqual({ version: 1, note: null, marks: [expect.objectContaining({ kind: 'Arrow', color: 'Red' })] });
+  expect(sent[1]?.headers.get('Idempotency-Key')).toBe(sent[0]?.headers.get('Idempotency-Key'));
+  // The photo itself is as it was.
+  expect(state.pieces[0]).toEqual(evidence(0));
 });
 
 test('a removed file no longer counts, and a file whose check runs offers no drawing', async () => {
