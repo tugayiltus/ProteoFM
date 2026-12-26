@@ -229,9 +229,9 @@ public sealed class ReportTests(DatabaseFixture database) : ReportTestBase(datab
     public async Task TheNameOfAFileHasTheDayOfItsSiteOrOfTheOrganization()
     {
         // One of the two is always on another day than UTC.
-        const string west = "Pacific/Pago_Pago";
-        const string east = "Pacific/Kiritimati";
-        var (zone, otherZone) = Now.Hour < 10 ? (west, east) : (east, west);
+        const string West = "Pacific/Pago_Pago";
+        const string East = "Pacific/Kiritimati";
+        var (zone, otherZone) = Now.Hour < 10 ? (West, East) : (East, West);
         var site = await AddSiteAsync("FAR", zone);
 
         using var one = await DownloadAsync($"format=Csv&facilityId={site}");
