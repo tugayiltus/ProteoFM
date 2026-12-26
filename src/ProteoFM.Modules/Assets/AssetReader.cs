@@ -108,8 +108,8 @@ public sealed class AssetReader(
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var pattern = SearchPattern.Containing(search);
-                rows = rows.Where(row => EF.Functions.ILike(row.Name.Replace("ı", "i"), pattern, SearchPattern.Escape)
-                    || EF.Functions.ILike(row.Code.Replace("ı", "i"), pattern, SearchPattern.Escape));
+                rows = rows.Where(row => EF.Functions.ILike(row.Name.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape)
+                    || EF.Functions.ILike(row.Code.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
             }
 
             var found = await Sorted(rows).Skip(page.Offset).Take(page.Size).ToListAsync(token);
@@ -205,9 +205,9 @@ public sealed class AssetReader(
         }
 
         var pattern = SearchPattern.Containing(search);
-        return rows.Where(row => EF.Functions.ILike(row.Name.Replace("ı", "i"), pattern, SearchPattern.Escape)
-            || EF.Functions.ILike(row.Code.Replace("ı", "i"), pattern, SearchPattern.Escape)
-            || EF.Functions.ILike(row.SerialNumber!.Replace("ı", "i"), pattern, SearchPattern.Escape));
+        return rows.Where(row => EF.Functions.ILike(row.Name.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape)
+            || EF.Functions.ILike(row.Code.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape)
+            || EF.Functions.ILike(row.SerialNumber!.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
     }
 
     internal IQueryable<Asset> Within(AccessScope scope)

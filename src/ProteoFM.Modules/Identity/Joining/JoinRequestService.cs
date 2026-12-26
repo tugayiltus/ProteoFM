@@ -39,8 +39,8 @@ public sealed class JoinRequestService(
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 var pattern = SearchPattern.Containing(filter.Search);
-                rows = rows.Where(row => EF.Functions.ILike(row.Email.Replace("ı", "i"), pattern, SearchPattern.Escape)
-                    || EF.Functions.ILike(row.DisplayName.Replace("ı", "i"), pattern, SearchPattern.Escape));
+                rows = rows.Where(row => EF.Functions.ILike(row.Email.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape)
+                    || EF.Functions.ILike(row.DisplayName.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
             }
 
             var found = await rows.OrderByDescending(row => row.CreatedAt).ThenBy(row => row.Id)

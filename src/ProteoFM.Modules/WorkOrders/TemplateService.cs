@@ -42,7 +42,7 @@ public sealed class TemplateService(
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var pattern = SearchPattern.Containing(search);
-                rows = rows.Where(row => EF.Functions.ILike(row.Name.Replace("ı", "i"), pattern, SearchPattern.Escape));
+                rows = rows.Where(row => EF.Functions.ILike(row.Name.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
             }
 
             var found = await Describe(rows.OrderBy(row => row.Name).ThenBy(row => row.Id)
