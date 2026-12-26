@@ -89,6 +89,7 @@ export function StepVideo({ file }: { file: FileItem }) {
           aria-label={file.name}
           style={VIDEO_STYLE}
           controls
+          tabIndex={0}
           muted
           playsInline
           onError={() => setIsBroken(true)}
