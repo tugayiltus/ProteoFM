@@ -163,6 +163,8 @@ services:
     image: postgres:17.12-alpine
     # The start script of the image changes the owner of the data folder and then gives up root.
     cap_add: [CHOWN, DAC_READ_SEARCH, FOWNER, SETGID, SETUID]
+    # The details of an error repeat the values of a row, such as a mail address, and the log is not the place for them.
+    command: [postgres, -c, log_error_verbosity=terse]
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/database_admin
       PROTEOFM_OWNER_PASSWORD_FILE: /run/secrets/database_owner

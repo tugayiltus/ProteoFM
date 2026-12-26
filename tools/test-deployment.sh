@@ -108,6 +108,13 @@ for header in "content-security-policy: default-src 'none'; script-src 'self';" 
   "referrer-policy: strict-origin-when-cross-origin" "permissions-policy: camera=(self)" "cache-control: no-cache"; do
   check "header $header" contains "$header" "$headers"
 done
+answer="$(call --output /dev/null --dump-header - "$url/api/v1/antiforgery")"
+for header in "content-security-policy: default-src 'none'; script-src 'self';" "frame-ancestors 'none'" \
+  "strict-transport-security: max-age=" "x-content-type-options: nosniff" "referrer-policy: strict-origin-when-cross-origin"; do
+  check "an answer of the API has the header $header" contains "$header" "$answer"
+done
+check "another server name gets no answer of the API" lacks '"token"' \
+  "$(call --header "Host: attacker.example" "$url/api/v1/antiforgery")"
 check "the server does not name its software" lacks "server: " "$headers"
 check "health of the API is not public" lacks Healthy "$(call "$url/health/ready")"
 
@@ -301,6 +308,12 @@ for path in API/v1/Auth/OIDC/00000000-0000-0000-0000-000000000001/Callback \
   api/v1/auth/oidc/00000000-0000-0000-0000-000000000001/callback/; do
   check "another spelling does not avoid the limit" equals 429 "$(status "$url/$path?code=secret-code")"
 done
+codes="$(for number in $(seq 1 45); do
+  south --output /dev/null --write-out '%{http_code}\n' --header "X-CSRF-TOKEN: $token" \
+    --header "X-Forwarded-For: 198.51.100.$number" --json '{"organization":"nowhere","email":"nobody@nowhere.test"}' \
+    "$url/api/v1/auth/password/forgot"
+done | sort | uniq -c)"
+check "a client cannot avoid the limit with another address in a header" contains " 429" "$codes"
 limited="$(call --include "$url/api/v1/auth/oidc/00000000-0000-0000-0000-000000000001/callback")"
 check "the answer has a code" contains '"code":"rate_limited"' "$limited"
 check "the answer says when to retry" contains "retry-after:" "$limited"
@@ -319,10 +332,15 @@ check "an import may not be as large as a photo" contains '"code":"import.file_t
 check "a file that is too large is refused with a code" contains '"code":"file.too_large"' "$(call --data-binary "@$work/larger" "$upload")"
 
 echo "# Logs"
+# The value is joined by the database, so only the details of the error could hold it as a whole.
+database "create temp table twice (value text unique); insert into twice select 'row-' || 'value' from generate_series(1, 2)" \
+  > /dev/null 2>&1 || true
 logs="$(compose logs --no-color 2>&1)"
 for private in "$password" "admin@north.test" "admin@south.test" "admin@webkit.test" "secret-code" "reset-password#"; do
   check "logs do not hold ${private/$password/the password}" lacks "$private" "$logs"
 done
+check "the database reports a refused row" contains "duplicate key value" "$logs"
+check "the database does not repeat the values of the row" lacks "row-value" "$logs"
 check "the worker reports the state of the outbox" contains "Outbox: " "$logs"
 check "the scanner stops every sample of the worker" lacks "passes samples that it has to stop" "$logs"
 check "the worker reports the state of the files" contains "Files: " "$logs"

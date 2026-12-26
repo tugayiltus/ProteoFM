@@ -122,6 +122,49 @@ public sealed class AccountMailTests(DatabaseFixture database, MailFixture mail)
     }
 
     [Fact]
+    public async Task AForgedServerNameDoesNotReachTheMailedLink()
+    {
+        const string Attacker = "attacker.example";
+        var organization = await TestOrganization.CreateAsync(database);
+        await using var api = new ApiHost(database, keys);
+        using var worker = await StartWorkerAsync();
+        using var browser = api.CreateBrowser();
+        browser.ClaimedHost = Attacker;
+
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+
+        // ReadLink looks for the address in the settings.
+        var message = (await mail.WaitAsync(organization.AdminEmail, 1))[0];
+        Assert.NotEmpty(message.ReadLink("/reset-password")["token"]);
+        Assert.DoesNotContain(Attacker, message.Text, StringComparison.OrdinalIgnoreCase);
+        await worker.StopAsync(Token);
+    }
+
+    [Fact]
+    public async Task ARefusedMessageLeavesNoAddressInTheLog()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        await using var api = new ApiHost(database, keys);
+        await using var refusing = new FakeMailServer(offersEncryption: false);
+        using var logs = new LogRecorder();
+        using var worker = await StartWorkerAsync(new("Mail:Host", "127.0.0.1"), new("Mail:Port", $"{refusing.Port}"));
+        logs.Listen(worker.Services);
+        using var browser = api.CreateBrowser();
+
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        while (!1L.Equals(await CountEventsAsync(organization, "last_error IS NOT NULL")) && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(100, Token);
+        }
+
+        await worker.StopAsync(Token);
+        Assert.Contains("RCPT", refusing.Commands);
+        Assert.Contains(logs.Lines, line => line.Contains("SmtpCommandException", StringComparison.Ordinal));
+        Assert.DoesNotContain(logs.Lines, line => line.Contains(organization.AdminEmail, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public async Task AResetLinkNeedsTheSharedKeysAndAnInvitationDoesNot()
     {
         var organization = await TestOrganization.CreateAsync(database);
@@ -294,9 +337,11 @@ public sealed class AccountMailTests(DatabaseFixture database, MailFixture mail)
             "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND type = 'password.reset_requested' AND "
             + condition, organization.Id);
 
-    private async Task<IHost> StartWorkerAsync()
+    private async Task<IHost> StartWorkerAsync(params KeyValuePair<string, string?>[] changes)
     {
-        var settings = database.WorkerSettings.Concat(mail.Settings).Append(new("DataProtection:KeysPath", keys));
+        // The last value of a setting counts.
+        var settings = database.WorkerSettings.Concat(mail.Settings).Append(new("DataProtection:KeysPath", keys))
+            .Concat(changes);
         var worker = WorkerHost.Build([.. settings.Select(setting => $"--{setting.Key}={setting.Value}")]);
         await worker.StartAsync(Token);
         return worker;
