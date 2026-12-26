@@ -95,8 +95,9 @@ internal static class WorkOrderEndpoints
     private static async Task<Created<WorkOrderDetails>> CreateAsync(
         NewWorkOrder work, HttpContext http, WorkOrderService service, CancellationToken cancellationToken)
     {
+        var named = work with { Proof = work.Proof?.WithoutPosition() };
         var created = await service.CreateAsync(
-            http.GetSession(), work, WriteKeys.Read(http.Request, "CreateWorkOrder", work), Collection(http),
+            http.GetSession(), work, WriteKeys.Read(http.Request, "CreateWorkOrder", named), Collection(http),
             cancellationToken);
         return TypedResults.Created($"{Collection(http)}/{created.Id}", created);
     }

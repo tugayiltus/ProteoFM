@@ -451,6 +451,7 @@
     "files": "Fichiers",
     "history": "Historique",
     "changed": "Informations modifiées",
+    "centerSet": "Centre défini",
     "deactivated": "Désactivé",
     "activated": "Activé",
     "closed": "Ce lieu est inactif. Son historique reste, mais aucune nouvelle demande et aucun nouvel ordre de travail ne sont possibles ici.",
@@ -959,7 +960,26 @@
     "inspection_original_in_use": "Une copie modifiée de cette photo est encore dans l’inspection. Retirez d’abord la copie.",
     "inspection_round_missed": "Personne n’a commencé cette ronde à temps. Démarrez-en une nouvelle à la main.",
     "inspection_round_not_next": "Traitez les points de contrôle dans l’ordre. Rechargez la ronde.",
-    "inspection_wrong_status": "Cette inspection n’accepte pas de modification pour le moment. Rechargez-la."
+    "inspection_wrong_status": "Cette inspection n’accepte pas de modification pour le moment. Rechargez-la.",
+    "field_rule_conflicts": "Les règles contredisent une catégorie. Modifiez d’abord les conditions marquées ou la catégorie.",
+    "field_rule_document_required": "Lisez d’abord le document et confirmez-le.",
+    "field_rule_evidence_required": "Ajoutez d’abord un fichier comme preuve.",
+    "field_rule_has_faults": "Les règles contiennent encore des erreurs. Corrigez d’abord le brouillon.",
+    "field_rule_live_picture_required": "Prenez d’abord une photo avec l’appareil. Un fichier de la galerie ne compte pas.",
+    "field_rule_measurement_required": "Saisissez d’abord la mesure finale.",
+    "field_rule_own_exception": "Une autre personne doit en décider. Il s’agit de votre propre travail.",
+    "field_rule_place_no_center": "Ce lieu n’a pas encore de centre. Demandez à un responsable de le définir.",
+    "field_rule_place_outside": "Vous êtes trop loin pour ce travail.",
+    "field_rule_place_required": "Confirmez d’abord votre position.",
+    "field_rule_place_uncertain": "Votre position n’est pas certaine. Mesurez de nouveau ou demandez une vérification.",
+    "field_rule_position_time": "La position mesurée est trop ancienne ou son heure est fausse. Mesurez de nouveau.",
+    "field_rule_signature_required": "Obtenez d’abord la signature de la personne qui a signalé.",
+    "field_rule_solution_too_short": "Décrivez la solution plus en détail.",
+    "field_rule_sound_required": "Ajoutez d’abord un enregistrement sonore.",
+    "field_rule_unit_not_confirmed": "Confirmez l’unité demandée.",
+    "field_rule_video_required": "Regardez d’abord la vidéo et déclarez-le.",
+    "field_rule_wrong_group": "Votre équipe ou votre service ne peut pas faire ce travail.",
+    "field_rule_wrong_person": "Une autre personne est autorisée pour cela."
   },
   "assets": {
     "title": "Équipements",
@@ -1036,6 +1056,7 @@
     "created": "Créé",
     "updated": "Fiche modifiée",
     "statusChanged": "État modifié",
+    "centerSet": "Centre défini",
     "deactivated": "Mis hors service",
     "partsFirst_many": "{{count}} éléments actifs doivent d’abord être mis hors service.",
     "files": "Fichiers",
@@ -1455,7 +1476,8 @@
     "toServices": "Revenir aux services",
     "onlyServices": "Tout ce que vous pouvez demander ici a son propre service. Revenez en arrière et choisissez-en un.",
     "maybeSent": "Votre première demande est peut-être arrivée, même sans réponse. Regardez d’abord dans vos demandes. Si elle y est, un nouvel envoi en crée une deuxième.",
-    "sendChanged": "Envoyer la demande modifiée"
+    "sendChanged": "Envoyer la demande modifiée",
+    "alreadySent": "Cette demande a déjà été envoyée. Vous la trouverez dans vos demandes."
   },
   "approvals": {
     "title": "Approbations",
@@ -1596,6 +1618,11 @@
     "recurred": "Créé par une répétition",
     "planned": "Créé par un plan de maintenance",
     "rescheduled": "Échéance déplacée avec le plan de maintenance",
+    "conditionRecorded": "Condition prouvée",
+    "placeChecked": "Position comparée",
+    "placeReviewed": "Position incertaine vérifiée",
+    "conditionReleased": "Exception pour une condition",
+    "thresholdExceeded": "Mesure hors limites",
     "closed": "Travail clôturé",
     "returned": "Travail renvoyé",
     "reopened": "Travail rouvert",
@@ -1624,7 +1651,9 @@
     "countedBy": "Autres filtres",
     "stepApproved": "Étape d’approbation approuvée",
     "stepPassedOn": "Étape d’approbation transmise",
-    "stepEscalated": "Étape d’approbation trop longue"
+    "stepEscalated": "Étape d’approbation trop longue",
+    "fieldRulesChanged": "Règles sur le terrain modifiées",
+    "alreadySent": "Cet ordre de travail a déjà été créé. Vous le trouverez dans la liste des ordres de travail."
   },
   "fieldWork": {
     "title": "Mes travaux",
@@ -3248,5 +3277,218 @@
       "Team": "Sans équipe",
       "Program": "Sans programme"
     }
+  },
+  "fieldRules": {
+    "title": "Règles sur le terrain",
+    "titleOf": "Règles sur le terrain : {{type}}",
+    "stage": {
+      "Create": "Nouveau travail",
+      "Start": "Début",
+      "Step": "Chaque étape",
+      "HandIn": "Remise"
+    },
+    "stageHelp": {
+      "Create": "Ce qu’il faut pour créer un travail de ce type.",
+      "Start": "Ce qui doit être là avant que le technicien puisse commencer.",
+      "Step": "Ce qui doit être là pour chaque étape de la procédure. Cela ne fonctionne qu’avec une inspection : un travail sans inspection ne le demande jamais.",
+      "HandIn": "Ce qui doit être là avant de pouvoir remettre le travail terminé."
+    },
+    "kind": {
+      "AllowedGroups": "Équipes et services autorisés",
+      "AuthorizedPerson": "Une seule personne autorisée",
+      "Place": "Présence sur place",
+      "LivePicture": "Photo prise avec l’appareil",
+      "Evidence": "Fichier comme preuve",
+      "DocumentRead": "Document lu",
+      "VideoWatched": "Vidéo regardée",
+      "SoundRecording": "Enregistrement sonore",
+      "ReporterSignature": "Signature de la personne qui a signalé",
+      "FinalMeasurement": "Mesure finale",
+      "SolutionNote": "Description de la solution"
+    },
+    "help": {
+      "LivePicture": "La photo est prise dans l’application. Un fichier de la galerie ne compte pas. Le serveur ne peut pas prouver que la photo est récente, et le travail l’indique.",
+      "Evidence": "Toute photo ou tout document ajouté au travail compte.",
+      "SoundRecording": "Un enregistrement fait dans l’application compte, et un fichier son aussi.",
+      "ReporterSignature": "La personne qui a signalé le problème signe sur l’appareil du technicien."
+    },
+    "field": {
+      "teamIds": "Équipes",
+      "departmentIds": "Services",
+      "memberId": "Personne",
+      "target": "Mesuré depuis",
+      "radiusMeters": "Rayon",
+      "keepDays": "Jours de conservation de la position",
+      "subject": "Nom",
+      "quantity": "Grandeur",
+      "unit": "Unité",
+      "least": "Valeur normale la plus basse",
+      "most": "Valeur normale la plus haute",
+      "leastCharacters": "Nombre minimal de caractères"
+    },
+    "target": {
+      "Facility": "Centre du site",
+      "Asset": "L’équipement"
+    },
+    "quantity": {
+      "Pressure": "Pression",
+      "Temperature": "Température",
+      "Acidity": "Acidité"
+    },
+    "unit": {
+      "Bar": "bar",
+      "Kilopascal": "kPa",
+      "Megapascal": "MPa",
+      "PoundPerSquareInch": "psi",
+      "Celsius": "°C",
+      "Fahrenheit": "°F",
+      "Kelvin": "K",
+      "Ph": "pH"
+    },
+    "within": {
+      "Facility": "Au plus à {{radius}} m du centre du site",
+      "Asset": "Au plus à {{radius}} m de l’équipement"
+    },
+    "atLeastCharacters": "Au moins {{characters}} caractères",
+    "measuredIn": "{{quantity}} en {{unit}}",
+    "from": "à partir de {{value}}",
+    "upTo": "jusqu’à {{value}}",
+    "keptFor_one": "La position est conservée {{count}} jour.",
+    "keptFor_many": "La position est conservée {{count}} jours.",
+    "keptFor_other": "La position est conservée {{count}} jours.",
+    "find": "Chercher par nom",
+    "nothingFound": "Rien ne porte ce nom.",
+    "groupsHelp": "Toute personne de l’une de ces équipes ou de l’un de ces services peut le faire.",
+    "unknownPerson": "Une personne qui n’est plus active",
+    "unknownGroup": "Inconnu",
+    "targetHelp": "Le centre se définit sur la page du site ou de l’équipement. Sans centre, personne ne peut confirmer sa position.",
+    "radiusHelp": "Un appareil connaît souvent sa position à 20 m près ou moins bien. Près de la limite, le résultat est incertain.",
+    "keepHelp": "Après ces jours, la distance et la précision sont effacées. Le résultat reste.",
+    "measuredThing": "Ce qui est mesuré",
+    "limitsHelp": "Une valeur hors de ces limites est enregistrée et signale le travail pour un suivi. Elle n’empêche pas la remise.",
+    "subjectOf": {
+      "DocumentRead": "Document à lire",
+      "VideoWatched": "Vidéo à regarder"
+    },
+    "subjectHelp": "Le nom que les gens connaissent. Ils le lisent avant de confirmer.",
+    "add": "Ajouter une condition",
+    "addTo": "Ajouter une condition : {{stage}}",
+    "condition": "Condition",
+    "empty": "Rien n’est demandé.",
+    "conflictsTitle": "Des règles publiées ne conviennent plus",
+    "conflictsHelp": "Quelque chose a changé après leur publication. Elles valent encore pour les nouveaux travaux jusqu’à ce que quelqu’un les corrige.",
+    "contradicts": "Ces catégories demandent un autre type de photo : {{categories}}",
+    "targetGone": "Une équipe, un service ou une personne qu’elles citent n’est plus actif.",
+    "version": "Version {{number}}",
+    "showVersion": "Afficher la version {{number}}",
+    "versions": "Versions publiées",
+    "versionsHelp": "Un travail garde la version avec laquelle il a été créé.",
+    "noVersions": "Rien n’est encore publié.",
+    "fault": {
+      "DuplicateId": "Cette condition est présente deux fois. Retirez-en une.",
+      "Twice": "Cette étape demande déjà la même chose.",
+      "WrongStage": "Cela ne peut pas être demandé à cette étape.",
+      "MissingField": "Il manque quelque chose. Ouvrez la condition et complétez-la.",
+      "UnusedField": "Cette condition a une valeur qu’elle n’utilise pas. Retirez-la et ajoutez-la de nouveau.",
+      "WrongValue": "Une valeur n’est pas possible. Ouvrez la condition et corrigez-la.",
+      "UnknownTarget": "Une équipe, un service ou la personne n’est plus actif. Choisissez de nouveau.",
+      "CategoryConflict": "La catégorie {{category}} accepte toute photo pour la même remise. Modifiez la catégorie ou retirez cette condition."
+    },
+    "fieldFault": {
+      "MissingField": "Il manque : {{field}}",
+      "WrongValue": "Impossible : {{field}}"
+    },
+    "faults_one": "{{count}} point est à corriger avant de pouvoir publier les règles.",
+    "faults_many": "{{count}} points sont à corriger avant de pouvoir publier les règles.",
+    "faults_other": "{{count}} points sont à corriger avant de pouvoir publier les règles.",
+    "neverPublished": "Brouillon. Rien n’est demandé tant que ces règles ne sont pas publiées.",
+    "isPublished": "La version {{number}} vaut pour les nouveaux travaux.",
+    "isChanged": "Le brouillon contient des changements. La version {{number}} vaut encore pour les nouveaux travaux.",
+    "published": "Les règles sont publiées. Elles valent pour les travaux créés à partir de maintenant.",
+    "publish": "Publier les règles",
+    "removeTitle": "Retirer {{name}} ?",
+    "removeQuestion": "Le brouillon ne le demande plus. Les versions publiées restent telles quelles.",
+    "center": "Centre pour les règles",
+    "centerHelp": {
+      "Facility": "Les règles sur le lieu mesurent la distance à partir d’ici. Le rayon figure dans les règles du type de travaux.",
+      "Asset": "Les règles qui demandent l’équipement mesurent la distance à partir d’ici. Le rayon figure dans les règles du type de travaux."
+    },
+    "centerAt": "Latitude {{latitude}}, longitude {{longitude}}",
+    "noCenter": "Aucun centre n’est défini. Les travaux qui ont une règle sur ce lieu ne peuvent pas avancer.",
+    "setCenter": "Définir le centre",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "useMyPosition": "Utiliser ma position",
+    "measuredHere": "L’appareil a mesuré ce lieu à {{accuracy}} m près.",
+    "position": {
+      "unsupported": "Cet appareil ne peut pas mesurer sa position.",
+      "denied": "Le navigateur n’a pas le droit d’utiliser la position. Autorisez-le dans ses réglages et mesurez de nouveau. Rien n’est confirmé.",
+      "timeout": "L’appareil a mis trop de temps à trouver sa position. Allez près d’une fenêtre ou dehors et mesurez de nouveau.",
+      "unavailable": "L’appareil n’a pas trouvé sa position. Mesurez de nouveau."
+    },
+    "conditionsFor": "Règles : {{stage}}",
+    "state": {
+      "open": "À faire",
+      "met": "Rempli",
+      "uncertain": "Incertain",
+      "released": "Dispensé"
+    },
+    "stillOpen": "Il manque encore avant la remise : {{conditions}}",
+    "solutionLater": "Vous l’écrivez au moment de remettre le travail.",
+    "evidenceBelow": "Ajoutez une image ou un document dans les fichiers du travail.",
+    "confirmPlace": "Confirmer ma position",
+    "measurePlace": "Mesurer ma position",
+    "measureAgain": "Mesurer à nouveau",
+    "placeOnce": "L’appareil mesure sa position une seule fois, quand vous appuyez sur le bouton. Il n’est pas suivi.",
+    "placeConfirmed": "Votre position est confirmée.",
+    "placeMeasured": "Mesuré, à environ {{accuracy}} m près. Le serveur vérifie la distance à l’envoi du formulaire.",
+    "measuredAt": "Mesuré le {{time}} : à {{distance}} m, précision de ±{{accuracy}} m",
+    "placeAccepted": "Un planificateur a accepté cette position.",
+    "haveRead": "Je l’ai lu",
+    "haveWatched": "Je l’ai regardé",
+    "openCamera": "Ouvrir la caméra",
+    "closeCamera": "Fermer la caméra",
+    "takePicture": "Prendre la photo",
+    "cameraPicture": "Ce que montre la caméra",
+    "sendPictureAgain": "Renvoyer la photo",
+    "device": {
+      "camera": {
+        "denied": "Le navigateur ne peut pas utiliser la caméra. Autorisez-la dans les réglages du navigateur et réessayez. Rien n’est enregistré.",
+        "missing": "Aucune caméra n’est utilisable ici. Rien n’est enregistré."
+      },
+      "microphone": {
+        "denied": "Le navigateur ne peut pas utiliser le microphone. Autorisez-le dans les réglages du navigateur et réessayez. Rien n’est enregistré.",
+        "missing": "Aucun microphone n’est utilisable ici. Rien n’est enregistré."
+      }
+    },
+    "fromGallery": "Ajouter une image de l’appareil",
+    "fromGalleryHelp": "Elle est ajoutée aux fichiers du travail, mais ne remplace pas une photo prise avec la caméra. Un planificateur peut vous dispenser de cette règle.",
+    "galleryNotProven": "L’image est ajoutée, mais rien ne prouve qu’elle est récente. Cette règle reste à remplir.",
+    "sourceNotProven": "La photo a été envoyée comme prise avec la caméra. L’application ne peut pas prouver son origine.",
+    "startRecording": "Démarrer l’enregistrement",
+    "stopRecording": "Arrêter et envoyer l’enregistrement",
+    "recording": "Le microphone enregistre. Il s’arrête après {{minutes}} minutes.",
+    "sendSoundAgain": "Renvoyer l’enregistrement",
+    "soundFile": "Ajouter un fichier audio",
+    "soundFileHelp": "MP3, M4A, OGG ou WAV",
+    "takeSignature": "Recueillir la signature",
+    "signedText": "J’ai signalé ce problème et j’ai vu le travail terminé : {{number}}, {{title}}",
+    "enterMeasurement": "Saisir la mesure",
+    "unitShown": "Unité affichée par l’instrument",
+    "unitShownHelp": "Choisissez l’unité affichée par l’instrument. La valeur n’est pas convertie.",
+    "decision": {
+      "accept": "Accepter la position",
+      "refuse": "Refuser la position",
+      "release": "Dispenser de cette règle"
+    },
+    "decisionHelp": {
+      "accept": "La position est considérée comme confirmée, même si la mesure n’était pas certaine.",
+      "refuse": "Le technicien doit mesurer à nouveau.",
+      "release": "Seule cette règle ne s’applique plus, et seulement pour ce travail."
+    },
+    "reasonHelp": "Il reste avec le travail.",
+    "releasedBecause": "Dispense, motif : {{reason}}",
+    "creationHelp": "Le serveur le vérifie avant de créer le travail.",
+    "checkedOnSend": "C’est vérifié à l’envoi du formulaire."
   }
 }

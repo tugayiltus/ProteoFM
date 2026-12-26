@@ -447,6 +447,7 @@
     "files": "Dateien",
     "history": "Verlauf",
     "changed": "Angaben geändert",
+    "centerSet": "Mittelpunkt festgelegt",
     "deactivated": "Deaktiviert",
     "activated": "Aktiviert",
     "closed": "Dieser Ort ist inaktiv. Sein Verlauf bleibt, aber neue Meldungen oder Arbeitsaufträge sind hier nicht möglich.",
@@ -952,7 +953,26 @@
     "inspection_original_in_use": "Eine bearbeitete Kopie dieses Fotos ist noch in der Prüfung. Entfernen Sie zuerst die Kopie.",
     "inspection_round_missed": "Niemand hat diesen Rundgang rechtzeitig begonnen. Starten Sie von Hand einen neuen.",
     "inspection_round_not_next": "Erledigen Sie die Kontrollpunkte der Reihe nach. Laden Sie den Rundgang neu.",
-    "inspection_wrong_status": "Diese Prüfung nimmt jetzt keine Änderungen an. Laden Sie sie neu."
+    "inspection_wrong_status": "Diese Prüfung nimmt jetzt keine Änderungen an. Laden Sie sie neu.",
+    "field_rule_conflicts": "Die Regeln widersprechen einer Kategorie. Ändern Sie zuerst die markierten Bedingungen oder die Kategorie.",
+    "field_rule_document_required": "Lesen Sie zuerst das Dokument und bestätigen Sie es.",
+    "field_rule_evidence_required": "Fügen Sie zuerst eine Datei als Nachweis hinzu.",
+    "field_rule_has_faults": "Die Regeln haben noch Fehler. Korrigieren Sie zuerst den Entwurf.",
+    "field_rule_live_picture_required": "Nehmen Sie zuerst ein Bild mit der Kamera auf. Eine Datei aus der Galerie zählt nicht.",
+    "field_rule_measurement_required": "Geben Sie zuerst die Abschlussmessung ein.",
+    "field_rule_own_exception": "Darüber muss jemand anderes entscheiden. Es geht um Ihre eigene Arbeit.",
+    "field_rule_place_no_center": "Dieser Ort hat noch keinen Mittelpunkt. Bitten Sie eine Leitung, ihn festzulegen.",
+    "field_rule_place_outside": "Sie sind für diese Arbeit zu weit entfernt.",
+    "field_rule_place_required": "Bestätigen Sie zuerst Ihren Standort.",
+    "field_rule_place_uncertain": "Ihr Standort ist nicht sicher. Messen Sie erneut oder bitten Sie um eine Prüfung.",
+    "field_rule_position_time": "Der gemessene Standort ist zu alt oder seine Zeit ist falsch. Messen Sie erneut.",
+    "field_rule_signature_required": "Holen Sie zuerst die Unterschrift der meldenden Person ein.",
+    "field_rule_solution_too_short": "Beschreiben Sie die Lösung genauer.",
+    "field_rule_sound_required": "Fügen Sie zuerst eine Tonaufnahme hinzu.",
+    "field_rule_unit_not_confirmed": "Bestätigen Sie die verlangte Einheit.",
+    "field_rule_video_required": "Sehen Sie zuerst das Video an und erklären Sie es.",
+    "field_rule_wrong_group": "Ihr Team oder Ihre Abteilung darf diese Arbeit nicht ausführen.",
+    "field_rule_wrong_person": "Dafür ist eine andere Person berechtigt."
   },
   "assets": {
     "title": "Anlagen",
@@ -1029,6 +1049,7 @@
     "created": "Angelegt",
     "updated": "Karte geändert",
     "statusChanged": "Zustand geändert",
+    "centerSet": "Mittelpunkt festgelegt",
     "deactivated": "Außer Betrieb genommen",
     "files": "Dateien",
     "fileAdded": "Datei hinzugefügt",
@@ -1443,7 +1464,8 @@
     "toServices": "Zurück zu den Services",
     "onlyServices": "Für alles, was Sie hier melden oder anfordern können, gibt es einen eigenen Service. Gehen Sie zurück und wählen Sie einen aus.",
     "maybeSent": "Ihre erste Meldung kann angekommen sein, obwohl keine Antwort kam. Sehen Sie zuerst bei Ihren Meldungen nach. Steht sie dort, entsteht durch erneutes Senden eine zweite.",
-    "sendChanged": "Geänderte Meldung senden"
+    "sendChanged": "Geänderte Meldung senden",
+    "alreadySent": "Diese Meldung wurde bereits gesendet. Sie finden sie in Ihren Meldungen."
   },
   "approvals": {
     "title": "Freigaben",
@@ -1582,6 +1604,11 @@
     "recurred": "Durch eine Wiederholung entstanden",
     "planned": "Durch einen Wartungsplan entstanden",
     "rescheduled": "Zieltermin mit dem Wartungsplan verschoben",
+    "conditionRecorded": "Bedingung nachgewiesen",
+    "placeChecked": "Standort verglichen",
+    "placeReviewed": "Unsicherer Standort geprüft",
+    "conditionReleased": "Ausnahme für eine Bedingung",
+    "thresholdExceeded": "Messwert außerhalb der Grenzen",
     "closed": "Arbeit abgeschlossen",
     "returned": "Arbeit zurückgegeben",
     "reopened": "Arbeit wieder geöffnet",
@@ -1607,7 +1634,9 @@
     "countedBy": "Weitere Filter",
     "stepApproved": "Genehmigungsschritt genehmigt",
     "stepPassedOn": "Genehmigungsschritt weitergegeben",
-    "stepEscalated": "Genehmigungsschritt dauerte zu lange"
+    "stepEscalated": "Genehmigungsschritt dauerte zu lange",
+    "fieldRulesChanged": "Regeln vor Ort geändert",
+    "alreadySent": "Dieser Arbeitsauftrag wurde bereits angelegt. Sie finden ihn in der Liste der Arbeitsaufträge."
   },
   "fieldWork": {
     "title": "Meine Arbeiten",
@@ -3195,5 +3224,216 @@
       "Team": "Ohne Team",
       "Program": "Ohne Programm"
     }
+  },
+  "fieldRules": {
+    "title": "Regeln vor Ort",
+    "titleOf": "Regeln vor Ort: {{type}}",
+    "stage": {
+      "Create": "Neue Arbeit",
+      "Start": "Beginn",
+      "Step": "Jeder Schritt",
+      "HandIn": "Abgabe"
+    },
+    "stageHelp": {
+      "Create": "Was jemand braucht, um eine Arbeit dieser Art anzulegen.",
+      "Start": "Was da sein muss, bevor die Arbeit beginnen kann.",
+      "Step": "Was für jeden Schritt des Verfahrens da sein muss. Das wirkt nur mit einer Inspektion: Arbeit ohne Inspektion fragt nie danach.",
+      "HandIn": "Was da sein muss, bevor die fertige Arbeit abgegeben werden kann."
+    },
+    "kind": {
+      "AllowedGroups": "Erlaubte Teams und Abteilungen",
+      "AuthorizedPerson": "Eine berechtigte Person",
+      "Place": "Anwesenheit am Ort",
+      "LivePicture": "Bild mit der Kamera",
+      "Evidence": "Datei als Nachweis",
+      "DocumentRead": "Dokument gelesen",
+      "VideoWatched": "Video angesehen",
+      "SoundRecording": "Tonaufnahme",
+      "ReporterSignature": "Unterschrift der meldenden Person",
+      "FinalMeasurement": "Abschlussmessung",
+      "SolutionNote": "Beschreibung der Lösung"
+    },
+    "help": {
+      "LivePicture": "Das Bild wird in der App aufgenommen. Eine Datei aus der Galerie zählt nicht. Der Server kann nicht beweisen, dass das Bild neu ist, und die Arbeit sagt das.",
+      "Evidence": "Jedes Bild oder Dokument zählt, das zur Arbeit hinzugefügt wird.",
+      "SoundRecording": "Eine Aufnahme in der App zählt, und eine Tondatei auch.",
+      "ReporterSignature": "Die Person, die das Problem gemeldet hat, unterschreibt auf dem Gerät vor Ort."
+    },
+    "field": {
+      "teamIds": "Teams",
+      "departmentIds": "Abteilungen",
+      "memberId": "Person",
+      "target": "Gemessen ab",
+      "radiusMeters": "Umkreis",
+      "keepDays": "Tage, die der Standort gespeichert bleibt",
+      "subject": "Name",
+      "quantity": "Messgröße",
+      "unit": "Einheit",
+      "least": "Kleinster normaler Wert",
+      "most": "Größter normaler Wert",
+      "leastCharacters": "Mindestzahl der Zeichen"
+    },
+    "target": {
+      "Facility": "Mittelpunkt des Standorts",
+      "Asset": "Das Objekt"
+    },
+    "quantity": {
+      "Pressure": "Druck",
+      "Temperature": "Temperatur",
+      "Acidity": "Säuregrad"
+    },
+    "unit": {
+      "Bar": "bar",
+      "Kilopascal": "kPa",
+      "Megapascal": "MPa",
+      "PoundPerSquareInch": "psi",
+      "Celsius": "°C",
+      "Fahrenheit": "°F",
+      "Kelvin": "K",
+      "Ph": "pH"
+    },
+    "within": {
+      "Facility": "Höchstens {{radius}} m vom Mittelpunkt des Standorts",
+      "Asset": "Höchstens {{radius}} m vom Objekt entfernt"
+    },
+    "atLeastCharacters": "Mindestens {{characters}} Zeichen",
+    "measuredIn": "{{quantity}} in {{unit}}",
+    "from": "ab {{value}}",
+    "upTo": "bis {{value}}",
+    "keptFor_one": "Der Standort bleibt {{count}} Tag gespeichert.",
+    "keptFor_other": "Der Standort bleibt {{count}} Tage gespeichert.",
+    "find": "Nach Namen suchen",
+    "nothingFound": "Nichts hat diesen Namen.",
+    "groupsHelp": "Wer zu einem dieser Teams oder zu einer dieser Abteilungen gehört, darf es tun.",
+    "unknownPerson": "Eine Person, die nicht mehr aktiv ist",
+    "unknownGroup": "Unbekannt",
+    "targetHelp": "Der Mittelpunkt wird auf der Seite des Standorts oder des Objekts festgelegt. Ohne Mittelpunkt kann niemand den Ort bestätigen.",
+    "radiusHelp": "Ein Gerät kennt seinen Ort oft nur auf 20 m genau oder schlechter. Nahe an der Grenze ist das Ergebnis unsicher.",
+    "keepHelp": "Nach diesen Tagen werden Entfernung und Genauigkeit gelöscht. Das Ergebnis bleibt.",
+    "measuredThing": "Was gemessen wird",
+    "limitsHelp": "Ein Wert außerhalb dieser Grenzen wird gespeichert und merkt die Arbeit für eine Folgearbeit vor. Er verhindert die Abgabe nicht.",
+    "subjectOf": {
+      "DocumentRead": "Zu lesendes Dokument",
+      "VideoWatched": "Anzusehendes Video"
+    },
+    "subjectHelp": "Der Name, wie ihn alle kennen. Er steht über der Bestätigung.",
+    "add": "Bedingung hinzufügen",
+    "addTo": "Bedingung hinzufügen: {{stage}}",
+    "condition": "Bedingung",
+    "empty": "Es wird nichts verlangt.",
+    "conflictsTitle": "Veröffentlichte Regeln vor Ort passen nicht mehr",
+    "conflictsHelp": "Nach der Veröffentlichung hat sich etwas geändert. Sie gelten weiter für neue Arbeiten, bis jemand sie korrigiert.",
+    "contradicts": "Diese Kategorien verlangen eine andere Art von Foto: {{categories}}",
+    "targetGone": "Ein Team, eine Abteilung oder eine Person darin ist nicht mehr aktiv.",
+    "version": "Version {{number}}",
+    "showVersion": "Version {{number}} anzeigen",
+    "versions": "Veröffentlichte Versionen",
+    "versionsHelp": "Eine Arbeit behält die Version, mit der sie angelegt wurde.",
+    "noVersions": "Noch ist nichts veröffentlicht.",
+    "fault": {
+      "DuplicateId": "Diese Bedingung ist doppelt da. Entfernen Sie eine.",
+      "Twice": "Diese Stufe verlangt bereits dasselbe.",
+      "WrongStage": "Das kann in dieser Stufe nicht verlangt werden.",
+      "MissingField": "Etwas fehlt. Öffnen Sie die Bedingung und ergänzen Sie sie.",
+      "UnusedField": "Diese Bedingung hat einen Wert, den sie nicht verwendet. Entfernen Sie sie und fügen Sie sie neu hinzu.",
+      "WrongValue": "Ein Wert ist nicht möglich. Öffnen Sie die Bedingung und korrigieren Sie sie.",
+      "UnknownTarget": "Ein Team, eine Abteilung oder die Person ist nicht mehr aktiv. Wählen Sie neu.",
+      "CategoryConflict": "Die Kategorie {{category}} nimmt für dieselbe Abgabe jedes Foto an. Ändern Sie die Kategorie oder entfernen Sie diese Bedingung."
+    },
+    "fieldFault": {
+      "MissingField": "Es fehlt: {{field}}",
+      "WrongValue": "Nicht möglich: {{field}}"
+    },
+    "faults_one": "{{count}} Fehler muss korrigiert werden, bevor die Regeln veröffentlicht werden können.",
+    "faults_other": "{{count}} Fehler müssen korrigiert werden, bevor die Regeln veröffentlicht werden können.",
+    "neverPublished": "Entwurf. Bis diese Regeln veröffentlicht sind, wird nichts verlangt.",
+    "isPublished": "Version {{number}} gilt für neue Arbeiten.",
+    "isChanged": "Der Entwurf hat Änderungen. Für neue Arbeiten gilt weiter die Version {{number}}.",
+    "published": "Die Regeln sind veröffentlicht. Sie gelten für Arbeiten, die ab jetzt angelegt werden.",
+    "publish": "Regeln veröffentlichen",
+    "removeTitle": "{{name}} entfernen?",
+    "removeQuestion": "Der Entwurf verlangt das nicht mehr. Veröffentlichte Versionen bleiben, wie sie sind.",
+    "center": "Mittelpunkt für Regeln vor Ort",
+    "centerHelp": {
+      "Facility": "Regeln über den Ort messen die Entfernung von hier. Der Umkreis steht in den Regeln der Arbeitsart.",
+      "Asset": "Regeln, die das Objekt verlangen, messen die Entfernung von hier. Der Umkreis steht in den Regeln der Arbeitsart."
+    },
+    "centerAt": "Breite {{latitude}}, Länge {{longitude}}",
+    "noCenter": "Es ist kein Mittelpunkt festgelegt. Arbeiten mit einer Regel über diesen Ort kommen nicht weiter.",
+    "setCenter": "Mittelpunkt festlegen",
+    "latitude": "Breite",
+    "longitude": "Länge",
+    "useMyPosition": "Meinen Standort verwenden",
+    "measuredHere": "Das Gerät hat diesen Ort auf {{accuracy}} m genau gemessen.",
+    "position": {
+      "unsupported": "Dieses Gerät kann seinen Ort nicht messen.",
+      "denied": "Der Browser darf den Standort nicht verwenden. Erlauben Sie es in den Einstellungen des Browsers und messen Sie erneut. Nichts ist bestätigt.",
+      "timeout": "Das Gerät hat zu lange gebraucht, um seinen Ort zu finden. Gehen Sie ans Fenster oder nach draußen und messen Sie erneut.",
+      "unavailable": "Das Gerät konnte seinen Ort nicht finden. Messen Sie erneut."
+    },
+    "conditionsFor": "Regeln: {{stage}}",
+    "state": {
+      "open": "Noch offen",
+      "met": "Erfüllt",
+      "uncertain": "Nicht sicher",
+      "released": "Erlassen"
+    },
+    "stillOpen": "Vor der Abgabe fehlt noch: {{conditions}}",
+    "solutionLater": "Sie schreiben sie, wenn Sie die Arbeit abgeben.",
+    "evidenceBelow": "Fügen Sie bei den Dateien der Arbeit ein Bild oder ein Dokument hinzu.",
+    "confirmPlace": "Meinen Standort bestätigen",
+    "measurePlace": "Meinen Standort messen",
+    "measureAgain": "Erneut messen",
+    "placeOnce": "Das Gerät misst seinen Standort einmal, wenn Sie die Schaltfläche drücken. Es wird nicht verfolgt.",
+    "placeConfirmed": "Ihr Standort ist bestätigt.",
+    "placeMeasured": "Gemessen, auf etwa {{accuracy}} m genau. Der Server prüft die Entfernung, wenn Sie das Formular senden.",
+    "measuredAt": "Gemessen am {{time}}: {{distance}} m entfernt, auf ±{{accuracy}} m genau",
+    "placeAccepted": "Eine planende Person hat diesen Standort anerkannt.",
+    "haveRead": "Ich habe es gelesen",
+    "haveWatched": "Ich habe es angesehen",
+    "openCamera": "Kamera öffnen",
+    "closeCamera": "Kamera schließen",
+    "takePicture": "Bild aufnehmen",
+    "cameraPicture": "Was die Kamera zeigt",
+    "sendPictureAgain": "Bild erneut senden",
+    "device": {
+      "camera": {
+        "denied": "Der Browser darf die Kamera nicht verwenden. Erlauben Sie es in den Einstellungen des Browsers und versuchen Sie es erneut. Nichts wurde festgehalten.",
+        "missing": "Hier kann keine Kamera verwendet werden. Nichts wurde festgehalten."
+      },
+      "microphone": {
+        "denied": "Der Browser darf das Mikrofon nicht verwenden. Erlauben Sie es in den Einstellungen des Browsers und versuchen Sie es erneut. Nichts wurde festgehalten.",
+        "missing": "Hier kann kein Mikrofon verwendet werden. Nichts wurde festgehalten."
+      }
+    },
+    "fromGallery": "Bild vom Gerät hinzufügen",
+    "fromGalleryHelp": "Es kommt zu den Dateien der Arbeit, ersetzt aber kein Bild mit der Kamera. Eine planende Person kann Ihnen diese Regel erlassen.",
+    "galleryNotProven": "Das Bild ist hinzugefügt, aber nichts beweist, dass es neu ist. Diese Regel ist weiter offen.",
+    "sourceNotProven": "Das Bild wurde als Aufnahme der Kamera gesendet. Die App kann nicht beweisen, woher es kommt.",
+    "startRecording": "Aufnahme starten",
+    "stopRecording": "Aufnahme beenden und senden",
+    "recording": "Das Mikrofon nimmt auf. Es stoppt nach {{minutes}} Minuten.",
+    "sendSoundAgain": "Aufnahme erneut senden",
+    "soundFile": "Tondatei hinzufügen",
+    "soundFileHelp": "MP3, M4A, OGG oder WAV",
+    "takeSignature": "Unterschrift einholen",
+    "signedText": "Ich habe dieses Problem gemeldet und die fertige Arbeit gesehen: {{number}}, {{title}}",
+    "enterMeasurement": "Messwert eingeben",
+    "unitShown": "Einheit auf dem Messgerät",
+    "unitShownHelp": "Wählen Sie die Einheit, die das Messgerät zeigt. Der Wert wird nicht umgerechnet.",
+    "decision": {
+      "accept": "Standort anerkennen",
+      "refuse": "Standort ablehnen",
+      "release": "Diese Regel erlassen"
+    },
+    "decisionHelp": {
+      "accept": "Der Standort gilt als bestätigt, obwohl die Messung nicht sicher war.",
+      "refuse": "Der Techniker muss erneut messen.",
+      "release": "Nur diese Regel gilt nicht mehr, und nur für diese Arbeit."
+    },
+    "reasonHelp": "Er bleibt bei der Arbeit.",
+    "releasedBecause": "Erlassen, weil: {{reason}}",
+    "creationHelp": "Der Server prüft das, bevor er die Arbeit anlegt.",
+    "checkedOnSend": "Es wird geprüft, wenn Sie das Formular senden."
   }
 }
