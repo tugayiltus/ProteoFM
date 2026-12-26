@@ -13,7 +13,7 @@ export function ProcedureBadge({ procedure }: { procedure: ProcedureItem }) {
 }
 
 /** Where a procedure is meant to be used. It tells two procedures with the same title apart. */
-export function Sector({ procedure: { sector, subSector } }: { procedure: ProcedureItem }) {
+export function Sector({ procedure: { sector, subSector } }: { procedure: Pick<ProcedureItem, 'sector' | 'subSector'> }) {
   const { t } = useTranslation();
   return (
     <VStack gap={0}>

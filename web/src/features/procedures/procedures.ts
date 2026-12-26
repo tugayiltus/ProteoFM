@@ -132,15 +132,26 @@ export function useRefreshProcedures() {
   return () => client.invalidateQueries({ queryKey: procedures(orgId) });
 }
 
+/** What is tried out: the draft of a procedure, one of its versions, or a version of a ready form. */
+export type Tried = { id: string; number: number | null } | { readyForm: string; version: number };
+
 /** The evaluation of the server for some answers. Nothing is stored by it. */
-export function useEvaluation(id: string, number: number | null, answers: Schemas['ProcedureAnswer'][]) {
+export function useEvaluation(tried: Tried, answers: Schemas['ProcedureAnswer'][]) {
   const orgId = useOrgId();
   const body = { answers };
-  return useQuery({
-    queryKey: [...procedures(orgId), id, 'evaluation', number, answers],
-    queryFn: ({ signal }) => unwrap(number === null
+  const evaluate = (signal: AbortSignal) => {
+    if ('readyForm' in tried) {
+      return api.POST('/api/v1/orgs/{orgId}/procedure-gallery/{code}/preview', { params: { path: { orgId, code: tried.readyForm } }, body, signal });
+    }
+
+    const { id, number } = tried;
+    return number === null
       ? api.POST('/api/v1/orgs/{orgId}/procedures/{id}/draft/preview', { params: { path: { orgId, id } }, body, signal })
-      : api.POST('/api/v1/orgs/{orgId}/procedures/{id}/versions/{number}/preview', { params: { path: { orgId, id, number } }, body, signal })),
+      : api.POST('/api/v1/orgs/{orgId}/procedures/{id}/versions/{number}/preview', { params: { path: { orgId, id, number } }, body, signal });
+  };
+  return useQuery({
+    queryKey: [...procedures(orgId), 'evaluation', tried, answers],
+    queryFn: ({ signal }) => unwrap(evaluate(signal)),
     placeholderData: keepPreviousData,
   });
 }

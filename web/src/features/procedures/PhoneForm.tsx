@@ -14,20 +14,20 @@ import { StepContents } from './StepContents';
 import { stepsOf, withAnswer, type Answers } from './answers';
 import { hasContents, type Definition } from './definition';
 import type { FileItem } from './procedureFiles';
-import { useEvaluation } from './procedures';
+import { useEvaluation, type Tried } from './procedures';
 
 /** The width of a common phone, in pixels. */
 const PHONE_WIDTH = 390;
 
-interface Props { id: string; number: number | null; title: string; definition: Definition; files: FileItem[]; onRestart: () => void }
+interface Props { tried: Tried; title: string; definition: Definition; files: FileItem[]; onRestart: () => void }
 
 /** The form in one narrow column, as somebody fills it in on site. The server evaluates every answer, and nothing is stored. */
-export function PhoneForm({ id, number, title, definition, files, onRestart }: Props) {
+export function PhoneForm({ tried, title, definition, files, onRestart }: Props) {
   const { t } = useTranslation();
   const [answers, setAnswers] = useState<Answers>({});
   const [entries, setEntries] = useState<Readonly<Record<string, Entry>>>({});
   const [isChecked, setIsChecked] = useState(false);
-  const { data, error, isPlaceholderData } = useEvaluation(id, number, Object.values(useDebounced(answers)));
+  const { data, error, isPlaceholderData } = useEvaluation(tried, Object.values(useDebounced(answers)));
   const states = new Map(data?.fields.map((state) => [state.fieldId, state]));
   const open = data?.fields.filter(({ isVisible, fault }) => isVisible && fault).length ?? 0;
   return (
