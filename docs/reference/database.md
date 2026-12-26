@@ -204,6 +204,8 @@ erDiagram
   org_work_orders ||--o{ org_request_routes : ""
   platform_tenants ||--o{ org_request_routing_rule_versions : ""
   platform_tenants ||--o{ org_request_routings : ""
+  org_departments ||--o{ org_service_calls : ""
+  org_work_orders ||--o{ org_service_calls : ""
   org_bookings ||--o{ org_shift_handovers : ""
   identity_memberships ||--o{ org_shift_handovers : ""
   org_work_orders ||--o{ org_shift_handovers : ""
@@ -227,6 +229,8 @@ erDiagram
   platform_tenants ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
+  org_visits ||--o{ org_visit_positions : ""
+  org_bookings ||--o{ org_visits : ""
   platform_tenants ||--o{ org_work_calendars : ""
   platform_tenants ||--o{ org_work_order_comments : ""
   org_work_orders ||--o{ org_work_order_comments : ""
@@ -2208,6 +2212,32 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.service_calls
+
+Who reported a piece of work, and how. Each call leads to one work order.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `channel` | character varying(50) | no | How the call came in. `Department` means that another department asked, and then the department is named. |
+| `document_number` | character varying(50) | yes | The number that the caller gave, for example of an order or a letter. |
+| `caller_name` | character varying(200) | no |  |
+| `caller_phone` | character varying(16) | yes | Personal data. Only the opened call shows it. It stands in no list, report, export, event or history. |
+| `department_id` | uuid | yes |  |
+| `place_note` | character varying(1000) | yes |  |
+| `latitude` | double precision | yes | The place of the fault as the call centre entered it. It never comes from a device. |
+| `longitude` | double precision | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.shift_handovers
 
 Work that went from one shift to another, with the person before and after.
@@ -2432,6 +2462,48 @@ API: read, add, change, delete. Worker: nothing.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.visit_positions
+
+Where a person was when they arrived or finished, if they allowed it. One row for each action, and no row without consent.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `visit_id` (key) | uuid | no |  |
+| `step` (key) | character varying(50) | no |  |
+| `latitude` | double precision | no |  |
+| `longitude` | double precision | no |  |
+| `accuracy_meters` | double precision | yes |  |
+| `measured_at` | timestamp with time zone | no | When the device measured the position. The age that people see is counted from here. |
+
+`tenant_id, visit_id` refers to `org.visits`.
+
+## org.visits
+
+The visit of a person for a piece of work. The booking holds the person, the work and the planned time.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `booking_id` | uuid | no |  |
+| `arrived_at` | timestamp with time zone | yes |  |
+| `finished_at` | timestamp with time zone | yes | The end of the visit. It says nothing about the work, which keeps its own state and review. |
+| `note` | character varying(2000) | yes |  |
+| `closed_at` | timestamp with time zone | yes | When somebody else ended the visit. The time when the person left is not known, and finished_at stays empty. |
+| `closed_by` | uuid | yes |  |
+| `closing` | character varying(50) | yes |  |
+| `close_reason` | character varying(1000) | yes | The words of the planner. Empty when the person lost access to the work. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, booking_id` refers to `org.bookings`.
 
 ## org.work_calendars
 
