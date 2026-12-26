@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Connections;
+
 namespace ProteoFM.Images;
 
 /// <summary>
@@ -8,8 +10,12 @@ public static class ImagesHost
     // A broken image could take over this process. What it does not have cannot be taken.
     private static readonly string[] ForeignSettings = ["Database", "DataProtection", "Mail", "Storage"];
 
+    /// <param name="args">Only where to listen. Everything else is fixed.</param>
+    /// <param name="decoder">How an image is decoded. Nothing means as in an installation.</param>
+    /// <param name="lifetime">What ends the service. Nothing means the usual signals.</param>
     /// <exception cref="InvalidOperationException">The process was given access to something it must not reach.</exception>
-    public static WebApplication Build(string[] args)
+    public static WebApplication Build(
+        string[] args, DecoderSettings? decoder = null, IHostLifetime? lifetime = null)
     {
         var builder = WebApplication.CreateSlimBuilder(args);
         if (ForeignSettings.FirstOrDefault(name => builder.Configuration.GetSection(name).Exists()) is { } foreign)
@@ -23,7 +29,12 @@ public static class ImagesHost
             kestrel.AddServerHeader = false;
             kestrel.Limits.MaxRequestBodySize = ImageProtocol.LargestUpload;
         });
-        builder.Services.AddSingleton(DecoderSettings.Default).AddSingleton<ImageDecoder>();
+        builder.Services.AddSingleton<IMemoryPoolFactory<byte>, ClearedMemory>()
+            .AddSingleton(decoder ?? DecoderSettings.Default).AddSingleton<ImageDecoder>();
+        if (lifetime is not null)
+        {
+            builder.Services.AddSingleton(lifetime);
+        }
 
         var app = builder.Build();
         app.MapPost(ImageProtocol.Path + "{task}", PrepareAsync);
@@ -34,26 +45,44 @@ public static class ImagesHost
         return app;
     }
 
-    private static async Task<IResult> PrepareAsync(
-        string task, HttpRequest request, ImageDecoder decoder, CancellationToken cancellationToken)
+    private static async Task PrepareAsync(string task, HttpContext context, ImageDecoder decoder)
     {
+        var response = context.Response;
         if (!ImageProtocol.Tasks.Values.Contains(task))
         {
-            return Results.NotFound();
+            response.StatusCode = StatusCodes.Status404NotFound;
+            return;
         }
 
-        var result = await decoder.RunAsync(task, request.Body, cancellationToken);
-        return result.State switch
+        var result = await decoder.RunAsync(task, context.Request.Body, context.RequestAborted);
+        try
         {
-            DecodingState.Done => Results.Bytes(result.Answer),
-            DecodingState.WrongType => Refuse(ImageProtocol.WrongType),
-            DecodingState.TooManyPixels => Refuse(ImageProtocol.TooManyPixels),
-            DecodingState.TooLarge => Refuse(ImageProtocol.TooLarge),
-            DecodingState.Busy => Refuse(ImageProtocol.Busy, StatusCodes.Status503ServiceUnavailable),
-            _ => Results.StatusCode(StatusCodes.Status500InternalServerError),
-        };
+            await (result.State switch
+            {
+                DecodingState.Done => SendAsync(response, result.Answer),
+                DecodingState.WrongType => RefuseAsync(response, ImageProtocol.WrongType),
+                DecodingState.TooManyPixels => RefuseAsync(response, ImageProtocol.TooManyPixels),
+                DecodingState.TooLarge => RefuseAsync(response, ImageProtocol.TooLarge),
+                DecodingState.Busy => RefuseAsync(response, ImageProtocol.Busy, StatusCodes.Status503ServiceUnavailable),
+                _ => RefuseAsync(response, ImageProtocol.Failed, StatusCodes.Status500InternalServerError),
+            });
+        }
+        finally
+        {
+            result.Answer.Span.Clear();
+        }
     }
 
-    private static IResult Refuse(string reason, int status = StatusCodes.Status422UnprocessableEntity) =>
-        Results.Text(reason, statusCode: status);
+    private static async Task SendAsync(HttpResponse response, Memory<byte> answer)
+    {
+        response.ContentLength = answer.Length;
+        await response.Body.WriteAsync(answer, response.HttpContext.RequestAborted);
+    }
+
+    private static Task RefuseAsync(
+        HttpResponse response, string reason, int status = StatusCodes.Status422UnprocessableEntity)
+    {
+        response.StatusCode = status;
+        return response.WriteAsync(reason, response.HttpContext.RequestAborted);
+    }
 }

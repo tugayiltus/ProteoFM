@@ -86,20 +86,19 @@ public sealed class FileService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(upload);
-        await access.ExecuteAsync(
-            active, Permission.CreateRequests,
-            (_, token) => context.FindForPhotoAsync(active.UserId, requestId, token), cancellationToken);
+        await access.ExecuteAsync(active, Permission.CreateRequests, async (_, token) =>
+        {
+            await context.FindForPhotoAsync(active.UserId, requestId, token);
+            await RequireRoomForPhotoAsync(requestId, key, token);
+            return true;
+        }, cancellationToken);
         return await StoreAsync(active, FilePurpose.Request, requestId, upload, (file, token) => access.ExecuteAsync(
             active, Permission.CreateRequests, async (_, inner) =>
             {
                 await idempotency.EnterAsync(key, inner);
                 await context.LockWorkOrderAsync(requestId, inner);
                 await context.FindForPhotoAsync(active.UserId, requestId, inner);
-                if (await context.Files.CountAsync(row => row.WorkOrderId == requestId, inner) >= MostRequestPhotos)
-                {
-                    throw new RejectedException(RejectionKind.Conflict, "request.too_many_photos");
-                }
-
+                await RequireRoomForPhotoAsync(requestId, key, inner);
                 context.Add(file);
                 events.Audit(
                     "request.photo_added", WorkOrder.Subject, requestId, active.UserId, new { fileId = file.Id });
@@ -131,20 +130,19 @@ public sealed class FileService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(upload);
-        await access.ExecuteForMemberAsync(
-            active, (grants, token) => FindForFileAsync(active, grants, workOrderId, token), cancellationToken);
+        await access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            await FindForFileAsync(active, grants, workOrderId, token);
+            await RequireRoomForWorkFileAsync(workOrderId, key, token);
+            return true;
+        }, cancellationToken);
         return await StoreAsync(active, FilePurpose.Work, workOrderId, upload, (file, token) =>
             access.ExecuteForMemberAsync(active, async (grants, inner) =>
             {
                 await idempotency.EnterAsync(key, inner);
                 await context.LockWorkOrderAsync(workOrderId, inner);
                 await FindForFileAsync(active, grants, workOrderId, inner);
-                if (await context.Files.CountAsync(
-                    row => row.WorkOrderId == workOrderId && row.Purpose == FilePurpose.Work, inner) >= MostWorkFiles)
-                {
-                    throw new RejectedException(RejectionKind.Conflict, "work_order.too_many_files");
-                }
-
+                await RequireRoomForWorkFileAsync(workOrderId, key, inner);
                 context.Add(file);
                 events.Audit(
                     "work_order.file_added", WorkOrder.Subject, workOrderId, active.UserId, new { fileId = file.Id });
@@ -257,6 +255,29 @@ public sealed class FileService(
 
     private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
 
+    /// <summary>Runs before the image is decoded, and again under the lock of the request.</summary>
+    private async Task RequireRoomForPhotoAsync(Guid requestId, WriteKey? key, CancellationToken cancellationToken)
+    {
+        if (await context.Files.CountAsync(row => row.WorkOrderId == requestId, cancellationToken) >= MostRequestPhotos)
+        {
+            // Whoever repeats the upload of the last photo hears that it is there, and not that there is no room.
+            await idempotency.EnterAsync(key, cancellationToken);
+            throw new RejectedException(RejectionKind.Conflict, "request.too_many_photos");
+        }
+    }
+
+    /// <summary>Runs before the image is decoded, and again under the lock of the work.</summary>
+    private async Task RequireRoomForWorkFileAsync(
+        Guid workOrderId, WriteKey? key, CancellationToken cancellationToken)
+    {
+        if (await context.Files.CountAsync(
+            row => row.WorkOrderId == workOrderId && row.Purpose == FilePurpose.Work, cancellationToken) >= MostWorkFiles)
+        {
+            await idempotency.EnterAsync(key, cancellationToken);
+            throw new RejectedException(RejectionKind.Conflict, "work_order.too_many_files");
+        }
+    }
+
     private static string CheckName(string? name, string contentType)
     {
         var errors = new Dictionary<string, string[]>();
@@ -310,7 +331,7 @@ public sealed class FileService(
         byte[]? thumbnail = null;
         if (contentType != Pdf)
         {
-            (content, thumbnail) = await images.PrepareAsync(content, contentType, cancellationToken);
+            (content, thumbnail) = await images.PrepareAsync(active.TenantId, content, contentType, cancellationToken);
         }
         else if (!content.AsSpan().StartsWith(PdfStart))
         {
@@ -328,6 +349,7 @@ public sealed class FileService(
             Name = name,
             ContentType = contentType,
             Size = content.Length,
+            PreviewSize = thumbnail?.Length,
             CreatedBy = active.UserId,
             CreatedAt = now,
             ScanState = FileScanState.Waiting,

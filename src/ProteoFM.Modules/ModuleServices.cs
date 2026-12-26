@@ -110,6 +110,7 @@ public static class ModuleServices
     {
         services.AddOptions<ImageServiceOptions>().BindConfiguration(ImageServiceOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<ImageTurns>();
         services.AddHttpClient<ImageServiceClient>((provider, client) =>
             {
                 var options = provider.GetRequiredService<IOptions<ImageServiceOptions>>().Value;

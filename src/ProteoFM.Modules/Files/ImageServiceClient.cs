@@ -13,15 +13,21 @@ public sealed record PreparedImage(byte[] Content, byte[] Thumbnail);
 /// Lets the image service decode an image and encode it again. A broken image can take that service over, so its answer
 /// is checked like the upload of a stranger. Nothing here decodes an image, also not when the service is away.
 /// </summary>
-public sealed partial class ImageServiceClient(HttpClient http, ILogger<ImageServiceClient> logger)
+public sealed partial class ImageServiceClient(
+    HttpClient http, ImageTurns turns, ILogger<ImageServiceClient> logger)
 {
+    /// <param name="tenantId">Whose turn it is. The service does not get it.</param>
+    /// <param name="content">The image as it was sent.</param>
+    /// <param name="contentType">What the sender says that it is.</param>
+    /// <param name="cancellationToken">Ends the work.</param>
     /// <exception cref="RejectedException">The image was refused, or the service cannot be used.</exception>
     public async Task<PreparedImage> PrepareAsync(
-        byte[] content, string contentType, CancellationToken cancellationToken)
+        Guid tenantId, byte[] content, string contentType, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(contentType);
         var address = new Uri(ImageProtocol.Path + ImageProtocol.Tasks[contentType], UriKind.Relative);
+        using var turn = turns.Take(tenantId);
         try
         {
             using var body = new ByteArrayContent(content);

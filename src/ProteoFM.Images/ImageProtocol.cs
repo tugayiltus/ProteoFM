@@ -12,6 +12,7 @@ internal static class ImageProtocol
     public const string TooManyPixels = "dimensions";
     public const string TooLarge = "size";
     public const string Busy = "busy";
+    public const string Failed = "failed";
 
     public const string PreviewType = "image/webp";
     public const int LongestPreviewSide = 480;

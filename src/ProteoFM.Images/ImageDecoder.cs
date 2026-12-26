@@ -18,8 +18,10 @@ public enum DecodingState
 }
 
 /// <param name="State">Only <see cref="DecodingState.Done"/> has an answer.</param>
-/// <param name="Answer">The new images, in the form of <see cref="ImageProtocol"/>. What the child wrote, unchecked.</param>
-public sealed record DecodingResult(DecodingState State, ReadOnlyMemory<byte> Answer = default);
+/// <param name="Answer">
+/// The new images, in the form of <see cref="ImageProtocol"/>. What the child wrote, unchecked. Whoever sends it clears it.
+/// </param>
+public sealed record DecodingResult(DecodingState State, Memory<byte> Answer = default);
 
 /// <summary>
 /// Decodes each image in a process of its own. The decoder is native code that reads untrusted bytes: when it crashes,
@@ -38,6 +40,9 @@ public sealed partial class ImageDecoder(DecoderSettings settings, ILogger<Image
 
     private readonly SemaphoreSlim turn = new(1);
 
+    // Something of an earlier image is still running and could disturb or read the next one.
+    private volatile bool isClosed;
+
     /// <summary>Reads the image only when its turn has come, so that waiting images take no memory here.</summary>
     public async Task<DecodingResult> RunAsync(string task, Stream image, CancellationToken cancellationToken)
     {
@@ -50,10 +55,15 @@ public sealed partial class ImageDecoder(DecoderSettings settings, ILogger<Image
 
         try
         {
-            var result = await DecodeAsync(task, image, cancellationToken);
+            if (isClosed)
+            {
+                return new DecodingResult(DecodingState.Failed);
+            }
+
+            var result = await DecodeAloneAsync(task, image, cancellationToken);
 
             // The image is to blame for a crash only when another one can be decoded.
-            return result.State == DecodingState.Failed && await DecodesSampleAsync(cancellationToken)
+            return result.State == DecodingState.Failed && !isClosed && await DecodesSampleAsync(cancellationToken)
                 ? new DecodingResult(DecodingState.WrongType)
                 : result;
         }
@@ -66,6 +76,11 @@ public sealed partial class ImageDecoder(DecoderSettings settings, ILogger<Image
     /// <summary>Decodes a sample. While an image has its turn the answer is yes, because that ends in any case.</summary>
     public async Task<bool> IsWorkingAsync(CancellationToken cancellationToken)
     {
+        if (isClosed)
+        {
+            return false;
+        }
+
         if (!await turn.WaitAsync(TimeSpan.Zero, cancellationToken))
         {
             return true;
@@ -83,6 +98,28 @@ public sealed partial class ImageDecoder(DecoderSettings settings, ILogger<Image
 
     public void Dispose() => turn.Dispose();
 
+    /// <summary>
+    /// A decoder that was taken over can leave processes behind, also when it ended well itself. So the turn goes on
+    /// only when nothing but this process is left.
+    /// </summary>
+    private async Task<DecodingResult> DecodeAloneAsync(
+        string task, Stream image, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await DecodeAsync(task, image, cancellationToken);
+        }
+        finally
+        {
+            if (!await settings.EndOthersAsync())
+            {
+                isClosed = true;
+                LogLeftover(logger);
+            }
+        }
+    }
+
+    // The sample is no danger, so nothing has to be ended after it. That would also end the health check that asks.
     private async Task<bool> DecodesSampleAsync(CancellationToken cancellationToken)
     {
         using var sample = new MemoryStream(Sample);
@@ -95,18 +132,20 @@ public sealed partial class ImageDecoder(DecoderSettings settings, ILogger<Image
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(settings.LongestRun);
         using var child = StartChild(task);
+        Memory<byte> unused = default;
         try
         {
             // The waiting ends with the limit even when something still holds the pipes open.
             var sending = SendAsync(image, child, limit.Token);
-            var answer = await ReadAsync(child.StandardOutput.BaseStream, limit.Token).WaitAsync(limit.Token);
-            if (answer is not null)
+            if (await ReadAsync(child.StandardOutput.BaseStream, limit.Token).WaitAsync(limit.Token) is { } answer)
             {
+                unused = answer;
                 await sending.WaitAsync(limit.Token);
                 await child.WaitForExitAsync(limit.Token);
                 switch ((DecodingState)child.ExitCode)
                 {
                     case DecodingState.Done when answer.Length > 0:
+                        unused = default;
                         return new DecodingResult(DecodingState.Done, answer);
                     case var refusal and (DecodingState.WrongType or DecodingState.TooManyPixels or DecodingState.TooLarge):
                         return new DecodingResult(refusal);
@@ -129,6 +168,7 @@ public sealed partial class ImageDecoder(DecoderSettings settings, ILogger<Image
         }
         finally
         {
+            unused.Span.Clear();
             await limit.CancelAsync();
             await EndAsync(child);
         }
@@ -153,38 +193,66 @@ public sealed partial class ImageDecoder(DecoderSettings settings, ILogger<Image
     {
         await using var input = child.StandardInput.BaseStream;
         var part = new byte[PartSize];
-        int count;
-        while ((count = await image.ReadAsync(part, cancellationToken)) > 0)
+        try
         {
-            try
+            int count;
+            while ((count = await image.ReadAsync(part, cancellationToken)) > 0)
             {
-                await input.WriteAsync(part.AsMemory(0, count), cancellationToken);
+                try
+                {
+                    await input.WriteAsync(part.AsMemory(0, count), cancellationToken);
+                }
+                catch (IOException)
+                {
+                    // The child has ended before it read everything. Its exit code says why.
+                    return;
+                }
             }
-            catch (IOException)
-            {
-                // The child has ended before it read everything. Its exit code says why.
-                return;
-            }
+        }
+        finally
+        {
+            part.AsSpan().Clear();
         }
     }
 
-    /// <summary>Returns nothing when the child writes more than any answer can hold.</summary>
-    private static async Task<byte[]?> ReadAsync(Stream output, CancellationToken cancellationToken)
+    /// <summary>
+    /// Returns nothing when the child writes more than any answer can hold. No copy of an image stays behind.
+    /// </summary>
+    private static async Task<Memory<byte>?> ReadAsync(Stream output, CancellationToken cancellationToken)
     {
-        using var answer = new MemoryStream();
-        var part = new byte[PartSize];
-        int count;
-        while ((count = await output.ReadAsync(part, cancellationToken)) > 0)
+        var answer = new byte[PartSize];
+        var length = 0;
+        var isRead = false;
+        try
         {
-            if (answer.Length + count > ImageProtocol.LargestAnswer)
+            int count;
+            while ((count = await output.ReadAsync(answer.AsMemory(length), cancellationToken)) > 0)
             {
-                return null;
+                length += count;
+                if (length > ImageProtocol.LargestAnswer)
+                {
+                    return null;
+                }
+
+                if (length == answer.Length)
+                {
+                    var larger = new byte[Math.Min(2 * answer.Length, ImageProtocol.LargestAnswer + 1)];
+                    answer.CopyTo(larger, 0);
+                    answer.AsSpan().Clear();
+                    answer = larger;
+                }
             }
 
-            answer.Write(part, 0, count);
+            isRead = true;
+            return answer.AsMemory(0, length);
         }
-
-        return answer.ToArray();
+        finally
+        {
+            if (!isRead)
+            {
+                answer.AsSpan().Clear();
+            }
+        }
     }
 
     private async Task EndAsync(Process child)
@@ -202,7 +270,7 @@ public sealed partial class ImageDecoder(DecoderSettings settings, ILogger<Image
         }
         catch (OperationCanceledException)
         {
-            // The next image does not wait for it. The limits of the container hold whatever is left.
+            // Whether something is left is decided after this, for all processes at once.
             LogStuck(logger, child.Id);
         }
     }
@@ -215,6 +283,9 @@ public sealed partial class ImageDecoder(DecoderSettings settings, ILogger<Image
 
     [LoggerMessage(LogLevel.Warning, "The decoder was ended after {Limit}.")]
     private static partial void LogTooSlow(ILogger logger, TimeSpan limit);
+
+    [LoggerMessage(LogLevel.Critical, "Something of an image still runs. No other image is decoded.")]
+    private static partial void LogLeftover(ILogger logger);
 
     [LoggerMessage(LogLevel.Error, "The decoder with the process id {ProcessId} does not end.")]
     private static partial void LogStuck(ILogger logger, int processId);

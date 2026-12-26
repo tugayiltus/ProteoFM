@@ -88,6 +88,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+app.UseMiddleware<PeerGuard>();
 app.UseForwardedHeaders();
 app.UseMiddleware<RequestLog>();
 app.UseExceptionHandler();

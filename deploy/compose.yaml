@@ -156,13 +156,15 @@ services:
     image: proteofm/images
     build: { context: .., dockerfile: deploy/app.Dockerfile, target: images }
     read_only: true
-    # Ends what a decoder leaves behind.
-    init: true
+    # The service itself is process 1, so that a decoder cannot end it, and ignores all signals that could be refused.
+    # The seccomp profile of Docker stays on: nothing here may switch it off.
+    init: false
+    stop_signal: SIGKILL
     # One image at a time takes up to 400 MB, and encoding a noisy one up to 600 MB.
     mem_limit: 1g
     cpus: 1
     # Threads count too.
-    pids_limit: 128
+    pids_limit: 64
     networks: [images]
     healthcheck:
       # Decodes a small image in a new process.

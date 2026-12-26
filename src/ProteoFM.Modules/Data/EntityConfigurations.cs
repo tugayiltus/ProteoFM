@@ -278,6 +278,9 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
                 "ck_files_owner",
                 "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL)");
             table.HasCheckConstraint("ck_files_scan", "(scan_state IN ('Clean', 'Uncheckable')) = (action_due_at IS NULL)");
+            table.HasCheckConstraint(
+                "ck_files_preview",
+                "preview_size IS NULL OR (preview_size > 0 AND content_type <> 'application/pdf')");
         });
 
         // The defaults close every file from before the scan, and one that an older version adds during an upgrade.

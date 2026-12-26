@@ -12,7 +12,7 @@ public sealed class ImageServiceOptions
     [Url]
     public string Url { get; set; } = string.Empty;
 
-    /// <summary>One image from the request to the answer. The service needs up to 35 seconds of it.</summary>
+    /// <summary>One image from the request to the answer. The service lets an image wait for 45 seconds.</summary>
     [Range(1, 300)]
-    public int TimeoutSeconds { get; set; } = 45;
+    public int TimeoutSeconds { get; set; } = 90;
 }

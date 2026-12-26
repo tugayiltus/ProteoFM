@@ -72,6 +72,17 @@ public abstract class FileUpkeepTestBase(DatabaseFixture database, StorageFixtur
         return file.Id;
     }
 
+    protected async Task<Guid> UploadPhotoAsync()
+    {
+        using var body = new ByteArrayContent(TestImages.Photo())
+        {
+            Headers = { ContentType = new MediaTypeHeaderValue("image/jpeg") },
+        };
+        var file = await Admin.PostAsync($"assets/{asset}/files?name=a.jpg", body);
+        Assert.Equal(HttpStatusCode.Created, file.Status);
+        return file.Id;
+    }
+
     /// <summary>A session ends after some hours, and these tests move the clock by days.</summary>
     protected async Task SignInAsync()
     {
@@ -100,6 +111,8 @@ public abstract class FileUpkeepTestBase(DatabaseFixture database, StorageFixtur
         Organization.Id, action, subject);
 
     protected string KeyOf(Guid file) => $"{Organization.Id}/{file}";
+
+    protected string PreviewKeyOf(Guid file) => KeyOf(file) + "-thumbnail";
 
     /// <summary>The services of one worker process.</summary>
     /// <param name="settings">Replace the store or the scanner.</param>
