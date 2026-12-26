@@ -134,6 +134,29 @@
         }
       }
     },
+    "/api/v1/invitations/address": {
+      "post": {
+        "tags": [
+          "InvitationEndpoints"
+        ],
+        "operationId": "GiveInvitationAddress",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationReceiver"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/profile": {
       "get": {
         "tags": [
@@ -205,6 +228,102 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profile/phone": {
+      "get": {
+        "tags": [
+          "ProfileEndpoints"
+        ],
+        "operationId": "GetPhone",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneState"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ProfileEndpoints"
+        ],
+        "operationId": "ChangePhone",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneState"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ProfileEndpoints"
+        ],
+        "operationId": "RemovePhone",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profile/phone/confirm": {
+      "post": {
+        "tags": [
+          "ProfileEndpoints"
+        ],
+        "operationId": "ConfirmPhone",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneState"
                 }
               }
             }
@@ -581,6 +700,29 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/JoinAccount"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/join/phone-code": {
+      "post": {
+        "tags": [
+          "JoinEndpoints"
+        ],
+        "operationId": "RequestJoinPhoneCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinPhone"
               }
             }
           },
@@ -3733,6 +3875,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvitationItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/invitations/options": {
+      "get": {
+        "tags": [
+          "InvitationEndpoints"
+        ],
+        "operationId": "GetInvitationOptions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationOptions"
                 }
               }
             }
@@ -12773,7 +12946,8 @@
           "expiresAt",
           "invitedBy",
           "version",
-          "grants"
+          "grants",
+          "phone"
         ],
         "type": "object",
         "properties": {
@@ -12807,6 +12981,38 @@
             "items": {
               "$ref": "#/components/schemas/Grant"
             }
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "InvitationOptions": {
+        "required": [
+          "byPhone"
+        ],
+        "type": "object",
+        "properties": {
+          "byPhone": {
+            "type": "boolean"
+          }
+        }
+      },
+      "InvitationReceiver": {
+        "required": [
+          "code",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
           }
         }
       },
@@ -12863,6 +13069,18 @@
             ]
           },
           "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phoneCode": {
             "type": [
               "null",
               "string"
@@ -12962,11 +13180,33 @@
           }
         }
       },
+      "JoinPhone": {
+        "required": [
+          "code",
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "JoinPreview": {
         "required": [
           "organization",
           "facility",
-          "hasAccount"
+          "hasAccount",
+          "offersPhone"
         ],
         "type": "object",
         "properties": {
@@ -12981,6 +13221,9 @@
               "null",
               "boolean"
             ]
+          },
+          "offersPhone": {
+            "type": "boolean"
           }
         }
       },
@@ -12993,7 +13236,8 @@
           "role",
           "status",
           "createdAt",
-          "version"
+          "version",
+          "phone"
         ],
         "type": "object",
         "properties": {
@@ -13024,6 +13268,12 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -13878,13 +14128,22 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "grants": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Grant"
             }
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -15547,6 +15806,50 @@
             "type": "string"
           },
           "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PhoneChange": {
+        "required": [
+          "phone"
+        ],
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string"
+          }
+        }
+      },
+      "PhoneConfirmation": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "PhoneState": {
+        "required": [
+          "isAvailable",
+          "number",
+          "isConfirmed"
+        ],
+        "type": "object",
+        "properties": {
+          "isAvailable": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isConfirmed": {
             "type": "boolean"
           }
         }
