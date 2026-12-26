@@ -186,6 +186,7 @@
     "numberHelp": "Con el prefijo del país, por ejemplo +44 20 7946 0000.",
     "sendCode": "Enviarme un código",
     "sendAgain": "Enviar otro código",
+    "codeSent": "Un código va en camino a {{phone}}. Si no llega ninguno, inténtelo de nuevo más tarde.",
     "code": "Código del SMS",
     "codeHelp": "El código tiene 6 cifras y es válido durante 10 minutos.",
     "pick": "Elegir de mis contactos",

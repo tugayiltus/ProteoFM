@@ -186,6 +186,7 @@
     "numberHelp": "Ülke koduyla birlikte, örneğin +44 20 7946 0000.",
     "sendCode": "Bana kod gönder",
     "sendAgain": "Yeni kod gönder",
+    "codeSent": "Kod {{phone}} numarasına gidiyor. Gelmezse daha sonra yeniden deneyin.",
     "code": "SMS ile gelen kod",
     "codeHelp": "Kod 6 rakamdır ve 10 dakika geçerlidir.",
     "pick": "Kişilerimden seç",

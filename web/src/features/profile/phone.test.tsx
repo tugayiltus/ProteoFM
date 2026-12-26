@@ -13,6 +13,7 @@ const CONFIRM = 'POST /profile/phone/confirm';
 const REMOVE = 'DELETE /profile/phone';
 const PHONE = '+442079460001';
 const DIGITS = '482913';
+const SENT = `A code is on its way to ${PHONE}. If none arrives, try again later.`;
 
 const EMPTY = { isAvailable: true, number: null, isConfirmed: false };
 const OPEN = { isAvailable: true, number: PHONE, isConfirmed: false };
@@ -39,9 +40,11 @@ test('a number is confirmed with the code that was sent to it', async () => {
   await app.user.click(screen.getByRole('button', { name: 'Send me a code' }));
   await app.user.type(await codeField(), ` ${DIGITS} `);
   expect(screen.getByText('Not confirmed yet')).toBeInTheDocument();
+  expect(screen.getByText(SENT)).toBeInTheDocument();
   await app.user.click(screen.getByRole('button', { name: 'Confirm the number' }));
   expect(await screen.findByText('Your phone number is confirmed.')).toBeInTheDocument();
   expect(screen.getByText('Confirmed')).toBeInTheDocument();
+  expect(screen.queryByText(SENT)).toBeNull();
   expect(await group()).toHaveValue(PHONE);
   expect(server.sent(CHANGE)).toEqual([{ phone: '+44 20 7946 0001' }]);
   expect(server.sent(CONFIRM)).toEqual([{ code: DIGITS }]);
@@ -54,7 +57,30 @@ test('an old code is refused, and another one goes to the same number', async ()
   await app.user.click(screen.getByRole('button', { name: 'Confirm the number' }));
   await expectAlert('This code is not valid any more. Enter the newest one, or ask for another.');
   await app.user.click(screen.getByRole('button', { name: 'Send another code' }));
-  await waitFor(() => expect(server.sent(CHANGE)).toEqual([{ phone: PHONE }]));
+  expect(await screen.findByText(SENT)).toBeInTheDocument();
+  expect(server.sent(CHANGE)).toEqual([{ phone: PHONE }]);
+  expect(screen.queryByText('This code is not valid any more. Enter the newest one, or ask for another.')).toBeNull();
+});
+
+test('a refused repetition does not say that a code was sent', async () => {
+  const server = profile({ [READ]: () => EMPTY, [CHANGE]: () => OPEN });
+  const app = await openApp('/profile', server);
+  await app.user.type(await group(), PHONE);
+  await app.user.click(screen.getByRole('button', { name: 'Send me a code' }));
+  expect(await screen.findByText(SENT)).toBeInTheDocument();
+  server.on({ [CHANGE]: () => problem(409, 'phone.too_soon') });
+  await app.user.click(screen.getByRole('button', { name: 'Send another code' }));
+  await expectAlert('A message was sent a moment ago. Wait one minute before you ask for another.');
+  expect(screen.queryByText(SENT)).toBeNull();
+});
+
+test('the error of a number goes away when another one is typed', async () => {
+  const app = await openApp('/profile', profile({ [READ]: () => EMPTY, [CHANGE]: () => problem(409, 'phone.limit') }));
+  await app.user.type(await group(), PHONE);
+  await app.user.click(screen.getByRole('button', { name: 'Send me a code' }));
+  await expectAlert('No more text messages can be sent for now. Try again tomorrow.');
+  await app.user.type(await group(), '9');
+  expect(screen.queryByText(/^No more text messages/)).toBeNull();
 });
 
 test('a number without its country is explained at its field', async () => {

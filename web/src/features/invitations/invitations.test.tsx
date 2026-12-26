@@ -179,7 +179,9 @@ test('who has an account signs in first, and the code never goes into the part o
   const app = await openApp(LINK, server);
   await app.user.click(await screen.findByRole('link', { name: 'I already have an account' }));
   await app.user.type(await screen.findByRole('textbox', { name: /Organization/ }), 'south');
-  expect(app.address()).not.toContain(CODE);
+  expect(app.router.state.location).toMatchObject({
+    pathname: '/sign-in', search: '?next=%2Finvitations%2Faccept', hash: `#code=${CODE}`,
+  });
   await app.user.type(screen.getByRole('textbox', { name: /Email address/ }), 'ada@north.test');
   await app.user.click(screen.getByRole('button', { name: 'Continue' }));
   const external = await screen.findByRole('link', { name: 'Continue with Entra' });
@@ -357,7 +359,8 @@ test('who was invited by phone names an address, and the answer does not tell wh
   await app.user.click(screen.getByRole('button', { name: 'Send me the link' }));
   expect(await screen.findByText(/^If this address can be used, an email with a link is on its way to it\./)).toBeInTheDocument();
   expect(server.sent(ADDRESS)).toEqual([{ code: CODE, email: 'deniz@north.test' }]);
-  expect(app.address()).not.toContain(CODE);
+  // Browsers never send the part after the # to a server.
+  expect(app.router.state.location).toMatchObject({ pathname: '/invitations/phone', search: '', hash: `#code=${CODE}` });
 });
 
 test('a link of a text message that is withdrawn or not complete is explained', async () => {

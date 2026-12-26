@@ -29,11 +29,15 @@ function NumberForm({ onChange, onCancel }: { onChange: OnChange; onCancel?: (()
     required: ['phone'],
     submit: async ({ phone }) => onChange(await sendCode(phone.trim())),
   });
+  const change = (phone: string) => {
+    form.reset();
+    form.set('phone', phone);
+  };
   return (
     <form {...form.formProps}>
       <VStack gap={4}>
         <ProblemBanner error={form.error} />
-        <PhoneInput {...form.field('phone')} autoComplete="tel" />
+        <PhoneInput {...form.field('phone')} onChange={change} autoComplete="tel" />
         <HStack gap={2} wrap="wrap">
           <Button label={t('phone.sendCode')} type="submit" isLoading={form.isPending} />
           {onCancel && <Button label={t('common.cancel')} variant="ghost" onClick={onCancel} />}
@@ -43,14 +47,23 @@ function NumberForm({ onChange, onCancel }: { onChange: OnChange; onCancel?: (()
   );
 }
 
-function CodeForm({ phone, onChange }: { phone: string; onChange: OnChange }) {
+interface CodeProps { phone: string; onAsk: () => void; onChange: OnChange }
+
+function CodeForm({ phone, onAsk, onChange }: CodeProps) {
   const { t } = useTranslation();
   const form = useForm({
     initial: { code: '' },
     required: ['code'],
     submit: async ({ code }) => onChange(await unwrap(api.POST('/api/v1/profile/phone/confirm', { body: { code: code.trim() } }))),
   });
-  const again = useMutation({ mutationFn: () => sendCode(phone), onSuccess: onChange });
+  const again = useMutation({
+    mutationFn: () => sendCode(phone),
+    onMutate: () => {
+      form.reset();
+      onAsk();
+    },
+    onSuccess: onChange,
+  });
   return (
     <form {...form.formProps}>
       <VStack gap={4}>
@@ -74,7 +87,7 @@ function PhoneSettings({ state }: { state: PhoneState }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const [isChanging, setIsChanging] = useState(false);
-  const [isDone, setIsDone] = useState(false);
+  const [done, setDone] = useState<string>();
   const { isAvailable, isConfirmed, number } = state;
   const isTyping = number === null || isChanging;
   // Each of these steps takes away the button that has started it.
@@ -85,12 +98,22 @@ function PhoneSettings({ state }: { state: PhoneState }) {
   const onChange = (next: PhoneState) => {
     client.setQueryData(phoneKey, next);
     setIsChanging(false);
-    setIsDone(!isConfirmed && next.isConfirmed);
+    if (next.isConfirmed) {
+      setDone(isConfirmed ? undefined : t('profile.phoneDone'));
+    } else {
+      setDone(next.number === null ? undefined : t('phone.codeSent', { phone: next.number }));
+    }
+  };
+  // The message goes away first, so a screen reader reads the next one although it has the same words.
+  const clearDone = () => setDone(undefined);
+  const startChange = () => {
+    clearDone();
+    setIsChanging(true);
   };
   const remove = async () => onChange(await unwrap(api.DELETE('/api/v1/profile/phone')));
   return (
     <SettingsGroup title={t('profile.phone')} help={t('profile.phoneHelp')}>
-      {isDone && <Done text={t('profile.phoneDone')} />}
+      {done !== undefined && <Done text={done} />}
       {isTyping
         ? <NumberForm onChange={onChange} onCancel={number === null ? undefined : () => setIsChanging(false)} />
         : (
@@ -101,9 +124,9 @@ function PhoneSettings({ state }: { state: PhoneState }) {
               description={t(isConfirmed ? 'profile.phoneConfirmed' : 'profile.phoneOpen')}
               isReadOnly
             />
-            {isAvailable && !isConfirmed && <CodeForm key={number} phone={number} onChange={onChange} />}
+            {isAvailable && !isConfirmed && <CodeForm key={number} phone={number} onAsk={clearDone} onChange={onChange} />}
             <HStack gap={2} wrap="wrap">
-              {isAvailable && <Button label={t('profile.phoneChange')} onClick={() => setIsChanging(true)} />}
+              {isAvailable && <Button label={t('profile.phoneChange')} onClick={startChange} />}
               <ConfirmButton label={t('profile.phoneRemove')} question={t('profile.phoneRemoveQuestion')} onConfirm={remove} />
             </HStack>
           </>

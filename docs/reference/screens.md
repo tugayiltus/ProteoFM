@@ -88,7 +88,8 @@ Side effects: the language changes at once, the audit event `profile.updated` an
 has saved in the meantime, nothing is overwritten and the page offers the current version.
 
 - **Phone number:** a part of its own below the form, only when the installation sends text messages (ADR-0034). A number
-  with its country gets a code of 6 digits. The code confirms it, and another number needs another code. Change and remove
+  with its country gets a code of 6 digits. A message on the page says that a code was sent, also for the next one. The code confirms
+  the number, and another number needs another code. Change and remove
   are always possible; without text messages only remove. **API:** `GET`, `PUT` and `DELETE /profile/phone`,
   `POST /profile/phone/confirm`. **Tests:** `phone.test.tsx`, `PhoneTests`.
 

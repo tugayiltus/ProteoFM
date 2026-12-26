@@ -186,6 +186,7 @@
     "numberHelp": "With the country, such as +44 20 7946 0000.",
     "sendCode": "Send me a code",
     "sendAgain": "Send another code",
+    "codeSent": "A code is on its way to {{phone}}. If none arrives, try again later.",
     "code": "Code from the text message",
     "codeHelp": "The code has 6 digits and is valid for 10 minutes.",
     "pick": "Choose from my contacts",

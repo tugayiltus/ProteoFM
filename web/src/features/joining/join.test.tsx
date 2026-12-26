@@ -19,6 +19,7 @@ const PREVIEW = 'POST /join/preview';
 const MAIL = 'POST /join/account';
 const ASK = 'POST /join/request';
 const PHONE_CODE = 'POST /join/phone-code';
+const SENT = 'A code is on its way to +44 20 7946 0002. If none arrives, try again later.';
 const DIGITS = '482913';
 /** Long enough for a request that starts at once to reach the server of the test. */
 const SETTLE_MS = 200;
@@ -222,7 +223,8 @@ test('a new person may add a phone number, which its code confirms', async () =>
   expect(screen.queryByRole('textbox', { name: /^Code from the text message/ })).toBeNull();
   await app.user.type(screen.getByRole('textbox', { name: /^Phone number/ }), ' +44 20 7946 0002 ');
   await app.user.click(screen.getByRole('button', { name: 'Send me a code' }));
-  await screen.findByRole('button', { name: 'Send another code' });
+  expect(await screen.findByText(SENT)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Send another code' })).toBeInTheDocument();
   expect(server.sent(PHONE_CODE)).toEqual([{ code: PROOF_CODE, phone: '+44 20 7946 0002', language: 'en' }]);
   await app.user.click(screen.getByRole('button', { name: 'Ask to join' }));
   expect(screen.getByRole('textbox', { name: /^Code from the text message/ })).toBeInvalid();
@@ -258,4 +260,27 @@ test('an old code is refused, and another number needs another code', async () =
   await expectAlert('This code is not valid any more. Enter the newest one, or ask for another.');
   await app.user.type(phone, '9');
   expect(screen.getByRole('textbox', { name: /^Code from the text message/ })).toHaveValue('');
+  expect(screen.queryByText('This code is not valid any more. Enter the newest one, or ask for another.')).toBeNull();
+  expect(screen.queryByText(/^A message was sent a moment ago/)).toBeNull();
+});
+
+test('each code that is sent to a guest is announced, until the number changes', async () => {
+  let sent = 0;
+  const reply = () => {
+    sent += 1;
+    return sent === 2 ? problem(409, 'phone.too_soon') : undefined;
+  };
+  const app = await openApp(PROVEN, new FakeApi({ ...VISITOR, ...preview(true, true), [PHONE_CODE]: reply }));
+  const phone = await screen.findByRole('textbox', { name: /^Phone number/ });
+  await app.user.type(phone, '+44 20 7946 0002');
+  await app.user.click(screen.getByRole('button', { name: 'Send me a code' }));
+  expect(await screen.findByText(SENT)).toBeInTheDocument();
+  await app.user.click(screen.getByRole('button', { name: 'Send another code' }));
+  await expectAlert('A message was sent a moment ago. Wait one minute before you ask for another.');
+  expect(screen.queryByText(SENT)).toBeNull();
+  await app.user.click(screen.getByRole('button', { name: 'Send me a code' }));
+  expect(await screen.findByText(SENT)).toBeInTheDocument();
+  await app.user.type(phone, '9');
+  expect(screen.queryByText(/^A code is on its way/)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Send me a code' })).toBeInTheDocument();
 });

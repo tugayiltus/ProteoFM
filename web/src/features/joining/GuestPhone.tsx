@@ -4,11 +4,12 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { choiceOfDevice } from '../../i18n';
+import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useForm, type Form } from '../../shell/useForm';
 import { PhoneInput } from '../phones/PhoneInput';
 
-type PhoneForm = Pick<Form<'phone' | 'phoneCode'>, 'field' | 'set' | 'values'>;
+type PhoneForm = Pick<Form<'phone' | 'phoneCode'>, 'field' | 'reset' | 'set' | 'values'>;
 
 /** A number that a guest may add to the request, with the code that proves it. */
 export function GuestPhone({ code, form }: { code: string; form: PhoneForm }) {
@@ -22,6 +23,9 @@ export function GuestPhone({ code, form }: { code: string; form: PhoneForm }) {
     })),
   });
   const change = (phone: string) => {
+    // Every answer so far was about another number.
+    asking.reset();
+    form.reset();
     asking.set('phone', phone);
     form.set('phone', phone);
     form.set('phoneCode', '');
@@ -41,6 +45,7 @@ export function GuestPhone({ code, form }: { code: string; form: PhoneForm }) {
       {hasNumber && (
         <>
           <ProblemBanner error={asking.error} />
+          {asking.isDone && <Done text={t('phone.codeSent', { phone: form.values.phone.trim() })} />}
           <HStack>
             <Button
               label={t(asking.isDone ? 'phone.sendAgain' : 'phone.sendCode')}

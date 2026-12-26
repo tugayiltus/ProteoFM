@@ -186,6 +186,7 @@
     "numberHelp": "Mit der Landesvorwahl, zum Beispiel +44 20 7946 0000.",
     "sendCode": "Code senden",
     "sendAgain": "Neuen Code senden",
+    "codeSent": "Ein Code ist unterwegs an {{phone}}. Wenn keiner ankommt, versuchen Sie es später noch einmal.",
     "code": "Code aus der SMS",
     "codeHelp": "Der Code hat 6 Ziffern und gilt 10 Minuten.",
     "pick": "Aus meinen Kontakten wählen",
