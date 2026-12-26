@@ -224,6 +224,10 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | G3-T: a refused contact list does not break the invitation by email | `invitations.test.tsx`, `invitations.spec.ts`, `PhoneTests.WithoutAnAdapterOnlyThePhoneIsMissing` | Passed |
 | G3-T: a withdrawn link gives no membership | `PhoneTests.AWithdrawnInvitationOrLinkGivesNoMembership` | Passed |
 | G3-T: neither the code nor the whole number stands in a log | `LogTests.TypicalRequestsLeaveNothingPrivateInTheLog`, `PhoneTests.APersonInvitedByPhoneNamesAnAddressAndAcceptsThere`, `PhoneTests.AGuestConfirmsANumberAndStillWaitsForApproval` | Passed |
+| G4-T: the same request sent again makes one work order | `GuestRequestTests.TheSameRequestSentAgainMakesOneWork`, `guestRequest.test.tsx` | Written |
+| G4-T: a guessed work order number opens nothing | `GuestRequestTests.AGuessedNumberOrIdentifierOpensNothing`, `GuestRequestTests.TheStatusHoldsOnlyTheStateAndTheOwnWords` | Written |
+| G4-T: a withdrawn link opens no new request | `GuestLinkTests.AClosedLinkOpensNoRequestAndLooksLikeAnUnknownOne`, `guestRequest.test.tsx`, `guestLinks.test.tsx` | Written |
+| G4-T: a guest chooses the language without an account | `guestRequest.test.tsx`, `guest.spec.ts` | Written |
 | The limits of text messages hold and tell nothing about others | `PhoneTests.ANumberAndAPersonGetFiveMessagesADay`, `PhoneTests.ALinkGivesAHundredMessagesADay`, `PhoneTests.AnOrganizationCausesTwoHundredMessagesADay`, `PhoneTests.ANewProofGivesNoNewMessages`, `PhoneTests.AGuestDoesNotLearnAboutALimitOfOthers`, `PhoneTests.AMemberDoesNotLearnThatANumberIsFull` | Passed |
 | The tries to name an address are limited and tell nothing | `PhoneTests.AnAddressThatGetsNoMailCountsAsATry`, `PhoneTests.TheAnswerDoesNotTellWhetherAnAddressIsInvited` | Passed |
 
@@ -431,7 +435,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | D1 (F2) | Work by location and QR code without an asset | D1-T | Written |
 | WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Passed |
 | WB2 (F2) | Request approval and conditional routing | WB2-T | Written |
-| G4 (F2) | Guest requests without an account | G4-T | Planned |
+| G4 (F2) | Guest requests without an account | G4-T | Written |
 | M3 (F2) | Inspections and field forms | M3-T, M3-E, A06-T, E07-T, U26, U27, U29, U30 | Planned |
 | WB3 (F2) | Field rules by type of work | WB3-T | Planned |
 | M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Planned |

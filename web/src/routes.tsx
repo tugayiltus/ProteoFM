@@ -35,6 +35,8 @@ export const routes: RouteObject[] = [
       { path: '/organizations/new', lazy: page(() => import('./features/onboarding/NewOrganizationPage')) },
       { path: '/join', lazy: page(() => import('./features/joining/JoinPage')) },
       { path: '/join/request', lazy: page(() => import('./features/joining/JoinRequestPage')) },
+      { path: '/guest/requests/new', lazy: page(() => import('./features/guests/NewGuestRequestPage')) },
+      { path: '/guest/requests/status', lazy: page(() => import('./features/guests/GuestStatusPage')) },
       ...moved(movedPages),
       {
         element: <SignedIn />,
@@ -82,6 +84,7 @@ export const routes: RouteObject[] = [
           { path: '/admin/invitations', lazy: page(() => import('./features/invitations/InvitationsPage')) },
           { path: '/admin/imports', lazy: page(() => import('./features/imports/ImportsPage')) },
           { path: '/admin/join-requests', lazy: page(() => import('./features/joining/JoinRequestsPage')) },
+          { path: '/admin/guest-links', lazy: page(() => import('./features/guests/GuestLinksPage')) },
           { path: '/admin/personal-data', lazy: page(() => import('./features/personalData/DataRequestsPage')) },
           { path: '/admin/departments', lazy: page(() => import('./features/departments/DepartmentsPage')) },
           { path: '/admin/categories', lazy: page(() => import('./features/categories/CategoriesPage')) },
