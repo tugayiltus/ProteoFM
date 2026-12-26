@@ -321,7 +321,7 @@ public sealed class ProcedureService(
             definition, ProcedurePublishing.FindFaults(definition, FileKinds.Storable, out _), row.Version);
     }
 
-    private static ImmutableArray<ProcedureAnswer> AnswersOf(ProcedurePreview preview)
+    internal static ImmutableArray<ProcedureAnswer> AnswersOf(ProcedurePreview preview)
     {
         ArgumentNullException.ThrowIfNull(preview);
         return preview.Answers.HasGap() ? throw FieldChecks.NotSupported("answers") : preview.Answers;

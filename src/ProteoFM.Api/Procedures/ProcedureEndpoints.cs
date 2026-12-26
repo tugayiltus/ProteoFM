@@ -140,7 +140,7 @@ internal static class ProcedureEndpoints
     /// Reads a body with a definition or answers. The binding of the framework drops unknown properties, and it breaks off
     /// with an error of the server when a field names no type.
     /// </summary>
-    private static async Task<T> ReadBodyAsync<T>(HttpRequest request, CancellationToken cancellationToken)
+    internal static async Task<T> ReadBodyAsync<T>(HttpRequest request, CancellationToken cancellationToken)
         where T : class
     {
         try

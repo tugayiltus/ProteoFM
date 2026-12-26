@@ -241,6 +241,8 @@ public static class ModuleServices
             .AddScoped<NotificationService>()
             .AddScoped<TemplateService>()
             .AddScoped<ProcedureService>()
+            .AddSingleton(_ => ProcedureGallery.Load())
+            .AddScoped<GalleryService>()
             .AddScoped<AssetReader>()
             .AddScoped<AssetService>()
             .AddScoped<LabelService>()
