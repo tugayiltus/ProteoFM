@@ -5,10 +5,12 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.Findings;
 
 /// <summary>Makes the findings of an inspection, in the transaction that takes the inspection.</summary>
-public sealed class InspectionFindings(ProteoDbContext context, EventRecorder events, TimeProvider clock)
+public sealed class InspectionFindings(
+    ProteoDbContext context, CorrectiveWork correctiveWork, EventRecorder events, TimeProvider clock)
 {
     /// <summary>One finding for each failed item. The place and the asset are those that were inspected.</summary>
-    internal void Record(Inspection inspection, InspectionForm form, Guid userId)
+    internal async Task RecordAsync(
+        Inspection inspection, InspectionForm form, Guid userId, CancellationToken cancellationToken)
     {
         var result = form.Result;
         foreach (var fieldId in result.FailedFieldIds)
@@ -32,6 +34,7 @@ public sealed class InspectionFindings(ProteoDbContext context, EventRecorder ev
             };
             context.Add(finding);
             events.Audit("finding.created", Finding.Subject, finding.Id, userId);
+            await correctiveWork.FollowRuleAsync(finding, cancellationToken);
         }
     }
 }

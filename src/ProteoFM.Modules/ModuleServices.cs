@@ -264,6 +264,8 @@ public static class ModuleServices
             .AddScoped<FindingReader>()
             .AddScoped<FindingWriter>()
             .AddScoped<FindingService>()
+            .AddScoped<FindingRuleService>()
+            .AddScoped<CorrectiveWork>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()

@@ -11,7 +11,8 @@ namespace ProteoFM.Modules.Findings;
 /// <summary>Writes findings down, names who corrects them, and takes the corrections.</summary>
 public sealed class FindingService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    FindingReader reader, FindingWriter writer, WorkOrderReader workOrders, TimeProvider clock)
+    FindingReader reader, FindingWriter writer, WorkOrderReader workOrders, CorrectiveWork correctiveWork,
+    TimeProvider clock)
 {
     private static readonly List<Role> Viewers = AccessRules.RolesWith(Permission.ViewWorkOrders);
 
@@ -126,6 +127,7 @@ public sealed class FindingService(
             }
 
             RequireOwed(row);
+            await RequireOrderDoneAsync(row, token);
             var now = clock.GetUtcNow();
             context.Add(new FindingCorrection
             {
@@ -141,6 +143,18 @@ public sealed class FindingService(
             row.CorrectedAt = now;
             row.State = FindingState.AwaitingVerification;
             events.Audit("finding.corrected", Finding.Subject, id, active.UserId);
+        }, cancellationToken);
+    }
+
+    /// <summary>Gives the one corrective work of the finding, whoever asks and however often.</summary>
+    public Task<FindingDetails> CreateOrderAsync(
+        ActiveSession active, Guid id, WriteKey? key, string location, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return writer.ChangeAsync(active, id, version: null, key, location, async (row, grants, token) =>
+        {
+            RequirePlanner(row, grants);
+            await correctiveWork.RequireAsync(row, active.UserId, token);
         }, cancellationToken);
     }
 
@@ -165,6 +179,19 @@ public sealed class FindingService(
         if (!Enum.IsDefined(severity))
         {
             errors["severity"] = ["not_supported"];
+        }
+    }
+
+    private async Task RequireOrderDoneAsync(Finding row, CancellationToken cancellationToken)
+    {
+        if (row.CorrectiveWorkOrderId is { } workId)
+        {
+            var status = await context.WorkOrders.Where(work => work.Id == workId).Select(work => work.Status)
+                .SingleAsync(cancellationToken);
+            if (status != WorkOrderStatus.PendingReview && !WorkOrderRules.IsFinished(status))
+            {
+                throw FindingRefusals.OrderOpen();
+            }
         }
     }
 

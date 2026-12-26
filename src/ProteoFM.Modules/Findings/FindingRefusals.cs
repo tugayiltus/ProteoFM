@@ -19,6 +19,12 @@ internal static class FindingRefusals
         Errors = new Dictionary<string, string[]> { [field] = ["not_supported"] },
     };
 
+    /// <summary>The organization has no work type in use.</summary>
+    public static RejectedException NoWorkType() => new(RejectionKind.Conflict, "finding.no_work_type");
+
+    /// <summary>The corrective work is neither delivered nor finished.</summary>
+    public static RejectedException OrderOpen() => new(RejectionKind.Conflict, "finding.order_open");
+
     /// <summary>The severity of a critical question cannot be lowered.</summary>
     public static RejectedException CriticalQuestion() => new(RejectionKind.Mismatch, "finding.critical_question");
 }

@@ -16,6 +16,9 @@ internal static class FindingEndpoints
         group.MapGet("/{id:guid}/history", ReadHistoryAsync).WithName("GetFindingHistory");
         group.MapPost("/{id:guid}/assign", AssignAsync).WithName("AssignFinding");
         group.MapPost("/{id:guid}/correct", CorrectAsync).WithName("CorrectFinding");
+        group.MapPost("/{id:guid}/create-order", CreateOrderAsync).WithName("CreateFindingOrder");
+        organization.MapGet("/finding-rule", ReadRuleAsync).WithName("GetFindingRule");
+        organization.MapPut("/finding-rule", ChangeRuleAsync).WithName("ChangeFindingRule");
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/findings";
@@ -61,4 +64,24 @@ internal static class FindingEndpoints
         TypedResults.Ok(await findings.CorrectAsync(
             http.GetSession(), id, body, WriteKeys.Read(http.Request, $"CorrectFinding:{id}", body),
             $"{Collection(http)}/{id}", cancellationToken));
+
+    /// <summary>It names no version, because everybody who asks gets the same work.</summary>
+    private static async Task<Ok<FindingDetails>> CreateOrderAsync(
+        Guid id, HttpContext http, FindingService findings, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await findings.CreateOrderAsync(
+            http.GetSession(), id, WriteKeys.Read(http.Request, $"CreateFindingOrder:{id}", new { }),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<FindingRuleItem>> ReadRuleAsync(
+        HttpContext http, FindingRuleService rules, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await rules.ReadAsync(http.GetSession(), cancellationToken));
+
+    private static async Task<Ok<FindingRuleItem>> ChangeRuleAsync(
+        FindingRuleChange body, HttpContext http, FindingRuleService rules, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        return TypedResults.Ok(await rules.ChangeAsync(
+            session, body, WriteKeys.Read(http.Request, "ChangeFindingRule", body),
+            $"/api/v1/orgs/{session.TenantId}/finding-rule", cancellationToken));
+    }
 }

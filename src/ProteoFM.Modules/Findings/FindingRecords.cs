@@ -23,13 +23,15 @@ public sealed record FindingFilter(
 
 /// <param name="IsOverdue">The due time has passed and the correction is still owed.</param>
 /// <param name="Path">The names from the facility down to the place.</param>
+/// <param name="Work">The work during which it was found.</param>
+/// <param name="CorrectiveWork">The one work that corrects it.</param>
 /// <param name="ResponsibleName">Null when nobody is responsible, or the person is not a member any more.</param>
 /// <param name="TimeZone">The one of the facility.</param>
 /// <param name="CorrectedAt">When the last correction was handed over.</param>
 public sealed record FindingItem(
     Guid Id, FindingState State, FindingSeverity Severity, bool IsCriticalQuestion, bool IsOverdue, string Title,
     Guid FacilityId, IReadOnlyList<string> Path, AssetReference? Asset, Guid? InspectionId, InspectedWork? Work,
-    Guid? ResponsibleId, string? ResponsibleName, DateTimeOffset? DueAt, string TimeZone, DateTimeOffset CreatedAt,
+    InspectedWork? CorrectiveWork, Guid? ResponsibleId, string? ResponsibleName, DateTimeOffset? DueAt, string TimeZone, DateTimeOffset CreatedAt,
     DateTimeOffset? CorrectedAt, DateTimeOffset? ClosedAt, int Version);
 
 /// <param name="CorrectedByName">Null when the person is not a member any more.</param>
@@ -39,7 +41,7 @@ public sealed record FindingCorrectionItem(
 /// <param name="Corrections">Every hand-over, the latest first.</param>
 public sealed record FindingDetails(
     Guid Id, int Version, FindingItem Item, string? Description, string? CreatedByName,
-    IReadOnlyList<FindingCorrectionItem> Corrections, bool CanAssign, bool CanCorrect);
+    IReadOnlyList<FindingCorrectionItem> Corrections, bool CanAssign, bool CanCreateOrder, bool CanCorrect);
 
 /// <summary>One event in the life of a finding. A name is null when the person is not a member any more.</summary>
 /// <param name="ToName">Who became responsible.</param>

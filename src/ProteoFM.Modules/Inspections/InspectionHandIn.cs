@@ -53,7 +53,7 @@ public sealed class InspectionHandIn(
             row.Score = result.Score;
             row.IsNonconforming = result.IsNonconforming;
             events.Audit("inspection.handed_in", Inspection.Subject, id, active.UserId);
-            findings.Record(row, form, active.UserId);
+            await findings.RecordAsync(row, form, active.UserId, token);
         }, cancellationToken);
     }
 

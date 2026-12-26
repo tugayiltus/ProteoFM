@@ -1,0 +1,116 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Modules.Findings;
+
+/// <summary>
+/// Makes the one corrective work of a finding, for the button and for the rule. The caller holds the finding, or has just
+/// made it.
+/// </summary>
+public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works, EventRecorder events)
+{
+    private const string PreferredType = "corrective";
+
+    /// <summary>What the rule of the organization makes. A hand-in never fails because of it.</summary>
+    internal async Task FollowRuleAsync(Finding finding, CancellationToken cancellationToken)
+    {
+        var rule = await context.FindingRules.AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+        var isWanted = rule?.AutomaticWork switch
+        {
+            AutomaticWork.EveryFailure => true,
+            AutomaticWork.CriticalOnly => finding.IsCriticalQuestion,
+            _ => false,
+        };
+        if (isWanted && !await IsSampleAsync(finding, cancellationToken)
+            && await FindTypeAsync(cancellationToken) is { } type
+            && await FindPlaceAsync(finding, cancellationToken) is { } place)
+        {
+            await MakeAsync(finding, type, place, rule!.ChangedBy, actorUserId: null, cancellationToken);
+        }
+    }
+
+    /// <summary>What a planner asks for. The work that is there stays the only one, also when it was cancelled.</summary>
+    internal async Task RequireAsync(Finding finding, Guid userId, CancellationToken cancellationToken)
+    {
+        if (finding.CorrectiveWorkOrderId is not null)
+        {
+            return;
+        }
+
+        FindingService.RequireOwed(finding);
+        if (await IsSampleAsync(finding, cancellationToken))
+        {
+            throw WorkOrderRefusals.SampleNotAllowed();
+        }
+
+        var type = await FindTypeAsync(cancellationToken) ?? throw FindingRefusals.NoWorkType();
+        var place = await FindPlaceAsync(finding, cancellationToken) ?? throw FindingRefusals.WrongTarget("facilityId");
+        await MakeAsync(finding, type, place, userId, userId, cancellationToken);
+    }
+
+    private static WorkPriority PriorityOf(FindingSeverity severity) => severity switch
+    {
+        FindingSeverity.Low => WorkPriority.Low,
+        FindingSeverity.Medium => WorkPriority.Medium,
+        FindingSeverity.High => WorkPriority.High,
+        FindingSeverity.Critical => WorkPriority.VeryHigh,
+        _ => throw new ArgumentOutOfRangeException(nameof(severity)),
+    };
+
+    /// <summary>A question can be longer than the title of work. The description then has all of it.</summary>
+    private static string TitleOf(string text)
+    {
+        if (text.Length <= Lengths.Name)
+        {
+            return text;
+        }
+
+        var end = char.IsHighSurrogate(text[Lengths.Name - 1]) ? Lengths.Name - 1 : Lengths.Name;
+        return text[..end].TrimEnd();
+    }
+
+    private async Task MakeAsync(
+        Finding finding, Guid typeId, WorkPlace place, Guid authorId, Guid? actorUserId,
+        CancellationToken cancellationToken)
+    {
+        var assetId = await context.Assets
+            .Where(asset => asset.Id == finding.AssetId && asset.IsActive && asset.FacilityId == finding.FacilityId)
+            .Select(asset => (Guid?)asset.Id).SingleOrDefaultAsync(cancellationToken);
+        var made = await works.MakeAsync(
+            new WorkTemplate(
+                finding.TenantId, assetId, CategoryId: null, typeId, PriorityOf(finding.Severity), TitleOf(finding.Title),
+                finding.Description ?? finding.Title, EstimateMinutes: null, finding.DueAt, finding.ResponsibleId,
+                TeamId: null, DepartmentId: null, RecursFromId: null, authorId),
+            place, cancellationToken);
+        finding.CorrectiveWorkOrderId = made.Id;
+        events.Audit("work_order.created", WorkOrder.Subject, made.Id, actorUserId);
+        events.Audit("finding.order_created", Finding.Subject, finding.Id, actorUserId, new { WorkOrderId = made.Id });
+    }
+
+    private Task<Guid?> FindTypeAsync(CancellationToken cancellationToken) => context.WorkTypes
+        .Where(type => type.IsActive).OrderBy(type => type.Key != PreferredType).ThenBy(type => type.CreatedAt)
+        .ThenBy(type => type.Id).Select(type => (Guid?)type.Id).FirstOrDefaultAsync(cancellationToken);
+
+    /// <summary>The place of the finding, or its facility when that place is out of use. Null when the facility is.</summary>
+    private async Task<WorkPlace?> FindPlaceAsync(Finding finding, CancellationToken cancellationToken)
+    {
+        var place = new WorkPlace(finding.FacilityId, finding.LocationId);
+        if (await works.IsUsableAsync(place, cancellationToken))
+        {
+            return place;
+        }
+
+        place = place with { LocationId = null };
+        return await works.IsUsableAsync(place, cancellationToken) ? place : null;
+    }
+
+    private async Task<bool> IsSampleAsync(Finding finding, CancellationToken cancellationToken) =>
+        await context.WorkOrders.AnyAsync(
+            work => work.Id == finding.WorkOrderId && work.SampleSetId != null, cancellationToken)
+        || await context.Assets.AnyAsync(
+            asset => asset.Id == finding.AssetId && asset.SampleSetId != null, cancellationToken)
+        || await context.Facilities.AnyAsync(
+            facility => facility.Id == finding.FacilityId && facility.SampleSetId != null, cancellationToken);
+}

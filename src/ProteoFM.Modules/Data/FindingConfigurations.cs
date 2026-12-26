@@ -43,6 +43,11 @@ internal sealed class FindingConfiguration : IEntityTypeConfiguration<Finding>
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.WorkOrderId })
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(row => new { row.TenantId, row.CorrectiveWorkOrderId }).IsUnique();
+        builder.HasOne<WorkOrder>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.CorrectiveWorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.LocationId })
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
@@ -67,5 +72,17 @@ internal sealed class FindingCorrectionConfiguration : IEntityTypeConfiguration<
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FindingId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class FindingRuleConfiguration : IEntityTypeConfiguration<FindingRule>
+{
+    public void Configure(EntityTypeBuilder<FindingRule> builder)
+    {
+        builder.ToTable("finding_rules", Schemas.Organization);
+        builder.HasKey(row => row.TenantId);
+        builder.Property(row => row.AutomaticWork).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }

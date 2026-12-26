@@ -63,6 +63,9 @@ public sealed class Finding : ITenantOwned
 
     public FindingState State { get; set; }
 
+    /// <summary>The one work order that corrects it. It stays also when that work was cancelled.</summary>
+    public Guid? CorrectiveWorkOrderId { get; set; }
+
     /// <summary>The membership of the person who sees to the correction.</summary>
     public Guid? ResponsibleId { get; set; }
 

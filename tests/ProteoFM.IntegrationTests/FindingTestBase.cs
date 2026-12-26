@@ -89,6 +89,20 @@ public abstract class FindingTestBase(DatabaseFixture database) : InspectionTest
     protected async Task<Answer> CorrectAsync(OrganizationClient person, Guid id, string correction = "New seal.") =>
         Done(await TryCorrectAsync(person, id, correction));
 
+    protected static Task<Answer> CreateOrderAsync(OrganizationClient person, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return person.PostAsync($"{Findings}/{id}/create-order", new { });
+    }
+
+    /// <summary>The corrective work that a finding names, or null.</summary>
+    protected static Guid? OrderOf(Answer answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        var work = answer.Body.GetProperty("item").GetProperty("correctiveWork");
+        return work.ValueKind == JsonValueKind.Null ? null : work.GetProperty("id").GetGuid();
+    }
+
     protected static Answer Done(Answer answer)
     {
         ArgumentNullException.ThrowIfNull(answer);

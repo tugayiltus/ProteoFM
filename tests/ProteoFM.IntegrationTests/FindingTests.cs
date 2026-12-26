@@ -63,9 +63,11 @@ public sealed class FindingTests(DatabaseFixture database) : FindingTestBase(dat
     [Fact]
     public async Task AFindingCanBeWrittenByHand()
     {
+        var category = await Admin.PostAsync("asset-categories", new { code = "PUMP", name = "Pumps" });
         var asset = await Admin.PostAsync("assets", new
         {
             facilityId = Organization.FacilityId,
+            categoryId = category.Id,
             code = "P-1",
             name = "Pump",
             criticality = "Medium",

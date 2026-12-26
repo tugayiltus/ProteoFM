@@ -98,6 +98,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<FindingCorrection> FindingCorrections => Set<FindingCorrection>();
 
+    public DbSet<FindingRule> FindingRules => Set<FindingRule>();
+
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
     public DbSet<Notification> Notifications => Set<Notification>();
@@ -271,6 +273,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<InspectionEvidence>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Finding>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FindingCorrection>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FindingRule>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SlaPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
