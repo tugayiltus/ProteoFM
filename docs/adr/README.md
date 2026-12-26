@@ -40,3 +40,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0034](0034-phone-numbers-and-text-messages.md) | A phone number is confirmed by a code, and an invitation by phone still ends at an email address | accepted | 2026-12-26 |
 | [0035](0035-a-maintenance-plan-names-each-period-by-its-day.md) | A maintenance plan names each period by its day, and a record makes its work once | accepted | 2026-12-26 |
 | [0037](0037-request-catalog-on-categories-and-the-field-engine.md) | The request catalog sits on the categories and on the field engine | accepted | 2026-12-26 |
+| [0043](0043-routing-rules-and-approval-steps-before-the-present-approval.md) | A published rule proposes the target, and named approvers decide before the present approval | accepted | 2026-12-26 |
