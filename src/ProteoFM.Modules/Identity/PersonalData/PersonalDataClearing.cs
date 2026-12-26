@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Identity.PersonalData;
 
@@ -104,6 +106,12 @@ public sealed class PersonalDataClearing(
         {
             own.Details = null;
         }
+
+        // Photos that wait for a request nobody will send any more. Those of a sent request stay with it.
+        await context.RemoveUnusedAnswersAsync(
+            events,
+            await context.UnusedAnswerFilesOf(member.UserId).Select(row => row.Id).ToArrayAsync(cancellationToken),
+            cancellationToken);
     }
 
     /// <summary>

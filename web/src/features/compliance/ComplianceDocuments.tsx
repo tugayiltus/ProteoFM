@@ -15,6 +15,7 @@ import { fileNameOf } from '../../shell/fileName';
 import { saveFile } from '../../shell/saveFile';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
 
 type DocumentItem = components['schemas']['ComplianceDocumentItem'];
@@ -41,6 +42,7 @@ function Actions({ item: { id, number, storedAt, canOpen, canRetry } }: { item: 
     mutationFn: () => unwrap(api.POST('/api/v1/orgs/{orgId}/compliance-documents/{id}/retry', { params })),
     onSettled: () => client.invalidateQueries({ queryKey: documentRoot(orgId) }),
   });
+  useFocusAfter(retry.isPending);
   if (!canOpen) {
     return <Text>{t('problem.compliance_document_hidden_content')}</Text>;
   }

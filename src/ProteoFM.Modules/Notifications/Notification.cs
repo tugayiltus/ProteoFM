@@ -54,6 +54,9 @@ public enum NotificationKind
 
     /// <summary>A round of cleaning ended without a place that it should have cleaned.</summary>
     CleaningPlaceLeftOut,
+
+    /// <summary>A request waits for the word of this person before the planners decide.</summary>
+    ApprovalRequested,
 }
 
 /// <summary>

@@ -15,6 +15,7 @@ import { isAllowedIn } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SampleMark } from '../../shell/SampleMark';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useOrgId } from '../assets/assets';
@@ -105,6 +106,7 @@ export function OneLabel({ record, refresh }: Props) {
   const texts = TEXTS[record.kind];
   return (
     <Page title={t('labels.title', { name: record.name })} actions={<Link href={record.address}>{t(texts.back)}</Link>}>
+      {record.isSample && <HStack><SampleMark /></HStack>}
       <Text type="body">{t(texts.help)}</Text>
       {!record.takesNewLabel && <Banner status="warning" container="card" title={t('labels.locationClosed')} />}
       <ProblemBanner error={error} />

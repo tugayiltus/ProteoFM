@@ -53,21 +53,6 @@ erDiagram
   org_locations ||--o{ org_assets : ""
   identity_memberships ||--o{ org_assets : ""
   identity_sample_sets ||--o{ org_assets : ""
-  org_cleaning_rounds ||--o{ org_cleaning_checks : ""
-  platform_tenants ||--o{ org_cleaning_checks : ""
-  org_inspection_round_checkpoints ||--o{ org_cleaning_confirmations : ""
-  platform_tenants ||--o{ org_cleaning_confirmations : ""
-  org_cleaning_programs ||--o{ org_cleaning_follow_ups : ""
-  org_locations ||--o{ org_cleaning_follow_ups : ""
-  platform_tenants ||--o{ org_cleaning_follow_ups : ""
-  org_work_orders ||--o{ org_cleaning_follow_ups : ""
-  org_inspection_programs ||--o{ org_cleaning_programs : ""
-  org_locations ||--o{ org_cleaning_programs : ""
-  platform_tenants ||--o{ org_cleaning_programs : ""
-  org_cleaning_rounds ||--o{ org_cleaning_rounds : ""
-  org_inspection_rounds ||--o{ org_cleaning_rounds : ""
-  org_locations ||--o{ org_cleaning_rounds : ""
-  platform_tenants ||--o{ org_cleaning_rounds : ""
   platform_tenants ||--o{ org_closure_codes : ""
   org_compliance_documents ||--o{ org_compliance_documents : ""
   org_inspections ||--o{ org_compliance_documents : ""
@@ -103,6 +88,11 @@ erDiagram
   identity_memberships ||--o{ org_findings : ""
   platform_tenants ||--o{ org_findings : ""
   org_work_orders ||--o{ org_findings : ""
+  org_facilities ||--o{ org_guest_links : ""
+  org_locations ||--o{ org_guest_links : ""
+  platform_tenants ||--o{ org_guest_links : ""
+  org_guest_links ||--o{ org_guest_requests : ""
+  org_work_orders ||--o{ org_guest_requests : ""
   org_facilities ||--o{ org_import_batches : ""
   identity_memberships ||--o{ org_import_batches : ""
   platform_tenants ||--o{ org_import_batches : ""
@@ -162,7 +152,6 @@ erDiagram
   org_assets ||--o{ org_maintenance_plans : ""
   platform_tenants ||--o{ org_maintenance_plans : ""
   platform_tenants ||--o{ org_notification_preferences : ""
-  org_cleaning_rounds ||--o{ org_notifications : ""
   org_findings ||--o{ org_notifications : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
@@ -177,7 +166,21 @@ erDiagram
   org_asset_categories ||--o{ org_procedures : ""
   platform_tenants ||--o{ org_procedures : ""
   org_work_types ||--o{ org_procedures : ""
+  org_request_definition_versions ||--o{ org_request_answer_sets : ""
+  org_work_orders ||--o{ org_request_answer_sets : ""
+  identity_memberships ||--o{ org_request_approval_steps : ""
+  org_work_orders ||--o{ org_request_approval_steps : ""
+  org_request_categories ||--o{ org_request_categories : ""
   platform_tenants ||--o{ org_request_categories : ""
+  org_request_categories ||--o{ org_request_category_teams : ""
+  org_teams ||--o{ org_request_category_teams : ""
+  org_request_definitions ||--o{ org_request_definition_versions : ""
+  org_request_categories ||--o{ org_request_definitions : ""
+  platform_tenants ||--o{ org_request_definitions : ""
+  org_request_routing_rule_versions ||--o{ org_request_routes : ""
+  org_work_orders ||--o{ org_request_routes : ""
+  platform_tenants ||--o{ org_request_routing_rule_versions : ""
+  platform_tenants ||--o{ org_request_routings : ""
   org_sla_policies ||--o{ org_sla_periods : ""
   platform_tenants ||--o{ org_sla_periods : ""
   org_work_calendars ||--o{ org_sla_periods : ""
@@ -822,120 +825,6 @@ API: read, add, change, delete. Worker: read.
 
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
 
-## org.cleaning_checks
-
-What the supervisor decided about a round that ended. It is made once and never changed.
-
-API: read, add. Worker: nothing.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `tenant_id` (key) | uuid | no |  |
-| `round_id` (key) | uuid | no |  |
-| `facility_id` | uuid | no |  |
-| `verdict` | character varying(50) | no |  |
-| `reason` | character varying(1000) | yes | Needed when places are cleaned again. |
-| `checked_by` | uuid | no |  |
-| `checked_at` | timestamp with time zone | no |  |
-
-`tenant_id, facility_id, round_id` refers to `org.cleaning_rounds`.
-
-`tenant_id` refers to `platform.tenants`.
-
-## org.cleaning_confirmations
-
-Who read the label of a checkpoint, and when. The first one stays.
-
-API: read, add. Worker: nothing.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `tenant_id` (key) | uuid | no |  |
-| `checkpoint_id` (key) | uuid | no |  |
-| `facility_id` | uuid | no |  |
-| `confirmed_by` | uuid | no |  |
-| `confirmed_at` | timestamp with time zone | no |  |
-
-`tenant_id, facility_id, checkpoint_id` refers to `org.inspection_round_checkpoints`.
-
-`tenant_id` refers to `platform.tenants`.
-
-## org.cleaning_follow_ups
-
-The one open work for whatever is reported at a place of a program. A row that has ended never changes.
-
-API: read, add, change. Worker: nothing.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `id` (key) | uuid | no |  |
-| `tenant_id` | uuid | no |  |
-| `facility_id` | uuid | no |  |
-| `program_id` | uuid | no |  |
-| `location_id` | uuid | no |  |
-| `work_order_id` | uuid | no |  |
-| `reports` | integer | no | How many hand-ins reported something while the work was open. |
-| `opened_at` | timestamp with time zone | no |  |
-| `reported_at` | timestamp with time zone | no |  |
-| `closed_at` | timestamp with time zone | yes | When a report found that the work had ended and began a new row. Work can be over while this is still empty. |
-
-`tenant_id, program_id` refers to `org.cleaning_programs`.
-
-`tenant_id, facility_id, location_id` refers to `org.locations`.
-
-`tenant_id` refers to `platform.tenants`.
-
-`tenant_id, work_order_id` refers to `org.work_orders`.
-
-## org.cleaning_programs
-
-What a program of cleaning says besides its rounds. A program of inspections with a row here is one of cleaning.
-
-API: read, add, change. Worker: read.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `tenant_id` (key) | uuid | no |  |
-| `program_id` (key) | uuid | no |  |
-| `facility_id` | uuid | no |  |
-| `zone_id` | uuid | no | The place that holds every checkpoint of the program. |
-| `shift` | character varying(200) | no | The name of the time of day at which the round is done. It does not point to a shift of persons. |
-| `products` | text[] | no |  |
-| `equipment` | text[] | no |  |
-
-`tenant_id, facility_id, program_id` refers to `org.inspection_programs`.
-
-`tenant_id, facility_id, zone_id` refers to `org.locations`.
-
-`tenant_id` refers to `platform.tenants`.
-
-## org.cleaning_rounds
-
-What stands beside a round of cleaning, as it was when the round was made.
-
-API: read, add, change. Worker: read, add, change.
-
-| Column | Type | Empty allowed | Note |
-| --- | --- | --- | --- |
-| `tenant_id` (key) | uuid | no |  |
-| `round_id` (key) | uuid | no |  |
-| `facility_id` | uuid | no |  |
-| `zone_id` | uuid | no |  |
-| `shift` | character varying(200) | no |  |
-| `products` | text[] | no |  |
-| `equipment` | text[] | no |  |
-| `repeats` | character varying(50) | yes | Why the round repeats places of an earlier one: they were left out, or the check sent them back. One round for each reason. |
-| `repeats_round_id` | uuid | yes |  |
-| `notice_at` | timestamp with time zone | yes | When the worker tells that the round is late. Empty after that, and after the round has ended. |
-
-`tenant_id, facility_id, repeats_round_id` refers to `org.cleaning_rounds`.
-
-`tenant_id, facility_id, round_id` refers to `org.inspection_rounds`.
-
-`tenant_id, facility_id, zone_id` refers to `org.locations`.
-
-`tenant_id` refers to `platform.tenants`.
-
 ## org.closure_codes
 
 How work ended, chosen when it is delivered.
@@ -1109,13 +998,13 @@ API: nothing. Worker: read, add, change, delete.
 
 Photos and documents of assets and locations, photos of requests, evidence of work and of inspections, files that explain a procedure, and the logo of the organization. The content is in the object store.
 
-API: read, add, delete. Worker: read, change, delete.
+API: read, add, change, delete. Worker: read, change, delete.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure`, `Inspection` or `Logo`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. |
+| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure`, `Inspection`, `Logo` or `Answer`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. An answer waits for its request, and becomes a file of it. |
 | `asset_id` | uuid | yes | Set exactly when the purpose is `Asset`. |
 | `name` | character varying(205) | no |  |
 | `content_type` | character varying(50) | no |  |
@@ -1249,6 +1138,53 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
 
+## org.guest_links
+
+Places that an administrator opened for requests of people without an account.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `location_id` | uuid | yes |  |
+| `definition_ids` | uuid[] | no | The services that the administrator chose. Each one is checked again whenever a guest asks. |
+| `code_hash` | bytea | no | The hash of the code in the address. The code itself is shown once and not stored. |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | yes | Empty for a printed label, which works until somebody revokes it. |
+| `revoked_at` | timestamp with time zone | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.guest_requests
+
+What makes a request one of a guest. The guest has no name and no address here.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no | Stands for the guest where a person with an account would be named. It cannot be turned into the key. |
+| `tenant_id` | uuid | no |  |
+| `guest_link_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `key_hash` | bytea | no | The hash of the key with which the guest reads the state. The key is not stored. |
+| `content_hash` | bytea | no | Shows whether a repeat has the same content. |
+| `title` | character varying(200) | no | What the guest wrote. The title of the work can be changed by the organization. |
+| `description` | character varying(4000) | no | What the guest wrote. The guest reads this one again. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, guest_link_id` refers to `org.guest_links`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.import_batches
 
 One checked CSV file. The file itself is never kept.
@@ -1336,6 +1272,7 @@ API: read, add, change. Worker: read, change.
 | `file_id` | uuid | yes | A file of the purpose `Inspection`. Empty when the scan refused the file and its quarantine is over. |
 | `original_id` | uuid | yes | The photo of the same field that this one is an edited copy of. The original stays as it was. |
 | `note` | character varying(1000) | yes |  |
+| `marks` | jsonb | no | What was drawn on an edited copy: arrows, lines and words with their color and their place as parts of the photo. It is written once. |
 | `signer_role` | character varying(200) | yes | In which role the person signed, in their own words. It is a drawn signature and no qualified electronic one. |
 | `declaration` | character varying(1000) | yes |  |
 | `signed_answers_version` | integer | yes | The state of the answers that the signature covers. It counts only while the inspection still has this state. |
@@ -1487,7 +1424,7 @@ API: read, add, change. Worker: read, add.
 
 One filling of a published procedure, for work or on its own. After the hand-in or the cancellation no role of the application can change it.
 
-API: read, add, change. Worker: read.
+API: read, add, change. Worker: nothing.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1496,6 +1433,7 @@ API: read, add, change. Worker: read.
 | `facility_id` | uuid | no |  |
 | `procedure_version_id` | uuid | no | The version that it asks. It never changes. |
 | `work_order_id` | uuid | yes | Empty when it stands alone. Work has at most one open inspection. Place, asset, person and due time are then those of the work. |
+| `round_checkpoint_id` | uuid | yes | The checkpoint of the round that it belongs to. Place, person and due time are then those of the round. |
 | `location_id` | uuid | yes |  |
 | `asset_id` | uuid | yes |  |
 | `assignee_id` | uuid | yes | Who fills an inspection that stands alone. |
@@ -1506,14 +1444,13 @@ API: read, add, change. Worker: read.
 | `handed_in_by` | uuid | yes |  |
 | `score` | numeric(5,2) | yes | In percent, as it was at the hand-in. Empty when no item counted. |
 | `is_nonconforming` | boolean | yes | Whether a critical item failed, whatever the score is. Empty until the hand-in. |
+| `heading` | jsonb | yes | The names on the print, as they were at the hand-in. It holds no names of persons. Empty until then. |
 | `cancelled_at` | timestamp with time zone | yes |  |
 | `cancel_reason` | character varying(1000) | yes |  |
 | `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `answers_version` | integer | no | Counts every change of an answer and of its evidence. A signature names it. |
 | `version` | integer | no | Counts every change of the inspection, of its answers and of its evidence. |
-| `heading` | jsonb | yes | The names on the print, as they were at the hand-in. It holds no names of persons. Empty until then. |
-| `round_checkpoint_id` | uuid | yes | The checkpoint of the round that it belongs to. Place, person and due time are then those of the round. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -1738,9 +1675,6 @@ API: read, change. Worker: read, add.
 | `read_at` | timestamp with time zone | yes |  |
 | `file_id` | uuid | yes | A file that was refused. It has no foreign key, because the record goes at the end of the quarantine. |
 | `finding_id` | uuid | yes | Set exactly when the event is about a finding. |
-| `round_id` | uuid | yes |  |
-
-`tenant_id, round_id` refers to `org.cleaning_rounds`.
 
 `tenant_id, finding_id` refers to `org.findings`.
 
@@ -1836,11 +1770,54 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
 
+## org.request_answer_sets
+
+The answers of one request, with the version of the form that it was made with.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `work_order_id` (key) | uuid | no |  |
+| `definition_version_id` | uuid | no |  |
+| `answers` | jsonb | no | Only the answers of fields that were visible. The labels come from the version. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, definition_version_id` refers to `org.request_definition_versions`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.request_approval_steps
+
+The people who decide about a request before the last approval, one after the other.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `position` | integer | no |  |
+| `approver_id` | uuid | no | Who decides now. The history of the work names the people before. |
+| `allowed_minutes` | integer | yes |  |
+| `opened_at` | timestamp with time zone | yes | Since when the approver is asked. Empty while an earlier step is open. |
+| `due_at` | timestamp with time zone | yes | Starts again when the step is passed on. Empty for a step without a time. |
+| `escalated_at` | timestamp with time zone | yes | When others were told that the time has passed. |
+| `decided_at` | timestamp with time zone | yes |  |
+| `decision` | character varying(50) | yes | Ended means that the request was taken back. |
+| `reason` | character varying(1000) | yes |  |
+
+`tenant_id, approver_id` refers to `identity.memberships`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.request_categories
 
 What requests are about. A category belongs to the whole organization.
 
-API: read, add, change. Worker: read.
+API: read, add, change. Worker: read, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1854,6 +1831,124 @@ API: read, add, change. Worker: read.
 | `least_minutes` | integer | yes | The time that has to be recorded before the work is delivered. |
 | `requires_closure_code` | boolean | no | Work of this category is delivered with a closure code. |
 | `requires_photo` | boolean | no | Work of this category is delivered with a photo of the person who did it. |
+| `description` | character varying(4000) | yes |  |
+| `icon` | character varying(50) | yes |  |
+| `is_sensitive` | boolean | no | Only the teams of the category and the requester see the work. It is never taken back. |
+| `parent_id` | uuid | yes | The category above this one. Empty at the top. |
+| `position` | integer | no | The order inside the same parent. Equal positions follow the name. |
+
+`tenant_id, parent_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.request_category_teams
+
+The teams that handle a sensitive category, each for its own facility.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `category_id` (key) | uuid | no |  |
+| `team_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id, facility_id, team_id` refers to `org.teams`.
+
+## org.request_definition_versions
+
+A published form. The API can only add a version, never change one.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `definition_id` | uuid | no |  |
+| `number` | integer | no | Counts from 1 inside the service. The highest one is open for new requests. |
+| `title` | character varying(200) | no |  |
+| `description` | character varying(4000) | no |  |
+| `definition` | jsonb | no |  |
+| `published_at` | timestamp with time zone | no |  |
+
+`tenant_id, definition_id` refers to `org.request_definitions`.
+
+## org.request_definitions
+
+A service of the request catalog with the draft of its form.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `category_id` | uuid | no |  |
+| `title` | character varying(200) | no |  |
+| `description` | character varying(4000) | no |  |
+| `icon` | character varying(50) | yes |  |
+| `position` | integer | no |  |
+| `facility_ids` | uuid[] | no | Where the service is open. Empty means in every facility. |
+| `department_ids` | uuid[] | no | For whom the service is open. Empty means for every department. |
+| `draft` | jsonb | no | The form that is worked on. Requests never use it. |
+| `is_active` | boolean | no | False for an archived service. Its published versions stay. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.request_routes
+
+Which rule of which version decided about a request. A request that no rule fits has no row.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `work_order_id` (key) | uuid | no |  |
+| `rule_version_id` | uuid | no |  |
+| `rule_id` | uuid | no | The rule inside the version. Rules have no table of their own. |
+
+`tenant_id, rule_version_id` refers to `org.request_routing_rule_versions`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.request_routing_rule_versions
+
+Published rules. The API can only add a version, never change one.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `number` | integer | no | Counts from 1. The highest one decides about new requests. |
+| `rules` | jsonb | no |  |
+| `published_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.request_routings
+
+The draft of the rules that send requests to teams and approvers. An organization has one.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `draft` | jsonb | no | The rules that are worked on. Requests never use them. |
+| `updated_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -2045,6 +2140,7 @@ API: read, add. Worker: nothing.
 | `main_work_order_id` | uuid | no |  |
 | `facility_id` | uuid | no |  |
 | `is_required` | boolean | no | The main work cannot be delivered before this work is finished. |
+| `is_opened` | boolean | no | The dependent work was made for the main work. False when it was there before and was only linked. |
 | `diagnosis` | character varying(4000) | no |  |
 | `reason` | character varying(1000) | no |  |
 | `created_by` | uuid | no |  |

@@ -15,6 +15,7 @@ import { Done } from '../../shell/Done';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
@@ -68,7 +69,7 @@ export default function JoinRequestsPage() {
   const siteName = (id: string) => locations?.find((item) => item.id === id)?.name ?? '…';
   const sites = (locations ?? [])
     .filter(({ id, kind, isActive }) => kind === 'Facility' && isActive && isAllowedIn(account, 'AssignRoles', id))
-    .map(({ id, name }) => ({ value: id, label: name }));
+    .map((item) => namedOption(t, item));
   const action = asked?.isApproval ? t('join.approve') : t('join.reject');
   const question = asked && {
     name: asked.item.displayName, role: t(`members.${asked.item.role}`), site: siteName(asked.item.facilityId),

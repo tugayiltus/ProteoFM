@@ -38,6 +38,42 @@ public sealed class ImageDecoderTests : IDisposable
         Assert.Equal((SKEncodedImageFormat.Webp, new SKSizeI(LongestPreviewSide, 120)), KindOf(preview));
     }
 
+    [Fact]
+    public async Task APrintGetsTheNakedPixelsOfAPreviewOnWhite()
+    {
+        using var decoder = Create(DecoderSettings.Default);
+        using var bitmap = new SKBitmap(new SKImageInfo(960, 240, SKColorType.Rgba8888, SKAlphaType.Premul));
+        bitmap.Erase(SKColors.Transparent);
+        using (var canvas = new SKCanvas(bitmap))
+        using (var paint = new SKPaint { Color = SKColors.Black })
+        {
+            canvas.DrawRect(0, 0, 480, 240, paint);
+        }
+
+        using var preview = bitmap.Encode(SKEncodedImageFormat.Webp, 100);
+
+        var result = await DecodeAsync(decoder, "print", preview.ToArray());
+
+        Assert.Equal(DecodingState.Done, result.State);
+        var answer = result.Answer.ToArray();
+        Assert.Equal(LongestPreviewSide, BinaryPrimitives.ReadInt32BigEndian(answer));
+        Assert.Equal(120, BinaryPrimitives.ReadInt32BigEndian(answer.AsSpan(LengthSize)));
+        var pixels = answer.AsSpan(2 * LengthSize);
+        Assert.Equal(LongestPreviewSide * 120 * 4, pixels.Length);
+        Assert.True(pixels[4 * 10] < 10, "The drawn half is dark.");
+        Assert.True(pixels[4 * (LongestPreviewSide - 10)] > 245, "The empty half is white.");
+    }
+
+    [Theory]
+    [InlineData(SKEncodedImageFormat.Jpeg)]
+    [InlineData(SKEncodedImageFormat.Png)]
+    public async Task APrintTakesNothingButPreviews(SKEncodedImageFormat format)
+    {
+        using var decoder = Create(DecoderSettings.Default);
+
+        Assert.Equal(DecodingState.WrongType, (await DecodeAsync(decoder, "print", Draw(40, 20, format))).State);
+    }
+
     // The dark corner lies at the top left of the stored picture. The note says where that corner belongs.
     [Theory]
     [InlineData(1, false, false, false)]

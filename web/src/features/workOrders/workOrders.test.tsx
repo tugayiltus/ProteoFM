@@ -8,6 +8,7 @@ import { BUILDING, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations'
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
+import { SENT_FORM } from '../../../test/requestCatalog';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, DRIP, ECE, MEASURED, PUMP_CHECK, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
@@ -346,6 +347,24 @@ test('the page shows the work and its history', async () => {
   expect(history.getByText('Work order entered')).toBeInTheDocument();
 });
 
+test('work that a guest asked for names a guest in place of a person', async () => {
+  const asked = { ...PUMP_CHECK, isGuest: true, requesterName: null };
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work({
+    [`GET ${ONE}`]: () => asked,
+    [`GET ${ONE}/history`]: () => ({
+      items: [
+        { id: 'approved', action: 'request.approved', actorName: 'Bora Kaya', occurredAt: '2026-12-24T10:00:00Z', fromName: null, toName: null },
+        { id: 'created', action: 'request.created', actorName: null, occurredAt: '2026-12-24T09:00:00Z', fromName: null, toName: null },
+      ],
+      total: 2,
+    }),
+  }));
+  const history = within(await screen.findByRole('table', { name: 'History' }));
+  expect(history.getAllByText('A guest without an account')).toHaveLength(1);
+  // The other place is the one of the requester.
+  expect(screen.getAllByText('A guest without an account')).toHaveLength(2);
+});
+
 test('ended work shows its reason and offers no action', async () => {
   const path = `${ORG}/work-orders/${DRIP.id}`;
   await openApp(`/work-orders/${DRIP.id}`, work({
@@ -585,4 +604,11 @@ test('whoever may not review gets no review button', async () => {
   await openApp(`/work-orders/${PUMP_CHECK.id}`, work({ [`GET ${ONE}`]: () => ({ ...FINISHED, canReview: false }) }));
   await screen.findByText('Pressure is right.');
   expect(screen.queryByRole('button', { name: /^(Close|Return|Reopen) the work$/ })).not.toBeInTheDocument();
+});
+
+test('a work order shows the answers of the form that the request was sent with', async () => {
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work({ [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, form: SENT_FORM }) }));
+  expect(await screen.findByText('POS-17')).toBeInTheDocument();
+  expect(screen.getByText('Device number')).toBeInTheDocument();
+  expect(screen.getByText('No power')).toBeInTheDocument();
 });

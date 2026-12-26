@@ -13,6 +13,7 @@ import type { components } from '../../api/schema';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
 import { AddDependentDialog } from './AddDependentDialog';
 import { LinkDependentDialog } from './LinkDependentDialog';
@@ -20,23 +21,39 @@ import { STATUS_COLORS, workOrderAddress, workOrderRoot, type WorkOrderDetails }
 
 type LinkedWork = components['schemas']['LinkedWork'];
 
+/** The other work. Whoever may not open it reads only its number, its state and its team. */
 function Entry({ work, timeZone }: { work: LinkedWork; timeZone: string }) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
-  const { status, assigneeName, teamName, dueAt } = work;
+  const { number, status, teamName, details } = work;
+  if (!details) {
+    return (
+      <ListItem
+        label={number}
+        description={(
+          <VStack gap={1}>
+            <HStack><Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} /></HStack>
+            {teamName && <Text>{`${t('approvals.team')}: ${teamName}`}</Text>}
+          </VStack>
+        )}
+      />
+    );
+  }
+
+  const { workOrderId, title, assigneeName, dueAt, isRequired, diagnosis, reason } = details;
   return (
     <ListItem
-      label={<Link href={workOrderAddress(work.workOrderId)}>{`${work.number} ${work.title}`}</Link>}
+      label={<Link href={workOrderAddress(workOrderId)}>{`${number} ${title}`}</Link>}
       description={(
         <VStack gap={1}>
           <HStack gap={2} wrap="wrap">
             <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
-            <Badge variant={work.isRequired ? 'warning' : 'neutral'} label={t(work.isRequired ? 'dependents.required' : 'dependents.optional')} />
+            <Badge variant={isRequired ? 'warning' : 'neutral'} label={t(isRequired ? 'dependents.required' : 'dependents.optional')} />
           </HStack>
           <Text>{`${t('workOrders.responsible')}: ${assigneeName ?? teamName ?? t('people.nobody')}`}</Text>
           {dueAt && <Text>{`${t('workOrders.due')}: ${dateTimeIn(timeZone, dueAt)}`}</Text>}
-          <Text>{`${t('dependents.diagnosis')}: ${work.diagnosis}`}</Text>
-          <Text>{`${t('approvals.reason')}: ${work.reason}`}</Text>
+          <Text>{`${t('dependents.diagnosis')}: ${diagnosis}`}</Text>
+          <Text>{`${t('approvals.reason')}: ${reason}`}</Text>
         </VStack>
       )}
     />
@@ -54,6 +71,7 @@ export function DependentWork({ workOrder }: { workOrder: WorkOrderDetails }) {
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders/{id}/dependents', { params: { path: { orgId, id } } })),
   });
   const close = () => setOpen(null);
+  useFocusAfter(open !== null);
   return (
     <SettingsGroup title={t('dependents.title')} help={t('dependents.help')}>
       <ProblemBanner error={error} />
@@ -64,7 +82,7 @@ export function DependentWork({ workOrder }: { workOrder: WorkOrderDetails }) {
       {data?.dependents.length === 0 && <Text color="secondary">{t('dependents.none')}</Text>}
       {data && data.dependents.length > 0 && (
         <List hasDividers aria-label={t('dependents.title')}>
-          {data.dependents.map((work) => <Entry key={work.workOrderId} work={work} timeZone={timeZone} />)}
+          {data.dependents.map((work) => <Entry key={work.number} work={work} timeZone={timeZone} />)}
         </List>
       )}
       {data && (data.canAdd || data.canLink) && (

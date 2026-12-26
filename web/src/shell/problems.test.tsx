@@ -10,12 +10,15 @@ import { ACTIVE_PLAN } from '../../test/maintenance';
 import { openApp } from '../../test/openApp';
 import { administrator, WHOLE_ORGANIZATION } from '../../test/people';
 import { LEAK } from '../../test/requests';
+import { MORNING, WAITING_ROUND } from '../../test/rounds';
 
 /** Every page of the organization that reads something when it opens. */
 const PAGES = [
   '/locations', `/locations/${ROOM.id}`, '/assets', '/assets/critical', `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}/edit`,
   `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}/label`, `/q/${LABEL_CODE}`, '/admin/members', '/admin/roles', '/admin/invitations',
-  '/admin/join-requests', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/request-categories', '/admin/closure-codes', '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/work-types', '/admin/templates', '/admin/organization',
+  '/admin/join-requests', '/admin/guest-links', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/request-categories', '/admin/request-routing', '/admin/request-routing/versions/2', '/admin/closure-codes', '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/work-types', '/admin/templates', '/admin/organization',
+  '/inspection-rounds', `/inspection-rounds/${WAITING_ROUND.id}`, '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`,
+  `/inspection-programs/${MORNING.id}/edit`, '/reports/inspections',
   '/dashboard', '/reports/work-orders', '/reports/cleaning', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
   '/notifications', '/profile/notifications',
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,

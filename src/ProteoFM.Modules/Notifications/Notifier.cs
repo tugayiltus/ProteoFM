@@ -29,16 +29,18 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
     /// Names the event within the organization, for example <c>assigned:{id}:{version}</c>. A second call with the same
     /// key fails the transaction.
     /// </param>
-    /// <param name="actorUserId">Who caused the event and is not told about it, or null for the system.</param>
+    /// <param name="actorUserId">Who caused the event, or null for the system. This person is not told about it.</param>
     /// <param name="targets">
     /// Whom it concerns. Somebody who stands there more than once gets one notification: for the first reason that
     /// their preferences allow.
     /// </param>
+    /// <param name="tellsActor">True when the person who caused the event has something to do now as well.</param>
     public void Notify(
-        WorkOrder work, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets)
+        WorkOrder work, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets,
+        bool tellsActor = false)
     {
         ArgumentNullException.ThrowIfNull(work);
-        Request(new NotificationRequest(Schema, work.Id, eventKey, actorUserId, [.. targets]));
+        Request(new NotificationRequest(Schema, work.Id, eventKey, actorUserId, [.. targets]), tellsActor);
     }
 
     /// <summary>The same for a finding. Only people who still have a part in it get the notification.</summary>
@@ -150,9 +152,10 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
                 && (grant.FacilityId == null || grant.FacilityId == facilityId)))
             .Select(member => member.UserId).ToListAsync(cancellationToken);
 
-    private void Request(NotificationRequest request)
+    private void Request(NotificationRequest request, bool tellsActor = false)
     {
-        List<NotificationTarget> others = [.. request.Targets.Where(target => target.UserId != request.ActorId).Distinct()];
+        List<NotificationTarget> others =
+            [.. request.Targets.Where(target => tellsActor || target.UserId != request.ActorId).Distinct()];
         if (others.Count > 0)
         {
             events.Publish(RequestedEvent, request.EventKey, request with { Targets = others });

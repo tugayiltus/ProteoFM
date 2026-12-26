@@ -19,7 +19,9 @@ import { ChangeHistory } from '../../shell/ChangeHistory';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -170,7 +172,7 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
   const address = useAddressFilter();
   const tab = oneOf(TABS, address.text('tab')) ?? 'technical';
   const canManage = isAllowedIn(account, 'ManageAssets', asset.facilityId);
-  const { id, code, name, path, parent, categoryName, criticality, operatingStatus, isActive } = asset;
+  const { id, code, name, path, parent, categoryName, criticality, operatingStatus, isActive, isSample } = asset;
   return (
     <Page
       title={name}
@@ -192,12 +194,15 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
       <MetadataList>
         <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>
         <MetadataListItem label={t('assets.place')}>{placeName(path)}</MetadataListItem>
-        {parent && <MetadataListItem label={t('assets.parent')}><Link href={assetAddress(parent.id)}>{parent.name}</Link></MetadataListItem>}
+        {parent && <MetadataListItem label={t('assets.parent')}><Link href={assetAddress(parent.id)}>{sampleName(t, parent)}</Link></MetadataListItem>}
         <MetadataListItem label={t('categories.category')}>{categoryName}</MetadataListItem>
         <MetadataListItem label={t('assets.operatingStatus')}>{t(`assets.${operatingStatus}`)}</MetadataListItem>
         <MetadataListItem label={t('assets.criticality')}>{t(`assets.${criticality}`)}</MetadataListItem>
         <MetadataListItem label={t('locations.state')}>
-          <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'assets.active' : 'assets.inactive')} />
+          <HStack gap={1} wrap="wrap">
+            <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'assets.active' : 'assets.inactive')} />
+            {isSample && <SampleMark />}
+          </HStack>
         </MetadataListItem>
       </MetadataList>
       <TabList role="tablist" aria-label={t('assets.sections')} value={tab} onChange={(value) => address.change('tab', value)} hasDivider>

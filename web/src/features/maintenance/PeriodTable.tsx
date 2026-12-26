@@ -5,6 +5,7 @@ import { pixel, proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { assetAddress } from '../assets/assets';
 import { MoveDialog } from './MoveDialog';
@@ -37,7 +38,7 @@ export function PeriodTable({ periods }: { periods: Period[] }) {
             renderCell: ({ title, asset }) => (
               <VStack gap={0}>
                 <Text>{title}</Text>
-                <Link href={assetAddress(asset.id)}>{asset.name}</Link>
+                <Link href={assetAddress(asset.id)}>{sampleName(t, asset)}</Link>
               </VStack>
             ),
           },

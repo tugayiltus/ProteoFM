@@ -34,19 +34,47 @@ public sealed class DependentWorkTests(DatabaseFixture database) : WorkOrderTest
         var opened = await OpenAsync(Electrician.Client, main, team, Mechanic.Member, dueAt: dueAt);
 
         Assert.True(opened.Status == HttpStatusCode.Created, $"dependent: {opened.Status} {opened.Body}");
-        var link = Assert.Single(DependentsOf(opened.Body));
-        Assert.Equal("The bearing is worn.", TextOf(link, "diagnosis"));
-        Assert.Equal("Not electrical.", TextOf(link, "reason"));
+        var link = Assert.Single(DependentsOf(await Admin.ReadAsync($"work-orders/{main}/dependents")));
         Assert.Equal("Assigned", TextOf(link, "status"));
-        Assert.Equal(dueAt.ToUnixTimeSeconds(), link.GetProperty("dueAt").GetDateTimeOffset().ToUnixTimeSeconds());
-        var made = link.GetProperty("workOrderId").GetGuid();
+        var details = link.GetProperty("details");
+        Assert.Equal("The bearing is worn.", TextOf(details, "diagnosis"));
+        Assert.Equal("Not electrical.", TextOf(details, "reason"));
+        Assert.Equal(dueAt.ToUnixTimeSeconds(), details.GetProperty("dueAt").GetDateTimeOffset().ToUnixTimeSeconds());
+        var made = details.GetProperty("workOrderId").GetGuid();
         var own = await Mechanic.Client.ReadAsync($"work-orders/{made}");
         Assert.Equal("The bearing is worn.", TextOf(own, "description"));
         Assert.Equal(team, own.GetProperty("team").GetProperty("id").GetGuid());
         Assert.Equal(
             main,
-            (await Mechanic.Client.ReadAsync($"work-orders/{made}/dependents")).GetProperty("main")
+            (await Admin.ReadAsync($"work-orders/{made}/dependents")).GetProperty("main").GetProperty("details")
                 .GetProperty("workOrderId").GetGuid());
+    }
+
+    [Fact]
+    public async Task WorkThatThePersonMayNotOpenShowsOnlyItsNumberStateAndTeam()
+    {
+        var main = await StartedAsync();
+        var team = await CreateTeamAsync(Mechanic.Member);
+        var opened = await OpenAsync(Electrician.Client, main, team, Mechanic.Member);
+        Assert.True(opened.Status == HttpStatusCode.Created, $"dependent: {opened.Status} {opened.Body}");
+        var full = Assert.Single(DependentsOf(await Admin.ReadAsync($"work-orders/{main}/dependents")));
+        var made = full.GetProperty("details").GetProperty("workOrderId").GetGuid();
+
+        var below = await Electrician.Client.ReadAsync($"work-orders/{main}/dependents");
+        var above = await Mechanic.Client.ReadAsync($"work-orders/{made}/dependents");
+
+        Assert.Equal(NotFound, (await Electrician.Client.GetAsync($"work-orders/{made}")).Refusal);
+        Assert.Equal(NotFound, (await Mechanic.Client.GetAsync($"work-orders/{main}")).Refusal);
+        var hidden = Assert.Single(DependentsOf(below));
+        Assert.Equal(TextOf(full, "number"), TextOf(hidden, "number"));
+        Assert.Equal("Assigned", TextOf(hidden, "status"));
+        Assert.NotNull(TextOf(hidden, "teamName"));
+        Assert.Equal("InProgress", TextOf(above.GetProperty("main"), "status"));
+        Assert.All([hidden, above.GetProperty("main"), Assert.Single(DependentsOf(opened.Body))], work =>
+        {
+            Assert.Equal(JsonValueKind.Null, work.GetProperty("details").ValueKind);
+            Assert.Equal(["number", "status", "teamName", "details"], work.EnumerateObject().Select(field => field.Name));
+        });
     }
 
     [Fact]
@@ -129,8 +157,9 @@ public sealed class DependentWorkTests(DatabaseFixture database) : WorkOrderTest
     public async Task NeededWorkComesFirst()
     {
         var main = await StartedAsync();
-        var opened = await OpenAsync(Electrician.Client, main, null, Mechanic.Member);
-        var needed = Assert.Single(DependentsOf(opened.Body)).GetProperty("workOrderId").GetGuid();
+        await OpenAsync(Electrician.Client, main, null, Mechanic.Member);
+        var needed = Assert.Single(DependentsOf(await Admin.ReadAsync($"work-orders/{main}/dependents")))
+            .GetProperty("details").GetProperty("workOrderId").GetGuid();
         await OpenAsync(Electrician.Client, main, null, Mechanic.Member, isRequired: false);
 
         var early = await SubmitAsync(main);

@@ -12,6 +12,8 @@ public sealed class InspectionService(
     InspectionReader reader, WorkOrderReader workOrders, PlaceRules places, AssignmentRules assignments,
     ProcedureVersions versions, TimeProvider clock)
 {
+    private const string AssigneeField = "assigneeId";
+
     public Task<InspectionDetails> CreateAsync(
         ActiveSession active, NewInspection request, WriteKey? key, string collection, CancellationToken cancellationToken)
     {
@@ -118,11 +120,12 @@ public sealed class InspectionService(
         var errors = new Dictionary<string, string[]>();
         (string Name, object? Value)[] ofAlone =
         [
-            ("facilityId", request.FacilityId), ("procedure", request.Procedure), ("assigneeId", request.AssigneeId),
+            ("facilityId", request.FacilityId), ("procedure", request.Procedure),
         ];
         (string Name, object? Value)[] optional =
         [
-            ("locationId", request.LocationId), ("assetId", request.AssetId), ("dueAt", request.DueAt),
+            (AssigneeField, request.AssigneeId), ("locationId", request.LocationId), ("assetId", request.AssetId),
+            ("dueAt", request.DueAt),
         ];
         if (request.WorkOrderId is null)
         {
@@ -188,15 +191,25 @@ public sealed class InspectionService(
         ActiveSession active, IReadOnlyCollection<Grant> grants, NewInspection request, CancellationToken cancellationToken)
     {
         var facilityId = request.FacilityId!.Value;
-        var isOwn = AssignmentRules.IsTechnician(grants, facilityId) && await context.Memberships.AnyAsync(
-            member => member.Id == request.AssigneeId && member.UserId == active.UserId, cancellationToken);
+        Guid? ownId = AssignmentRules.IsTechnician(grants, facilityId)
+            ? await context.Memberships.Where(member => member.UserId == active.UserId)
+                .Select(member => (Guid?)member.Id).SingleOrDefaultAsync(cancellationToken)
+            : null;
+        var assigneeId = request.AssigneeId ?? ownId;
+        var isOwn = ownId is not null && assigneeId == ownId;
         if (!isOwn && !AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId))
         {
             throw InspectionRefusals.Forbidden();
         }
 
+        if (assigneeId is null)
+        {
+            RejectedException.ThrowIfAny(new Dictionary<string, string[]> { [AssigneeField] = ["required"] });
+        }
+
         var locationId = await places.FindAsync(facilityId, request.LocationId, request.AssetId, cancellationToken);
-        await assignments.RequireAsync(new Assignment(request.AssigneeId, null, null), facilityId, cancellationToken);
+        await assignments.RequireAsync(
+            new Assignment(assigneeId, null, null), facilityId, categoryId: null, cancellationToken);
         var now = clock.GetUtcNow();
         return new Inspection
         {
@@ -206,7 +219,7 @@ public sealed class InspectionService(
             ProcedureVersionId = await versions.ChooseAsync(request.Procedure!, cancellationToken),
             LocationId = locationId,
             AssetId = request.AssetId,
-            AssigneeId = request.AssigneeId,
+            AssigneeId = assigneeId,
             DueAt = request.DueAt?.ToUniversalTime(),
             StartedAt = isOwn ? now : null,
             CreatedBy = active.UserId,

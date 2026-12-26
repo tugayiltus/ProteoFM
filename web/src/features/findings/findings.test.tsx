@@ -2,9 +2,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
-import { expectAlert } from '../../../test/alerts';
+import { alertText, expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { CORRECTED, DOCUMENTS, FINDING_HISTORY, FINDING_LIST, FINDINGS, LEAKING, PROGRAM, QUEUES, UNSIGNED } from '../../../test/findings';
+import { CORRECTED, DOCUMENTS, FINDING_HISTORY, FINDING_LIST, FINDINGS, LEAKING, PROGRAM, QUEUES, RECORDS, UNSIGNED, workOf } from '../../../test/findings';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH } from '../../../test/people';
@@ -40,7 +40,8 @@ const keysOf = (api: FakeApi, route: string) => (
   api.calls.filter((call) => call.route === route).map(({ headers }) => headers.get('Idempotency-Key'))
 );
 
-async function choose(user: UserEvent, label: string, option: string) {
+/** The name of a selector contains its value. */
+async function choose(user: UserEvent, label: RegExp, option: string) {
   const selector = await screen.findByRole('combobox', { name: label });
   await user.click(selector);
   await user.click(await listOf(selector).findByRole('option', { name: option, hidden: true }));
@@ -67,26 +68,29 @@ test('each queue is asked for by itself, for a site and a program', async () => 
   const api = server();
   const { user, address } = await openApp(`/findings?site=${SITE.id}&program=${PROGRAM.id}`, api);
   await screen.findByRole('link', { name: 'The seal leaks' });
+  expect(screen.getByRole('combobox', { name: /^Severity/ })).toBeInTheDocument();
   for (const [option, state] of [
     ['Correction overdue', 'Overdue'], ['Waiting for verification', 'AwaitingVerification'], ['Closed in time', 'ClosedInTime'], ['Closed', 'Closed'],
   ] as const) {
-    await choose(user, 'Queue', option);
+    await choose(user, /^Queue/, option);
     await waitFor(() => {
       const query = new URLSearchParams(api.asked(`GET ${FINDINGS}`).at(-1));
       expect(Object.fromEntries(query)).toMatchObject({ state, facilityId: SITE.id, programId: PROGRAM.id });
     });
   }
 
-  await choose(user, 'Queue', 'Signature missing');
-  expect((await rowOf('Pump round')).getByRole('link')).toHaveAttribute('href', `/work-orders/${PUMP_CHECK.id}`);
+  await choose(user, /^Queue/, 'Signature missing');
+  const form = await rowOf('Pump round');
+  expect(form.getByRole('link', { name: 'Pump round' })).toHaveAttribute('href', `/inspections/${UNSIGNED.id}`);
+  expect(form.getByRole('link', { name: `${PUMP_CHECK.number} ${PUMP_CHECK.title}` })).toHaveAttribute('href', `/work-orders/${PUMP_CHECK.id}`);
   expect(address()).toContain('queue=WaitingSignature');
   expect(Object.fromEntries(new URLSearchParams(api.asked(`GET ${QUEUES}/WaitingSignature`).at(-1)))).toMatchObject({
     facilityId: SITE.id, programId: PROGRAM.id,
   });
   // A form has no severity.
-  expect(screen.queryByRole('combobox', { name: 'Severity' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('combobox', { name: /^Severity/ })).not.toBeInTheDocument();
 
-  await choose(user, 'Queue', 'Evidence missing');
+  await choose(user, /^Queue/, 'Evidence missing');
   expect(await screen.findByText('No form waits here.')).toBeInTheDocument();
 });
 
@@ -103,6 +107,19 @@ test('a finding gets a responsible person, and a due time that nobody touched ke
   expect(api.sent(assign)).toEqual([{ version: 3, severity: 'High', responsibleId: CAN.id, dueAt: '2027-01-04T21:30:15Z' }]);
 });
 
+test('a late finding keeps its due time while only the severity changes', async () => {
+  const dueAt = '2026-12-20T08:15:30Z';
+  const late = { ...LEAKING, item: { ...LEAKING.item, state: 'InCorrection' as const, dueAt, responsibleId: CAN.id, responsibleName: CAN.name } };
+  const assign = change(late, 'assign');
+  const api = serverOf(late, { [assign]: () => late });
+  const { user } = await openApp(`/findings/${late.id}`, api);
+  const dialog = await openDialog(user, 'Assign the correction');
+  await choose(user, /^Severity/, 'Low');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectClosed();
+  expect(api.sent(assign)).toEqual([{ version: 3, severity: 'Low', responsibleId: CAN.id, dueAt }]);
+});
+
 test('corrective work is ordered once, and after a lost answer the same request goes again', async () => {
   const order = change(LEAKING, 'create-order');
   const api = serverOf(LEAKING, { [order]: lost });
@@ -111,7 +128,7 @@ test('corrective work is ordered once, and after a lost answer the same request 
   await user.click(button);
   await screen.findByText(/^It is not certain that this was saved/);
   const { id, number, title } = JOB;
-  const ordered = { ...LEAKING, item: { ...LEAKING.item, correctiveWork: { id, number, title } }, canCreateOrder: false };
+  const ordered = { ...LEAKING, item: { ...LEAKING.item, correctiveWork: workOf(JOB) }, canCreateOrder: false };
   api.on({ [order]: () => ordered, [`GET ${FINDINGS}/${LEAKING.id}`]: () => ordered });
   await user.click(button);
   expect(await screen.findByRole('link', { name: `${number} ${title}` })).toHaveAttribute('href', `/work-orders/${id}`);
@@ -183,6 +200,32 @@ test('a closed finding is opened again with a reason', async () => {
   await user.click(dialog.getByRole('button', { name: 'Open again' }));
   await expectClosed();
   expect(api.sent(reopen)).toEqual([{ version: 8, reason: 'It is loose once more.' }]);
+});
+
+test('the records of an inspection are read only by whoever may see the inspection', async () => {
+  const api = serverOf(LEAKING, { [`GET ${DOCUMENTS}`]: () => items(RECORDS) });
+  await openApp(`/findings/${LEAKING.id}`, api);
+  expect(await screen.findByRole('list', { name: 'Maintenance records' })).toBeInTheDocument();
+  expect(api.asked(`GET ${DOCUMENTS}`)[0]).toContain(`inspectionId=${LEAKING.item.inspectionId}`);
+  expect(screen.getByRole('link', { name: 'Inspection' })).toHaveAttribute('href', `/inspections/${LEAKING.item.inspectionId}`);
+});
+
+test('whoever may not see the inspection gets the finding without an error', async () => {
+  const api = serverOf({ ...LEAKING, canSeeInspection: false }, { [`GET ${DOCUMENTS}`]: () => problem(404, 'not_found') });
+  await openApp(`/findings/${LEAKING.id}`, api);
+  await screen.findByRole('table', { name: 'History' });
+  expect(api.asked(`GET ${DOCUMENTS}`)).toEqual([]);
+  expect(screen.queryByRole('link', { name: 'Inspection' })).not.toBeInTheDocument();
+  expect(alertText()).toBe('');
+});
+
+test('work that the person may not open shows only its number, its state and its team', async () => {
+  const closed = { number: '2026-00031', status: 'InProgress', teamName: 'Night shift', details: null } as const;
+  await openApp(`/findings/${LEAKING.id}`, serverOf({ ...LEAKING, item: { ...LEAKING.item, work: closed } }));
+  expect(await screen.findByText(closed.number)).toBeInTheDocument();
+  expect(screen.getByText('In progress')).toBeInTheDocument();
+  expect(screen.getByText('Team: Night shift')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: new RegExp(closed.number) })).not.toBeInTheDocument();
 });
 
 test('the history names every step and the new responsible person', async () => {

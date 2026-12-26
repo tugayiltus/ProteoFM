@@ -65,12 +65,33 @@ public sealed class InspectionHistoryTests(DatabaseFixture database) : Inspectio
         AssertCounts(week, "inspections", planned: 1, done: 0, late: 1, missed: 0, nonconforming: 0, score: null);
     }
 
+    [Fact]
+    public async Task TheSensitiveWorkOfOthersIsNotCounted()
+    {
+        var category = (await Admin.PostAsync("request-categories", new { name = "Private", priority = "High" })).Id;
+        var work = await SaveWorkAsync(
+            ("procedure", new { procedureId = await WeighedAsync(), number = 1 }), ("categoryId", category),
+            ("assignment", new { assigneeId = Technician.Member }));
+        await ActAsync(Technician.Client, work, "start");
+        await BeginAsync(Technician.Client, new { workOrderId = work });
+        await Organization.ExecuteAsync(
+            "UPDATE org.work_orders SET due_at = $2 WHERE tenant_id = $1", Organization.Id, Wednesday);
+        Assert.Single(await LastWeekAsync("Facility"));
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            (await MakeSensitiveAsync(category, await CreateTeamAsync(Technician.Member))).Status);
+
+        Assert.Empty(await LastWeekAsync("Facility"));
+    }
+
     /// <summary>Monday begins fourteen hours before it does in UTC.</summary>
     [Fact]
     public async Task AWeekBeginsOnMondayInTheZoneOfTheFacility()
     {
         var site = (await Admin.PostAsync(
             "locations", new { kind = "Facility", code = "FAR", name = "FAR", timeZone = "Pacific/Kiritimati" })).Id;
+        await Organization.GrantAsync(Technician.Member, site, Role.Technician);
         var procedure = await WeighedAsync();
         var monday = LastMonday.AddDays(7);
         var midnight = At(monday, -14 * Hour);
@@ -115,6 +136,7 @@ public sealed class InspectionHistoryTests(DatabaseFixture database) : Inspectio
         var site = await Admin.AddFacilityAsync("OTHER");
         var manager = await SignInAsync("manager", Role.Requester);
         await Organization.GrantAsync(manager.Member, site, Role.FacilityAdmin);
+        await Organization.GrantAsync(Technician.Member, site, Role.Technician);
         var procedure = await WeighedAsync();
         await SetDueAsync(await OwnAsync(procedure), Wednesday);
         await SetDueAsync((await BeginAsync(Admin, Alone(procedure, Technician.Member, site))).Id, Wednesday);

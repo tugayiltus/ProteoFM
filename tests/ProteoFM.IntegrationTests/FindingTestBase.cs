@@ -59,6 +59,41 @@ public abstract class FindingTestBase(DatabaseFixture database) : InspectionTest
         ItemsOf(await Admin.ReadAsync($"{Findings}?inspectionId={inspection}"));
 
     /// <summary>A finding that the administrator wrote down at the facility.</summary>
+    /// <summary>Work under way in a category that only the technician and the planner <paramref name="handler"/> handle.</summary>
+    protected async Task<Guid> SensitiveWorkAsync(Person handler, Guid? procedure = null)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        var category = await CategoryAsync();
+        var work = procedure is { } id
+            ? await SaveWorkAsync(
+                ("procedure", new { procedureId = id, number = 1 }), ("categoryId", category),
+                ("assignment", new { assigneeId = Technician.Member }))
+            : await SaveWorkAsync(("categoryId", category), ("assignment", new { assigneeId = Technician.Member }));
+        await ActAsync(Technician.Client, work, "start");
+        await HideAsync(category, handler);
+        return work;
+    }
+
+    protected async Task<Guid> CategoryAsync() => (await Admin.PostAsync(
+        "request-categories", new { name = $"Private {Guid.NewGuid():N}", priority = "High" })).Id;
+
+    /// <summary>From now on only the technician and this planner handle the category.</summary>
+    protected async Task HideAsync(Guid category, Person handler)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        var team = await CreateTeamAsync(handler.Member, Technician.Member);
+        var hidden = await MakeSensitiveAsync(category, team);
+        Assert.True(hidden.Status == HttpStatusCode.OK, $"category: {hidden.Status} {hidden.Body}");
+    }
+
+    protected static async Task<Guid> WriteAtWorkAsync(OrganizationClient person, Guid work, string title)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        var created = await person.PostAsync(Findings, new { title, severity = "High", workOrderId = work });
+        Assert.True(created.Status == HttpStatusCode.Created, $"finding: {created.Status} {created.Body}");
+        return created.Id;
+    }
+
     protected async Task<Guid> WrittenAsync(string title = "The door sticks.")
     {
         var created = await Admin.PostAsync(
@@ -109,7 +144,7 @@ public abstract class FindingTestBase(DatabaseFixture database) : InspectionTest
     {
         ArgumentNullException.ThrowIfNull(answer);
         var work = answer.Body.GetProperty("item").GetProperty("correctiveWork");
-        return work.ValueKind == JsonValueKind.Null ? null : work.GetProperty("id").GetGuid();
+        return work.ValueKind == JsonValueKind.Null ? null : work.GetProperty("details").GetProperty("workOrderId").GetGuid();
     }
 
     protected async Task<Answer> TryVerifyAsync(OrganizationClient person, Guid id, bool passed = true)

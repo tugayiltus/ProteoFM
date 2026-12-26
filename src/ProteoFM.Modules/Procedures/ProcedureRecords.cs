@@ -48,6 +48,10 @@ public sealed record ProcedureItem(
     ProcedureCategory? AssetCategory, WorkTypeItem? WorkType, bool IsActive, int? PublishedNumber,
     ProcedureOrigin? Origin, int Version);
 
+/// <summary>As much of a procedure as a person needs to begin an inspection with it.</summary>
+/// <param name="Number">The newest published version.</param>
+public sealed record InspectionProcedure(Guid Id, string Code, string Title, int Number);
+
 /// <param name="Faults">What stands in the way of publishing.</param>
 /// <param name="Version">Has to come back with the next change of the procedure or of its draft.</param>
 public sealed record ProcedureDraft(

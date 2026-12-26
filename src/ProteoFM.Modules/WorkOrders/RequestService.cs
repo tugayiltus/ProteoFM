@@ -27,9 +27,15 @@ public enum PortalStatus
 /// <param name="CategoryId">An active category. It gives the priority.</param>
 /// <param name="Title">What is wrong, in a few words.</param>
 /// <param name="Description">What the planner has to know.</param>
+/// <param name="DefinitionVersionId">
+/// The version of a service of the catalog. Needed in a category that has an open service, and refused when it is not the
+/// newest one.
+/// </param>
+/// <param name="Answers">The answers to the fields of that version. One to a hidden field is refused.</param>
 public sealed record NewRequest(
     [property: JsonRequired] Guid FacilityId, Guid? LocationId, Guid? AssetId,
-    [property: JsonRequired] Guid CategoryId, string Title, string Description);
+    [property: JsonRequired] Guid CategoryId, string Title, string Description,
+    Guid? DefinitionVersionId = null, IReadOnlyList<RequestAnswer>? Answers = null);
 
 /// <summary>A place that a person can choose for a request.</summary>
 public sealed record RequestLocation(Guid Id, Guid FacilityId, LocationKind Kind, IReadOnlyList<string> Path);
@@ -57,18 +63,19 @@ public sealed record PortalFile(Guid Id, string Name, long Size, FileScanState S
 /// <param name="CreatedAt">When it was sent.</param>
 /// <param name="DecidedAt">When it was approved or rejected.</param>
 /// <param name="Files">The photos of the person.</param>
+/// <param name="Form">What the person entered in the form of the service. Empty without one.</param>
 /// <param name="CanChange">True while it waits: photos can be added and it can be cancelled.</param>
 /// <param name="Version">Has to come back with the cancellation.</param>
 public sealed record PortalRequest(
     Guid Id, string Number, PortalStatus Status, string Title, string Description, string CategoryName,
     IReadOnlyList<string> Place, AssetReference? Asset, string? Message, DateTimeOffset CreatedAt,
-    DateTimeOffset? DecidedAt, IReadOnlyList<PortalFile> Files, bool CanChange, int Version);
+    DateTimeOffset? DecidedAt, IReadOnlyList<PortalFile> Files, RequestForm? Form, bool CanChange, int Version);
 
 /// <summary>Takes requests in the portal and shows people their own ones.</summary>
 public sealed class RequestService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
-    PlaceRules places, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock,
-    TimeProvider clock)
+    IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock, RequestForms forms, RequestIntake intake,
+    ApprovalSteps steps)
 {
     public Task<Page<RequestLocation>> ListLocationsAsync(
         ActiveSession active, string? search, Guid? facilityId, PageRequest page, CancellationToken cancellationToken)
@@ -134,10 +141,7 @@ public sealed class RequestService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
-        var errors = new Dictionary<string, string[]>();
-        errors.CheckText("title", request.Title, Lengths.Name);
-        errors.CheckText("description", request.Description, Lengths.Description);
-        RejectedException.ThrowIfAny(errors);
+        RequestIntake.Check(request.Title, request.Description, request.Answers);
         return access.ExecuteAsync(active, Permission.CreateRequests, async (scope, token) =>
         {
             await idempotency.EnterAsync(key, token);
@@ -146,39 +150,9 @@ public sealed class RequestService(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
-            var category = await context.RequestCategories.AsNoTracking()
-                .SingleOrDefaultAsync(row => row.Id == request.CategoryId && row.IsActive, token)
-                ?? throw WorkOrderRefusals.WrongTarget("categoryId");
-            var place = await places.FindAsync(request.FacilityId, request.LocationId, request.AssetId, token);
-            var type = await context.WorkTypes.Where(row => row.Key == WorkType.ServiceRequest)
-                .Select(row => row.Id).SingleAsync(token);
-
-            // Last, because everybody else who needs a number waits from here on.
-            var (year, sequence) = await numbers.TakeAsync(active.TenantId, token);
-            var created = new WorkOrder
-            {
-                Id = Guid.CreateVersion7(),
-                TenantId = active.TenantId,
-                Year = year,
-                Sequence = sequence,
-                IsRequest = true,
-                Status = WorkOrderStatus.PendingApproval,
-                FacilityId = request.FacilityId,
-                LocationId = place,
-                AssetId = request.AssetId,
-                CategoryId = category.Id,
-                WorkTypeId = type,
-                Priority = category.Priority,
-                Title = request.Title.Trim(),
-                Description = request.Description.Trim(),
-                CreatedBy = active.UserId,
-                CreatedAt = clock.GetUtcNow(),
-            };
-            context.Add(created);
-            await slaClock.StartAsync(created, isReopened: false, token);
-            events.Audit("request.created", WorkOrder.Subject, created.Id, active.UserId);
-            idempotency.Complete(key, $"{collection}/{created.Id}");
-            await context.SaveChangesAsync(token);
+            var created = await intake.CreateAsync(
+                new RequestIntake.Sender(active.TenantId, active.UserId, active.UserId), request,
+                work => idempotency.Complete(key, $"{collection}/{work.Id}"), token);
             return await DescribeAsync(created, token);
         }, cancellationToken);
     }
@@ -231,6 +205,11 @@ public sealed class RequestService(
                 throw new RejectedException(RejectionKind.Conflict, "version.conflict");
             }
 
+            if (await steps.FindOpenAsync(id, token) is { } open)
+            {
+                await steps.CloseAsync(request, open, ApprovalDecision.Ended, reason: null, active.UserId, token);
+            }
+
             request.Status = WorkOrderStatus.Cancelled;
             await slaClock.FollowAsync(request, token);
             request.Version++;
@@ -241,7 +220,7 @@ public sealed class RequestService(
         }, cancellationToken);
     }
 
-    private static PortalStatus StatusOf(WorkOrderStatus status) => status switch
+    internal static PortalStatus StatusOf(WorkOrderStatus status) => status switch
     {
         WorkOrderStatus.PendingApproval => PortalStatus.Waiting,
         WorkOrderStatus.Open or WorkOrderStatus.Assigned or WorkOrderStatus.Viewed or WorkOrderStatus.Postponed =>
@@ -260,7 +239,8 @@ public sealed class RequestService(
         var category = await context.RequestCategories.Where(category => category.Id == row.CategoryId)
             .Select(category => category.Name).SingleAsync(cancellationToken);
         var asset = await context.Assets.Where(asset => asset.Id == row.AssetId)
-            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name)).SingleOrDefaultAsync(cancellationToken);
+            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name, asset.SampleSetId != null))
+            .SingleOrDefaultAsync(cancellationToken);
         var files = await context.Files.Where(file => file.Purpose == FilePurpose.Request && file.WorkOrderId == row.Id)
             .OrderBy(file => file.CreatedAt).ThenBy(file => file.Id)
             .Select(file => new PortalFile(file.Id, file.Name, file.Size, file.ScanState)).ToListAsync(cancellationToken);
@@ -268,6 +248,7 @@ public sealed class RequestService(
         return new PortalRequest(
             row.Id, row.Number, StatusOf(row.Status), row.Title, row.Description, category, paths[PlaceOf(row)], asset,
             row.RequesterMessage, row.CreatedAt, row.DecidedAt, files,
+            await forms.ReadAsync(row.Id, files, cancellationToken),
             WorkOrderRules.Allows(row.Status, WorkOrderAction.CancelRequest), row.Version);
     }
 

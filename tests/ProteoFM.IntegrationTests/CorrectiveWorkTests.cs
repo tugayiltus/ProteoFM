@@ -66,7 +66,7 @@ public sealed class CorrectiveWorkTests(DatabaseFixture database) : FindingTestB
         foreach (var finding in findings)
         {
             var id = finding.GetProperty("id").GetGuid();
-            var made = finding.GetProperty("correctiveWork").GetProperty("id").GetGuid();
+            var made = finding.GetProperty("correctiveWork").GetProperty("details").GetProperty("workOrderId").GetGuid();
             Assert.Equal(made, OrderOf(await CreateOrderAsync(Planner.Client, id)));
         }
 

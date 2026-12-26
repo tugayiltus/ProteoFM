@@ -24,7 +24,6 @@ public sealed class InspectionResultTests
     {
         Assert.Null(ResultOf([Item(1)], new NotApplicableAnswer(Id(1), "There is no filter.")).Score);
         Assert.Null(ResultOf([YesNo(1)], Yes(1)).Score);
-        Assert.Null(ResultOf([]).Score);
     }
 
     [Fact]

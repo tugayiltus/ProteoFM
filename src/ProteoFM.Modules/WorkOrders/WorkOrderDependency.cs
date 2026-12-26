@@ -18,6 +18,11 @@ public sealed class WorkOrderDependency : ITenantOwned
     /// <summary>The main work cannot be delivered before this one is finished.</summary>
     public required bool IsRequired { get; init; }
 
+    /// <summary>
+    /// The dependent work was made for the main work and tells the same. False when it was there before and was only linked.
+    /// </summary>
+    public required bool IsOpened { get; init; }
+
     /// <summary>What the first team found.</summary>
     public required string Diagnosis { get; init; }
 

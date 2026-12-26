@@ -7,6 +7,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SampleMark } from '../../shell/SampleMark';
 import { useDates } from '../../shell/useDates';
 import { assetEntry, placeName } from '../assets/assets';
 import { myJobAddress, useMyJobs } from '../workOrders/fulfilment';
@@ -15,7 +16,7 @@ import { STATUS_COLORS, type WorkOrderItem } from '../workOrders/workOrders';
 function Job({ job }: { job: WorkOrderItem & { isOverdue: boolean } }) {
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
-  const { id, number, title, status, priority, place, asset, dueAt, timeZone, isOverdue } = job;
+  const { id, number, title, status, priority, place, asset, dueAt, timeZone, isOverdue, isSample } = job;
   return (
     <ListItem
       href={myJobAddress(id)}
@@ -24,11 +25,12 @@ function Job({ job }: { job: WorkOrderItem & { isOverdue: boolean } }) {
         <VStack gap={1}>
           <HStack gap={2} wrap="wrap" vAlign="center">
             <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />
+            {isSample && <SampleMark />}
             <Text color="secondary">{`${t('requestCategories.priority')}: ${t(`priority.${priority}`)}`}</Text>
             <Text color="secondary">{number}</Text>
           </HStack>
           <Text color="secondary">{placeName(place)}</Text>
-          {asset && <Text color="secondary">{assetEntry(asset).label}</Text>}
+          {asset && <Text color="secondary">{assetEntry(t, asset).label}</Text>}
           {dueAt && <Text color="secondary">{t(isOverdue ? 'fieldWork.overdue' : 'fieldWork.due', { date: dateTimeIn(timeZone, dueAt) })}</Text>}
         </VStack>
       )}

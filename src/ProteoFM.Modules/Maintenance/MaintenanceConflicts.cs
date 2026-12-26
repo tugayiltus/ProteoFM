@@ -14,7 +14,9 @@ public enum MaintenanceConflictKind
 }
 
 /// <param name="Kind">What both need.</param>
-/// <param name="PlanId">The other plan. It can be in a site that the person does not see, then the title is empty.</param>
+/// <param name="PlanId">
+/// The other plan. It can be in a site that the person does not see, or have sensitive work. Then the title is empty too.
+/// </param>
 /// <param name="Title">The title of the other plan.</param>
 /// <param name="DueAt">When the maintenance of this plan starts.</param>
 /// <param name="OtherDueAt">When the maintenance of the other plan starts.</param>
@@ -41,8 +43,12 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
     private const int Most = 20;
 
     /// <summary>The conflicts of all coming periods of a revision. A suspended plan comes back with its open work too.</summary>
+    /// <param name="isShown">
+    /// The person reads the result. Then the sensitive work of others is left out of the plan itself, because the time of such
+    /// a conflict would tell when that work is due. A check takes it along, because it answers with one code for everything.
+    /// </param>
     internal async Task<IReadOnlyList<MaintenanceConflict>> FindAsync(
-        MaintenancePlan plan, MaintenancePlanRevision revision, MaintenancePeriods periods,
+        MaintenancePlan plan, MaintenancePlanRevision revision, MaintenancePeriods periods, Guid userId, bool isShown,
         CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
@@ -51,17 +57,19 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
         List<Claim> claims = [ClaimOf(plan, revision, periods, now, (first > now ? first : now) + Reach)];
         if (plan.SuspendedAt is not null)
         {
-            claims.AddRange(await ReadClaimsAsync(OpenWork().Where(row => row.Occurrence.PlanId == plan.Id), cancellationToken));
+            var own = await ReadClaimsAsync(
+                OpenWork().Where(row => row.Occurrence.PlanId == plan.Id), userId, cancellationToken);
+            claims.AddRange(own.Where(claim => !isShown || !claim.IsHidden));
         }
 
-        return await FindAsync(plan.Id, claims, now, cancellationToken);
+        return await FindAsync(plan.Id, claims, userId, now, cancellationToken);
     }
 
     /// <summary>The conflicts of one moved period, also with the other periods of its own plan.</summary>
     /// <param name="work">The work of the period, when it is made already.</param>
     internal async Task<IReadOnlyList<MaintenanceConflict>> FindAsync(
         MaintenancePlan plan, MaintenancePlanRevision revision, MaintenancePeriods periods, DateOnly periodOn,
-        DateTimeOffset target, WorkOrder? work, CancellationToken cancellationToken)
+        DateTimeOffset target, WorkOrder? work, Guid userId, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var estimate = work?.EstimateMinutes ?? revision.EstimateMinutes;
@@ -74,12 +82,12 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
             coming with { Windows = [.. coming.Windows.Where(window => window.PeriodOn != periodOn)] },
             .. await ReadClaimsAsync(
                 OpenWork().Where(row => row.Occurrence.PlanId == plan.Id && row.Occurrence.PeriodOn != periodOn),
-                cancellationToken),
+                userId, cancellationToken),
         ];
         return
         [
             .. own.SelectMany(other => Compare(moved, other)),
-            .. await FindAsync(plan.Id, [moved], now, cancellationToken),
+            .. await FindAsync(plan.Id, [moved], userId, now, cancellationToken),
         ];
     }
 
@@ -114,7 +122,8 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
 
     /// <summary>Compares the claims with those of every other plan.</summary>
     private async Task<IReadOnlyList<MaintenanceConflict>> FindAsync(
-        Guid planId, IReadOnlyList<Claim> claims, DateTimeOffset now, CancellationToken cancellationToken)
+        Guid planId, IReadOnlyList<Claim> claims, Guid userId, DateTimeOffset now,
+        CancellationToken cancellationToken)
     {
         var windows = claims.SelectMany(claim => claim.Windows).ToList();
         if (windows.Count == 0)
@@ -143,7 +152,7 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
                 && ((row.Work.AssetId != null && assets.Contains(row.Work.AssetId.Value))
                     || (row.Work.AssigneeId != null && people.Contains(row.Work.AssigneeId.Value))
                     || (row.Work.TeamId != null && teams.Contains(row.Work.TeamId.Value)))),
-            cancellationToken);
+            userId, cancellationToken);
         return
         [
             .. others.Select(pair => ClaimOf(pair.Plan, pair.Revision, new(pair.Plan, rows[pair.Plan.Id]), now, last))
@@ -183,9 +192,11 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
             && work.Status != WorkOrderStatus.Rejected
         select new MadeWork { Occurrence = row, Work = work, Revision = revision };
 
-    private static async Task<IReadOnlyList<Claim>> ReadClaimsAsync(
-        IQueryable<MadeWork> made, CancellationToken cancellationToken)
+    /// <summary>Sensitive work of others still needs its time, but nobody learns which plan it belongs to.</summary>
+    private async Task<IReadOnlyList<Claim>> ReadClaimsAsync(
+        IQueryable<MadeWork> made, Guid userId, CancellationToken cancellationToken)
     {
+        var known = context.WorkOrders.WithoutForeignSensitive(context, userId);
         var rows = await made.Select(row => new
         {
             row.Occurrence.PlanId,
@@ -196,9 +207,10 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
             row.Work.TeamId,
             DueAt = row.Work.DueAt ?? row.Occurrence.DueAt,
             Minutes = row.Work.EstimateMinutes ?? row.Revision.EstimateMinutes,
+            IsKnown = known.Any(work => work.Id == row.Work.Id),
         }).ToListAsync(cancellationToken);
         return rows.ConvertAll(row => new Claim(
-            row.PlanId, row.Title, new(row.AssetId, row.AssigneeId, row.TeamId),
+            row.IsKnown ? row.PlanId : null, row.IsKnown ? row.Title : null, new(row.AssetId, row.AssigneeId, row.TeamId),
             [WindowOf(row.PeriodOn, row.DueAt, row.Minutes)]));
     }
 
@@ -213,8 +225,12 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
     }
 
     /// <summary>What a plan needs at some times.</summary>
+    /// <param name="PlanId">The plan, or null for the sensitive work of others.</param>
     /// <param name="Windows">All equally long, in order.</param>
-    private sealed record Claim(Guid PlanId, string Title, Need Need, IReadOnlyList<MaintenanceWindow> Windows);
+    private sealed record Claim(Guid? PlanId, string? Title, Need Need, IReadOnlyList<MaintenanceWindow> Windows)
+    {
+        public bool IsHidden => PlanId is null;
+    }
 
     private sealed class MadeWork
     {

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 using ProteoFM.Modules.Assets;
-using ProteoFM.Modules.Inspections;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Findings;
 
@@ -43,6 +43,12 @@ public sealed record FindingFilter(
     FindingSeverity? Severity = null, FindingListState? State = null, Guid? ProcedureId = null,
     Guid? ProgramId = null);
 
+/// <summary>Work of a finding. Whoever may not open it sees its number, its state and its team, and no more.</summary>
+/// <param name="Details">Null when the person may not open the work.</param>
+public sealed record FindingWork(string Number, WorkOrderStatus Status, string? TeamName, FindingWorkDetails? Details);
+
+public sealed record FindingWorkDetails(Guid WorkOrderId, string Title);
+
 /// <param name="IsOverdue">The due time has passed and the correction is still owed.</param>
 /// <param name="Path">The names from the facility down to the place.</param>
 /// <param name="Work">The work during which it was found.</param>
@@ -52,8 +58,8 @@ public sealed record FindingFilter(
 /// <param name="CorrectedAt">When the last correction was handed over.</param>
 public sealed record FindingItem(
     Guid Id, FindingState State, FindingSeverity Severity, bool IsCriticalQuestion, bool IsOverdue, string Title,
-    Guid FacilityId, IReadOnlyList<string> Path, AssetReference? Asset, Guid? InspectionId, InspectedWork? Work,
-    InspectedWork? CorrectiveWork, Guid? ResponsibleId, string? ResponsibleName, DateTimeOffset? DueAt,
+    Guid FacilityId, IReadOnlyList<string> Path, AssetReference? Asset, Guid? InspectionId, FindingWork? Work,
+    FindingWork? CorrectiveWork, Guid? ResponsibleId, string? ResponsibleName, DateTimeOffset? DueAt,
     string TimeZone, DateTimeOffset CreatedAt, DateTimeOffset? CorrectedAt, DateTimeOffset? ClosedAt, int Version);
 
 /// <param name="CorrectedByName">Null when the person is not a member any more.</param>
@@ -69,10 +75,11 @@ public sealed record FindingVerificationItem(
 /// <param name="Verifications">Every decision about a correction, the latest first.</param>
 /// <param name="CanVerify">The person had no part in the correction, and it waits for a decision.</param>
 /// <param name="Corrections">Every hand-over, the latest first.</param>
+/// <param name="CanSeeInspection">The finding comes from an inspection that the person may open, with its records.</param>
 public sealed record FindingDetails(
     Guid Id, int Version, FindingItem Item, string? Description, string? CreatedByName,
     IReadOnlyList<FindingCorrectionItem> Corrections, IReadOnlyList<FindingVerificationItem> Verifications,
-    bool CanAssign, bool CanCreateOrder, bool CanCorrect, bool CanVerify, bool CanReopen);
+    bool CanSeeInspection, bool CanAssign, bool CanCreateOrder, bool CanCorrect, bool CanVerify, bool CanReopen);
 
 /// <summary>One event in the life of a finding. A name is null when the person is not a member any more.</summary>
 /// <param name="ToName">Who became responsible.</param>

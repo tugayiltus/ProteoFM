@@ -16,6 +16,12 @@ public enum FilePurpose
 
     /// <summary>Evidence of an inspection. Which answer it belongs to stands in <see cref="Inspections.InspectionEvidence"/>.</summary>
     Inspection,
+
+    /// <summary>
+    /// An answer for a request that does not exist yet. Only the person who sent it can use it. With the request it becomes
+    /// one of <see cref="Request"/>.
+    /// </summary>
+    Answer,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>

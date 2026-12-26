@@ -1,6 +1,8 @@
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 using ProteoFM.Modules;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.Api;
 
@@ -21,8 +23,21 @@ internal static class ApiContract
             document.Servers = [];
             document.Info.Title = Brand.Name;
             DeclareOrganization(document);
+            NameRoles(document);
             return Task.CompletedTask;
         });
+
+    /// <summary>
+    /// The generator describes a type as it meets it first. A form names a role that may be missing, so "null" would
+    /// become a role everywhere. The places where a role may be missing say so themselves.
+    /// </summary>
+    private static void NameRoles(OpenApiDocument document)
+    {
+        if (document.Components?.Schemas?.TryGetValue(nameof(Role), out var schema) == true && schema is OpenApiSchema role)
+        {
+            role.Enum = [.. Enum.GetNames<Role>().Select(name => (JsonNode)name)];
+        }
+    }
 
     /// <summary>
     /// Handlers take the organization from the session, which a filter compares with the address. So no handler has the

@@ -71,7 +71,8 @@ public sealed class AssignmentService(
         return workOrders.ChangeAsync(active, id, change.Version, WorkOrderAction.Assign, key, location, async (row, token) =>
         {
             await rules.RequireAsync(
-                new Assignment(change.AssigneeId, change.TeamId, change.DepartmentId), row.FacilityId, token);
+                new Assignment(change.AssigneeId, change.TeamId, change.DepartmentId), row.FacilityId, row.CategoryId,
+                token);
             var move = new AssignmentRecord(null, null);
             if (change.AssigneeId != row.AssigneeId)
             {
@@ -104,7 +105,7 @@ public sealed class AssignmentService(
             // Not through the list of visible work: whoever comes second no longer sees it, and has to learn why.
             var own = await context.Memberships.Where(member => member.UserId == active.UserId)
                 .Select(member => member.Id).SingleAsync(token);
-            var row = await reader.InQueuesOf(own).SingleOrDefaultAsync(work => work.Id == id, token);
+            var row = await reader.InQueuesOf(own, active.UserId).SingleOrDefaultAsync(work => work.Id == id, token);
             if (row is null || !AssignmentRules.IsTechnician(grants, row.FacilityId))
             {
                 await reader.FindAsync(grants, active.UserId, id, token);
