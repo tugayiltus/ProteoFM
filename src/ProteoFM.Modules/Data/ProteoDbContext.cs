@@ -5,6 +5,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
@@ -79,6 +80,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<StoredFile> Files => Set<StoredFile>();
 
+    public DbSet<FileDeletion> FileDeletions => Set<FileDeletion>();
+
     public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
 
     public DbSet<ImportRow> ImportRows => Set<ImportRow>();
@@ -98,6 +101,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<OnboardingAttempt> OnboardingAttempts => Set<OnboardingAttempt>();
 
     public DbSet<JoinRequest> JoinRequests => Set<JoinRequest>();
+
+    public DbSet<PersonalDataRequest> PersonalDataRequests => Set<PersonalDataRequest>();
 
     public DbSet<User> Users => Set<User>();
 
@@ -164,6 +169,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<JoinLink>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinProof>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<OnboardingAttempt>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PersonalDataRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -181,6 +187,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Membership>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<UserSession>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StoredFile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FileDeletion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetLabel>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestCategory>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);

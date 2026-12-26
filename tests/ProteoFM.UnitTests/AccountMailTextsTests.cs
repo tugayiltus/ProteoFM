@@ -15,7 +15,10 @@ public sealed class AccountMailTextsTests
             Assert.Contains(AccountMailTexts.LinkPlaceholder, texts.Registration.Body, StringComparison.Ordinal);
             Assert.Contains(AccountMailTexts.LinkPlaceholder, texts.AdministrationReceived.Body, StringComparison.Ordinal);
             Assert.All(
-                [texts.Registration, texts.AdministrationReceived, texts.PasswordReset, texts.EmailConfirmation, texts.SecurityChanged, texts.IdentityLinked],
+                [
+                    texts.PasswordReset, texts.EmailConfirmation, texts.SecurityChanged, texts.IdentityLinked,
+                    texts.PersonalDataDecided, texts.Registration, texts.AdministrationReceived,
+                ],
                 text => Assert.False(string.IsNullOrWhiteSpace(text.Subject) || string.IsNullOrWhiteSpace(text.Body)));
         });
     }

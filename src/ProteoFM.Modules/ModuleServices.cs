@@ -12,6 +12,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
@@ -130,6 +131,11 @@ public static class ModuleServices
             .AddScoped<LocationReader>()
             .AddScoped<LocationService>()
             .AddScoped<MemberService>()
+            .AddScoped<PersonalDataClearing>()
+            .AddScoped<MembershipEnd>()
+            .AddScoped<IdentityProof>()
+            .AddScoped<PersonalDataRequestService>()
+            .AddScoped<AccountExit>()
             .AddSingleton<ImportFileLimit>()
             .AddScoped<ImportService>()
             .AddScoped<EarlyMailLimit>()
@@ -199,6 +205,15 @@ public static class ModuleServices
             .AddSingleton<ReminderSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddSingleton<RecurrenceSweep>();
 
+    /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
+    public static IServiceCollection AddFileUpkeep(this IServiceCollection services)
+    {
+        services.AddOptions<ScannerOptions>().BindConfiguration(ScannerOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        return services.AddSingleton<IFileScanner, ClamAvScanner>().AddSingleton<ScannerProof>().AddSingleton<FileScanSweep>()
+            .AddSingleton<FileCleanup>().AddSingleton<FileStatusReader>();
+    }
+
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>
     public static IServiceCollection AddOutboxProcessing(this IServiceCollection services)
     {
@@ -215,6 +230,7 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, JoinProofMail>()
             .AddScoped<IOutboxConsumer, JoinApprovedMail>()
             .AddScoped<IOutboxConsumer, AdministrationMail>()
+            .AddScoped<IOutboxConsumer, PersonalDataDecidedMail>()
             .AddScoped<IOutboxConsumer, NotificationDelivery>()
             .AddScoped<IOutboxConsumer, NotificationMail>()
             .AddScoped<OrganizationAccess>()

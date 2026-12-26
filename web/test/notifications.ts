@@ -20,6 +20,11 @@ export const APPROVED: NotificationItem = {
 export const HIDDEN: NotificationItem = {
   id: id('f103'), kind: 'Assigned', actorName: null, workOrderId: null, number: null, title: null, createdAt: '2026-12-23T09:00:00Z', readAt: null,
 };
+/** About a file instead of a work. */
+export const REFUSED_FILE: NotificationItem = {
+  id: id('f104'), kind: 'FileRefused', actorName: null, workOrderId: null, number: null, title: 'invoice.pdf',
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
 
 export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, email: false };

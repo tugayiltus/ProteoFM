@@ -458,12 +458,49 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Files.FileDeletion", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.HasKey("TenantId", "FileId")
+                        .HasName("pk_file_deletions");
+
+                    b.HasIndex("DueAt")
+                        .HasDatabaseName("ix_file_deletions_due_at");
+
+                    b.ToTable("file_deletions", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Files.StoredFile", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ActionDueAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("action_due_at")
+                        .HasDefaultValueSql("now()");
 
                     b.Property<Guid?>("AssetId")
                         .HasColumnType("uuid")
@@ -495,6 +532,24 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("purpose");
 
+                    b.Property<int>("ScanAttempts")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("scan_attempts");
+
+                    b.Property<string>("ScanState")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasDefaultValue("Waiting")
+                        .HasColumnName("scan_state");
+
+                    b.Property<DateTimeOffset?>("ScannedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scanned_at");
+
                     b.Property<long>("Size")
                         .HasColumnType("bigint")
                         .HasColumnName("size");
@@ -510,6 +565,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasKey("Id")
                         .HasName("pk_files");
 
+                    b.HasIndex("ActionDueAt")
+                        .HasDatabaseName("ix_files_action_due_at")
+                        .HasFilter("action_due_at IS NOT NULL");
+
                     b.HasIndex("TenantId")
                         .IsUnique()
                         .HasDatabaseName("ix_files_tenant_id")
@@ -524,6 +583,8 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("files", "org", t =>
                         {
                             t.HasCheckConstraint("ck_files_owner", "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_files_scan", "(scan_state IN ('Clean', 'Uncheckable')) = (action_due_at IS NULL)");
                         });
                 });
 
@@ -1081,7 +1142,7 @@ namespace ProteoFM.Migrator.Migrations
                         {
                             t.HasCheckConstraint("ck_join_requests_role", "role IN ('Requester', 'Technician')");
 
-                            t.HasCheckConstraint("ck_join_requests_status", "status IN ('Pending', 'Approved', 'Rejected')");
+                            t.HasCheckConstraint("ck_join_requests_status", "status IN ('Pending', 'Approved', 'Rejected', 'Withdrawn')");
                         });
                 });
 
@@ -1103,6 +1164,18 @@ namespace ProteoFM.Migrator.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("text")
                         .HasColumnName("email");
+
+                    b.Property<bool>("IsAccountCleared")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_account_cleared");
+
+                    b.Property<bool>("IsCleared")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_cleared");
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_closed");
 
                     b.Property<string>("Locale")
                         .HasColumnType("text")
@@ -1142,6 +1215,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_emergency_admin");
 
+                    b.Property<DateTimeOffset?>("PersonalDataClearedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("personal_data_cleared_at");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
@@ -1168,6 +1245,107 @@ namespace ProteoFM.Migrator.Migrations
                         .HasDatabaseName("ix_memberships_user_id");
 
                     b.ToTable("memberships", "identity");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Identity.PersonalData.PersonalDataRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ClearedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cleared_at");
+
+                    b.Property<string>("Confirmation")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("confirmation");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("details");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("OrganizationName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("organization_name");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_personal_data_requests");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_personal_data_requests_user_id");
+
+                    b.HasIndex("TenantId", "CreatedAt")
+                        .HasDatabaseName("ix_personal_data_requests_tenant_id_created_at");
+
+                    b.HasIndex("TenantId", "DecidedBy")
+                        .HasDatabaseName("ix_personal_data_requests_tenant_id_decided_by");
+
+                    b.HasIndex("TenantId", "UserId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ix_personal_data_requests_tenant_id_user_id_kind")
+                        .HasFilter("status = 'Open' OR (kind = 'Deletion' AND status = 'Approved')");
+
+                    b.ToTable("personal_data_requests", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_personal_data_requests_cleared", "cleared_at IS NULL OR (kind = 'Deletion' AND status = 'Approved')");
+
+                            t.HasCheckConstraint("ck_personal_data_requests_confirmation", "confirmation IN ('Password', 'ProviderSignIn')");
+
+                            t.HasCheckConstraint("ck_personal_data_requests_decision", "(status = 'Open') = (decided_at IS NULL) AND (status = 'Open') = (decided_by IS NULL) AND (status = 'Open') = (reason IS NULL)");
+
+                            t.HasCheckConstraint("ck_personal_data_requests_kind", "kind IN ('Correction', 'Deletion')");
+
+                            t.HasCheckConstraint("ck_personal_data_requests_status", "status IN ('Open', 'Approved', 'Rejected')");
+                        });
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Identity.RoleAssignment", b =>
@@ -1227,6 +1405,14 @@ namespace ProteoFM.Migrator.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer")
                         .HasColumnName("access_failed_count");
+
+                    b.Property<DateTimeOffset?>("ClearedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cleared_at");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -1326,6 +1512,10 @@ namespace ProteoFM.Migrator.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AuthenticatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("authenticated_at");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1679,6 +1869,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("event_key");
 
+                    b.Property<Guid?>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1697,7 +1891,7 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
-                    b.Property<Guid>("WorkOrderId")
+                    b.Property<Guid?>("WorkOrderId")
                         .HasColumnType("uuid")
                         .HasColumnName("work_order_id");
 
@@ -1714,7 +1908,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "UserId", "CreatedAt")
                         .HasDatabaseName("ix_notifications_tenant_id_user_id_created_at");
 
-                    b.ToTable("notifications", "org");
+                    b.ToTable("notifications", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_notifications_subject", "(kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (work_order_id IS NULL) = (file_id IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Notifications.NotificationPreference", b =>
@@ -2155,6 +2352,11 @@ namespace ProteoFM.Migrator.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
+
+                    b.Property<string>("PersonalDataNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("personal_data_note");
 
                     b.Property<string>("Sector")
                         .HasMaxLength(50)
@@ -3630,6 +3832,16 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_asset_attribute_definitions_asset_categories_tenant_id_cate");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Files.FileDeletion", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_file_deletions_tenants_tenant_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Files.StoredFile", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -3813,6 +4025,24 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_memberships_users_user_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Identity.PersonalData.PersonalDataRequest", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DecidedBy")
+                        .HasPrincipalKey("TenantId", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_personal_data_requests_memberships_tenant_id_decided_by");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "UserId")
+                        .HasPrincipalKey("TenantId", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_personal_data_requests_memberships_tenant_id_user_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Identity.RoleAssignment", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
@@ -3924,7 +4154,6 @@ namespace ProteoFM.Migrator.Migrations
                         .HasForeignKey("TenantId", "WorkOrderId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_notifications_work_orders_tenant_id_work_order_id");
                 });
 

@@ -77,6 +77,10 @@ public sealed class TestOrganization
         "UPDATE identity.memberships SET is_active = false WHERE tenant_id = $1 "
         + "AND user_id = (SELECT id FROM identity.users WHERE email = $2)", Id, email);
 
+    /// <summary>Takes the place of the scanner for the present files, in a test about something else.</summary>
+    public Task PassFilesAsync() => ExecuteAsync(
+        "UPDATE org.files SET scan_state = 'Clean', action_due_at = NULL, scanned_at = now() WHERE tenant_id = $1", Id);
+
     /// <summary>Uses the superuser, so that arranging and checking do not depend on the policies under test.</summary>
     public async Task<object?> ExecuteAsync(string sql, params object[] values)
     {

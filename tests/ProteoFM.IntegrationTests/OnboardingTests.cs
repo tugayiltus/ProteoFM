@@ -475,6 +475,41 @@ public sealed class OnboardingTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task ClosingTheAccountEndsTheRegistrationInAnotherBrowser()
+    {
+        await using var api = OpenHost();
+        var (organization, founder) = await RegisterMemberAsync(api);
+        using var registering = founder;
+        using var person = await api.SignInAsync(organization, founder.Email);
+        await founder.ConfirmAsync(await founder.CreateCodeAsync(), TestOrganization.Password);
+
+        var closed = await PostAsync(
+            person, "profile/close", new Credentials(TestOrganization.Password, null, null));
+        var refused = await founder.OpenAsync(NewKey());
+
+        Assert.Equal(HttpStatusCode.NoContent, closed.Status);
+        Assert.Equal((HttpStatusCode.Forbidden, "onboarding.address_required"), refused.Refusal);
+    }
+
+    [Fact]
+    public async Task AnAccountThatIsBeingClosedOpensNoOrganization()
+    {
+        await using var api = OpenHost();
+        var (organization, founder) = await RegisterMemberAsync(api);
+        using var registering = founder;
+        await founder.ConfirmAsync(await founder.CreateCodeAsync(), TestOrganization.Password);
+        await using var held = await HeldOrganization.HoldClosingAccountAsync(database, organization, founder.Email);
+
+        var opening = founder.OpenAsync(NewKey());
+        await held.CommitWhenBlockedAsync();
+
+        Assert.Equal((HttpStatusCode.Forbidden, "onboarding.address_required"), (await opening).Refusal);
+        Assert.Equal(0L, await founder.ExecuteAsync(
+            "SELECT count(*) FROM identity.onboarding_attempts a JOIN identity.users u ON u.id = a.user_id "
+            + "WHERE u.email = $1", founder.Email));
+    }
+
+    [Fact]
     public async Task APersonEndsTheRegistrationInTheBrowser()
     {
         await using var api = OpenHost();
@@ -556,6 +591,15 @@ public sealed class OnboardingTests(DatabaseFixture database) : IDisposable
     private static string People(TestOrganization organization, int count) =>
         "email,displayName,facilityCode,role\n" + string.Join('\n', Enumerable.Range(0, count)
             .Select(index => $"i{index}@{organization.Slug}.test,,HQ,Planner"));
+
+    /// <summary>A member of an organization who also uses the pages for opening one, in a browser of its own.</summary>
+    private async Task<(TestOrganization Organization, Founder Founder)> RegisterMemberAsync(ApiHost api)
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        var email = $"pat@{organization.Slug}.test";
+        await organization.AddMemberAsync(email, Role.Technician);
+        return (organization, new Founder(database, api.CreateBrowser(), email));
+    }
 
     private static Task<Answer> PostAsync(BrowserClient browser, string path, object body, string? key = null) =>
         OrganizationClient.AnswerAsync(browser.PostAsync($"/api/v1/{path}", body, key));

@@ -35,6 +35,10 @@
     "administrationReceived": {
       "subject": "You are now an administrator of {organization}",
       "body": "The administration of {organization} on ProteoFM was handed over to you. You can now manage people, sites and settings. Sign in here:\n\n{link}\n\nIf you did not expect this, talk to the person who managed the organization before.\n"
+    },
+    "personalDataDecided": {
+      "subject": "An organization answered your data request",
+      "body": "Your request about your personal data on ProteoFM has an answer. Sign in and open your profile to read it.\n"
     }
   },
   "tr": {
@@ -73,6 +77,10 @@
     "administrationReceived": {
       "subject": "Artık {organization} kuruluşunun yöneticisisiniz",
       "body": "{organization} kuruluşunun ProteoFM'deki yönetimi size devredildi. Artık kişileri, tesisleri ve ayarları yönetebilirsiniz. Buradan oturum açın:\n\n{link}\n\nBunu beklemiyorsanız kuruluşu daha önce yöneten kişiyle görüşün.\n"
+    },
+    "personalDataDecided": {
+      "subject": "Bir kuruluş veri talebinizi yanıtladı",
+      "body": "ProteoFM'deki kişisel verilerinizle ilgili talebiniz yanıtlandı. Yanıtı okumak için oturum açın ve profilinizi açın.\n"
     }
   },
   "de": {
@@ -111,6 +119,10 @@
     "administrationReceived": {
       "subject": "Sie verwalten jetzt {organization}",
       "body": "Die Verwaltung von {organization} auf ProteoFM wurde Ihnen übergeben. Sie können jetzt Personen, Standorte und Einstellungen verwalten. Melden Sie sich hier an:\n\n{link}\n\nWenn Sie das nicht erwartet haben, sprechen Sie mit der Person, die die Organisation vorher verwaltet hat.\n"
+    },
+    "personalDataDecided": {
+      "subject": "Eine Organisation hat Ihre Datenanfrage beantwortet",
+      "body": "Ihre Anfrage zu Ihren personenbezogenen Daten auf ProteoFM wurde beantwortet. Melden Sie sich an und öffnen Sie Ihr Profil, um die Antwort zu lesen.\n"
     }
   },
   "fr": {
@@ -149,6 +161,10 @@
     "administrationReceived": {
       "subject": "Vous administrez maintenant {organization}",
       "body": "L'administration de {organization} sur ProteoFM vous a été transmise. Vous pouvez maintenant gérer les personnes, les sites et les paramètres. Connectez-vous ici :\n\n{link}\n\nSi vous ne vous y attendiez pas, parlez-en à la personne qui administrait l'organisation auparavant.\n"
+    },
+    "personalDataDecided": {
+      "subject": "Une organisation a répondu à votre demande",
+      "body": "Votre demande concernant vos données personnelles sur ProteoFM a reçu une réponse. Connectez-vous et ouvrez votre profil pour la lire.\n"
     }
   },
   "es": {
@@ -187,6 +203,10 @@
     "administrationReceived": {
       "subject": "Ahora administra {organization}",
       "body": "Se le ha traspasado la administración de {organization} en ProteoFM. Ahora puede gestionar personas, sitios y ajustes. Inicie sesión aquí:\n\n{link}\n\nSi no lo esperaba, hable con la persona que administraba antes la organización.\n"
+    },
+    "personalDataDecided": {
+      "subject": "Una organización ha respondido a su solicitud",
+      "body": "Su solicitud sobre sus datos personales en ProteoFM tiene respuesta. Inicie sesión y abra su perfil para leerla.\n"
     }
   }
 }

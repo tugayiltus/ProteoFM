@@ -18,5 +18,8 @@ public sealed class Membership : ITenantOwned
 
     public required DateTimeOffset CreatedAt { get; init; }
 
+    /// <summary>When the organization cleared what it holds about the person. It then sees a neutral name.</summary>
+    public DateTimeOffset? PersonalDataClearedAt { get; set; }
+
     public int Version { get; set; } = 1;
 }

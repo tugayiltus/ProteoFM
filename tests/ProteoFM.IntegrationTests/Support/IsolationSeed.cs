@@ -51,8 +51,13 @@ internal static class IsolationSeed
             SELECT $1, gen_random_uuid(), {Site}, id, 'A', 'A', 'Low', 'NotTracked', true, now(), 1
             FROM category RETURNING id),
         file AS (
-            INSERT INTO org.files (tenant_id, id, purpose, asset_id, name, content_type, size, created_by, created_at)
-            SELECT $1, gen_random_uuid(), 'Asset', id, 'F', 'application/pdf', 1, gen_random_uuid(), now() FROM asset),
+            INSERT INTO org.files (tenant_id, id, purpose, asset_id, name, content_type, size, created_by, created_at,
+                action_due_at)
+            SELECT $1, gen_random_uuid(), 'Asset', id, 'F', 'application/pdf', 1, gen_random_uuid(), now(),
+                '2099-01-01Z' FROM asset),
+        deletion AS (
+            INSERT INTO org.file_deletions (tenant_id, file_id, due_at, attempts, created_at)
+            VALUES ($1, gen_random_uuid(), '2099-01-01Z', 0, now())),
         label AS (
             INSERT INTO org.asset_labels (tenant_id, id, asset_id, code, created_at)
             SELECT $1, gen_random_uuid(), id, left(md5(random()::text), 10), now() FROM asset)
@@ -171,6 +176,11 @@ internal static class IsolationSeed
                 '2099-01-01'))
         INSERT INTO identity.onboarding_sessions (id, user_id, key_hash, created_at, expires_at)
         SELECT gen_random_uuid(), {Person}, sha256(gen_random_uuid()::text::bytea), now(), '2099-01-01'
+        """,
+        $"""
+        INSERT INTO identity.personal_data_requests (tenant_id, id, user_id, kind, organization_name, confirmation,
+            status, created_at, version)
+        VALUES ($1, gen_random_uuid(), {Person}, 'Deletion', 'Example', 'Password', 'Open', now(), 1)
         """,
         $"""
         WITH event AS (

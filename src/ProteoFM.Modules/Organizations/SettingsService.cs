@@ -10,12 +10,17 @@ namespace ProteoFM.Modules.Organizations;
 /// <param name="Slug">What people type to sign in. It cannot change.</param>
 /// <param name="DefaultLocale">The language of people who have not chosen one.</param>
 /// <param name="TimeZone">An IANA name, for people who have not chosen one.</param>
-/// <param name="LogoId">Changes with the logo. Null means that there is none.</param>
+/// <param name="LogoId">Changes with the logo. Null means that there is none to show.</param>
+/// <param name="LogoState">What is known about the logo that was chosen last. Null without one.</param>
 /// <param name="Version">Has to be sent back with a change.</param>
+/// <param name="PersonalDataNote">What the organization says about keeping and deleting personal data, if anything.</param>
 public sealed record OrganizationSettings(
-    string Name, string Slug, string DefaultLocale, string TimeZone, Guid? LogoId, int Version);
+    string Name, string Slug, string DefaultLocale, string TimeZone, Guid? LogoId, FileScanState? LogoState,
+    int Version, string? PersonalDataNote = null);
 
-public sealed record OrganizationSettingsChange(string? Name, string? DefaultLocale, string? TimeZone, int Version);
+/// <param name="PersonalDataNote">Without it the text stays, because older clients do not know it. An empty one removes it.</param>
+public sealed record OrganizationSettingsChange(
+    string? Name, string? DefaultLocale, string? TimeZone, int Version, string? PersonalDataNote = null);
 
 public enum SetupStep
 {
@@ -63,6 +68,11 @@ public sealed class SettingsService(
             tenant.Name = change.Name!.Trim();
             tenant.DefaultLocale = change.DefaultLocale!;
             tenant.TimeZone = change.TimeZone!;
+            if (change.PersonalDataNote is { } note)
+            {
+                tenant.PersonalDataNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+            }
+
             tenant.Version++;
             events.Audit(
                 "organization.settings_changed", "organization", tenant.Id, active.UserId, new { tenant.Version });
@@ -77,7 +87,9 @@ public sealed class SettingsService(
         ActiveSession active, CancellationToken cancellationToken) =>
         access.ExecuteAsync<IReadOnlyList<SetupStepItem>>(active, Permission.ManageOrgSettings, async token =>
         [
-            new(SetupStep.Logo, await context.Files.AnyAsync(row => row.Purpose == FilePurpose.Logo, token)),
+            new(SetupStep.Logo, await context.Files.AnyAsync(
+                row => row.Purpose == FilePurpose.Logo && row.ScanState != FileScanState.Refused
+                    && row.ScanState != FileScanState.Uncheckable, token)),
             new(SetupStep.Locations, await context.Locations.AnyAsync(row => row.IsActive, token)),
             new(SetupStep.Members, await context.Memberships.CountAsync(row => row.IsActive, token) > 1),
             new(SetupStep.Categories, await context.AssetCategories.AnyAsync(row => row.IsActive, token)),
@@ -88,6 +100,7 @@ public sealed class SettingsService(
     {
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("name", change.Name, Lengths.Name);
+        errors.CheckOptionalText("personalDataNote", change.PersonalDataNote, Lengths.Comment);
         if (change.DefaultLocale is null || !Languages.IsSupported(change.DefaultLocale))
         {
             errors["defaultLocale"] = ["not_supported"];
@@ -101,9 +114,13 @@ public sealed class SettingsService(
         RejectedException.ThrowIfAny(errors);
     }
 
-    private async Task<OrganizationSettings> DescribeAsync(Tenant tenant, CancellationToken cancellationToken) => new(
-        tenant.Name, tenant.Slug, tenant.DefaultLocale, tenant.TimeZone,
-        await context.Files.Where(row => row.Purpose == FilePurpose.Logo).Select(row => (Guid?)row.Id)
-            .SingleOrDefaultAsync(cancellationToken),
-        tenant.Version);
+    private async Task<OrganizationSettings> DescribeAsync(Tenant tenant, CancellationToken cancellationToken)
+    {
+        var logo = await context.Files.Where(row => row.Purpose == FilePurpose.Logo)
+            .Select(row => new { row.Id, row.ScanState }).SingleOrDefaultAsync(cancellationToken);
+        return new OrganizationSettings(
+            tenant.Name, tenant.Slug, tenant.DefaultLocale, tenant.TimeZone,
+            logo?.ScanState == FileScanState.Clean ? logo.Id : null, logo?.ScanState, tenant.Version,
+            tenant.PersonalDataNote);
+    }
 }

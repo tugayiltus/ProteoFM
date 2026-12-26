@@ -28,6 +28,18 @@ public sealed class HeldOrganization : IAsyncDisposable
         return held;
     }
 
+    /// <summary>Does what closing an account does in the database, up to the moment before the commit.</summary>
+    public static async Task<HeldOrganization> HoldClosingAccountAsync(
+        DatabaseFixture database, TestOrganization organization, string email)
+    {
+        ArgumentNullException.ThrowIfNull(database);
+        var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+        var held = new HeldOrganization(connection, await connection.BeginTransactionAsync(Token), organization);
+        await held.ExecuteAsync("SELECT 1 FROM identity.users WHERE email = $1 FOR UPDATE", email);
+        await held.ExecuteAsync("UPDATE identity.users SET closed_at = now() WHERE email = $1", email);
+        return held;
+    }
+
     /// <summary>Adds a record that nobody sees yet. A request that adds the same one has to wait for the end.</summary>
     public static async Task<HeldOrganization> HoldRecordAsync(
         DatabaseFixture database, TestOrganization organization, string insert, params object[] values)
@@ -41,7 +53,7 @@ public sealed class HeldOrganization : IAsyncDisposable
         return held;
     }
 
-    /// <summary>Waits until a request is blocked and makes the held record visible.</summary>
+    /// <summary>Waits until a request is blocked and makes the held change visible.</summary>
     public async Task CommitWhenBlockedAsync()
     {
         await WaitForBlockedRequestAsync();

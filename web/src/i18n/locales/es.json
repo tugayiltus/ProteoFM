@@ -120,7 +120,9 @@
     "preferences": "Ajustes de notificaciones",
     "dashboard": "Panel",
     "reports": "Informes",
-    "activity": "Actividad reciente"
+    "activity": "Actividad reciente",
+    "personalData": "Datos personales",
+    "dataRequests": "Solicitudes sobre datos personales"
   },
   "home": {
     "title": "Resumen",
@@ -595,6 +597,7 @@
     "linkMissing": "Este enlace está incompleto. Escanee el código QR o abra el enlace de nuevo.",
     "accountIntro": "Indique su nombre y elija una contraseña para su nueva cuenta.",
     "knownIntro": "Su correo electrónico está confirmado. Ya puede enviar su solicitud.",
+    "Withdrawn": "Retirada",
     "mailLimit": "Los enlaces no envían correos por ahora, porque una organización nueva solo puede escribir a pocas direcciones en sus primeros días. Retire un enlace que usen desconocidos."
   },
   "onboarding": {
@@ -688,6 +691,7 @@
     "location_inactive": "La ubicación superior está inactiva. Actívela primero.",
     "location_parent_kind": "Este tipo de ubicación no encaja ahí.",
     "member_grant_scope": "El rol de administrador corresponde a toda la organización; los demás roles, a un sitio.",
+    "member_cannot_reopen": "Este acceso no se puede volver a abrir. Invite de nuevo a la persona.",
     "member_last_admin": "La organización necesita al menos un administrador.",
     "member_last_emergency_admin": "Es el último administrador de emergencia. Sin él nadie puede iniciar sesión si falla el proveedor de acceso.",
     "member_not_found": "Ningún miembro tiene este correo electrónico.",
@@ -766,7 +770,15 @@
     "join_invalid": "Este enlace ya no es válido. Pida uno nuevo.",
     "join_not_found": "Esto no existe o no puede verlo.",
     "join_pending": "Ya ha solicitado el ingreso. Un administrador decidirá.",
+    "personal_data_already_requested": "Ya ha enviado esta solicitud. Su estado figura en su perfil.",
+    "personal_data_closed": "Esta solicitud ya está resuelta.",
+    "personal_data_own_request": "Otro administrador debe resolver su propia solicitud.",
+    "file_busy": "En este momento se está preparando otra imagen. Inténtelo de nuevo en breve.",
     "file_dimensions": "Esta imagen es demasiado grande. El máximo es de 50 megapíxeles.",
+    "file_scan_failed": "Este archivo no se puede comprobar en este momento, por eso permanece cerrado. Inténtelo de nuevo más tarde.",
+    "file_scan_refused": "La comprobación encontró contenido dañino en este archivo. No se puede abrir.",
+    "file_scan_uncheckable": "Este archivo no se puede comprobar, por ejemplo porque tiene una contraseña, y por eso permanece cerrado. Quite la contraseña y vuelva a subirlo.",
+    "file_scan_waiting": "Este archivo todavía se está comprobando. Inténtelo de nuevo en breve.",
     "file_too_large": "Este archivo es demasiado grande. El máximo es de 20 MB.",
     "file_type": "Este archivo no se puede usar. Elija una imagen JPEG, PNG o WebP o un documento PDF.",
     "storage_unavailable": "Los archivos no están disponibles en este momento. Inténtelo más tarde.",
@@ -880,7 +892,13 @@
     "size": "Tamaño",
     "by": "Añadido por",
     "delete": "Eliminar {{name}}",
-    "question": "El archivo se elimina para todos. Esta acción no se puede deshacer."
+    "question": "El archivo se elimina para todos. Esta acción no se puede deshacer.",
+    "state": {
+      "Waiting": "Se está comprobando si tiene contenido dañino. Después se podrá abrir.",
+      "Refused": "Cerrado, porque se encontró algo dañino en él.",
+      "Failed": "Ahora no se puede comprobar. La comprobación se repetirá.",
+      "Uncheckable": "Cerrado, porque no se puede comprobar, por ejemplo por una contraseña. Quite la contraseña y vuelva a subirlo."
+    }
   },
   "imports": {
     "title": "Importar desde CSV",
@@ -986,7 +1004,10 @@
     "Locations": "Añadir las ubicaciones",
     "Members": "Invitar a los miembros",
     "Categories": "Añadir categorías de activos",
-    "Assets": "Añadir los activos"
+    "Assets": "Añadir los activos",
+    "dataNote": "Datos personales",
+    "dataNoteHelp": "Las personas leen este texto antes de pedir algo sobre sus datos.",
+    "dataNoteLabel": "Cuánto tiempo y por qué esta organización conserva datos personales"
   },
   "labels": {
     "label": "Etiqueta",
@@ -1478,7 +1499,9 @@
       "Commented": "Hay un comentario nuevo",
       "Mentioned": "Le han mencionado en un comentario",
       "Reminder": "Recordatorio",
-      "Escalated": "Un plazo prometido necesita atención"
+      "Escalated": "Un plazo prometido necesita atención",
+      "FileRefused": "Se rechazó un archivo que usted añadió",
+      "FileUncheckable": "No se puede comprobar un archivo que usted añadió"
     }
   },
   "preferences": {
@@ -1575,5 +1598,78 @@
     "none": "Nada coincide con estos filtros.",
     "anyPerson": "Cualquier persona",
     "chosenPerson": "Persona elegida"
+  },
+  "personalData": {
+    "title": "Datos personales",
+    "ask": "Pedir algo sobre sus datos",
+    "askHelp": "{{name}} lee su solicitud y decide. La solicitud por sí sola no cambia ni borra nada.",
+    "kind": "¿Qué desea?",
+    "Correction": "Corregir mis datos",
+    "correctionHelp": "Escriba qué está mal y qué es lo correcto.",
+    "Deletion": "Borrar mis datos personales",
+    "deletionHelp": "Solo los campos personales que tiene esta organización. Su pertenencia y su cuenta se mantienen.",
+    "details": "Detalles",
+    "send": "Enviar solicitud",
+    "sent": "Su solicitud se ha enviado. Todavía no ha cambiado nada.",
+    "history": "Sus solicitudes",
+    "noHistory": "Todavía no ha pedido nada.",
+    "request": "Solicitud",
+    "askedAt": "Solicitado el",
+    "result": "Resultado",
+    "Open": "Abierta",
+    "Approved": "Aprobada",
+    "Rejected": "Rechazada",
+    "noteOf": "Qué dice {{name}} sobre los datos personales",
+    "checkTitle": "Confirme quién es",
+    "checkHelp": "Ha iniciado sesión a través de su organización. Antes de enviar algo en esta página, ese inicio de sesión debe tener como máximo diez minutos.",
+    "check": "Confirmar de nuevo",
+    "checkDirectory": "Cierre la sesión e iníciela otra vez. Su directorio comprueba entonces su contraseña.",
+    "confirmQuestion": "¿Desea continuar?",
+    "leave": "Salir de {{name}}",
+    "leaveHelp": "Su cuenta y su pertenencia a otras organizaciones se mantienen. Sus datos personales se mantienen hasta que se apruebe una solicitud de borrado.",
+    "leaveWarning": "Pierde de inmediato el acceso a {{name}}. Un administrador puede volver a admitirle.",
+    "close": "Cerrar la cuenta",
+    "closeHelp": "Termina su pertenencia a todas las organizaciones y retira sus solicitudes de ingreso. No borra los datos que tienen las organizaciones.",
+    "closeWarning": "Nadie puede volver a abrir esta cuenta y usted ya no podrá iniciar sesión. Si desea que se borren sus datos, pídalo antes.",
+    "adminTitle": "Solicitudes sobre datos personales",
+    "adminHelp": "Aquí las personas piden corregir o borrar sus datos en esta organización. Su organización decide qué debe conservar y durante cuánto tiempo.",
+    "status": "Estado",
+    "anyStatus": "Todas",
+    "none": "No hay solicitudes.",
+    "person": "Persona",
+    "formerMember": "Ya no es miembro",
+    "confirmation": "Confirmado con",
+    "byAccount": "Contraseña",
+    "byProvider": "Conexión de acceso",
+    "decidedBy": "Decidido por {{name}}",
+    "own": "Otro administrador tiene que decidir esta solicitud.",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "approved": "La solicitud de {{name}} está aprobada.",
+    "rejected": "La solicitud de {{name}} está rechazada.",
+    "reason": "Motivo",
+    "reasonHelp": "La persona lee este texto.",
+    "correctionEffect": "La aprobación por sí sola no cambia ningún dato. Corrija los datos en la lista de miembros o en los registros.",
+    "laterEffect": "Esta persona todavía es miembro. Los campos personales se vacían cuando termina la pertenencia.",
+    "deletionEffect": "Se vacían los campos personales que tiene esta organización. No se puede deshacer. El historial de trabajo y el registro de auditoría se mantienen y muestran un nombre neutro.",
+    "rejectEffect": "No se cambia ni se borra nada. La persona puede volver a pedirlo.",
+    "field": {
+      "Profile": "Datos personales en esta organización",
+      "Copies": "Copias en invitaciones y solicitudes de ingreso",
+      "Account": "Nombre y dirección de la cuenta",
+      "WorkHistory": "Historial de trabajo",
+      "AuditTrail": "Registro de auditoría"
+    },
+    "state": {
+      "Cleared": "vaciado",
+      "Pending": "pendiente",
+      "Kept": "conservado"
+    },
+    "why": {
+      "StillMember": "La persona todavía es miembro.",
+      "AccountInUse": "La cuenta todavía está en uso.",
+      "WorkEvidence": "Los registros de trabajo se conservan como prueba y muestran un nombre neutro.",
+      "Traceability": "Muestra después quién cambió qué."
+    }
   }
 }

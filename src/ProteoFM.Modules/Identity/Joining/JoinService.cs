@@ -148,7 +148,7 @@ public sealed class JoinService(
             link.Uses++;
             context.Add(request);
             events.Audit("join_request.filed", "join_request", request.Id, userId, new { JoinLinkId = link.Id });
-            await context.SaveChangesAsync(token);
+            await context.SaveForOpenAccountAsync("join.closed", token);
             return true;
         }, cancellationToken);
     }

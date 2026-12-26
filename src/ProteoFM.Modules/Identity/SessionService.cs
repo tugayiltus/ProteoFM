@@ -44,10 +44,12 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
     /// <param name="providerId">The identity provider, or null for a local password.</param>
     /// <param name="expiresAt">The end of an earlier sign-in that this session continues, or an earlier limit.</param>
     /// <param name="upstreamSessionId">The name of the session at the identity provider.</param>
+    /// <param name="authenticatedAt">When the provider asked the person to prove who they are, if it is known.</param>
     /// <param name="cancellationToken">Ends the call.</param>
     public async Task<string> StartAsync(
         Guid tenantId, Guid userId, Guid? providerId, CancellationToken cancellationToken,
-        DateTimeOffset? expiresAt = null, string? upstreamSessionId = null)
+        DateTimeOffset? expiresAt = null, string? upstreamSessionId = null,
+        DateTimeOffset? authenticatedAt = null)
     {
         await EndOnboardingAsync(userId, cancellationToken);
         var key = RandomNumberGenerator.GetBytes(KeySize);
@@ -60,6 +62,7 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
             ProviderId = providerId,
             UpstreamSessionId = upstreamSessionId,
             KeyHash = SHA256.HashData(key),
+            AuthenticatedAt = authenticatedAt,
             CreatedAt = now,
             LastSeenAt = now,
             ExpiresAt = expiresAt ?? now + AbsoluteLifetime,

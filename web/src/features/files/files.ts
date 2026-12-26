@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { components } from '../../api/schema';
 
 const BYTES_PER_KILOBYTE = 1000;
 const BYTES_PER_MEGABYTE = 1_000_000;
@@ -10,6 +11,13 @@ export const DOCUMENT_TYPES = `${IMAGE_TYPES},application/pdf`;
 
 export const contentAddress = (orgId: string, id: string) => `/api/v1/orgs/${orgId}/files/${id}/content`;
 export const thumbnailAddress = (orgId: string, id: string) => `/api/v1/orgs/${orgId}/files/${id}/thumbnail`;
+
+const CHECK_PAUSE = 5000;
+
+/** The time to the next reading in milliseconds, as long as the check of a file has no end yet. */
+export const pauseWhileChecked = (states: (components['schemas']['FileScanState'] | null)[] = []) => (
+  states.some((state) => state === 'Waiting' || state === 'Failed') ? CHECK_PAUSE : false
+);
 
 /** The options that send a file unchanged as the body. The contract only knows the body as text. */
 export const fileBody = (file: File) => ({

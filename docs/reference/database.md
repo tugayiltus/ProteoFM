@@ -28,6 +28,7 @@ erDiagram
   platform_tenants ||--o{ identity_onboarding_attempts : ""
   identity_users ||--o{ identity_onboarding_attempts : ""
   identity_users ||--o{ identity_onboarding_sessions : ""
+  identity_memberships ||--o{ identity_personal_data_requests : ""
   org_facilities ||--o{ identity_role_assignments : ""
   identity_memberships ||--o{ identity_role_assignments : ""
   identity_auth_providers ||--o{ identity_sessions : ""
@@ -58,6 +59,7 @@ erDiagram
   platform_tenants ||--o{ org_escalations : ""
   org_work_orders ||--o{ org_escalations : ""
   platform_tenants ||--o{ org_facilities : ""
+  platform_tenants ||--o{ org_file_deletions : ""
   org_assets ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
   org_work_orders ||--o{ org_files : ""
@@ -289,7 +291,7 @@ API: read, add, change. Worker: read.
 | `role` | character varying(50) | no |  |
 | `email` | character varying(254) | no | A copy from the account, because the organization cannot read the account of a person who is not a member. |
 | `display_name` | character varying(200) | no | A copy from the account, for the same reason. |
-| `status` | character varying(50) | no |  |
+| `status` | character varying(50) | no | `Pending`, `Approved`, `Rejected` or `Withdrawn`. The last one means that the person closed the account. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 
@@ -314,6 +316,7 @@ API: read, add, change. Worker: read.
 | `is_emergency_admin` | boolean | no | A local administrator for the case that all providers fail. A trigger keeps the last one. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `personal_data_cleared_at` | timestamp with time zone | yes | Set after an approved deletion. The organization then sees a neutral name. |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -324,6 +327,11 @@ API: read, add, change. Worker: read.
 Which organization a person opened with which `Idempotency-Key`. A repeat gives back the same organization.
 
 API: read, add. Worker: nothing.
+## identity.personal_data_requests
+
+What people ask an organization about their own data. A row changes nothing by itself. An administrator decides.
+
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -371,6 +379,21 @@ API: read, add, delete. Worker: read, change, delete.
 | `next_mail_at` | timestamp with time zone | yes | When the worker sends the mail. Empty after it was sent. |
 | `created_at` | timestamp with time zone | no |  |
 | `expires_at` | timestamp with time zone | no |  |
+| `kind` | character varying(50) | no |  |
+| `details` | character varying(1000) | yes |  |
+| `organization_name` | character varying(200) | no | The name at the time of the request. The person can still read it after leaving. |
+| `confirmation` | character varying(50) | no | How the person proved who they are, before the request was stored. |
+| `status` | character varying(50) | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `decided_by` | uuid | yes |  |
+| `reason` | character varying(1000) | yes | The answer to the person. |
+| `cleared_at` | timestamp with time zone | yes | When an approved deletion was carried out. Empty while the person still belongs to the organization. |
+| `version` | integer | no |  |
+
+`tenant_id, decided_by` refers to `identity.memberships`.
+
+`tenant_id, user_id` refers to `identity.memberships`.
 
 ## identity.role_assignments
 
@@ -408,6 +431,7 @@ API: read, add, change, delete. Worker: nothing.
 | `last_seen_at` | timestamp with time zone | no |  |
 | `expires_at` | timestamp with time zone | no |  |
 | `upstream_session_id` | character varying(500) | yes | The session at the provider, for logout from there. |
+| `authenticated_at` | timestamp with time zone | yes | When the provider last asked the person to prove who they are. Empty for a local sign-in, or when the provider does not say it. |
 
 `tenant_id, provider_id` refers to `identity.auth_providers`.
 
@@ -486,6 +510,8 @@ API: read, add, change. Worker: read.
 | `lockout_end` | timestamp with time zone | yes |  |
 | `lockout_enabled` | boolean | no |  |
 | `access_failed_count` | integer | no |  |
+| `cleared_at` | timestamp with time zone | yes | When name and address were cleared, after every organization had cleared its part. |
+| `closed_at` | timestamp with time zone | yes | When the person closed the account. It then has no user name and no password. |
 
 ## org.asset_attribute_definitions
 
@@ -729,11 +755,27 @@ API: read, add, change. Worker: read.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.file_deletions
+
+Files whose record is gone and whose content still has to leave the object store. Only the worker reads and changes it.
+
+API: nothing. Worker: read, add, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `file_id` (key) | uuid | no | The id of the record that is gone. The keys in the object store are made of it. |
+| `due_at` | timestamp with time zone | no | Not before this time. Every try moves it on, so that a broken one is repeated. |
+| `attempts` | integer | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.files
 
 Photos and documents of assets, photos of requests, and the logo of the organization. The content is in the object store.
 
-API: read, add, delete. Worker: nothing.
+API: read, add, delete. Worker: read, change, delete.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -747,6 +789,10 @@ API: read, add, delete. Worker: nothing.
 | `created_by` | uuid | no | The user who added the file. It has no foreign key, like in the audit log. |
 | `created_at` | timestamp with time zone | no |  |
 | `work_order_id` | uuid | yes | Set exactly when the purpose is `Request`. |
+| `action_due_at` | timestamp with time zone | yes | The next try of a waiting or failed file, or the end of the quarantine of a refused one. Empty exactly when the file is clean or cannot be checked. |
+| `scan_attempts` | integer | no | Counts the tries. A result counts only when it belongs to the last try. |
+| `scan_state` | character varying(50) | no | `Waiting`, `Clean`, `Refused`, `Failed` or `Uncheckable`. The content is given out only when it is `Clean`. A policy lets the API add only waiting files, and it has no right to change one. |
+| `scanned_at` | timestamp with time zone | yes | The time of the result `Clean`, `Refused` or `Uncheckable`. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -858,12 +904,13 @@ API: read, change. Worker: read, add.
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
 | `user_id` | uuid | no |  |
-| `work_order_id` | uuid | no |  |
+| `work_order_id` | uuid | yes | Empty exactly when the event is about a file. |
 | `kind` | character varying(50) | no | Why the person is told. It decides about the text, the preference and the link. |
 | `event_key` | character varying(200) | no | Names the event. Unique for each person, so a second delivery adds nothing. |
 | `actor_id` | uuid | yes | The user who caused the event. Empty for the system. |
 | `created_at` | timestamp with time zone | no |  |
 | `read_at` | timestamp with time zone | yes |  |
+| `file_id` | uuid | yes | A file that was refused. It has no foreign key, because the record goes at the end of the quarantine. |
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -1303,3 +1350,4 @@ API: read, add, change. Worker: read.
 | `version` | integer | no |  |
 | `is_tour_open` | boolean | no | Whether the start page shows the next steps to the administrators. |
 | `sector` | character varying(50) | yes | The field of work that the founder chose. Empty for an organization of the operator. |
+| `personal_data_note` | character varying(2000) | yes | What the organization tells people about keeping and deleting their data. |

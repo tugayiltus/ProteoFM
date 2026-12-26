@@ -25,3 +25,4 @@ A role is given for one facility or for the whole organization. Everything that 
 | `ManageWorkOrders` | yes | yes | yes | – | – |
 | `ManageSla` | yes | – | – | – | – |
 | `ViewReports` | yes | yes | yes | – | – |
+| `ManagePersonalData` | yes | – | – | – | – |

@@ -27,4 +27,22 @@ internal static class SaveExtensions
             throw new RejectedException(RejectionKind.Conflict, duplicateCode);
         }
     }
+
+    /// <summary>
+    /// Saves a membership or a request for one. The database refuses both for a closed account, also when the person
+    /// closes it at the same moment.
+    /// </summary>
+    public static async Task SaveForOpenAccountAsync(
+        this ProteoDbContext context, string closedCode, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception)
+            when (exception.InnerException is PostgresException { ConstraintName: "ck_users_account_open" })
+        {
+            throw new RejectedException(RejectionKind.Conflict, closedCode);
+        }
+    }
 }

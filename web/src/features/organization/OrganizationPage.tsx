@@ -6,9 +6,10 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
+import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { accountKey, isConflict } from '../../api/queries';
@@ -24,7 +25,7 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { Upload } from '../files/Upload';
-import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, useFileSize } from '../files/files';
+import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, pauseWhileChecked, useFileSize } from '../files/files';
 import { ReopenTour } from '../onboarding/SetupTour';
 
 type Settings = components['schemas']['OrganizationSettings'];
@@ -37,6 +38,8 @@ const STEP_PAGES: Record<Step, string | undefined> = {
   Logo: undefined, Locations: '/locations', Members: '/admin/invitations', Categories: '/admin/categories', Assets: '/assets',
 };
 
+/** The longest text that the server takes. */
+const MAX_NOTE = 2000;
 const settingsKey = (orgId: string) => ['orgs', orgId, 'settings'] as const;
 const stepsKey = (orgId: string) => ['orgs', orgId, 'setup-steps'] as const;
 
@@ -58,11 +61,13 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
   const orgId = useOrgId();
   const refresh = useRefresh();
   const form = useForm({
-    initial: { name: settings.name, defaultLocale: settings.defaultLocale, timeZone: settings.timeZone },
+    initial: { name: settings.name, defaultLocale: settings.defaultLocale, timeZone: settings.timeZone, personalDataNote: settings.personalDataNote ?? '' },
     required: ['name'],
     submit: async (values) => {
       await unwrap(api.PUT('/api/v1/orgs/{orgId}/settings', {
-        params: { path: { orgId } }, body: { ...values, name: values.name.trim(), version: settings.version },
+        params: { path: { orgId } }, body: {
+          ...values, name: values.name.trim(), personalDataNote: values.personalDataNote.trim(), version: settings.version,
+        },
       }));
       onSaved();
       await refresh();
@@ -93,24 +98,33 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
             options={[...new Set([settings.timeZone, ...Intl.supportedValuesOf('timeZone')])]}
           />
         </SettingsGroup>
+        <SettingsGroup title={t('organization.dataNote')} help={t('organization.dataNoteHelp')}>
+          <TextArea {...form.field('personalDataNote')} label={t('organization.dataNoteLabel')} maxLength={MAX_NOTE} />
+        </SettingsGroup>
         <HStack><Button label={t('common.save')} type="submit" variant="primary" isLoading={form.isPending} /></HStack>
       </VStack>
     </form>
   );
 }
 
-function Logo({ logoId }: { logoId: string | null }) {
+function Logo({ settings: { logoId, logoState } }: { settings: Settings }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const refresh = useRefresh();
+  const client = useQueryClient();
   const writeSize = useFileSize();
   const send = (file: File) => unwrap(api.POST('/api/v1/orgs/{orgId}/settings/logo', {
     params: { path: { orgId }, query: { name: file.name } }, ...fileBody(file),
   })).finally(refresh);
   const remove = (id: string) => unwrap(api.DELETE('/api/v1/orgs/{orgId}/files/{id}', { params: { path: { orgId, id } } })).finally(refresh);
+  // The frame reads the logo with the account, and the end of the check is only seen here.
+  useEffect(() => {
+    void client.invalidateQueries({ queryKey: accountKey });
+  }, [client, logoId]);
   return (
     <SettingsGroup title={t('organization.logo')} help={t('organization.logoWhere')}>
       {logoId && <OrganizationLogo organizationId={orgId} logoId={logoId} size={LOGO_SIZE} alt={t('organization.currentLogo')} />}
+      {logoState && logoState !== 'Clean' && <Text color="secondary">{t(`files.state.${logoState}`)}</Text>}
       <Upload
         label={t('organization.logo')} help={t('organization.logoHelp', { size: writeSize(MAX_FILE_SIZE) })} accept={IMAGE_TYPES} send={send}
       />
@@ -160,6 +174,7 @@ export default function OrganizationPage() {
   const { data: settings, error } = useQuery({
     queryKey: settingsKey(orgId),
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/settings', { params: { path: { orgId } } })),
+    refetchInterval: ({ state }) => pauseWhileChecked([state.data?.logoState ?? null]),
   });
   return (
     <Page title={t('organization.title')}>
@@ -170,7 +185,7 @@ export default function OrganizationPage() {
           <SetupSteps />
           {savedVersion !== undefined && savedVersion !== settings.version && <Done text={t('common.saved')} />}
           <SettingsForm key={settings.version} settings={settings} onSaved={() => setSavedVersion(settings.version)} />
-          <Logo logoId={settings.logoId} />
+          <Logo settings={settings} />
         </>
       )}
     </Page>

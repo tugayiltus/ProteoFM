@@ -8,7 +8,7 @@ namespace ProteoFM.Modules.Notifications;
 internal sealed record NotificationMailRequest(int Schema, Guid NotificationId);
 
 /// <summary>
-/// Turns an event into one notification for each person who may still see the work and wants to know. The mail is an
+/// Turns an event into one notification for each person who may still see the work, or added the file, and wants to know. The mail is an
 /// event of its own, so a mail server that is down does not hold back the notification.
 /// </summary>
 public sealed class NotificationDelivery(
@@ -57,6 +57,7 @@ public sealed class NotificationDelivery(
             TenantId = message.TenantId,
             UserId = user,
             WorkOrderId = request.WorkOrderId,
+            FileId = request.FileId,
             Kind = kind,
             EventKey = request.EventKey,
             ActorId = request.ActorId,

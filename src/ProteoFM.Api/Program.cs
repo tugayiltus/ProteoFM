@@ -119,6 +119,7 @@ organization.MapLocations();
 organization.MapMembers();
 organization.MapInvitations();
 organization.MapJoinAdministration();
+api.MapPersonalData(organization);
 organization.MapDepartments();
 organization.MapTeams();
 organization.MapAssetCategories();

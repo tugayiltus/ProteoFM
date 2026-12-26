@@ -190,7 +190,7 @@ public sealed class ApprovalService(
         var files = (await context.Files.AsNoTracking()
             .Where(row => row.WorkOrderId != null && ids.Contains(row.WorkOrderId.Value))
             .OrderBy(row => row.CreatedAt).ThenBy(row => row.Id)
-            .Select(row => new { row.WorkOrderId, File = new PortalFile(row.Id, row.Name, row.Size) })
+            .Select(row => new { row.WorkOrderId, File = new PortalFile(row.Id, row.Name, row.Size, row.ScanState) })
             .ToListAsync(cancellationToken)).ToLookup(row => row.WorkOrderId, row => row.File);
         var paths = await locations.PathAsync(
             [.. rows.Select(row => row.LocationId ?? row.FacilityId).Distinct()], cancellationToken);

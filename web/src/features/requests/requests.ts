@@ -3,6 +3,7 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
+import { pauseWhileChecked } from '../files/files';
 
 export type PortalRequest = components['schemas']['PortalRequest'];
 export type PortalRequestItem = components['schemas']['PortalRequestItem'];
@@ -35,6 +36,7 @@ export function useMyRequest(id: string) {
   return useQuery({
     queryKey: [...requestRoot(orgId), 'one', id],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/requests/mine/{id}', { params: { path: { orgId, id } } })),
+    refetchInterval: ({ state }) => pauseWhileChecked(state.data?.files.map(({ scanState }) => scanState)),
   });
 }
 

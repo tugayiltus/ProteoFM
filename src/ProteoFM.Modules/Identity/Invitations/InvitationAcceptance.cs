@@ -56,7 +56,7 @@ public sealed class InvitationAcceptance(
             var key = active is null
                 ? await sessions.StartAsync(found.TenantId, userId, providerId: null, token)
                 : null;
-            await context.SaveChangesAsync(token);
+            await context.SaveForOpenAccountAsync("version.conflict", token);
             return new AcceptedInvitation(found.TenantId, key);
         }, cancellationToken);
     }
@@ -74,7 +74,7 @@ public sealed class InvitationAcceptance(
 
         await RequireSamePersonAsync(userId, invitation, cancellationToken);
         await JoinAsync(invitation, userId, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
+        await context.SaveForOpenAccountAsync("version.conflict", cancellationToken);
     }
 
     internal static RejectedException Invalid() => new(RejectionKind.Invalid, "invitation.invalid");

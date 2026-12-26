@@ -17,5 +17,11 @@ public sealed class User : IdentityUser<Guid>
 
     public required DateTimeOffset CreatedAt { get; init; }
 
+    /// <summary>When the person closed the account. It cannot be opened again.</summary>
+    public DateTimeOffset? ClosedAt { get; set; }
+
+    /// <summary>Set by the database once the account is closed and no organization needs its data any more.</summary>
+    public DateTimeOffset? ClearedAt { get; private set; }
+
     public int Version { get; set; } = 1;
 }

@@ -109,7 +109,7 @@ public sealed class OnboardingAccess(
         return key;
     }
 
-    private static RejectedException AddressRequired() =>
+    internal static RejectedException AddressRequired() =>
         new(RejectionKind.Forbidden, "onboarding.address_required");
 
     private async Task<Guid?> FindAsync(string? key, CancellationToken cancellationToken)

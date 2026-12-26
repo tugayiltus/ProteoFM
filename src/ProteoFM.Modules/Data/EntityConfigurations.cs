@@ -9,6 +9,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
@@ -58,6 +59,7 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(row => row.DefaultLocale).HasMaxLength(Lengths.Locale);
         builder.Property(row => row.TimeZone).HasMaxLength(Lengths.TimeZone);
         builder.Property(row => row.Sector).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.PersonalDataNote).HasMaxLength(Lengths.Comment);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => row.Slug).IsUnique();
     }
@@ -275,9 +277,19 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
     public void Configure(EntityTypeBuilder<StoredFile> builder)
     {
         builder.ToTable("files", Schemas.Organization, table =>
+        {
             table.HasCheckConstraint(
                 "ck_files_owner",
-                "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL)"));
+                "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL)");
+            table.HasCheckConstraint("ck_files_scan", "(scan_state IN ('Clean', 'Uncheckable')) = (action_due_at IS NULL)");
+        });
+
+        // The defaults close every file from before the scan, and one that an older version adds during an upgrade.
+        builder.Property(row => row.ScanState).HasConversion<string>().HasMaxLength(Lengths.Code)
+            .HasDefaultValue(FileScanState.Waiting);
+        builder.Property(row => row.ScanAttempts).HasDefaultValue(0);
+        builder.Property(row => row.ActionDueAt).HasDefaultValueSql("now()");
+        builder.HasIndex(row => row.ActionDueAt).HasFilter("action_due_at IS NOT NULL");
         builder.Property(row => row.Purpose).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Name).HasMaxLength(Lengths.FileName);
         builder.Property(row => row.ContentType).HasMaxLength(Lengths.Code);
@@ -290,6 +302,17 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class FileDeletionConfiguration : IEntityTypeConfiguration<FileDeletion>
+{
+    public void Configure(EntityTypeBuilder<FileDeletion> builder)
+    {
+        builder.ToTable("file_deletions", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.FileId });
+        builder.HasIndex(row => row.DueAt);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -482,7 +505,7 @@ internal sealed class JoiningConfiguration : IEntityTypeConfiguration<JoinLink>,
         builder.ToTable("join_requests", Schemas.Identity, table =>
         {
             table.HasCheckConstraint("ck_join_requests_role", RoleCheck);
-            table.HasCheckConstraint("ck_join_requests_status", "status IN ('Pending', 'Approved', 'Rejected')");
+            table.HasCheckConstraint("ck_join_requests_status", "status IN ('Pending', 'Approved', 'Rejected', 'Withdrawn')");
         });
         builder.Property(row => row.Role).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
@@ -532,6 +555,45 @@ internal sealed class OnboardingConfiguration : IEntityTypeConfiguration<Registr
         builder.HasIndex(row => new { row.UserId, row.Key }).IsUnique();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class PersonalDataRequestConfiguration : IEntityTypeConfiguration<PersonalDataRequest>
+{
+    public void Configure(EntityTypeBuilder<PersonalDataRequest> builder)
+    {
+        builder.ToTable("personal_data_requests", Schemas.Identity, table =>
+        {
+            table.HasCheckConstraint("ck_personal_data_requests_kind", "kind IN ('Correction', 'Deletion')");
+            table.HasCheckConstraint(
+                "ck_personal_data_requests_status", "status IN ('Open', 'Approved', 'Rejected')");
+            table.HasCheckConstraint(
+                "ck_personal_data_requests_confirmation", "confirmation IN ('Password', 'ProviderSignIn')");
+            table.HasCheckConstraint(
+                "ck_personal_data_requests_decision",
+                "(status = 'Open') = (decided_at IS NULL) AND (status = 'Open') = (decided_by IS NULL) "
+                + "AND (status = 'Open') = (reason IS NULL)");
+            table.HasCheckConstraint(
+                "ck_personal_data_requests_cleared",
+                "cleared_at IS NULL OR (kind = 'Deletion' AND status = 'Approved')");
+        });
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Confirmation).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.OrganizationName).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Details).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+
+        // One open request of a kind. An approved deletion stays the only one, also after it was carried out.
+        builder.HasIndex(row => new { row.TenantId, row.UserId, row.Kind }).IsUnique()
+            .HasFilter("status = 'Open' OR (kind = 'Deletion' AND status = 'Approved')");
+        builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
+        builder.HasIndex(row => row.UserId);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.UserId })
+            .HasPrincipalKey(row => new { row.TenantId, row.UserId }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.DecidedBy })
+            .HasPrincipalKey(row => new { row.TenantId, row.UserId }).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -868,14 +930,18 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
 {
     public void Configure(EntityTypeBuilder<Notification> builder)
     {
-        builder.ToTable("notifications", Schemas.Organization);
+        builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_notifications_subject",
+            "(kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
+            + "AND (work_order_id IS NULL) = (file_id IS NOT NULL)"));
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.EventKey).HasMaxLength(Lengths.Key);
         builder.HasIndex(row => new { row.TenantId, row.EventKey, row.UserId }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.UserId, row.CreatedAt });
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
-            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

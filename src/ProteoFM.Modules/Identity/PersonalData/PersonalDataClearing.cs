@@ -1,0 +1,115 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity.Invitations;
+using ProteoFM.Modules.Importing;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.Modules.Identity.PersonalData;
+
+/// <summary>
+/// Clears the personal fields that one organization holds about a person. Work, evidence and the records of other
+/// organizations stay. From then on the organization sees a neutral name instead of the person.
+/// </summary>
+public sealed class PersonalDataClearing(ProteoDbContext context, EventRecorder events, TimeProvider clock)
+{
+    private const int NeutralDigits = 8;
+
+    /// <summary>
+    /// Clears when the organization has approved it and the person no longer belongs to it. Otherwise nothing happens.
+    /// The caller holds the organization, and has recorded the end of the membership in <paramref name="member"/>.
+    /// </summary>
+    internal async Task ClearIfDueAsync(Membership member, Guid actorId, CancellationToken cancellationToken)
+    {
+        if (member.IsActive || member.PersonalDataClearedAt is not null)
+        {
+            return;
+        }
+
+        // Before the save, or the query would not see a decision of this transaction. The end of the membership and
+        // the decision have to be stored together anyway.
+        await context.SaveChangesAsync(cancellationToken);
+        var request = await context.PersonalDataRequests.SingleOrDefaultAsync(
+            row => row.UserId == member.UserId && row.Kind == PersonalDataRequestKind.Deletion
+                && row.Status == PersonalDataRequestStatus.Approved,
+            cancellationToken);
+        if (request is null)
+        {
+            return;
+        }
+
+        await ClearCopiesAsync(member, cancellationToken);
+        var now = clock.GetUtcNow();
+        member.PersonalDataClearedAt = now;
+        member.Version++;
+        request.ClearedAt = now;
+        request.Version++;
+        events.Audit("personal_data.cleared", PersonalDataRequestService.Subject, request.Id, actorId);
+        await context.SaveChangesAsync(cancellationToken);
+        await ClearClosedAccountAsync(member.UserId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Clears the account when its person has closed it and every organization has cleared its own part. The database
+    /// checks both, because neither an administrator nor one organization can see the other memberships.
+    /// </summary>
+    internal Task ClearClosedAccountAsync(Guid userId, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync($"SELECT identity.clear_closed_account({userId})", cancellationToken);
+
+    /// <summary>The same name as in the view of the members, for the copies that stand in other tables.</summary>
+    internal static string NeutralName(Guid id) => $"#{id.ToString()[^NeutralDigits..]}";
+
+    private async Task ClearCopiesAsync(Membership member, CancellationToken cancellationToken)
+    {
+        var neutral = NeutralName(member.Id);
+        var email = await context.MemberProfiles.Where(row => row.UserId == member.UserId)
+            .Select(row => row.Email).SingleAsync(cancellationToken);
+        if (email is not null)
+        {
+            var normalized = email.ToUpperInvariant();
+            var invitations = context.Invitations.Where(row => row.NormalizedEmail == normalized);
+            await invitations.Where(row => row.Status == InvitationStatus.Pending).ExecuteUpdateAsync(
+                row => row.SetProperty(item => item.Status, InvitationStatus.Revoked)
+                    .SetProperty(item => item.CodeHash, (byte[]?)null),
+                cancellationToken);
+            await invitations.ExecuteUpdateAsync(
+                row => row.SetProperty(item => item.Email, neutral).SetProperty(item => item.NormalizedEmail, neutral)
+                    .SetProperty(item => item.Version, item => item.Version + 1),
+                cancellationToken);
+        }
+
+        if (email is not null)
+        {
+            await ClearImportsAsync(email, cancellationToken);
+        }
+
+        await context.JoinRequests.Where(row => row.UserId == member.UserId).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.Email, neutral).SetProperty(item => item.DisplayName, neutral)
+                .SetProperty(item => item.Version, item => item.Version + 1),
+            cancellationToken);
+        await context.ExternalIdentities.Where(row => row.UserId == member.UserId)
+            .ExecuteDeleteAsync(cancellationToken);
+        foreach (var own in await context.PersonalDataRequests
+            .Where(row => row.UserId == member.UserId && row.Details != null).ToListAsync(cancellationToken))
+        {
+            own.Details = null;
+        }
+    }
+
+    /// <summary>
+    /// A file of people that waits for its confirmation holds their addresses. Without the row the preview is out of
+    /// date, so somebody has to check the file again. The batches are locked first, as the worker and the import do.
+    /// </summary>
+    private Task<int> ClearImportsAsync(string email, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"""
+            WITH open AS MATERIALIZED (
+                SELECT id FROM org.import_batches
+                WHERE tenant_id = platform.current_tenant_id() AND kind = {nameof(ImportKind.People)}
+                    AND status = {nameof(ImportStatus.Ready)}
+                ORDER BY id FOR UPDATE)
+            UPDATE org.import_rows r SET data = '[]'
+            WHERE r.tenant_id = platform.current_tenant_id() AND r.batch_id IN (SELECT id FROM open)
+                AND EXISTS (SELECT 1 FROM jsonb_array_elements(r.data) cell
+                    WHERE cell ->> 'field' = {ImportFields.Email} AND upper(cell ->> 'value') = upper({email}))
+            """, cancellationToken);
+}

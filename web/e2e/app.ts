@@ -16,6 +16,7 @@ import { MEMBERS } from '../test/members';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
+import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
@@ -59,6 +60,8 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: WORK_TYPES, total: 60 }),
     ...importAnswers(),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
+    'GET /profile/data-requests': { items: OWN_REQUESTS, total: 60 },
+    [`GET /orgs/${NORTH.id}/personal-data-requests`]: () => ({ items: DATA_REQUESTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-requests`]: () => ({ items: REQUESTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-links`]: () => ({ items: LINKS, total: 60 }),
     'GET /registration': () => ({ isOpen: true }),

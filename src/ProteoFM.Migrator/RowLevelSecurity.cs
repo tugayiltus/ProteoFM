@@ -604,6 +604,41 @@ internal static class RowLevelSecurity
             EXECUTE FUNCTION org.check_sla_period_policy();
         """;
 
+    /// <summary>
+    /// The API adds a file only as one that nobody has scanned, and changes no state. The worker finds the files and the
+    /// left-over content of every organization while it has chosen none, and handles each one inside its organization.
+    /// </summary>
+    public const string FileScanning =
+        """
+        CREATE POLICY new_files_wait ON org.files AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (scan_state = 'Waiting');
+        CREATE POLICY worker_files ON org.files FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
+        GRANT SELECT, DELETE, UPDATE (scan_state, scan_attempts, action_due_at, scanned_at)
+            ON org.files TO proteofm_worker;
+
+        ALTER TABLE org.file_deletions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.file_deletions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.file_deletions
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_deletions ON org.file_deletions FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL);
+        GRANT SELECT, INSERT, DELETE, UPDATE (due_at, attempts) ON org.file_deletions TO proteofm_worker;
+        """;
+
+    /// <summary>Takes back <see cref="FileScanning"/>. The table of the deletions goes with its own rules.</summary>
+    public const string FileScanningDown =
+        """
+        REVOKE ALL ON org.files FROM proteofm_worker;
+        DROP POLICY worker_files ON org.files;
+        DROP POLICY new_files_wait ON org.files;
+
+        -- The version before does not know these kinds. The owner sees rows only while the rules do not bind it.
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE kind IN ('FileRefused', 'FileUncheckable');
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        """;
+
     /// <summary>Takes back <see cref="Integrity"/> and restores the policies as they were before.</summary>
     public const string IntegrityDown =
         """
@@ -619,6 +654,122 @@ internal static class RowLevelSecurity
         ALTER POLICY worker_postponed ON org.work_orders USING (status = 'Postponed');
         ALTER POLICY worker_lease_update ON platform.outbox USING (true) WITH CHECK (true);
         ALTER POLICY worker_lease ON platform.outbox USING (true);
+        """;
+
+    public const string PersonalData =
+        """
+        ALTER TABLE identity.personal_data_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.personal_data_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.personal_data_requests
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        -- The person still sees the result after leaving the organization.
+        CREATE POLICY own_requests ON identity.personal_data_requests FOR SELECT TO proteofm_api
+            USING (user_id = platform.current_user_id());
+        -- Nobody can ask in the name of somebody else, or store a request that is already decided.
+        CREATE POLICY own_new_request ON identity.personal_data_requests AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (user_id = platform.current_user_id() AND status = 'Open');
+        GRANT SELECT, INSERT, UPDATE (details, status, decided_at, decided_by, reason, cleared_at, version)
+            ON identity.personal_data_requests TO proteofm_api;
+        GRANT SELECT (tenant_id, id, user_id, kind, status) ON identity.personal_data_requests TO proteofm_worker;
+
+        GRANT UPDATE (personal_data_cleared_at) ON identity.memberships TO proteofm_api;
+        -- The copies of a person whose personal data is cleared.
+        GRANT UPDATE (email, display_name) ON identity.join_requests TO proteofm_api;
+        -- Who closes the account withdraws the own requests in every organization. This shows where they are. A
+        -- change still needs the organization to be the current one.
+        CREATE POLICY own_requests ON identity.join_requests FOR SELECT TO proteofm_api
+            USING (user_id = platform.current_user_id());
+
+        -- A closed account gets no new access. The lock makes this wait for a person who is closing the account at the
+        -- same moment. Runs as the owner, because an administrator cannot see the account of a new member.
+        CREATE FUNCTION identity.require_open_account() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+            SET search_path = pg_catalog, pg_temp AS $$
+        DECLARE
+            caller text := current_setting('app.user_id', true);
+            closed timestamptz;
+        BEGIN
+            PERFORM set_config('app.user_id', NEW.user_id::text, true);
+            SELECT u.closed_at INTO closed FROM identity.users u WHERE u.id = NEW.user_id FOR KEY SHARE;
+            PERFORM set_config('app.user_id', coalesce(caller, ''), true);
+            IF closed IS NOT NULL THEN
+                RAISE EXCEPTION 'The account is closed.'
+                    USING ERRCODE = 'check_violation', CONSTRAINT = 'ck_users_account_open';
+            END IF;
+            RETURN NEW;
+        END $$;
+        REVOKE ALL ON FUNCTION identity.require_open_account() FROM PUBLIC;
+        CREATE TRIGGER require_open_account_on_insert BEFORE INSERT ON identity.memberships FOR EACH ROW
+            EXECUTE FUNCTION identity.require_open_account();
+        CREATE TRIGGER require_open_account_on_update BEFORE UPDATE ON identity.memberships FOR EACH ROW
+            WHEN (NEW.is_active AND NOT OLD.is_active) EXECUTE FUNCTION identity.require_open_account();
+        CREATE TRIGGER require_open_account_on_insert BEFORE INSERT ON identity.join_requests FOR EACH ROW
+            EXECUTE FUNCTION identity.require_open_account();
+
+        -- Everything that shows a name reads it here. After the clearing it is a neutral one.
+        CREATE OR REPLACE VIEW identity.member_profiles WITH (security_barrier) AS
+            SELECT m.tenant_id, u.id AS user_id,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.display_name
+                    ELSE '#' || right(m.id::text, 8) END::character varying(200) AS display_name,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.email END::character varying(200) AS email,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.normalized_user_name
+                    END::character varying(200) AS normalized_user_name,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.locale END::character varying(10) AS locale,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.time_zone END::character varying(64) AS time_zone,
+                u.closed_at IS NOT NULL AS is_closed, m.personal_data_cleared_at IS NOT NULL AS is_cleared,
+                u.cleared_at IS NOT NULL AS is_account_cleared
+            FROM identity.users u JOIN identity.memberships m ON m.user_id = u.id
+            WHERE m.tenant_id = platform.current_tenant_id();
+
+        -- Runs as the owner, because no role of the application may see the account or the other memberships of
+        -- somebody else. For that reason it decides alone, tells the caller nothing, and only for a person whom the
+        -- current organization has cleared. A closed account cannot be opened again, so nothing is lost by a call.
+        CREATE FUNCTION identity.clear_closed_account(target uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER
+            SET search_path = pg_catalog, pg_temp AS $$
+        DECLARE caller text := current_setting('app.user_id', true);
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM identity.memberships m WHERE m.tenant_id = platform.current_tenant_id()
+                AND m.user_id = target AND m.personal_data_cleared_at IS NOT NULL) THEN
+                RETURN;
+            END IF;
+
+            PERFORM set_config('app.user_id', target::text, true);
+            -- Two organizations can clear at the same time. The second one waits here, and then sees the first one.
+            PERFORM 1 FROM identity.users u WHERE u.id = target FOR UPDATE;
+            UPDATE identity.users u SET display_name = '#' || right(u.id::text, 8), email = NULL,
+                normalized_email = NULL, email_confirmed = false, phone_number = NULL, phone_number_confirmed = false,
+                locale = NULL, time_zone = NULL, cleared_at = now(), version = u.version + 1
+            WHERE u.id = target AND u.closed_at IS NOT NULL AND u.cleared_at IS NULL
+                AND NOT EXISTS (SELECT 1 FROM identity.memberships m
+                    WHERE m.user_id = target AND m.personal_data_cleared_at IS NULL);
+            PERFORM set_config('app.user_id', coalesce(caller, ''), true);
+        END $$;
+        REVOKE ALL ON FUNCTION identity.clear_closed_account(uuid) FROM PUBLIC;
+        GRANT EXECUTE ON FUNCTION identity.clear_closed_account(uuid) TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// Takes back <see cref="PersonalData"/>, before its table and columns go. Cleared names do not come back: the
+    /// organization would see the account again.
+    /// </summary>
+    public const string PersonalDataDown =
+        """
+        DROP FUNCTION identity.clear_closed_account(uuid);
+        DROP TRIGGER require_open_account_on_insert ON identity.join_requests;
+        DROP TRIGGER require_open_account_on_update ON identity.memberships;
+        DROP TRIGGER require_open_account_on_insert ON identity.memberships;
+        DROP FUNCTION identity.require_open_account();
+        DROP POLICY own_requests ON identity.join_requests;
+        -- The earlier version does not know this status. The owner sees the rows only without the forced policies.
+        ALTER TABLE identity.join_requests NO FORCE ROW LEVEL SECURITY;
+        UPDATE identity.join_requests SET status = 'Rejected' WHERE status = 'Withdrawn';
+        ALTER TABLE identity.join_requests FORCE ROW LEVEL SECURITY;
+        DROP VIEW identity.member_profiles;
+        CREATE VIEW identity.member_profiles WITH (security_barrier) AS
+            SELECT m.tenant_id, u.id AS user_id, u.display_name, u.email, u.normalized_user_name, u.locale, u.time_zone
+            FROM identity.users u JOIN identity.memberships m ON m.user_id = u.id
+            WHERE m.tenant_id = platform.current_tenant_id();
+        GRANT SELECT ON identity.member_profiles TO proteofm_api, proteofm_worker;
+        REVOKE UPDATE (email, display_name) ON identity.join_requests FROM proteofm_api;
         """;
 
     /// <summary>

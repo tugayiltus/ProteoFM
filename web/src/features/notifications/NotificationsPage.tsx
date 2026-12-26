@@ -60,7 +60,7 @@ export default function NotificationsPage() {
                     <Link href={address} onClick={() => !item.readAt && mark.mutate(item.id)}>{item.title}</Link>
                     <Text type="supporting" color="secondary">{item.number}</Text>
                   </VStack>
-                ) : <Text color="secondary">{t('notifications.hidden')}</Text>;
+                ) : <Text color={item.title ? 'primary' : 'secondary'}>{item.title ?? t('notifications.hidden')}</Text>;
               },
             },
             {

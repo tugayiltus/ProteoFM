@@ -44,6 +44,7 @@ export const routePaths = [
   '/field/my-jobs/:id',
   '/profile',
   '/admin/organization',
+  '/admin/personal-data',
   '/admin/authentication',
   '/admin/members',
   '/admin/roles',
@@ -61,6 +62,7 @@ export const routePaths = [
   '/admin/work-types',
   '/admin/teams',
   '/profile/security',
+  '/profile/data',
 ] as const;
 
 /** Addresses that only the trial build has. */

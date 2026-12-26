@@ -5,7 +5,7 @@ import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
 import { useKept } from '../../shell/useKept';
 import { useOrgId } from '../assets/assets';
-import { fileBody } from '../files/files';
+import { fileBody, pauseWhileChecked } from '../files/files';
 import { PRIORITIES } from '../workCatalog/workCatalog';
 import { useRefreshWorkOrders, workOrderRoot, type WorkOrderDetails, type WorkOrderItem, type WorkOrderStatus } from './workOrders';
 
@@ -64,6 +64,7 @@ export function useWorkFiles(id: string) {
     queryFn: ({ signal }) => readAll((query) => (
       unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders/{id}/files', { params: { path: { orgId, id }, query }, signal }))
     )),
+    refetchInterval: ({ state }) => pauseWhileChecked(state.data?.map(({ scanState }) => scanState)),
   });
 }
 

@@ -73,6 +73,12 @@ public sealed class OnboardingService(
         {
             // All requests of one person wait here, so the second one sees what the first one did.
             var founder = await context.LockUserAsync(person.UserId, token);
+            if (founder.ClosedAt is not null)
+            {
+                // The person closed the account after this request was let in.
+                throw OnboardingAccess.AddressRequired();
+            }
+
             if (await FindAttemptAsync(person, key.Key, token) is { } earlier)
             {
                 return earlier.RequestHash.AsSpan().SequenceEqual(key.RequestHash)

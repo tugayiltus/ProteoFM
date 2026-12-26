@@ -3,6 +3,7 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
+import { pauseWhileChecked } from '../files/files';
 
 export type ApprovalItem = components['schemas']['ApprovalItem'];
 
@@ -32,6 +33,9 @@ export function useApprovals({ search, site, category, age, page }: Filter) {
       const before = age && { createdBefore: new Date(Date.now() - Number(age) * DAY_MS).toISOString() };
       return unwrap(api.GET('/api/v1/orgs/{orgId}/approvals', { params: { path: { orgId }, query: { ...query, ...before } }, signal }));
     },
+    refetchInterval: ({ state }) => (
+      pauseWhileChecked(state.data?.items.flatMap(({ files }) => files.map(({ scanState }) => scanState)))
+    ),
     placeholderData: keepPreviousData,
   });
 }

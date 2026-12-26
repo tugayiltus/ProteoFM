@@ -98,6 +98,13 @@ test('leaving a filled form asks first', async () => {
   await waitFor(() => expect(app.address()).toBe('/portal/requests'));
 });
 
+test('a photo of a request has no link before its check', async () => {
+  const files = REFUSED.files.map((file) => ({ ...file, scanState: 'Waiting' }));
+  await openApp(`/portal/requests/${REFUSED.id}`, portal({ [`GET ${MINE}/${REFUSED.id}`]: () => ({ ...REFUSED, files }) }));
+  expect(await screen.findByText(/^Being checked/)).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'chair.jpg' })).toBeNull();
+});
+
 test('a decided request shows the message and its photos, and can no longer be changed', async () => {
   await openApp(`/portal/requests/${REFUSED.id}`, portal());
   expect(await screen.findByText('Please ask the purchasing team.')).toBeInTheDocument();

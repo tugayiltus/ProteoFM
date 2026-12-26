@@ -17,7 +17,7 @@ public sealed class OidcIssuer : IDisposable
 {
     public const string ClientId = "proteofm";
     private const string LogoutEvent = "http://schemas.openid.net/event/backchannel-logout";
-    private readonly Dictionary<string, Grant> grants = [];
+    private readonly Dictionary<string, IssuedCode> grants = [];
     private RSA key = RSA.Create(2048);
     private int keyNumber = 1;
 
@@ -44,6 +44,9 @@ public sealed class OidcIssuer : IDisposable
     /// <summary>Signs with a key that the issuer never published.</summary>
     public bool SignsWithForeignKey { get; set; }
 
+    /// <summary>The time in the claim <c>auth_time</c>. A provider that says nothing leaves it out.</summary>
+    public DateTimeOffset? AuthenticatedAt { get; set; }
+
     /// <summary>The number of times somebody typed a password at this issuer.</summary>
     public int PasswordPrompts { get; private set; }
 
@@ -68,15 +71,30 @@ public sealed class OidcIssuer : IDisposable
     public string Authorize(Uri request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        Assert.False(Parse(request.Query).ContainsKey("prompt"), "An existing session at the issuer must be reused.");
+        return Grant(request);
+    }
+
+    /// <summary>Does the same for a request that wants the person to be asked again.</summary>
+    /// <returns>The path and query of the callback.</returns>
+    public string AuthorizeAgain(Uri request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var query = Parse(request.Query);
+        Assert.Equal(("login", "0"), (query["prompt"], query["max_age"]));
+        return Grant(request);
+    }
+
+    private string Grant(Uri request)
+    {
         Assert.Equal($"{Issuer}/authorize", request.GetLeftPart(UriPartial.Path));
         var query = Parse(request.Query);
         Assert.Equal("code", query["response_type"]);
         Assert.Equal("S256", query["code_challenge_method"]);
         Assert.Equal(ClientId, query["client_id"]);
-        Assert.False(query.ContainsKey("prompt"), "An existing session at the issuer must be reused.");
         Assert.NotNull(Session);
         var code = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
-        grants[code] = new Grant(Session, query["nonce"], query["code_challenge"], query["redirect_uri"]);
+        grants[code] = new IssuedCode(Session, query["nonce"], query["code_challenge"], query["redirect_uri"]);
         return QueryHelpers.AddQueryString(new Uri(query["redirect_uri"]).AbsolutePath, new Dictionary<string, string?>
         {
             ["code"] = code,
@@ -178,6 +196,11 @@ public sealed class OidcIssuer : IDisposable
         claims["nonce"] = grant.Nonce;
         claims["name"] = grant.Person.Name;
         claims["email"] = grant.Person.Email;
+        if (AuthenticatedAt is { } authenticatedAt)
+        {
+            claims["auth_time"] = authenticatedAt.ToUnixTimeSeconds();
+        }
+
         Tamper?.Invoke(claims);
         return Json(new { access_token = "opaque", token_type = "Bearer", expires_in = 300, id_token = Sign(claims) });
     }
@@ -211,7 +234,7 @@ public sealed class OidcIssuer : IDisposable
         });
     }
 
-    private sealed record Grant(OidcPerson Person, string Nonce, string Challenge, string RedirectUri);
+    private sealed record IssuedCode(OidcPerson Person, string Nonce, string Challenge, string RedirectUri);
 }
 
 /// <summary>A person as the issuer knows them.</summary>
