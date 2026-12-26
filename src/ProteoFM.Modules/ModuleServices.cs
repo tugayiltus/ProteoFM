@@ -30,6 +30,7 @@ using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules;
 
@@ -247,6 +248,15 @@ public static class ModuleServices
             .AddScoped<MaintenanceRescheduling>()
             .AddScoped<WorkOrderService>()
             .AddScoped<AssignmentService>()
+            .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
+            .AddScoped<AssignmentAssistant>()
+            .AddScoped<ShiftService>()
+            .AddScoped<SkillService>()
+            .AddScoped<WorkforceService>()
+            .AddScoped<ScheduleReader>()
+            .AddScoped<BookingService>()
+            .AddScoped<AssignmentPolicyService>()
+            .AddScoped<DispatchService>()
             .AddScoped<BulkService>()
             .AddScoped<CommentService>()
             .AddScoped<NotificationService>()
@@ -275,7 +285,9 @@ public static class ModuleServices
         services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
             .AddSingleton<ReminderSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
-            .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>();
+            .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
+            .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
+            .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)

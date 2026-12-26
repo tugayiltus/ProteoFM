@@ -13,6 +13,15 @@ public sealed record TimeSlot(DateTimeOffset StartsAt, DateTimeOffset EndsAt)
         return StartsAt < other.EndsAt && other.StartsAt < EndsAt;
     }
 
+    /// <summary>The minutes that both have in common.</summary>
+    public int MinutesIn(TimeSlot other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        var start = StartsAt > other.StartsAt ? StartsAt : other.StartsAt;
+        var end = EndsAt < other.EndsAt ? EndsAt : other.EndsAt;
+        return start < end ? (int)(end - start).TotalMinutes : 0;
+    }
+
     public bool Contains(TimeSlot other)
     {
         ArgumentNullException.ThrowIfNull(other);
@@ -21,7 +30,7 @@ public sealed record TimeSlot(DateTimeOffset StartsAt, DateTimeOffset EndsAt)
 }
 
 /// <summary>A shift on one date. The date is the day on which it starts.</summary>
-public sealed record ShiftOccurrence(Guid ShiftId, DateOnly On, TimeSlot Time);
+public sealed record ShiftOccurrence(Shift Shift, DateOnly On, TimeSlot Time);
 
 /// <summary>Turns shifts into points in time, and finds the free time in them.</summary>
 public static class ShiftTimes
@@ -47,7 +56,7 @@ public static class ShiftTimes
             // The hour that the clock leaves out can be a whole shift.
             if (time.Minutes > 0)
             {
-                yield return new ShiftOccurrence(shift.Id, day, time);
+                yield return new ShiftOccurrence(shift, day, time);
             }
         }
     }

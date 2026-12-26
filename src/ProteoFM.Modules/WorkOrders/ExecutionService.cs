@@ -5,6 +5,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Workforce;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -39,7 +40,7 @@ public sealed record WorkOrderSubmission(int Version, string Solution, Guid? Clo
 public sealed class ExecutionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     WorkOrderReader reader, WorkTimer timer, EvidenceCheck evidence, SlaClock slaClock, Notifier notifier,
-    TimeProvider clock)
+    BookingKeeper bookings, TimeProvider clock)
 {
     private const int LongestMinutes = 24 * 60;
 
@@ -227,6 +228,7 @@ public sealed class ExecutionService(
 
             await change(row, token);
             await slaClock.FollowAsync(row, token);
+            await bookings.FollowAsync(row, token);
             row.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("work_order.timer_running", token);

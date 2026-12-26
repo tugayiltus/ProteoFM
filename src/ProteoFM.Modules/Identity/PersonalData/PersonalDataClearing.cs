@@ -101,6 +101,11 @@ public sealed class PersonalDataClearing(
             cancellationToken);
         await context.ExternalIdentities.Where(row => row.UserId == member.UserId)
             .ExecuteDeleteAsync(cancellationToken);
+        // When somebody works, is away and what they can do says nothing any more. The bookings stay with the work.
+        await context.ShiftMembers.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
+        await context.Absences.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
+        await context.WorkforceProfiles.Where(row => row.MembershipId == member.Id)
+            .ExecuteDeleteAsync(cancellationToken);
         foreach (var own in await context.PersonalDataRequests
             .Where(row => row.UserId == member.UserId && row.Details != null).ToListAsync(cancellationToken))
         {
