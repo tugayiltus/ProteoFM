@@ -96,8 +96,16 @@ export const FORTNIGHTLY: RecurrenceState = {
   nextAt: '2027-01-18T05:30:00Z', latestId: id('e204'), outcome: null,
 };
 
+/** Work that needs no other work. */
+const alone = (path: string): components['schemas']['WorkLinks'] => ({
+  workOrderId: path.slice(path.lastIndexOf('/') + 1), version: 1, main: null, dependents: [], canAdd: false, canLink: false,
+});
+
 /** What the page of a work order asks for beside the work, its times and its files. */
 export const sideRoutes = (path: string) => ({
   [`GET ${path}/comments`]: () => ({ items: COMMENTS, total: COMMENTS.length }),
   [`GET ${path}/recurrence`]: () => ONCE,
+  [`GET ${path}/dependents`]: () => alone(path),
+  [`GET ${path.slice(0, path.indexOf('/work-orders'))}/findings`]: () => ({ items: [], total: 0 }),
+  [`GET ${path.slice(0, path.indexOf('/work-orders'))}/compliance-documents`]: () => ({ items: [], total: 0 }),
 });
