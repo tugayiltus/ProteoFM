@@ -246,7 +246,7 @@ public sealed class ProcedureCheckTests
     [InlineData("https://")]
     [InlineData("https:///manual")]
     [InlineData("https://person@example.test")]
-    [InlineData("https://person:word@example.test")]
+    [InlineData("https://:word@example.test")]
     [InlineData("https://example.test\\@other.test")]
     [InlineData(" https://example.test")]
     [InlineData("https://example.test/a b")]
