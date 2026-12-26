@@ -137,6 +137,12 @@ public sealed partial class RecurrenceSweep(
             .Where(category => category.Id == source.CategoryId && category.IsActive)
             .Select(category => (Guid?)category.Id).SingleOrDefaultAsync(cancellationToken);
 
+        // Work that is new asks the newest questions. The worker reads no other column of the versions.
+        var procedureVersionId = await context.PublishedProcedures.Where(version => context.PublishedProcedures
+                .Any(bound => bound.Id == source.ProcedureVersionId && bound.ProcedureId == version.ProcedureId))
+            .OrderByDescending(version => version.Number).Select(version => (Guid?)version.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
         // Last, because everybody else who needs a number waits from here on.
         var (year, sequence) = await services.GetRequiredService<WorkOrderNumbers>()
             .TakeAsync(source.TenantId, cancellationToken);
@@ -148,6 +154,8 @@ public sealed partial class RecurrenceSweep(
             Sequence = sequence,
             IsRequest = false,
             RecursFromId = source.Id,
+            TemplateId = source.TemplateId,
+            ProcedureVersionId = procedureVersionId,
             Status = WorkOrderRules.StatusFor(assigneeId),
             FacilityId = source.FacilityId,
             LocationId = place.LocationId,

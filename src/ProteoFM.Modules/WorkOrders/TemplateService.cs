@@ -9,26 +9,49 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <param name="Name">Unique in the organization.</param>
 /// <param name="Title">The subject that new work starts with.</param>
 /// <param name="EstimateMinutes">How long the work takes, 1 to 10,080 minutes.</param>
+/// <param name="DepartmentId">An active department whose queue gets the work.</param>
+/// <param name="ProcedureId">An active procedure with a published version. New work gets the newest one.</param>
+/// <param name="FollowUps">What opens after a failed field of the procedure. No template can open itself over others.</param>
 public sealed record NewWorkOrderTemplate(
     string Name, string Title, string Description, [property: JsonRequired] Guid WorkTypeId,
-    [property: JsonRequired] WorkPriority Priority, int? EstimateMinutes);
+    [property: JsonRequired] WorkPriority Priority, int? EstimateMinutes, Guid? DepartmentId = null,
+    Guid? ProcedureId = null, IReadOnlyList<FollowUpChoice>? FollowUps = null);
 
+/// <param name="FieldId">A field of the procedure that somebody answers. Each one can stand here once.</param>
+/// <param name="TemplateId">The template that opens when the field fails.</param>
+public readonly record struct FollowUpChoice(
+    [property: JsonRequired] Guid FieldId, [property: JsonRequired] Guid TemplateId);
+
+/// <summary>Replaces the template. What is left out is taken away.</summary>
 /// <param name="Version">The version the change is based on.</param>
 public sealed record WorkOrderTemplateChange(
     [property: JsonRequired] int Version, string Name, string Title, string Description,
-    [property: JsonRequired] Guid WorkTypeId, [property: JsonRequired] WorkPriority Priority, int? EstimateMinutes);
+    [property: JsonRequired] Guid WorkTypeId, [property: JsonRequired] WorkPriority Priority, int? EstimateMinutes,
+    Guid? DepartmentId = null, Guid? ProcedureId = null, IReadOnlyList<FollowUpChoice>? FollowUps = null);
+
+/// <param name="PublishedNumber">The version that new work gets.</param>
+/// <param name="IsActive">New work cannot get an archived procedure.</param>
+public sealed record TemplateProcedure(Guid Id, string Code, string Title, int PublishedNumber, bool IsActive);
+
+/// <param name="FieldId">The field of the procedure. A newer version can have left it out.</param>
+/// <param name="IsActive">Whether the template that opens is active.</param>
+public sealed record FollowUpItem(Guid FieldId, Guid TemplateId, string TemplateName, bool IsActive);
 
 /// <param name="WorkType">It can be inactive by now. New work needs another one then.</param>
+/// <param name="Department">It can be inactive by now. New work needs another one then.</param>
+/// <param name="Procedure">Empty for a simple template.</param>
+/// <param name="FollowUps">What opens after a failed field, by the name of the template.</param>
 /// <param name="IsActive">An inactive template is not offered for new work.</param>
 /// <param name="Version">Has to come back with the next change.</param>
 public sealed record WorkOrderTemplateItem(
     Guid Id, string Name, string Title, string Description, WorkTypeItem WorkType, WorkPriority Priority,
-    int? EstimateMinutes, bool IsActive, int Version);
+    int? EstimateMinutes, NamedReference? Department, TemplateProcedure? Procedure,
+    IReadOnlyList<FollowUpItem> FollowUps, bool IsActive, int Version);
 
 /// <summary>Keeps the templates that fill the form of new work.</summary>
 public sealed class TemplateService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    TimeProvider clock)
+    TemplateRules rules, TimeProvider clock)
 {
     private const string Subject = "work_order_template";
 
@@ -64,6 +87,7 @@ public sealed class TemplateService(
         return WriteAsync(active, key, collection, async token =>
         {
             await RequireTypeAsync(template.WorkTypeId, token);
+            await rules.RequireTargetsAsync(null, template.DepartmentId, template.ProcedureId, token);
             var row = new WorkOrderTemplate
             {
                 Id = Guid.CreateVersion7(),
@@ -74,9 +98,12 @@ public sealed class TemplateService(
                 WorkTypeId = template.WorkTypeId,
                 Priority = template.Priority,
                 EstimateMinutes = template.EstimateMinutes,
+                DepartmentId = template.DepartmentId,
+                ProcedureId = template.ProcedureId,
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(row);
+            await rules.SetFollowUpsAsync(row, keepsProcedure: false, template.FollowUps ?? [], token);
             events.Audit("work_order_template.created", Subject, row.Id, active.UserId);
             return row;
         }, cancellationToken);
@@ -97,12 +124,17 @@ public sealed class TemplateService(
                 await RequireTypeAsync(change.WorkTypeId, token);
             }
 
+            await rules.RequireTargetsAsync(row, change.DepartmentId, change.ProcedureId, token);
+            var keepsProcedure = row.ProcedureId == change.ProcedureId;
             row.Name = change.Name.Trim();
             row.Title = change.Title.Trim();
             row.Description = change.Description.Trim();
             row.WorkTypeId = change.WorkTypeId;
             row.Priority = change.Priority;
             row.EstimateMinutes = change.EstimateMinutes;
+            row.DepartmentId = change.DepartmentId;
+            row.ProcedureId = change.ProcedureId;
+            await rules.SetFollowUpsAsync(row, keepsProcedure, change.FollowUps ?? [], token);
             row.Version++;
             events.Audit("work_order_template.updated", Subject, id, active.UserId);
             return row;
@@ -142,7 +174,22 @@ public sealed class TemplateService(
             row.Id, row.Name, row.Title, row.Description,
             context.WorkTypes.Where(type => type.Id == row.WorkTypeId)
                 .Select(type => new WorkTypeItem(type.Id, type.Key, type.Name, type.IsActive, type.Version)).Single(),
-            row.Priority, row.EstimateMinutes, row.IsActive, row.Version));
+            row.Priority, row.EstimateMinutes,
+            context.Departments.Where(department => department.Id == row.DepartmentId)
+                .Select(department => new NamedReference(department.Id, department.Name)).SingleOrDefault(),
+            context.Procedures.Where(procedure => procedure.Id == row.ProcedureId)
+                .Select(procedure => new TemplateProcedure(
+                    procedure.Id, procedure.Code, procedure.Title,
+                    context.PublishedProcedures.Where(version => version.ProcedureId == procedure.Id)
+                        .Max(version => version.Number),
+                    procedure.IsActive)).SingleOrDefault(),
+            context.TemplateFollowUps.Where(link => link.TemplateId == row.Id)
+                .Join(
+                    context.WorkOrderTemplates, link => link.OpensTemplateId, opened => opened.Id,
+                    (link, opened) => new { link.FieldId, opened.Id, opened.Name, opened.IsActive })
+                .OrderBy(link => link.Name).ThenBy(link => link.FieldId)
+                .Select(link => new FollowUpItem(link.FieldId, link.Id, link.Name, link.IsActive)).ToList(),
+            row.IsActive, row.Version));
 
     private async Task<WorkOrderTemplateItem> ReadAsync(Guid id, CancellationToken cancellationToken) =>
         await Describe(context.WorkOrderTemplates.AsNoTracking().Where(row => row.Id == id))
