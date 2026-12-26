@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Notifications;
@@ -6,7 +7,15 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.WorkOrders;
 
 /// <summary>What the history keeps about a step that was passed on. The names of the two people are read like the ones of an assignment.</summary>
-internal sealed record StepRecord(Guid? FromId, Guid? ToId, string Reason);
+internal sealed record StepRecord(Guid StepId, Guid? FromId, Guid? ToId, string Reason)
+{
+    /// <summary>The name of the event in the history.</summary>
+    public const string Action = "request.step_passed_on";
+
+    public static StepRecord Read(string details) =>
+        JsonSerializer.Deserialize<StepRecord>(details, JsonSerializerOptions.Web)
+        ?? throw new InvalidOperationException("The history of a step is empty.");
+}
 
 /// <summary>Moves the steps of a request from one approver to the next. The callers check rights, state and version.</summary>
 public sealed class ApprovalSteps(

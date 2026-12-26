@@ -31,15 +31,6 @@ public sealed record ApprovalFilter(
 /// <param name="EstimateMinutes">The time that the work is expected to take.</param>
 public sealed record ApprovalRoute(int Number, Guid RuleId, string RuleName, Assignment Target, int? EstimateMinutes);
 
-/// <summary>One step before the last approval.</summary>
-/// <param name="ApproverId">The membership of the approver.</param>
-/// <param name="MayDecide">False when the approver has lost the right, so that others can pass the step on.</param>
-/// <param name="OpenedAt">Since when the approver is asked. Empty while an earlier step is open.</param>
-/// <param name="Reason">What the approver wrote.</param>
-public sealed record ApprovalStepItem(
-    Guid Id, int Position, Guid ApproverId, string ApproverName, bool MayDecide, DateTimeOffset? OpenedAt,
-    DateTimeOffset? DueAt, DateTimeOffset? DecidedAt, ApprovalDecision? Decision, string? Reason);
-
 /// <summary>Another record about the same thing, to notice a request that was sent twice.</summary>
 public sealed record SimilarWork(Guid Id, string Number, string Title, WorkOrderStatus Status);
 
@@ -83,7 +74,7 @@ public sealed record WorkOrderState(Guid Id, string Number, WorkOrderStatus Stat
 public sealed class ApprovalService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, LocationReader locations,
     IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock, Notifier notifier,
-    RequestRouter router, ApprovalSteps steps, WorkOrderAccess people, PersonDirectory directory, RequestForms forms,
+    RequestRouter router, ApprovalSteps steps, WorkOrderAccess people, ApprovalStepReader stepReader, RequestForms forms,
     TimeProvider clock)
 {
     private const int MostSimilar = 5;
@@ -227,8 +218,8 @@ public sealed class ApprovalService(
             }
 
             events.Audit(
-                "request.step_passed_on", WorkOrder.Subject, id, active.UserId,
-                new StepRecord(step.ApproverId, transfer.ApproverId, transfer.Reason.Trim()));
+                StepRecord.Action, WorkOrder.Subject, id, active.UserId,
+                new StepRecord(step.Id, step.ApproverId, transfer.ApproverId, transfer.Reason.Trim()));
             await steps.PassOnAsync(row, step, transfer.ApproverId, active.UserId, token);
         }, cancellationToken);
     }
@@ -400,21 +391,13 @@ public sealed class ApprovalService(
         var withForm = await context.RequestAnswerSets.Where(row => ids.Contains(row.WorkOrderId))
             .Select(row => row.WorkOrderId).ToListAsync(cancellationToken);
         var routes = await router.ReadAsync(ids, cancellationToken);
-        var stepsOf = (await context.RequestApprovalSteps.AsNoTracking().Where(row => ids.Contains(row.WorkOrderId))
-            .OrderBy(row => row.Position).ToListAsync(cancellationToken)).ToLookup(row => row.WorkOrderId);
-        var approverIds = stepsOf.SelectMany(group => group).Select(step => step.ApproverId).Distinct().ToList();
-        var names = (await directory.ReadAsync(approverIds, cancellationToken))
-            .ToDictionary(person => person.Id, person => person.Name);
+        var stepsOf = await stepReader.ReadAsync(rows, cancellationToken);
         var paths = await locations.PathAsync(
             [.. rows.Select(row => row.LocationId ?? row.FacilityId).Distinct()], cancellationToken);
         var items = new List<ApprovalItem>(rows.Count);
         foreach (var row in rows)
         {
             var hasForm = withForm.Contains(row.Id);
-            var deciders = stepsOf[row.Id].Any()
-                ? await people.DecidersOf(row.FacilityId, row.CategoryId).Where(member => approverIds.Contains(member.Id))
-                    .Select(member => member.Id).ToListAsync(cancellationToken)
-                : [];
             items.Add(new ApprovalItem(
                 row.Id, row.Number, row.Title, row.Description, row.FacilityId,
                 [.. paths[row.LocationId ?? row.FacilityId].Select(step => step.Name)],
@@ -426,12 +409,7 @@ public sealed class ApprovalService(
                     ? new ApprovalRoute(
                         route.Number, route.Rule.Id, route.Rule.Name, route.Rule.Result.Target, route.Rule.Result.EstimateMinutes)
                     : null,
-                [
-                    .. stepsOf[row.Id].Select(step => new ApprovalStepItem(
-                        step.Id, step.Position, step.ApproverId, names.GetValueOrDefault(step.ApproverId, string.Empty),
-                        deciders.Contains(step.ApproverId), step.OpenedAt, step.DueAt, step.DecidedAt, step.Decision,
-                        step.Reason)),
-                ]));
+                [.. stepsOf[row.Id]]));
         }
 
         return items;

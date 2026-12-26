@@ -218,6 +218,70 @@ public sealed class ApprovalStepTests(DatabaseFixture database) : RoutingTestBas
     }
 
     [Fact]
+    public async Task TheDetailsKeepTheStepsForThePlanners()
+    {
+        var (first, second) = (await SignInAsync("first", Role.Planner), await SignInAsync("second", Role.Planner));
+        var next = await SignInAsync("next", Role.Planner);
+        var technician = await SignInAsync("tech", Role.Technician);
+        var team = await CreateTeamAsync(technician.Member);
+        var request = await SendForAsync(Approver(first.Member, minutes: 60), Approver(second.Member));
+        await DecideStepAsync(first.Client, request, 1, "pass-on", next.Member, reason: "On holiday");
+        await DecideStepAsync(next.Client, request, 1, "approve", reason: "In the budget");
+        await DecideStepAsync(second.Client, request, 2, "approve");
+        Assert.Equal(HttpStatusCode.OK, (await ApproveAsync(Admin, request, team)).Status);
+
+        var steps = (await Admin.ReadAsync($"work-orders/{request}")).GetProperty("steps");
+        var worker = await technician.Client.ReadAsync($"work-orders/{request}");
+
+        Assert.Equal(2, steps.GetArrayLength());
+        Assert.Equal(next.Member, steps[0].GetProperty("approverId").GetGuid());
+        Assert.Equal(("Approved", "In the budget"), (TextOf(steps[0], "decision"), TextOf(steps[0], "reason")));
+        Assert.Equal(JsonValueKind.String, steps[0].GetProperty("openedAt").ValueKind);
+        Assert.Equal(JsonValueKind.String, steps[0].GetProperty("decidedAt").ValueKind);
+        var transfer = Assert.Single(steps[0].GetProperty("transfers").EnumerateArray());
+        Assert.Equal("On holiday", TextOf(transfer, "reason"));
+        Assert.Equal(TextOf(transfer, "fromName"), TextOf(transfer, "actorName"));
+        Assert.Equal(TextOf(steps[0], "approverName"), TextOf(transfer, "toName"));
+        Assert.Equal(0, steps[1].GetProperty("transfers").GetArrayLength());
+        Assert.Equal(0, worker.GetProperty("steps").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task ASensitiveRequestKeepsItsStepsInTheTeam()
+    {
+        var (member, stranger) = (await SignInAsync("member", Role.Planner), await SignInAsync("stranger", Role.Planner));
+        var request = await SendForAsync(Approver(member.Member));
+        await MakeSensitiveAsync(Category, await CreateTeamAsync(member.Member));
+        await DecideStepAsync(member.Client, request, 1, "reject", reason: "Not this year");
+
+        var inside = await member.Client.ReadAsync($"work-orders/{request}");
+        var outside = await stranger.Client.GetAsync($"work-orders/{request}");
+
+        Assert.Equal("Rejected", TextOf(Assert.Single(inside.GetProperty("steps").EnumerateArray()), "decision"));
+        Assert.Equal(NotFound, outside.Refusal);
+    }
+
+    [Fact]
+    public async Task TheListTellsForEachFacilityWhoMayDecide()
+    {
+        var approver = await SignInAsync("first", Role.Planner);
+        var place = await Admin.AddFacilityAsync("F-2");
+        await PublishRulesAsync(
+            Rule(new { categoryId = Category }, await CreateTeamAsync(), approvers: [Approver(approver.Member)]));
+        await SendAsync(Admin);
+        await SendAsync(Admin);
+        await SendAsync(Admin, facility: place);
+        await MoveRightAsync(approver.Member, place);
+
+        var rows = await ListAsync(Admin, string.Empty);
+
+        Assert.Equal(3, rows.Count);
+        Assert.All(rows, row => Assert.Equal(
+            row.GetProperty("facilityId").GetGuid() == place,
+            row.GetProperty("steps")[0].GetProperty("mayDecide").GetBoolean()));
+    }
+
+    [Fact]
     public async Task TheListShowsTheAnswersOfTheForm()
     {
         var form = Terminal();
