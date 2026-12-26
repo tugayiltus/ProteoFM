@@ -828,7 +828,7 @@ connection shows.
 - **Views:** a day as a timeline with its hours, a week with a row for each day, and a month. Day and week have a column for
   each person. The same work also stands by its state. The address keeps the view, the day and the filters, so nothing is lost
   between the columns of people and the columns of states.
-- **Filters:** site, team, department, type of work and person.
+- **Filters:** site, team, department and person. The type of work filters the open work.
 - **Load:** each shift shows its booked minutes and what is left, or how much is too much. An absence and work that the person may
   not see also take time. A shift that goes on after midnight stands on the day on which it starts.
 - **Open work:** without a person, or with a person but without a time. When nobody fits, a warning says so and the reason
@@ -840,7 +840,7 @@ connection shows.
 - **Take out:** the work goes back to the open work.
 - **Proposals:** for chosen open work, each with person, time, skills and load, or the reason why nobody fits. Nothing changes
   before the person assigns, and each piece of work gets its own answer. Without the assignment help of the site there are none.
-- **Limits:** a page shows 20 people. The status view shows the people of the same page.
+- **Limits:** a page shows 25 people. The status view shows the people of the same page.
 - **Who:** `ManageWorkOrders`. The filters by team and department also need `ViewTeams`.
 - **Tests:** `workSchedule.test.tsx`, `schedule.test.ts`, `workforce.spec.ts`, `screens.spec.ts`.
 
