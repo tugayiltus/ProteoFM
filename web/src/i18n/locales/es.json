@@ -912,7 +912,14 @@
     "schedule_same_shift": "Elija otro turno para el traspaso.",
     "schedule_shift_name_taken": "Este centro ya tiene un turno con este nombre.",
     "schedule_skill_name_taken": "Ya existe una habilidad con este nombre.",
-    "schedule_wrong_team": "Esta persona no está en el equipo o el departamento de este trabajo."
+    "schedule_wrong_team": "Esta persona no está en el equipo o el departamento de este trabajo.",
+    "service_call_wrong_point": "Este lugar no está en el mapa. Revise los dos números.",
+    "visit_already_planned": "Este tiempo ya pertenece a una visita.",
+    "visit_has_arrived": "La llegada ya está registrada.",
+    "visit_has_finished": "Esta visita ya ha terminado.",
+    "visit_is_cancelled": "Esta visita fue anulada.",
+    "visit_not_arrived": "Registre primero la llegada.",
+    "visit_wrong_position": "Esta posición no puede ser correcta. Continúe sin ella."
   },
   "assets": {
     "title": "Activos",
@@ -1526,6 +1533,10 @@
     "handedOver": "Entregado a otro turno",
     "unscheduled": "Reserva liberada",
     "assignedAutomatically": "Asignado automáticamente",
+    "callTaken": "Llamada registrada",
+    "visitPlanned": "Visita planificada",
+    "visitArrived": "Llegada al lugar",
+    "visitFinished": "Visita terminada",
     "closed": "Trabajo cerrado",
     "returned": "Trabajo devuelto",
     "reopened": "Trabajo reabierto",

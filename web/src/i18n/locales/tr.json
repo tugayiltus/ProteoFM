@@ -906,7 +906,14 @@
     "schedule_same_shift": "Devir için başka bir vardiya seçin.",
     "schedule_shift_name_taken": "Bu tesiste bu adda bir vardiya zaten var.",
     "schedule_skill_name_taken": "Bu adda bir beceri zaten var.",
-    "schedule_wrong_team": "Bu kişi, işin ekibinde veya departmanında değil."
+    "schedule_wrong_team": "Bu kişi, işin ekibinde veya departmanında değil.",
+    "service_call_wrong_point": "Bu yer haritada yok. İki sayıyı kontrol edin.",
+    "visit_already_planned": "Bu zaman zaten bir ziyarete ait.",
+    "visit_has_arrived": "Varış zaten kaydedildi.",
+    "visit_has_finished": "Bu ziyaret zaten bitti.",
+    "visit_is_cancelled": "Bu ziyaret geri alındı.",
+    "visit_not_arrived": "Önce varışı kaydedin.",
+    "visit_wrong_position": "Bu konum doğru olamaz. Konum olmadan devam edin."
   },
   "assets": {
     "title": "Varlıklar",
@@ -1513,6 +1520,10 @@
     "handedOver": "Başka vardiyaya devredildi",
     "unscheduled": "Ayrılan zaman geri verildi",
     "assignedAutomatically": "Otomatik atandı",
+    "callTaken": "Çağrı alındı",
+    "visitPlanned": "Ziyaret planlandı",
+    "visitArrived": "Yere varıldı",
+    "visitFinished": "Ziyaret bitti",
     "closed": "İş kapatıldı",
     "returned": "İş geri gönderildi",
     "reopened": "İş yeniden açıldı",

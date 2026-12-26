@@ -906,7 +906,14 @@
     "schedule_same_shift": "Choose another shift for the handover.",
     "schedule_shift_name_taken": "This site already has a shift with this name.",
     "schedule_skill_name_taken": "A skill with this name already exists.",
-    "schedule_wrong_team": "This person is not in the team or department of the work."
+    "schedule_wrong_team": "This person is not in the team or department of the work.",
+    "service_call_wrong_point": "This place is not on the map. Check the two numbers.",
+    "visit_already_planned": "This time already belongs to a visit.",
+    "visit_has_arrived": "The arrival is already recorded.",
+    "visit_has_finished": "This visit is already finished.",
+    "visit_is_cancelled": "This visit was taken back.",
+    "visit_not_arrived": "Record the arrival first.",
+    "visit_wrong_position": "This position cannot be right. Continue without it."
   },
   "assets": {
     "title": "Assets",
@@ -1513,6 +1520,10 @@
     "handedOver": "Handed over to another shift",
     "unscheduled": "Booking given back",
     "assignedAutomatically": "Assigned automatically",
+    "callTaken": "Call taken",
+    "visitPlanned": "Visit planned",
+    "visitArrived": "Arrived on site",
+    "visitFinished": "Visit finished",
     "closed": "Work closed",
     "returned": "Work returned",
     "reopened": "Work reopened",

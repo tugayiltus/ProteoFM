@@ -320,7 +320,18 @@ internal static class IsolationSeed
             WHERE former.released_at IS NOT NULL AND present.released_at IS NULL),
         policy AS (
             INSERT INTO org.assignment_policies (tenant_id, facility_id, mode, next_run_at, version)
-            VALUES ($1, {Site}, 'Automatic', '2099-01-01Z', 1))
+            VALUES ($1, {Site}, 'Automatic', '2099-01-01Z', 1)),
+        service_call AS (
+            INSERT INTO org.service_calls (tenant_id, id, work_order_id, channel, caller_name, caller_phone,
+                created_by, created_at)
+            SELECT $1, gen_random_uuid(), id, 'Phone', 'C', '+12025550145', gen_random_uuid(), now() FROM work),
+        visit AS (
+            INSERT INTO org.visits (tenant_id, id, booking_id, arrived_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), id, now(), gen_random_uuid(), now(), 1
+            FROM booking WHERE released_at IS NULL RETURNING id),
+        visit_position AS (
+            INSERT INTO org.visit_positions (tenant_id, visit_id, step, latitude, longitude, measured_at)
+            SELECT $1, id, 'Arrive', 52.5, 13.4, now() FROM visit)
         INSERT INTO org.assignment_checks (tenant_id, work_order_id, code, checked_at)
         SELECT $1, id, 'schedule.no_time', now() FROM work
         """,

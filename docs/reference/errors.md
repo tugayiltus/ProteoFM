@@ -180,3 +180,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |
+| `service_call.wrong_point` | 400 | This place is not on the map. Check the two numbers. | `errors.point` holds it. Latitude is from -90 to 90 and longitude from -180 to 180. |
+| `visit.already_planned` | 409 | This time already belongs to a visit. | A booking has one visit. |
+| `visit.has_arrived` | 409 | The arrival is already recorded. | Nobody arrives twice at one visit. |
+| `visit.has_finished` | 409 | This visit is already finished. | A finished visit does not change. More work needs another visit. |
+| `visit.is_cancelled` | 409 | This visit was taken back. | The booked time was given back before the arrival. |
+| `visit.not_arrived` | 409 | Record the arrival first. | A visit ends only after the arrival. |
+| `visit.wrong_position` | 400 | This position cannot be right. Continue without it. | `errors.position` holds it. The point is not on the earth, or the accuracy or the time is impossible. The visit goes on without a position. |

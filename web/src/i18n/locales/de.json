@@ -906,7 +906,14 @@
     "schedule_same_shift": "Wählen Sie für die Übergabe eine andere Schicht.",
     "schedule_shift_name_taken": "Dieser Standort hat schon eine Schicht mit diesem Namen.",
     "schedule_skill_name_taken": "Eine Fähigkeit mit diesem Namen gibt es schon.",
-    "schedule_wrong_team": "Diese Person gehört nicht zum Team oder zur Abteilung dieser Arbeit."
+    "schedule_wrong_team": "Diese Person gehört nicht zum Team oder zur Abteilung dieser Arbeit.",
+    "service_call_wrong_point": "Dieser Ort liegt nicht auf der Karte. Prüfen Sie die beiden Zahlen.",
+    "visit_already_planned": "Diese Zeit gehört bereits zu einem Besuch.",
+    "visit_has_arrived": "Die Ankunft ist bereits erfasst.",
+    "visit_has_finished": "Dieser Besuch ist bereits beendet.",
+    "visit_is_cancelled": "Dieser Besuch wurde zurückgenommen.",
+    "visit_not_arrived": "Erfassen Sie zuerst die Ankunft.",
+    "visit_wrong_position": "Diese Position kann nicht stimmen. Machen Sie ohne sie weiter."
   },
   "assets": {
     "title": "Anlagen",
@@ -1513,6 +1520,10 @@
     "handedOver": "An eine andere Schicht übergeben",
     "unscheduled": "Buchung zurückgegeben",
     "assignedAutomatically": "Automatisch zugewiesen",
+    "callTaken": "Anruf aufgenommen",
+    "visitPlanned": "Besuch geplant",
+    "visitArrived": "Vor Ort angekommen",
+    "visitFinished": "Besuch beendet",
     "closed": "Arbeit abgeschlossen",
     "returned": "Arbeit zurückgegeben",
     "reopened": "Arbeit wieder geöffnet",
