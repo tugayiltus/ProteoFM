@@ -45,7 +45,8 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
 
     /// <summary>
     /// Everything that people hear about a finding asks for its correction. So nobody hears it once the correction was
-    /// handed over or verified, also when the message has waited. It is for whoever is responsible or plans there.
+    /// handed over or verified, also when the message has waited. It is for whoever is responsible or plans there. A limit by
+    /// work type hides the finding of hidden work from its planners, but never from the responsible person.
     /// </summary>
     private async Task<bool> MayHearOfFindingAsync(Guid userId, Guid findingId, CancellationToken cancellationToken) =>
         await context.Findings.AnyAsync(
@@ -53,7 +54,8 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
                 && context.Memberships.Any(member => member.UserId == userId && member.IsActive
                     && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
                         && (grant.FacilityId == null || grant.FacilityId == row.FacilityId)
-                        && (Planners.Contains(grant.Role)
+                        && ((Planners.Contains(grant.Role) && (row.WorkOrderId == null
+                                || context.WorkOrders.Within(context, userId).Any(work => work.Id == row.WorkOrderId)))
                             || (member.Id == row.ResponsibleId && Viewers.Contains(grant.Role))))),
             cancellationToken);
 }

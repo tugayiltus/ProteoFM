@@ -55,7 +55,7 @@ public sealed class FindingNotifier(ProteoDbContext context, Notifier notifier)
             users.AddRange(await (recipient switch
             {
                 EscalationRecipient.Assignee => ResponsibleOfAsync(row, cancellationToken),
-                EscalationRecipient.Planner => notifier.PlannersOfAsync(row.FacilityId, cancellationToken),
+                EscalationRecipient.Planner => PlannersOfAsync(row, cancellationToken),
                 EscalationRecipient.FacilityAdmin =>
                     notifier.HoldersOfAsync(row.FacilityId, [Role.FacilityAdmin], cancellationToken),
                 EscalationRecipient.OrgAdmin =>
@@ -66,6 +66,14 @@ public sealed class FindingNotifier(ProteoDbContext context, Notifier notifier)
 
         return users;
     }
+
+    /// <summary>A finding is hidden together with the work that it comes from, so the type of that work decides.</summary>
+    private async Task<List<Guid>> PlannersOfAsync(Finding row, CancellationToken cancellationToken) =>
+        await notifier.PlannersOfAsync(
+            row.FacilityId,
+            await context.WorkOrders.Where(work => work.Id == row.WorkOrderId).Select(work => (Guid?)work.WorkTypeId)
+                .SingleOrDefaultAsync(cancellationToken),
+            cancellationToken);
 
     private Task<List<Guid>> ResponsibleOfAsync(Finding row, CancellationToken cancellationToken) =>
         context.Memberships.Where(member => member.Id == row.ResponsibleId)

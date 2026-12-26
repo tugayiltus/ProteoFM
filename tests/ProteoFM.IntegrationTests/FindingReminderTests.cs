@@ -120,6 +120,38 @@ public sealed class FindingReminderTests(DatabaseFixture database, MailFixture m
             (await KindsAsync(Technician)).Order(StringComparer.Ordinal));
     }
 
+    /// <summary>The finding is hidden with its work, so somebody who may see both hears of it.</summary>
+    [Fact]
+    public async Task APlannerWithALimitDoesNotKeepTheFindingFromTheOthers()
+    {
+        var manager = await SignInAsync("manager", Role.FacilityAdmin);
+        var limited = await SignInAsync("limited", Role.FacilityAdmin);
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.work_type_grants (tenant_id, membership_id, work_type_id, created_at) "
+            + "SELECT tenant_id, unnest($1::uuid[]), id, now() FROM org.work_types "
+            + "WHERE tenant_id = $2 AND key = 'calibration'",
+            new[] { Planner.Member, limited.Member }, Organization.Id);
+        await EscalateAtAsync(200, "FacilityAdmin");
+        var created = await Admin.PostAsync(
+            Findings, new { title = "The seal leaks.", severity = "Medium", workOrderId = await CreateWorkAsync() });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        await AssignFindingAsync(created.Id, Technician.Member);
+
+        // Each sweep takes one notice, and the first one is the reminder that is too late.
+        await PassAsync(TimeSpan.FromDays(4));
+        await SweepAsync();
+        await SweepAsync();
+        await DeliverAsync();
+        Assert.Equal(["FindingOverdue"], await KindsAsync(manager));
+
+        await PassAsync(TimeSpan.FromDays(3));
+        await SweepAsync();
+        await DeliverAsync();
+        Assert.Equal(["FindingOverdue", "FindingEscalated"], await KindsAsync(manager));
+        Assert.Empty(await KindsAsync(Planner));
+        Assert.Empty(await KindsAsync(limited));
+    }
+
     [Fact]
     public async Task AReminderThatIsTooLateIsLeftOut()
     {

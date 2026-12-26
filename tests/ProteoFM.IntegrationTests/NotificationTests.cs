@@ -388,6 +388,25 @@ public sealed class NotificationTests(DatabaseFixture database, MailFixture mail
         Assert.Empty(await ListAsync(tech));
     }
 
+    /// <summary>The only planner may not see the work, so the notice goes on to somebody who may.</summary>
+    [Fact]
+    public async Task APlannerWithALimitDoesNotKeepTheNoticeFromTheOthers()
+    {
+        var planner = await SignInAsync("planner", Role.Planner);
+        var manager = await SignInAsync("manager", Role.FacilityAdmin);
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.work_type_grants (tenant_id, membership_id, work_type_id, created_at) "
+            + "SELECT tenant_id, $1, id, now() FROM org.work_types WHERE tenant_id = $2 AND key = 'calibration'",
+            planner.Member, Organization.Id);
+        await CreateWorkAsync(remindAt: Api.Clock.GetUtcNow());
+
+        await RemindAsync();
+        await DeliverAsync();
+
+        Assert.Equal(["Reminder"], (await ListAsync(manager)).Select(row => TextOf(row, "kind")));
+        Assert.Empty(await ListAsync(planner));
+    }
+
     [Fact]
     public async Task ReminderOfOpenWorkGoesToThePlannerAndFinishedWorkHasNone()
     {

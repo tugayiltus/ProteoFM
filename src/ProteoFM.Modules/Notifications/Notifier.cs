@@ -113,7 +113,7 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
     public async Task<List<Guid>> PlannersOfAsync(WorkOrder work, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(work);
-        var users = await PlannersOfAsync(work.FacilityId, cancellationToken);
+        var users = await PlannersOfAsync(work.FacilityId, work.WorkTypeId, cancellationToken);
         if (!work.IsRequest && !users.Contains(work.CreatedBy))
         {
             users.Add(work.CreatedBy);
@@ -129,17 +129,26 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
         return HoldersOfAsync(work.FacilityId, [role], cancellationToken);
     }
 
-    /// <summary>The planners of a facility. Without one, everybody who may manage work there.</summary>
-    internal async Task<List<Guid>> PlannersOfAsync(Guid facilityId, CancellationToken cancellationToken)
+    /// <summary>
+    /// The planners of a facility who may see work of a type. Without one, everybody who may manage such work there. A
+    /// planner with a limit must not stand in the way of the others, because the delivery would leave out the only name.
+    /// </summary>
+    /// <param name="facilityId">Where the work is.</param>
+    /// <param name="workTypeId">The type of the work, or null for something without work.</param>
+    /// <param name="cancellationToken">Ends the reading.</param>
+    internal async Task<List<Guid>> PlannersOfAsync(
+        Guid facilityId, Guid? workTypeId, CancellationToken cancellationToken)
     {
-        var users = await HoldersOfAsync(facilityId, [Role.Planner], cancellationToken);
+        var users = await HoldersOfAsync(facilityId, [Role.Planner], cancellationToken, workTypeId);
         return users.Count > 0
             ? users
-            : await HoldersOfAsync(facilityId, AccessRules.RolesWith(Permission.ManageWorkOrders), cancellationToken);
+            : await HoldersOfAsync(
+                facilityId, AccessRules.RolesWith(Permission.ManageWorkOrders), cancellationToken, workTypeId);
     }
 
-    internal Task<List<Guid>> HoldersOfAsync(Guid facilityId, List<Role> roles, CancellationToken cancellationToken) =>
-        context.Memberships.Where(member => member.IsActive && context.RoleAssignments.Any(grant =>
+    internal Task<List<Guid>> HoldersOfAsync(
+        Guid facilityId, List<Role> roles, CancellationToken cancellationToken, Guid? workTypeId = null) =>
+        context.Memberships.Doing(context, workTypeId).Where(member => member.IsActive && context.RoleAssignments.Any(grant =>
                 grant.MembershipId == member.Id && roles.Contains(grant.Role)
                 && (grant.FacilityId == null || grant.FacilityId == facilityId)))
             .Select(member => member.UserId).ToListAsync(cancellationToken);
