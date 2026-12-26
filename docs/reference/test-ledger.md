@@ -84,6 +84,15 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | C1-T: the database refuses a relation to another organization or a wrong site | `CrossingRelationTests`, `IsolationCatalogTests` | Written |
 | C1-T: work orders, requests, service levels and escalations of another organization cannot be read, changed or named | `CrossingRequestTests` | Written |
 | C1-T: the migration for integrity can be taken back and run again | `UpgradeTests` | Written |
+| C2-T: content is given out only when the scanner has passed it, in every state and on every address | `FileAccessTests`, `FileScanTests`, `files.test.tsx`, `tools/test-deployment.sh` | Written |
+| C2-T: a scan that breaks off, a scanner that is away and an unknown answer leave the file closed and are repeated | `FileScanTests`, `tools/test-deployment.sh` | Written |
+| C2-T: content that the scanner cannot see into stays closed and is not called harmful | `FileScanTests`, `tools/test-deployment.sh` | Written |
+| C2-T: no file opens while the scanner passes samples that it has to stop | `FileScanTests`, `ScannerSettingsTests` | Written |
+| C2-T: files from before the upgrade are kept, stay closed and are checked step by step | `UpgradeTests`, `FileScanTests` | Written |
+| C2-T: a refused file is kept for the quarantine and then deleted, and its uploader is told | `FileScanTests`, `FileCleanupTests`, `NotificationMailTextsTests`, `notifications.test.tsx` | Written |
+| C2-T: a deletion survives a crash, and content in use is never deleted, also with two workers | `FileCleanupTests` | Written |
+| C2-T: an expired session and a withdrawn membership open no file | `FileAccessTests` | Written |
+| C2-T: decoding images has a limit of time and of waiting | `LimitedWorkTests` | Written |
 
 ## Planned cards
 

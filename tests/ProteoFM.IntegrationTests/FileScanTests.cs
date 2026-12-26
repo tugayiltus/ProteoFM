@@ -185,6 +185,26 @@ public sealed class FileScanTests(DatabaseFixture database, StorageFixture stora
     }
 
     [Fact]
+    public async Task TheScannerIsProvenAgainDuringALongRun()
+    {
+        var later = await UploadAsync(Harmless + " later");
+        Api.Clock.Advance(TimeSpan.FromSeconds(1));
+        await UploadAsync(Harmless + " slow");
+        Scanner.Answer = _ =>
+        {
+            // It is started anew with other settings while nobody talks to it.
+            Api.Clock.Advance(TimeSpan.FromMinutes(2));
+            Scanner.AnswerToSample = _ => FakeScanner.Clean;
+            return Task.FromResult<string?>(FakeScanner.Clean);
+        };
+
+        await ScanAsync();
+
+        Assert.Single(Scanner.Received);
+        Assert.Equal(("Failed", 1), await StateAsync(later));
+    }
+
+    [Fact]
     public async Task OneFileThatCannotBeCheckedDoesNotHoldUpTheOthers()
     {
         var good = await UploadAsync();

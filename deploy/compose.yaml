@@ -21,6 +21,12 @@ x-storage: &storage
   Storage__Bucket: proteofm
   Storage__CredentialsFile: /run/secrets/storage
 
+# One image for the scanner and its updates. It brings signatures, so the first start needs no download.
+x-clamav: &clamav
+  <<: *hardened
+  image: clamav/clamav:1.5.5-debian-unprivileged@sha256:b3270869eb25ca2d1688186d10b6a5d0552bb7c675216eab7c41c5b1d3c8ae08
+  read_only: true
+
 services:
   gateway:
     <<: *hardened
@@ -86,9 +92,11 @@ services:
       Database__PasswordFile: /run/secrets/database_worker
       DataProtection__KeysPath: /keys
       Worker__HeartbeatPath: /tmp/heartbeat
+      Scanner__Host: scanner
     secrets: [database_worker, storage]
     volumes: ["keys:/keys"]
-    networks: [data, mail]
+    # It does not wait for the scanner: without it the files stay closed, and everything else goes on.
+    networks: [data, mail, scan]
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:
@@ -97,6 +105,39 @@ services:
       interval: 10s
       timeout: 3s
       start_period: 20s
+
+  # Looks into every uploaded file. It answers everybody who reaches it, so only the worker does.
+  scanner:
+    <<: *clamav
+    # Not the start script of the image: it goes on when clamd ends, and then nothing starts it again.
+    entrypoint: ["/usr/bin/tini", "--", "clamd", "--foreground", "--config-file=/etc/proteofm/clamd.conf"]
+    # What it unpacks lies here for a moment. The memory holds the signatures (about 1.5 GB) and this folder.
+    tmpfs: ["/tmp:size=512m,mode=1777"]
+    mem_limit: 3g
+    volumes:
+      - signatures:/var/lib/clamav
+      - ./scanner:/etc/proteofm:ro
+    networks: [scan]
+    healthcheck:
+      test: ["CMD-SHELL", "echo nPING | nc -w 3 127.0.0.1 3310 | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      # Loading the signatures takes about a minute, on a slow machine more.
+      start_period: 240s
+
+  # The only part with a way to the internet for signatures. Without it the worker warns when they get old.
+  scanner-updates:
+    <<: *clamav
+    entrypoint: ["/usr/bin/tini", "--", "freshclam", "--daemon", "--config-file=/etc/proteofm/freshclam.conf", "--stdout"]
+    tmpfs: [/tmp]
+    mem_limit: 1g
+    volumes:
+      - signatures:/var/lib/clamav
+      - ./scanner:/etc/proteofm:ro
+    networks: [updates]
+    # The scanner fills the empty volume from the image first.
+    depends_on: [scanner]
+    healthcheck: { disable: true }
 
   # Runs before the API and the worker, and for the commands of tools/server.sh migrator.
   migrate:
@@ -195,12 +236,17 @@ networks:
   data:
     internal: true
   mail: {}
+  # Between the worker and the scanner only.
+  scan:
+    internal: true
+  updates: {}
 
 volumes:
   database: {}
   gateway-config: {}
   gateway-data: {}
   keys: {}
+  signatures: {}
   storage: {}
 
 secrets:

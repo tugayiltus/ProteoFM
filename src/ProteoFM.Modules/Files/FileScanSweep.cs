@@ -23,6 +23,7 @@ public sealed partial class FileScanSweep(
 
     // Longer than one download and one scan can take, so that nobody else starts while this try is still running.
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan LongestTrust = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan FirstPause = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan LongestPause = TimeSpan.FromMinutes(5);
 
@@ -30,7 +31,7 @@ public sealed partial class FileScanSweep(
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         var count = 0;
-        var isProven = false;
+        DateTimeOffset? provenAt = null;
         foreach (var file in await FindAsync(cancellationToken))
         {
             if (!await TakeAsync(file, cancellationToken))
@@ -41,11 +42,12 @@ public sealed partial class FileScanSweep(
             ScanResult result;
             try
             {
-                // Before the first file of each run, and again after every failure: the scanner may be another one now.
-                if (!isProven)
+                // Before the first file of each run, after every failure and after a while: the scanner may be another one now.
+                if (provenAt is null || clock.GetUtcNow() - provenAt > LongestTrust)
                 {
+                    provenAt = null;
                     await proof.ProveAsync(cancellationToken);
-                    isProven = true;
+                    provenAt = clock.GetUtcNow();
                 }
 
                 result = await ScanAsync(file, cancellationToken);
@@ -55,13 +57,13 @@ public sealed partial class FileScanSweep(
             {
                 LogFailure(logger, file.Id, file.Attempts + 1, error.Message);
                 await PostponeAsync(file, cancellationToken);
-                if (error is RejectedException || !isProven)
+                if (error is RejectedException || provenAt is null)
                 {
                     // The store or the scanner is away. The other files would only collect longer pauses.
                     return count;
                 }
 
-                isProven = false;
+                provenAt = null;
                 continue;
             }
 
