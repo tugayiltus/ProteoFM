@@ -90,8 +90,8 @@ test('the list asks only for the own unfinished work and puts the most urgent fi
   const server = field(JOB);
   // The state stands in the question, so the fake server reads it there.
   server.on({ [LIST]: () => {
-    const status = new URLSearchParams(server.asked(LIST).at(-1)).get('status');
-    return items([undated, later, urgent, sooner].filter((item) => item.status === status));
+    const query = new URLSearchParams(server.asked(LIST).at(-1));
+    return items(query.has('measure') ? [] : [undated, later, urgent, sooner].filter((item) => item.status === query.get('status')));
   } });
   await openApp('/field/my-jobs', server);
 
@@ -99,10 +99,28 @@ test('the list asks only for the own unfinished work and puts the most urgent fi
   expect(list.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
     ['urgent', 'sooner', 'later', 'undated'].map((id) => `/field/my-jobs/${id}`),
   );
-  expect(list.getAllByText(/^Overdue since/)).toHaveLength(1);
   const asked = server.asked(LIST).map((query) => new URLSearchParams(query));
   expect(asked.every((query) => query.get('group') === 'AssignedToMe')).toBe(true);
-  expect(asked.map((query) => query.get('status')).sort()).toEqual(['Assigned', 'InProgress', 'OnHold', 'PendingReview', 'Postponed', 'Viewed']);
+  expect(asked.filter((query) => query.has('measure')).map((query) => query.get('measure'))).toEqual(['Overdue']);
+  expect(asked.flatMap((query) => query.get('status') ?? []).sort()).toEqual(['Assigned', 'InProgress', 'OnHold', 'PendingReview', 'Postponed', 'Viewed']);
+});
+
+test('the server decides which work is late, also for work that waits for a review', async () => {
+  const past = { ...workItem(JOB), id: 'paused', title: 'Standing still', dueAt: '2020-02-01T09:00:00Z', status: 'OnHold' as const };
+  const submitted = { ...past, id: 'submitted', title: 'Handed in', status: 'PendingReview' as const };
+  const server = field(JOB);
+  server.on({ [LIST]: () => {
+    const query = new URLSearchParams(server.asked(LIST).at(-1));
+    return items(query.get('measure') === 'Overdue' ? [submitted] : [past, submitted].filter((item) => item.status === query.get('status')));
+  } });
+  await openApp('/field/my-jobs', server);
+
+  const list = within(await screen.findByRole('list', { name: 'My jobs' }));
+  const rowOf = (title: string) => list.getAllByRole('listitem').find((row) => within(row).queryByText(title))?.textContent;
+  expect(rowOf('Handed in')).toContain('Overdue since');
+  // The clock of this work stopped before its target. Only the server knows that.
+  expect(rowOf('Standing still')).not.toContain('Overdue since');
+  expect(list.getAllByText(/^Overdue since/)).toHaveLength(1);
 });
 
 test('without work the list says so', async () => {

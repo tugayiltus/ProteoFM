@@ -655,7 +655,7 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
 ### Task 12: pages for field work, comments, targets, repetition and PDF
 
 - The pages for field work are on `main`. The page of a piece of work with comments, promised times, escalation by hand,
-  repetition and the PDF is in pull request 13.
+  repetition and the PDF came with pull request 13.
 - Found by the first run of its tests: after a dialog closed, the focus went to the heading instead of the button that
   had opened it. `useFocusAfter` now looks a moment later, after the dialog has given the focus back.
 - The recipients of a PDF have their own list, `GET /work-orders/{id}/pdf/recipients`. It contains the sender and leaves
@@ -669,10 +669,31 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
   event and sent no mail. `ModuleServices.AddOutboxProcessing` has its own list; a new dependency belongs there too.
 - Found by the full check: two tests that wait for a blocked connection read `pg_stat_activity` inside a transaction,
   where the list stays as first read. They now clear the snapshot between two looks.
-- Open: work that waits for its review counts as overdue on the dashboard but not under "My jobs".
+- Closed on the branch `f1/gaps`: work that waits for its review counted as overdue on the dashboard but not under "My
+  jobs". Open work past its target is late everywhere. The rule stands only in `WorkMeasures`.
+
+## Phase F1, gate
+
+- Checked on 2026-12-26: each acceptance sentence of the cards of F0 and F1 was compared with the body of its test and with
+  the green run `51912255861` (commit `1286297`, the same files as `971cd96` on `main`). Rows and tests:
+  `docs/reference/test-ledger.md`.
+- The four topics of the gate, permissions, membership, files and the isolated restore, are proven by tests of that run.
+- Merged since pull request 5, in this order: 10, 12 (joining of K3), 9 (K4), 7 (C1), 13, 15 (K3, page of the work and
+  acceptance), 11 (B1, server), 16 (D0), 14 (B1, pages), 18 (G1), 17, 20, 22 (C2), 19 (WB8), 21 (B2), 23 (G2), 25 (parts
+  of the check), 24 (C3), 26 (G3). `git log` shows no merge of 5, 6 and 8.
+- The rehearsal of the restore passed: 56.2 seconds of downtime, no confirmed write missing.
+- Open, before a pilot:
+  - Nothing on GitHub keeps a red run from being merged: `main` has no branch protection.
+  - The clean installation twice (`tools/test-clean-install.sh`) ran only by hand, on commit `679c8bf`, before most of F1.
+    The branch `f1/gaps` makes it the part `clean-install` of the full check. Its first run on GitHub is open.
+  - 100 records that fail for ever held up later ones of the same kind. The branch `f1/gaps` fixes it for postponed work,
+    escalations, previews and reminders. `RecurrenceSweep` still has the fault.
+- Open, can wait: no report about old rows that do not fit together (C1); no comment that a requester may read (F1-08); the
+  copy after a restore is checked through the API and not in a browser; the points left open under K3 and K4 above.
+- Not tried by a person or with a live service: text messages, Active Directory, a live OpenID Connect provider and mail
+  provider, a screen reader, a printed label with a phone, native speakers, a restore on the server of the pilot.
 
 ## Where to resume
 
-- Merge order, each only with a green run on its latest commit: 9 (K4), 7 (C1), 13 (page of the work), 11 (import, server),
-  14 (import, pages), then `k3/pdf-recipients`.
-- Then task 13, the acceptance of card K3, and after it cards D0, G1, G2, B2, WB8, C2, G3 and C3.
+- F1 is finished except for the gaps above.
+- Next is card M1 on branch `m1/maintenance-plans`, which is in work. Then card M2.

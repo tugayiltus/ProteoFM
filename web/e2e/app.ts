@@ -116,7 +116,9 @@ export function server(locale = 'en') {
   const work = `/orgs/${NORTH.id}/work-orders`;
   api.on({ [`GET ${work}`]: () => {
     // The page of a technician reads its list to the end, so there the number has to be true.
-    const isOwn = new URLSearchParams(api.asked(`GET ${work}`).at(-1)).get('group') === 'AssignedToMe';
+    const query = new URLSearchParams(api.asked(`GET ${work}`).at(-1));
+    const isOwn = query.get('group') === 'AssignedToMe';
+    if (isOwn && query.has('measure')) return { items: [], total: 0 };
     return { items: [PUMP_CHECK, DRIP].map(workItem), total: isOwn ? 2 : 60 };
   } });
   api.on({ [`GET ${work}/assignees`]: () => ({ items: [CAN, ECE], total: 2 }) });

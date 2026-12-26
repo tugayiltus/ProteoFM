@@ -2,10 +2,11 @@
 // Splits the classes of the integration tests into parts, so that GitHub can run each part on its own machine.
 // The classes come from the built assembly, so a new class lands in one part by itself. Starts no test.
 // Usage: node tools/test-parts.mjs arguments <part>   The options that make `dotnet test` run one part, one on each line.
-//        node tools/test-parts.mjs check              Fails when the parts do not hold every class exactly once.
+//        node tools/test-parts.mjs check              Fails when the parts do not hold every class exactly once, or when
+//                                                     the workflow leaves out a part of tools/verify.sh or its browsers.
 import { execFileSync } from 'node:child_process';
 import { globSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** The matrix in the workflow names the same parts. `check` compares both. */
@@ -14,6 +15,7 @@ export const PARTS = 4;
 const ROOT = join(import.meta.dirname, '..');
 const PROJECT = 'tests/ProteoFM.IntegrationTests';
 const WORKFLOW = '.github/workflows/verify.yml';
+const GATE = 'tools/verify.sh';
 const LIST_LIMIT = 64 * 1024 * 1024;
 const USAGE_ERROR = 2;
 
@@ -37,6 +39,33 @@ export function split(classes, count = PARTS) {
   return parts;
 }
 
+const startedParts = (workflow) =>
+  /^\s*part: \[([^\]]*)\]/m.exec(workflow)?.[1].split(',').map((entry) => entry.trim()) ?? [];
+
+/** The workflow has to start every part that tools/verify.sh runs without arguments. */
+export function gateFaults(gate, workflow) {
+  const wanted = /\bthen parts=\(([^)]*)\)/.exec(gate)?.[1].split(' ') ?? [];
+  if (wanted.length === 0) return ['tools/verify.sh names no parts'];
+  const started = new Set(startedParts(workflow).map((part) => part.replace(/^integration-\d$/, 'integration')));
+  return wanted.filter((part) => !started.has(part)).map((part) => `the workflow does not start ${part}`);
+}
+
+/** Whether a line of tools/verify.sh runs Playwright, by itself or through a script that it names. */
+function opensBrowser(line, scripts) {
+  return [...line.matchAll(/tools\/([\w-]+\.sh)(?: (\w+))?/g)].some(([, script, argument]) =>
+    (script === 'test.sh' ? argument === 'browser' : /\bplaywright test\b/.test(scripts[script] ?? '')));
+}
+
+/** The workflow installs the browsers in the parts that open one, and only there. `scripts` holds each text by name. */
+export function browserFaults(gate, workflow, scripts) {
+  const blocks = [...gate.matchAll(/^if wants ([\w-]+); then\n([\s\S]*?)^fi$/gm)];
+  const needed = blocks.filter(([, , lines]) => opensBrowser(lines, scripts)).map(([, part]) => part).sort(compare);
+  const condition = /- name: Install the browsers\n\s*if: (.*)\n/.exec(workflow)?.[1] ?? '';
+  const installed = [...condition.matchAll(/matrix\.part == '([\w-]+)'/g)].map(([, part]) => part).sort(compare);
+  if (needed.length > 0 && needed.join() === installed.join()) return [];
+  return [`the workflow installs browsers for [${installed.join(', ')}] and not for [${needed.join(', ')}]`];
+}
+
 /** Everything that would leave out a class, run it twice or start a machine for nothing. */
 export function faults(names, parts, workflow) {
   const found = [];
@@ -49,8 +78,7 @@ export function faults(names, parts, workflow) {
   parts.forEach((part, index) => {
     if (part.length === 0) found.push(`part ${index + 1} is empty`);
   });
-  const matrix = /^\s*part: \[([^\]]*)\]/m.exec(workflow)?.[1].split(',').map((entry) => entry.trim()) ?? [];
-  const started = matrix.filter((entry) => entry.startsWith('integration')).sort(compare).join(', ');
+  const started = startedParts(workflow).filter((entry) => entry.startsWith('integration')).sort(compare).join(', ');
   const wanted = parts.map((_, index) => `integration-${index + 1}`).sort(compare).join(', ');
   if (started !== wanted) found.push(`the workflow starts [${started}] and not [${wanted}]`);
   return found;
@@ -97,7 +125,13 @@ function check() {
       .map(([collection, items]) => `${items.reduce((sum, item) => sum + item.tests, 0)} ${collection}`);
     console.log(`integration-${index + 1}: ${part.length} classes, tests: ${sums.join(', ')}`);
   });
-  const found = faults(names, parts, readFileSync(join(ROOT, WORKFLOW), 'utf8'));
+  const read = (file) => readFileSync(join(ROOT, file), 'utf8');
+  const workflow = read(WORKFLOW);
+  const scripts = Object.fromEntries(globSync('tools/*.sh', { cwd: ROOT }).map((file) => [basename(file), read(file)]));
+  const gate = read(GATE);
+  const found = [
+    ...faults(names, parts, workflow), ...gateFaults(gate, workflow), ...browserFaults(gate, workflow, scripts),
+  ];
   for (const fault of found) console.error(fault);
   console.log(`Test parts: ${names.length} classes, ${parts.length} parts, ${found.length} faults.`);
   process.exitCode = found.length === 0 ? 0 : 1;

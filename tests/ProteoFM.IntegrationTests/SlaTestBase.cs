@@ -161,6 +161,16 @@ public abstract class SlaTestBase(DatabaseFixture database) : IAsyncLifetime
 
     protected async Task SweepAsync()
     {
+        var lines = await SweepAsync(worker => worker.GetRequiredService<DueSweep>().RunAsync(Token));
+        var failures = lines.Where(line => line.Contains("could not be handled", StringComparison.Ordinal)).ToList();
+        Assert.True(failures.Count == 0, string.Join('\n', failures));
+    }
+
+    /// <summary>Runs one kind of due records.</summary>
+    /// <returns>What the worker logged.</returns>
+    protected async Task<IReadOnlyCollection<string>> SweepAsync(Func<IServiceProvider, Task> run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
         await using var worker = new ServiceCollection()
             .AddSingleton<IConfiguration>(
                 new ConfigurationBuilder().AddInMemoryCollection(Database.WorkerSettings).Build())
@@ -172,8 +182,7 @@ public abstract class SlaTestBase(DatabaseFixture database) : IAsyncLifetime
             .BuildServiceProvider(validateScopes: true);
         using var logs = new LogRecorder();
         logs.Listen(worker);
-        await worker.GetRequiredService<DueSweep>().RunAsync(Token);
-        var failures = logs.Lines.Where(line => line.Contains("could not be handled", StringComparison.Ordinal)).ToList();
-        Assert.True(failures.Count == 0, string.Join('\n', failures));
+        await run(worker);
+        return logs.Lines;
     }
 }
