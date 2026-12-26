@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { MeterChart } from './MeterChart';
 import { WorkLink } from './MeterRules';
 import { CorrectDialog } from './ReadingDialogs';
@@ -30,6 +31,8 @@ export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canMan
   const { id, name, unit, isActive } = meter.meter;
   const { data, error } = useMeterHistory(id, page);
   const canCorrect = canManage && isActive;
+  // A corrected line cannot be corrected again, so its button is gone.
+  useFocusAfter(wrong !== null);
   return (
     <VStack gap={3}>
       <Heading level={2}>{t('locations.history')}</Heading>
@@ -78,8 +81,13 @@ export function MeterHistory({ meter, canManage }: { meter: MeterDetails; canMan
               },
               ...(canCorrect ? [{
                 key: 'correct', header: t('meters.change'), width: proportional(1, { minWidth: CELL_WIDTH }),
-                renderCell: (line: MeterLine) => (line.kind === 'Reading' && line.correctedById === null
-                  ? <Button label={t('meters.correctNamed', { value: amount(line.value, unit) })} onClick={() => setWrong(line)} />
+                renderCell: (line: MeterLine) => (line.correctedById === null
+                  ? (
+                    <Button
+                      label={t('meters.correctNamed', { value: amount(line.value, unit), at: dateTime(line.observedAt) })}
+                      onClick={() => setWrong(line)}
+                    />
+                  )
                   : <Text>–</Text>),
               }] : []),
             ]}

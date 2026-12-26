@@ -60,7 +60,7 @@ test('a wrong reading is corrected with the keyboard only and with a reason', as
   const correct = `POST ${ONE}/readings/${LINES[0]?.id}/correct`;
   const api = server().on({ [correct]: () => CYCLES });
   await open(page, `/meters/${CYCLES.meter.id}`, api);
-  await press(page, page.getByRole('button', { name: 'Correct 41,000 cycles' }));
+  await press(page, page.getByRole('button', { name: /^Correct 41,000 cycles/ }));
   const dialog = page.getByRole('dialog', { name: 'Correct a reading' });
   await dialog.getByRole('spinbutton', { name: /^Right value/ }).fill('40100');
   await dialog.getByRole('textbox', { name: /^Reason/ }).fill('Read the wrong line.');

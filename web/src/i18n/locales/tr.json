@@ -2107,7 +2107,7 @@
     "duringWorkHelp": "Bakım, bir sonraki kullanım dönemine bu okumayla başlar.",
     "withoutWork": "İş emri olmadan",
     "correct": "Okumayı düzelt",
-    "correctNamed": "{{value}} değerini düzelt",
+    "correctNamed": "{{value}} değerini düzelt, okuma: {{at}}",
     "correctHelp": "Yanlış değer ve gerekçe geçmişte kalır.",
     "rightValue": "Doğru değer",
     "change": "Değişiklik",

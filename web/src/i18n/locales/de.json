@@ -2107,7 +2107,7 @@
     "duringWorkHelp": "Eine Wartung nimmt diese Ablesung als Beginn des nächsten Nutzungszeitraums.",
     "withoutWork": "Ohne Arbeitsauftrag",
     "correct": "Ablesung berichtigen",
-    "correctNamed": "{{value}} berichtigen",
+    "correctNamed": "{{value}} berichtigen, abgelesen {{at}}",
     "correctHelp": "Der falsche Wert und der Grund bleiben im Verlauf.",
     "rightValue": "Richtiger Wert",
     "change": "Änderung",

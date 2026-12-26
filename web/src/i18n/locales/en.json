@@ -2107,7 +2107,7 @@
     "duringWorkHelp": "A maintenance takes this reading as the start of its next period of use.",
     "withoutWork": "Without a work order",
     "correct": "Correct a reading",
-    "correctNamed": "Correct {{value}}",
+    "correctNamed": "Correct {{value}}, read {{at}}",
     "correctHelp": "The wrong value and the reason stay in the history.",
     "rightValue": "Right value",
     "change": "Change",

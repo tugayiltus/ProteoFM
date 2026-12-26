@@ -2132,7 +2132,7 @@
     "duringWorkHelp": "La maintenance prend ce relevé comme début de la prochaine période d'usage.",
     "withoutWork": "Sans ordre de travail",
     "correct": "Corriger un relevé",
-    "correctNamed": "Corriger {{value}}",
+    "correctNamed": "Corriger {{value}}, relevé : {{at}}",
     "correctHelp": "La valeur erronée et la raison restent dans l'historique.",
     "rightValue": "Bonne valeur",
     "change": "Modification",

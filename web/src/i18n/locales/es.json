@@ -2132,7 +2132,7 @@
     "duringWorkHelp": "El mantenimiento toma esta lectura como inicio del siguiente periodo de uso.",
     "withoutWork": "Sin orden de trabajo",
     "correct": "Corregir una lectura",
-    "correctNamed": "Corregir {{value}}",
+    "correctNamed": "Corregir {{value}}, lectura: {{at}}",
     "correctHelp": "El valor erróneo y el motivo quedan en el historial.",
     "rightValue": "Valor correcto",
     "change": "Cambio",

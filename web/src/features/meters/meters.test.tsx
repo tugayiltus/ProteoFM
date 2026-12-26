@@ -31,7 +31,7 @@ const meters = (more: Record<string, Handler | Reply> = {}) => onMeters(new Fake
 })).on(more);
 
 type App = Awaited<ReturnType<typeof openApp>>;
-const press = async ({ user }: App, name: string) => user.click(await screen.findByRole('button', { name }));
+const press = async ({ user }: App, name: string | RegExp) => user.click(await screen.findByRole('button', { name }));
 const pageOf = ({ meter }: { meter: { id: string } }) => `/meters/${meter.id}`;
 const save = async ({ user }: App) => user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }));
 const replace = async ({ user }: App, field: HTMLElement, text: string) => {
@@ -101,7 +101,7 @@ test('the history is a chart and a table of the same lines, and a corrected valu
   expect(within(table).getByText('Wrong, corrected')).toBeVisible();
   expect(within(table).getByRole('link', { name: '2026-00060' })).toBeVisible();
   // The wrong value can be corrected once only.
-  expect(within(table).queryByRole('button', { name: 'Correct 39,000 cycles' })).toBeNull();
+  expect(within(table).queryByRole('button', { name: /^Correct 39,000 cycles/ })).toBeNull();
 });
 
 test('a replaced counter begins its own line in the chart', async () => {
@@ -119,7 +119,7 @@ test('a technician enters a reading during a work, but finds nothing to manage',
   const app = await openApp(pageOf(CYCLES), server);
   await press(app, 'Enter a reading');
   expect(screen.queryByRole('button', { name: 'Add a rule' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Correct 41,000 cycles' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Correct / })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
 
   await app.user.type(screen.getByRole('spinbutton', { name: /^Reading/ }), '41250.5');
@@ -178,7 +178,7 @@ test('a correction needs the right value and a reason', async () => {
   const route = `POST ${ONE}/readings/${LINES[0]?.id}/correct`;
   const server = meters({ [route]: () => CYCLES });
   const app = await openApp(pageOf(CYCLES), server);
-  await press(app, 'Correct 41,000 cycles');
+  await press(app, /^Correct 41,000 cycles/);
   await app.user.type(screen.getByRole('spinbutton', { name: /^Right value/ }), '40100');
   await save(app);
   expect(server.sent(route)).toHaveLength(0);
@@ -186,6 +186,47 @@ test('a correction needs the right value and a reason', async () => {
   await app.user.type(screen.getByRole('textbox', { name: /^Reason/ }), ' Read the wrong line. ');
   await save(app);
   await waitFor(() => expect(server.sent(route)).toEqual([{ value: 40100, reason: 'Read the wrong line.' }]));
+});
+
+test('the title takes the focus when the corrected line has lost its button', async () => {
+  const [wrong, ...others] = LINES;
+  if (!wrong) {
+    throw new Error('The history needs a line.');
+  }
+  let lines = LINES;
+  const right = { ...wrong, id: RESET_LINE.id, value: 40_100, correctsId: wrong.id, reason: 'Read the wrong line.' };
+  const app = await openApp(pageOf(CYCLES), meters({
+    [`GET ${ONE}/history`]: () => ({ items: lines, total: lines.length }),
+    [`POST ${ONE}/readings/${wrong.id}/correct`]: () => {
+      lines = [right, { ...wrong, correctedById: right.id }, ...others];
+      return CYCLES;
+    },
+  }));
+  await press(app, /^Correct 41,000 cycles/);
+  await app.user.type(screen.getByRole('spinbutton', { name: /^Right value/ }), '40100');
+  await app.user.type(screen.getByRole('textbox', { name: /^Reason/ }), 'Read the wrong line.');
+  await save(app);
+
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(screen.queryByRole('button', { name: /^Correct 41,000 cycles/ })).toBeNull();
+  expect(screen.getByRole('button', { name: /^Correct 40,100 cycles/ })).toBeVisible();
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+});
+
+test('a reset can be corrected, and two lines with the same value have different buttons', async () => {
+  const route = `POST ${ONE}/readings/${RESET_LINE.id}/correct`;
+  const again = { ...RESET_LINE, id: LINES[1]?.id ?? '', observedAt: '2026-12-22T09:30:00Z' };
+  const lines = [again, RESET_LINE];
+  const server = meters({ [`GET ${ONE}/history`]: () => ({ items: lines, total: lines.length }), [route]: () => CYCLES });
+  const app = await openApp(pageOf(CYCLES), server);
+
+  const names = (await screen.findAllByRole('button', { name: /^Correct 0 cycles, read / })).map((button) => button.textContent);
+  expect(new Set(names).size).toBe(2);
+  await press(app, /^Correct 0 cycles, read .*21/);
+  await app.user.type(screen.getByRole('spinbutton', { name: /^Right value/ }), '5');
+  await app.user.type(screen.getByRole('textbox', { name: /^Reason/ }), 'It began with five.');
+  await save(app);
+  await waitFor(() => expect(server.sent(route)).toEqual([{ value: 5, reason: 'It began with five.' }]));
 });
 
 test('a reset names the version, the new start and the reason', async () => {
