@@ -102,7 +102,8 @@ public sealed class ApprovalStepTests(DatabaseFixture database) : RoutingTestBas
         var first = await SendAsync(Requester.Client, key: key);
         var again = await SendAsync(Requester.Client, key: key);
 
-        Assert.Equal(first.Id, again.Id);
+        Assert.Equal(HttpStatusCode.Created, first.Status);
+        Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), again.Refusal);
         Assert.Equal(1L, await Organization.ExecuteAsync(
             "SELECT count(*) FROM org.request_approval_steps WHERE tenant_id = $1", Organization.Id));
         Assert.Equal(1L, await CountQuestionsAsync(await ApprovalStepAsync(first.Id, 1), approver.Member));
@@ -423,7 +424,7 @@ public sealed class ApprovalStepTests(DatabaseFixture database) : RoutingTestBas
         "SELECT status FROM org.work_orders WHERE id = $1", request))!;
 
     private async Task<object?> NumberAsync(Guid request) => await Organization.ExecuteAsync(
-        "SELECT number FROM org.work_orders WHERE id = $1", request);
+        "SELECT sequence FROM org.work_orders WHERE id = $1", request);
 
     private async Task<object?> DecidedAtAsync(Guid request) => await Organization.ExecuteAsync(
         "SELECT decided_at FROM org.work_orders WHERE id = $1", request);
