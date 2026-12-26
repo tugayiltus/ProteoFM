@@ -1287,7 +1287,11 @@
     "formChanged": "Ce formulaire a changé entre-temps. Vos réponses qui conviennent encore sont gardées. Vérifiez-les et renvoyez.",
     "entriesLost": "Non repris : {{fields}}",
     "summary": "Vérifiez votre demande",
-    "change": "Modifier"
+    "change": "Modifier",
+    "toServices": "Revenir aux services",
+    "onlyServices": "Tout ce que vous pouvez demander ici a son propre service. Revenez en arrière et choisissez-en un.",
+    "maybeSent": "Votre première demande est peut-être arrivée, même sans réponse. Regardez d’abord dans vos demandes. Si elle y est, un nouvel envoi en crée une deuxième.",
+    "sendChanged": "Envoyer la demande modifiée"
   },
   "approvals": {
     "title": "Approbations",

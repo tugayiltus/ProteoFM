@@ -1287,7 +1287,11 @@
     "formChanged": "Este formulario ha cambiado entretanto. Se conservan las respuestas que aún encajan. Revíselas y envíe de nuevo.",
     "entriesLost": "No se conservó: {{fields}}",
     "summary": "Revise su solicitud",
-    "change": "Cambiar algo"
+    "change": "Cambiar algo",
+    "toServices": "Volver a los servicios",
+    "onlyServices": "Todo lo que puede pedir aquí tiene su propio servicio. Vuelva y elija uno.",
+    "maybeSent": "Es posible que su primera solicitud haya llegado, aunque no hubo respuesta. Mire antes en sus solicitudes. Si está allí, al enviar de nuevo se crea una segunda.",
+    "sendChanged": "Enviar la solicitud cambiada"
   },
   "approvals": {
     "title": "Aprobaciones",

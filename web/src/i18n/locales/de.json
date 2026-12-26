@@ -1276,7 +1276,11 @@
     "formChanged": "Dieses Formular hat sich inzwischen geändert. Ihre Antworten, die noch passen, sind erhalten. Prüfen Sie sie und senden Sie erneut.",
     "entriesLost": "Nicht übernommen: {{fields}}",
     "summary": "Prüfen Sie Ihre Meldung",
-    "change": "Etwas ändern"
+    "change": "Etwas ändern",
+    "toServices": "Zurück zu den Services",
+    "onlyServices": "Für alles, was Sie hier melden oder anfordern können, gibt es einen eigenen Service. Gehen Sie zurück und wählen Sie einen aus.",
+    "maybeSent": "Ihre erste Meldung kann angekommen sein, obwohl keine Antwort kam. Sehen Sie zuerst bei Ihren Meldungen nach. Steht sie dort, entsteht durch erneutes Senden eine zweite.",
+    "sendChanged": "Geänderte Meldung senden"
   },
   "approvals": {
     "title": "Freigaben",

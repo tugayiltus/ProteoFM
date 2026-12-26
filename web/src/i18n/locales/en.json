@@ -1276,7 +1276,11 @@
     "formChanged": "This form has changed in the meantime. Your answers that still fit are kept. Check them and send again.",
     "entriesLost": "Not taken over: {{fields}}",
     "summary": "Check your request",
-    "change": "Change something"
+    "change": "Change something",
+    "toServices": "Back to the services",
+    "onlyServices": "Everything that you can ask for here has its own service. Go back and choose one.",
+    "maybeSent": "Your first request may have arrived, although no answer came back. Look at your requests first. If it is there, sending again makes a second one.",
+    "sendChanged": "Send the changed request"
   },
   "approvals": {
     "title": "Approvals",

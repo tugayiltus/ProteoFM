@@ -1276,7 +1276,11 @@
     "formChanged": "Bu form bu arada değişti. Hâlâ uyan yanıtlarınız duruyor. Denetleyip yeniden gönderin.",
     "entriesLost": "Aktarılamayan: {{fields}}",
     "summary": "Talebinizi denetleyin",
-    "change": "Bir şeyi değiştir"
+    "change": "Bir şeyi değiştir",
+    "toServices": "Hizmetlere dön",
+    "onlyServices": "Burada isteyebileceğiniz her şeyin kendi hizmeti var. Geri dönüp birini seçin.",
+    "maybeSent": "Yanıt gelmemiş olsa da ilk talebiniz ulaşmış olabilir. Önce taleplerinize bakın. Talep oradaysa yeniden göndermek ikinci bir talep oluşturur.",
+    "sendChanged": "Değişen talebi gönder"
   },
   "approvals": {
     "title": "Onaylar",
