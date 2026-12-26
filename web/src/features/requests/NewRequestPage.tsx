@@ -10,7 +10,7 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
-import { api, ApiError, unwrap } from '../../api/client';
+import { api, unwrap } from '../../api/client';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
@@ -22,8 +22,6 @@ import { RequestCategoryPicker } from '../workCatalog/CatalogPickers';
 import { requestAddress, REQUESTS_ADDRESS, useRefreshRequests, useRequestAsset, useRequestLocation, type RequestAsset, type RequestLocation } from './requests';
 
 type Place = Entry & { facilityId: string };
-
-const NOT_FOUND = 404;
 
 const placeEntry = ({ id, facilityId, path }: RequestLocation): Place => ({ id, facilityId, label: placeName(path) });
 
@@ -124,10 +122,10 @@ export default function NewRequestPage() {
   const locationId = assetId ? null : address.get('location');
   const asset = useRequestAsset(assetId);
   const location = useRequestLocation(locationId);
-  // An inactive place and one that the person may not use look the same here. The form stays open for another place.
-  const isClosed = location.error instanceof ApiError && location.error.status === NOT_FOUND;
-  const error = asset.error ?? (isClosed ? null : location.error);
-  const isReady = (!assetId || asset.data) && (!locationId || location.data || isClosed);
+  // The form stays open for another place.
+  const isClosed = location.data === null;
+  const error = asset.error ?? location.error;
+  const isReady = (!assetId || asset.data) && (!locationId || location.data !== undefined);
   return (
     <Page title={t('requests.new')} actions={<Link href={REQUESTS_ADDRESS}>{t('requests.all')}</Link>}>
       <ProblemBanner error={error} />

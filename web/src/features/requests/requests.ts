@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap } from '../../api/client';
+import { api, ApiError, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
@@ -53,12 +53,27 @@ export function useRequestAsset(id: string | null) {
   });
 }
 
-/** The place of a scanned label. Nothing is found when it takes no new requests. Without an id nothing is read. */
+const NOT_FOUND = 404;
+
+/**
+ * The place of a scanned label, or null when it takes no new requests. An inactive place and one that the person may not
+ * use look the same here. This is an answer and not an error: a query with an error starts from nothing when the person
+ * comes back to the window, and that would close the form. Without an id nothing is read.
+ */
 export function useRequestLocation(id: string | null) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: [...requestRoot(orgId), 'location', id],
-    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/requests/locations/{id}', { params: { path: { orgId, id: id ?? '' } } })),
+    queryFn: async () => {
+      try {
+        return await unwrap(api.GET('/api/v1/orgs/{orgId}/requests/locations/{id}', { params: { path: { orgId, id: id ?? '' } } }));
+      } catch (error) {
+        if (error instanceof ApiError && error.status === NOT_FOUND) {
+          return null;
+        }
+        throw error;
+      }
+    },
     enabled: id !== null,
   });
 }

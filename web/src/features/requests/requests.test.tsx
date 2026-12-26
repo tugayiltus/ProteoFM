@@ -162,6 +162,16 @@ test('a place that takes no requests is explained, and another one can be chosen
   expect(screen.queryByText('This item does not exist any more.')).toBeNull();
 });
 
+test('coming back to the window keeps the text in the form for a closed place', async () => {
+  const server = portal({ [AT_PLACE]: () => problem(404, 'not_found') });
+  const app = await openApp(`${NEW}?location=${BUILDING.id}`, server);
+  await app.user.type(await screen.findByRole('textbox', { name: /^Subject/ }), 'Water on the floor');
+  window.dispatchEvent(new Event('visibilitychange'));
+  await waitFor(() => expect(server.asked(AT_PLACE)).toHaveLength(2));
+  expect(await screen.findByRole('textbox', { name: /^Subject/ })).toHaveValue('Water on the floor');
+  expect(screen.getByText(/^Nothing new can be recorded at this place/)).toBeInTheDocument();
+});
+
 test('a place that cannot be read is an error, not a closed place', async () => {
   await openApp(`${NEW}?location=${BUILDING.id}`, portal({ [AT_PLACE]: () => problem(403, 'auth.forbidden') }));
   await expectAlert('You are not allowed to do this.');
