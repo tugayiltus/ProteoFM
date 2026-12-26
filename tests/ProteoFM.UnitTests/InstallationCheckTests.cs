@@ -36,6 +36,7 @@ public sealed class InstallationCheckTests
     [InlineData("Database:Password", "ChangeMeChangeMe", "Database__PasswordFile")]
     [InlineData("Storage:SecretKey", "minioadmin", "Storage__CredentialsFile")]
     [InlineData("Storage:SecretKey", "aaaaaaaaaaaaaaaa", "Storage__CredentialsFile")]
+    [InlineData("Sms:Adapter", "Test", "Sms__Adapter")]
     public void ASettingOfTheExampleStopsTheStartAndIsNamedWithoutItsValue(string setting, string? value, string name)
     {
         var configuration = Configure(new KeyValuePair<string, string?>(setting, value));

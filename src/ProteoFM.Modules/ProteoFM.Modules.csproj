@@ -22,6 +22,7 @@
     <EmbeddedResource Include="Importing/import-texts.json" LogicalName="ProteoFM.Modules.Importing.import-texts.json" />
     <EmbeddedResource Include="Mail/account-mails.json" LogicalName="ProteoFM.Modules.Mail.account-mails.json" />
     <EmbeddedResource Include="Mail/notification-mails.json" LogicalName="ProteoFM.Modules.Mail.notification-mails.json" />
+    <EmbeddedResource Include="Sms/sms-texts.json" LogicalName="ProteoFM.Modules.Sms.sms-texts.json" />
     <EmbeddedResource Include="WorkOrders/work-order-pdf.json" LogicalName="ProteoFM.Modules.WorkOrders.work-order-pdf.json" />
     <EmbeddedResource Include="Fonts/NotoSans-Regular.ttf" LogicalName="ProteoFM.Modules.Fonts.NotoSans-Regular.ttf" />
     <EmbeddedResource Include="Fonts/NotoSans-Bold.ttf" LogicalName="ProteoFM.Modules.Fonts.NotoSans-Bold.ttf" />

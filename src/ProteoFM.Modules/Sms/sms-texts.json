@@ -1,0 +1,22 @@
+{
+  "en": {
+    "code": "{code} is your ProteoFM code for {organization}. It is valid for 10 minutes. Give it to nobody.",
+    "invitation": "{organization} invites you to ProteoFM. The link is valid for 7 days: {link}"
+  },
+  "tr": {
+    "code": "{organization} için ProteoFM kodunuz: {code}. 10 dakika geçerlidir. Kimseyle paylaşmayın.",
+    "invitation": "{organization} sizi ProteoFM'e davet ediyor. Bağlantı 7 gün geçerlidir: {link}"
+  },
+  "de": {
+    "code": "{code} ist Ihr ProteoFM-Code für {organization}. Er gilt 10 Minuten. Geben Sie ihn niemandem.",
+    "invitation": "{organization} lädt Sie zu ProteoFM ein. Der Link gilt 7 Tage: {link}"
+  },
+  "fr": {
+    "code": "{code} est votre code ProteoFM pour {organization}. Il est valable 10 minutes. Ne le donnez à personne.",
+    "invitation": "{organization} vous invite sur ProteoFM. Le lien est valable 7 jours : {link}"
+  },
+  "es": {
+    "code": "{code} es su código de ProteoFM para {organization}. Es válido durante 10 minutos. No se lo dé a nadie.",
+    "invitation": "{organization} le invita a ProteoFM. El enlace es válido durante 7 días: {link}"
+  }
+}
