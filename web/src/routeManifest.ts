@@ -46,6 +46,8 @@ export const routePaths = [
   '/maintenance/plans/:id/edit',
   '/maintenance/plans/:id/periods/:day',
   '/maintenance/calendar',
+  '/workforce',
+  '/work-schedule',
   '/notifications',
   '/profile/notifications',
   '/field/my-jobs',
