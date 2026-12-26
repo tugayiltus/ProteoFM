@@ -7,6 +7,10 @@ public sealed class DowntimeTrialTests(DatabaseFixture database) : TrialTestBase
 {
     private static readonly (HttpStatusCode, string) Ended = (HttpStatusCode.Forbidden, "trial.ended");
 
+    /// <summary>The operator chose that people only read after the end.</summary>
+    protected override IReadOnlyDictionary<string, string?> Settings =>
+        new Dictionary<string, string?>(base.Settings) { ["Trial:AtEnd"] = "ReadOnly" };
+
     [Fact]
     public async Task ATrialThatIsOverReadsAndRecordsNothing()
     {

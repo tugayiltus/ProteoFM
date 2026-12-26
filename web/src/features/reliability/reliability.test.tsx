@@ -103,7 +103,7 @@ test('an asset without records shows its figures and its age as unknown, and nev
   expect(screen.getByText('Unknown: no planned maintenance was due.')).toBeInTheDocument();
   expect(screen.getByText(/^There is nothing to draw/)).toBeInTheDocument();
   expect(screen.queryByText('0')).not.toBeInTheDocument();
-  expect(screen.getByText('No downtime is recorded for this asset.')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'No downtime is recorded for this asset.' })).toBeInTheDocument();
 });
 
 test('the chart of running and standing is also a table', async () => {

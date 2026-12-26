@@ -229,10 +229,12 @@ public sealed class ReliabilityTests(DatabaseFixture database) : DowntimeTestBas
     private async Task<JsonElement> RepairTimeAsync() =>
         (await Planner.ReadAsync("dashboard?from=2026-01-01")).GetProperty("repairTime");
 
+    /// <summary>The technician who records the downtimes works at the new site, too.</summary>
     private async Task<Guid> AddSiteAsync(string code, string timeZone)
     {
         var created = await Planner.PostAsync("locations", new { kind = "Facility", code, name = code, timeZone });
         Assert.Equal(HttpStatusCode.Created, created.Status);
+        await Organization.GrantAsync(Member, created.Id, Role.Technician);
         return created.Id;
     }
 }
