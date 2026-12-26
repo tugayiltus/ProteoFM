@@ -1,6 +1,8 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 using ProteoFM.Modules;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Api;
 
@@ -14,6 +16,12 @@ internal static class ApiContract
 
     private const string OrganizationId = "orgId";
 
+    /// <summary>
+    /// The values that every work order has. The generator describes an enum as it meets it first, and when that is an
+    /// optional filter, the empty value would count for all answers. The filter says by itself that it can be empty.
+    /// </summary>
+    private static readonly string[] AlwaysPresent = [nameof(WorkOrderStatus), nameof(WorkPriority)];
+
     public static void Configure(OpenApiOptions options) =>
         options.AddDocumentTransformer((document, _, _) =>
         {
@@ -21,8 +29,20 @@ internal static class ApiContract
             document.Servers = [];
             document.Info.Title = Brand.Name;
             DeclareOrganization(document);
+            TakeEmptyValuesAway(document);
             return Task.CompletedTask;
         });
+
+    private static void TakeEmptyValuesAway(OpenApiDocument document)
+    {
+        foreach (var name in AlwaysPresent)
+        {
+            if (document.Components?.Schemas?[name] is OpenApiSchema { Enum: { } values } schema)
+            {
+                schema.Enum = [.. values.Where(value => value?.GetValueKind() is JsonValueKind.String && !JsonNullSentinel.IsJsonNullSentinel(value))];
+            }
+        }
+    }
 
     /// <summary>
     /// Handlers take the organization from the session, which a filter compares with the address. So no handler has the
