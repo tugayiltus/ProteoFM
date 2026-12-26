@@ -45,7 +45,7 @@ public sealed class GuestRequestPhotoTests(DatabaseFixture database, StorageFixt
         var key = NewSendKey();
         var photo = (await AddPhotoAsync(link.Code, key)).Id;
         await Organization.ExecuteAsync(
-            "UPDATE org.files SET scan_state = 'Refused', action_due_at = NULL WHERE id = $1", photo);
+            "UPDATE org.files SET scan_state = 'Refused', action_due_at = now() + interval '30 days' WHERE id = $1", photo);
 
         Assert.Equal(NotSupported, CodeOf(await SendAsGuestAsync(link.Code, key, photos: [photo]), "photoIds"));
         Assert.Equal(0, await CountRequestsAsync());
