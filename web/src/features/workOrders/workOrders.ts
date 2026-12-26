@@ -54,6 +54,9 @@ const ACTIONS = {
   'work_order.scheduled': 'scheduled', 'work_order.booking_moved': 'bookingMoved',
   'work_order.handed_over': 'handedOver', 'work_order.unscheduled': 'unscheduled',
   'work_order.assigned_automatically': 'assignedAutomatically',
+  'work_order.condition_recorded': 'conditionRecorded', 'work_order.condition_released': 'conditionReleased',
+  'work_order.place_checked': 'placeChecked', 'work_order.place_reviewed': 'placeReviewed',
+  'work_order.threshold_exceeded': 'thresholdExceeded', 'work_order.field_rules_changed': 'fieldRulesChanged',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 /** The text of an action. One that this client does not know yet reads as a change. */

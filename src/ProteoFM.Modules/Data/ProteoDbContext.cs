@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Findings;
@@ -134,6 +135,20 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<InspectionAnswer> InspectionAnswers => Set<InspectionAnswer>();
 
     public DbSet<InspectionEvidence> InspectionEvidence => Set<InspectionEvidence>();
+
+    public DbSet<FieldRuleSet> FieldRuleSets => Set<FieldRuleSet>();
+
+    public DbSet<FieldRuleVersion> FieldRuleVersions => Set<FieldRuleVersion>();
+
+    public DbSet<FieldProof> FieldProofs => Set<FieldProof>();
+
+    public DbSet<PlaceCenter> PlaceCenters => Set<PlaceCenter>();
+
+    public DbSet<PlaceCheck> PlaceChecks => Set<PlaceCheck>();
+
+    public DbSet<FieldRuleRelease> FieldRuleReleases => Set<FieldRuleRelease>();
+
+    public DbSet<ThresholdFollowUp> ThresholdFollowUps => Set<ThresholdFollowUp>();
 
     public DbSet<InspectionProgram> InspectionPrograms => Set<InspectionProgram>();
 
@@ -345,6 +360,13 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Inspection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionAnswer>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionEvidence>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FieldRuleSet>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FieldRuleVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FieldProof>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PlaceCenter>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PlaceCheck>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FieldRuleRelease>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ThresholdFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionProgram>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionProgramCheckpoint>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionRound>().HasQueryFilter(row => row.TenantId == TenantId);

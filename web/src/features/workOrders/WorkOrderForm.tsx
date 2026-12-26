@@ -21,6 +21,8 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { clockTime, isClockTime, onlyInstantOf } from '../../shell/zonedTime';
 import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, oneOf, type Entry } from '../assets/assets';
+import { CreationConditions } from '../fieldRules/CreationConditions';
+import { useCreationConditions } from '../fieldRules/creation';
 import { placesIn, type LocationItem } from '../locations/locations';
 import { ProcedurePicker } from '../procedures/ProcedurePicker';
 import type { ProcedureEntry } from '../procedures/procedures';
@@ -38,7 +40,7 @@ type TimeField = 'dueAt' | 'remindAt';
 
 const BAD_REQUEST = 400;
 
-interface Props {
+export interface WorkOrderFormProps {
   tree: LocationItem[];
   /** The work order that is being changed. It keeps its site, and whoever has the work keeps it. */
   edited?: WorkOrderDetails;
@@ -65,7 +67,7 @@ const departmentOf = (template: WorkOrderTemplateItem | null): Entry | null => (
 );
 
 /** A new or an existing work order. */
-export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = null, template: firstTemplate = null, onSave, onReload }: Props) {
+export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = null, template: firstTemplate = null, onSave, onReload }: WorkOrderFormProps) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const startAsset = edited ? edited.asset : firstAsset;
@@ -154,9 +156,11 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
         ...(values.templateId && { templateId: values.templateId }),
         // The version that the person has seen, also with a template. A newer one that comes in between does not slip in.
         ...(shownProcedure && { procedure: shownProcedure }),
+        ...(!edited && creation.body),
       });
     },
   });
+  const creation = useCreationConditions(edited ? '' : form.values.workTypeId);
   const target = useTarget(form.set, { person: null, team: null, department: departmentOf(firstTemplate) });
   const site = form.values.facilityId;
   const sites = tree.filter(({ id, kind, isActive }) => kind === 'Facility' && isActive && isAllowedIn(account, 'ManageWorkOrders', id));
@@ -337,6 +341,7 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
               <TargetFields target={target} field={form.field} site={site} />
             </SettingsGroup>
           )}
+          <CreationConditions creation={creation} error={form.error} />
           <HStack>
             <Button type="submit" variant="primary" label={t(edited ? 'common.save' : 'workOrders.create')} isLoading={form.isPending} />
           </HStack>

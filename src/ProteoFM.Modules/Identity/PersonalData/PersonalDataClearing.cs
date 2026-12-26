@@ -99,6 +99,13 @@ public sealed class PersonalDataClearing(
                 .SetProperty(item => item.Phone, (string?)null)
                 .SetProperty(item => item.Version, item => item.Version + 1),
             cancellationToken);
+        // The outcome stays, because the work was allowed with it. The measurement says where the person was.
+        await context.PlaceChecks.Where(row => row.CheckedBy == member.UserId && row.MeasuredAt != null)
+            .ExecuteUpdateAsync(
+                row => row.SetProperty(item => item.MeasuredAt, (DateTimeOffset?)null)
+                    .SetProperty(item => item.AccuracyMeters, (double?)null)
+                    .SetProperty(item => item.DistanceMeters, (double?)null),
+                cancellationToken);
         await context.ExternalIdentities.Where(row => row.UserId == member.UserId)
             .ExecuteDeleteAsync(cancellationToken);
         // When somebody works, is away and what they can do says nothing any more. The bookings stay with the work.
