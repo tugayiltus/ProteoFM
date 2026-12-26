@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { Locale } from '../../i18n';
 import { EditDialog } from '../../shell/EditDialog';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
 import { FormLanguage } from './FormLanguage';
@@ -24,7 +25,9 @@ export function CopyReadyFormDialog({ form: shown, language: first, onReload, on
   // The version that the person has looked at, also when the page behind the dialog reads the form again.
   const [start] = useState(shown);
   const [language, setLanguage] = useState(first);
-  const { data } = useReadyForm(start.code, language);
+  const { data, error } = useReadyForm(start.code, language);
+  // The texts of the last language stay until the new ones are there, and the sentence would name the wrong title.
+  const title = data?.language === language ? data.form.title : null;
   const copy = useCopyReadyForm(start.code);
   const form = useForm({
     initial: { code: start.code, title: '' },
@@ -48,6 +51,7 @@ export function CopyReadyFormDialog({ form: shown, language: first, onReload, on
       onClose={onClose}
     >
       <Unconfirmed error={form.error} />
+      <ProblemBanner error={error} />
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
           <Text>{t('procedures.copyReadyHelp')}</Text>
@@ -55,7 +59,7 @@ export function CopyReadyFormDialog({ form: shown, language: first, onReload, on
           <TextInput
             {...limited(form.field('title'), LONGEST.title)}
             label={t('procedures.name')}
-            description={t('procedures.copyReadyTitleHelp', { name: (data?.language === language && data.form.title) || start.title })}
+            {...(title !== null && { description: t('procedures.copyReadyTitleHelp', { name: title }) })}
           />
           <TextInput
             {...limited(form.field('code'), LONGEST.code)}

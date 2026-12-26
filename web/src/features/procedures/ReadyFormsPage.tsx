@@ -11,7 +11,7 @@ import { useDebounced } from '../../shell/useDebounced';
 import { oneOf } from '../assets/assets';
 import { typeName } from '../workCatalog/workCatalog';
 import { FormLanguage } from './FormLanguage';
-import { languageOf, readyFormAddress, useMarks, useReadyForms, type ReadyForm } from './gallery';
+import { languageOf, LARGEST_PAGE, readyFormPath, useMarks, useReadyForms, type ReadyForm } from './gallery';
 import { Sector } from './labels';
 import { PROCEDURES_ADDRESS, SECTORS } from './procedures';
 
@@ -25,7 +25,7 @@ export default function ReadyFormsPage() {
   const address = useAddressFilter();
   const language = languageOf(address.text('language'), i18n.language);
   const sector = oneOf(SECTORS, address.text('sector'));
-  const marksOf = useMarks(language, t);
+  const { optionsOf, isIncomplete } = useMarks(language, t);
   const { data, error } = useReadyForms({
     search: useDebounced(address.search),
     sector,
@@ -35,14 +35,14 @@ export default function ReadyFormsPage() {
     language,
     page: address.page,
   });
-  const markFilter = (mark: Parameters<typeof marksOf>[0], label: string, any: string) => {
+  const markFilter = (mark: Parameters<typeof optionsOf>[0], label: string, any: string) => {
     const value = address.text(mark);
     return (
       <Selector
         label={label}
         value={value}
         placeholder={any}
-        options={marksOf(mark, value)}
+        options={optionsOf(mark, value)}
         onChange={(next) => address.change(mark, next)}
         hasClear
       />
@@ -51,6 +51,7 @@ export default function ReadyFormsPage() {
   return (
     <Page title={t('procedures.readyForms')} actions={<Link href={PROCEDURES_ADDRESS}>{t('procedures.toLibrary')}</Link>}>
       <Text type="supporting" color="secondary">{t('procedures.readyFormsHelp')}</Text>
+      {isIncomplete && <Text type="supporting" color="secondary">{t('procedures.marksIncomplete', { number: LARGEST_PAGE })}</Text>}
       <ListFrame
         address={address}
         searchLabel={t('procedures.searchReady')}
@@ -83,7 +84,7 @@ export default function ReadyFormsPage() {
               key: 'title', header: t('procedures.name'), width: proportional(3, { minWidth: TITLE_WIDTH }),
               renderCell: ({ code, title, description }) => (
                 <VStack gap={0}>
-                  <Link href={readyFormAddress(code, language)}><span lang={language}>{title}</span></Link>
+                  <Link href={address.carryTo(readyFormPath(code), { language })}><span lang={language}>{title}</span></Link>
                   <Text type="supporting" color="secondary">{code}</Text>
                   <Text type="supporting"><span lang={language}>{description}</span></Text>
                 </VStack>
@@ -91,11 +92,11 @@ export default function ReadyFormsPage() {
             },
             {
               key: 'sector', header: t('procedures.sector'), width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: (form) => <Sector procedure={{ sector: form.sector, subSector: form.subSector.name }} />,
+              renderCell: (form) => <Sector procedure={{ sector: form.sector, subSector: form.subSector.name }} language={language} />,
             },
             {
               key: 'equipmentKind', header: t('procedures.equipmentKind'), width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ equipmentKind }) => equipmentKind.name,
+              renderCell: ({ equipmentKind }) => <span lang={language}>{equipmentKind.name}</span>,
             },
             {
               key: 'workKind', header: t('approvals.workType'), width: proportional(1, { minWidth: CELL_WIDTH }),
