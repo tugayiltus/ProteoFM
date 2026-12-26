@@ -6,6 +6,10 @@ import { useOrgId } from '../assets/assets';
 import { pauseWhileChecked } from '../files/files';
 
 export type ApprovalItem = components['schemas']['ApprovalItem'];
+export type ApprovalStep = components['schemas']['ApprovalStepItem'];
+
+/** The step that somebody is asked for now. Without one the request waits for the last decision. */
+export const openStepOf = ({ steps }: ApprovalItem) => steps.find(({ openedAt, decidedAt }) => openedAt !== null && decidedAt === null);
 
 const DAY_MS = 86_400_000;
 
@@ -15,14 +19,16 @@ export type Age = (typeof AGES)[number];
 
 const approvalRoot = (orgId: string) => ['orgs', orgId, 'approvals'] as const;
 
-interface Filter { search: string; site: string | null; category: string | null; age: Age | null; page: number }
+interface Filter { search: string; site: string | null; category: string | null; department: string | null; isMine: boolean; age: Age | null; page: number }
 
-export function useApprovals({ search, site, category, age, page }: Filter) {
+export function useApprovals({ search, site, category, department, isMine, age, page }: Filter) {
   const orgId = useOrgId();
   const query = {
     ...(search.trim() && { search: search.trim() }),
     ...(site && { facilityId: site }),
     ...(category && { categoryId: category }),
+    ...(department && { departmentId: department }),
+    ...(isMine && { waitingForMe: true }),
     page,
     pageSize: PAGE_SIZE,
   };

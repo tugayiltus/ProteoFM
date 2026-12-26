@@ -8,19 +8,31 @@ import { useOrgId, type Entry } from '../assets/assets';
 import type { useTarget } from './useTarget';
 import type { TargetName } from './workOrders';
 
-interface Props { target: ReturnType<typeof useTarget>; field: Form<TargetName>['field']; site: string }
+type Status = ReturnType<Form<TargetName>['field']>['status'];
+
+interface Props {
+  target: Omit<ReturnType<typeof useTarget>, 'clear'>;
+  field: (name: TargetName) => { status?: Status };
+  /** Without a site every member and every team is offered. */
+  site: string | null;
+}
 
 /** The person, the team and the department for work in a site. */
 export function TargetFields({ target, field, site }: Props) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const findPeople = useMemo(() => async (search: string): Promise<Entry[]> => {
-    const query = { ...(search.trim() && { search: search.trim() }), facilityId: site, pageSize: LARGEST_ANSWER };
-    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders/assignees', { params: { path: { orgId }, query } }));
+    const query = { ...(search.trim() && { search: search.trim() }), pageSize: LARGEST_ANSWER };
+    if (!site) {
+      const members = await unwrap(api.GET('/api/v1/orgs/{orgId}/members', { params: { path: { orgId }, query: { ...query, active: true } } }));
+      return members.items.map(({ id, displayName }) => ({ id, label: displayName }));
+    }
+
+    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders/assignees', { params: { path: { orgId }, query: { ...query, facilityId: site } } }));
     return items.map(({ id, name }) => ({ id, label: name }));
   }, [orgId, site]);
   const findTeams = useMemo(() => async (search: string): Promise<Entry[]> => {
-    const query = { ...(search.trim() && { search: search.trim() }), facilityId: site, active: true, pageSize: LARGEST_ANSWER };
+    const query = { ...(search.trim() && { search: search.trim() }), ...(site && { facilityId: site }), active: true, pageSize: LARGEST_ANSWER };
     const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/teams', { params: { path: { orgId }, query } }));
     return items.map(({ id, name }) => ({ id, label: name }));
   }, [orgId, site]);
