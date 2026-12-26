@@ -3444,6 +3444,36 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.TemplateFollowUp", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("TemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("template_id");
+
+                    b.Property<Guid>("FieldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("field_id");
+
+                    b.Property<Guid>("OpensTemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("opens_template_id");
+
+                    b.HasKey("TenantId", "TemplateId", "FieldId")
+                        .HasName("pk_work_order_template_follow_ups");
+
+                    b.HasIndex("TenantId", "OpensTemplateId")
+                        .HasDatabaseName("ix_work_order_template_follow_ups_tenant_id_opens_template_id");
+
+                    b.ToTable("work_order_template_follow_ups", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_work_order_template_follow_ups_itself", "opens_template_id <> template_id");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.TimeEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3604,6 +3634,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("priority");
 
+                    b.Property<Guid?>("ProcedureVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_version_id");
+
                     b.Property<Guid?>("RecursFromId")
                         .HasColumnType("uuid")
                         .HasColumnName("recurs_from_id");
@@ -3656,6 +3690,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.Property<Guid?>("TeamId")
                         .HasColumnType("uuid")
                         .HasColumnName("team_id");
+
+                    b.Property<Guid?>("TemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("template_id");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
@@ -3715,8 +3753,14 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "DepartmentId")
                         .HasDatabaseName("ix_work_orders_tenant_id_department_id");
 
+                    b.HasIndex("TenantId", "ProcedureVersionId")
+                        .HasDatabaseName("ix_work_orders_tenant_id_procedure_version_id");
+
                     b.HasIndex("TenantId", "TeamId")
                         .HasDatabaseName("ix_work_orders_tenant_id_team_id");
+
+                    b.HasIndex("TenantId", "TemplateId")
+                        .HasDatabaseName("ix_work_orders_tenant_id_template_id");
 
                     b.HasIndex("TenantId", "WorkTypeId")
                         .HasDatabaseName("ix_work_orders_tenant_id_work_type_id");
@@ -3829,6 +3873,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(4000)
@@ -3855,6 +3903,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("priority");
 
+                    b.Property<Guid?>("ProcedureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_id");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
@@ -3877,9 +3929,18 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasKey("Id")
                         .HasName("pk_work_order_templates");
 
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_work_order_templates_tenant_id_id");
+
+                    b.HasIndex("TenantId", "DepartmentId")
+                        .HasDatabaseName("ix_work_order_templates_tenant_id_department_id");
+
                     b.HasIndex("TenantId", "Name")
                         .IsUnique()
                         .HasDatabaseName("ix_work_order_templates_tenant_id_name");
+
+                    b.HasIndex("TenantId", "ProcedureId")
+                        .HasDatabaseName("ix_work_order_templates_tenant_id_procedure_id");
 
                     b.HasIndex("TenantId", "WorkTypeId")
                         .HasDatabaseName("ix_work_order_templates_tenant_id_work_type_id");
@@ -4795,6 +4856,25 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_request_categories_tenants_tenant_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.TemplateFollowUp", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrderTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OpensTemplateId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_template_follow_ups_work_order_templates_tenant_");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrderTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TemplateId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_template_follow_ups_work_order_templates_tenant_1");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.TimeEntry", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -4857,6 +4937,20 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_work_orders_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.PublishedProcedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureVersionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_orders_procedure_versions_tenant_id_procedure_version_");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrderTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TemplateId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_orders_work_order_templates_tenant_id_template_id");
 
                     b.HasOne("ProteoFM.Modules.WorkOrders.WorkType", null)
                         .WithMany()
@@ -4924,6 +5018,20 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_work_order_templates_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Department", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DepartmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_order_templates_departments_tenant_id_department_id");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.Procedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_order_templates_procedures_tenant_id_procedure_id");
 
                     b.HasOne("ProteoFM.Modules.WorkOrders.WorkType", null)
                         .WithMany()
