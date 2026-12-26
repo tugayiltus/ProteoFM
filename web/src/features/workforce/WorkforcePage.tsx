@@ -34,7 +34,7 @@ export default function WorkforcePage() {
     <Page title={t('workforce.title')} actions={<Link href={inSite(SCHEDULE_ADDRESS, site?.id ?? null)}>{t('schedule.title')}</Link>}>
       <ProblemBanner error={error} />
       {!sites && !error && <Spinner label={t('common.loading')} />}
-      {sites?.length === 0 && <EmptyState title={t('schedule.noSite')} />}
+      {sites?.length === 0 && <EmptyState title={t('schedule.noSite')} headingLevel={2} />}
       {sites && site && (
         <VStack gap={6}>
           <HStack><SitePicker sites={sites} value={site.id} onChange={(next) => change({ site: next })} /></HStack>
