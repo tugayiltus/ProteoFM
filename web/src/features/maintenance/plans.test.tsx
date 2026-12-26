@@ -198,7 +198,7 @@ test('a published plan keeps its archived procedure, and its page and its form s
   await waitFor(() => expect(server.sent(LOOK)).toMatchObject([{ terms: { procedureId: null } }]));
   await press(app, 'Save as draft');
   await waitFor(() => expect(app.address()).toBe(pageOf(KEPT_PLAN)));
-  expect(chosen).not.toBeInTheDocument();
+  await waitFor(() => expect(chosen).not.toBeInTheDocument());
   expect(server.sent(change)).toMatchObject([{ terms: { procedureId: OLD_ROUND.id } }]);
 });
 

@@ -304,7 +304,9 @@ test('the way back from a form keeps the filters and the page, also after anothe
   const { api } = server({ [`GET ${GALLERY}`]: () => ({ items: [HEATING_PUMP], total: 26 }) });
   const { user, address } = await openApp(`${LIST}?search=pump&sector=Housing&page=2`, api);
   await user.click(await screen.findByRole('link', { name: 'Pump service' }));
-  const language = await screen.findByRole('combobox', { name: 'Language of the forms' });
+  // The list has a choice with the same name.
+  await screen.findByRole('heading', { level: 1, name: 'Pump service' });
+  const language = screen.getByRole('combobox', { name: 'Language of the forms' });
   await user.click(language);
   await user.click(await listOf(language).findByRole('option', { name: 'Français', hidden: true }));
   await screen.findByRole('heading', { level: 1, name: 'Pump service (fr)' });
