@@ -196,26 +196,34 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 
 ## M1, maintenance plans
 
-The server part. The pages and their browser test follow, so the card stays planned below.
+`Written` means that the tests are written and wait for their first green run.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| 31 January, a short month, a leap year and the change to summer time | `MaintenanceScheduleTests`, `MaintenanceSweepTests.ThirtyFirstOfJanuaryAndTheShortMonthAfterItGiveOnePieceOfWorkEach` | Not run yet |
-| Each period gives one work order, also with two workers and after a restart | `MaintenanceSweepTests.EachPeriodMakesOnePieceOfWorkWithTheTermsOfThePlan`, `MaintenanceSweepTests.TwoWorkersMakeOnePieceOfWorkForEachPeriod`, `MaintenanceSweepTests.ASecondWorkerLeavesAPlanThatTheFirstOneHolds` | Not run yet |
-| After the season there is no new work, and the preview says the same | `MaintenanceSweepTests.AfterTheSeasonThereIsNoNewWorkAndThePreviewSaysTheSame` | Not run yet |
-| Missed periods are visible and do not come as a flood | `MaintenanceSweepTests.AfterAStandstillTheMissedPeriodsAreShownAndOnlyTheLastOneIsMade` | Not run yet |
-| A suspended plan makes no work, keeps the open work and goes on later | `MaintenanceSweepTests.ASuspendedPlanMakesNoWorkKeepsTheOpenWorkAndGoesOnLater` | Not run yet |
-| A moved period keeps its first target, and the later ones stay | `MaintenanceSweepTests.AMovedPeriodKeepsItsFirstTargetAndDoesNotMoveTheLaterOnes`, `MaintenanceSweepTests.MovingMadeWorkMovesItsTargetAndTellsTheTechnician` | Not run yet |
-| The second of two conflicting plans is not published | `MaintenancePlanTests.TheSecondOfTwoConflictingPlansIsNotPublishedUntilItGetsAnotherDate`, `MaintenanceOverlapTests.TwoPeoplePublishOneOfTwoConflictingPlansAtTheSameMoment` | Not run yet |
-| Work that is made already keeps its time, with its present person and estimate | `MaintenanceOverlapTests.OpenWorkOfASuspendedPlanStillNeedsItsTime`, `MaintenanceOverlapTests.APlanComesBackOnlyWhenItsOpenWorkFitsToo`, `MaintenanceOverlapTests.OpenWorkCountsWithItsPresentPersonAndEstimate` | Not run yet |
-| Plans that start in more than a year are compared too | `MaintenanceOverlapTests.PlansThatStartInMoreThanAYearAreComparedToo` | Not run yet |
-| People and workers act on one plan at the same moment | `MaintenanceOverlapTests.AMoveWaitsForTheWorkerAndTakesTheNewWorkAlong`, `MaintenanceOverlapTests.APublicationWaitsForTheWorkerAndCountsFromTheNextPeriod`, `MaintenanceOverlapTests.APeriodIsShownOnceWhileTheWorkerRecordsIt` | Not run yet |
-| Broken plans and broken rules do not keep the others out | `MaintenanceSweepTests.AHundredBrokenPlansDoNotKeepTheOthersOut`, `RecurrenceTests.AHundredBrokenRulesDoNotKeepTheOthersOut` | Not run yet |
-| A moved period follows the next revision, and a range that is too large is refused | `MaintenancePlanTests.AMovedPeriodFollowsTheNextRevisionAndStaysBeforeItsEnd`, `MaintenancePlanTests.ARangeWithTooManyPeriodsIsRefusedAndNotCutShort` | Not run yet |
-| Work names the publisher, and work of a former site stays with its planners | `MaintenanceOverlapTests.TheWorkNamesWhoeverPublishedThePlan`, `MaintenanceOverlapTests.WorkOfTheFormerSiteOfAnAssetIsMovedOnlyByItsPlanners` | Not run yet |
-| List, calendar and asset show the same periods | `MaintenancePlanTests.EveryViewShowsTheSamePeriods`, `MaintenanceSweepTests.TheAssetShowsItsLastAndItsNextMaintenance` | Not run yet |
-| Plans are found by their title and their asset | `MaintenancePlanTests.PlansAreFoundByTheirShownTitleAndByTheirAsset` | Not run yet |
-| Permissions, sites and organizations | `MaintenancePlanTests.OnlyPeopleWhoPlanWorkSeeAndChangePlans`, `MaintenancePlanTests.APlannerOfOneSiteSeesOnlyItsPlans`, `MaintenancePlanTests.AnotherOrganizationNeitherSeesNorUsesThePlan`, `IsolationCatalogTests` | Not run yet |
+| 31 January, a short month, a leap year and the change to summer time | `MaintenanceScheduleTests`, `MaintenanceSweepTests.ThirtyFirstOfJanuaryAndTheShortMonthAfterItGiveOnePieceOfWorkEach` | Written |
+| Each period gives one work order, also with two workers and after a restart | `MaintenanceSweepTests.EachPeriodMakesOnePieceOfWorkWithTheTermsOfThePlan`, `MaintenanceSweepTests.TwoWorkersMakeOnePieceOfWorkForEachPeriod`, `MaintenanceSweepTests.ASecondWorkerLeavesAPlanThatTheFirstOneHolds` | Written |
+| After the season there is no new work, and the preview says the same | `MaintenanceSweepTests.AfterTheSeasonThereIsNoNewWorkAndThePreviewSaysTheSame` | Written |
+| Missed periods are visible and do not come as a flood | `MaintenanceSweepTests.AfterAStandstillTheMissedPeriodsAreShownAndOnlyTheLastOneIsMade` | Written |
+| A suspended plan makes no work, keeps the open work and goes on later | `MaintenanceSweepTests.ASuspendedPlanMakesNoWorkKeepsTheOpenWorkAndGoesOnLater` | Written |
+| A moved period keeps its first target, and the later ones stay | `MaintenanceSweepTests.AMovedPeriodKeepsItsFirstTargetAndDoesNotMoveTheLaterOnes`, `MaintenanceSweepTests.MovingMadeWorkMovesItsTargetAndTellsTheTechnician` | Written |
+| The second of two conflicting plans is not published | `MaintenancePlanTests.TheSecondOfTwoConflictingPlansIsNotPublishedUntilItGetsAnotherDate`, `MaintenanceOverlapTests.TwoPeoplePublishOneOfTwoConflictingPlansAtTheSameMoment` | Written |
+| Work that is made already keeps its time, with its present person and estimate | `MaintenanceOverlapTests.OpenWorkOfASuspendedPlanStillNeedsItsTime`, `MaintenanceOverlapTests.APlanComesBackOnlyWhenItsOpenWorkFitsToo`, `MaintenanceOverlapTests.OpenWorkCountsWithItsPresentPersonAndEstimate` | Written |
+| Plans that start in more than a year are compared too | `MaintenanceOverlapTests.PlansThatStartInMoreThanAYearAreComparedToo` | Written |
+| People and workers act on one plan at the same moment | `MaintenanceOverlapTests.AMoveWaitsForTheWorkerAndTakesTheNewWorkAlong`, `MaintenanceOverlapTests.APublicationWaitsForTheWorkerAndCountsFromTheNextPeriod`, `MaintenanceOverlapTests.APeriodIsShownOnceWhileTheWorkerRecordsIt` | Written |
+| Broken plans and broken rules do not keep the others out | `MaintenanceSweepTests.AHundredBrokenPlansDoNotKeepTheOthersOut`, `RecurrenceTests.AHundredBrokenRulesDoNotKeepTheOthersOut` | Written |
+| A moved period follows the next revision, and a range that is too large is refused | `MaintenancePlanTests.AMovedPeriodFollowsTheNextRevisionAndStaysBeforeItsEnd`, `MaintenancePlanTests.ARangeWithTooManyPeriodsIsRefusedAndNotCutShort` | Written |
+| Work names the publisher, and work of a former site stays with its planners | `MaintenanceOverlapTests.TheWorkNamesWhoeverPublishedThePlan`, `MaintenanceOverlapTests.WorkOfTheFormerSiteOfAnAssetIsMovedOnlyByItsPlanners` | Written |
+| List, calendar and asset show the same periods | `MaintenancePlanTests.EveryViewShowsTheSamePeriods`, `MaintenanceSweepTests.TheAssetShowsItsLastAndItsNextMaintenance` | Written |
+| Plans are found by their title and their asset | `MaintenancePlanTests.PlansAreFoundByTheirShownTitleAndByTheirAsset` | Written |
+| Permissions, sites and organizations | `MaintenancePlanTests.OnlyPeopleWhoPlanWorkSeeAndChangePlans`, `MaintenancePlanTests.APlannerOfOneSiteSeesOnlyItsPlans`, `MaintenancePlanTests.AnotherOrganizationNeitherSeesNorUsesThePlan`, `IsolationCatalogTests` | Written |
+| The preview shows site, place, start, end and the time of the work, and saves nothing | `plans.test.tsx` | Written |
+| Pages: a conflict is shown, and another date with a reason solves it | `plans.test.tsx`, `maintenance.spec.ts` | Written |
+| Pages: week, month and list show the same periods, with the states as words | `calendar.test.tsx`, `days.test.ts`, `maintenance.spec.ts` | Written |
+| Pages: from the numbers by category to the late periods, and moving a period from the list | `calendar.test.tsx` | Written |
+| Pages: a period moves with the keyboard and shows its first target and its history | `plans.test.tsx`, `maintenance.spec.ts` | Written |
+| Pages: suspend with a reason and resume, also on the card of the asset, with its last and next maintenance | `plans.test.tsx`, `calendar.test.tsx` | Written |
+| Pages: a refused entry is not lost | `plans.test.tsx`, `calendar.test.tsx` | Written |
+| Pages: accessible, and usable on a screen of 320 px | `maintenance.spec.ts`, `screens.spec.ts` | Written |
 
 ## Planned cards
 
@@ -227,7 +235,7 @@ The server part. The pages and their browser test follow, so the card stays plan
 | WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Written |
 | C2 (F1) | Files, identity and production | C2-T | Planned |
 | G3 (F1) | Phone verification and invitations | G3-T | Written |
-| M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Planned |
+| M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Written |
 | M2 (F2) | Procedures and form studio | M2-T, M2-E, A05-T, A15-T, E06-T, U25, U29 | Planned |
 | D1 (F2) | Work by location and QR code without an asset | D1-T | Planned |
 | WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Planned |
