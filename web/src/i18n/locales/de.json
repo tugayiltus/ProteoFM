@@ -146,7 +146,10 @@
     "forms": "Formulare",
     "requestCatalog": "Anfragekatalog",
     "trial": "Kostenloser Testzeitraum",
-    "inspections": "Prüfungen"
+    "inspections": "Prüfungen",
+    "inspectionRounds": "Prüfrunden",
+    "inspectionPrograms": "Prüfprogramme",
+    "inspectionHistory": "Prüfungen je Woche"
   },
   "home": {
     "title": "Übersicht",
@@ -2891,7 +2894,8 @@
       "saveMarks": "Foto mit Markierungen speichern",
       "withMarks": "Mit Markierungen. Das Original bleibt erhalten.",
       "added": "Hinzugefügt von {{name}}, {{time}}",
-      "removeQuestion": "Die Datei zählt nicht mehr für diese Prüfung. Eine Unterschrift unter den Antworten endet."
+      "removeQuestion": "Die Datei zählt nicht mehr für diese Prüfung. Eine Unterschrift unter den Antworten endet.",
+      "tooManyMarks": "Ein Foto kann höchstens {{most}} Markierungen tragen."
     },
     "signature": {
       "declaration": "Ich bestätige, dass die Antworten und Dateien der Prüfung „{{title}}“ richtig sind.",
@@ -2920,6 +2924,112 @@
     },
     "ofWork": "Prüfung",
     "missing": "Die Arbeit wurde ohne abgeschlossene Prüfung abgegeben.",
-    "notStarted": "Noch niemand hat die Prüfung begonnen."
+    "notStarted": "Noch niemand hat die Prüfung begonnen.",
+    "printHelp": "Mit den Antworten, den Fotos und den Unterschriften, so wie sie jetzt sind.",
+    "printLanguage": "Sprache des Ausdrucks",
+    "forMyself": "Sie füllen diese Prüfung selbst aus. Sie beginnt sofort."
+  },
+  "inspectionRounds": {
+    "title": "Prüfrunden",
+    "one": "Prüfrunde",
+    "all": "Alle Runden",
+    "mine": "Mit meinen Kontrollpunkten",
+    "none": "Hier gibt es keine Runden.",
+    "back": "Zurück zur Runde",
+    "checkpoints": "Kontrollpunkte",
+    "settled": "{{settled}} von {{all}} erledigt",
+    "from": "Beginn möglich ab",
+    "byHand": "Von Hand begonnen von",
+    "noScore": "Kein Kontrollpunkt wurde bewertet, daher hat diese Runde keine Bewertung.",
+    "missedHelp": "Niemand hat diese Runde rechtzeitig begonnen, sie kann nicht mehr gemacht werden. Eine neue Runde lässt sich auf der Seite ihres Programms beginnen.",
+    "next": "Nächster Kontrollpunkt",
+    "nextHelp": "Die Kontrollpunkte werden der Reihe nach besucht.",
+    "open": "Prüfung hier beginnen",
+    "goOn": "Prüfung öffnen",
+    "waitsFor": "Dieser Kontrollpunkt wartet auf {{name}}.",
+    "settle": "Ohne Prüfung weitergehen",
+    "why": "Warum gibt es keine Prüfung?",
+    "notYet": "Noch nicht besucht",
+    "outcomes": {
+      "NotApplicable": "Trifft nicht zu",
+      "LeftOut": "Ausgelassen"
+    },
+    "outcomeHelp": {
+      "NotApplicable": "Es gab nichts zu prüfen. Es zählt nicht in der Bewertung.",
+      "LeftOut": "Es hätte geprüft werden sollen und wurde es nicht. Es zählt mit null Punkten."
+    },
+    "states": {
+      "Waiting": "Nicht begonnen",
+      "InProgress": "Läuft",
+      "Late": "Überfällig",
+      "Finished": "Beendet",
+      "Missed": "Versäumt"
+    }
+  },
+  "inspectionPrograms": {
+    "title": "Prüfprogramme",
+    "one": "Prüfprogramm",
+    "all": "Alle Programme",
+    "new": "Neues Programm",
+    "edit": "Programm ändern",
+    "back": "Zurück zum Programm",
+    "none": "Hier gibt es keine Prüfprogramme.",
+    "chosen": "Programm: {{name}}",
+    "active": "Aktiv",
+    "inactive": "Pausiert",
+    "next": "Nächste Runde",
+    "rounds": "Runden dieses Programms",
+    "terms": "Wann die Runden kommen",
+    "byHand": "Eine Runde jetzt",
+    "byHandHelp": "Sie kommt zu den Runden hinzu, die das Programm selbst anlegt.",
+    "start": "Runde beginnen",
+    "name": "Name",
+    "siteHelp": "Orte, Team und Personen gehören zum Standort.",
+    "siteStays": "Das Programm behält seinen Standort.",
+    "isActive": "Das Programm legt Runden an",
+    "isActiveHelp": "Ohne dies kommt keine neue Runde. Vorhandene Runden bleiben.",
+    "dates": "Termine",
+    "datesHelp": "Jeder Zeitraum bekommt eine Runde.",
+    "startsOnHelp": "Die erste Runde ist an diesem Tag. Alle anderen werden von ihm aus gezählt.",
+    "exceptionsHelp": "An diesen Tagen und außerhalb dieser Monate gibt es keine Runde.",
+    "window": "Zeit zum Beginnen",
+    "windowHelp": "Eine Runde, die in dieser Zeit niemand begonnen hat, gilt als versäumt. Bis dahin ist die Runde auch fällig.",
+    "save": "Programm speichern",
+    "checkpointsHelp": "Eine Runde besucht sie in dieser Reihenfolge.",
+    "addCheckpoint": "Kontrollpunkt hinzufügen",
+    "changeCheckpoint": "Kontrollpunkt ändern",
+    "removeCheckpoint": "Kontrollpunkt {{number}} entfernen: {{name}}",
+    "takeOver": "Übernehmen",
+    "siteFirst": "Zuerst den Standort wählen.",
+    "hint": "Hinweis für die Person",
+    "hintHelp": "Was man dort wissen sollte, zum Beispiel wie man hineinkommt."
+  },
+  "inspectionHistory": {
+    "title": "Prüfungen je Woche",
+    "groupBy": "Gruppieren nach",
+    "counted": "Was gezählt wird",
+    "rounds": "Runden",
+    "inspections": "Einzelne Prüfungen",
+    "week": "Woche ab",
+    "planned": "Geplant",
+    "done": "Erledigt",
+    "late": "Überfällig",
+    "missed": "Versäumt",
+    "nonconforming": "Mit Mangel",
+    "score": "Mittlere Bewertung",
+    "scoreOf": "{{score}} (bewertet: {{scored}})",
+    "none": "In diesen Wochen gibt es nichts.",
+    "asOf": "Stand: {{time}}",
+    "help": "Eine Woche beginnt am Montag in der Zeitzone des Standorts. Überfällig ist, was nach seiner Zeit fertig wurde oder danach noch offen ist.",
+    "by": {
+      "Facility": "Standort",
+      "Team": "Team",
+      "Program": "Programm"
+    },
+    "without": {
+      "Facility": "Ohne Standort",
+      "Team": "Ohne Team",
+      "Program": "Ohne Programm"
+    }
   }
 }

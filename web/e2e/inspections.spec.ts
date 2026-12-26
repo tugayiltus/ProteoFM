@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { evidence, FAILED, INSPECTIONS, inspectionServer, OPEN, SIGNED } from '../test/inspections';
 import { NORTH } from '../test/people';
 import { CAUSE, LEAKS } from '../test/procedures';
+import { FIRST_STOP, ROUNDS, roundServer, SECOND_STOP, WAITING_ROUND } from '../test/rounds';
 import { PUMP_CHECK } from '../test/workOrders';
 import { BOUND } from '../test/workProcedure';
 import { expectAccessible, expectNoSidewaysScroll, open, picture, server } from './app';
@@ -103,6 +104,45 @@ test('after a lost connection the answer is still there and is saved once', asyn
   expect(state.answers).toHaveLength(1);
   const sent = api.calls.filter(({ route }) => route === `PUT ${ONE}/answers/${LEAKS}`).map(({ headers }) => headers.get('Idempotency-Key'));
   expect(sent).toEqual([lostKeys[0]]);
+});
+
+test('on a phone a round goes from checkpoint to checkpoint with the keyboard', async ({ page }) => {
+  const { routes, handIn } = roundServer({ inspection: OPEN.id });
+  const { routes: inspection } = inspectionServer({ item: { ...OPEN, work: null, roundId: WAITING_ROUND.id } });
+  const api = server().on({ ...inspection, ...routes });
+  const round = `/inspection-rounds/${WAITING_ROUND.id}`;
+  await open(page, round, api);
+  await expect(page.getByRole('heading', { level: 1, name: 'Morning round' })).toBeVisible();
+  await expect(page.getByText('0 of 2 settled')).toBeVisible();
+  // What to do now is on the first screen of a phone.
+  await expect(page.getByRole('button', { name: 'Begin the inspection here' })).toBeInViewport();
+  await expectUsable(page);
+  await press(page, 'button', 'Begin the inspection here');
+  await expect(page).toHaveURL(PAGE);
+
+  handIn(FIRST_STOP.id, 100);
+  await press(page, 'link', 'Back to the round');
+  await expect(page).toHaveURL(round);
+  await expect(page.getByText('1 of 2 settled')).toBeVisible();
+  await press(page, 'button', 'Go on without an inspection');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expectAccessible(page);
+  await dialog.getByRole('radio', { name: /^Not applicable/ }).focus();
+  await page.keyboard.press('Space');
+  await dialog.getByRole('textbox', { name: /^Reason/ }).focus();
+  await page.keyboard.type('The floor is closed.');
+  await dialog.getByRole('button', { name: 'Save' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('2 of 2 settled')).toBeVisible();
+  await expect(page.getByText('The floor is closed.')).toBeVisible();
+  // The buttons have gone with the last checkpoint, and the focus is not lost.
+  await expect(page.getByRole('heading', { level: 1, name: 'Morning round' })).toBeFocused();
+  expect(api.sent(`POST ${ROUNDS}/${WAITING_ROUND.id}/checkpoints/${SECOND_STOP.id}/settle`)).toEqual([
+    { outcome: 'NotApplicable', reason: 'The floor is closed.' },
+  ]);
+  await expectUsable(page);
 });
 
 test('a finished inspection shows its result on a phone', async ({ page }) => {

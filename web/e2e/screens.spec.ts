@@ -15,6 +15,7 @@ import { NORTH } from '../test/people';
 import { PUMP_ROUND } from '../test/procedures';
 import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
+import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import { FILTER_CHANGE } from '../test/templates';
 import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
 import { INSPECTION } from '../test/workCatalog';
@@ -54,6 +55,10 @@ const PRIVATE = [
   `/portal/requests/${LEAK.id}`,
   `/portal/requests/${REFUSED.id}`, '/operations/approvals', '/operations/approvals?age=3&page=2',
   '/inspections', `/inspections?show=mine&status=Late&site=${SITE.id}&page=2`, '/inspections/new', `/inspections/${OPEN.id}`, `/inspections/${FAILED.id}`,
+  '/inspection-rounds', `/inspection-rounds?show=mine&status=Late&program=${MORNING.id}&page=2`,
+  ...[WAITING_ROUND, FINISHED_ROUND, MISSED_ROUND].map(({ id }) => `/inspection-rounds/${id}`),
+  '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`, `/inspection-programs/${MORNING.id}/edit`,
+  '/reports/inspections', `/reports/inspections?by=Program&program=${MORNING.id}&count=inspections&from=2027-01-04&to=2027-01-17`,
   '/work-orders', '/work-orders?show=MyTeams&dueFrom=2027-01-04&page=2',
   `/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`, '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`, `/work-orders/new?location=${BUILDING.id}`,
   `/work-orders/new?template=${FILTER_CHANGE.id}&location=${BUILDING.id}`,

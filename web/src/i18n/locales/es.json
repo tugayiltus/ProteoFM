@@ -146,7 +146,10 @@
     "forms": "Formularios",
     "requestCatalog": "Catálogo de solicitudes",
     "trial": "Prueba gratuita",
-    "inspections": "Inspecciones"
+    "inspections": "Inspecciones",
+    "inspectionRounds": "Rondas de inspección",
+    "inspectionPrograms": "Programas de inspección",
+    "inspectionHistory": "Inspecciones por semana"
   },
   "home": {
     "title": "Resumen",
@@ -2936,7 +2939,8 @@
       "saveMarks": "Guardar la foto con las marcas",
       "withMarks": "Con marcas. El original se conserva.",
       "added": "Añadido por {{name}}, {{time}}",
-      "removeQuestion": "El archivo ya no cuenta para esta inspección. Una firma bajo las respuestas termina."
+      "removeQuestion": "El archivo ya no cuenta para esta inspección. Una firma bajo las respuestas termina.",
+      "tooManyMarks": "Una foto puede llevar como máximo {{most}} marcas."
     },
     "signature": {
       "declaration": "Confirmo que las respuestas y los archivos de la inspección «{{title}}» son correctos.",
@@ -2966,6 +2970,112 @@
     },
     "ofWork": "Inspección",
     "missing": "El trabajo se entregó sin una inspección completada.",
-    "notStarted": "Nadie ha iniciado la inspección todavía."
+    "notStarted": "Nadie ha iniciado la inspección todavía.",
+    "printHelp": "Con las respuestas, las fotos y las firmas, tal como están ahora.",
+    "printLanguage": "Idioma de la impresión",
+    "forMyself": "Usted mismo rellena esta inspección. Empieza de inmediato."
+  },
+  "inspectionRounds": {
+    "title": "Rondas de inspección",
+    "one": "Ronda de inspección",
+    "all": "Todas las rondas",
+    "mine": "Con mis puntos de control",
+    "none": "No hay rondas aquí.",
+    "back": "Volver a la ronda",
+    "checkpoints": "Puntos de control",
+    "settled": "{{settled}} de {{all}} resueltos",
+    "from": "Puede empezar desde",
+    "byHand": "Iniciada a mano por",
+    "noScore": "Ningún punto tiene puntuación, así que la ronda no tiene ninguna.",
+    "missedHelp": "Nadie empezó esta ronda a tiempo, así que ya no se puede hacer. Se puede iniciar una nueva en la página de su programa.",
+    "next": "Siguiente punto de control",
+    "nextHelp": "Los puntos de control se visitan en orden.",
+    "open": "Iniciar la inspección aquí",
+    "goOn": "Abrir la inspección",
+    "waitsFor": "Este punto de control espera a {{name}}.",
+    "settle": "Seguir sin inspección",
+    "why": "¿Por qué no hay inspección?",
+    "notYet": "Aún sin visitar",
+    "outcomes": {
+      "NotApplicable": "No aplica",
+      "LeftOut": "Omitido"
+    },
+    "outcomeHelp": {
+      "NotApplicable": "No había nada que inspeccionar. No cuenta en la puntuación.",
+      "LeftOut": "Debía inspeccionarse y no se hizo. Cuenta con cero puntos."
+    },
+    "states": {
+      "Waiting": "Sin empezar",
+      "InProgress": "En curso",
+      "Late": "Atrasada",
+      "Finished": "Terminada",
+      "Missed": "Perdida"
+    }
+  },
+  "inspectionPrograms": {
+    "title": "Programas de inspección",
+    "one": "Programa de inspección",
+    "all": "Todos los programas",
+    "new": "Nuevo programa",
+    "edit": "Cambiar el programa",
+    "back": "Volver al programa",
+    "none": "No hay programas de inspección aquí.",
+    "chosen": "Programa: {{name}}",
+    "active": "Activo",
+    "inactive": "En pausa",
+    "next": "Próxima ronda",
+    "rounds": "Rondas de este programa",
+    "terms": "Cuándo llegan las rondas",
+    "byHand": "Una ronda ahora",
+    "byHandHelp": "Se suma a las que el programa crea por sí mismo.",
+    "start": "Iniciar una ronda",
+    "name": "Nombre",
+    "siteHelp": "Los lugares, el equipo y las personas dependen del sitio.",
+    "siteStays": "El programa conserva su sitio.",
+    "isActive": "El programa crea rondas",
+    "isActiveHelp": "Sin esto no llega ninguna ronda nueva. Las que existen se quedan.",
+    "dates": "Fechas",
+    "datesHelp": "Cada período recibe una ronda.",
+    "startsOnHelp": "La primera ronda es ese día. Las demás se cuentan desde él.",
+    "exceptionsHelp": "En esos días y fuera de esos meses no hay ronda.",
+    "window": "Tiempo para empezar",
+    "windowHelp": "Una ronda que nadie ha empezado en este tiempo se pierde. También es el vencimiento de la ronda.",
+    "save": "Guardar el programa",
+    "checkpointsHelp": "Una ronda los visita en este orden.",
+    "addCheckpoint": "Añadir un punto de control",
+    "changeCheckpoint": "Cambiar el punto de control",
+    "removeCheckpoint": "Quitar el punto de control {{number}}: {{name}}",
+    "takeOver": "Usar",
+    "siteFirst": "Elija primero el sitio.",
+    "hint": "Indicación para la persona",
+    "hintHelp": "Lo que conviene saber allí, por ejemplo cómo entrar."
+  },
+  "inspectionHistory": {
+    "title": "Inspecciones por semana",
+    "groupBy": "Agrupar por",
+    "counted": "Qué se cuenta",
+    "rounds": "Rondas",
+    "inspections": "Inspecciones una por una",
+    "week": "Semana del",
+    "planned": "Previstas",
+    "done": "Hechas",
+    "late": "Atrasadas",
+    "missed": "Perdidas",
+    "nonconforming": "Con un fallo",
+    "score": "Puntuación media",
+    "scoreOf": "{{score}} (puntuadas: {{scored}})",
+    "none": "No hay nada en estas semanas.",
+    "asOf": "Datos del {{time}}",
+    "help": "La semana empieza el lunes en la zona horaria del sitio. Está atrasado lo que terminó después de su plazo o sigue abierto pasado este.",
+    "by": {
+      "Facility": "Sitio",
+      "Team": "Equipo",
+      "Program": "Programa"
+    },
+    "without": {
+      "Facility": "Sin sitio",
+      "Team": "Sin equipo",
+      "Program": "Sin programa"
+    }
   }
 }

@@ -29,6 +29,8 @@ export const inspectionAddress = (id: string) => `/inspections/${id}`;
 
 /** Whoever chooses a procedure needs the library, and that is open to planners. The server lets a technician begin one, but offers no list. */
 export const canPlanInspections = (account: Account) => isAllowedSomewhere(account, 'ManageWorkOrders');
+/** Whoever plans begins one for somebody, and a technician one for themself. Nobody else sees work orders. */
+export const canBeginInspections = (account: Account) => isAllowedSomewhere(account, 'ViewWorkOrders');
 
 const root = (orgId: string) => ['inspections', orgId] as const;
 const oneKey = (orgId: string, id: string) => [...root(orgId), 'one', id] as const;

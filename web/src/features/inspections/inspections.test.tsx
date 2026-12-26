@@ -6,7 +6,7 @@ import { FAILED, INSPECTIONS, inspectionServer, LATE, OPEN } from '../../../test
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
-import { procedureServer, PUMP_ROUND } from '../../../test/procedures';
+import { PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 import { CAN, ECE } from '../../../test/workOrders';
 
@@ -49,13 +49,13 @@ test('the list shows work, state and result, and keeps its filters in the addres
   await waitFor(() => expect(new URLSearchParams(api.asked(LIST).at(-1)).get('mine')).toBe('true'));
 });
 
-test('the filters of the address reach the server, and only planners are offered a new inspection', async () => {
+test('the filters of the address reach the server, and a technician is offered a new inspection too', async () => {
   const api = server({ 'GET /me': TECHNICIAN });
   await openApp(`/inspections?show=mine&status=HandedIn&site=${SITE.id}`, api);
   expect(await screen.findByRole('table', { name: 'Inspections' })).toBeInTheDocument();
   const asked = new URLSearchParams(api.asked(LIST)[0]);
   expect([asked.get('mine'), asked.get('state'), asked.get('facilityId')]).toEqual(['true', 'HandedIn', SITE.id]);
-  expect(screen.queryByRole('link', { name: 'New inspection' })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'New inspection' })).toHaveAttribute('href', `/inspections/new?site=${SITE.id}`);
 });
 
 test('an inspection without a work order starts once, also when the answer of the server is lost', async () => {
@@ -87,6 +87,20 @@ test('an inspection without a work order starts once, also when the answer of th
   expect(calls[1]?.body).toEqual(calls[0]?.body);
   expect(calls[0]?.headers.get('Idempotency-Key')).toBeTruthy();
   expect(calls[1]?.headers.get('Idempotency-Key')).toBe(calls[0]?.headers.get('Idempotency-Key'));
+});
+
+test('a technician begins an inspection for themself, without the library and without naming a person', async () => {
+  const api = server({ 'GET /me': TECHNICIAN, [CREATE]: () => inspectionServer({ item: LATE }).details() });
+  const { user, address } = await openApp(`/inspections/new?site=${SITE.id}`, api);
+  expect(await screen.findByText('You fill this inspection in yourself. It starts at once.')).toBeInTheDocument();
+  expect(screen.queryByRole('combobox', { name: /^Filled in by/ })).not.toBeInTheDocument();
+  await chooseEntry(user, screen.getByRole('combobox', { name: /^Procedure/ }), 'PMP-1 Pump round');
+  await user.click(screen.getByRole('button', { name: 'Create the inspection' }));
+  await waitFor(() => expect(address()).toBe(`/inspections/${LATE.id}`));
+  expect(api.sent(CREATE)).toEqual([{
+    facilityId: SITE.id, locationId: null, assetId: null, procedure: { procedureId: PUMP_ROUND.id, number: 2 }, dueAt: null,
+  }]);
+  expect(api.asked(`GET ${PROCEDURES}`)).toEqual([]);
 });
 
 test('a row names the person and leads to the inspection', async () => {

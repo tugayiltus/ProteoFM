@@ -4,10 +4,10 @@ import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { api, ApiError, unwrap } from '../../api/client';
+import { ApiError } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -18,11 +18,12 @@ import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { isClockTime, onlyInstantOf } from '../../shell/zonedTime';
-import { AssetPicker, LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
-import { useOrgId, type Entry } from '../assets/assets';
+import { AssetPicker, RecordPicker } from '../assets/RecordPicker';
+import type { Entry } from '../assets/assets';
 import { placesIn, useLocationTree, type LocationItem } from '../locations/locations';
-import { ProcedurePicker } from '../procedures/ProcedurePicker';
 import type { ProcedureEntry } from '../procedures/procedures';
+import { useFindTargets } from '../workOrders/useFindTargets';
+import { InspectionProcedurePicker } from './InspectionProcedurePicker';
 import { inspectionAddress, INSPECTIONS_ADDRESS, useCreateInspection } from './inspections';
 
 const BAD_REQUEST = 400;
@@ -32,18 +33,19 @@ function NewInspectionForm({ tree, site: firstSite }: { tree: LocationItem[]; si
   const { t } = useTranslation();
   const account = useSignedIn();
   const navigate = useNavigate();
-  const orgId = useOrgId();
   const create = useCreateInspection();
   const [procedure, setProcedure] = useState<ProcedureEntry | null>(null);
   const [asset, setAsset] = useState<Entry | null>(null);
   const [person, setPerson] = useState<Entry | null>(null);
   // The field keeps a text that is no time to itself, so the form would send the value before it.
   const isWrongTime = useRef(false);
-  const sites = tree.filter(({ id, kind, isActive }) => kind === 'Facility' && isActive && isAllowedIn(account, 'ManageWorkOrders', id));
+  const sites = tree.filter(({ id, kind, isActive }) => kind === 'Facility' && isActive && isAllowedIn(account, 'ViewWorkOrders', id));
+  /** Whoever plans at the site names somebody. A technician can only begin for themself. */
+  const canName = (site: string) => isAllowedIn(account, 'ManageWorkOrders', site);
   const form = useForm({
     initial: { procedureId: '', facilityId: sites.find(({ id }) => id === firstSite)?.id ?? '', locationId: '', assetId: '', assigneeId: '', dueAt: '' },
     serverNames: { procedureId: 'procedure' },
-    required: ['procedureId', 'facilityId', 'assigneeId'],
+    required: ({ facilityId }) => ['procedureId', 'facilityId', ...(canName(facilityId) ? ['assigneeId' as const] : [])],
     submit: async (values) => {
       const zone = tree.find(({ id }) => id === values.facilityId)?.timeZone ?? account.organization.timeZone;
       const dueAt = values.dueAt ? onlyInstantOf(values.dueAt, zone) : null;
@@ -57,18 +59,14 @@ function NewInspectionForm({ tree, site: firstSite }: { tree: LocationItem[]; si
         assetId: values.assetId || null,
         // The version that the person has seen. A newer one that comes in between does not slip in.
         ...(procedure && { procedure: { procedureId: procedure.id, number: procedure.number } }),
-        assigneeId: values.assigneeId,
+        ...(canName(values.facilityId) && { assigneeId: values.assigneeId }),
         dueAt,
       });
       await navigate(id ? inspectionAddress(id) : INSPECTIONS_ADDRESS, { replace: true });
     },
   });
   const site = form.values.facilityId;
-  const findPeople = useMemo(() => async (search: string): Promise<Entry[]> => {
-    const query = { ...(search.trim() && { search: search.trim() }), facilityId: site, pageSize: LARGEST_ANSWER };
-    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders/assignees', { params: { path: { orgId }, query } }));
-    return items.map(({ id, name }) => ({ id, label: name }));
-  }, [orgId, site]);
+  const { findPeople } = useFindTargets(site);
   // Place, asset and people belong to the site.
   const changeSite = (value: string) => {
     form.set('facilityId', value);
@@ -89,14 +87,13 @@ function NewInspectionForm({ tree, site: firstSite }: { tree: LocationItem[]; si
       <form {...form.formProps}>
         <VStack gap={6}>
           <SettingsGroup title={t('workOrders.what')}>
-            <ProcedurePicker
+            <InspectionProcedurePicker
               value={procedure}
               onChange={(next) => {
                 setProcedure(next);
                 form.set('procedureId', next?.id ?? '');
               }}
               status={form.field('procedureId').status}
-              isRequired
             />
           </SettingsGroup>
           <SettingsGroup title={t('requests.where')} help={t('inspections.whereHelp')}>
@@ -139,20 +136,22 @@ function NewInspectionForm({ tree, site: firstSite }: { tree: LocationItem[]; si
             )}
           </SettingsGroup>
           {site && (
-            <SettingsGroup title={t('inspections.whoWhen')} help={t('inspections.whoWhenHelp')}>
-              <RecordPicker
-                label={t('inspections.filledBy')}
-                placeholder={t('workOrders.findTechnician')}
-                none={t('people.none')}
-                find={findPeople}
-                value={person}
-                onChange={(next) => {
-                  setPerson(next);
-                  form.set('assigneeId', next?.id ?? '');
-                }}
-                status={form.field('assigneeId').status}
-                isRequired
-              />
+            <SettingsGroup title={t('inspections.whoWhen')} help={t(canName(site) ? 'inspections.whoWhenHelp' : 'inspections.forMyself')}>
+              {canName(site) && (
+                <RecordPicker
+                  label={t('inspections.filledBy')}
+                  placeholder={t('workOrders.findTechnician')}
+                  none={t('people.none')}
+                  find={findPeople}
+                  value={person}
+                  onChange={(next) => {
+                    setPerson(next);
+                    form.set('assigneeId', next?.id ?? '');
+                  }}
+                  status={form.field('assigneeId').status}
+                  isRequired
+                />
+              )}
               <DateTimeInput
                 label={t('workOrders.due')}
                 {...(zone && { description: t('workOrders.dueHelp', { zone }) })}

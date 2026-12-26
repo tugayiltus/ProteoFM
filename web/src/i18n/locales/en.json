@@ -146,7 +146,10 @@
     "forms": "Forms",
     "requestCatalog": "Request catalog",
     "trial": "Free trial",
-    "inspections": "Inspections"
+    "inspections": "Inspections",
+    "inspectionRounds": "Inspection rounds",
+    "inspectionPrograms": "Inspection programs",
+    "inspectionHistory": "Weekly inspections"
   },
   "home": {
     "title": "Overview",
@@ -2891,7 +2894,8 @@
       "saveMarks": "Save the photo with the marks",
       "withMarks": "With marks. The original is kept.",
       "added": "Added by {{name}}, {{time}}",
-      "removeQuestion": "The file no longer counts for this inspection. A signature under the answers ends."
+      "removeQuestion": "The file no longer counts for this inspection. A signature under the answers ends.",
+      "tooManyMarks": "A photo can carry at most {{most}} marks."
     },
     "signature": {
       "declaration": "I confirm that the answers and files of the inspection “{{title}}” are correct.",
@@ -2920,6 +2924,112 @@
     },
     "ofWork": "Inspection",
     "missing": "The work was handed in without a completed inspection.",
-    "notStarted": "Nobody has started the inspection yet."
+    "notStarted": "Nobody has started the inspection yet.",
+    "printHelp": "With the answers, the photos and the signatures, as they are now.",
+    "printLanguage": "Language of the print",
+    "forMyself": "You fill this inspection in yourself. It starts at once."
+  },
+  "inspectionRounds": {
+    "title": "Inspection rounds",
+    "one": "Inspection round",
+    "all": "All rounds",
+    "mine": "With my checkpoints",
+    "none": "There are no rounds here.",
+    "back": "Back to the round",
+    "checkpoints": "Checkpoints",
+    "settled": "{{settled}} of {{all}} settled",
+    "from": "Can begin from",
+    "byHand": "Started by hand by",
+    "noScore": "No checkpoint was scored, so this round has no score.",
+    "missedHelp": "Nobody began this round in time, so it cannot be done any more. A new round can be started on the page of its program.",
+    "next": "Next checkpoint",
+    "nextHelp": "The checkpoints are visited in their order.",
+    "open": "Begin the inspection here",
+    "goOn": "Open the inspection",
+    "waitsFor": "This checkpoint waits for {{name}}.",
+    "settle": "Go on without an inspection",
+    "why": "Why is there no inspection?",
+    "notYet": "Not visited yet",
+    "outcomes": {
+      "NotApplicable": "Not applicable",
+      "LeftOut": "Left out"
+    },
+    "outcomeHelp": {
+      "NotApplicable": "There was nothing to inspect. It does not count in the score.",
+      "LeftOut": "It should have been inspected and was not. It counts with no points."
+    },
+    "states": {
+      "Waiting": "Not begun",
+      "InProgress": "In progress",
+      "Late": "Late",
+      "Finished": "Finished",
+      "Missed": "Missed"
+    }
+  },
+  "inspectionPrograms": {
+    "title": "Inspection programs",
+    "one": "Inspection program",
+    "all": "All programs",
+    "new": "New program",
+    "edit": "Change the program",
+    "back": "Back to the program",
+    "none": "There are no inspection programs here.",
+    "chosen": "Program: {{name}}",
+    "active": "Active",
+    "inactive": "Paused",
+    "next": "Next round",
+    "rounds": "Rounds of this program",
+    "terms": "When the rounds come",
+    "byHand": "A round now",
+    "byHandHelp": "It comes on top of the rounds that the program makes by itself.",
+    "start": "Start a round",
+    "name": "Name",
+    "siteHelp": "The places, the team and the people belong to the site.",
+    "siteStays": "The program keeps its site.",
+    "isActive": "The program makes rounds",
+    "isActiveHelp": "Without this no new round comes. The rounds that are there stay.",
+    "dates": "Dates",
+    "datesHelp": "Each period gets one round.",
+    "startsOnHelp": "The first round is on this day. All others are counted from it.",
+    "exceptionsHelp": "On these days and outside of these months there is no round.",
+    "window": "Time to begin",
+    "windowHelp": "A round that nobody has begun in this time is missed. It is also the time by which the round is due.",
+    "save": "Save the program",
+    "checkpointsHelp": "A round visits them in this order.",
+    "addCheckpoint": "Add a checkpoint",
+    "changeCheckpoint": "Change the checkpoint",
+    "removeCheckpoint": "Remove checkpoint {{number}}: {{name}}",
+    "takeOver": "Use this",
+    "siteFirst": "Choose the site first.",
+    "hint": "Hint for the person",
+    "hintHelp": "What should be known there, for example how to get in."
+  },
+  "inspectionHistory": {
+    "title": "Weekly inspections",
+    "groupBy": "Group by",
+    "counted": "What is counted",
+    "rounds": "Rounds",
+    "inspections": "Single inspections",
+    "week": "Week from",
+    "planned": "Planned",
+    "done": "Done",
+    "late": "Late",
+    "missed": "Missed",
+    "nonconforming": "With a failure",
+    "score": "Average score",
+    "scoreOf": "{{score}} (scored: {{scored}})",
+    "none": "There is nothing in these weeks.",
+    "asOf": "As of {{time}}",
+    "help": "A week begins on Monday in the time zone of the site. Something is late when it was finished after its time, or is still open after it.",
+    "by": {
+      "Facility": "Site",
+      "Team": "Team",
+      "Program": "Program"
+    },
+    "without": {
+      "Facility": "Without a site",
+      "Team": "Without a team",
+      "Program": "Without a program"
+    }
   }
 }

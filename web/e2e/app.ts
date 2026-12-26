@@ -25,6 +25,7 @@ import { LEAKS, procedureServer } from '../test/procedures';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
+import { inspectionRounds } from '../test/rounds';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
 import { CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
@@ -37,6 +38,9 @@ const LOCATIONS = `/orgs/${NORTH.id}/locations`;
 /** One inspection with everything that a question can show, and one that has ended. */
 const FILLED = inspectionServer({ answers: [answered(LEAKING)], pieces: [
   evidence(0, { note: 'Wet below the seal' }), evidence(1, { fieldId: SIGNED, signature: signature(false) }), evidence(2, { fieldId: SIGNED, signature: signature(true) }),
+  evidence(3, { originalId: evidence(0).id, marks: [
+    { kind: 'Arrow', color: 'Red', x: 0.2, y: 0.2, toX: 0.8, toY: 0.2 }, { kind: 'Text', color: 'White', x: 0.5, y: 0.5, words: 'Leak' },
+  ] }),
 ] });
 const FINISHED = inspectionServer({ item: FAILED, answers: [answered(LEAKING)], pieces: [evidence(0)], more: {
   handedInByName: CAN.name,
@@ -71,6 +75,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-order-templates/${FILTER_CHANGE.id}`]: FILTER_CHANGE,
     ...procedureServer().routes,
+    ...inspectionRounds(),
     ...galleryServer().routes,
     [`GET /orgs/${NORTH.id}/sla/calendars`]: () => ({ items: CALENDARS, total: CALENDARS.length }),
     [`GET /orgs/${NORTH.id}/sla/policies`]: () => ({ items: POLICIES, total: POLICIES.length }),

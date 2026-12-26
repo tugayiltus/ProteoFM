@@ -444,7 +444,8 @@ The server says for every record whether it is a sample, and the pages show it a
 | Behavior | Tests | State |
 | --- | --- | --- |
 | A mark of a question is set in the editor, and a fault of it stands at its field | `procedureEditor.test.tsx` | Written |
-| The list keeps its filters in the address, and only planners are offered a new inspection | `inspections.test.tsx` | Written |
+| The list keeps its filters in the address, and planners and technicians are offered a new inspection | `inspections.test.tsx` | Written |
+| A technician begins an inspection for themself, without the library and without naming a person | `inspections.test.tsx` | Written |
 | An inspection without a work order starts once, also when the answer of the server is lost | `inspections.test.tsx` | Written |
 | One answer is saved at a time with the version that is shown, and typing waits for a pause | `answerQueue.test.ts` | Written |
 | A lost connection says that the answer is not saved, and the same key goes with the next attempt | `answerQueue.test.ts`, `fillInspection.test.tsx`, `inspections.spec.ts` | Written |
@@ -454,6 +455,14 @@ The server says for every record whether it is a sample, and the pages show it a
 | A signature sends role, declaration and the version of the answers, and an ended one stays visible | `evidenceOfInspection.test.tsx` | Written |
 | What is missing leads to its question, and the reasons of the server are shown in plain words | `handIn.test.tsx`, `inspections.spec.ts` | Written |
 | A finished inspection shows its result, and a planner cancels an open one with a reason | `handIn.test.tsx` | Written |
+| The marks of a photo are kept as data beside the copy, are read in words, and a second try sends only them | `evidenceOfInspection.test.tsx`, `evidence.test.ts` | Written |
+| The print is in the chosen language, and a service that is away is named | `printInspection.test.tsx` | Written |
+| Only the next checkpoint of a round can begin, and the way leads back into the round | `rounds.test.tsx`, `inspections.spec.ts` | Written |
+| A checkpoint without an inspection needs a kind and a reason | `rounds.test.tsx`, `inspections.spec.ts` | Written |
+| A round without a counted checkpoint says that it has no score, and a missed one that it cannot begin | `rounds.test.tsx` | Written |
+| A program needs a checkpoint, keeps their order, and shows a fault at its checkpoint | `programs.test.tsx` | Written |
+| A round by hand starts once, also when the answer of the server is lost | `programs.test.tsx` | Written |
+| The weekly history says each week in numbers, by site, team or program | `history.test.tsx` | Written |
 | The work shows its inspection, and planners read when work was handed in without one | `workInspection.test.tsx` | Written |
 
 ## Planned cards
@@ -466,7 +475,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Written |
 | WB2 (F2) | Request approval and conditional routing | WB2-T | Planned |
 | G4 (F2) | Guest requests without an account | G4-T | Planned |
-| M3 (F2) | Inspections and field forms | M3-T, M3-E, A06-T, E07-T, U26, U27, U29, U30 | Planned. Tests of the server and of the pages are written, see the sections of M3. Rounds, weekly history and printing are missing |
+| M3 (F2) | Inspections and field forms | M3-T, M3-E, A06-T, E07-T, U26, U27, U29, U30 | Written |
 | WB3 (F2) | Field rules by type of work | WB3-T | Planned |
 | M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Planned |
 | G5 (F2) | Cleaning rounds | G5-T | Planned |

@@ -15,7 +15,7 @@ import { oneOf, placeName } from '../assets/assets';
 import { useLocationTree } from '../locations/locations';
 import { ResultBadge } from './ResultBadge';
 import {
-  canPlanInspections, INSPECTION_STATES, inspectionAddress, NEW_INSPECTION_ADDRESS, STATUS_COLORS, useInspections, type InspectionItem,
+  canBeginInspections, INSPECTION_STATES, inspectionAddress, NEW_INSPECTION_ADDRESS, STATUS_COLORS, useInspections, type InspectionItem,
 } from './inspections';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
@@ -38,7 +38,7 @@ export default function InspectionsPage() {
   return (
     <Page
       title={t('inspections.title')}
-      actions={canPlanInspections(account) && (
+      actions={canBeginInspections(account) && (
         <Button label={t('inspections.new')} variant="primary" href={inSite(NEW_INSPECTION_ADDRESS, site)} />
       )}
     >

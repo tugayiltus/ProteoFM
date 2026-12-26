@@ -146,7 +146,10 @@
     "forms": "Formlar",
     "requestCatalog": "Talep kataloğu",
     "trial": "Ücretsiz deneme",
-    "inspections": "Denetimler"
+    "inspections": "Denetimler",
+    "inspectionRounds": "Denetim turları",
+    "inspectionPrograms": "Denetim programları",
+    "inspectionHistory": "Haftalık denetimler"
   },
   "home": {
     "title": "Genel bakış",
@@ -2891,7 +2894,8 @@
       "saveMarks": "İşaretli fotoğrafı kaydet",
       "withMarks": "İşaretli. Aslı saklanır.",
       "added": "Ekleyen: {{name}}, {{time}}",
-      "removeQuestion": "Dosya artık bu denetimde sayılmaz. Yanıtların altındaki imza geçersiz olur."
+      "removeQuestion": "Dosya artık bu denetimde sayılmaz. Yanıtların altındaki imza geçersiz olur.",
+      "tooManyMarks": "Bir fotoğrafta en çok {{most}} işaret olabilir."
     },
     "signature": {
       "declaration": "“{{title}}” denetimindeki yanıtların ve dosyaların doğru olduğunu onaylıyorum.",
@@ -2920,6 +2924,112 @@
     },
     "ofWork": "Denetim",
     "missing": "İş, tamamlanmış bir denetim olmadan teslim edildi.",
-    "notStarted": "Denetime henüz kimse başlamadı."
+    "notStarted": "Denetime henüz kimse başlamadı.",
+    "printHelp": "Cevaplar, fotoğraflar ve imzalarla, şu anki haliyle.",
+    "printLanguage": "Çıktının dili",
+    "forMyself": "Bu denetimi kendiniz doldurursunuz. Hemen başlar."
+  },
+  "inspectionRounds": {
+    "title": "Denetim turları",
+    "one": "Denetim turu",
+    "all": "Tüm turlar",
+    "mine": "Benim kontrol noktalarım olanlar",
+    "none": "Burada tur yok.",
+    "back": "Tura dön",
+    "checkpoints": "Kontrol noktaları",
+    "settled": "{{all}} noktanın {{settled}} tanesi tamam",
+    "from": "En erken başlangıç",
+    "byHand": "Elle başlatan",
+    "noScore": "Hiçbir nokta puanlanmadı, bu yüzden turun puanı yok.",
+    "missedHelp": "Bu tura zamanında kimse başlamadı, artık yapılamaz. Programın sayfasından yeni bir tur başlatılabilir.",
+    "next": "Sıradaki kontrol noktası",
+    "nextHelp": "Noktalar sırayla gezilir.",
+    "open": "Buradaki denetimi başlat",
+    "goOn": "Denetimi aç",
+    "waitsFor": "Bu nokta şu kişiyi bekliyor: {{name}}.",
+    "settle": "Denetim yapmadan devam et",
+    "why": "Neden denetim yok?",
+    "notYet": "Henüz gezilmedi",
+    "outcomes": {
+      "NotApplicable": "Geçerli değil",
+      "LeftOut": "Atlandı"
+    },
+    "outcomeHelp": {
+      "NotApplicable": "Denetlenecek bir şey yoktu. Puana katılmaz.",
+      "LeftOut": "Denetlenmesi gerekiyordu ama denetlenmedi. Sıfır puanla sayılır."
+    },
+    "states": {
+      "Waiting": "Başlanmadı",
+      "InProgress": "Sürüyor",
+      "Late": "Gecikmiş",
+      "Finished": "Bitti",
+      "Missed": "Kaçırıldı"
+    }
+  },
+  "inspectionPrograms": {
+    "title": "Denetim programları",
+    "one": "Denetim programı",
+    "all": "Tüm programlar",
+    "new": "Yeni program",
+    "edit": "Programı değiştir",
+    "back": "Programa dön",
+    "none": "Burada denetim programı yok.",
+    "chosen": "Program: {{name}}",
+    "active": "Açık",
+    "inactive": "Durduruldu",
+    "next": "Sıradaki tur",
+    "rounds": "Bu programın turları",
+    "terms": "Turlar ne zaman gelir",
+    "byHand": "Şimdi bir tur",
+    "byHandHelp": "Programın kendi oluşturduğu turlara ek olur.",
+    "start": "Tur başlat",
+    "name": "Ad",
+    "siteHelp": "Yerler, ekip ve kişiler tesise bağlıdır.",
+    "siteStays": "Program tesisinde kalır.",
+    "isActive": "Program tur oluşturur",
+    "isActiveHelp": "Bu kapalıyken yeni tur gelmez. Var olan turlar kalır.",
+    "dates": "Tarihler",
+    "datesHelp": "Her dönem için bir tur oluşur.",
+    "startsOnHelp": "İlk tur bu gündür. Diğerleri buradan sayılır.",
+    "exceptionsHelp": "Bu günlerde ve bu ayların dışında tur olmaz.",
+    "window": "Başlama süresi",
+    "windowHelp": "Bu sürede kimsenin başlamadığı tur kaçırılmış sayılır. Turun son tarihi de budur.",
+    "save": "Programı kaydet",
+    "checkpointsHelp": "Tur bunları bu sırayla gezer.",
+    "addCheckpoint": "Kontrol noktası ekle",
+    "changeCheckpoint": "Kontrol noktasını değiştir",
+    "removeCheckpoint": "{{number}}. kontrol noktasını kaldır: {{name}}",
+    "takeOver": "Bunu kullan",
+    "siteFirst": "Önce tesisi seçin.",
+    "hint": "Kişi için ipucu",
+    "hintHelp": "Orada bilinmesi gereken şey, örneğin nasıl girileceği."
+  },
+  "inspectionHistory": {
+    "title": "Haftalık denetimler",
+    "groupBy": "Şuna göre grupla",
+    "counted": "Ne sayılır",
+    "rounds": "Turlar",
+    "inspections": "Tek tek denetimler",
+    "week": "Haftanın ilk günü",
+    "planned": "Planlanan",
+    "done": "Yapılan",
+    "late": "Gecikmiş",
+    "missed": "Kaçırılan",
+    "nonconforming": "Uygunsuz olan",
+    "score": "Ortalama puan",
+    "scoreOf": "{{score}} (puanlanan: {{scored}})",
+    "none": "Bu haftalarda bir şey yok.",
+    "asOf": "{{time}} itibarıyla",
+    "help": "Hafta, tesisin saat diliminde pazartesi başlar. Süresinden sonra biten veya süresi geçtiği halde açık olan gecikmiş sayılır.",
+    "by": {
+      "Facility": "Tesis",
+      "Team": "Ekip",
+      "Program": "Program"
+    },
+    "without": {
+      "Facility": "Tesissiz",
+      "Team": "Ekipsiz",
+      "Program": "Programsız"
+    }
   }
 }

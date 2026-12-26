@@ -22,11 +22,13 @@ import { allFields, labelOf } from '../procedures/definition';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { CancelInspectionDialog } from './CancelInspectionDialog';
 import { InspectionForm } from './InspectionForm';
+import { InspectionPrint } from './InspectionPrint';
 import { InspectionReading } from './InspectionReading';
 import { Result } from './Result';
 import {
   INSPECTIONS_ADDRESS, STATUS_COLORS, useInspection, useInspectionChanges, useInspectionForm, type InspectionDetails, type QuestionForm,
 } from './inspections';
+import { roundAddress } from './rounds';
 import { useAnswerQueue } from './useAnswerQueue';
 
 /** What is inspected, by whom and when. */
@@ -125,6 +127,7 @@ function Inspection({ id }: { id: string }) {
       actions={(
         <>
           {data?.canCancel && <Button label={t('inspections.cancel')} onClick={() => setIsCancelling(true)} />}
+          {data?.item.roundId && <Link href={roundAddress(data.item.roundId)}>{t('inspectionRounds.back')}</Link>}
           <Link href={INSPECTIONS_ADDRESS}>{t('inspections.all')}</Link>
         </>
       )}
@@ -135,6 +138,7 @@ function Inspection({ id }: { id: string }) {
         <VStack gap={6}>
           <Facts inspection={data} />
           {form.data && <Contents inspection={data} form={form.data} />}
+          <InspectionPrint id={id} />
         </VStack>
       )}
       {data && isCancelling && <CancelInspectionDialog inspection={data} onClose={() => setIsCancelling(false)} />}

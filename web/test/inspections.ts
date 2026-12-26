@@ -46,7 +46,7 @@ export const FAILED: Item = { ...OPEN, id: id('a3'), status: 'HandedIn', handedI
 
 export const evidence = (index: number, more: Partial<Evidence> = {}): Evidence => ({
   id: EVIDENCE_IDS[index] ?? '', fieldId: PICTURES, version: 1, category: 'Photo', originalId: null, isShown: true, file: PHOTO, note: null,
-  createdByName: CAN.name, createdAt: NOW, removedAt: null, signature: null, ...more,
+  createdByName: CAN.name, createdAt: NOW, removedAt: null, signature: null, marks: [], ...more,
 });
 
 export const signature = (isCurrent: boolean): Schemas['InspectionSignature'] => ({
@@ -105,6 +105,7 @@ export function inspectionServer({ item = OPEN, answers = [], pieces = [], defin
   };
   const routes: Record<string, Handler | Reply> = {
     [`GET ${INSPECTIONS}`]: () => ({ items: [state.item], total: 1 }),
+    [`GET ${INSPECTIONS}/procedures`]: () => ({ items: [{ id: PUMP_ROUND.id, code: PUMP_ROUND.code, title: PUMP_ROUND.title, number: 2 }], total: 1 }),
     [`GET ${one}`]: details,
     [`GET ${one}/procedure`]: { number: 2, title: 'Pump round', description: '', publishedAt: '2026-12-01T08:00:00Z', definition, files: [] },
     [`POST ${one}/start`]: (body) => guarded(body, () => {
@@ -138,7 +139,10 @@ export function inspectionServer({ item = OPEN, answers = [], pieces = [], defin
   }
 
   for (const piece of EVIDENCE_IDS) {
-    routes[`PUT ${one}/evidence/${piece}`] = (body) => change(() => edit(piece, { note: (body as { note: string | null }).note }));
+    routes[`PUT ${one}/evidence/${piece}`] = (body) => change(() => {
+      const { note, marks } = body as Schemas['InspectionEvidenceNote'];
+      edit(piece, { note, ...(marks && { marks }) });
+    });
     routes[`DELETE ${one}/evidence/${piece}`] = () => change(() => {
       edit(piece, { removedAt: NOW });
       endSignatures();
