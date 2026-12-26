@@ -13,7 +13,7 @@ const id = (last: string) => `0199b3a0-0000-7000-8000-00000000${last}`;
 export const LEAK: PortalRequest = {
   id: id('e101'), number: '2026-00012', status: 'Waiting', title: 'Water on the floor', description: 'It drips from the pump.', categoryName: WATER.name,
   place: ['Main site', 'Laboratory'], asset: { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name }, message: null,
-  createdAt: '2026-12-24T09:00:00Z', decidedAt: null, files: [], canChange: true, version: 1,
+  createdAt: '2026-12-24T09:00:00Z', decidedAt: null, files: [], form: null, canChange: true, version: 1,
 };
 export const REFUSED: PortalRequest = {
   ...LEAK, id: id('e102'), number: '2026-00007', status: 'Rejected', title: 'New chairs', asset: null, message: 'Please ask the purchasing team.',
@@ -28,6 +28,6 @@ export const SCANNED: RequestAsset = {
 
 export const WAITING: ApprovalItem = {
   id: LEAK.id, number: LEAK.number, title: LEAK.title, description: LEAK.description, facilityId: SITE.id, place: LEAK.place, asset: LEAK.asset,
-  categoryName: WATER.name, priority: 'VeryHigh', workTypeId: SERVICE_REQUEST.id, requesterName: 'Bora Kaya', createdAt: LEAK.createdAt, files: [],
+  categoryName: WATER.name, priority: 'VeryHigh', workTypeId: SERVICE_REQUEST.id, requesterName: 'Bora Kaya', createdAt: LEAK.createdAt, files: [], hasForm: false,
   similar: [{ id: id('e103'), number: '2026-00009', title: 'Pump is loud', status: 'InProgress' }], version: 1,
 };

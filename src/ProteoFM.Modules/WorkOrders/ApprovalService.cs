@@ -20,11 +20,12 @@ public sealed record ApprovalFilter(string? Search, Guid? FacilityId, Guid? Cate
 public sealed record SimilarWork(Guid Id, string Number, string Title, WorkOrderStatus Status);
 
 /// <summary>A request that waits for a decision, with everything the decision needs.</summary>
+/// <param name="HasForm">True when the person filled in the form of a service. The details of the work show it.</param>
 /// <param name="Similar">Unfinished records about the same asset, or without one, of the same place and category.</param>
 public sealed record ApprovalItem(
     Guid Id, string Number, string Title, string Description, Guid FacilityId, IReadOnlyList<string> Place,
     AssetReference? Asset, string CategoryName, WorkPriority Priority, Guid WorkTypeId, string RequesterName,
-    DateTimeOffset CreatedAt, IReadOnlyList<PortalFile> Files, IReadOnlyList<SimilarWork> Similar, int Version);
+    DateTimeOffset CreatedAt, IReadOnlyList<PortalFile> Files, bool HasForm, IReadOnlyList<SimilarWork> Similar, int Version);
 
 /// <param name="Version">The version the decision is based on.</param>
 /// <param name="Message">What the person who asked reads.</param>
@@ -51,14 +52,15 @@ public sealed class ApprovalService(
     public Task<Page<ApprovalItem>> ListAsync(
         ActiveSession active, ApprovalFilter filter, PageRequest page, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(filter);
         ArgumentNullException.ThrowIfNull(page);
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
-            var rows = Find(scope, filter);
+            var rows = Find(scope, active.UserId, filter);
             var found = await rows.OrderBy(row => row.CreatedAt).ThenBy(row => row.Id)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
-            return new Page<ApprovalItem>(await DescribeAsync(found, token), await rows.CountAsync(token));
+            return new Page<ApprovalItem>(await DescribeAsync(found, active.UserId, token), await rows.CountAsync(token));
         }, cancellationToken);
     }
 
@@ -85,7 +87,7 @@ public sealed class ApprovalService(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
-            await assignments.RequireAsync(assignment, row.FacilityId, token);
+            await assignments.RequireAsync(assignment, row.FacilityId, row.CategoryId, token);
             row.Status = WorkOrderRules.StatusFor(assignment.AssigneeId);
             row.Priority = approval.Priority;
             row.WorkTypeId = approval.WorkTypeId;
@@ -134,7 +136,8 @@ public sealed class ApprovalService(
         {
             await idempotency.EnterAsync(key, token);
             await context.LockWorkOrderAsync(id, token);
-            var row = await context.WorkOrders.SingleOrDefaultAsync(row => row.Id == id && row.IsRequest, token);
+            var row = await context.WorkOrders.WithoutForeignSensitive(context, active.UserId)
+                .SingleOrDefaultAsync(row => row.Id == id && row.IsRequest, token);
             if (row is null || !scope.Includes(row.FacilityId))
             {
                 throw new RejectedException(RejectionKind.NotFound, "not_found");
@@ -159,10 +162,10 @@ public sealed class ApprovalService(
             return new WorkOrderState(row.Id, row.Number, row.Status, row.Version);
         }, cancellationToken);
 
-    private IQueryable<WorkOrder> Find(AccessScope scope, ApprovalFilter filter)
+    private IQueryable<WorkOrder> Find(AccessScope scope, Guid userId, ApprovalFilter filter)
     {
-        var rows = context.WorkOrders.AsNoTracking().Where(row => row.Status == WorkOrderStatus.PendingApproval
-            && (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
+        var rows = context.WorkOrders.AsNoTracking().WithoutForeignSensitive(context, userId).Where(row =>
+            row.Status == WorkOrderStatus.PendingApproval && (filter.FacilityId == null || row.FacilityId == filter.FacilityId)
             && (filter.CategoryId == null || row.CategoryId == filter.CategoryId)
             && (filter.CreatedBefore == null || row.CreatedAt < filter.CreatedBefore));
         if (scope.FacilityIds is { } ids)
@@ -174,7 +177,7 @@ public sealed class ApprovalService(
     }
 
     private async Task<IReadOnlyList<ApprovalItem>> DescribeAsync(
-        List<WorkOrder> rows, CancellationToken cancellationToken)
+        List<WorkOrder> rows, Guid userId, CancellationToken cancellationToken)
     {
         var ids = rows.Select(row => row.Id).ToList();
         var categoryIds = rows.Select(row => row.CategoryId).ToList();
@@ -192,6 +195,8 @@ public sealed class ApprovalService(
             .OrderBy(row => row.CreatedAt).ThenBy(row => row.Id)
             .Select(row => new { row.WorkOrderId, File = new PortalFile(row.Id, row.Name, row.Size, row.ScanState) })
             .ToListAsync(cancellationToken)).ToLookup(row => row.WorkOrderId, row => row.File);
+        var withForm = await context.RequestAnswerSets.Where(row => ids.Contains(row.WorkOrderId))
+            .Select(row => row.WorkOrderId).ToListAsync(cancellationToken);
         var paths = await locations.PathAsync(
             [.. rows.Select(row => row.LocationId ?? row.FacilityId).Distinct()], cancellationToken);
         var items = new List<ApprovalItem>(rows.Count);
@@ -202,15 +207,16 @@ public sealed class ApprovalService(
                 [.. paths[row.LocationId ?? row.FacilityId].Select(step => step.Name)],
                 row.AssetId is { } assetId ? assets[assetId] : null, categories[row.CategoryId!.Value], row.Priority,
                 row.WorkTypeId, people.GetValueOrDefault(row.CreatedBy, string.Empty), row.CreatedAt,
-                [.. files[row.Id]], await FindSimilarAsync(row, cancellationToken), row.Version));
+                [.. files[row.Id]], withForm.Contains(row.Id), await FindSimilarAsync(row, userId, cancellationToken), row.Version));
         }
 
         return items;
     }
 
-    private async Task<IReadOnlyList<SimilarWork>> FindSimilarAsync(WorkOrder row, CancellationToken cancellationToken) =>
+    private async Task<IReadOnlyList<SimilarWork>> FindSimilarAsync(
+        WorkOrder row, Guid userId, CancellationToken cancellationToken) =>
         [
-            .. (await context.WorkOrders.AsNoTracking()
+            .. (await context.WorkOrders.AsNoTracking().WithoutForeignSensitive(context, userId)
                 .Where(other => other.Id != row.Id && other.FacilityId == row.FacilityId
                     && other.Status != WorkOrderStatus.Closed && other.Status != WorkOrderStatus.Rejected
                     && other.Status != WorkOrderStatus.Cancelled

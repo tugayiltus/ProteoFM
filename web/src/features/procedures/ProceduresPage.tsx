@@ -17,6 +17,7 @@ import { typeName } from '../workCatalog/workCatalog';
 import { ProcedureAction, type Choice } from './ProcedureAction';
 import { ProcedureDialog } from './ProcedureDialog';
 import { ProcedureList } from './ProcedureList';
+import { READY_FORMS_ADDRESS } from './gallery';
 import { ProcedureBadge, Sector } from './labels';
 import {
   canWriteProcedures, editProcedureAddress, FORMS_ADDRESS, procedureAddress, PROCEDURE_STATES, type ProcedureItem,
@@ -37,6 +38,7 @@ export default function ProceduresPage() {
   const [choice, setChoice] = useState<Choice | null>(null);
   const [done, setDone] = useState<Choice['what'] | null>(null);
   const state = oneOf(PROCEDURE_STATES, address.text('state'));
+  const isFiltered = ['search', 'state', 'sector', 'subSector', 'category', 'workType'].some((name) => address.text(name));
   const choose = (what: Choice['what'], procedure: ProcedureItem) => {
     setDone(null);
     setChoice((last) => ({ what, procedure, visit: (last?.visit ?? 0) + 1 }));
@@ -47,6 +49,7 @@ export default function ProceduresPage() {
       actions={(
         <>
           {canWrite && <Button label={t('procedures.new')} variant="primary" onClick={() => setIsNew(true)} />}
+          <Link href={READY_FORMS_ADDRESS}>{t('procedures.readyForms')}</Link>
           <Link href={FORMS_ADDRESS}>{t('procedures.forms')}</Link>
         </>
       )}
@@ -71,6 +74,7 @@ export default function ProceduresPage() {
           />
         )}
         none={t('procedures.none')}
+        noneActions={canWrite && !isFiltered && <Link href={READY_FORMS_ADDRESS}>{t('procedures.startReady')}</Link>}
       >
         {(items) => (
           <Table<ProcedureItem & Record<string, unknown>>
@@ -80,10 +84,11 @@ export default function ProceduresPage() {
             columns={[
               {
                 key: 'title', header: t('procedures.name'), width: proportional(2, { minWidth: TITLE_WIDTH }),
-                renderCell: ({ id, title, code }) => (
+                renderCell: ({ id, title, code, origin }) => (
                   <VStack gap={0}>
                     <Link href={procedureAddress(id)}>{title}</Link>
                     <Text type="supporting" color="secondary">{code}</Text>
+                    {origin && <Text type="supporting" color="secondary">{t('procedures.copiedFrom', { code: origin.code, number: origin.version })}</Text>}
                   </VStack>
                 ),
               },

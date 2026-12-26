@@ -113,6 +113,15 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `calendar.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
 | `closure_code.name_taken` | 409 | This name is already in use. | A name is unique among the closure codes, also the inactive ones. |
 | `request_category.name_taken` | 409 | This name is already in use. | A name is unique among the categories, also the inactive ones. |
+| `request_category.has_maintenance_plan` | 409 | The category cannot become sensitive, because a maintenance plan names it. | Everybody with the maintenance rights reads a plan, also its older revisions, so each of them counts. Take another category for sensitive requests. |
+| `request_category.site_without_team` | 409 | At a site with open work or requests, no active team with a member would handle this category. Name a team of that site and give it a member, or finish the work first. | Otherwise nobody could read this work. It comes when a category becomes sensitive or changes its teams, and when the last such team loses its members or is switched off. |
+| `request_category.stays_sensitive` | 409 | A sensitive category stays sensitive. | Its requests were written for a small group, so nobody can open them to others later. |
+| `request_category.wrong_parent` | 409 | The category cannot be placed there. Choose another parent category. | The parent is the category itself or below it, or the tree would be deeper than five levels. |
+| `request_definition.archived` | 409 | This service is archived. Activate it first. | An archived service is not changed and not published. |
+| `request_definition.changed` | 409 | This form has changed. Open the service again and check your answers. | A newer version was published while the person filled in the form. |
+| `request_definition.faulty` | 409 | The form still has faults. Correct them before you publish. | The draft lists its faults and the fields that a request form does not support. |
+| `request_definition.required` | 409 | Choose a service of this category for your request. | The category offers this person at least one service, so a request without a form is refused. |
+| `request_definition.too_many_files` | 409 | A form can have at most ten file fields. Remove some before you publish. | Every such field takes one photo, and a request takes at most ten. |
 | `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
@@ -126,7 +135,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `trial.not_running` | 409 | Samples can be added only while the trial is running. | The trial has not begun, is over, or the operator ended its limits. |
 | `trial.unavailable` | 503 | This server offers no trial. | The setting `Trial__Enabled` is off, which is the default. |
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
-| `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
+| `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`, or a copy names another version of a ready form than the application has. Load it again. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
 | `work_order_template.circle` | 409 | These templates would open each other in a circle. Choose another one. | A template would open itself, directly or over others. Inactive templates count too. |
 | `work_order.template_overwrites` | 409 | The template would replace values of this work. Check them and confirm. | A template fills work that has other values, and nobody confirmed it. `errors` names the fields. Nothing is changed. |

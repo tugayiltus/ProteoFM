@@ -35,14 +35,23 @@ export function WorkTypePicker({ isRequired = true, ...props }: Props & { isRequ
 }
 
 /** The active categories of requests. */
-export function RequestCategoryPicker({ isRequired, ...props }: Props & { isRequired: boolean }) {
+export function RequestCategoryPicker({ isRequired, offered, ...props }: Props & {
+  isRequired: boolean;
+  /** The only categories to choose from. Without them the server looks through all active ones. */
+  offered?: readonly Entry[];
+}) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const find = useMemo(() => async (search: string): Promise<Entry[]> => {
+    if (offered) {
+      const wanted = search.trim().toLocaleLowerCase();
+      return offered.filter(({ label }) => label.toLocaleLowerCase().includes(wanted));
+    }
+
     const query = { ...(search.trim() && { search: search.trim() }), active: true, pageSize: LARGEST_ANSWER };
     const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/request-categories', { params: { path: { orgId }, query } }));
     return items.map(({ id, name }) => ({ id, label: name }));
-  }, [orgId]);
+  }, [orgId, offered]);
   return (
     <RecordPicker
       {...props}

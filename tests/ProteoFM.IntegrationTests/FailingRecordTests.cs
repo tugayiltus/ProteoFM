@@ -129,6 +129,7 @@ public sealed class FailingRecordTests(DatabaseFixture database) : SlaTestBase(d
         }
 
         var failures = lines.Where(line => line.Contains(failure, StringComparison.Ordinal)).ToList();
+        Assert.DoesNotContain(failures, line => line.Contains($"{sound}", StringComparison.Ordinal));
         Assert.Equal(Broken, left.Length);
         Assert.DoesNotContain(sound, left);
         Assert.All(left, id => Assert.Single(failures, line => line.Contains($"{id}", StringComparison.Ordinal)));

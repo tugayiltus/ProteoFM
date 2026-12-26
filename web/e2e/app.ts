@@ -7,6 +7,7 @@ import { LDAP, OIDC } from '../test/connections';
 import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
+import { galleryServer } from '../test/gallery';
 import { importAnswers } from '../test/imports';
 import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
@@ -21,6 +22,7 @@ import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { procedureServer } from '../test/procedures';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
+import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
@@ -59,6 +61,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-order-templates/${FILTER_CHANGE.id}`]: FILTER_CHANGE,
     ...procedureServer().routes,
+    ...galleryServer().routes,
     [`GET /orgs/${NORTH.id}/sla/calendars`]: () => ({ items: CALENDARS, total: CALENDARS.length }),
     [`GET /orgs/${NORTH.id}/sla/policies`]: () => ({ items: POLICIES, total: POLICIES.length }),
     [`GET /orgs/${NORTH.id}/escalation-rule-sets`]: () => ({ items: RULE_SETS, total: RULE_SETS.length }),
@@ -121,7 +124,7 @@ export function server(locale = 'en') {
     [`GET ${requests}/assets/${BOOSTER.id}`]: () => SCANNED,
     [`GET /orgs/${NORTH.id}/approvals`]: () => ({ items: [WAITING], total: 60 }),
   });
-  for (const request of [LEAK, REFUSED]) {
+  for (const request of [LEAK, REFUSED, POS_REQUEST]) {
     api.on({ [`GET ${requests}/mine/${request.id}`]: () => request });
     for (const { id } of request.files) {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
@@ -172,7 +175,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onMaintenance(api);
+  return onMaintenance(onCatalogAdministration(api));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

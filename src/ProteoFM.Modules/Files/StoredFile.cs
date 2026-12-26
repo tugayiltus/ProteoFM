@@ -13,6 +13,12 @@ public enum FilePurpose
 
     /// <summary>Explains the work of a procedure. Which procedures have it stands in <see cref="Procedures.ProcedureFile"/>.</summary>
     Procedure,
+
+    /// <summary>
+    /// An answer for a request that does not exist yet. Only the person who sent it can use it. With the request it becomes
+    /// one of <see cref="Request"/>.
+    /// </summary>
+    Answer,
 }
 
 /// <summary>What is known about the content of a file. Only a clean one is given to anybody.</summary>

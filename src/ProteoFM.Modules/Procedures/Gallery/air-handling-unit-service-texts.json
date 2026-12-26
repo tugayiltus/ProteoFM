@@ -1,0 +1,492 @@
+{
+  "code": "air-handling-unit-service",
+  "version": 1,
+  "sector": "Healthcare",
+  "subSector": "hospital",
+  "equipmentKind": "air_handling_unit",
+  "workKind": "preventive",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "f7acad4f-04a3-5967-89ba-702a6f316002",
+        "title": "sectionPrepare",
+        "number": "1",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "b1bf52a0-0edb-529f-bd19-05998dff1cb8",
+            "itemCode": "1.1",
+            "phase": "start",
+            "label": "runs",
+            "isRequired": true
+          },
+          {
+            "type": "number",
+            "id": "253e45ce-1d9a-5773-8c50-6781ae1a9a6c",
+            "itemCode": "1.2",
+            "phase": "start",
+            "label": "filterPressure",
+            "instructions": "filterPressureHelp",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "b1bf52a0-0edb-529f-bd19-05998dff1cb8",
+              "value": true
+            },
+            "unit": "Pa",
+            "precision": 0,
+            "minimum": 0,
+            "maximum": 2000,
+            "expected": {
+              "minimum": 0,
+              "maximum": 250
+            }
+          },
+          {
+            "type": "yesNo",
+            "id": "b14572c3-72d0-5f42-bb18-da39964d1454",
+            "itemCode": "1.3",
+            "phase": "start",
+            "label": "isIsolated",
+            "instructions": "isIsolatedHelp",
+            "isRequired": true
+          },
+          {
+            "type": "text",
+            "id": "1c80f1c5-3522-5878-af54-be552cbbd50c",
+            "itemCode": "1.4",
+            "phase": "start",
+            "label": "isolationReason",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "b14572c3-72d0-5f42-bb18-da39964d1454",
+              "value": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "ad6689a5-32ff-56b5-9d18-4741321623f3",
+        "title": "sectionFilters",
+        "number": "2",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "6482c269-7ff6-54f4-855e-4b6a4b127355",
+            "itemCode": "2.1",
+            "phase": "work",
+            "label": "filterChanged",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "b14572c3-72d0-5f42-bb18-da39964d1454",
+              "value": true
+            }
+          },
+          {
+            "type": "text",
+            "id": "f046c891-b766-5794-a683-d2c878b45b5d",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "filterReason",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "6482c269-7ff6-54f4-855e-4b6a4b127355",
+              "value": false
+            },
+            "requiredWhen": {
+              "type": "outsideExpected",
+              "fieldId": "253e45ce-1d9a-5773-8c50-6781ae1a9a6c"
+            }
+          }
+        ]
+      },
+      {
+        "id": "05538271-9e47-5727-8725-3d1acfad53e3",
+        "title": "sectionCheck",
+        "number": "3",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "daffbf6a-266c-5b70-9e6c-3f6b055827f8",
+            "itemCode": "3.1",
+            "phase": "work",
+            "label": "belt",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "b14572c3-72d0-5f42-bb18-da39964d1454",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "f14ece2f-fd4b-5475-93d8-6a76e03591ee",
+            "itemCode": "3.2",
+            "phase": "work",
+            "label": "drain",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "b14572c3-72d0-5f42-bb18-da39964d1454",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "7ad8aea6-c487-5660-9898-7595f4cd75ab",
+            "itemCode": "3.3",
+            "phase": "work",
+            "label": "dampers",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "b14572c3-72d0-5f42-bb18-da39964d1454",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "yesNo",
+            "id": "dbb1f7d6-18d2-5e76-adac-878e4a194991",
+            "itemCode": "3.4",
+            "phase": "work",
+            "label": "runsAgain",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "b14572c3-72d0-5f42-bb18-da39964d1454",
+              "value": true
+            }
+          },
+          {
+            "type": "number",
+            "id": "47e26b6e-286e-5049-b259-fed7bf466de2",
+            "itemCode": "3.5",
+            "phase": "work",
+            "label": "supplyTemperature",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "dbb1f7d6-18d2-5e76-adac-878e4a194991",
+              "value": true
+            },
+            "unit": "°C",
+            "precision": 1,
+            "minimum": -20,
+            "maximum": 60,
+            "expected": {
+              "minimum": 16,
+              "maximum": 24
+            }
+          }
+        ]
+      },
+      {
+        "id": "a0c9041b-ea10-5736-85fd-9ec1877c6689",
+        "title": "sectionClose",
+        "number": "4",
+        "fields": [
+          {
+            "type": "text",
+            "id": "68c27a25-a41f-5a88-861c-2b11843b4e94",
+            "itemCode": "4.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "b1bf52a0-0edb-529f-bd19-05998dff1cb8",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "b14572c3-72d0-5f42-bb18-da39964d1454",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "dbb1f7d6-18d2-5e76-adac-878e4a194991",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "daffbf6a-266c-5b70-9e6c-3f6b055827f8",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "f14ece2f-fd4b-5475-93d8-6a76e03591ee",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "7ad8aea6-c487-5660-9898-7595f4cd75ab",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "47e26b6e-286e-5049-b259-fed7bf466de2"
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "55b86e1f-1158-55f8-a612-aaac49ca92ea",
+            "itemCode": "4.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "b1bf52a0-0edb-529f-bd19-05998dff1cb8",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "b14572c3-72d0-5f42-bb18-da39964d1454",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "dbb1f7d6-18d2-5e76-adac-878e4a194991",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "daffbf6a-266c-5b70-9e6c-3f6b055827f8",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "f14ece2f-fd4b-5475-93d8-6a76e03591ee",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "7ad8aea6-c487-5660-9898-7595f4cd75ab",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "47e26b6e-286e-5049-b259-fed7bf466de2"
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "a7183993-f4ff-5701-b90a-48bac521dfe5",
+            "itemCode": "4.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "3aa8b13b-9dd1-5a73-9801-77e7fe7edb12",
+            "itemCode": "4.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Air handling unit service",
+      "description": "Regular service with filters, belt, drain and temperatures. Adapt the expected values to your unit.",
+      "labels": {
+        "sectionPrepare": "Preparation",
+        "runs": "Does the unit run when it is switched on?",
+        "filterPressure": "Pressure loss over the filter before the service",
+        "filterPressureHelp": "Read it while the unit runs, before you switch it off.",
+        "isIsolated": "Is the unit switched off and secured against switching on?",
+        "isIsolatedHelp": "Do not open the unit before the fan stands still.",
+        "isolationReason": "Why not?",
+        "sectionFilters": "Filters",
+        "filterChanged": "Was the filter changed?",
+        "filterReason": "Why was it not changed?",
+        "sectionCheck": "Check",
+        "passed": "In order",
+        "failed": "Not in order",
+        "belt": "Belt and bearings",
+        "drain": "Drain pan clean, water runs off",
+        "dampers": "Dampers move freely",
+        "runsAgain": "Does the unit run again after the service?",
+        "supplyTemperature": "Supply air temperature after the start",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Klima santrali bakımı",
+      "description": "Filtre, kayış, drenaj ve sıcaklıklarla düzenli bakım. Beklenen değerleri kendi cihazınıza göre uyarlayın.",
+      "labels": {
+        "sectionPrepare": "Hazırlık",
+        "runs": "Cihaz açıldığında çalışıyor mu?",
+        "filterPressure": "Bakımdan önce filtredeki basınç kaybı",
+        "filterPressureHelp": "Cihazı kapatmadan önce, çalışırken okuyun.",
+        "isIsolated": "Cihaz kapatıldı ve yeniden açılmaya karşı kilitlendi mi?",
+        "isIsolatedHelp": "Fan durmadan cihazı açmayın.",
+        "isolationReason": "Neden değil?",
+        "sectionFilters": "Filtreler",
+        "filterChanged": "Filtre değiştirildi mi?",
+        "filterReason": "Neden değiştirilmedi?",
+        "sectionCheck": "Kontrol",
+        "passed": "Uygun",
+        "failed": "Uygun değil",
+        "belt": "Kayış ve yataklar",
+        "drain": "Drenaj tavası temiz, su akıyor",
+        "dampers": "Damperler rahat hareket ediyor",
+        "runsAgain": "Cihaz bakımdan sonra yeniden çalışıyor mu?",
+        "supplyTemperature": "Çalıştırdıktan sonra üfleme havası sıcaklığı",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Wartung Lüftungsgerät",
+      "description": "Regelmäßige Wartung mit Filtern, Riemen, Ablauf und Temperaturen. Passen Sie die erwarteten Werte an Ihr Gerät an.",
+      "labels": {
+        "sectionPrepare": "Vorbereitung",
+        "runs": "Läuft das Gerät, wenn es eingeschaltet ist?",
+        "filterPressure": "Druckverlust am Filter vor der Wartung",
+        "filterPressureHelp": "Lesen Sie ihn bei laufendem Gerät ab, bevor Sie es ausschalten.",
+        "isIsolated": "Ist das Gerät ausgeschaltet und gegen Einschalten gesichert?",
+        "isIsolatedHelp": "Öffnen Sie das Gerät erst, wenn der Ventilator stillsteht.",
+        "isolationReason": "Warum nicht?",
+        "sectionFilters": "Filter",
+        "filterChanged": "Wurde der Filter gewechselt?",
+        "filterReason": "Warum wurde er nicht gewechselt?",
+        "sectionCheck": "Prüfung",
+        "passed": "In Ordnung",
+        "failed": "Nicht in Ordnung",
+        "belt": "Riemen und Lager",
+        "drain": "Kondensatwanne sauber, Wasser läuft ab",
+        "dampers": "Klappen bewegen sich frei",
+        "runsAgain": "Läuft das Gerät nach der Wartung wieder?",
+        "supplyTemperature": "Zulufttemperatur nach dem Einschalten",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Entretien d’une centrale de traitement d’air",
+      "description": "Entretien régulier : filtres, courroie, évacuation et températures. Adaptez les valeurs attendues à votre appareil.",
+      "labels": {
+        "sectionPrepare": "Préparation",
+        "runs": "L’appareil fonctionne-t-il quand il est allumé ?",
+        "filterPressure": "Perte de charge du filtre avant l’entretien",
+        "filterPressureHelp": "Relevez-la appareil en marche, avant de l’arrêter.",
+        "isIsolated": "L’appareil est-il arrêté et protégé contre la remise en marche ?",
+        "isIsolatedHelp": "N’ouvrez pas l’appareil avant l’arrêt complet du ventilateur.",
+        "isolationReason": "Pourquoi pas ?",
+        "sectionFilters": "Filtres",
+        "filterChanged": "Le filtre a-t-il été remplacé ?",
+        "filterReason": "Pourquoi n’a-t-il pas été remplacé ?",
+        "sectionCheck": "Contrôle",
+        "passed": "Conforme",
+        "failed": "Non conforme",
+        "belt": "Courroie et paliers",
+        "drain": "Bac de condensats propre, l’eau s’écoule",
+        "dampers": "Les volets bougent librement",
+        "runsAgain": "L’appareil fonctionne-t-il à nouveau après l’entretien ?",
+        "supplyTemperature": "Température de soufflage après la mise en marche",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Mantenimiento de unidad de tratamiento de aire",
+      "description": "Mantenimiento periódico con filtros, correa, desagüe y temperaturas. Adapte los valores esperados a su equipo.",
+      "labels": {
+        "sectionPrepare": "Preparación",
+        "runs": "¿Funciona el equipo cuando está encendido?",
+        "filterPressure": "Pérdida de presión en el filtro antes del mantenimiento",
+        "filterPressureHelp": "Léala con el equipo en marcha, antes de apagarlo.",
+        "isIsolated": "¿Está el equipo apagado y bloqueado contra la conexión?",
+        "isIsolatedHelp": "No abra el equipo hasta que el ventilador esté parado.",
+        "isolationReason": "¿Por qué no?",
+        "sectionFilters": "Filtros",
+        "filterChanged": "¿Se ha cambiado el filtro?",
+        "filterReason": "¿Por qué no se ha cambiado?",
+        "sectionCheck": "Comprobación",
+        "passed": "Correcto",
+        "failed": "Incorrecto",
+        "belt": "Correa y rodamientos",
+        "drain": "Bandeja limpia, el agua desagua",
+        "dampers": "Las compuertas se mueven libremente",
+        "runsAgain": "¿Vuelve a funcionar el equipo después del mantenimiento?",
+        "supplyTemperature": "Temperatura del aire de impulsión tras el arranque",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}

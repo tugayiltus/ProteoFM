@@ -1,0 +1,139 @@
+{
+  "subSectors": {
+    "office_building": {
+      "en": "Office building",
+      "tr": "Ofis binası",
+      "de": "Bürogebäude",
+      "fr": "Immeuble de bureaux",
+      "es": "Edificio de oficinas"
+    },
+    "school": {
+      "en": "School",
+      "tr": "Okul",
+      "de": "Schule",
+      "fr": "École",
+      "es": "Colegio"
+    },
+    "hospital": {
+      "en": "Hospital",
+      "tr": "Hastane",
+      "de": "Krankenhaus",
+      "fr": "Hôpital",
+      "es": "Hospital"
+    },
+    "factory": {
+      "en": "Factory",
+      "tr": "Fabrika",
+      "de": "Fabrik",
+      "fr": "Usine",
+      "es": "Fábrica"
+    },
+    "warehouse": {
+      "en": "Warehouse",
+      "tr": "Lojistik deposu",
+      "de": "Lager",
+      "fr": "Entrepôt",
+      "es": "Almacén"
+    },
+    "apartment_building": {
+      "en": "Apartment building",
+      "tr": "Apartman",
+      "de": "Mehrfamilienhaus",
+      "fr": "Immeuble d’habitation",
+      "es": "Edificio de viviendas"
+    },
+    "hotel": {
+      "en": "Hotel",
+      "tr": "Otel",
+      "de": "Hotel",
+      "fr": "Hôtel",
+      "es": "Hotel"
+    },
+    "food_store": {
+      "en": "Food store",
+      "tr": "Gıda mağazası",
+      "de": "Lebensmittelgeschäft",
+      "fr": "Magasin alimentaire",
+      "es": "Tienda de alimentación"
+    },
+    "waste_water_plant": {
+      "en": "Waste water plant",
+      "tr": "Atık su tesisi",
+      "de": "Kläranlage",
+      "fr": "Station d’épuration",
+      "es": "Depuradora"
+    }
+  },
+  "equipmentKinds": {
+    "fire_extinguisher": {
+      "en": "Fire extinguisher",
+      "tr": "Yangın söndürücü",
+      "de": "Feuerlöscher",
+      "fr": "Extincteur",
+      "es": "Extintor"
+    },
+    "emergency_light": {
+      "en": "Emergency light",
+      "tr": "Acil durum armatürü",
+      "de": "Notleuchte",
+      "fr": "Éclairage de secours",
+      "es": "Luz de emergencia"
+    },
+    "air_handling_unit": {
+      "en": "Air handling unit",
+      "tr": "Klima santrali",
+      "de": "Lüftungsgerät",
+      "fr": "Centrale de traitement d’air",
+      "es": "Unidad de tratamiento de aire"
+    },
+    "generator": {
+      "en": "Generator",
+      "tr": "Jeneratör",
+      "de": "Notstromaggregat",
+      "fr": "Groupe électrogène",
+      "es": "Grupo electrógeno"
+    },
+    "lift": {
+      "en": "Lift",
+      "tr": "Asansör",
+      "de": "Aufzug",
+      "fr": "Ascenseur",
+      "es": "Ascensor"
+    },
+    "room": {
+      "en": "Room",
+      "tr": "Oda",
+      "de": "Raum",
+      "fr": "Pièce",
+      "es": "Sala"
+    },
+    "cold_room": {
+      "en": "Cold room",
+      "tr": "Soğuk oda",
+      "de": "Kühlraum",
+      "fr": "Chambre froide",
+      "es": "Cámara frigorífica"
+    },
+    "forklift": {
+      "en": "Forklift",
+      "tr": "Forklift",
+      "de": "Gabelstapler",
+      "fr": "Chariot élévateur",
+      "es": "Carretilla elevadora"
+    },
+    "pump": {
+      "en": "Pump",
+      "tr": "Pompa",
+      "de": "Pumpe",
+      "fr": "Pompe",
+      "es": "Bomba"
+    },
+    "electrical_panel": {
+      "en": "Electrical panel",
+      "tr": "Elektrik panosu",
+      "de": "Schaltschrank",
+      "fr": "Armoire électrique",
+      "es": "Cuadro eléctrico"
+    }
+  }
+}

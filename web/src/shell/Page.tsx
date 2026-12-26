@@ -6,7 +6,13 @@ import { PageHeading } from './PageHeading';
 const CONTENT_WIDTH = 1120;
 
 /** The frame of a page inside the shell. */
-export function Page({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+export function Page({ title, language, actions, children }: {
+  title: string;
+  /** The language of the title when it is not the one of the interface. */
+  language?: string | undefined;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <Layout
       height="fill"
@@ -14,7 +20,7 @@ export function Page({ title, actions, children }: { title: string; actions?: Re
       header={
         <LayoutHeader hasDivider>
           <HStack vAlign="center" wrap="wrap" gap={2}>
-            <StackItem size="fill"><PageHeading title={title} /></StackItem>
+            <StackItem size="fill"><PageHeading title={title} language={language} /></StackItem>
             {actions}
           </HStack>
         </LayoutHeader>

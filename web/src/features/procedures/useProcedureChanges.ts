@@ -32,6 +32,19 @@ export function useNewProcedure() {
   };
 }
 
+/** Copies a ready form into the library. A repeated request makes one copy. */
+export function useCopyReadyForm(code: string) {
+  const orgId = useOrgId();
+  const refresh = useRefreshProcedures();
+  return async (body: Schemas['GalleryCopy']) => {
+    const id = await sendNew(['ready-form', orgId, code, 'copy', body], (headers) => (
+      unwrap(api.POST('/api/v1/orgs/{orgId}/procedure-gallery/{code}/copy', { params: { path: { orgId, code } }, headers, body }))
+    ));
+    await refresh();
+    return id;
+  };
+}
+
 /** The changes of one procedure. Each one counts once, also when it is sent again after a lost connection. */
 export function useProcedureChanges(id: string) {
   const orgId = useOrgId();

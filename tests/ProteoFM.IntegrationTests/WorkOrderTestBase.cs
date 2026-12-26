@@ -16,8 +16,6 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
 
     protected DatabaseFixture Database => database;
 
-    protected virtual IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>();
-
     protected ApiHost Api { get; private set; } = null!;
 
     protected TestOrganization Organization { get; private set; } = null!;
@@ -25,6 +23,9 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
     protected OrganizationClient Admin { get; set; } = null!;
 
     protected Guid WorkType { get; private set; }
+
+    /// <summary>More settings of the server, for a test that needs another service.</summary>
+    protected virtual IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>();
 
     public virtual async ValueTask InitializeAsync()
     {
@@ -116,6 +117,22 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
         var version = (int)(await Organization.ExecuteAsync("SELECT version FROM org.teams WHERE id = $1", team))!;
         var saved = await Admin.PutAsync($"teams/{team}/members", new { version, memberIds = members });
         Assert.Equal(HttpStatusCode.OK, saved.Status);
+    }
+
+    /// <summary>Closes a category to everybody but these teams and the people who ask.</summary>
+    protected async Task<Answer> MakeSensitiveAsync(Guid category, params Guid[] teams)
+    {
+        var place = await Admin.ReadAsync($"request-categories/{category}/placement");
+        return await Admin.PutAsync($"request-categories/{category}/placement", new
+        {
+            version = place.GetProperty("version").GetInt32(),
+            parentId = place.GetProperty("parentId"),
+            position = place.GetProperty("position").GetInt32(),
+            description = place.GetProperty("description"),
+            icon = place.GetProperty("icon"),
+            isSensitive = true,
+            teamIds = teams,
+        });
     }
 
     protected async Task<Answer> AssignAsync(Guid id, Guid? assignee, Guid? team = null)
