@@ -36,6 +36,9 @@ file storage takes every allowed kind of file. The kinds come from outside, so t
 library passes `FileKinds.Storable`, the same list that an upload is held against. A stored version is not held against these
 rules again.
 
+A picture between the questions needs a file that belongs to the procedure. There is no such file yet, so publishing refuses
+every picture for now. A draft can have one. The check belongs to publishing, so that versions with pictures can be read later.
+
 **Conditions.** A condition refers only to fields that come earlier in the order and that belong to the same or an earlier
 part of the work. That alone excludes loops; a loop is still named as such, because the person has to see which fields are
 part of it. There is no "not": a comparison with a missing answer never holds, and its opposite would then hold for a
@@ -45,6 +48,9 @@ question that nobody has answered.
 for each field whether it is visible, whether it is required, and what is wrong with its answer. Only a right answer of a
 visible field counts in later conditions. A hidden field is never required, and its old answer has no effect. The function
 has no way to learn whether a preview or real work calls it.
+
+**Printed forms.** A section can carry the code and the number that it has on a printed form. Both are texts, because such a
+number can be "3.1" or "B". They do not set the order. They are optional, so format 1 stays.
 
 **Storage.** `ProcedureJson` writes one JSON document with a format number. The reader refuses an unknown format, type or
 property, a repeated property and a missing value. A draft can be stored with faults. Only a draft that could not be
@@ -56,16 +62,27 @@ told apart, with the texts and marks that a person searches by, and the one draf
 overwriting. `org.procedure_versions` holds what was published: the title and the description of that moment and the
 definition. The application and its database role can add and read a version, and nothing else. A procedure is archived and
 never deleted. A copy starts as the draft of a new procedure and has no link to its
-source. Whoever manages the lists of the organization writes the library, as with the templates. Whoever plans work reads
+source. A category or a kind of work that is not in use any more stays empty in the copy. Whoever manages the lists of the organization writes the library, as with the templates. Whoever plans work reads
 it, and a procedure without a published version does not exist for them.
 
 **Interface.** The API takes and gives a definition with the types of this module, and refuses unknown properties of them as
 the stored format does. A preview sends its answers with the request. It reads the procedure, calls the evaluation and
-writes nothing.
+writes nothing. The right is checked before the body of a draft or a preview is read.
+
+**Size of a request.** A definition can have a million characters, which are up to three million bytes. So the address that
+saves a draft has its own limit of 3.2 MB, in the gateway and in the API. Every other address keeps the limit of 1 MB.
 
 **Sound.** The storage takes MP3, MP4, Ogg and WAV as files of the work. `SoundKind` finds the kind from the content, and the
-name and the header of the sender do not count. A container with anything but sound in it is refused. The scanner, the limit
-for the size and the delivery as a download are the same as for every other file.
+name of the sender does not count. The sender has to say `audio/…` or `application/ogg`; a sound that is sent as `video/ogg`
+is refused. The scanner, the limit for the size and the delivery as a download are the same as for every other file.
+
+What is checked: an MP3 is a row of frames up to its end, with ID3 and APE tags around them, and only the last frame may be
+cut off. A WAV has only parts from a fixed list. An MP4 has only tracks with sound, and an Ogg only streams with sound.
+
+What is not detected: the sound itself is not decoded, so any bytes can stand inside a frame, a page or a part. A tag can
+hold text or a cover picture. The checksums of Ogg pages and boxes of an MP4 outside its tracks are not looked at. A WAV of a
+program that did not know the length runs to the end of the file, so nothing tells whether something was put behind it.
+Somebody can hide data in a sound in these ways. It is only ever given out as a download with the type of a sound.
 
 **Circles.** `TemplateLinks` finds out whether a failed step can lead back to its own template, over any number of steps.
 

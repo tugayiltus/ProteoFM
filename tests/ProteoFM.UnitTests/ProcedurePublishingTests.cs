@@ -31,6 +31,30 @@ public sealed class ProcedurePublishingTests
         Assert.Equal([new ProcedureFault(ProcedureFaultKind.ContentTypeNotStored, Id(1))], Publish(photo));
     }
 
+    /// <summary>Until a procedure has files of its own, nobody can say whether the file of a picture is there.</summary>
+    [Fact]
+    public void APictureKeepsAProcedureFromBeingPublishedButNotFromBeingRead()
+    {
+        var picture = Picture(1);
+
+        Assert.Equal([new ProcedureFault(ProcedureFaultKind.PictureNotStored, Id(1))], Publish(picture));
+        Assert.Empty(ProcedureCheck.FindFaults(Define(picture)));
+        Assert.Contains("picture", ProcedureSamples.Write(Define(picture)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ADraftShowsTheSameFaultsAsPublishing()
+    {
+        var draft = Define(Text(1) with { Label = "" }, Picture(2), Photo(3) with { ContentTypes = ["image/heic"] });
+
+        ProcedurePublishing.TryPublish(Id(500), 1, draft, Stored, out _, out var published);
+        var shown = ProcedurePublishing.FindFaults(draft, Stored, out var json);
+
+        Assert.Equal(3, shown.Length);
+        Assert.Equal(published.AsEnumerable(), shown);
+        Assert.Equal(ProcedureSamples.Write(draft), json);
+    }
+
     [Fact]
     public void TheKindsComeFromOutside()
     {
