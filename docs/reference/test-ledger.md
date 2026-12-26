@@ -295,6 +295,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | After the end people only read when the operator chose that, and the operator lets an organization go on | `TrialReadOnlyTests.WithReadOnlyNothingChangesUntilTheOperatorLetsItGoOn` | Written |
 | After a read-only end every step that takes something away stays open, and nobody gets a role | `TrialReadOnlyTests.EveryStepThatStaysOpenIsNamedHereAndIsNotRefused`, `TrialReadOnlyTests.AfterTheEndARoleCanGoButNotCome` | Written |
 | After a read-only end the worker makes no work, and later it goes on by its usual rule | `TrialMaintenanceTests.AfterAReadOnlyEndTheWorkerRestsUntilTheOperatorLetsItGoOn` | Written |
+| A sample location with a label stays, and the removal names it | `SampleTests.ASampleLocationWithALabelStays` | Written |
 | A sample gets no maintenance plan and no service level | `TrialMaintenanceTests.ASampleGetsNoMaintenancePlan`, `SampleServiceLevelTests` | Written |
 | An administrator sees how many samples carry recorded time | `SampleTests.TheAnswerCountsTheSamplesWithRecordedTime` | Written |
 | The removal and the worker do not wait for each other in a circle | `SampleServiceLevelTests.TheRemovalTakesTheWorkBeforeItsPeriod` | Written |
