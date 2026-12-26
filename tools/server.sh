@@ -8,6 +8,7 @@
 #   tools/server.sh restart            stop and start without building
 #   tools/server.sh migrator <args>    for example: migrator create-tenant --slug demo ... (asks for the password)
 #   tools/server.sh demo               add two invented organizations to a running installation
+#   tools/server.sh outbound on|off    let mail and identity traffic out, or hold it back (after a restore it is off)
 #   tools/server.sh certificate        print the certificate authority of a "localhost" installation
 #   tools/server.sh compose <args>     any other Docker Compose command, such as "compose logs api"
 #
@@ -153,11 +154,41 @@ up() {
   fi
   # The scanner loads its signatures for a minute or more.
   compose up --detach --wait --wait-timeout 300
+  create_bucket
+  echo "ProteoFM is ready: https://$(setting PROTEOFM_DOMAIN):$(setting PROTEOFM_HTTPS_PORT)"
+}
+
+create_bucket() {
   if ! echo "s3.bucket.list" | compose exec -T storage weed shell -master 127.0.0.1:9333 2> /dev/null \
     | grep -q "^ *${bucket}[[:space:]]"; then
     echo "s3.bucket.create -name $bucket" | compose exec -T storage weed shell -master 127.0.0.1:9333 > /dev/null
   fi
-  echo "ProteoFM is ready: https://$(setting PROTEOFM_DOMAIN):$(setting PROTEOFM_HTTPS_PORT)"
+}
+
+# An installation that was restored from a backup starts with Outbound__Paused=true (ADR-0033). Its waiting mail may
+# have been sent by the original since, so it goes to the dead letters: "migrator dead-letters --all" lists it, and
+# "migrator retry-dead-letters --all" sends it. With --send-waiting it is sent at once.
+outbound() {
+  local paused
+  case "$*" in
+    off) paused=true ;;
+    on | "on --send-waiting") paused=false ;;
+    *)
+      echo "Usage: tools/server.sh outbound off | on [--send-waiting]" >&2
+      return 2
+      ;;
+  esac
+  compose stop worker
+  if [[ "$*" == on && "$(setting Outbound__Paused)" == true ]]; then
+    compose run --rm --no-TTY migrate set-aside-mail --all
+  fi
+  pause_outbound "$paused"
+  compose up --detach --wait --wait-timeout 300 api worker
+}
+
+pause_outbound() { # true|false
+  (umask 077 && { awk '!/^Outbound__Paused=/' "$settings"; echo "Outbound__Paused=$1"; } > "$settings.new")
+  mv "$settings.new" "$settings"
 }
 
 demo() {
@@ -201,10 +232,18 @@ case "$command" in
     fi
     ;;
   demo) demo ;;
+  outbound) outbound "$@" ;;
+  prepare-restore)
+    # Used by tools/restore.sh: an empty database and an empty storage, and nothing that could send or serve.
+    check_collisions
+    pause_outbound true
+    compose up --detach --wait --wait-timeout 300 database storage
+    create_bucket
+    ;;
   certificate) compose exec -T gateway cat /data/caddy/pki/authorities/local/root.crt ;;
   compose) compose "$@" ;;
   *)
-    sed -n '2,14s/^# \{0,1\}//p' "$0" >&2
+    sed -n '2,15s/^# \{0,1\}//p' "$0" >&2
     exit 2
     ;;
 esac
