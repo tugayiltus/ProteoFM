@@ -1934,7 +1934,6 @@
     "fullFields": "Ein Formular hat Platz für {{count}} Felder.",
     "chooseField": "Wählen Sie ein Feld, um es zu bearbeiten",
     "noFields": "Dieser Abschnitt hat noch keine Felder",
-    "noPictures": "Bilder können noch nicht veröffentlicht werden. Entfernen Sie dieses Feld, bevor Sie veröffentlichen.",
     "itemCodeHelp": "Die Nummer der Frage, wie auf einem gedruckten Formular.",
     "type": {
       "text": "Text",
@@ -1975,7 +1974,14 @@
       "files": "Erlaubte Dateien",
       "more": "Weitere Angaben",
       "code": "Code des Abschnitts",
-      "number": "Nummer des Abschnitts"
+      "number": "Nummer des Abschnitts",
+      "picture": "Bild",
+      "note": "Hinweis",
+      "webAddress": "Webadresse",
+      "document": "Dokument",
+      "video": "Video",
+      "responsible": "Verantwortlich",
+      "asset": "Anlage"
     },
     "precision": "Nachkommastellen",
     "minimum": "Kleinster Wert",
@@ -2127,6 +2133,38 @@
       "asked": "Eine Bedingung dieser Felder fragt danach: {{names}}. Sie müssen diese Bedingung ändern, bevor Sie den Entwurf veröffentlichen können."
     },
     "removedField": "Entferntes Feld",
-    "removedSection": "Entfernter Abschnitt"
+    "removedSection": "Entfernter Abschnitt",
+    "contents": {
+      "title": "Inhalte des Schritts",
+      "noteHelp": "Steht unter der Frage, zum Beispiel eine Warnung.",
+      "addressHelp": "Beginnt mit https://. Buchstaben, die in einer Adresse nicht stehen können, werden in ihrer technischen Form geschrieben, wie Sie sie danach hier sehen.",
+      "pictureHelp": "Die Bezeichnung dieses Felds wird auch Menschen vorgelesen, die das Bild nicht sehen. Schreiben Sie deshalb, was es zeigt.",
+      "noFile": "Keine Datei",
+      "lostFile": "Die Datei ist nicht mehr vorhanden",
+      "noMatch": "Es gibt noch keine passende Datei. Laden Sie unten unter „Dateien des Verfahrens“ eine hoch.",
+      "somebody": "Eine bestimmte Person",
+      "person": "Verantwortliche Person",
+      "unknownPerson": "Eine Person, deren Name hier nicht angezeigt werden kann",
+      "noAsset": "Keine Anlage",
+      "unknownAsset": "Eine Anlage, deren Name hier nicht angezeigt werden kann",
+      "leaves": "Öffnet eine andere Website außerhalb dieser Anwendung.",
+      "loadVideo": "Video {{name}} laden ({{size}})",
+      "videoLoading": "Das Video wird geladen",
+      "videoHelp": "Das Video startet ohne Ton. Sie können den Ton im Player einschalten.",
+      "videoBroken": "Dieser Browser kann das Video nicht abspielen."
+    },
+    "attachments": {
+      "title": "Dateien des Verfahrens",
+      "help": "Bilder, Dokumente und Videos für die Schritte. Laden Sie sie hier hoch und wählen Sie sie dann in einem Feld aus.",
+      "choose": "Bild, Dokument oder Video",
+      "uploadHelp": "JPEG, PNG, WebP, PDF oder MP4, höchstens {{size}}. Orte und andere verborgene Angaben werden aus Bildern entfernt.",
+      "room": "Dateien: {{number}} von höchstens {{most}}. Die Dateien veröffentlichter Fassungen zählen mit.",
+      "full": "Es passen keine weiteren Dateien. Löschen Sie eine, die weder der Entwurf noch eine veröffentlichte Fassung verwendet.",
+      "usedIn": "Verwendet in: {{names}}"
+    },
+    "notKept": {
+      "title": "Diese Änderungen werden in diesem Browser-Tab nicht aufbewahrt",
+      "text": "Der Speicher des Browsers ist voll oder gesperrt. Endet Ihre Sitzung jetzt, gehen die Änderungen verloren. Speichern Sie den Entwurf bald."
+    }
   }
 }

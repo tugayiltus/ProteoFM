@@ -14,6 +14,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { AttachmentsGroup } from './AttachmentsGroup';
 import { ClosedNote, type Closed } from './ClosedNote';
 import { ConflictDialog } from './ConflictDialog';
 import { FaultList } from './FaultList';
@@ -22,8 +23,10 @@ import { SectionList } from './SectionList';
 import { SectionPanel } from './SectionPanel';
 import { StepDialog } from './StepDialog';
 import { changeField, changeSection, type Definition } from './definition';
+import { useProcedureFiles } from './procedureFiles';
 import { previewAddress, procedureAddress, type ProcedureDraft, type ProcedureItem } from './procedures';
 import { useDraftEditor } from './useDraftEditor';
+import { useFreshFaults } from './useFreshFaults';
 
 /** The narrowest column of the editor, in pixels. On a phone the field stands below the list. */
 const COLUMN_WIDTH = 320;
@@ -59,6 +62,8 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
   const navigate = useNavigate();
   const editor = useDraftEditor(procedure.id, draft, restored, name);
   const { definition, saved, change, isUnsaved } = editor;
+  const files = useProcedureFiles(procedure.id);
+  useFreshFaults(files.data, saved.faults, editor.readAgain);
   const [place, setPlace] = useState<Place>({ sectionId: null, fieldId: null, add: null, visit: 0 });
   // Counts the questions, so that publishing can be asked for again after a refusal. Zero means that nobody asks.
   const [publishing, setPublishing] = useState(0);
@@ -84,6 +89,9 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
       <ProblemBanner error={editor.error} />
       <Unconfirmed error={editor.error} />
       {editor.isSaved && <Done text={t('procedures.draftSaved')} />}
+      {editor.isNotKept && (
+        <Banner role="status" status="warning" container="card" title={t('procedures.notKept.title')} description={t('procedures.notKept.text')} />
+      )}
       {editor.isReplaced && <Banner role="status" status="warning" container="card" title={t('procedures.draftChanged')} />}
       {publishing > 0 && (
         <StepDialog
@@ -146,6 +154,7 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
             section={section}
             definition={definition}
             faults={saved.faults.filter(({ fieldId }) => fieldId === field.id)}
+            files={files.data}
             visit={place.visit}
             onChange={(next) => change(changeField(definition, next, section.id))}
             onMove={(sectionId) => change(changeField(definition, field, sectionId))}
@@ -158,6 +167,7 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
         )}
         {section && !field && <EmptyState title={t(section.fields.length > 0 ? 'procedures.chooseField' : 'procedures.noFields')} />}
       </Grid>
+      <AttachmentsGroup id={procedure.id} files={files.data} error={files.error} definition={definition} canChange={!closed} />
     </Page>
   );
 }

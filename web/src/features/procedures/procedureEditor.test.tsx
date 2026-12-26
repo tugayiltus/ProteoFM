@@ -10,6 +10,7 @@ import { listOf } from '../../../test/queries';
 import type { components } from '../../api/schema';
 
 type Change = components['schemas']['ProcedureDraftChange'];
+type Field = components['schemas']['ProcedureField'];
 
 const READ = `GET ${PROCEDURES}/${PUMP_ROUND.id}/draft`;
 const DRAFT = `PUT ${PROCEDURES}/${PUMP_ROUND.id}/draft`;
@@ -56,13 +57,14 @@ function heldBack({ library, server }: Pick<Awaited<ReturnType<typeof openEditor
   return () => { letGo(); };
 }
 
-test('a field of every kind can be added, but no picture', async () => {
+test('a field of every kind can be added', async () => {
   const { user, saved } = await openEditor();
   const kind = screen.getByRole('combobox', { name: /^Kind of the new field/ });
   await user.click(kind);
   const names = (await listOf(kind).findAllByRole('option', { hidden: true })).map(({ textContent }) => textContent);
   expect(names).toEqual([
     'Text', 'Number', 'Checkbox', 'Yes or no', 'One option', 'Several options', 'Score', 'Date', 'Photo', 'Signature', 'Sound recording', 'File', 'Place', 'Barcode',
+    'Picture',
   ]);
   await user.click(listOf(kind).getByRole('option', { name: 'One option', hidden: true }));
   await user.click(screen.getByRole('button', { name: 'Add field' }));
@@ -506,6 +508,49 @@ test('each condition and each group has a name, and removing one leaves the othe
 
   await user.click(within(shown.getByRole('group', { name: 'Group 2' })).getAllByRole('button', { name: 'Remove condition' })[1] as HTMLElement);
   expect(within(shown.getByRole('group', { name: 'Group 2' })).getByRole('group', { name: 'Condition 1' })).toHaveFocus();
+});
+
+test('after the last condition the focus stays at the part, although nothing can be added there', async () => {
+  const [checks, closing] = FORM.sections as [typeof FORM.sections[number], typeof FORM.sections[number]];
+  const [leaks, cause, pressure] = checks.fields as [Field, Field, Field];
+  const { user } = await openEditor({ definition: { sections: [{ ...checks, fields: [cause, leaks, pressure] }, closing] } });
+  await openField(user, /^Where does it leak/);
+  const shown = screen.getByRole('group', { name: 'Shown when' });
+  expect(within(shown).queryByRole('button', { name: 'Add condition' })).not.toBeInTheDocument();
+  await user.click(within(shown).getByRole('button', { name: 'Remove condition' }));
+  expect(shown).toHaveFocus();
+});
+
+test('when the part of a condition goes away with its last one, the focus goes to the field', async () => {
+  const [checks, closing] = FORM.sections as [typeof FORM.sections[number], typeof FORM.sections[number]];
+  const [leaks, cause, pressure] = checks.fields as [Field, Field, Field];
+  const both: Field = { ...pressure, isRequired: true, requiredWhen: { type: 'answered', fieldId: LEAKS } };
+  const { user } = await openEditor({ definition: { sections: [{ ...checks, fields: [leaks, cause, both] }, closing] } });
+  await openField(user, /^Pressure/);
+  await user.click(within(screen.getByRole('group', { name: 'Required when' })).getByRole('button', { name: 'Remove condition' }));
+  expect(screen.queryByRole('group', { name: 'Required when' })).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Pressure' })).toHaveFocus();
+});
+
+test('the page says when the browser cannot keep the changes, until it can or the draft is saved', async () => {
+  const { user } = await openEditor();
+  const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('full', 'QuotaExceededError'); });
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const warning = 'These changes are not kept in this browser tab';
+  try {
+    await newTitle(user, 'Other checks');
+    expect(await screen.findByText(warning)).toBeInTheDocument();
+    await save(user);
+    expect(await screen.findByText('The draft is saved.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(warning)).not.toBeInTheDocument());
+    await newTitle(user, 'More checks');
+    expect(await screen.findByText(warning)).toBeInTheDocument();
+  } finally {
+    full.mockRestore();
+    log.mockRestore();
+  }
+  await newTitle(user, 'Kept checks');
+  await waitFor(() => expect(screen.queryByText(warning)).not.toBeInTheDocument());
 });
 
 test('a fault of a field that is gone says so', async () => {

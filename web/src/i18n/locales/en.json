@@ -1934,7 +1934,6 @@
     "fullFields": "A form has room for {{count}} fields.",
     "chooseField": "Choose a field to edit it",
     "noFields": "This section has no fields yet",
-    "noPictures": "Pictures cannot be published yet. Remove this field before you publish.",
     "itemCodeHelp": "The number of the question, as on a printed form.",
     "type": {
       "text": "Text",
@@ -1975,7 +1974,14 @@
       "files": "Allowed files",
       "more": "Other details",
       "code": "Code of the section",
-      "number": "Number of the section"
+      "number": "Number of the section",
+      "picture": "Picture",
+      "note": "Note",
+      "webAddress": "Web address",
+      "document": "Document",
+      "video": "Video",
+      "responsible": "Responsible",
+      "asset": "Asset"
     },
     "precision": "Decimal places",
     "minimum": "Lowest value",
@@ -2127,6 +2133,38 @@
       "asked": "A condition of these fields asks for it: {{names}}. You have to change that condition before you can publish the draft."
     },
     "removedField": "Removed field",
-    "removedSection": "Removed section"
+    "removedSection": "Removed section",
+    "contents": {
+      "title": "Contents of the step",
+      "noteHelp": "Stands below the question, for example a warning.",
+      "addressHelp": "Starts with https://. Letters that an address cannot hold are written in their technical form, as you see it here afterwards.",
+      "pictureHelp": "The label of this field is also read to people who cannot see the picture, so say what it shows.",
+      "noFile": "No file",
+      "lostFile": "The file is no longer there",
+      "noMatch": "There is no fitting file yet. Upload one below under “Files of the procedure”.",
+      "somebody": "A certain person",
+      "person": "Responsible person",
+      "unknownPerson": "A person whose name cannot be shown here",
+      "noAsset": "No asset",
+      "unknownAsset": "An asset whose name cannot be shown here",
+      "leaves": "Opens another website, outside this application.",
+      "loadVideo": "Load the video {{name}} ({{size}})",
+      "videoLoading": "The video is being loaded",
+      "videoHelp": "The video starts without sound. You can turn the sound on in the player.",
+      "videoBroken": "This browser cannot play the video."
+    },
+    "attachments": {
+      "title": "Files of the procedure",
+      "help": "Pictures, documents and videos for the steps. Upload them here, then choose them in a field.",
+      "choose": "Picture, document or video",
+      "uploadHelp": "JPEG, PNG, WebP, PDF or MP4, at most {{size}}. Places and other hidden details are removed from pictures.",
+      "room": "Files: {{number}} of at most {{most}}. The files of published versions count too.",
+      "full": "No more files fit. Delete one that neither the draft nor a published version uses.",
+      "usedIn": "Used in: {{names}}"
+    },
+    "notKept": {
+      "title": "These changes are not kept in this browser tab",
+      "text": "The storage of the browser is full or closed. If your session ends now, the changes are lost. Save the draft soon."
+    }
   }
 }

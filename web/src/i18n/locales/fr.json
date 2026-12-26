@@ -1960,7 +1960,6 @@
     "fullFields": "Un formulaire peut contenir {{count}} champs.",
     "chooseField": "Choisissez un champ pour le modifier",
     "noFields": "Cette section n’a pas encore de champs",
-    "noPictures": "Les images ne peuvent pas encore être publiées. Retirez ce champ avant de publier.",
     "itemCodeHelp": "Le numéro de la question, comme sur un formulaire imprimé.",
     "type": {
       "text": "Texte",
@@ -2001,7 +2000,14 @@
       "files": "Fichiers autorisés",
       "more": "Autres informations",
       "code": "Code de la section",
-      "number": "Numéro de la section"
+      "number": "Numéro de la section",
+      "picture": "Image",
+      "note": "Remarque",
+      "webAddress": "Adresse web",
+      "document": "Document",
+      "video": "Vidéo",
+      "responsible": "Responsable",
+      "asset": "Équipement"
     },
     "precision": "Décimales",
     "minimum": "Valeur minimale",
@@ -2157,6 +2163,38 @@
       "asked": "Une condition de ces champs en dépend : {{names}}. Vous devez modifier cette condition avant de publier le brouillon."
     },
     "removedField": "Champ supprimé",
-    "removedSection": "Section supprimée"
+    "removedSection": "Section supprimée",
+    "contents": {
+      "title": "Contenu de l’étape",
+      "noteHelp": "S’affiche sous la question, par exemple un avertissement.",
+      "addressHelp": "Commence par https://. Les lettres qu’une adresse ne peut pas contenir sont écrites sous leur forme technique, que vous voyez ensuite ici.",
+      "pictureHelp": "Le libellé de ce champ est aussi lu aux personnes qui ne voient pas l’image. Écrivez donc ce qu’elle montre.",
+      "noFile": "Aucun fichier",
+      "lostFile": "Le fichier n’existe plus",
+      "noMatch": "Il n’y a pas encore de fichier adapté. Envoyez-en un plus bas, sous « Fichiers de la procédure ».",
+      "somebody": "Une personne précise",
+      "person": "Personne responsable",
+      "unknownPerson": "Une personne dont le nom ne peut pas être affiché ici",
+      "noAsset": "Aucun équipement",
+      "unknownAsset": "Un équipement dont le nom ne peut pas être affiché ici",
+      "leaves": "Ouvre un autre site web, en dehors de cette application.",
+      "loadVideo": "Charger la vidéo {{name}} ({{size}})",
+      "videoLoading": "La vidéo est en cours de chargement",
+      "videoHelp": "La vidéo démarre sans son. Vous pouvez activer le son dans le lecteur.",
+      "videoBroken": "Ce navigateur ne peut pas lire la vidéo."
+    },
+    "attachments": {
+      "title": "Fichiers de la procédure",
+      "help": "Images, documents et vidéos pour les étapes. Envoyez-les ici, puis choisissez-les dans un champ.",
+      "choose": "Image, document ou vidéo",
+      "uploadHelp": "JPEG, PNG, WebP, PDF ou MP4, {{size}} au maximum. Les lieux et les autres informations cachées sont retirés des images.",
+      "room": "Fichiers : {{number}} sur {{most}} au maximum. Les fichiers des versions publiées comptent aussi.",
+      "full": "Il n’y a plus de place. Supprimez un fichier que ni le brouillon ni une version publiée n’utilise.",
+      "usedIn": "Utilisé dans : {{names}}"
+    },
+    "notKept": {
+      "title": "Ces modifications ne sont pas gardées dans cet onglet du navigateur",
+      "text": "Le stockage du navigateur est plein ou bloqué. Si votre session se termine maintenant, les modifications sont perdues. Enregistrez bientôt le brouillon."
+    }
   }
 }

@@ -56,7 +56,7 @@ export interface ProcedureFilter {
   page: number;
 }
 
-const procedures = (orgId: string) => ['orgs', orgId, 'procedures'] as const;
+export const procedures = (orgId: string) => ['orgs', orgId, 'procedures'] as const;
 const draftKey = (orgId: string, id: string) => [...procedures(orgId), id, 'draft'] as const;
 
 const readDraft = (orgId: string, id: string, signal?: AbortSignal) => (

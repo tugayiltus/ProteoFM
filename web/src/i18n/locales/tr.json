@@ -1934,7 +1934,6 @@
     "fullFields": "Bir formda en çok {{count}} alan olabilir.",
     "chooseField": "Düzenlemek için bir alan seçin",
     "noFields": "Bu bölümde henüz alan yok",
-    "noPictures": "Resimler henüz yayımlanamıyor. Yayımlamadan önce bu alanı kaldırın.",
     "itemCodeHelp": "Basılı formdaki gibi, sorunun numarası.",
     "type": {
       "text": "Metin",
@@ -1975,7 +1974,14 @@
       "files": "İzin verilen dosyalar",
       "more": "Diğer bilgiler",
       "code": "Bölüm kodu",
-      "number": "Bölüm numarası"
+      "number": "Bölüm numarası",
+      "picture": "Resim",
+      "note": "Not",
+      "webAddress": "Web adresi",
+      "document": "Belge",
+      "video": "Video",
+      "responsible": "Sorumlu",
+      "asset": "Varlık"
     },
     "precision": "Ondalık basamak",
     "minimum": "En düşük değer",
@@ -2127,6 +2133,38 @@
       "asked": "Şu alanların bir koşulu bunu kullanıyor: {{names}}. Taslağı yayımlamadan önce bu koşulu değiştirmeniz gerekir."
     },
     "removedField": "Kaldırılmış alan",
-    "removedSection": "Kaldırılmış bölüm"
+    "removedSection": "Kaldırılmış bölüm",
+    "contents": {
+      "title": "Adımın içeriği",
+      "noteHelp": "Sorunun altında görünür, örneğin bir uyarı.",
+      "addressHelp": "https:// ile başlar. Bir adreste yer alamayan harfler teknik biçimleriyle yazılır; sonra burada öyle görünür.",
+      "pictureHelp": "Bu alanın adı, resmi göremeyen kişilere de okunur. Bu yüzden resimde ne olduğunu yazın.",
+      "noFile": "Dosya yok",
+      "lostFile": "Dosya artık yok",
+      "noMatch": "Henüz uygun bir dosya yok. Aşağıda “Prosedürün dosyaları” altında yükleyin.",
+      "somebody": "Belirli bir kişi",
+      "person": "Sorumlu kişi",
+      "unknownPerson": "Adı burada gösterilemeyen bir kişi",
+      "noAsset": "Varlık yok",
+      "unknownAsset": "Adı burada gösterilemeyen bir varlık",
+      "leaves": "Bu uygulamanın dışında, başka bir web sitesi açar.",
+      "loadVideo": "{{name}} videosunu yükle ({{size}})",
+      "videoLoading": "Video yükleniyor",
+      "videoHelp": "Video sessiz başlar. Sesi oynatıcıdan açabilirsiniz.",
+      "videoBroken": "Bu tarayıcı videoyu oynatamıyor."
+    },
+    "attachments": {
+      "title": "Prosedürün dosyaları",
+      "help": "Adımlar için resimler, belgeler ve videolar. Burada yükleyin, sonra bir alanda seçin.",
+      "choose": "Resim, belge veya video",
+      "uploadHelp": "JPEG, PNG, WebP, PDF veya MP4, en çok {{size}}. Konum ve diğer gizli bilgiler resimlerden silinir.",
+      "room": "Dosya: {{number}}, en çok {{most}}. Yayımlanmış sürümlerin dosyaları da sayılır.",
+      "full": "Başka dosya sığmaz. Ne taslağın ne de yayımlanmış bir sürümün kullandığı bir dosyayı silin.",
+      "usedIn": "Kullanıldığı yer: {{names}}"
+    },
+    "notKept": {
+      "title": "Bu değişiklikler bu tarayıcı sekmesinde saklanmıyor",
+      "text": "Tarayıcının depolama alanı dolu veya kapalı. Oturumunuz şimdi sona ererse değişiklikler kaybolur. Taslağı kısa sürede kaydedin."
+    }
   }
 }

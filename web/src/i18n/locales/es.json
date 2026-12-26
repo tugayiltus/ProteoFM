@@ -1960,7 +1960,6 @@
     "fullFields": "Un formulario tiene espacio para {{count}} campos.",
     "chooseField": "Elija un campo para editarlo",
     "noFields": "Esta sección todavía no tiene campos",
-    "noPictures": "Las imágenes todavía no se pueden publicar. Quite este campo antes de publicar.",
     "itemCodeHelp": "El número de la pregunta, como en un formulario impreso.",
     "type": {
       "text": "Texto",
@@ -2001,7 +2000,14 @@
       "files": "Archivos permitidos",
       "more": "Otros datos",
       "code": "Código de la sección",
-      "number": "Número de la sección"
+      "number": "Número de la sección",
+      "picture": "Imagen",
+      "note": "Nota",
+      "webAddress": "Dirección web",
+      "document": "Documento",
+      "video": "Vídeo",
+      "responsible": "Responsable",
+      "asset": "Activo"
     },
     "precision": "Decimales",
     "minimum": "Valor mínimo",
@@ -2157,6 +2163,38 @@
       "asked": "Una condición de estos campos depende de ello: {{names}}. Tiene que cambiar esa condición antes de publicar el borrador."
     },
     "removedField": "Campo quitado",
-    "removedSection": "Sección quitada"
+    "removedSection": "Sección quitada",
+    "contents": {
+      "title": "Contenido del paso",
+      "noteHelp": "Aparece debajo de la pregunta, por ejemplo una advertencia.",
+      "addressHelp": "Empieza por https://. Las letras que una dirección no puede contener se escriben en su forma técnica, que verá después aquí.",
+      "pictureHelp": "El nombre de este campo también se lee a quienes no ven la imagen. Escriba por eso qué muestra.",
+      "noFile": "Ningún archivo",
+      "lostFile": "El archivo ya no existe",
+      "noMatch": "Todavía no hay ningún archivo adecuado. Suba uno más abajo, en «Archivos del procedimiento».",
+      "somebody": "Una persona concreta",
+      "person": "Persona responsable",
+      "unknownPerson": "Una persona cuyo nombre no se puede mostrar aquí",
+      "noAsset": "Ningún activo",
+      "unknownAsset": "Un activo cuyo nombre no se puede mostrar aquí",
+      "leaves": "Abre otro sitio web, fuera de esta aplicación.",
+      "loadVideo": "Cargar el vídeo {{name}} ({{size}})",
+      "videoLoading": "El vídeo se está cargando",
+      "videoHelp": "El vídeo empieza sin sonido. Puede activar el sonido en el reproductor.",
+      "videoBroken": "Este navegador no puede reproducir el vídeo."
+    },
+    "attachments": {
+      "title": "Archivos del procedimiento",
+      "help": "Imágenes, documentos y vídeos para los pasos. Súbalos aquí y elíjalos después en un campo.",
+      "choose": "Imagen, documento o vídeo",
+      "uploadHelp": "JPEG, PNG, WebP, PDF o MP4, como máximo {{size}}. Los lugares y otros datos ocultos se eliminan de las imágenes.",
+      "room": "Archivos: {{number}} de {{most}} como máximo. Los archivos de las versiones publicadas también cuentan.",
+      "full": "No caben más archivos. Elimine uno que no usen ni el borrador ni una versión publicada.",
+      "usedIn": "Se usa en: {{names}}"
+    },
+    "notKept": {
+      "title": "Estos cambios no se guardan en esta pestaña del navegador",
+      "text": "El almacenamiento del navegador está lleno o bloqueado. Si su sesión termina ahora, los cambios se pierden. Guarde pronto el borrador."
+    }
   }
 }
