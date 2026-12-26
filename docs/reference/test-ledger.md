@@ -524,6 +524,7 @@ The state changes to Passed with the first green run.
 | E04-T: one conflict does not stop the others, and its reason stays | `DispatchTests.OneConflictDoesNotStopTheOthers`, `workSchedule.test.tsx`, `workforce.spec.ts` | Written, not run yet |
 | E04-T: a repeat does nothing twice | `DispatchTests.ARepeatChangesNothingTwice` | Written, not run yet |
 | U01, U02: work moves in the calendar, and the filters stay between people and states | `CapacityTests.TheFiltersNameTheTeamTheDepartmentAndThePerson`, `workSchedule.test.tsx` | Written, not run yet |
+| M8: sensitive work shows in no pool and no calendar outside of its teams, only their people get it, and a booking ends when its person may not have the work | `SensitiveScheduleTests` | Written, not run yet |
 | People, shifts, skills and the assignment help of a site are kept on their page | `WorkforceTests`, `workforce.test.tsx` | Written, not run yet |
 
 ## Planned cards
