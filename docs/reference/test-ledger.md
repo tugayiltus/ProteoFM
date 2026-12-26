@@ -126,6 +126,11 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | C2-T: each service reaches only what it calls, and the database and the file storage have no way out | `tools/test-deployment.sh` | Written |
 | C2-T: mail without a trusted encrypted connection is not sent and says why | `MailEncryptionTests` | Written |
 | C2-T: settings of the example stop the start and are named without their value | `InstallationCheckTests`, `MailEncryptionTests`, `tools/test-deployment.sh` | Written |
+| G1-T: one manifest names every address, and routes, screens and all links of client and server agree with it | `routes.test.tsx` | Written |
+| G1-T: old addresses, labels, invitations and bookmarks lead to their page with values, query and the part behind the `#` | `routes.test.tsx`, `tools/test-deployment.sh` | Written |
+| G1-T: a Turkish technical name, a wrong style or a link to an old address fails the check | `tools/naming-scan.test.mjs`, `tools/lint.sh` | Written |
+| G1-T: a text that is fixed in a component fails the check | `lintRules.test.ts`, `tools/lint.sh` | Written |
+| G1-T: older clients of the API keep working | `ContractCompatibilityTests`, `ApiContractTests` | Written |
 
 ## Planned cards
 
@@ -133,7 +138,6 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | --- | --- | --- | --- |
 | K3 (F1) | Field work, closing and SLA | K3-T, U03, U04 | Planned |
 | K4 (F1) | Dashboard and reports | K4-T | Planned |
-| G1 (F1) | English technical contract and route test | G1-T | Planned |
 | G2 (F1) | Interface languages and images | G2-T | Planned |
 | B1 (F1) | CSV import | B1-T | Planned |
 | B2 (F1) | Registration of people and organizations | B2-T | Planned |

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks formatting, types, shell scripts and known package faults. Changes nothing. Needs restored packages and shellcheck.
+# Checks formatting, types, names, shell scripts and known package faults. Changes nothing. Needs restored packages and shellcheck.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -8,6 +8,8 @@ shellcheck tools/*.sh deploy/postgres/*.sh
 # Independent checks: run together, fail if any fails.
 pids=()
 dotnet format ProteoFM.slnx --verify-no-changes --no-restore &
+pids+=("$!")
+node tools/naming-scan.mjs &
 pids+=("$!")
 npm --prefix web run typecheck &
 pids+=("$!")

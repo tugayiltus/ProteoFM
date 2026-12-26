@@ -110,8 +110,8 @@ http://{$PROTEOFM_DOMAIN} {
 	handle {
 		root * /srv
 		encode zstd gzip
-		# The names of these files contain a hash of their content.
-		@hashed path /assets/*
+		# The names of these files contain a hash of their content. An address without a file ending is a page of an asset.
+		@hashed path_regexp ^/assets/.*\.[^/]+$
 		handle @hashed {
 			header Cache-Control "public, max-age=31536000, immutable"
 			file_server
