@@ -27,6 +27,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `bulk.invalid_items` | 422 | Choose 1 to 50 different records. | The list of a bulk action is empty, too long, or names a record twice. |
 | `category.attribute_in_use` | 409 | Assets have a value for this field, so its type and unit cannot change. | Remove the field and add a new one instead. |
 | `category.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
+| `compliance_document.not_ready` | 409 | The document is not ready yet. Try again in a few minutes. | The worker has not put the file into the store. |
+| `compliance_document.nothing_to_repeat` | 409 | The document is already there or still being made. | It can be asked for again an hour after the last request, while there is no file. |
 | `department.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
 | `department.cycle` | 409 | A department cannot be below itself. | The new parent is the department or something below it. |
 | `department.inactive` | 409 | This department or the one above is inactive. Activate it first. | Nothing new can be linked to an inactive department. |

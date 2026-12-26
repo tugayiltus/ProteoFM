@@ -809,6 +809,8 @@
     "asset_code_taken": "Bu kod zaten kullanılıyor.",
     "asset_has_children": "Bu varlığın etkin parçaları var. Önce onları devre dışı bırakın.",
     "asset_inactive": "Bu varlık kullanım dışı. Durumu değiştirilemez.",
+    "compliance_document_not_ready": "Belge henüz hazır değil. Birkaç dakika sonra tekrar deneyin.",
+    "compliance_document_nothing_to_repeat": "Belge zaten var ya da hâlâ hazırlanıyor.",
     "department_code_taken": "Bu kod zaten kullanılıyor.",
     "department_cycle": "Bir departman kendi altına taşınamaz.",
     "department_inactive": "Bu departman veya üstündeki pasif. Önce onu etkinleştirin.",

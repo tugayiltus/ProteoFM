@@ -307,6 +307,13 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | E08-T: a form without its signature does not close as conforming | `InspectionQueueTests.AnUnsignedFormIsNotConforming` | Written, not run yet |
 | E08-T: the same reminder goes once, and a waiting one of a closed finding is dropped | `FindingReminderTests.TheSameReminderGoesOnce`, `FindingReminderTests.AWaitingReminderOfAClosedFindingIsDropped` | Written, not run yet |
 | U31: the responsible person is reminded, and a superior hears of it | `FindingReminderTests.TheResponsiblePersonAndASuperiorHearOfIt` | Written, not run yet |
+| M4-E: one document when the worker repeats | `ComplianceDocumentTests.ARepeatedEventMakesOneDocument` | Written, not run yet |
+| M4-E: reopened work keeps its first document, and the new one names it | `ComplianceDocumentTests.ReopenedWorkKeepsItsFirstDocument` | Written, not run yet |
+| M4-E: a fault of the store does not lose the closing, and the document can be asked for again | `ComplianceDocumentTests.AFaultOfTheStoreDoesNotLoseTheClosing` | Written, not run yet |
+| M4-E: the document calls itself an internal record and no official certificate | `CompliancePdfTests.EveryLanguageSaysThatItIsNoCertificate`, `ComplianceDocumentTests.ClosedMaintenanceWorkGetsOneDocument` | Written, not run yet |
+| M4: a document with a finding shows the open finding and the earlier decisions | `CompliancePdfTests.AnOpenFindingIsShownWithItsHistory`, `ComplianceDocumentTests.TheHandInOfAnInspectionShowsTheOpenFinding` | Written, not run yet |
+| M4: opening a document asks for the rights again | `ComplianceDocumentTests.TheRightsAreAskedForEachTime` | Written, not run yet |
+| E08: the queues can be narrowed to a program and a facility | `FindingProgramTests.AProgramNarrowsTheQueues`, `FindingQueueTests.AFacilityAndAProcedureNarrowAQueue` | Written, not run yet |
 | A template overwrites no value that was entered by hand without a confirmation | `ProcedureBindingTests.ATemplateFillsWorkAndOverwritesNothingWithoutAYes`, `ProcedureBindingTests.AYesCountsOnlyForTheTemplateAndTheWorkThatWereSeen` | Written, not run yet |
 | A confirmation does not cover a procedure version that was published after the comparison | `ProcedureBindingTests.AYesDoesNotCountForAProcedureVersionThatWasNotSeen` | Written, not run yet |
 | Comparing and applying refuse a template with an inactive department alike | `ProcedureBindingTests.ComparingAndApplyingRefuseAnInactiveDepartmentAlike` | Written, not run yet |

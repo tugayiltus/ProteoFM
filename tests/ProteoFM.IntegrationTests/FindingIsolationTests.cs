@@ -33,6 +33,9 @@ public sealed class FindingIsolationTests(DatabaseFixture database) : IAsyncLife
     [InlineData("DELETE FROM org.finding_rules")]
     [InlineData("UPDATE org.work_order_dependencies SET is_required = false")]
     [InlineData("DELETE FROM org.work_order_dependencies")]
+    [InlineData("UPDATE org.compliance_documents SET snapshot = '{}'")]
+    [InlineData("UPDATE org.compliance_documents SET size = 1, stored_at = now()")]
+    [InlineData("DELETE FROM org.compliance_documents")]
     public async Task TheRecordsOfBeforeStay(string sql)
     {
         var refusal = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(database.ApiConnection, sql));
@@ -56,6 +59,21 @@ public sealed class FindingIsolationTests(DatabaseFixture database) : IAsyncLife
     }
 
     [Theory]
+    [InlineData("UPDATE org.compliance_documents SET snapshot = '{}'")]
+    [InlineData("UPDATE org.compliance_documents SET requested_at = now()")]
+    [InlineData("DELETE FROM org.compliance_documents")]
+    public async Task TheWorkerOnlyAddsTheFileToARecord(string sql)
+    {
+        const string Finish = "UPDATE org.compliance_documents SET size = 1, stored_at = now()";
+        var refusal = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(database.WorkerConnection, sql));
+
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refusal.SqlState);
+        Assert.Equal(1, await RunAsync(database.WorkerConnection, Finish));
+        Assert.IsType<DBNull>(
+            await other.ExecuteAsync("SELECT size FROM org.compliance_documents WHERE tenant_id = $1", other.Id));
+    }
+
+    [Theory]
     [InlineData("'InCorrection', NULL, NULL")]
     [InlineData("'AwaitingVerification', now(), NULL")]
     [InlineData("'Closed', now(), now()")]
@@ -71,6 +89,21 @@ public sealed class FindingIsolationTests(DatabaseFixture database) : IAsyncLife
 
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refusal.SqlState);
         Assert.Equal(1, await RunAsync(database.ApiConnection, Copy("'Open', NULL, NULL")));
+    }
+
+    [Fact]
+    public async Task TheApiAddsNoRecordThatClaimsToHaveAFile()
+    {
+        static string Copy(string values) =>
+            "INSERT INTO org.compliance_documents (tenant_id, id, inspection_id, number, previous_id, snapshot, "
+            + "approved_by, approved_at, requested_at, size, stored_at) SELECT tenant_id, gen_random_uuid(), "
+            + $"inspection_id, 2, id, snapshot, approved_by, now(), now(), {values} FROM org.compliance_documents";
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(
+            () => RunAsync(database.ApiConnection, Copy("1, now()")));
+
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refusal.SqlState);
+        Assert.Equal(1, await RunAsync(database.ApiConnection, Copy("NULL, NULL")));
     }
 
     [Theory]

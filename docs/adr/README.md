@@ -47,3 +47,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0042](0042-inspections-keep-their-answers-as-revisions.md) | Inspections keep every answer as a revision, and the server alone decides what is complete | accepted | 2026-12-26 |
 | [0044](0044-rounds-are-made-from-a-program-and-keep-their-own-history.md) | Rounds are made from a program, and what they produced is their history | accepted | 2026-12-26 |
 | [0045](0045-findings-are-owned-corrected-and-verified-by-a-second-person.md) | A finding has an owner, one corrective work and a second person who verifies it | accepted | 2026-12-26 |
+| [0048](0048-each-approval-leaves-a-record-that-the-worker-prints.md) | Each approval leaves a record, and the worker prints it | accepted | 2026-12-26 |

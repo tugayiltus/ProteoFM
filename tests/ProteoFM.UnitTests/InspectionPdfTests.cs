@@ -76,7 +76,7 @@ public sealed class InspectionPdfTests
             .Replace(" ", string.Empty, StringComparison.Ordinal);
     }
 
-    private static InspectionSheet Sheet(InspectionStatus status)
+    internal static InspectionSheet Sheet(InspectionStatus status)
     {
         var isFinal = status == InspectionStatus.HandedIn;
         ImmutableArray<ProcedureField> fields =

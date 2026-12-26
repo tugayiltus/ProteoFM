@@ -192,6 +192,12 @@ public sealed class FindingReader(
                     version => version.Id == inspection.ProcedureVersionId && version.ProcedureId == procedureId)));
         }
 
+        if (filter.ProgramId is { } programId)
+        {
+            var asked = context.InspectionsOfProgram(programId);
+            rows = rows.Where(row => asked.Any(inspection => inspection.Id == row.InspectionId));
+        }
+
         if (filter.Severity is { } severity)
         {
             rows = rows.Where(row => row.Severity == severity);

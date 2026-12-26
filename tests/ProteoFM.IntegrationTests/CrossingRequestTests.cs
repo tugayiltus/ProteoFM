@@ -274,13 +274,15 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
     [InlineData(Role.Planner)]
     [InlineData(Role.Technician)]
     [InlineData(Role.Requester)]
-    public async Task FindingsAndDependentWorkOfAnotherOrganizationDoNotExist(Role role)
+    public async Task FindingsRecordsAndDependentWorkOfAnotherOrganizationDoNotExist(Role role)
     {
         await IsolationSeed.FillAsync(owner);
         var finding = $"findings/{await FirstAsync(owner, "org.findings")}";
         var work = await FirstAsync(owner, "org.work_orders");
         var member = await FirstAsync(owner, "identity.memberships");
         var type = await FirstAsync(owner, "org.work_types");
+        var inspection = await FirstAsync(owner, "org.inspections");
+        var document = $"compliance-documents/{await FirstAsync(owner, "org.compliance_documents")}";
         var before = await StateAsync();
         using var browser = await SignInStrangerAsync(role);
 
@@ -288,6 +290,10 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         {
             Answer[] answers =
             [
+                await client.GetAsync(document),
+                await client.GetAsync($"compliance-documents?inspectionId={inspection}"),
+                await client.GetAsync($"compliance-documents?workOrderId={work}"),
+                await client.PostAsync($"{document}/retry", new { }),
                 await client.GetAsync(finding),
                 await client.GetAsync($"{finding}/history"),
                 await client.PostAsync(
@@ -699,7 +705,8 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
             UNION ALL SELECT f::text FROM org.findings f WHERE tenant_id = $1
             UNION ALL SELECT n::text FROM org.finding_corrections n WHERE tenant_id = $1
             UNION ALL SELECT o::text FROM org.finding_verifications o WHERE tenant_id = $1
-            UNION ALL SELECT x::text FROM org.work_order_dependencies x WHERE tenant_id = $1) state
+            UNION ALL SELECT x::text FROM org.work_order_dependencies x WHERE tenant_id = $1
+            UNION ALL SELECT y::text FROM org.compliance_documents y WHERE tenant_id = $1) state
         """,
         owner.Id);
 

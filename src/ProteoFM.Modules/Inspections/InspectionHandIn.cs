@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
@@ -11,7 +12,8 @@ namespace ProteoFM.Modules.Inspections;
 /// <summary>Takes a filled inspection. The server alone decides whether it is complete.</summary>
 public sealed class InspectionHandIn(
     ProteoDbContext context, InspectionWriter writer, InspectionForms forms, InspectionReader reader,
-    InspectionFindings findings, InspectionRoundClosing closing, EventRecorder events, TimeProvider clock)
+    InspectionFindings findings, InspectionRoundClosing closing, ComplianceRecorder records, EventRecorder events,
+    TimeProvider clock)
 {
     /// <param name="version">The inspection as the person has seen it.</param>
     public Task<InspectionDetails> HandInAsync(
@@ -61,7 +63,8 @@ public sealed class InspectionHandIn(
                         stop => stop.Id == checkpointId && stop.RoundId == round.Id), token);
                 await closing.CloseWhenSettledAsync(round, active.UserId, row.HandedInAt.Value, token);
             }
-        }, cancellationToken);
+        }, cancellationToken, (row, details, grants, token) =>
+            records.RecordAsync(row, details, grants, active.UserId, token));
     }
 
     /// <summary>What still has to be answered, sent or signed.</summary>

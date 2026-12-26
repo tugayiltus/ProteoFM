@@ -52,6 +52,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.phone_codes.subject_id", // A person, or a hash of the address of a guest. It is only compared.
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
+        "org.compliance_documents.approved_by", // History.
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.
@@ -183,6 +184,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY only_samples_go ON org.assets AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (sample_set_id IS NOT NULL);
+        CREATE POLICY new_ones_have_no_file ON org.compliance_documents AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (stored_at IS NULL);
         CREATE POLICY only_samples_go ON org.escalations AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = escalations.tenant_id
                 AND w.id = escalations.work_order_id AND w.sample_set_id IS NOT NULL));

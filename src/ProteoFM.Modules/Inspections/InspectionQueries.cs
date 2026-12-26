@@ -42,4 +42,10 @@ internal static class InspectionQueries
         this ProteoDbContext context, Guid programId, CancellationToken cancellationToken) =>
         context.InspectionProgramCheckpoints.AsNoTracking().Where(row => row.ProgramId == programId)
             .OrderBy(row => row.Position).ToListAsync(cancellationToken);
+
+    /// <summary>The inspections of all rounds of a program.</summary>
+    public static IQueryable<Inspection> InspectionsOfProgram(this ProteoDbContext context, Guid programId) =>
+        context.Inspections.Where(row => context.InspectionRoundCheckpoints.Any(checkpoint =>
+            checkpoint.Id == row.RoundCheckpointId && context.InspectionRounds.Any(
+                round => round.Id == checkpoint.RoundId && round.ProgramId == programId)));
 }

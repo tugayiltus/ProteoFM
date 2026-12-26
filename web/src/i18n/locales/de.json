@@ -809,6 +809,8 @@
     "asset_code_taken": "Dieser Code wird bereits verwendet.",
     "asset_has_children": "Diese Anlage hat aktive Teile. Deaktivieren Sie zuerst diese Teile.",
     "asset_inactive": "Diese Anlage ist außer Betrieb genommen. Ihr Zustand kann nicht geändert werden.",
+    "compliance_document_not_ready": "Das Dokument ist noch nicht fertig. Versuchen Sie es in ein paar Minuten noch einmal.",
+    "compliance_document_nothing_to_repeat": "Das Dokument ist schon da oder wird noch erstellt.",
     "department_code_taken": "Dieser Code wird bereits verwendet.",
     "department_cycle": "Eine Abteilung kann nicht unter sich selbst liegen.",
     "department_inactive": "Diese Abteilung oder die darüber ist inaktiv. Aktivieren Sie sie zuerst.",

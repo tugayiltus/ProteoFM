@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Findings;
@@ -109,6 +110,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<FindingVerification> FindingVerifications => Set<FindingVerification>();
 
     public DbSet<FindingRule> FindingRules => Set<FindingRule>();
+
+    public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
     public DbSet<WorkOrderDependency> WorkOrderDependencies => Set<WorkOrderDependency>();
 
@@ -291,6 +294,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<FindingCorrection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FindingVerification>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FindingRule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);

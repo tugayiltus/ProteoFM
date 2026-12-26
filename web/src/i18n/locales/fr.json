@@ -815,6 +815,8 @@
     "asset_code_taken": "Ce code est déjà utilisé.",
     "asset_has_children": "Cet équipement a des éléments actifs. Désactivez-les d’abord.",
     "asset_inactive": "Cet équipement est hors service. Son état ne peut pas changer.",
+    "compliance_document_not_ready": "Le document n’est pas encore prêt. Réessayez dans quelques minutes.",
+    "compliance_document_nothing_to_repeat": "Le document existe déjà ou est en cours de création.",
     "department_code_taken": "Ce code est déjà utilisé.",
     "department_cycle": "Un département ne peut pas se trouver sous lui-même.",
     "department_inactive": "Ce département ou celui au-dessus est inactif. Activez-le d’abord.",

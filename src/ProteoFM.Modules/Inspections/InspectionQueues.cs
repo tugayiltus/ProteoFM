@@ -17,7 +17,8 @@ public enum InspectionGap
     MissingEvidence,
 }
 
-public sealed record InspectionQueueFilter(Guid? FacilityId = null, Guid? ProcedureId = null);
+/// <param name="ProgramId">Only those of the rounds of this program.</param>
+public sealed record InspectionQueueFilter(Guid? FacilityId = null, Guid? ProcedureId = null, Guid? ProgramId = null);
 
 /// <summary>Finds the open inspections that lack a signature or evidence.</summary>
 public sealed class InspectionQueues(
@@ -47,6 +48,12 @@ public sealed class InspectionQueues(
             {
                 rows = rows.Where(row => context.PublishedProcedures.Any(
                     version => version.Id == row.ProcedureVersionId && version.ProcedureId == procedureId));
+            }
+
+            if (filter.ProgramId is { } programId)
+            {
+                var asked = context.InspectionsOfProgram(programId);
+                rows = rows.Where(row => asked.Any(inspection => inspection.Id == row.Id));
             }
 
             var open = await rows.OrderBy(row => row.Id).Take(MostForms).ToListAsync(token);

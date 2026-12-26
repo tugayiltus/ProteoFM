@@ -333,6 +333,12 @@ internal static class IsolationSeed
         VALUES ($1, 'Never', {{Person}}, now(), 1)
         """,
 
+        $$"""
+        INSERT INTO org.compliance_documents (tenant_id, id, inspection_id, number, snapshot, approved_by, approved_at,
+            requested_at)
+        SELECT $1, gen_random_uuid(), id, 1, '{}', {{Person}}, now(), now() FROM org.inspections WHERE tenant_id = $1
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

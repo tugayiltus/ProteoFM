@@ -34,7 +34,32 @@ public static class InspectionPdf
         var texts = InspectionPdfTexts.In(locale);
         var culture = CultureInfo.GetCultureInfo(locale);
         var heading = sheet.Heading;
-        var zone = TimeZoneInfo.FindSystemTimeZoneById(heading.TimeZone);
+        var item = sheet.Inspection.Item;
+        using var pages = new PdfPages();
+        pages.AddText($"{heading.Organization}{Separator}{texts.Title}", SmallSize, isPale: true);
+        AddContent(pages, sheet, locale);
+
+        var printed = item.Status == InspectionStatus.HandedIn
+            ? $"{texts.Fields.HandedInAt}: {TimeIn(heading.TimeZone, item.HandedInAt, texts, culture)}"
+            : texts.Printed.Replace("{time}", TimeIn(heading.TimeZone, now, texts, culture), StringComparison.Ordinal);
+        var metadata = SKDocumentPdfMetadata.Default with
+        {
+            Title = $"{texts.Title}{Separator}{item.Procedure.Title}",
+            Author = heading.Organization,
+            Creation = (item.HandedInAt ?? now).UtcDateTime,
+        };
+        return pages.Write(metadata, (page, count) => string.Join(
+            Separator, printed,
+            texts.Page.Replace("{page}", page.ToString(culture), StringComparison.Ordinal)
+                .Replace("{pages}", count.ToString(culture), StringComparison.Ordinal)));
+    }
+
+    /// <summary>The name of the procedure and everything below it. The record of a hand-in shows it too.</summary>
+    internal static void AddContent(PdfPages pages, InspectionSheet sheet, string locale)
+    {
+        var texts = InspectionPdfTexts.In(locale);
+        var culture = CultureInfo.GetCultureInfo(locale);
+        var heading = sheet.Heading;
         var inspection = sheet.Inspection;
         var item = inspection.Item;
         var isFinal = item.Status == InspectionStatus.HandedIn;
@@ -42,8 +67,6 @@ public static class InspectionPdf
             .ToDictionary(answer => answer.FieldId, answer => answer.Answer!);
         var visible = inspection.Fields.Where(field => field.IsVisible).Select(field => field.FieldId).ToHashSet();
 
-        using var pages = new PdfPages();
-        pages.AddText($"{heading.Organization}{Separator}{texts.Title}", SmallSize, isPale: true);
         pages.AddText(item.Procedure.Title, TitleSize, isBold: true);
         pages.AddSpace(Gap);
         AddHeading();
@@ -66,20 +89,6 @@ public static class InspectionPdf
                 AddAnswer(field);
             }
         }
-
-        var printed = isFinal
-            ? $"{texts.Fields.HandedInAt}: {Time(item.HandedInAt)}"
-            : texts.Printed.Replace("{time}", Time(now), StringComparison.Ordinal);
-        var metadata = SKDocumentPdfMetadata.Default with
-        {
-            Title = $"{texts.Title}{Separator}{item.Procedure.Title}",
-            Author = heading.Organization,
-            Creation = (item.HandedInAt ?? now).UtcDateTime,
-        };
-        return pages.Write(metadata, (page, count) => string.Join(
-            Separator, printed,
-            texts.Page.Replace("{page}", page.ToString(culture), StringComparison.Ordinal)
-                .Replace("{pages}", count.ToString(culture), StringComparison.Ordinal)));
 
         void AddHeading()
         {
@@ -204,10 +213,13 @@ public static class InspectionPdf
 
         string Number(decimal value) => value.ToString("0.############", culture);
 
-        string? Time(DateTimeOffset? time) => time is { } known
-            ? $"{TimeZoneInfo.ConvertTime(known, zone).ToString(texts.TimeFormat, culture)} ({heading.TimeZone})"
-            : null;
+        string? Time(DateTimeOffset? time) => TimeIn(heading.TimeZone, time, texts, culture);
     }
+
+    private static string? TimeIn(string timeZone, DateTimeOffset? time, InspectionPdfTexts texts, CultureInfo culture) =>
+        time is { } known
+            ? $"{TimeZoneInfo.ConvertTimeBySystemTimeZoneId(known, timeZone).ToString(texts.TimeFormat, culture)} ({timeZone})"
+            : null;
 
     /// <summary>The scan can take the file of a piece that never counted. The row then stands without a name.</summary>
     private static string NameOf(InspectionEvidenceItem piece) => piece.File?.Name ?? piece.Id.ToString();

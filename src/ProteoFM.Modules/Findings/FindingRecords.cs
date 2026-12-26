@@ -37,9 +37,11 @@ public enum FindingListState
 
 /// <param name="Mine">Only those that name the person as responsible.</param>
 /// <param name="ProcedureId">Only those from inspections that ask this procedure, in any version.</param>
+/// <param name="ProgramId">Only those from inspections of the rounds of this program.</param>
 public sealed record FindingFilter(
     bool Mine = false, Guid? FacilityId = null, Guid? InspectionId = null, Guid? WorkOrderId = null,
-    FindingSeverity? Severity = null, FindingListState? State = null, Guid? ProcedureId = null);
+    FindingSeverity? Severity = null, FindingListState? State = null, Guid? ProcedureId = null,
+    Guid? ProgramId = null);
 
 /// <param name="IsOverdue">The due time has passed and the correction is still owed.</param>
 /// <param name="Path">The names from the facility down to the place.</param>

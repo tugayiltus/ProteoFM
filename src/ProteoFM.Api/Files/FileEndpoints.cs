@@ -178,7 +178,7 @@ internal static class FileEndpoints
     /// Always a download, so a file never runs as a page of this address, and never kept by the browser, so every
     /// view asks for the rights again.
     /// </summary>
-    private static FileStreamHttpResult Send(HttpContext http, FileContent file)
+    internal static FileStreamHttpResult Send(HttpContext http, FileContent file)
     {
         http.Response.Headers.CacheControl = "private, no-store";
         http.Response.Headers.XContentTypeOptions = "nosniff";

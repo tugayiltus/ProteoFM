@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
@@ -274,6 +275,8 @@ public static class ModuleServices
             .AddScoped<InspectionQueues>()
             .AddScoped<InspectionFindings>()
             .AddScoped<FindingReader>()
+            .AddScoped<ComplianceRecorder>()
+            .AddScoped<ComplianceDocumentReader>()
             .AddScoped<FindingWriter>()
             .AddScoped<FindingService>()
             .AddScoped<FindingVerifier>()
@@ -347,6 +350,7 @@ public static class ModuleServices
             .AddScoped<ProcedureVersions>()
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
+            .AddScoped<IOutboxConsumer, ComplianceDocumentMaker>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();
     }
 

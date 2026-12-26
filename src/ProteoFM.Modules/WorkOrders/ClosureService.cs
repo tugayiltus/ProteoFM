@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
@@ -16,8 +17,8 @@ public sealed record WorkOrderReturn([property: JsonRequired] int Version, strin
 
 /// <summary>Decides about delivered work. Nobody decides about work in which they had a part.</summary>
 public sealed class ClosureService(
-    WorkOrderService workOrders, WorkOrderReader reader, AssignmentRules rules, EventRecorder events,
-    SlaClock slaClock, Notifier notifier, TimeProvider clock)
+    WorkOrderService workOrders, WorkOrderReader reader, AssignmentRules rules, ComplianceRecorder records,
+    EventRecorder events, SlaClock slaClock, Notifier notifier, TimeProvider clock)
 {
     public Task<WorkOrderDetails> CloseAsync(
         ActiveSession active, Guid id, WorkOrderStep step, WriteKey? key, string location,
@@ -30,7 +31,7 @@ public sealed class ClosureService(
             row.ClosedAt = clock.GetUtcNow();
             Record(row, "work_order.closed", "asset.work_closed", active.UserId);
             return notifier.NotifyAssigneeAsync(row, NotificationKind.Closed, active.UserId, token);
-        }, cancellationToken);
+        }, cancellationToken, (row, grants, token) => records.RecordAsync(row, grants, active.UserId, token));
     }
 
     /// <summary>The work goes on. What was delivered stays, and no timer starts by itself.</summary>
@@ -83,7 +84,8 @@ public sealed class ClosureService(
 
     private Task<WorkOrderDetails> ReviewAsync(
         ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
-        Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken) =>
+        Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken,
+        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null) =>
         workOrders.ChangeAsync(active, id, version, action, key, location, async (row, token) =>
         {
             if (!await reader.MayReviewAsync(row, active.UserId, token))
@@ -92,7 +94,7 @@ public sealed class ClosureService(
             }
 
             await change(row, token);
-        }, cancellationToken);
+        }, cancellationToken, record);
 
     /// <summary>The end of work belongs to the life of the asset too.</summary>
     private void Record(WorkOrder row, string action, string assetAction, Guid userId)

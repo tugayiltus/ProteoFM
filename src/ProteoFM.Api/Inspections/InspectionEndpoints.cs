@@ -48,12 +48,13 @@ internal static class InspectionEndpoints
 
     private static async Task<Ok<Page<InspectionItem>>> ReadQueueAsync(
         InspectionGap queue, HttpContext http, InspectionQueues queues, CancellationToken cancellationToken,
-        Guid? facilityId = null, Guid? procedureId = null, int? page = null, int? pageSize = null)
+        Guid? facilityId = null, Guid? procedureId = null, Guid? programId = null, int? page = null,
+        int? pageSize = null)
     {
         QueryValues.Check(("queue", queue));
         return TypedResults.Ok(await queues.ReadAsync(
-            http.GetSession(), queue, new InspectionQueueFilter(facilityId, procedureId), new PageRequest(page, pageSize),
-            cancellationToken));
+            http.GetSession(), queue, new InspectionQueueFilter(facilityId, procedureId, programId),
+            new PageRequest(page, pageSize), cancellationToken));
     }
 
     private static async Task<Created<InspectionDetails>> CreateAsync(

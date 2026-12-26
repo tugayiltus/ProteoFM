@@ -438,8 +438,15 @@ public sealed class UpgradeTests(DatabaseFixture database)
             VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), true, 'D', 'R',
                 gen_random_uuid(), now())
             """;
+        const string AddDocument =
+            """
+            INSERT INTO org.compliance_documents (tenant_id, id, inspection_id, number, snapshot, approved_by,
+                approved_at, requested_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, '{}', gen_random_uuid(), now(), now())
+            """;
         (string Table, string Add, string Reason)[] cases =
         [
+            ("org.compliance_documents", AddDocument, "records of approvals"),
             ("org.findings", AddFinding, "findings or a rule"),
             ("org.finding_rules", AddRule, "findings or a rule"),
             ("org.work_order_dependencies", AddDependency, "work that belongs to other work"),
