@@ -23,7 +23,7 @@ public sealed class LanguageTests(DatabaseFixture database, MailFixture mail)
     private const string Profile = "/api/v1/profile";
     private const string Choice = $"{Profile}/language";
     private const string Export = "reports/work-orders/export?format=Csv";
-    private const string GermanStatus = "Status";
+    private const string GermanStatus = "Stand";
     private const string TurkishStatus = "Durum";
     private const int Rounds = 8;
 
