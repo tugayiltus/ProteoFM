@@ -48,6 +48,8 @@ const csv = (text: string) => new Response(`\uFEFF${text}\r\n`, { headers: { 'Co
 /** The answers that the page needs before a file is sent, and the list of errors. */
 export const importAnswers = () => ({
   ...Object.fromEntries(Object.entries(TEMPLATE_HEADERS).map(([kind, headers]) => [`GET ${IMPORTS}/templates/${kind}`, () => csv(headers)])),
+  // Everything of the organization is asked for again after an import, so also the preview that is still on the page.
+  [`GET ${IMPORTS}/${READY.id}`]: () => APPLIED,
   [`GET ${IMPORTS}/${BLOCKED.id}/errors`]: () => csv('"row","column","error"'),
 });
 

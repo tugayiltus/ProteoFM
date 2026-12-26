@@ -70,7 +70,7 @@ test('a refused column takes the focus and tells the reason', async ({ page }) =
   await expect(page.getByRole('combobox', { name: 'Label' })).toBeVisible();
   await check(page);
   await expect(page.getByRole('combobox', { name: 'Label' })).toBeFocused();
-  await expect(page.getByText(/This header is not known/)).toBeVisible();
+  await expect(page.getByRole('main').getByText(/This header is not known/)).toBeVisible();
   await expect(page.getByText('No column stands for: Name.')).toBeVisible();
   await expectAccessible(page);
 });

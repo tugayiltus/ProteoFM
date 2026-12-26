@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
+import { File as NodeFile } from 'node:buffer';
 import { screen, waitFor } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { alertText, expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { APPLIED, BLOCKED, BLOCKED_REST, importAnswers, IMPORTS, LOCATIONS_CSV, PREVIEW, READY } from '../../../test/imports';
@@ -22,6 +23,13 @@ const server = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
   ...importAnswers(),
   [PREVIEW]: () => created(READY),
   ...more,
+});
+
+// Vitest cannot send a file of jsdom, so the page gets the file and the form of Node. The form has no name to import.
+beforeEach(async () => {
+  const form = await new Response('', { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).formData();
+  vi.stubGlobal('File', NodeFile);
+  vi.stubGlobal('FormData', form.constructor);
 });
 
 afterEach(() => {
