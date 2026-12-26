@@ -19,11 +19,13 @@ public sealed class InvitationAddress(
     ProteoDbContext context, ITenantSession session, UserManager<User> users, EventRecorder events,
     EarlyMailLimit earlyMail, TimeProvider clock)
 {
+    // An address that got no mail. It is not in the early limit, but it counts here like one that got a mail.
+    private const string AddressHeld = "invitation.address_held";
     private const int MostPerDay = 5;
 
     /// <summary>
     /// The answer does not tell whether the address is invited already or whether a new organization has used up its
-    /// messages, because the caller is a stranger.
+    /// messages, because the caller is a stranger. Each address counts as a try, whether it gets a mail or not.
     /// </summary>
     public async Task GiveAsync(InvitationReceiver input, CancellationToken cancellationToken)
     {
@@ -49,11 +51,17 @@ public sealed class InvitationAddress(
                 row => row.Id == found.Id && row.PhoneCodeHash == hash && row.Status == InvitationStatus.Pending
                     && row.ExpiresAt > now, token) ?? throw InvitationAcceptance.Invalid();
             await RequireRoomAsync(invitation.Id, now, token);
-            if (await context.Invitations.AnyAsync(
-                    row => row.NormalizedEmail == normalized && row.Status == InvitationStatus.Pending
-                        && row.Id != invitation.Id, token)
-                || !await earlyMail.HasRoomAsync(1, token))
+
+            // Both questions are always asked, so that the time of the answer does not tell which one was decisive.
+            var isInvited = await context.Invitations.AnyAsync(
+                row => row.NormalizedEmail == normalized && row.Status == InvitationStatus.Pending
+                    && row.Id != invitation.Id, token);
+            var hasRoom = await earlyMail.HasRoomAsync(1, token);
+            if (isInvited || !hasRoom)
             {
+                // Without this row, somebody with one code could try addresses without a limit.
+                events.Audit(AddressHeld, "invitation", invitation.Id, actorUserId: null);
+                await context.SaveChangesAsync(token);
                 return false;
             }
 
@@ -74,8 +82,8 @@ public sealed class InvitationAddress(
     {
         var start = now - SmsLimit.Window;
         var given = await context.AuditEvents
-            .Where(row => row.Action == EarlyMailLimit.AddressGiven && row.SubjectId == invitationId
-                && row.OccurredAt > start)
+            .Where(row => (row.Action == EarlyMailLimit.AddressGiven || row.Action == AddressHeld)
+                && row.SubjectId == invitationId && row.OccurredAt > start)
             .Select(row => row.OccurredAt).ToListAsync(cancellationToken);
         if (given.Exists(time => time > now - SmsLimit.Interval))
         {

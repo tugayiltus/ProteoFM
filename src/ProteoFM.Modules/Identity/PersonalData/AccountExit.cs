@@ -109,8 +109,8 @@ public sealed class AccountExit(
     }
 
     /// <summary>
-    /// Takes the name, the address and the phone number out of the requests to join the current organization. Where the person never
-    /// became a member, nobody would decide about these copies later.
+    /// Takes the name, the address and the phone number out of the requests to join the current organization.
+    /// Where the person never became a member, nobody would decide about these copies later.
     /// </summary>
     private async Task WithdrawJoinRequestsAsync(Guid userId, CancellationToken cancellationToken)
     {

@@ -27,7 +27,8 @@ send messages to strangers, and a number is personal data. Accounts, sign-in and
   organization. Messages also count for the early limit of ADR-0029. A guest sees only the limits of the own requests.
 - **An invitation by phone has two steps.** The code of the text message only lets the person name an email address.
   The known invitation by email then goes there, and accepting it is unchanged. So an account always has a proven
-  address, and there is one way into an organization. The number is not copied into the new account: a mistyped address
+  address, and there is one way into an organization. An address that is invited already gets no second mail. The
+  answer is the same, and it counts as one of the 5 tries of the day, so nobody can search for invited addresses. The number is not copied into the new account: a mistyped address
   would otherwise carry the number of one person into the account of another.
 - **Join links get a number, not a second way.** A guest who has proven an address may also confirm a number. The
   administrator sees it with the request. The request is still all that a link gives (ADR-0029).

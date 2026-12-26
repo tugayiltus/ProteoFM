@@ -15,7 +15,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
 {
     private const string Phone = "/api/v1/profile/phone";
     private const string Confirm = "/api/v1/profile/phone/confirm";
-    private const string Password = "another-long-pass-phrase";
     private const string Events = "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND type = $2";
     private const string Members = "SELECT count(*) FROM identity.memberships WHERE tenant_id = $1";
     private static readonly (HttpStatusCode, string?) Wrong = (HttpStatusCode.BadRequest, "phone.code_invalid");
@@ -190,6 +189,80 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     }
 
     [Fact]
+    public async Task AnAddressThatGetsNoMailCountsAsATry()
+    {
+        await StartWorkerAsync();
+        var phone = CreatePhone();
+        var taken = $"taken@{organization.Slug}.test";
+        await client.PostAsync("invitations", new
+        {
+            email = taken,
+            grants = new[] { new { role = "Requester", facilityId = organization.FacilityId } },
+        });
+        await InviteAsync(phone);
+        var code = await ReadInvitationAsync(phone, 1);
+        using var guest = api.CreateBrowser();
+
+        var answers = new List<Answer>();
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            answers.Add(await GiveAddressAsync(guest, code, taken));
+            Assert.Equal(TooSoon, (await GiveAddressAsync(guest, code, taken)).Refusal);
+            api.Clock.Advance(TimeSpan.FromMinutes(1));
+        }
+
+        var limited = await GiveAddressAsync(guest, code, $"free@{organization.Slug}.test");
+
+        Assert.All(answers, answer => Assert.Equal(HttpStatusCode.NoContent, answer.Status));
+        Assert.Equal(Limited, limited.Refusal);
+        Assert.Equal(5L, await organization.ExecuteAsync(
+            "SELECT count(*) FROM platform.audit_events WHERE tenant_id = $1 AND action = 'invitation.address_held'",
+            organization.Id));
+        Assert.Equal(1L, await organization.ExecuteAsync(Events, organization.Id, "invitation.mail_requested"));
+        await AssertNothingLeakedAsync(phone, code, taken);
+    }
+
+    [Fact]
+    public async Task TheAnswerDoesNotTellWhetherAnAddressIsInvited()
+    {
+        await StartWorkerAsync();
+        var (one, two) = (CreatePhone(), CreatePhone());
+        var taken = $"taken@{organization.Slug}.test";
+        await client.PostAsync("invitations", new
+        {
+            email = taken,
+            grants = new[] { new { role = "Requester", facilityId = organization.FacilityId } },
+        });
+        await InviteAsync(one);
+        await InviteAsync(two);
+        using var guest = api.CreateBrowser();
+
+        var held = await AskAsync(one, taken);
+        var sent = await AskAsync(two, $"free@{organization.Slug}.test");
+
+        Assert.Equal((HttpStatusCode.NoContent, string.Empty), (held[0].Status, held[0].Body));
+        Assert.Equal((HttpStatusCode.Conflict, true), (
+            held[1].Status, held[1].Body.Contains("phone.too_soon", StringComparison.Ordinal)));
+        Assert.Equal(sent, held);
+
+        async Task<(HttpStatusCode Status, string Body, string Headers)[]> AskAsync(string phone, string email)
+        {
+            var code = await ReadInvitationAsync(phone, 1);
+            return [await ReadAnswerAsync(code, email), await ReadAnswerAsync(code, email)];
+        }
+
+        async Task<(HttpStatusCode Status, string Body, string Headers)> ReadAnswerAsync(string code, string email)
+        {
+            using var response = await guest.PostAsync("/api/v1/invitations/address", new { code, email });
+            var body = await response.Content.ReadAsStringAsync(Token);
+
+            // Each request has its own trace. Nothing else may differ.
+            return (response.StatusCode, TraceId.Replace(body, string.Empty),
+                string.Join(' ', response.Headers.Select(header => header.Key).Order()));
+        }
+    }
+
+    [Fact]
     public async Task AWithdrawnInvitationOrLinkGivesNoMembership()
     {
         await StartWorkerAsync();
@@ -211,7 +284,7 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
         var accepted = await AcceptAsync(guest, mailed);
         var named = await GiveAddressAsync(guest, otherCode, $"another@{organization.Slug}.test");
         var asked = await SendAsync(guest, "join/phone-code", new { code = proof, phone });
-        var filed = await SendAsync(guest, "join/request", new { code = proof, displayName = "Guest", password = Password });
+        var filed = await SendAsync(guest, "join/request", new { code = proof, displayName = "Guest", TestOrganization.Password });
 
         Assert.Equal([Closed, Closed], [accepted.Refusal, named.Refusal]);
         var invalid = (HttpStatusCode.BadRequest, "join.invalid");
@@ -250,7 +323,7 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
         await AssertNothingLeakedAsync(phone, code, proof);
 
         Task<Answer> FileAsync(string? phoneCode) => SendAsync(
-            guest, "join/request", new { code = proof, displayName = "Guest", password = Password, phone, phoneCode });
+            guest, "join/request", new { code = proof, displayName = "Guest", TestOrganization.Password, phone, phoneCode });
 
         async Task<object?> CountAccountsAsync() => await organization.ExecuteAsync(
             "SELECT count(*) FROM identity.users WHERE email = $1", email);
@@ -357,10 +430,13 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
         SendAsync(browser, "invitations/address", new { code, email });
 
     private static Task<Answer> AcceptAsync(BrowserClient browser, string code) =>
-        SendAsync(browser, "invitations/accept", new { code, displayName = "New Person", password = Password });
+        SendAsync(browser, "invitations/accept", new { code, displayName = "New Person", TestOrganization.Password });
 
     [GeneratedRegex(@"(?<!\d)\d{6}(?!\d)")]
     private static partial Regex Code { get; }
+
+    [GeneratedRegex("\"traceId\":\"[^\"]*\"")]
+    private static partial Regex TraceId { get; }
 
     private Task<Answer> ChangeAsync(string phone) =>
         OrganizationClient.AnswerAsync(admin.PutAsync(Phone, new { phone }));

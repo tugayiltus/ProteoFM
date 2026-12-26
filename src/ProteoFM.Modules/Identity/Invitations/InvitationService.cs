@@ -90,7 +90,8 @@ public sealed class InvitationService(
         }
 
         await context.RequireActiveFacilitiesAsync(allGrants, cancellationToken);
-        if ((await FindMembersAsync([.. people.Select(person => person.Input.Email).OfType<string>()], cancellationToken)).Count > 0)
+        string[] emails = [.. people.Select(person => person.Input.Email).OfType<string>()];
+        if ((await FindMembersAsync(emails, cancellationToken)).Count > 0)
         {
             throw new RejectedException(RejectionKind.Conflict, "invitation.already_member");
         }
