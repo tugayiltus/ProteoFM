@@ -16,7 +16,6 @@ internal static class GuestEndpoints
 {
     private const string CodeHeader = "X-Guest-Code";
     private const string SendKeyHeader = "X-Guest-Send-Key";
-    private const string AnyType = "application/octet-stream";
 
     /// <summary>A form has bounded answers, so an anonymous sender needs no more than this.</summary>
     private const int LargestRequest = 200_000;
@@ -39,7 +38,7 @@ internal static class GuestEndpoints
         var requests = routes.MapGroup("/guest/requests").AllowAnonymous().AddEndpointFilter(NeverKeepAsync);
         requests.MapPost("/preview", PreviewAsync).WithName("PreviewGuestRequest")
             .RequireRateLimiting(GuestRateLimit.Read).WithMetadata(new RequestSizeLimitAttribute(LargestLookup));
-        requests.MapPost("/photos", AddPhotoAsync).WithName("AddGuestPhoto").Accepts<Stream>(AnyType)
+        requests.MapPost("/photos", AddPhotoAsync).WithName("AddGuestPhoto").Accepts<Stream>(FileEndpoints.EveryType)
             .RequireRateLimiting(GuestRateLimit.Photo);
         requests.MapPost("", CreateAsync).WithName("CreateGuestRequest")
             .RequireRateLimiting(GuestRateLimit.Send).WithMetadata(new RequestSizeLimitAttribute(LargestRequest));
