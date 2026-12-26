@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { CATEGORIES } from '../../../test/categories';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { galleryServer } from '../../../test/gallery';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
 import { CHECKS, FORM, NEW_ROUND, OLD_ROUND, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
@@ -20,6 +21,7 @@ const READER = account({ permissions: [{ permission: 'ManageWorkOrders', facilit
 const library = (more: Record<string, Handler | Reply> = {}, person = WRITER) => new FakeApi({
   'GET /me': person,
   ...procedureServer().routes,
+  ...galleryServer().routes,
   [`GET ${PROCEDURES}`]: () => ({ items: [PUMP_ROUND, OLD_ROUND], total: 2 }),
   [`GET ${ORG}/asset-categories`]: () => ({ items: CATEGORIES, total: CATEGORIES.length }),
   [`GET ${ORG}/work-types`]: () => ({ items: WORK_TYPES, total: WORK_TYPES.length }),

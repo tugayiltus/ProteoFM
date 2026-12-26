@@ -279,7 +279,7 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 
 ## M2, gallery of ready forms
 
-`Written` means that the tests are written and wait for their first green run. The page of the gallery is not built yet.
+`Written` means that the tests are written and wait for their first green run.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -291,6 +291,12 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | A preview stores nothing | `ProcedureGalleryTests.APreviewFollowsTheRulesAndStoresNothing` | Written |
 | A copy is a draft that can be published and names its origin, and a repeated request makes one | `ProcedureGalleryTests.ACopyIsADraftOfTheOrganizationInTheChosenLanguage`, `ProcedureGalleryTests.ARepeatedRequestMakesOneCopy`, `ProcedureGalleryTests.OnlyADirectCopyNamesTheReadyForm` | Written |
 | Whoever reads the library reads the gallery, whoever writes it copies | `ProcedureGalleryTests.WhoeverReadsTheLibraryReadsTheGallery`, `ProcedureGalleryTests.OnlyWhoeverWritesTheLibraryCopies`, `ProcedureGalleryTests.TheRightIsCheckedBeforeTheBodyAndTheForm`, `CrossingRequestTests.NobodyReachesTheGalleryThroughAnotherOrganization` | Written |
+| Search, marks, language and page stand in the address, and the way back shows the same list | `gallery.test.tsx`, `gallery.spec.ts` | Written |
+| The list tells two forms with the same title apart by code, sub sector and description | `gallery.test.tsx` | Written |
+| A form is shown with all its questions and its preview in the chosen language, and nothing is stored | `gallery.test.tsx`, `gallery.spec.ts` | Written |
+| A copy sends the version that was shown, keeps its key for a repeat and leads to the draft | `gallery.test.tsx`, `gallery.spec.ts` | Written |
+| A newer form is shown before a second try, and only whoever writes the library sees the button | `gallery.test.tsx` | Written |
+| The library leads to the ready forms, suggests them for a title and names the origin of a copy | `gallery.test.tsx` | Written |
 
 ## Planned cards
 
