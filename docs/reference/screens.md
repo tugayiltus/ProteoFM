@@ -449,6 +449,7 @@ connection shows.
   the order of the fields.
 - **Web address:** it has to start with `https://`. When the person leaves the input, and before saving, it is written in its plain
   form: `xn--` for international names, percent form for other letters. A text that is no such address stays as typed.
+  An address that is too long is not cut: the input says how long it is and how long it can be.
 - **Tests:** `procedureEditor.test.tsx`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
 
 ## `/procedures/:id/preview`
