@@ -82,6 +82,9 @@ export function move<T extends { id: string }>(items: readonly T[], id: string |
 
 export const replace = <T extends { id: string }>(items: readonly T[], next: T): T[] => items.map((one) => (one.id === next.id ? next : one));
 
+/** The question with its number in the form, as the person reads it. */
+export const labelOf = ({ itemCode, label }: Pick<Field, 'itemCode' | 'label'>) => (itemCode ? `${itemCode} ${label}` : label);
+
 export const allFields = ({ sections }: Definition): Field[] => sections.flatMap(({ fields }) => fields);
 
 export const changeSection = (definition: Definition, next: Section): Definition => ({ ...definition, sections: replace(definition.sections, next) });
