@@ -38,7 +38,7 @@ export function PhoneForm({ id, number, title, definition, onRestart }: Props) {
             <Heading level={4} accessibilityLevel={3}>{t(`procedures.phase.${phase}`)}</Heading>
             {sections.map(({ section, fields }) => (
               <VStack key={section.id} gap={4}>
-                <Text type="label">{section.title}</Text>
+                <Text type="label">{[section.number, section.code, section.title].filter(Boolean).join(' ')}</Text>
                 {fields.map((field) => {
                   const state = states.get(field.id);
                   return state && (

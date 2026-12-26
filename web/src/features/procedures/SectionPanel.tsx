@@ -47,6 +47,17 @@ export function SectionPanel({ section, definition, chosen, faults, visit, onCha
       </Heading>
       <FaultNote faults={faults.filter(({ sectionId, fieldId }) => sectionId === section.id && !fieldId)} />
       <TextInput label={t('procedures.part.title')} value={section.title} onChange={(title) => onChange({ ...section, title })} isRequired />
+      <HStack gap={3} wrap="wrap">
+        {(['number', 'code'] as const).map((part) => (
+          <TextInput
+            key={part}
+            label={t(`procedures.part.${part}`)}
+            description={t('procedures.printedHelp')}
+            value={section[part] ?? ''}
+            onChange={(text) => onChange({ ...section, [part]: text || null })}
+          />
+        ))}
+      </HStack>
       {fields.length > 0 && (
         <List aria-label={t('procedures.fields')} hasDividers reorderable={reorderable}>
           {fields.map((field) => (

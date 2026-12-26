@@ -2,8 +2,8 @@ import type { Definition, Field, Section } from './definition';
 
 /** The parts of a section or a field that the comparison names. Everything else counts as "more". */
 export const PARTS = [
-  'title', 'code', 'number', 'label', 'section', 'order', 'phase', 'itemCode', 'instructions', 'isRequired', 'visibleWhen', 'requiredWhen', 'limits', 'expected', 
-  'options', 'files', 'more',
+  'title', 'code', 'number', 'label', 'section', 'order', 'phase', 'itemCode', 'instructions', 'isRequired', 'visibleWhen', 'requiredWhen', 'limits',
+  'expected', 'options', 'files', 'more',
 ] as const;
 export type Part = (typeof PARTS)[number];
 
