@@ -10,7 +10,7 @@ namespace ProteoFM.Modules.Findings;
 public sealed record FindingRuleItem(AutomaticWork AutomaticWork, int Version);
 
 /// <param name="Version">The version that the person saw.</param>
-public sealed record FindingRuleChange([property: JsonRequired] int Version, AutomaticWork AutomaticWork);
+public sealed record FindingRuleChange([property: JsonRequired] int Version, [property: JsonRequired] AutomaticWork AutomaticWork);
 
 /// <summary>Keeps the rule for automatic corrective work.</summary>
 public sealed class FindingRuleService(

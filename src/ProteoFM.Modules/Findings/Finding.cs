@@ -103,3 +103,33 @@ public sealed class FindingCorrection : ITenantOwned
 
     public required DateTimeOffset CorrectedAt { get; init; }
 }
+
+public enum VerificationOutcome
+{
+    Passed,
+    Failed,
+
+    /// <summary>It had passed, and somebody opened the finding again.</summary>
+    Reopened,
+}
+
+/// <summary>What somebody decided about a correction. Nobody can change it.</summary>
+public sealed class FindingVerification : ITenantOwned
+{
+    public required Guid Id { get; init; }
+
+    public required Guid TenantId { get; init; }
+
+    public required Guid FindingId { get; init; }
+
+    /// <summary>The correction that was looked at.</summary>
+    public required Guid CorrectionId { get; init; }
+
+    public required VerificationOutcome Outcome { get; init; }
+
+    public required string Reason { get; init; }
+
+    public required Guid DecidedBy { get; init; }
+
+    public required DateTimeOffset DecidedAt { get; init; }
+}

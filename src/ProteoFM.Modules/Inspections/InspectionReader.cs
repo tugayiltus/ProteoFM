@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
@@ -168,6 +169,11 @@ public sealed class InspectionReader(
             [.. placed.Select(entry => entry.AssigneeId).OfType<Guid>().Distinct()], cancellationToken))
             .ToDictionary(person => person.Id, person => person.Name);
         var paths = await locations.PathAsync([.. placed.Select(entry => entry.Place).Distinct()], cancellationToken);
+        var inspectionIds = rows.Select(row => row.Id).ToList();
+        var critical = (await context.Findings.AsNoTracking()
+            .Where(finding => finding.Severity == FindingSeverity.Critical
+                && inspectionIds.Any(id => id == finding.InspectionId))
+            .ToListAsync(cancellationToken)).ToLookup(finding => finding.InspectionId!.Value);
         var now = clock.GetUtcNow();
         return
         [
@@ -179,8 +185,22 @@ public sealed class InspectionReader(
                 entry.AssetId is { } assetId ? assets[assetId] : null,
                 entry.AssigneeId is { } assigneeId ? members.GetValueOrDefault(assigneeId) : null,
                 entry.DueAt, zones[entry.Row.FacilityId], entry.Row.StartedAt, entry.Row.HandedInAt,
-                entry.Row.Score, entry.Row.IsNonconforming, entry.Row.Version)),
+                entry.Row.Score, entry.Row.IsNonconforming, IsConforming(entry.Row, critical[entry.Row.Id]),
+                entry.Row.Version)),
         ];
+    }
+
+    /// <summary>
+    /// A critical finding has to be closed, and a critical failure needs such a finding: an inspection from the time before
+    /// there were findings stays as it was handed in.
+    /// </summary>
+    private static bool? IsConforming(Inspection row, IEnumerable<Finding> critical)
+    {
+        var findings = critical.ToList();
+        return row.IsNonconforming is { } failed
+            ? findings.TrueForAll(finding => finding.State == FindingState.Closed)
+                && (!failed || findings.Exists(finding => finding.IsCriticalQuestion))
+            : null;
     }
 
     /// <summary>A form of work is late when its work is.</summary>

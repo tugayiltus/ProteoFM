@@ -17,6 +17,8 @@ internal static class FindingEndpoints
         group.MapPost("/{id:guid}/assign", AssignAsync).WithName("AssignFinding");
         group.MapPost("/{id:guid}/correct", CorrectAsync).WithName("CorrectFinding");
         group.MapPost("/{id:guid}/create-order", CreateOrderAsync).WithName("CreateFindingOrder");
+        group.MapPost("/{id:guid}/verify", VerifyAsync).WithName("VerifyFinding");
+        group.MapPost("/{id:guid}/reopen", ReopenAsync).WithName("ReopenFinding");
         organization.MapGet("/finding-rule", ReadRuleAsync).WithName("GetFindingRule");
         organization.MapPut("/finding-rule", ChangeRuleAsync).WithName("ChangeFindingRule");
     }
@@ -70,6 +72,18 @@ internal static class FindingEndpoints
         Guid id, HttpContext http, FindingService findings, CancellationToken cancellationToken) =>
         TypedResults.Ok(await findings.CreateOrderAsync(
             http.GetSession(), id, WriteKeys.Read(http.Request, $"CreateFindingOrder:{id}", new { }),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<FindingDetails>> VerifyAsync(
+        Guid id, FindingVerdict body, HttpContext http, FindingVerifier verifier, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await verifier.VerifyAsync(
+            http.GetSession(), id, body, WriteKeys.Read(http.Request, $"VerifyFinding:{id}", body),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<FindingDetails>> ReopenAsync(
+        Guid id, FindingReopening body, HttpContext http, FindingVerifier verifier, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await verifier.ReopenAsync(
+            http.GetSession(), id, body, WriteKeys.Read(http.Request, $"ReopenFinding:{id}", body),
             $"{Collection(http)}/{id}", cancellationToken));
 
     private static async Task<Ok<FindingRuleItem>> ReadRuleAsync(

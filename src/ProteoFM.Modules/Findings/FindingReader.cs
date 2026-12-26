@@ -76,7 +76,8 @@ public sealed class FindingReader(
 
     /// <summary>
     /// All findings of the facilities that a person plans for. Elsewhere those that name them, whose corrective work they
-    /// have, or that they wrote down or handed in, and those of the inspections that they see. A rule for a sensitive category belongs here.
+    /// have, or that they wrote down or handed in, and those of the inspections that they see. A rule for a sensitive
+    /// category belongs here.
     /// </summary>
     internal IQueryable<Finding> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
@@ -104,13 +105,36 @@ public sealed class FindingReader(
     internal Task<bool> IsResponsibleAsync(Finding row, Guid userId, CancellationToken cancellationToken) =>
         MembershipsOf(userId).AnyAsync(id => id == row.ResponsibleId, cancellationToken);
 
+    /// <summary>
+    /// Whether somebody had no part in the correction: neither responsible, nor the one who handed it over in any round, nor
+    /// a worker of the corrective work.
+    /// </summary>
+    internal async Task<bool> IsIndependentAsync(Finding row, Guid userId, CancellationToken cancellationToken)
+    {
+        var mine = MembershipsOf(userId);
+        return !await IsResponsibleAsync(row, userId, cancellationToken)
+            && !await context.FindingCorrections.AnyAsync(
+                entry => entry.FindingId == row.Id && entry.CorrectedBy == userId, cancellationToken)
+            && !await context.WorkOrders.AnyAsync(
+                work => work.Id == row.CorrectiveWorkOrderId
+                    && (work.SubmittedBy == userId || mine.Any(id => id == work.AssigneeId)
+                        || context.TimeEntries.Any(entry => entry.WorkOrderId == work.Id && entry.UserId == userId)),
+                cancellationToken);
+    }
+
     internal async Task<FindingDetails> DescribeAsync(
         Finding row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var item = (await ToItemsAsync([row], cancellationToken)).Single();
         var corrections = await context.FindingCorrections.AsNoTracking().Where(entry => entry.FindingId == row.Id)
             .OrderByDescending(entry => entry.CorrectedAt).ThenByDescending(entry => entry.Id).ToListAsync(cancellationToken);
-        Guid[] userIds = [row.CreatedBy, .. corrections.Select(entry => entry.CorrectedBy)];
+        var verifications = await context.FindingVerifications.AsNoTracking().Where(entry => entry.FindingId == row.Id)
+            .OrderByDescending(entry => entry.DecidedAt).ThenByDescending(entry => entry.Id).ToListAsync(cancellationToken);
+        Guid[] userIds =
+        [
+            row.CreatedBy, .. corrections.Select(entry => entry.CorrectedBy),
+            .. verifications.Select(entry => entry.DecidedBy),
+        ];
         var names = await context.MemberProfiles.Where(profile => userIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
@@ -120,8 +144,14 @@ public sealed class FindingReader(
             [.. corrections.Select(entry => new FindingCorrectionItem(
                 entry.Id, entry.RootCause, entry.Correction, entry.Prevention, names.GetValueOrDefault(entry.CorrectedBy),
                 entry.CorrectedAt))],
+            [.. verifications.Select(entry => new FindingVerificationItem(
+                entry.Id, entry.CorrectionId, entry.Outcome, entry.Reason, names.GetValueOrDefault(entry.DecidedBy),
+                entry.DecidedAt))],
             plans && isOwed, plans && isOwed && row.CorrectiveWorkOrderId is null,
-            isOwed && (plans || await IsResponsibleAsync(row, userId, cancellationToken)));
+            isOwed && (plans || await IsResponsibleAsync(row, userId, cancellationToken)),
+            plans && row.State == FindingState.AwaitingVerification
+                && await IsIndependentAsync(row, userId, cancellationToken),
+            plans && row.State == FindingState.Closed);
     }
 
     private static string? NameOf(Dictionary<Guid, string> names, Guid? member) =>
@@ -183,8 +213,8 @@ public sealed class FindingReader(
                 row.FacilityId, [.. paths[row.LocationId ?? row.FacilityId].Select(step => step.Name)],
                 row.AssetId is { } assetId ? assets[assetId] : null, row.InspectionId,
                 row.WorkOrderId is { } workId ? works[workId] : null,
-                row.CorrectiveWorkOrderId is { } orderId ? works[orderId] : null, row.ResponsibleId, NameOf(names, row.ResponsibleId),
-                row.DueAt, zones[row.FacilityId], row.CreatedAt, row.CorrectedAt, row.ClosedAt, row.Version)),
+                row.CorrectiveWorkOrderId is { } orderId ? works[orderId] : null, row.ResponsibleId,
+                NameOf(names, row.ResponsibleId), row.DueAt, zones[row.FacilityId], row.CreatedAt, row.CorrectedAt, row.ClosedAt, row.Version)),
         ];
     }
 

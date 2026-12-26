@@ -25,6 +25,9 @@ internal static class FindingRefusals
     /// <summary>The corrective work is neither delivered nor finished.</summary>
     public static RejectedException OrderOpen() => new(RejectionKind.Conflict, "finding.order_open");
 
+    /// <summary>Whoever corrected it, or is responsible for that, cannot verify it.</summary>
+    public static RejectedException NotIndependent() => new(RejectionKind.Forbidden, "finding.not_independent");
+
     /// <summary>The severity of a critical question cannot be lowered.</summary>
     public static RejectedException CriticalQuestion() => new(RejectionKind.Mismatch, "finding.critical_question");
 }

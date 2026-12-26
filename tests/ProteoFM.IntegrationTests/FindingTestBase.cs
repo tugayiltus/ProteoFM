@@ -103,6 +103,25 @@ public abstract class FindingTestBase(DatabaseFixture database) : InspectionTest
         return work.ValueKind == JsonValueKind.Null ? null : work.GetProperty("id").GetGuid();
     }
 
+    protected async Task<Answer> TryVerifyAsync(OrganizationClient person, Guid id, bool passed = true)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return await person.PostAsync(
+            $"{Findings}/{id}/verify", new { version = await FindingVersionAsync(id), passed, reason = "Looked at it." });
+    }
+
+    protected async Task<Answer> VerifyAsync(OrganizationClient person, Guid id, bool passed = true) =>
+        Done(await TryVerifyAsync(person, id, passed));
+
+    /// <summary>A critical finding whose correction the technician handed over.</summary>
+    protected async Task<(Guid Inspection, Guid Finding)> CorrectedFindingAsync()
+    {
+        var (inspection, id) = await CriticalFindingAsync();
+        await AssignFindingAsync(id, Technician.Member);
+        await CorrectAsync(Technician.Client, id);
+        return (inspection, id);
+    }
+
     protected static Answer Done(Answer answer)
     {
         ArgumentNullException.ThrowIfNull(answer);

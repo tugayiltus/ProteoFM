@@ -75,6 +75,21 @@ internal sealed class FindingCorrectionConfiguration : IEntityTypeConfiguration<
     }
 }
 
+internal sealed class FindingVerificationConfiguration : IEntityTypeConfiguration<FindingVerification>
+{
+    public void Configure(EntityTypeBuilder<FindingVerification> builder)
+    {
+        builder.ToTable("finding_verifications", Schemas.Organization);
+        builder.Property(row => row.Outcome).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.HasIndex(row => new { row.TenantId, row.FindingId, row.CorrectionId, row.Outcome }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<FindingCorrection>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FindingId, row.CorrectionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FindingId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 internal sealed class FindingRuleConfiguration : IEntityTypeConfiguration<FindingRule>
 {
     public void Configure(EntityTypeBuilder<FindingRule> builder)
