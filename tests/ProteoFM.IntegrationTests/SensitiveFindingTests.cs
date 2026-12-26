@@ -188,10 +188,7 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
         var category = await CategoryAsync();
         var origin = await SaveWorkAsync(
             ("categoryId", category), ("assignment", new { assigneeId = Technician.Member }));
-        var rule = await Admin.PutAsync(
-            $"work-orders/{origin}/recurrence",
-            new { version = 0, mode = "Calendar", unit = "Day", every = 1, localMinute = 360, endsOn = (DateOnly?)null });
-        Assert.True(rule.Status == HttpStatusCode.OK, $"recurrence: {rule.Status} {rule.Body}");
+        await SetRuleAsync(origin);
         await ActAsync(Technician.Client, origin, "start");
         if (isOutOfUse)
         {
@@ -208,13 +205,16 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
         await AssignFindingAsync(later, Technician.Member);
         var ofRepeated = OrderOf(Done(await CreateOrderAsync(Admin, later)))!.Value;
         var dependentOfRepeated = await MakeDependentAsync(repeated);
+        await SetRuleAsync(dependentOfRepeated);
+        var repeatedDependent = await RepeatAsync(dependentOfRepeated);
         var deeper = await WriteAtWorkAsync(Admin, dependentOfRepeated, Title);
         await AssignFindingAsync(deeper, Technician.Member);
         var secondLevel = OrderOf(Done(await CreateOrderAsync(Admin, deeper)))!.Value;
         var linked = await CreateWorkAsync(Technician.Member);
         var tie = await LinkAsync(Admin, repeated, linked);
         Assert.True(tie.Status == HttpStatusCode.OK, $"link: {tie.Status} {tie.Body}");
-        Guid[] work = [origin, corrective, dependent, repeated, ofRepeated, dependentOfRepeated, secondLevel];
+        Guid[] work =
+            [origin, corrective, dependent, repeated, ofRepeated, dependentOfRepeated, repeatedDependent, secondLevel];
         string[] all =
         [
             .. work.Select(id => $"work-orders/{id}"),
@@ -255,6 +255,14 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
         var seen = Assert.Single(
             (await Admin.ReadAsync($"work-orders/{other}/dependents")).GetProperty("dependents").EnumerateArray());
         Assert.Equal(JsonValueKind.Null, seen.GetProperty("details").ValueKind);
+    }
+
+    private async Task SetRuleAsync(Guid source)
+    {
+        var rule = await Admin.PutAsync(
+            $"work-orders/{source}/recurrence",
+            new { version = 0, mode = "Calendar", unit = "Day", every = 1, localMinute = 360, endsOn = (DateOnly?)null });
+        Assert.True(rule.Status == HttpStatusCode.OK, $"recurrence: {rule.Status} {rule.Body}");
     }
 
     /// <summary>The next work of the rule, as the worker makes it.</summary>

@@ -168,7 +168,7 @@ address only for whoever may open that work.
 Corrective work and dependent work keep the category of the work they come from, also when it is out of use or not sensitive
 yet. So they are hidden together with it, also when the category becomes sensitive later. Repeated work goes without a
 category that is out of use, as before. It gets that category back at the moment when it becomes sensitive, together with
-the corrective and the dependent work that was made from it, on every level. `org.work_order_dependencies.is_opened` tells
+the corrective, dependent and repeated work that was made from it, on every level. `org.work_order_dependencies.is_opened` tells
 work that was made for the main work from work that was only linked: linked work belongs to somebody else and stays visible
 (`SensitiveFindingTests.WorkMadeEarlierIsHiddenWhenTheCategoryBecomesSensitive`).
 

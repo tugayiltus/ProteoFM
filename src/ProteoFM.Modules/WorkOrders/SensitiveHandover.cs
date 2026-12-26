@@ -50,7 +50,7 @@ public sealed class SensitiveHandover(
 
     /// <summary>
     /// Repeated work goes without a category that is out of use. When that category becomes sensitive, the work gets it back,
-    /// and so does the corrective and the dependent work that was made from it, on every level: they say the same as the
+    /// and so does the corrective, dependent and repeated work that was made from it, on every level: they say the same as the
     /// source, which is hidden from now on. Work that was only linked belongs to somebody else and stays as it is. The caller
     /// holds the category, so nothing new comes in between.
     /// </summary>
@@ -70,6 +70,8 @@ public sealed class SensitiveHandover(
                         SELECT work_order_id AS origin_id, corrective_work_order_id AS made_id FROM org.findings
                         UNION ALL
                         SELECT main_work_order_id, work_order_id FROM org.work_order_dependencies WHERE is_opened
+                        UNION ALL
+                        SELECT recurs_from_id, id FROM org.work_orders WHERE recurs_from_id IS NOT NULL
                     ) step ON step.origin_id = made.id JOIN org.work_orders next ON next.id = step.made_id
                     WHERE next.category_id IS NULL
                 ), held AS (
