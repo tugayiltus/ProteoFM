@@ -15,14 +15,14 @@ import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
 import { onMaintenance } from '../test/maintenance';
-import { MEMBERS } from '../test/members';
+import { LIMITED_MEMBERS, MEMBERS } from '../test/members';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { procedureServer } from '../test/procedures';
-import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
+import { ACTIVITIES, DASHBOARD, OVERVIEW, REPORT } from '../test/reports';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
@@ -54,6 +54,7 @@ export function server(locale = 'en') {
     [`GET ${PROVIDERS}`]: () => [OIDC, LDAP],
     [`GET ${LOCATIONS}/tree`]: () => TREE,
     [`GET /orgs/${NORTH.id}/members`]: () => ({ items: MEMBERS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/work-type-grants`]: () => ({ items: LIMITED_MEMBERS, total: 60 }),
     [`GET /orgs/${NORTH.id}/departments`]: () => ({ items: DEPARTMENTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/teams`]: () => ({ items: TEAMS, total: 60 }),
     [`GET /orgs/${NORTH.id}/asset-categories`]: () => ({ items: CATEGORIES, total: 60 }),
@@ -155,6 +156,7 @@ export function server(locale = 'en') {
   }
   api.on({
     [`GET /orgs/${NORTH.id}/dashboard`]: () => DASHBOARD,
+    [`GET /orgs/${NORTH.id}/dashboard/overview`]: () => OVERVIEW,
     [`GET /orgs/${NORTH.id}/activities`]: () => ({ items: ACTIVITIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/reports/work-orders`]: () => ({ ...REPORT, rows: { ...REPORT.rows, total: 60 } }),
   });
