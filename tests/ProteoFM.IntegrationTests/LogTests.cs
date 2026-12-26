@@ -65,7 +65,7 @@ public sealed class LogTests(DatabaseFixture database) : IDisposable
         await SendAsync("/api/v1/join/phone-code", new { code = Invitation, phone = Phone });
         await SendAsync("/api/v1/join/request", new { code = Invitation, phone = Phone, phoneCode = PhoneCode });
         visitor.SessionKey = browser.SessionKey;
-        await SendAsync($"{root}/invitations", new { phone = Phone, grants = Array.Empty<object>() });
+        await SendAsync($"{root}/invitations", new { email = string.Empty, phone = Phone, grants = Array.Empty<object>() });
         using var numbered = databaseAnswers
             ? await visitor.PutAsync("/api/v1/profile/phone", new { phone = Phone })
             : await visitor.PostWithoutTokenAsync("/api/v1/profile/phone/confirm", new { code = Phone });
@@ -93,7 +93,10 @@ public sealed class LogTests(DatabaseFixture database) : IDisposable
 
         async Task SendAsync(string path, object body)
         {
-            using var response = await visitor.PostAsync(path, body);
+            // With a session the token needs the database, so without one the request goes out on its own.
+            using var response = databaseAnswers || visitor.SessionKey is null
+                ? await visitor.PostAsync(path, body)
+                : await visitor.PostWithoutTokenAsync(path, body);
             Assert.NotEqual(HttpStatusCode.NotFound, response.StatusCode);
         }
     }
