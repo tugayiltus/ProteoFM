@@ -529,7 +529,13 @@ digests() { # What the database holds, without what the restore ends on purpose.
     database "select '$table', count(*), md5(string_agg(entry::text, '|' order by entry::text)) from $table entry"
   done
   database "select 'work', count(*), md5(string_agg(entry::text, '|' order by id)) from org.work_orders entry where facility_id = '$facility'"
-  database "select 'rules', count(*), md5(string_agg(entry::text, '|' order by entry::text)) from pg_policies entry"
+  # One line for each rule, so that a difference names it. PostgreSQL writes a list of texts in another form after it has
+  # read its own dump: (ARRAY['A'::character varying])::text[] becomes ARRAY[('A'::character varying)::text]. Only these
+  # two forms count as the same.
+  database "select 'rule', schemaname, tablename, policyname, regexp_replace(regexp_replace(entry::text,
+      '\\(ARRAY\\[([^]]*)\\]\\)::text\\[\\]', 'ARRAY[\\1]', 'g'),
+      '\\((''[^'']*''::character varying)\\)::text', '\\1', 'g')
+    from pg_policies entry order by schemaname, tablename, policyname"
   database "select 'tables', count(*), md5(string_agg(concat(oid::regclass, relrowsecurity, relforcerowsecurity,
     pg_get_userbyid(relowner)), '|' order by oid::regclass::text)) from pg_class
     where relkind = 'r' and relnamespace::regnamespace::text in ('platform', 'identity', 'org', 'migrations')"
