@@ -63,7 +63,7 @@ const PRIVATE = [
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',
-  '/trial/form', '/trial/table', '/no-such-page',
+  '/trial/evidence', '/trial/form', '/trial/table', '/no-such-page',
 ];
 
 const visitor = () => server().on({ 'GET /me': problem(401, 'auth.required') });

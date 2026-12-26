@@ -2329,5 +2329,91 @@
       "title": "These changes are not kept in this browser tab",
       "text": "The storage of the browser is full or closed. If your session ends now, the changes are lost. Save the draft soon."
     }
+  },
+  "evidence": {
+    "photo": "Photo {{name}}",
+    "unreadable": "This browser cannot show the photo. The original file is unchanged.",
+    "original": "The original photo stays unchanged. The marks are kept beside it.",
+    "tool": "Tool",
+    "tools": {
+      "look": "Select",
+      "arrow": "Arrow",
+      "line": "Line",
+      "text": "Text"
+    },
+    "help": {
+      "look": "Drag a mark to move it, or choose it in the list.",
+      "arrow": "Drag across the photo, or place the arrow in the middle.",
+      "line": "Drag across the photo, or place the line in the middle.",
+      "text": "Write the text. Then tap the photo, or place the text in the middle."
+    },
+    "color": "Color",
+    "colors": {
+      "red": "Red",
+      "yellow": "Yellow",
+      "blue": "Blue",
+      "white": "White"
+    },
+    "words": "Text on the photo",
+    "wordsHelp": "At most {{most}} characters.",
+    "wordsMissing": "Write the text first.",
+    "place": "Place in the middle",
+    "undo": "Undo",
+    "redo": "Redo",
+    "undone": "The last step is undone.",
+    "redone": "The step is done again.",
+    "marks": "Marks on the photo",
+    "none": "There are no marks yet.",
+    "names": {
+      "arrow": "Arrow {{number}}",
+      "line": "Line {{number}}",
+      "text": "Text {{number}}"
+    },
+    "atLine": "{{color}}, from {{from}} to {{to}}",
+    "atText": "{{color}}, {{at}}: {{words}}",
+    "spots": {
+      "topLeft": "top left",
+      "top": "top",
+      "topRight": "top right",
+      "left": "left",
+      "middle": "middle",
+      "right": "right",
+      "bottomLeft": "bottom left",
+      "bottom": "bottom",
+      "bottomRight": "bottom right"
+    },
+    "move": "Move",
+    "delete": "Delete",
+    "actionOn": "{{action}}: {{name}}",
+    "part": "What moves",
+    "parts": {
+      "whole": "Whole mark",
+      "from": "Start",
+      "to": "End"
+    },
+    "directions": {
+      "left": "Left",
+      "right": "Right",
+      "up": "Up",
+      "down": "Down"
+    },
+    "directionsHelp": "Use the arrow keys or these buttons.",
+    "added": "Added: {{name}}",
+    "removed": "Deleted: {{name}}",
+    "movedTo": "{{across}} from the left, {{down}} from the top",
+    "signature": {
+      "title": "Signature",
+      "notQualified": "This is not a qualified electronic signature.",
+      "way": "How to sign",
+      "draw": "Draw",
+      "type": "Type the name",
+      "fieldEmpty": "Signature field, empty",
+      "fieldDrawn": "Signature field with a drawing",
+      "drawHelp": "Sign with a finger, a pen or the mouse. If you cannot draw, type your name.",
+      "tooShort": "This is too short for a signature.",
+      "clear": "Clear",
+      "name": "Full name",
+      "nameHelp": "Your typed name stands for your signature under this declaration."
+    }
   }
 }

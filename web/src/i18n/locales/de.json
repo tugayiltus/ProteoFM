@@ -2329,5 +2329,91 @@
       "title": "Diese Änderungen werden in diesem Browser-Tab nicht aufbewahrt",
       "text": "Der Speicher des Browsers ist voll oder gesperrt. Endet Ihre Sitzung jetzt, gehen die Änderungen verloren. Speichern Sie den Entwurf bald."
     }
+  },
+  "evidence": {
+    "photo": "Foto {{name}}",
+    "unreadable": "Dieser Browser kann das Foto nicht anzeigen. Die Originaldatei ist unverändert.",
+    "original": "Das Originalfoto bleibt unverändert. Die Markierungen werden daneben gespeichert.",
+    "tool": "Werkzeug",
+    "tools": {
+      "look": "Auswählen",
+      "arrow": "Pfeil",
+      "line": "Linie",
+      "text": "Text"
+    },
+    "help": {
+      "look": "Ziehen Sie eine Markierung an ihren neuen Platz oder wählen Sie sie in der Liste.",
+      "arrow": "Ziehen Sie über das Foto oder setzen Sie den Pfeil in die Mitte.",
+      "line": "Ziehen Sie über das Foto oder setzen Sie die Linie in die Mitte.",
+      "text": "Schreiben Sie den Text. Tippen Sie dann auf das Foto oder setzen Sie den Text in die Mitte."
+    },
+    "color": "Farbe",
+    "colors": {
+      "red": "Rot",
+      "yellow": "Gelb",
+      "blue": "Blau",
+      "white": "Weiß"
+    },
+    "words": "Text auf dem Foto",
+    "wordsHelp": "Höchstens {{most}} Zeichen.",
+    "wordsMissing": "Schreiben Sie zuerst den Text.",
+    "place": "In die Mitte setzen",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "undone": "Der letzte Schritt ist rückgängig gemacht.",
+    "redone": "Der Schritt ist wiederholt.",
+    "marks": "Markierungen auf dem Foto",
+    "none": "Es gibt noch keine Markierungen.",
+    "names": {
+      "arrow": "Pfeil {{number}}",
+      "line": "Linie {{number}}",
+      "text": "Text {{number}}"
+    },
+    "atLine": "{{color}}, von {{from}} nach {{to}}",
+    "atText": "{{color}}, {{at}}: {{words}}",
+    "spots": {
+      "topLeft": "oben links",
+      "top": "oben",
+      "topRight": "oben rechts",
+      "left": "links",
+      "middle": "Mitte",
+      "right": "rechts",
+      "bottomLeft": "unten links",
+      "bottom": "unten",
+      "bottomRight": "unten rechts"
+    },
+    "move": "Verschieben",
+    "delete": "Löschen",
+    "actionOn": "{{action}}: {{name}}",
+    "part": "Was sich bewegt",
+    "parts": {
+      "whole": "Ganze Markierung",
+      "from": "Anfang",
+      "to": "Ende"
+    },
+    "directions": {
+      "left": "Nach links",
+      "right": "Nach rechts",
+      "up": "Nach oben",
+      "down": "Nach unten"
+    },
+    "directionsHelp": "Nutzen Sie die Pfeiltasten oder diese Schaltflächen.",
+    "added": "Hinzugefügt: {{name}}",
+    "removed": "Gelöscht: {{name}}",
+    "movedTo": "{{across}} von links, {{down}} von oben",
+    "signature": {
+      "title": "Unterschrift",
+      "notQualified": "Dies ist keine qualifizierte elektronische Signatur.",
+      "way": "Art der Unterschrift",
+      "draw": "Zeichnen",
+      "type": "Namen eingeben",
+      "fieldEmpty": "Unterschriftsfeld, leer",
+      "fieldDrawn": "Unterschriftsfeld mit Zeichnung",
+      "drawHelp": "Unterschreiben Sie mit dem Finger, einem Stift oder der Maus. Wenn Sie nicht zeichnen können, geben Sie Ihren Namen ein.",
+      "tooShort": "Das ist für eine Unterschrift zu kurz.",
+      "clear": "Leeren",
+      "name": "Vollständiger Name",
+      "nameHelp": "Ihr eingegebener Name gilt als Ihre Unterschrift unter dieser Erklärung."
+    }
   }
 }

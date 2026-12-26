@@ -82,6 +82,7 @@ export const routePaths = [
 
 /** Addresses that only the trial build has. */
 export const trialPaths = [
+  '/trial/evidence',
   '/trial/form',
   '/trial/table',
 ] as const;
