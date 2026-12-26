@@ -100,5 +100,6 @@ test('on a phone a repetition is changed and stopped', async ({ page }) => {
   await press(page, page.getByRole('alertdialog').getByRole('button', { name: 'Stop the repetition' }));
   await expect(page.getByText('Stopped', { exact: true })).toBeVisible();
   expect(api.sent(stop)).toEqual([{ version: 4 }]);
-  await expect(page.getByRole('heading', { level: 1, name: PUMP_CHECK.title })).toBeFocused();
+  // The button that stopped it is gone, and the dialog gives the focus to the button beside it.
+  await expect(page.getByRole('button', { name: 'Set a repetition' })).toBeFocused();
 });
