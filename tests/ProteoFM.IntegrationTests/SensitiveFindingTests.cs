@@ -202,19 +202,23 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
         var finding = await WriteAtWorkAsync(Admin, origin, Title);
         await AssignFindingAsync(finding, Technician.Member);
         var corrective = OrderOf(Done(await CreateOrderAsync(Admin, finding)))!.Value;
-        var opened = await OpenDependentAsync(
-            origin, new { teamId = (Guid?)null, assigneeId = Technician.Member }, "The lock of the safe is broken.");
-        Assert.True(opened.Status == HttpStatusCode.Created, $"dependent: {opened.Status} {opened.Body}");
-        var dependent = Assert.Single(opened.Body.GetProperty("dependents").EnumerateArray()).GetProperty("details")
-            .GetProperty("workOrderId").GetGuid();
-        // What was found during the repeated work was made while that had no category.
+        var dependent = await MakeDependentAsync(origin);
+        // What came from the repeated work was made while that had no category, on every level.
         var later = await WriteAtWorkAsync(Admin, repeated, Title);
         await AssignFindingAsync(later, Technician.Member);
         var ofRepeated = OrderOf(Done(await CreateOrderAsync(Admin, later)))!.Value;
+        var dependentOfRepeated = await MakeDependentAsync(repeated);
+        var deeper = await WriteAtWorkAsync(Admin, dependentOfRepeated, Title);
+        await AssignFindingAsync(deeper, Technician.Member);
+        var secondLevel = OrderOf(Done(await CreateOrderAsync(Admin, deeper)))!.Value;
+        var linked = await CreateWorkAsync(Technician.Member);
+        var tie = await LinkAsync(Admin, repeated, linked);
+        Assert.True(tie.Status == HttpStatusCode.OK, $"link: {tie.Status} {tie.Body}");
+        Guid[] work = [origin, corrective, dependent, repeated, ofRepeated, dependentOfRepeated, secondLevel];
         string[] all =
         [
-            .. new[] { origin, corrective, dependent, repeated, ofRepeated }.Select(id => $"work-orders/{id}"),
-            $"{Findings}/{finding}", $"{Findings}/{later}",
+            .. work.Select(id => $"work-orders/{id}"),
+            .. new[] { finding, later, deeper }.Select(id => $"{Findings}/{id}"),
         ];
         foreach (var address in all)
         {
@@ -229,6 +233,10 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
             Assert.Equal(NotFound, (await Admin.GetAsync(address)).Refusal);
             Assert.Equal(HttpStatusCode.OK, (await handler.Client.GetAsync(address)).Status);
         }
+
+        // Work that was there before and was only linked belongs to somebody else.
+        Assert.Equal(HttpStatusCode.OK, (await Planner.Client.GetAsync($"work-orders/{linked}")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await Admin.GetAsync($"work-orders/{linked}")).Status);
     }
 
     [Fact]
@@ -287,6 +295,15 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
             reason = "Needs a locksmith.",
             isRequired = true,
         });
+
+    private async Task<Guid> MakeDependentAsync(Guid main)
+    {
+        var opened = await OpenDependentAsync(
+            main, new { teamId = (Guid?)null, assigneeId = Technician.Member }, "The lock of the safe is broken.");
+        Assert.True(opened.Status == HttpStatusCode.Created, $"dependent: {opened.Status} {opened.Body}");
+        return Assert.Single(opened.Body.GetProperty("dependents").EnumerateArray()).GetProperty("details")
+            .GetProperty("workOrderId").GetGuid();
+    }
 
     private async Task<Answer> LinkAsync(OrganizationClient person, Guid main, Guid other) => await person.PostAsync(
         $"work-orders/{main}/dependents/link",

@@ -332,6 +332,7 @@
   "org.finding_rules": "Which findings of an inspection get corrective work at once. Without a row there is none.",
   "org.finding_rules.changed_by": "The person in whose name the rule makes the work.",
   "org.work_order_dependencies": "Work for another team that belongs to a main work. The key is the dependent work, so it has one main work and its costs count once.",
+  "org.work_order_dependencies.is_opened": "The dependent work was made for the main work. False when it was there before and was only linked.",
   "org.work_order_dependencies.is_required": "The main work cannot be delivered before this work is finished.",
   "org.compliance_documents": "The record of one approved closing of maintenance work, or of one hand-in of an inspection. The worker makes the file from it.",
   "org.compliance_documents.number": "Counts the approvals of the same work or inspection from 1.",

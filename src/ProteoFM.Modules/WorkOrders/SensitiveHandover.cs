@@ -50,8 +50,9 @@ public sealed class SensitiveHandover(
 
     /// <summary>
     /// Repeated work goes without a category that is out of use. When that category becomes sensitive, the work gets it back,
-    /// and so does the corrective work of its findings: they say the same as the source, which is hidden from now on. The
-    /// caller holds the category, so nothing new comes in between.
+    /// and so does the corrective and the dependent work that was made from it, on every level: they say the same as the
+    /// source, which is hidden from now on. Work that was only linked belongs to somebody else and stays as it is. The caller
+    /// holds the category, so nothing new comes in between.
     /// </summary>
     internal async Task RestoreAsync(Guid categoryId, CancellationToken cancellationToken)
     {
@@ -60,13 +61,19 @@ public sealed class SensitiveHandover(
             // Whoever holds one of them may already wait for the category, so do not wait here.
             await context.Database.ExecuteSqlAsync(
                 $"""
-                WITH copies AS (
+                WITH RECURSIVE made AS (
                     SELECT copy.id FROM org.work_orders copy JOIN org.work_orders source ON source.id = copy.recurs_from_id
                     WHERE source.category_id = {categoryId} AND copy.category_id IS NULL
+                    UNION
+                    SELECT next.id
+                    FROM made JOIN (
+                        SELECT work_order_id AS origin_id, corrective_work_order_id AS made_id FROM org.findings
+                        UNION ALL
+                        SELECT main_work_order_id, work_order_id FROM org.work_order_dependencies WHERE is_opened
+                    ) step ON step.origin_id = made.id JOIN org.work_orders next ON next.id = step.made_id
+                    WHERE next.category_id IS NULL
                 ), held AS (
-                    SELECT id FROM org.work_orders
-                    WHERE category_id IS NULL AND (id IN (SELECT id FROM copies) OR id IN (
-                        SELECT corrective_work_order_id FROM org.findings WHERE work_order_id IN (SELECT id FROM copies)))
+                    SELECT id FROM org.work_orders WHERE category_id IS NULL AND id IN (SELECT id FROM made)
                     ORDER BY id FOR NO KEY UPDATE NOWAIT
                 )
                 UPDATE org.work_orders SET category_id = {categoryId}, version = version + 1

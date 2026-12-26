@@ -142,7 +142,7 @@ public sealed class DependentWork(
                     assignment.TeamId, assignment.DepartmentId, RecursFromId: null, active.UserId, KeepsCategory: true),
                 new WorkPlace(main.FacilityId, place), token);
             events.Audit("work_order.created", WorkOrder.Subject, made.Id, active.UserId, assignment);
-            Link(main, made.Id, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
+            Link(main, made.Id, isOpened: true, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
             idempotency.Complete(key, $"{collection}/{made.Id}");
             return made.Id;
         }, cancellationToken);
@@ -181,7 +181,7 @@ public sealed class DependentWork(
                 throw new RejectedException(RejectionKind.Conflict, "work_order.has_main");
             }
 
-            Link(main, other.Id, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
+            Link(main, other.Id, isOpened: false, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
             idempotency.Complete(key, $"{collection}/{main.Id}");
             return other.Id;
         }, cancellationToken);
@@ -219,7 +219,8 @@ public sealed class DependentWork(
             return (id, await DescribeAsync(main, grants, active.UserId, token));
         }, cancellationToken);
 
-    private void Link(WorkOrder main, Guid dependentId, bool isRequired, string diagnosis, string reason, Guid userId)
+    private void Link(
+        WorkOrder main, Guid dependentId, bool isOpened, bool isRequired, string diagnosis, string reason, Guid userId)
     {
         context.Add(new WorkOrderDependency
         {
@@ -228,6 +229,7 @@ public sealed class DependentWork(
             MainWorkOrderId = main.Id,
             FacilityId = main.FacilityId,
             IsRequired = isRequired,
+            IsOpened = isOpened,
             Diagnosis = diagnosis.Trim(),
             Reason = reason.Trim(),
             CreatedBy = userId,

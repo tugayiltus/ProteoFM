@@ -114,6 +114,7 @@ internal sealed class WorkOrderDependencyConfiguration : IEntityTypeConfiguratio
         builder.ToTable("work_order_dependencies", Schemas.Organization, table =>
             table.HasCheckConstraint("ck_work_order_dependencies_other", "work_order_id <> main_work_order_id"));
         builder.HasKey(row => new { row.TenantId, row.WorkOrderId });
+        builder.Property(row => row.IsOpened).HasDefaultValue(false);
         builder.Property(row => row.Diagnosis).HasMaxLength(Lengths.Description);
         builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);

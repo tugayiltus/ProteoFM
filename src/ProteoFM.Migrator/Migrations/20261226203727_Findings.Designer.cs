@@ -13,7 +13,7 @@ using ProteoFM.Modules.Data;
 namespace ProteoFM.Migrator.Migrations
 {
     [DbContext(typeof(ProteoDbContext))]
-    [Migration("20261226193410_Findings")]
+    [Migration("20261226203727_Findings")]
     partial class Findings
     {
         /// <inheritdoc />
@@ -6090,6 +6090,12 @@ namespace ProteoFM.Migrator.Migrations
                     b.Property<Guid>("FacilityId")
                         .HasColumnType("uuid")
                         .HasColumnName("facility_id");
+
+                    b.Property<bool>("IsOpened")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_opened");
 
                     b.Property<bool>("IsRequired")
                         .HasColumnType("boolean")

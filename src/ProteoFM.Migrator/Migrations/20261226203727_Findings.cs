@@ -213,6 +213,7 @@ namespace ProteoFM.Migrator.Migrations
                     main_work_order_id = table.Column<Guid>(type: "uuid", nullable: false),
                     facility_id = table.Column<Guid>(type: "uuid", nullable: false),
                     is_required = table.Column<bool>(type: "boolean", nullable: false),
+                    is_opened = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     diagnosis = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
                     reason = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
                     created_by = table.Column<Guid>(type: "uuid", nullable: false),

@@ -766,6 +766,7 @@ connection shows.
 - Whoever manages work can cancel an open inspection with a reason.
 - "Download the PDF" gives the inspection as it is now, with its photos and signatures, in the chosen language.
 - An inspection of a round has a link back to the round.
+- A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
 - **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
   `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
 
@@ -817,15 +818,18 @@ connection shows.
   verification, findings closed in time, closed findings, forms without a signature, forms without a proof.
 - **Filters:** site and program for every queue. Severity and "only my corrections" for findings, because a form has neither.
 - **One finding:** state, severity, responsible person, due time in the time zone of the site, the work in which it was found
-  and the corrective work.
+  and the corrective work. Work that the person may not open shows only its number, its state and its team. The page links
+  to the inspection when the person may see it.
+- **Sensitive work:** its findings show only to the teams of its category, to the responsible person and to whoever has the
+  corrective work. An administrator outside the teams does not see them either.
 - **Buttons:** each one shows only when the server allows it. Assigning asks for a person, a due time and a severity; the
   severity of a critical question stays. Corrective work is created once, also after a lost answer.
 - **Second person:** whoever had a part in the correction cannot verify it, and the page says so. A decision is chosen by
   hand and always needs a reason.
 - **Corrections:** all of them stay on the page, each with the decisions about it.
-- **Limit:** an inspection has no page of its own yet, so forms stand here without a link.
+- **Forms:** each one has a link to its inspection.
 - **Tests:** `findings.test.tsx`, `findings.spec.ts`, `screens.spec.ts`, `FindingVerificationTests`, `FindingQueueTests`,
-  `FindingProgramTests`.
+  `FindingProgramTests`, `SensitiveFindingTests`.
 
 ## `/work-orders` Work orders, `/work-orders/:id` One work order
 
