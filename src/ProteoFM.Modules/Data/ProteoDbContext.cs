@@ -15,6 +15,7 @@ using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
@@ -65,6 +66,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<SlaPeriod> SlaPeriods => Set<SlaPeriod>();
 
     public DbSet<ClosureCode> ClosureCodes => Set<ClosureCode>();
+
+    public DbSet<FailureMode> FailureModes => Set<FailureMode>();
+
+    public DbSet<Downtime> Downtimes => Set<Downtime>();
+
+    public DbSet<DowntimeCorrection> DowntimeCorrections => Set<DowntimeCorrection>();
 
     public DbSet<WorkType> WorkTypes => Set<WorkType>();
 
@@ -267,6 +274,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<PublishedProcedureFile>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TimeEntry>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FailureMode>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Downtime>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<DowntimeCorrection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SlaPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SlaPeriod>().HasQueryFilter(row => row.TenantId == TenantId);

@@ -25,6 +25,7 @@ using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
@@ -212,6 +213,10 @@ public static class ModuleServices
             .AddScoped<RequestCatalogService>()
             .AddScoped<RequestForms>()
             .AddScoped<ClosureCodeService>()
+            .AddScoped<FailureModeService>()
+            .AddScoped<DowntimeReader>()
+            .AddScoped<DowntimeService>()
+            .AddScoped<ReliabilityService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
             .AddScoped<PostponeService>()

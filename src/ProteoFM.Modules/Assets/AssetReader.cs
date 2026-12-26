@@ -45,6 +45,9 @@ public sealed record AssetAttributeItem(
 /// <param name="Parent">The asset that this one is a part of.</param>
 /// <param name="Criticality">How much depends on it.</param>
 /// <param name="OperatingStatus">Whether it works.</param>
+/// <param name="OperatingStatusSince">Since when that is so, or null when nobody said it.</param>
+/// <param name="OperatingStatusSource">How it is known, or null when nobody said it.</param>
+/// <param name="OperatingStatusReason">Why it is so, if somebody said it.</param>
 /// <param name="InstalledOn">A calendar day.</param>
 /// <param name="WarrantyStartsOn">A calendar day.</param>
 /// <param name="WarrantyEndsOn">A calendar day, the last one of the warranty.</param>
@@ -61,7 +64,9 @@ public sealed record AssetAttributeItem(
 public sealed record AssetDetails(
     Guid Id, string Code, string Name, Guid CategoryId, string CategoryName, string? Brand, string? Model,
     string? SerialNumber, Guid FacilityId, Guid? LocationId, IReadOnlyList<string> Path, AssetReference? Parent,
-    Criticality Criticality, OperatingStatus OperatingStatus, DateOnly? InstalledOn, DateOnly? WarrantyStartsOn,
+    Criticality Criticality, OperatingStatus OperatingStatus, DateTimeOffset? OperatingStatusSince,
+    OperatingStatusSource? OperatingStatusSource, string? OperatingStatusReason, DateOnly? InstalledOn,
+    DateOnly? WarrantyStartsOn,
     DateOnly? WarrantyEndsOn, Guid? DepartmentId, string? DepartmentName, PersonItem? Responsible,
     PersonItem? Maintainer, PersonItem? Inspector, IReadOnlyList<AssetAttributeItem> Attributes,
     IReadOnlyList<AssetAttributeItem> OtherAttributes, bool IsActive, int Version, bool IsSample);
@@ -82,6 +87,8 @@ public sealed class AssetReader(
     ProteoDbContext context, OrganizationAccess access, LocationReader locations, PersonDirectory people)
 {
     internal const string Subject = "asset";
+
+    internal const string Deactivated = "asset.deactivated";
 
     public Task<Page<AssetItem>> ListAsync(
         ActiveSession active, AssetFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -205,7 +212,8 @@ public sealed class AssetReader(
         return new AssetDetails(
             asset.Id, asset.Code, asset.Name, asset.CategoryId, category, asset.Brand, asset.Model, asset.SerialNumber,
             asset.FacilityId, asset.LocationId, (await PathsAsync([asset], cancellationToken))[PlaceOf(asset)], parent,
-            asset.Criticality, asset.OperatingStatus, asset.InstalledOn, asset.WarrantyStartsOn, asset.WarrantyEndsOn,
+            asset.Criticality, asset.OperatingStatus, asset.OperatingStatusSince, asset.OperatingStatusSource,
+            asset.OperatingStatusReason, asset.InstalledOn, asset.WarrantyStartsOn, asset.WarrantyEndsOn,
             asset.DepartmentId, department, Person(asset.ResponsibleId), Person(asset.MaintainerId),
             Person(asset.InspectorId), [.. fitting[true]], [.. fitting[false]], asset.IsActive, asset.Version,
             asset.SampleSetId != null);
