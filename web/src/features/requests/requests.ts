@@ -12,6 +12,8 @@ export type RequestAsset = components['schemas']['RequestAsset'];
 export type RequestLocation = components['schemas']['RequestLocation'];
 
 export const REQUESTS_ADDRESS = '/portal/requests';
+/** The parts of the address that name what a new request is about. */
+export const SUBJECTS = ['asset', 'location'] as const;
 export const requestAddress = (id: string) => `${REQUESTS_ADDRESS}/${id}`;
 /** A new request about a place. */
 export const newRequestAtAddress = (locationId: string) => `${REQUESTS_ADDRESS}/new?location=${locationId}`;

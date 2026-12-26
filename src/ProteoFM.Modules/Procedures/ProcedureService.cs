@@ -37,6 +37,36 @@ public sealed class ProcedureService(
         }, cancellationToken);
     }
 
+    /// <summary>
+    /// What a person can begin an inspection with that stands alone. The library itself stays closed for technicians: they
+    /// learn which published procedures there are and nothing about their drafts, versions or files.
+    /// </summary>
+    public Task<Page<InspectionProcedure>> ListForInspectionsAsync(
+        ActiveSession active, string? search, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            if (!grants.Any(grant => grant.Role == Role.Technician)
+                && AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is null)
+            {
+                throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+            }
+
+            var rows = Narrow(
+                context.Procedures.AsNoTracking(),
+                new ProcedureFilter(search, null, null, null, null, IsActive: true, IsPublished: true));
+            var found = await rows.OrderByText(row => row.Title, active.Language).ThenBy(row => row.Code)
+                .Skip(page.Offset).Take(page.Size)
+                .Select(row => new InspectionProcedure(
+                    row.Id, row.Code, row.Title,
+                    context.PublishedProcedures.Where(one => one.ProcedureId == row.Id).Max(one => one.Number)))
+                .ToListAsync(token);
+            return new Page<InspectionProcedure>(found, await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
     public Task<ProcedureItem> GetAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
         ReadAsync(active, (visible, token) => FindItemAsync(visible, id, token), cancellationToken);
 

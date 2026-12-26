@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
@@ -21,10 +22,12 @@ internal sealed class InspectionConfiguration : IEntityTypeConfiguration<Inspect
                 "CASE WHEN work_order_id IS NULL THEN assignee_id IS NOT NULL ELSE assignee_id IS NULL "
                 + "AND due_at IS NULL AND started_at IS NOT NULL "
                 + "AND (status = 'HandedIn' OR (location_id IS NULL AND asset_id IS NULL)) END");
+            table.HasCheckConstraint("ck_inspections_round", "round_checkpoint_id IS NULL OR work_order_id IS NULL");
             table.HasCheckConstraint("ck_inspections_handed_in",
                 "(status = 'HandedIn') = (handed_in_at IS NOT NULL) AND (status = 'HandedIn') = (handed_in_by IS NOT NULL) "
                 + "AND (status = 'HandedIn') = (is_nonconforming IS NOT NULL) AND (status = 'HandedIn' OR score IS NULL) "
                 + "AND (status <> 'HandedIn' OR (started_at IS NOT NULL AND handed_in_at >= started_at))");
+            table.HasCheckConstraint("ck_inspections_heading", "heading IS NULL OR status = 'HandedIn'");
             table.HasCheckConstraint("ck_inspections_cancelled",
                 "(status = 'Cancelled') = (cancelled_at IS NOT NULL) "
                 + "AND (status = 'Cancelled') = (cancel_reason IS NOT NULL)");
@@ -32,18 +35,27 @@ internal sealed class InspectionConfiguration : IEntityTypeConfiguration<Inspect
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Score).HasPrecision(5, 2);
         builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Heading).HasColumnType("jsonb").HasConversion(
+            heading => JsonSerializer.Serialize(heading, JsonSerializerOptions.Web),
+            text => JsonSerializer.Deserialize<InspectionHeading>(text, JsonSerializerOptions.Web)!);
         builder.Property(row => row.CancelReason).HasMaxLength(Lengths.Reason);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Status });
         builder.HasIndex(row => new { row.TenantId, row.AssigneeId });
         builder.HasIndex(row => new { row.TenantId, row.WorkOrderId });
         builder.HasIndex(row => row.WorkOrderId, "ix_inspections_open_of_work").IsUnique().HasFilter("status = 'Open'");
+        builder.HasIndex(row => row.RoundCheckpointId, "ix_inspections_one_of_checkpoint").IsUnique()
+            .HasFilter("status <> 'Cancelled'");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<PublishedProcedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureVersionId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<InspectionRoundCheckpoint>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.RoundCheckpointId })
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.LocationId })
@@ -82,8 +94,10 @@ internal sealed class InspectionEvidenceConfiguration : IEntityTypeConfiguration
                 "(signed_at IS NULL) = (signer_role IS NULL) AND (signed_at IS NULL) = (declaration IS NULL) "
                 + "AND (signed_at IS NULL) = (signed_answers_version IS NULL)");
             table.HasCheckConstraint("ck_inspection_evidence_removed", "(removed_at IS NULL) = (removed_by IS NULL)");
+            table.HasCheckConstraint("ck_inspection_evidence_marks", "original_id IS NOT NULL OR marks = '[]'::jsonb");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.InspectionId, row.FieldId, row.Id });
+        builder.Property(row => row.Marks).IsJsonList().HasDefaultValueSql("'[]'::jsonb");
         builder.Property(row => row.Note).HasMaxLength(Lengths.Reason);
         builder.Property(row => row.SignerRole).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Declaration).HasMaxLength(Lengths.Reason);

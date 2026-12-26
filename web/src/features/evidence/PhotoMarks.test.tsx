@@ -126,13 +126,14 @@ test('a text needs words, and lies where the photo is tapped', async () => {
   await user.click(button('Text'));
   await user.click(button('Place in the middle'));
   expect(await screen.findByText('Write the text first.')).toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: /Text on the photo/ })).toBeInvalid();
   expect(onChange).not.toHaveBeenCalled();
 
   await user.type(screen.getByRole('textbox', { name: /Text on the photo/ }), 'Oil here');
   drag([100, 50], [100, 50]);
   expect(marks()).toEqual([{ id: 1, kind: 'text', color: 'red', at: { x: 0.5, y: 0.5 }, words: 'Oil here' }]);
   expect(screen.getByText('Red, middle: Oil here')).toBeInTheDocument();
-  expect(screen.queryByText('Write the text first.')).not.toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: /Text on the photo/ })).not.toBeInvalid();
 });
 
 test('the marks that were kept before are shown, and only the right one is deleted', async () => {

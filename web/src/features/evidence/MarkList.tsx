@@ -94,6 +94,8 @@ function MarkControls({ mark, name, description, isChosen, takesFocus, onChoose,
   return (
     <VStack
       gap={2}
+      // The list writes its descriptions in a pale color, too pale for the background of a pressed button.
+      style={{ color: 'var(--color-text-primary)' }}
       onKeyDown={(event) => {
         const direction = DIRECTIONS.find(({ key }) => key === event.key);
         if (isChosen && direction) {

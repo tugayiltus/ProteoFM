@@ -30,10 +30,15 @@ public sealed record RequestCategoryChange(
 /// <param name="RequiresClosureCode">Work of this category is delivered with a closure code.</param>
 /// <param name="LeastMinutes">The time that has to be recorded before the work is delivered.</param>
 /// <param name="IsActive">An inactive category takes no new requests.</param>
+/// <param name="ParentId">The category above this one. Empty for one at the top.</param>
+/// <param name="Position">The order among the categories with the same parent.</param>
+/// <param name="Description">What belongs to the category.</param>
+/// <param name="Icon">The name of a symbol.</param>
+/// <param name="IsSensitive">Only the teams of the category and the person who asked read the content.</param>
 /// <param name="Version">Has to come back with the next change.</param>
 public sealed record RequestCategoryItem(
     Guid Id, string Name, WorkPriority Priority, bool RequiresPhoto, bool RequiresClosureCode, int? LeastMinutes,
-    bool IsActive, int Version);
+    bool IsActive, Guid? ParentId, int Position, string? Description, string? Icon, bool IsSensitive, int Version);
 
 /// <summary>Keeps the categories that people choose from when they ask for something.</summary>
 public sealed class RequestCategoryService(
@@ -129,7 +134,7 @@ public sealed class RequestCategoryService(
 
     private static RequestCategoryItem Describe(RequestCategory row) => new(
         row.Id, row.Name, row.Priority, row.RequiresPhoto, row.RequiresClosureCode, row.LeastMinutes, row.IsActive,
-        row.Version);
+        row.ParentId, row.Position, row.Description, row.Icon, row.IsSensitive, row.Version);
 
     private static void Validate(string? name, int? leastMinutes)
     {

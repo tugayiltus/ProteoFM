@@ -25,6 +25,7 @@ export interface LabelledRecord {
   id: string;
   name: string;
   facilityId: string;
+  isSample: boolean;
   address: string;
   /** An inactive location keeps its label, but gets no new one. */
   takesNewLabel: boolean;

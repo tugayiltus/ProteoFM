@@ -12,7 +12,7 @@ internal static class FileEndpoints
     private const string AnyType = "application/octet-stream";
 
     // The service refuses the types it does not know, with a code that the pages can explain.
-    private const string EveryType = "*/*";
+    internal const string EveryType = "*/*";
 
     public static void MapFiles(this IEndpointRouteBuilder organization)
     {
@@ -25,6 +25,8 @@ internal static class FileEndpoints
         locationFiles.MapPost("", UploadLocationFileAsync).WithName("UploadLocationFile")
             .Accepts<Stream>(EveryType);
         organization.MapPost("/requests/mine/{id:guid}/files", UploadPhotoAsync).WithName("UploadRequestPhoto")
+            .Accepts<Stream>(EveryType);
+        organization.MapPost("/request-catalog/files", UploadAnswerFileAsync).WithName("UploadRequestAnswerFile")
             .Accepts<Stream>(EveryType);
         var workFiles = organization.MapGroup("/work-orders/{id:guid}/files");
         workFiles.MapGet("", ListWorkFilesAsync).WithName("ListWorkOrderFiles");
@@ -90,6 +92,17 @@ internal static class FileEndpoints
             session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadRequestPhoto:{id}", name),
             $"{root}/requests/mine/{id}", cancellationToken);
         return TypedResults.Created($"{root}/files/{created.Id}/content", created);
+    }
+
+    private static async Task<Created<FileItem>> UploadAnswerFileAsync(
+        string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var collection = $"/api/v1/orgs/{session.TenantId}/files";
+        var created = await files.AddForAnswerAsync(
+            session, ReadUpload(http.Request, name), ReadKey(http.Request, "UploadRequestAnswerFile", name), collection,
+            cancellationToken);
+        return TypedResults.Created($"{collection}/{created.Id}/content", created);
     }
 
     private static async Task<Ok<Page<FileItem>>> ListWorkFilesAsync(

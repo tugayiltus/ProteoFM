@@ -24,6 +24,9 @@ public sealed class InspectionEvidence : ITenantOwned
 
     public string? Note { get; set; }
 
+    /// <summary>What was drawn on a marked copy. It is named once, because the picture never changes either.</summary>
+    public List<PhotoMark> Marks { get; set; } = [];
+
     /// <summary>In which role the person signed, in their own words.</summary>
     public string? SignerRole { get; set; }
 

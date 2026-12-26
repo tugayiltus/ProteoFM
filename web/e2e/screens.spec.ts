@@ -1,8 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { BOOSTER, SCRAPPED } from '../test/assets';
 import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
 import { HEATING_PUMP } from '../test/gallery';
+import { GUEST_CODE, TRACKING_KEY } from '../test/guests';
+import { FAILED, OPEN } from '../test/inspections';
 import { CODE } from '../test/invitations';
 import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
@@ -10,9 +12,13 @@ import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, SUSPENDED_PLAN } from '../test/maintenance';
 import { BORA } from '../test/members';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
+import { NORTH } from '../test/people';
 import { PUMP_ROUND } from '../test/procedures';
+import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
+import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import { FILTER_CHANGE } from '../test/templates';
+import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
 import { CLEANING, INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
@@ -24,6 +30,7 @@ const PUBLIC = [
   '/invitations', '/invitations/accept', `/invitations/accept#code=${CODE}`, '/invitations/phone', `/invitations/phone#code=${CODE}`,
   '/register', `/register/confirm#code=${REGISTRATION_CODE}`, `/organizations/new?attempt=${ATTEMPT}`,
   '/join', `/join#code=${LINK_CODE}`, `/join/request#code=${PROOF_CODE}`,
+  '/guest/requests/new', `/guest/requests/new#code=${GUEST_CODE}`, '/guest/requests/status', `/guest/requests/status#key=${TRACKING_KEY}`,
 ];
 const PRIVATE = [
   '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/profile/data', '/notifications', '/profile/notifications', '/admin/authentication',
@@ -38,6 +45,9 @@ const PRIVATE = [
   `/assets/${BOOSTER.id}?tab=files`, `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
   `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
+  '/admin/request-catalog', '/admin/request-catalog?search=pos&state=active&page=2', '/admin/request-catalog?tab=categories',
+  ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
+  ...['', '/preview', '/versions/2'].map((part) => `/admin/request-routing${part}`),
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
   `/admin/work-types/${CLEANING.id}/rules`,
   '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2',
@@ -48,6 +58,11 @@ const PRIVATE = [
   '/portal/requests', '/portal/requests/new', `/portal/requests/new?asset=${BOOSTER.id}`, `/portal/requests/new?location=${BUILDING.id}`, `/portal/requests/new?location=${ROOM.id}`,
   `/portal/requests/${LEAK.id}`,
   `/portal/requests/${REFUSED.id}`, '/operations/approvals', '/operations/approvals?age=3&page=2',
+  '/inspections', `/inspections?show=mine&status=Late&site=${SITE.id}&page=2`, '/inspections/new', `/inspections/${OPEN.id}`, `/inspections/${FAILED.id}`,
+  '/inspection-rounds', `/inspection-rounds?show=mine&status=Late&program=${MORNING.id}&page=2`,
+  ...[WAITING_ROUND, FINISHED_ROUND, MISSED_ROUND].map(({ id }) => `/inspection-rounds/${id}`),
+  '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`, `/inspection-programs/${MORNING.id}/edit`,
+  '/reports/inspections', `/reports/inspections?by=Program&program=${MORNING.id}&count=inspections&from=2027-01-04&to=2027-01-17`,
   '/work-orders', '/work-orders?show=MyTeams&dueFrom=2027-01-04&page=2',
   `/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`, '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`, `/work-orders/new?location=${BUILDING.id}`,
   `/work-orders/new?template=${FILTER_CHANGE.id}&location=${BUILDING.id}`,
@@ -62,10 +77,30 @@ const PRIVATE = [
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
   '/admin/organization', '/admin/imports',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
-  '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
+  '/admin/guest-links', '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',
-  '/trial/evidence', '/trial/form', '/trial/table', '/no-such-page',
+  '/trial', '/trial/evidence', '/trial/form', '/trial/table', '/no-such-page',
 ];
+
+/** A trial that runs, with samples. Then its page is at its longest, and a notice stands above every page. */
+const RUNNING_TRIAL = { [`GET /orgs/${NORTH.id}/entitlement`]: () => forAdministrator(RUNNING, { samples: SAMPLES }) };
+/** In every language: the way to the site with the samples. */
+const samplesOf = (page: Page) => page.getByRole('main').locator(`a[href="/locations/${SITE.id}"]`);
+
+async function expectGoodScreen(page: Page) {
+  await expectAccessible(page);
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expectAccessible(page);
+
+  await page.setViewportSize(NARROW);
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+
+  // The same as 200% text in the settings of the browser.
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await expectNoSidewaysScroll(page);
+}
 
 const visitor = () => server().on({ 'GET /me': problem(401, 'auth.required') });
 
@@ -74,29 +109,27 @@ for (const path of [...PUBLIC, ...PRIVATE]) {
 
   test(`${path} is accessible and fits on a narrow screen with large text`, async ({ page }) => {
     await open(page, path, api());
-    await expectAccessible(page);
-
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await expectAccessible(page);
-
-    await page.setViewportSize(NARROW);
-    await expectNoSidewaysScroll(page);
-    await expectAccessible(page);
-
-    // The same as 200% text in the settings of the browser.
-    await page.addStyleTag({ content: 'html { font-size: 200% }' });
-    await expectNoSidewaysScroll(page);
+    await expectGoodScreen(page);
   });
 }
+
+test('/trial with a running trial and samples is accessible and fits on a narrow screen with large text', async ({ page }) => {
+  await open(page, '/trial', server().on(RUNNING_TRIAL));
+  await expect(samplesOf(page)).toBeVisible();
+  await expectGoodScreen(page);
+});
 
 for (const locale of LOCALES) {
   test(`the longest pages fit on a narrow screen in ${locale}`, async ({ page }) => {
     await page.setViewportSize(NARROW);
-    await open(page, `/admin/authentication?connection=${LDAP.id}`, server(locale));
+    await open(page, `/admin/authentication?connection=${LDAP.id}`, server(locale).on(RUNNING_TRIAL));
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expectNoSidewaysScroll(page);
     await page.goto('/profile/security');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await page.goto('/trial');
+    await expect(samplesOf(page)).toBeVisible();
     await expectNoSidewaysScroll(page);
   });
 }

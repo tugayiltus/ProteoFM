@@ -66,6 +66,7 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
 
         Assert.Equal(NotOpen, (await AnswerAsync(Technician.Client, id, Seal, 1, YesNo(Seal, false))).Refusal);
         Assert.Equal(NotOpen, (await SendAsync(Technician.Client, id, Seal, TestImages.Photo())).Refusal);
+        Assert.Equal(NotOpen, (await SendAsync(Technician.Client, id, Seal, TestImages.Photo(), original: piece)).Refusal);
         Assert.Equal(NotOpen, (await Technician.Client.DeleteAsync($"{Inspections}/{id}/evidence/{piece}")).Refusal);
         Assert.Equal(NotOpen, (await StepAsync(Technician.Client, id, "submit")).Refusal);
         Assert.Equal(NotOpen, (await CancelAsync(Admin, id)).Refusal);
@@ -153,6 +154,7 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
 
         var second = await Technician.Client.PostAsync(Inspections, new { workOrderId = work });
         await DeliverAsync(work);
+        Api.Clock.Advance(TimeSpan.FromMinutes(1));
         await ActAsync(Admin, work, "return", version => new { version, reason = "Look again." });
 
         Assert.Equal((HttpStatusCode.Conflict, "inspection.already_handed_in"), second.Refusal);
@@ -174,6 +176,7 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
             categoryId = category.Id,
             facilityId = Organization.FacilityId,
             locationId = first,
+            criticality = "Low",
         });
         Assert.Equal(HttpStatusCode.Created, asset.Status);
         var work = await StartedWorkAsync(await PublishedWithAsync(FilterField()));

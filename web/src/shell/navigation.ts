@@ -1,7 +1,9 @@
 import {
   ArrowPathIcon,
+  ArrowsRightLeftIcon,
   ArrowUpTrayIcon,
   Bars3Icon,
+  BeakerIcon,
   BellAlertIcon,
   BellIcon,
   BookOpenIcon,
@@ -10,6 +12,7 @@ import {
   ChartBarIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
+  CheckCircleIcon,
   ClipboardDocumentCheckIcon,
   ClipboardDocumentListIcon,
   ClockIcon,
@@ -23,10 +26,14 @@ import {
   IdentificationIcon,
   InboxStackIcon,
   KeyIcon,
+  LinkIcon,
   ListBulletIcon,
   LockClosedIcon,
+  MapIcon,
   MapPinIcon,
+  PresentationChartBarIcon,
   QrCodeIcon,
+  QueueListIcon,
   RectangleGroupIcon,
   ShieldCheckIcon,
   TagIcon,
@@ -35,7 +42,11 @@ import {
   UsersIcon,
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
+import { isTrialOffered, type Entitlement } from '../api/entitlement';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
+import { HISTORY_ADDRESS } from '../features/inspections/history';
+import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
+import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import type en from '../i18n/locales/en.json';
 
@@ -43,7 +54,7 @@ export interface NavigationItem { href: string; text: keyof typeof en.nav; icon:
 export interface NavigationGroup { title: 'main' | 'account' | 'administration'; items: NavigationItem[] }
 
 /** The pages that this person can open. The side navigation and the menu page show the same list. */
-export function navigationFor(account: Account): NavigationGroup[] {
+export function navigationFor(account: Account, entitlement?: Entitlement): NavigationGroup[] {
   const groups: NavigationGroup[] = [
     { title: 'main', items: [
       { href: '/', text: 'home', icon: HomeIcon },
@@ -73,6 +84,8 @@ export function navigationFor(account: Account): NavigationGroup[] {
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
+    groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
+    groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
   }
 
   if (canReadProcedures(account)) {
@@ -91,12 +104,14 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowedSomewhere(account, 'ViewReports')) {
     groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
+    groups[0]?.items.push({ href: HISTORY_ADDRESS, text: 'inspectionHistory', icon: PresentationChartBarIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageWorkOrders')) {
     groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
     groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
+    groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {
@@ -118,6 +133,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
     administration.push({ href: '/admin/join-requests', text: 'joinRequests', icon: QrCodeIcon });
   }
 
+  if (isAllowedSomewhere(account, 'ManageLocations')) {
+    administration.push({ href: '/admin/guest-links', text: 'guestLinks', icon: LinkIcon });
+  }
+
   if (isAllowed(account, 'ManagePersonalData')) {
     administration.push({ href: '/admin/personal-data', text: 'dataRequests', icon: LockClosedIcon });
   }
@@ -130,6 +149,8 @@ export function navigationFor(account: Account): NavigationGroup[] {
   if (isAllowed(account, 'ManageCategories')) {
     administration.push({ href: '/admin/categories', text: 'categories', icon: TagIcon });
     administration.push({ href: '/admin/request-categories', text: 'requestCategories', icon: InboxStackIcon });
+    administration.push({ href: '/admin/request-catalog', text: 'requestCatalog', icon: ListBulletIcon });
+    administration.push({ href: '/admin/request-routing', text: 'requestRouting', icon: ArrowsRightLeftIcon });
     administration.push({ href: '/admin/closure-codes', text: 'closureCodes', icon: CheckBadgeIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
     administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });
@@ -148,6 +169,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
   if (isAllowed(account, 'ManageOrgSettings')) {
     administration.push({ href: '/admin/organization', text: 'organization', icon: Cog6ToothIcon });
     administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });
+  }
+
+  if (entitlement?.administration && isTrialOffered(entitlement)) {
+    administration.push({ href: '/trial', text: 'trial', icon: BeakerIcon });
   }
 
   if (administration.length > 0) {

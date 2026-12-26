@@ -18,6 +18,7 @@ public sealed partial class DueSweep(
     {
         return await HandleAsync(FindPostponedAsync, BringBackAsync, cancellationToken)
             + await HandleAsync(FindEscalationsAsync, EscalateAsync, cancellationToken)
+            + await HandleAsync(FindLateStepsAsync, EscalateStepAsync, cancellationToken)
             + await HandleAsync(FindOldImportsAsync, EndImportAsync, cancellationToken)
             + await HandleAsync(FindOldMeasurementsAsync, EmptyMeasurementAsync, cancellationToken);
     }
@@ -78,6 +79,19 @@ public sealed partial class DueSweep(
             cancellationToken);
     }
 
+    /// <summary>The id is the one of the request, not of its step.</summary>
+    private async Task<List<DueRecord>> FindLateStepsAsync(List<Guid> passed, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        var now = clock.GetUtcNow();
+        return await context.RequestApprovalSteps.IgnoreQueryFilters()
+            .Where(row => row.DueAt <= now && row.DecidedAt == null && row.EscalatedAt == null
+                && !passed.Contains(row.WorkOrderId))
+            .OrderBy(row => row.DueAt).ThenBy(row => row.Id).Take(DueRecords.BatchSize)
+            .Select(row => new DueRecord(row.TenantId, row.WorkOrderId)).ToListAsync(cancellationToken);
+    }
+
     private async Task<List<DueRecord>> FindOldImportsAsync(List<Guid> passed, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
@@ -123,18 +137,27 @@ public sealed partial class DueSweep(
 
     /// <summary>The version of the work stays, so that a person who works on it is not interrupted.</summary>
     /// <returns>False when another worker or a person was faster.</returns>
-    private async Task<bool> EscalateAsync(DueRecord due, CancellationToken cancellationToken)
+    private Task<bool> EscalateAsync(DueRecord due, CancellationToken cancellationToken) => EscalateAsync(
+        due, (services, row, token) => services.GetRequiredService<SlaClock>().EscalateAsync(row, token), cancellationToken);
+
+    /// <returns>False when another worker or a person was faster.</returns>
+    private Task<bool> EscalateStepAsync(DueRecord due, CancellationToken cancellationToken) => EscalateAsync(
+        due, (services, row, token) => services.GetRequiredService<ApprovalSteps>().EscalateAsync(row, token),
+        cancellationToken);
+
+    private async Task<bool> EscalateAsync(
+        DueRecord due, Func<IServiceProvider, WorkOrder, CancellationToken, Task<bool>> escalate,
+        CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
-        var slaClock = scope.ServiceProvider.GetRequiredService<SlaClock>();
         return await scope.ServiceProvider.GetRequiredService<ITenantSession>().ExecuteAsync(
             new TenantScope(due.TenantId, null),
             async token =>
             {
                 var rows = await context.WorkOrders.FromSql(
                     $"SELECT * FROM org.work_orders WHERE id = {due.Id} FOR UPDATE SKIP LOCKED").ToListAsync(token);
-                if (rows is not [var row] || !await slaClock.EscalateAsync(row, token))
+                if (rows is not [var row] || !await escalate(scope.ServiceProvider, row, token))
                 {
                     return false;
                 }
@@ -167,7 +190,7 @@ public sealed partial class DueSweep(
                     return false;
                 }
 
-                if (!await rules.TechniciansOf(row.FacilityId).AnyAsync(member => member.Id == row.AssigneeId, token))
+                if (!await rules.TechniciansFor(row).AnyAsync(member => member.Id == row.AssigneeId, token))
                 {
                     row.AssigneeId = null;
                 }

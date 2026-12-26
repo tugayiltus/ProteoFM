@@ -6,6 +6,8 @@ import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
+import { SampleMark } from '../../shell/SampleMark';
+import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useLocationTree } from '../locations/locations';
@@ -30,11 +32,16 @@ export function AssetTable({ label, items }: { label: string; items: AssetItem[]
           key: 'name',
           header: t('assets.asset'),
           width: proportional(2, { minWidth: NAME_WIDTH }),
-          renderCell: ({ id, name, code, isActive }) => (
+          renderCell: ({ id, name, code, isActive, isSample }) => (
             <VStack gap={0}>
               <Link href={assetAddress(id)}>{name}</Link>
               <Text color="secondary">{code}</Text>
-              {!isActive && <HStack><Badge label={t('assets.inactive')} /></HStack>}
+              {(isSample || !isActive) && (
+                <HStack gap={1} wrap="wrap">
+                  {isSample && <SampleMark />}
+                  {!isActive && <Badge label={t('assets.inactive')} />}
+                </HStack>
+              )}
             </VStack>
           ),
         },
@@ -89,7 +96,7 @@ export function AssetList({ isCritical = false }: { isCritical?: boolean }) {
             label={t('members.site')}
             value={site}
             placeholder={t('members.anySite')}
-            options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+            options={sites.map((item) => namedOption(t, item))}
             onChange={(value) => address.change('site', value)}
             hasClear
             hasSearch

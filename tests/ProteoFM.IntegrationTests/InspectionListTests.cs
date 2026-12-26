@@ -19,9 +19,11 @@ public sealed class InspectionListTests(DatabaseFixture database) : InspectionTe
             Technician.Client, Alone(procedure, Technician.Member, dueAt: now.AddDays(1)))).Id;
         var cancelled = await OwnAsync(procedure);
         await CancelAsync(Admin, cancelled);
-        var handedIn = await OfWorkAsync(procedure);
+        var work = await StartedWorkAsync(procedure);
+        var handedIn = (await BeginAsync(Technician.Client, new { workOrderId = work })).Id;
         await AnswerAsync(handedIn, YesNo(Seal, true), Seal);
         Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, handedIn, "submit")).Status);
+        await ActAsync(Technician.Client, work, "hold", version => new { version, reason = "Parts" });
         var lateWork = await OfWorkAsync(procedure);
         await Organization.ExecuteAsync(
             "UPDATE org.work_orders SET due_at = now() - interval '1 day' "
@@ -35,6 +37,32 @@ public sealed class InspectionListTests(DatabaseFixture database) : InspectionTe
         Assert.Equal([cancelled], await ListAsync(Admin, "state=Cancelled"));
         Assert.Equal([cancelled, open], await ListAsync(Admin, "page=2&pageSize=2"));
         Assert.Equal(HttpStatusCode.BadRequest, (await Admin.GetAsync($"{Inspections}?state=9")).Status);
+    }
+
+    /// <summary>The form tells as much as the work does, so it is closed to the same people.</summary>
+    [Fact]
+    public async Task TheFormOfSensitiveWorkShowsOnlyToItsTeam()
+    {
+        var category = (await Admin.PostAsync("request-categories", new { name = "Private", priority = "High" })).Id;
+        var handler = await SignInAsync("handler", Role.Planner);
+        var work = await SaveWorkAsync(
+            ("procedure", new { procedureId = await PublishedAsync(), number = 1 }), ("categoryId", category),
+            ("assignment", new { assigneeId = Technician.Member }));
+        await ActAsync(Technician.Client, work, "start");
+        var id = (await BeginAsync(Technician.Client, new { workOrderId = work })).Id;
+        Assert.Equal([id], await ListAsync(Admin, ""));
+
+        var team = await CreateTeamAsync(handler.Member, Technician.Member);
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(category, team)).Status);
+
+        Assert.Empty(await ListAsync(Admin, ""));
+        foreach (var part in new[] { "", "/procedure", "/pdf" })
+        {
+            Assert.Equal(HttpStatusCode.NotFound, (await Admin.GetAsync($"{Inspections}/{id}{part}")).Status);
+        }
+
+        Assert.Equal([id], await ListAsync(handler.Client, ""));
+        Assert.Equal([id], await ListAsync(Technician.Client, "mine=true"));
     }
 
     [Fact]

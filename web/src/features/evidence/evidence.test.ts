@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
+import { fromData, toData } from './markData';
 import {
   COLORS, MARK_COLORS, MOST_LETTERS, boxOf, directionOf, isLongEnough, linesOf, moved, newLine, newText, nextId, rowsOf, spotOf, wordsOf,
-  writingOf, type LineMark,
+  writingOf, type LineMark, type Mark,
 } from './marks';
 import { pathOf, placeIn } from './points';
 import { begin, change, redo, undo } from './steps';
@@ -121,4 +122,18 @@ test('a dot, a slip or nothing is no signature', () => {
 test('a name needs letters of any script', () => {
   expect(['', '  ', 'X', '..', '12'].some(isName)).toBe(false);
   expect(['Ece Kaya', '\u5f20\u4f1f'].every(isName)).toBe(true);
+});
+
+test('the marks go to the server and come back as they were, with numbers of their own', () => {
+  const marks: Mark[] = [
+    { id: 0, kind: 'arrow', color: 'red', from: { x: 0.1, y: 0.2 }, to: { x: 0.3, y: 0.4 } },
+    { id: 1, kind: 'line', color: 'yellow', from: { x: 0, y: 0 }, to: { x: 1, y: 1 } },
+    { id: 2, kind: 'text', color: 'white', at: { x: 0.5, y: 0.5 }, words: 'Leak' },
+  ];
+  expect(toData(marks)).toEqual([
+    { kind: 'Arrow', color: 'Red', x: 0.1, y: 0.2, toX: 0.3, toY: 0.4 },
+    { kind: 'Line', color: 'Yellow', x: 0, y: 0, toX: 1, toY: 1 },
+    { kind: 'Text', color: 'White', x: 0.5, y: 0.5, words: 'Leak' },
+  ]);
+  expect(fromData(toData(marks))).toEqual(marks);
 });

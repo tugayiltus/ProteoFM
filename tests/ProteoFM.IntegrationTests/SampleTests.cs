@@ -107,6 +107,29 @@ public sealed class SampleTests(DatabaseFixture database) : TrialTestBase(databa
     }
 
     [Fact]
+    public async Task ASampleLocationWithALabelStays()
+    {
+        var added = await AddSamplesAsync();
+        var building = (Guid)(await Organization.ExecuteAsync(
+            "SELECT id FROM org.locations WHERE tenant_id = $1 AND sample_set_id IS NOT NULL AND kind = 'Building'",
+            Organization.Id))!;
+        var label = await Admin.PostAsync($"locations/{building}/labels", new { });
+        Assert.Equal(HttpStatusCode.Created, label.Status);
+
+        var removal = (await Admin.DeleteAsync("samples")).Body;
+
+        // The site stays too, because the building is in it. The room below the building has no label and is gone.
+        Assert.Equal(AllSamples - 2, removal.GetProperty("removed").GetInt32());
+        Assert.Equal(
+            [("Location", building), ("Facility", added.GetProperty("facilityId").GetGuid())],
+            removal.GetProperty("kept").EnumerateArray()
+                .Select(item => (TextOf(item, "kind"), item.GetProperty("id").GetGuid())));
+        var present = await Admin.ReadAsync($"locations/{building}");
+        Assert.True(present.GetProperty("isSample").GetBoolean());
+        Assert.Equal(label.Id, (await Admin.ReadAsync($"locations/{building}/labels/current")).GetProperty("id").GetGuid());
+    }
+
+    [Fact]
     public async Task TheAnswerCountsTheSamplesWithRecordedTime()
     {
         var real = await CreateWorkAsync();

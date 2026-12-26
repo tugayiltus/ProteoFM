@@ -62,7 +62,8 @@ public sealed class MaintenancePlanService(
             var revision = Draft(plan, 1, request.Terms, active.UserId, now);
             var maintainer = (await names.ReadAsync([revision], token)).MaintainerOf(revision);
             return new MaintenancePreview(
-                new AssetReference(asset.Id, asset.Code, asset.Name), new NamedReference(facility.Id, facility.Name),
+                new AssetReference(asset.Id, asset.Code, asset.Name, asset.SampleSetId != null),
+                new NamedReference(facility.Id, facility.Name),
                 [.. path.Select(step => step.Name)], revision.TimeZone, revision.EstimateMinutes, maintainer,
                 [
                     .. revision.ToSchedule().After(null).SkipWhile(period => period.At <= now).Take(PreviewPeriods)
@@ -85,7 +86,7 @@ public sealed class MaintenancePlanService(
             var periods = new MaintenancePeriods(plan, rows);
             periods.PassOver(clock.GetUtcNow(), revision.ToSchedule());
             periods.Follow(revision, revision.ToSchedule());
-            var found = await conflicts.FindAsync(plan, revision, periods, token);
+            var found = await conflicts.FindAsync(plan, revision, periods, active.UserId, isShown: true, token);
             var others = found.Select(row => row.PlanId).OfType<Guid>().Distinct().ToList();
             var seen = await reader.Within(scope).Where(row => others.Contains(row.Id)).Select(row => row.Id)
                 .ToListAsync(token);
@@ -107,6 +108,9 @@ public sealed class MaintenancePlanService(
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
             await idempotency.EnterAsync(key, token);
+
+            // A category that becomes sensitive at the same moment waits, or is seen here.
+            scope = await access.LockAsync(active, Permission.ManageWorkOrders, token);
             var facilityId = await RequireAssetAsync(scope, request.AssetId, token);
             await RequireTargetsAsync(request.Terms, facilityId, token);
             var plan = new MaintenancePlan
@@ -205,7 +209,8 @@ public sealed class MaintenancePlanService(
             (draft.PublishedAt, draft.PublishedBy) = (now, active.UserId);
             if (plan.SuspendedAt is null)
             {
-                MaintenanceConflicts.Refuse(await conflicts.FindAsync(plan, draft, periods, token));
+                MaintenanceConflicts.Refuse(
+                    await conflicts.FindAsync(plan, draft, periods, active.UserId, isShown: false, token));
                 MaintenanceSettlement.Await(plan, draft, periods);
             }
 
@@ -252,9 +257,15 @@ public sealed class MaintenancePlanService(
             }
 
             await RequireAssetAsync(scope, plan.AssetId, token);
+            if (await context.IsSensitiveAsync(current.CategoryId, token))
+            {
+                throw WorkOrderRefusals.WrongTarget("categoryId");
+            }
+
             var periods = await context.ReadPeriodsAsync(plan, token);
             settlement.Close(plan, current, periods, clock.GetUtcNow());
-            MaintenanceConflicts.Refuse(await conflicts.FindAsync(plan, current, periods, token));
+            MaintenanceConflicts.Refuse(
+                await conflicts.FindAsync(plan, current, periods, active.UserId, isShown: false, token));
             plan.Resume();
             MaintenanceSettlement.Await(plan, current, periods);
             events.Audit("maintenance_plan.resumed", MaintenanceSettlement.Subject, id, active.UserId);
@@ -345,7 +356,9 @@ public sealed class MaintenancePlanService(
     private async Task RequireTargetsAsync(
         MaintenanceTerms terms, Guid facilityId, CancellationToken cancellationToken, Guid? planId = null)
     {
-        if (!await context.RequestCategories.AnyAsync(row => row.Id == terms.CategoryId && row.IsActive, cancellationToken))
+        // Everybody with the maintenance rights reads a plan, so it never carries a sensitive category.
+        if (!await context.RequestCategories.AnyAsync(
+            row => row.Id == terms.CategoryId && row.IsActive && !row.IsSensitive, cancellationToken))
         {
             throw WorkOrderRefusals.WrongTarget("categoryId");
         }
@@ -360,7 +373,7 @@ public sealed class MaintenancePlanService(
             await RequireProcedureAsync(procedureId, planId, cancellationToken);
         }
 
-        await assignments.RequireAsync(terms.Maintainer, facilityId, cancellationToken);
+        await assignments.RequireAsync(terms.Maintainer, facilityId, terms.CategoryId, cancellationToken);
     }
 
     /// <summary>

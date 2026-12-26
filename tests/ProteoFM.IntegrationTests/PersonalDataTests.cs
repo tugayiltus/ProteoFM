@@ -386,6 +386,33 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
     }
 
     [Fact]
+    public async Task ClearingDeletesThePhotosOfARequestThatWasNotSent()
+    {
+        const string Add =
+            "INSERT INTO org.files (tenant_id, id, purpose, work_order_id, name, content_type, size, created_by, created_at) "
+            + "SELECT $1, $2, $3, (SELECT id FROM org.work_orders WHERE tenant_id = $1 AND $3 = 'Request' LIMIT 1), 'F', "
+            + "'image/jpeg', 1, id, now() FROM identity.users WHERE email = $4";
+        const string Kept = "SELECT count(*) FROM org.files WHERE id = $1";
+        var person = await OpenAsync(left, email);
+        await CreateWorkAsync(await leftAdmin.MemberAsync(email));
+        var (unsent, sent, elsewhere) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        await left.ExecuteAsync(Add, left.Id, unsent, "Answer", email);
+        await left.ExecuteAsync(Add, left.Id, sent, "Request", email);
+        await right.ExecuteAsync(Add, right.Id, elsewhere, "Answer", email);
+        var request = await AskAsync(person);
+        await SendAsync(person, Leave, Proof);
+
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(leftAdmin, request.Id, "approve", 1)).Status);
+
+        Assert.Equal(0L, await left.ExecuteAsync(Kept, unsent));
+        Assert.Equal(1L, await left.ExecuteAsync(Kept, sent));
+        Assert.Equal(1L, await right.ExecuteAsync(Kept, elsewhere));
+        Assert.Equal($"{unsent}", await left.ExecuteAsync(
+            "SELECT string_agg(deduplication_key, ',') FROM platform.outbox WHERE tenant_id = $1 AND type = 'file.deleted'",
+            left.Id));
+    }
+
+    [Fact]
     public async Task AFileOfPeopleThatWaitsForItsConfirmationForgetsThePerson()
     {
         const string Kept =

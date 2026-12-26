@@ -15,6 +15,7 @@ import { isAllowedIn } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { namedOption } from '../../shell/samples';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { clockTime, isClockTime, onlyInstantOf } from '../../shell/zonedTime';
@@ -44,7 +45,7 @@ export interface WorkOrderFormProps {
   /** The work order that is being changed. It keeps its site, and whoever has the work keeps it. */
   edited?: WorkOrderDetails;
   /** The asset that new work starts with. */
-  asset?: { id: string; code: string; name: string; facilityId: string } | null;
+  asset?: { id: string; code: string; name: string; facilityId: string; isSample: boolean } | null;
   /** The place that new work without an asset starts with. */
   place?: Pick<LocationItem, 'id' | 'kind' | 'facilityId'> | null;
   /** The template that new work starts with. */
@@ -70,7 +71,7 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
   const { t } = useTranslation();
   const account = useSignedIn();
   const startAsset = edited ? edited.asset : firstAsset;
-  const [asset, setAsset] = useState<Entry | null>(startAsset && assetEntry(startAsset));
+  const [asset, setAsset] = useState<Entry | null>(startAsset && assetEntry(t, startAsset));
   const [category, setCategory] = useState<Entry | null>(edited?.category ? { id: edited.category.id, label: edited.category.name } : null);
   const typeOf = (source: WorkOrderTemplateItem | null) => (
     source?.workType.isActive ? { id: source.workType.id, label: typeName(t, source.workType) } : null
@@ -264,7 +265,7 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
                 {...form.field('facilityId')}
                 label={t('members.site')}
                 placeholder={t('common.choose')}
-                options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+                options={sites.map((item) => namedOption(t, item))}
                 onChange={changeSite}
                 hasSearch
               />
@@ -284,7 +285,7 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
                   label={t('assets.location')}
                   value={location.value || null}
                   placeholder={t(asset ? 'workOrders.placeOfAsset' : 'assets.inSite')}
-                  options={placesIn(tree, site, edited?.locationId ?? null)}
+                  options={placesIn(t, tree, site, edited?.locationId ?? null)}
                   onChange={(value) => form.set('locationId', value ?? '')}
                   hasClear
                   hasSearch

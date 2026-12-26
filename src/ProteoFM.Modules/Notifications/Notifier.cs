@@ -29,16 +29,19 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
     /// Names the event within the organization, for example <c>assigned:{id}:{version}</c>. A second call with the same
     /// key fails the transaction.
     /// </param>
-    /// <param name="actorUserId">Who caused the event and is not told about it, or null for the system.</param>
+    /// <param name="actorUserId">Who caused the event, or null for the system. This person is not told about it.</param>
     /// <param name="targets">
     /// Whom it concerns. Somebody who stands there more than once gets one notification: for the first reason that
     /// their preferences allow.
     /// </param>
+    /// <param name="tellsActor">True when the person who caused the event has something to do now as well.</param>
     public void Notify(
-        WorkOrder work, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets)
+        WorkOrder work, string eventKey, Guid? actorUserId, IEnumerable<NotificationTarget> targets,
+        bool tellsActor = false)
     {
         ArgumentNullException.ThrowIfNull(work);
-        List<NotificationTarget> others = [.. targets.Where(target => target.UserId != actorUserId).Distinct()];
+        List<NotificationTarget> others =
+            [.. targets.Where(target => tellsActor || target.UserId != actorUserId).Distinct()];
         if (others.Count > 0)
         {
             events.Publish(
