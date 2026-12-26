@@ -132,3 +132,24 @@ test('a filter is deleted after a question, and the list stays as it is', async 
   expect(server.asked(`DELETE ${FILTERS}/${URGENT.id}`)).toEqual(['version=2']);
   expect(screen.queryByRole('button', { name: 'Rename the filter' })).not.toBeInTheDocument();
 });
+
+test('the focus goes to the choice of filters when the buttons of a deleted one are gone', async () => {
+  let letGo = () => {};
+  const gate = new Promise<void>((resolve) => { letGo = resolve; });
+  let kept = [URGENT];
+  const { user } = await openApp(OPENED, work([], {
+    [`GET ${FILTERS}`]: () => ({ items: kept, total: kept.length }),
+    [`DELETE ${FILTERS}/${URGENT.id}`]: async () => {
+      await gate;
+      kept = [];
+      return undefined;
+    },
+  }));
+  await user.click(await screen.findByRole('button', { name: 'Delete the filter' }));
+  const question = within(await screen.findByRole('alertdialog', { name: 'Delete the filter' }));
+  await user.click(question.getByRole('button', { name: 'Delete the filter' }));
+  expect(await choice()).not.toHaveFocus();
+  letGo();
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Delete the filter' })).not.toBeInTheDocument());
+  await waitFor(async () => expect(await choice()).toHaveFocus());
+});

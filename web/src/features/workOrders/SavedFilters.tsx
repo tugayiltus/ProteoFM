@@ -4,7 +4,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useMutation } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ConfirmButton } from '../../shell/ConfirmButton';
@@ -12,6 +12,7 @@ import { EditDialog } from '../../shell/EditDialog';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useForm } from '../../shell/useForm';
 import { useKeepFilter, useSavedFilters, type SavedFilterItem } from './keptFilters';
 import { isSavable, savedAddress, savedOf, savedParameters, type SavedWorkFilter, type WorkFilter } from './workFilter';
@@ -66,6 +67,8 @@ export function SavedFilters({ address, filter }: { address: ReturnType<typeof u
   const [open, setOpen] = useState<'create' | 'rename' | null>(null);
   const view = address.text('view');
   const saved = data?.find(({ id }) => id === address.id('saved')) ?? null;
+  const choice = useRef<HTMLButtonElement>(null);
+  useFocusAfter(saved !== null, choice);
   const show = (item: SavedFilterItem) => void navigate(savedAddress(item, view), { replace: true });
   const current = savedOf(filter);
   const replace = useMutation({ mutationFn: (item: SavedFilterItem) => change(item, item.name, current) });
@@ -78,6 +81,7 @@ export function SavedFilters({ address, filter }: { address: ReturnType<typeof u
       <Unconfirmed error={replace.error} />
       <HStack gap={2} wrap="wrap" vAlign="end">
         <Selector
+          ref={choice}
           label={t('savedFilters.title')}
           value={saved?.id ?? null}
           placeholder={t(data?.length === 0 ? 'savedFilters.none' : 'savedFilters.choose')}
