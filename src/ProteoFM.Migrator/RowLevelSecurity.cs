@@ -1615,6 +1615,7 @@ internal static class RowLevelSecurity
         CREATE TRIGGER check_facility_on_insert BEFORE INSERT ON org.cleaning_follow_ups FOR EACH ROW
             EXECUTE FUNCTION org.check_cleaning_follow_up();
 
+        GRANT UPDATE (origin_work_order_id) ON org.findings TO proteofm_api;
         GRANT SELECT (tenant_id, round_checkpoint_id, status) ON org.inspections TO proteofm_worker;
         """;
 
@@ -1633,6 +1634,7 @@ internal static class RowLevelSecurity
         END $$;
         DROP TRIGGER check_facility_on_insert ON org.cleaning_follow_ups;
         DROP FUNCTION org.check_cleaning_follow_up();
+        REVOKE UPDATE (origin_work_order_id) ON org.findings FROM proteofm_api;
         REVOKE SELECT (tenant_id, round_checkpoint_id, status) ON org.inspections FROM proteofm_worker;
         """;
 }

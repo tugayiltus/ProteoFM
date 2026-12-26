@@ -334,7 +334,7 @@
   "org.findings.field_id": "The failed question. Unique together with the inspection, so a repeated hand-in makes no second finding.",
   "org.findings.is_critical_question": "The procedure calls the question critical. The severity then stays critical.",
   "org.findings.corrective_work_order_id": "The one work that corrects it. It stays also when that work was cancelled.",
-  "org.findings.origin_work_order_id": "For a finding of a cleaning round, the work about the same matter whose category counts for new work. Stored with the report. Empty when the finding began the matter, or while the matter had no work yet.",
+  "org.findings.origin_work_order_id": "For a finding of a cleaning round, the work about the same matter whose category counts for new work. Stored with the report, or with the first work of the matter when there was none yet. Empty for the finding of that first work.",
   "org.findings.responsible_id": "The membership of the person who sees to the correction. Set together with the due time.",
   "org.findings.due_set_at": "When the due time was agreed. The escalation levels count from here.",
   "org.findings.escalation_levels": "A copy of the escalation rules from the moment at which the due time was agreed.",

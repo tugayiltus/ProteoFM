@@ -69,7 +69,7 @@ public sealed class Finding : ITenantOwned
 
     /// <summary>
     /// For a finding of a cleaning round: the work about the same matter whose category counts for new work. It is stored with the
-    /// report and stays. Empty when the finding began the matter, or while the matter had no work yet.
+    /// report, or with the first work of the matter when there was none yet, and stays. Empty for the finding of that first work.
     /// </summary>
     public Guid? OriginWorkOrderId { get; set; }
 

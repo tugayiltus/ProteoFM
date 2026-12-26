@@ -189,6 +189,45 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
         await AssertHiddenAsync(await OrderAsync(waiting), category);
     }
 
+    /// <summary>The first report found no type of work. The work of the second one is about the same matter.</summary>
+    [Fact]
+    public async Task WorkForAFindingFromBeforeTheFirstWorkStaysHidden()
+    {
+        var program = (await AddCleaningAsync(places: Places[0])).Id;
+        await UseWorkTypesAsync(false);
+        var first = await FindingOfAsync(await CleanAsync(await StartCleaningAsync(program), 0, isClean: false));
+        Assert.Equal(0L, await CountAsync("work_orders"));
+        await UseWorkTypesAsync(true);
+        var round = await StartCleaningAsync(program);
+        await CleanAsync(round, 0, isClean: false);
+        var work = WorkOf(await CleaningAsync(round))!.Value;
+        var category = await HideAsync(work);
+        await EndAsync(work);
+
+        await AssertHiddenAsync(await OrderAsync(first), category);
+    }
+
+    /// <summary>The same when a planner makes the first work of the matter by hand.</summary>
+    [Fact]
+    public async Task TheFirstWorkByHandCountsForTheOtherOpenFindings()
+    {
+        var program = (await AddCleaningAsync(places: Places[0])).Id;
+        await UseWorkTypesAsync(false);
+        var closed = await FindingOfAsync(await CleanAsync(await StartCleaningAsync(program), 0, isClean: false));
+        await CloseByHandAsync(closed);
+        var first = await FindingOfAsync(await CleanAsync(await StartCleaningAsync(program), 0, isClean: false));
+        var second = await FindingOfAsync(await CleanAsync(await StartCleaningAsync(program), 0, isClean: false));
+        await UseWorkTypesAsync(true);
+
+        var work = await OrderAsync(first);
+
+        Assert.Equal(work, await OriginOfAsync(second));
+        Assert.Equal(DBNull.Value, await OriginOfAsync(first));
+        Assert.Equal(DBNull.Value, await OriginOfAsync(closed));
+        var category = await HideAsync(work);
+        await AssertHiddenAsync(await OrderAsync(second), category);
+    }
+
     [Fact]
     public async Task WorkForAnOldFindingTakesTheCategoryOfItsOwnMatter()
     {
@@ -316,6 +355,9 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
         Api.Clock.Advance(TimeSpan.FromMinutes(5));
         return (program, category, waiting);
     }
+
+    private Task<object?> OriginOfAsync(Guid finding) => Organization.ExecuteAsync(
+        "SELECT origin_work_order_id FROM org.findings WHERE id = $1", finding);
 
     /// <summary>Makes the work of a finding by hand.</summary>
     /// <returns>The work.</returns>

@@ -8,7 +8,7 @@ namespace ProteoFM.Modules.Findings;
 
 /// <summary>
 /// Makes the one corrective work of a finding, for the button and for the rule. The caller holds the finding, or has just
-/// made it.
+/// made it. For a finding of a cleaning round it holds the program too, and takes that first.
 /// </summary>
 public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works, EventRecorder events)
 {
@@ -112,6 +112,11 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
                 isSensitive ? origin!.TeamId : null, DepartmentId: null, RecursFromId: null, authorId, KeepsCategory: true),
             place, cancellationToken);
         finding.CorrectiveWorkOrderId = made.Id;
+        if (finding.OriginWorkOrderId is null)
+        {
+            await context.ShareFirstWorkAsync(finding, made.Id, cancellationToken);
+        }
+
         events.Audit("work_order.created", WorkOrder.Subject, made.Id, actorUserId);
         events.Audit("finding.order_created", Finding.Subject, finding.Id, actorUserId, new { WorkOrderId = made.Id });
     }

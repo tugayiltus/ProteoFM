@@ -48,6 +48,43 @@ internal static class CleaningQueries
         return workId is { } id && await context.IsWorkOpenAsync(id, cancellationToken);
     }
 
+    /// <summary>Holds the program of the cleaning round from which a finding comes. Does nothing for every other finding.</summary>
+    public static async Task HoldCleaningProgramAsync(
+        this ProteoDbContext context, Guid findingId, CancellationToken cancellationToken)
+    {
+        var inspectionId = await context.Findings.Where(row => row.Id == findingId).Select(row => row.InspectionId)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (await context.CleaningProgramOfAsync(inspectionId, cancellationToken) is { } programId)
+        {
+            await context.LockProgramAsync(programId, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// The first work of a matter becomes the origin of the open findings that were reported before there was any. The caller
+    /// holds the program. The version stays, so a form that somebody has open can still be saved.
+    /// </summary>
+    public static async Task ShareFirstWorkAsync(
+        this ProteoDbContext context, Finding finding, Guid workOrderId, CancellationToken cancellationToken)
+    {
+        if (await context.CleaningProgramOfAsync(finding.InspectionId, cancellationToken) is not { } programId)
+        {
+            return;
+        }
+
+        var waiting = context.FindingsOf(programId, finding.LocationId).Where(row => row.Id != finding.Id
+            && row.State != FindingState.Closed && row.CorrectiveWorkOrderId == null && row.OriginWorkOrderId == null);
+        var ids = await waiting.Select(row => row.Id).ToListAsync(cancellationToken);
+        await context.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM org.findings WHERE id = ANY ({ids}) ORDER BY id FOR UPDATE", cancellationToken);
+
+        // Read again, because somebody can have closed one before it was held.
+        foreach (var row in await waiting.Where(row => ids.Contains(row.Id)).ToListAsync(cancellationToken))
+        {
+            row.OriginWorkOrderId = workOrderId;
+        }
+    }
+
     /// <summary>
     /// The work whose category counts for what is reported now at a place. That is the open follow-up, or what the latest finding
     /// of the place names that is not closed. The caller holds the program.
@@ -64,15 +101,20 @@ internal static class CleaningQueries
             return id;
         }
 
-        return await (
-            from finding in context.Findings
-            where finding.LocationId == locationId && finding.State != FindingState.Closed
-                && (finding.CorrectiveWorkOrderId != null || finding.OriginWorkOrderId != null)
-            join inspection in context.Inspections on finding.InspectionId equals inspection.Id
-            join checkpoint in context.InspectionRoundCheckpoints on inspection.RoundCheckpointId equals checkpoint.Id
-            join round in context.InspectionRounds on checkpoint.RoundId equals round.Id
-            where round.ProgramId == programId
-            orderby finding.CreatedAt descending, finding.Id descending
-            select finding.CorrectiveWorkOrderId ?? finding.OriginWorkOrderId).FirstOrDefaultAsync(cancellationToken);
+        return await context.FindingsOf(programId, locationId)
+            .Where(row => row.State != FindingState.Closed
+                && (row.CorrectiveWorkOrderId != null || row.OriginWorkOrderId != null))
+            .OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
+            .Select(row => row.CorrectiveWorkOrderId ?? row.OriginWorkOrderId).FirstOrDefaultAsync(cancellationToken);
     }
+
+    /// <summary>What was reported at a place in the rounds of a program.</summary>
+    private static IQueryable<Finding> FindingsOf(this ProteoDbContext context, Guid programId, Guid? locationId) =>
+        from finding in context.Findings
+        where finding.LocationId == locationId
+        join inspection in context.Inspections on finding.InspectionId equals inspection.Id
+        join checkpoint in context.InspectionRoundCheckpoints on inspection.RoundCheckpointId equals checkpoint.Id
+        join round in context.InspectionRounds on checkpoint.RoundId equals round.Id
+        where round.ProgramId == programId
+        select finding;
 }
