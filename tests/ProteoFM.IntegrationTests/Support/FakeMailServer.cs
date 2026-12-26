@@ -53,8 +53,9 @@ public sealed class FakeMailServer : IAsyncDisposable
                 // The client has left the conversation, which is what the tests expect. The next one is welcome.
                 commands.Enqueue(error.GetType().Name);
             }
-            catch (Exception error) when (error is SocketException or ObjectDisposedException)
+            catch (Exception error) when (error is SocketException or InvalidOperationException)
             {
+                // The listener was stopped, while it waited or while a conversation went on.
                 return;
             }
         }
