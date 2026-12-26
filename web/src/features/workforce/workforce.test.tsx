@@ -1,0 +1,123 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { FakeApi, type Handler, type Reply } from '../../../test/fakeApi';
+import { SITE, TREE } from '../../../test/locations';
+import { openApp } from '../../../test/openApp';
+import { account, NORTH } from '../../../test/people';
+import { chooseAction, rowOf } from '../../../test/queries';
+import { INSPECTION, WORK_TYPES } from '../../../test/workCatalog';
+import { CAN, ECE } from '../../../test/workOrders';
+import { ABSENCE, ELECTRICAL, NIGHT_SHIFT, onWorkforce, PEOPLE, POLICY, SHIFTS, SKILLS } from '../../../test/workforce';
+import type { Permission } from '../../api/session';
+
+const may = (...permissions: Permission[]) => account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) });
+const PLANNER: Permission[] = ['ViewLocations', 'ViewWorkOrders', 'ManageWorkOrders'];
+
+const workforce = (more: Record<string, Handler | Reply> = {}) => onWorkforce(new FakeApi({
+  'GET /me': may(...PLANNER),
+  [`GET /orgs/${NORTH.id}/locations/tree`]: () => TREE,
+  [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: WORK_TYPES, total: WORK_TYPES.length }),
+})).on(more);
+
+test('people stand with their skills, work types and absences', async () => {
+  await openApp('/workforce', workforce());
+  const can = await rowOf(CAN.name);
+  expect(await can.findByText('Electrical work')).toBeInTheDocument();
+  expect(can.getByText('All work types')).toBeInTheDocument();
+  expect(can.getByText('Jan 22, 2027, 8:00 AM to Jan 22, 2027, 5:00 PM')).toBeInTheDocument();
+  const ece = await rowOf(ECE.name);
+  expect(ece.getByText('No skill')).toBeInTheDocument();
+  expect(ece.getByText('No absence')).toBeInTheDocument();
+});
+
+test('the profile of a person is saved with the version that was seen', async () => {
+  const route = `PUT ${PEOPLE}/${CAN.id}`;
+  const server = workforce({ [route]: () => undefined });
+  const app = await openApp('/workforce', server);
+  await rowOf(CAN.name);
+  await chooseAction(app.user, CAN.name, 'Skills and work types');
+  await app.user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(route)).toEqual([{ version: 4, skillIds: [ELECTRICAL.id], workTypeIds: [] }]));
+});
+
+test('an absence can be removed after a question', async () => {
+  const route = `DELETE ${PEOPLE}/${CAN.id}/absences/${ABSENCE.id}`;
+  const server = workforce({ [route]: () => undefined });
+  const app = await openApp('/workforce', server);
+  await rowOf(CAN.name);
+  await chooseAction(app.user, CAN.name, 'Absences');
+  const name = /^Remove the absence from Jan 22, 2027/;
+  await app.user.click(within(await screen.findByRole('dialog', { name: 'Absences' })).getByRole('button', { name }));
+  expect(server.asked(route)).toEqual([]);
+  await app.user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name }));
+  await waitFor(() => expect(server.asked(route)).toHaveLength(1));
+});
+
+test('an absence needs a start and an end', async () => {
+  const route = `POST ${PEOPLE}/${CAN.id}/absences`;
+  const server = workforce({ [route]: () => undefined });
+  const app = await openApp('/workforce', server);
+  await rowOf(CAN.name);
+  await chooseAction(app.user, CAN.name, 'Absences');
+  await app.user.click(within(await screen.findByRole('dialog', { name: 'Absences' })).getByRole('button', { name: 'Add absence' }));
+  expect(server.sent(route)).toEqual([]);
+});
+
+test('a shift past midnight says so, and a new one is offered for the working week', async () => {
+  const server = workforce({ [`POST ${SHIFTS}`]: () => NIGHT_SHIFT });
+  const app = await openApp('/workforce?tab=shifts', server);
+  const night = await rowOf('Night');
+  expect(night.getByText('22:00 to 06:00')).toBeInTheDocument();
+  expect(night.getByText('Ends on the next day')).toBeInTheDocument();
+  await app.user.click(screen.getByRole('button', { name: 'Add shift' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Add shift' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /^Name/ }), 'Early');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(`POST ${SHIFTS}`)).toEqual([
+    { facilityId: SITE.id, name: 'Early', startMinute: 480, endMinute: 1020, weekdays: [1, 2, 3, 4, 5] },
+  ]));
+});
+
+test('a shift goes out of use and keeps everything else', async () => {
+  const route = `PUT ${SHIFTS}/${NIGHT_SHIFT.id}`;
+  const server = workforce({ [route]: () => undefined });
+  const app = await openApp('/workforce?tab=shifts', server);
+  await rowOf('Night');
+  await chooseAction(app.user, 'Night', 'Deactivate');
+  await waitFor(() => expect(server.sent(route)).toEqual([
+    { version: 5, name: 'Night', startMinute: 1320, endMinute: 360, weekdays: [3], isActive: false },
+  ]));
+});
+
+test('only who keeps the catalogs changes skills', async () => {
+  const first = await openApp('/workforce?tab=skills', workforce());
+  expect(await screen.findByText(/^Skills count in all sites/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Add skill' })).toBeNull();
+  expect(first.address()).toContain('tab=skills');
+});
+
+test('a skill names the work that needs it', async () => {
+  const route = `PUT ${SKILLS}/${ELECTRICAL.id}`;
+  const server = workforce({ 'GET /me': may(...PLANNER, 'ManageCategories'), [route]: () => undefined });
+  const app = await openApp('/workforce?tab=skills', server);
+  await rowOf('Electrical work');
+  await chooseAction(app.user, 'Electrical work', 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Edit skill' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /^Name/ }), ' 2');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(route)).toEqual([
+    { version: 2, isActive: true, name: 'Electrical work 2', workTypeIds: [INSPECTION.id] },
+  ]));
+});
+
+test('a site chooses how far the assistant assigns', async () => {
+  const route = `PUT ${POLICY}`;
+  const server = workforce({ [route]: () => undefined });
+  const app = await openApp('/workforce?tab=assignment', server);
+  expect(await screen.findByRole('radio', { name: /^Proposal/ })).toBeChecked();
+  expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-disabled', 'true');
+  await app.user.click(screen.getByRole('radio', { name: /^Automatic/ }));
+  await app.user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(route)).toEqual([{ version: 9, mode: 'Automatic' }]));
+});

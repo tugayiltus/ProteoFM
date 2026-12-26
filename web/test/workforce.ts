@@ -1,0 +1,132 @@
+import type { components } from '../src/api/schema';
+import type { FakeApi } from './fakeApi';
+import { SITE } from './locations';
+import { NORTH } from './people';
+import { INSPECTION } from './workCatalog';
+import { CAN, ECE, PUMP_CHECK, workItem } from './workOrders';
+
+type Schemas = components['schemas'];
+type Person = Schemas['PersonCapacity'];
+
+const id = (last: string) => `0199b3a0-0000-7000-8000-000000${last}`;
+const ORG = `/orgs/${NORTH.id}`;
+const ZONE = 'Europe/Istanbul';
+
+export const CAPACITY = `${ORG}/work-schedule/capacity`;
+export const POOL = `${ORG}/work-schedule/pool`;
+export const BOOKINGS = `${ORG}/bookings`;
+export const DISPATCH = `${ORG}/dispatch`;
+export const PEOPLE = `${ORG}/workforce`;
+export const SHIFTS = `${ORG}/shifts`;
+export const SKILLS = `${ORG}/skills`;
+export const POLICY = `${ORG}/assignment-policies/${SITE.id}`;
+
+export const ELECTRICAL: Schemas['SkillItem'] = { id: id('f101'), name: 'Electrical work', workTypeIds: [INSPECTION.id], isActive: true, version: 2 };
+export const FORKLIFT: Schemas['SkillItem'] = { id: id('f102'), name: 'Forklift', workTypeIds: [], isActive: false, version: 1 };
+
+export const DAY_SHIFT: Schemas['ShiftItem'] = {
+  id: id('f201'), facilityId: SITE.id, name: 'Day', startMinute: 480, endMinute: 1020, weekdays: [1, 2, 3, 4, 5], members: [CAN], isActive: true, version: 3,
+};
+/** It starts in the evening and ends on the next morning. */
+export const NIGHT_SHIFT: Schemas['ShiftItem'] = {
+  id: id('f202'), facilityId: SITE.id, name: 'Night', startMinute: 1320, endMinute: 360, weekdays: [3], members: [ECE], isActive: true, version: 5,
+};
+
+export const ABSENCE: Schemas['AbsenceItem'] = { id: id('f301'), startsAt: '2027-01-22T05:00:00Z', endsAt: '2027-01-22T14:00:00Z' };
+export const CAN_AT_WORK: Schemas['WorkforcePerson'] = {
+  id: CAN.id, name: CAN.name, skillIds: [ELECTRICAL.id], workTypeIds: [], absences: [ABSENCE], version: 4,
+};
+export const ECE_AT_WORK: Schemas['WorkforcePerson'] = { id: ECE.id, name: ECE.name, skillIds: [], workTypeIds: [INSPECTION.id], absences: [], version: 1 };
+
+const dayLoad = (on: string, bookedMinutes: number): Schemas['ShiftLoad'] => ({
+  shiftId: DAY_SHIFT.id, shiftName: DAY_SHIFT.name, on, startsAt: `${on}T05:00:00Z`, endsAt: `${on}T14:00:00Z`,
+  minutes: 540, bookedMinutes, leftMinutes: 540 - bookedMinutes,
+});
+export const WEDNESDAY_LOAD = dayLoad('2027-01-20', 45);
+export const THURSDAY_LOAD = dayLoad('2027-01-21', 600);
+export const NIGHT_LOAD: Schemas['ShiftLoad'] = {
+  shiftId: NIGHT_SHIFT.id, shiftName: NIGHT_SHIFT.name, on: '2027-01-20', startsAt: '2027-01-20T19:00:00Z', endsAt: '2027-01-21T03:00:00Z',
+  minutes: 480, bookedMinutes: 60, leftMinutes: 420,
+};
+
+const { number, title, status, priority, facilityId, version } = PUMP_CHECK;
+/** Can checks the pump on Wednesday from 9:00 to 9:45. */
+export const PUMP_BOOKING: Schemas['CapacityBooking'] & { work: Schemas['CapacityWork'] } = {
+  id: id('f401'), startsAt: '2027-01-20T06:00:00Z', endsAt: '2027-01-20T06:45:00Z', shiftId: DAY_SHIFT.id, shiftOn: '2027-01-20', isAutomatic: false, version: 7,
+  work: { id: PUMP_CHECK.id, number, title, status, priority, facilityId, version },
+};
+/** Ece has work after midnight, on the clock of Thursday, in the shift of Wednesday. */
+export const NIGHT_BOOKING: typeof PUMP_BOOKING = {
+  id: id('f402'), startsAt: '2027-01-20T22:30:00Z', endsAt: '2027-01-20T23:30:00Z', shiftId: NIGHT_SHIFT.id, shiftOn: '2027-01-20', isAutomatic: true, version: 2,
+  work: { id: id('f502'), number: '2026-00031', title: 'Check the doors', status: 'InProgress', priority: 'Medium', facilityId: SITE.id, version: 3 },
+};
+/** Work that the planner may not see. Its time is still taken. */
+export const HIDDEN_BOOKING: Schemas['CapacityBooking'] = {
+  id: id('f403'), startsAt: '2027-01-21T05:00:00Z', endsAt: '2027-01-21T15:00:00Z', shiftId: DAY_SHIFT.id, shiftOn: '2027-01-21', isAutomatic: false, version: 1, work: null,
+};
+
+export const CAN_LOAD: Person = {
+  id: CAN.id, name: CAN.name, shifts: [WEDNESDAY_LOAD, THURSDAY_LOAD, dayLoad('2027-01-22', 0)], absences: [ABSENCE], bookings: [PUMP_BOOKING, HIDDEN_BOOKING],
+};
+export const ECE_LOAD: Person = { id: ECE.id, name: ECE.name, shifts: [NIGHT_LOAD], absences: [], bookings: [NIGHT_BOOKING] };
+
+const poolItem = (last: string, name: string, more: Partial<Schemas['PoolItem']>): Schemas['PoolItem'] => ({
+  work: { ...workItem(PUMP_CHECK), id: id(last), number: `2026-000${last.slice(-2)}`, title: name, assigneeName: null, dueAt: null, version: 6 },
+  workTypeId: INSPECTION.id, assigneeId: null, estimateMinutes: 30, skills: [], checkCode: null, ...more,
+});
+export const LAMP = poolItem('f541', 'Change the lamp', { skills: [ELECTRICAL.name], estimateMinutes: 60 });
+export const FILTER = poolItem('f542', 'Clean the filter', {});
+/** The assistant looked for a person and found nobody. */
+export const LIFT = poolItem('f543', 'Repair the lift', { checkCode: 'schedule.no_time', estimateMinutes: 300 });
+export const OPEN_WORK = [LAMP, FILTER, LIFT];
+
+export const PREVIEW: Schemas['BookingPreview'] = {
+  refusal: null, startsAt: '2027-01-20T22:00:00Z', endsAt: '2027-01-20T22:45:00Z', source: WEDNESDAY_LOAD, sourceAfter: dayLoad('2027-01-20', 0),
+  target: NIGHT_LOAD, targetAfter: { ...NIGHT_LOAD, bookedMinutes: 105, leftMinutes: 375 },
+};
+
+const proposal = ({ work, skills }: Schemas['PoolItem'], startsAt: string, minutes: number): Schemas['DispatchProposal'] => ({
+  workOrderId: work.id, version: work.version, number: work.number, title: work.title, refusal: null, person: CAN, startsAt, minutes, bookedMinutes: 645,
+  before: WEDNESDAY_LOAD, after: dayLoad('2027-01-20', 45 + minutes), skills,
+});
+export const PLAN: Schemas['DispatchPlan'] = {
+  mode: 'Proposal', policyVersion: 9, timeZone: ZONE,
+  items: [
+    proposal(LAMP, '2027-01-20T07:00:00Z', 60),
+    proposal(FILTER, '2027-01-20T08:00:00Z', 30),
+    { ...proposal(LIFT, '2027-01-20T08:00:00Z', 300), refusal: LIFT.checkCode, person: null, startsAt: null, minutes: null, before: null, after: null },
+  ],
+};
+
+export const HANDOVER: Schemas['ShiftHandoverItem'] = {
+  id: id('f601'), fromName: ECE.name, toName: CAN.name, fromStartsAt: '2027-01-19T20:00:00Z', toStartsAt: PUMP_BOOKING.startsAt,
+  reason: 'The spare part was missing.', note: 'The part comes at eight.', actorName: 'Ada Yılmaz', createdAt: '2027-01-20T03:00:00Z',
+};
+
+const DAY_MS = 86_400_000;
+
+/** Answers for people, shifts and the schedule like the server: only the days that were asked for. */
+export function onWorkforce(api: FakeApi): FakeApi {
+  const list = <T>(items: T[]) => () => ({ items, total: items.length });
+  return api.on({
+    [`GET ${PEOPLE}`]: list([CAN_AT_WORK, ECE_AT_WORK]),
+    [`GET ${SHIFTS}`]: list([DAY_SHIFT, NIGHT_SHIFT]),
+    [`GET ${SKILLS}`]: list([ELECTRICAL, FORKLIFT]),
+    [`GET ${POLICY}`]: () => ({ facilityId: SITE.id, mode: 'Proposal', version: 9 }),
+    [`GET ${CAPACITY}`]: () => {
+      const query = new URLSearchParams(api.asked(`GET ${CAPACITY}`).at(-1));
+      const from = query.get('from') ?? '';
+      const days = Number(query.get('days'));
+      const end = new Date(Date.parse(from) + days * DAY_MS).toISOString().slice(0, from.length);
+      const isShown = (day: string) => from <= day && day < end;
+      const items = [CAN_LOAD, ECE_LOAD].map((person) => ({
+        ...person, shifts: person.shifts.filter(({ on }) => isShown(on)), bookings: person.bookings.filter(({ shiftOn }) => isShown(shiftOn)),
+      }));
+      return { timeZone: ZONE, from, days, items, total: items.length };
+    },
+    [`GET ${POOL}`]: list(OPEN_WORK),
+    [`POST ${BOOKINGS}/preview`]: () => PREVIEW,
+    [`POST ${DISPATCH}/preview`]: () => PLAN,
+    [`GET ${ORG}/work-orders/${PUMP_CHECK.id}/handovers`]: () => [HANDOVER],
+  });
+}

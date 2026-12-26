@@ -1,0 +1,94 @@
+import { expect, test, type Page } from '@playwright/test';
+import { problem } from '../test/fakeApi';
+import { ECE, PUMP_CHECK } from '../test/workOrders';
+import { BOOKINGS, CAPACITY, DISPATCH, FILTER, LAMP, PUMP_BOOKING } from '../test/workforce';
+import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
+
+const WEEK = '/work-schedule?day=2027-01-20';
+const MOVE = `POST ${BOOKINGS}/${PUMP_BOOKING.id}/move`;
+/** The narrowest screen that every page must fit. */
+const NARROW = { width: 320, height: 640 };
+/** Wide enough for two people beside each other. */
+const WIDE = { width: 1280, height: 1000 };
+
+const expectUsable = async (page: Page) => {
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+};
+
+const press = async (page: Page, target: ReturnType<Page['getByRole']>) => {
+  await target.focus();
+  await page.keyboard.press('Enter');
+};
+
+test('work is moved to another person with the keyboard only on a narrow screen', async ({ page }) => {
+  await page.setViewportSize(NARROW);
+  const api = server().on({ [MOVE]: () => PUMP_BOOKING });
+  await open(page, WEEK, api);
+  const board = page.getByRole('table', { name: 'Days of the week' });
+  await press(page, board.getByRole('button', { name: `Actions for ${PUMP_CHECK.title}` }));
+  await press(page, page.getByRole('menuitem', { name: 'Move' }));
+  const dialog = page.getByRole('dialog', { name: 'Move' });
+  await expect(dialog.getByText('After: 105 of 480 min')).toBeVisible();
+  await expectUsable(page);
+
+  await dialog.getByRole('combobox', { name: /^Person/ }).focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Ece');
+  await expect(page.getByRole('option')).toHaveText([/Ece Arslan/]);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByRole('combobox', { name: /^Person/ })).toHaveText(/Ece Arslan/);
+  await press(page, dialog.getByRole('button', { name: 'Move' }));
+  await expect(dialog).toBeHidden();
+  expect(api.sent(MOVE)).toMatchObject([{ version: PUMP_BOOKING.version, membershipId: ECE.id, minutes: 45 }]);
+  await expect(page.getByText('Check the pump was moved.')).toBeVisible();
+  await expectUsable(page);
+});
+
+test('work that the mouse drops on a taken time goes back with its reason', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  const api = server().on({ [MOVE]: problem(409, 'schedule.overlap') });
+  await open(page, WEEK, api);
+  const board = page.getByRole('table', { name: 'Days of the week' });
+  const day = board.getByRole('row').filter({ hasText: 'Jan 20' });
+  const card = day.getByRole('link', { name: PUMP_CHECK.title });
+  // Head, Can, Ece: the columns of the day.
+  const [can, ece] = [day.getByRole('cell').nth(1), day.getByRole('cell').nth(2)];
+  await expect(can.getByRole('link', { name: PUMP_CHECK.title })).toBeVisible();
+  await card.dragTo(ece.getByText('60 of 480 min booked'));
+  const dialog = page.getByRole('dialog', { name: 'Move' });
+  await expect(dialog.getByRole('combobox', { name: /^Person/ })).toHaveText(/Ece Arslan/);
+  await dialog.getByRole('button', { name: 'Move' }).click();
+  await expect(dialog.getByRole('alert').getByText('The person already has other work at this time.')).toBeVisible();
+  expect(api.sent(MOVE)).toMatchObject([{ membershipId: ECE.id }]);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(can.getByRole('link', { name: PUMP_CHECK.title })).toBeVisible();
+  await expect(ece.getByRole('link', { name: PUMP_CHECK.title })).toHaveCount(0);
+  // The board was read again, so it shows what is true now.
+  expect(api.asked(`GET ${CAPACITY}`).length).toBeGreaterThan(1);
+});
+
+test('open work gets people from the proposals, and refused work says why', async ({ page }) => {
+  await page.setViewportSize(NARROW);
+  const send = `POST ${DISPATCH}`;
+  const api = server().on({
+    [send]: () => [{ id: LAMP.work.id, isDone: true, code: null }, { id: FILTER.work.id, isDone: false, code: 'schedule.overlap' }],
+  });
+  await open(page, WEEK, api);
+  for (const { work } of [LAMP, FILTER]) {
+    await page.getByRole('checkbox', { name: `Choose ${work.title}` }).focus();
+    await page.keyboard.press('Space');
+  }
+
+  await press(page, page.getByRole('button', { name: 'Propose people (2)' }));
+  const dialog = page.getByRole('dialog', { name: 'Proposals' });
+  await expect(dialog.getByText('Has the skills: Electrical work')).toBeVisible();
+  await expectUsable(page);
+  await press(page, dialog.getByRole('button', { name: 'Assign (2)' }));
+  await expect(dialog).toBeHidden();
+  const refused = page.getByRole('list', { name: '1 record was not changed.' });
+  await expect(refused.getByText('The person already has other work at this time.')).toBeVisible();
+  await expectUsable(page);
+});
