@@ -107,6 +107,27 @@ public sealed class SampleTests(DatabaseFixture database) : TrialTestBase(databa
     }
 
     [Fact]
+    public async Task TheAnswerCountsTheSamplesWithRecordedTime()
+    {
+        var real = await CreateWorkAsync();
+        var added = await AddSamplesAsync();
+        var sample = await SampleWorkAsync();
+        foreach (var work in new[] { real, sample, sample })
+        {
+            await Organization.ExecuteAsync(
+                """
+                INSERT INTO org.time_entries (tenant_id, id, work_order_id, user_id, kind, started_at)
+                VALUES ($1, gen_random_uuid(), $2, gen_random_uuid(), 'Timer', now())
+                """,
+                Organization.Id, work);
+        }
+
+        var samples = (await Admin.ReadAsync("entitlement")).GetProperty("administration").GetProperty("samples");
+        Assert.Equal(0, added.GetProperty("withRecordedTime").GetInt32());
+        Assert.Equal(1, samples.GetProperty("withRecordedTime").GetInt32());
+    }
+
+    [Fact]
     public async Task SamplesStandInTheListsButNotInTheFigures()
     {
         await AddSamplesAsync();

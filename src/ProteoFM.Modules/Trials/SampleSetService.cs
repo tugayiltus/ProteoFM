@@ -22,7 +22,9 @@ public enum SampleKind
 
 /// <param name="FacilityId">The sample site. Null when only other samples are left.</param>
 /// <param name="Records">How many samples there are.</param>
-public sealed record SampleSummary(Guid Id, DateTimeOffset CreatedAt, Guid? FacilityId, int Records);
+/// <param name="WithRecordedTime">How many of them carry recorded time. The removal deletes that time too.</param>
+public sealed record SampleSummary(
+    Guid Id, DateTimeOffset CreatedAt, Guid? FacilityId, int Records, int WithRecordedTime);
 
 public sealed record SampleItem(SampleKind Kind, Guid Id, string Name);
 
@@ -112,6 +114,9 @@ public sealed class SampleSetService(
                 return new SampleRemoval(0, []);
             }
 
+            // The worker also takes the work first and its period after that, so neither waits for the other in a circle.
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT 1 FROM org.work_orders WHERE sample_set_id IS NOT NULL ORDER BY id FOR UPDATE", token);
             var all = await ListAsync(token);
             var kept = await RemoveAsync(all, token);
             if (kept.Count == 0)
@@ -139,7 +144,10 @@ public sealed class SampleSetService(
 
         var items = await ListAsync(cancellationToken);
         return new SampleSummary(
-            set.Id, set.CreatedAt, items.FirstOrDefault(item => item.Kind is SampleKind.Facility)?.Id, items.Count);
+            set.Id, set.CreatedAt, items.FirstOrDefault(item => item.Kind is SampleKind.Facility)?.Id, items.Count,
+            await context.WorkOrders.CountAsync(
+                row => row.SampleSetId != null && context.TimeEntries.Any(entry => entry.WorkOrderId == row.Id),
+                cancellationToken));
     }
 
     private async Task RequireAdministratorAsync(ActiveSession active, CancellationToken cancellationToken)

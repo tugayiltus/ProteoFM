@@ -22,6 +22,8 @@ public abstract class SlaTestBase(DatabaseFixture database) : IAsyncLifetime
 
     private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
 
+    protected virtual IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>();
+
     protected ApiHost Api { get; private set; } = null!;
 
     protected TestOrganization Organization { get; private set; } = null!;
@@ -40,7 +42,7 @@ public abstract class SlaTestBase(DatabaseFixture database) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        Api = new ApiHost(Database, keys);
+        Api = new ApiHost(Database, keys) { Settings = Settings };
         Organization = await TestOrganization.CreateAsync(Database);
         Admin = new OrganizationClient(await Api.SignInAsync(Organization), Organization);
         WorkType = (Guid)(await Organization.ExecuteAsync(
