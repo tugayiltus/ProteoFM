@@ -21,7 +21,7 @@ import { LEAK, REFUSED } from '../test/requests';
 import { FINISHED_ROUND, MISSED_ROUND, MORNING, WAITING_ROUND } from '../test/rounds';
 import { FILTER_CHANGE } from '../test/templates';
 import { forAdministrator, RUNNING, SAMPLES } from '../test/trial';
-import { INSPECTION } from '../test/workCatalog';
+import { CLEANING, INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -51,6 +51,7 @@ const PRIVATE = [
   ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
   ...['', '/preview', '/versions/2'].map((part) => `/admin/request-routing${part}`),
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
+  `/admin/work-types/${CLEANING.id}/rules`,
   '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2',
   '/admin/templates', '/admin/templates?state=inactive&page=2',
   '/procedures', '/procedures?state=Archived&page=2', `/procedures/${PUMP_ROUND.id}`, `/procedures/${PUMP_ROUND.id}/edit`,

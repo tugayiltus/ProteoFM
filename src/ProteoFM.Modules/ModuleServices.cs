@@ -10,6 +10,7 @@ using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
@@ -281,6 +282,11 @@ public static class ModuleServices
             .AddScoped<InspectionAnswerService>()
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
+            .AddScoped<FieldRuleService>()
+            .AddScoped<PlaceChecker>()
+            .AddScoped<PlaceCenterService>()
+            .AddScoped<FieldRuleGate>()
+            .AddScoped<FieldConditionService>()
             .AddScoped<InspectionPdfService>()
             .AddScoped<PrintPictures>()
             .AddScoped<InspectionStops>()
