@@ -9,7 +9,7 @@ export type JoinLinkItem = components['schemas']['JoinLinkItem'];
 export type CreatedJoinLink = components['schemas']['CreatedJoinLink'];
 type JoinRequestStatus = components['schemas']['JoinRequestStatus'];
 
-export const REQUEST_STATUSES = ['Pending', 'Approved', 'Rejected'] as const satisfies readonly JoinRequestStatus[];
+export const REQUEST_STATUSES = ['Pending', 'Approved', 'Rejected', 'Withdrawn'] as const satisfies readonly JoinRequestStatus[];
 /** The roles that a link can give. */
 export const LINK_ROLES = ['Requester', 'Technician'] as const;
 

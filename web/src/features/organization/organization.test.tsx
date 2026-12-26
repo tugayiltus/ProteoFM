@@ -35,7 +35,7 @@ test('the settings are saved with the version that was read, and the frame shows
   await user.click(screen.getByRole('button', { name: 'Save' }));
 
   expect(await screen.findByText('Your changes are saved.')).toBeInTheDocument();
-  expect(api.sent(`PUT ${ROOT}`)).toEqual([{ name: 'North Hospital', defaultLocale: 'en', timeZone: 'Europe/Istanbul', version: 3 }]);
+  expect(api.sent(`PUT ${ROOT}`)).toEqual([{ name: 'North Hospital', defaultLocale: 'en', timeZone: 'Europe/Istanbul', personalDataNote: null, version: 3 }]);
   expect(await screen.findByRole('link', { name: /North Hospital/ })).toBeInTheDocument();
 });
 

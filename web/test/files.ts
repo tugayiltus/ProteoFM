@@ -16,7 +16,7 @@ export const MANUAL: FileItem = {
 export const FILES = [PHOTO, MANUAL];
 
 export const SETTINGS: components['schemas']['OrganizationSettings'] = {
-  name: 'North Campus', slug: 'north', defaultLocale: 'en', timeZone: 'Europe/Istanbul', logoId: null, version: 3,
+  name: 'North Campus', slug: 'north', defaultLocale: 'en', timeZone: 'Europe/Istanbul', logoId: null, personalDataNote: null, version: 3,
 };
 
 export const STEPS: components['schemas']['SetupStepItem'][] = [
