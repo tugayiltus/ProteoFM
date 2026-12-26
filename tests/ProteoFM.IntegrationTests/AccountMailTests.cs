@@ -122,6 +122,83 @@ public sealed class AccountMailTests(DatabaseFixture database, MailFixture mail)
     }
 
     [Fact]
+    public async Task AForgedServerNameDoesNotReachTheMailedLink()
+    {
+        const string Attacker = "attacker.example";
+        var organization = await TestOrganization.CreateAsync(database);
+        await using var api = new ApiHost(database, keys);
+        using var worker = await StartWorkerAsync();
+        using var browser = api.CreateBrowser();
+        browser.ClaimedHost = Attacker;
+
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+
+        // ReadLink looks for the address in the settings.
+        var message = (await mail.WaitAsync(organization.AdminEmail, 1))[0];
+        Assert.NotEmpty(message.ReadLink("/reset-password")["token"]);
+        Assert.DoesNotContain(Attacker, message.Text, StringComparison.OrdinalIgnoreCase);
+        await worker.StopAsync(Token);
+    }
+
+    [Fact]
+    public async Task ARefusedMessageLeavesNoAddressInTheLog()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        await using var api = new ApiHost(database, keys);
+        await using var refusing = new FakeMailServer(offersEncryption: false);
+        using var logs = new LogRecorder();
+        using var worker = await StartWorkerAsync(new("Mail:Host", "127.0.0.1"), new("Mail:Port", $"{refusing.Port}"));
+        logs.Listen(worker.Services);
+        using var browser = api.CreateBrowser();
+
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        while (!1L.Equals(await CountEventsAsync(organization, "last_error IS NOT NULL")) && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(100, Token);
+        }
+
+        await worker.StopAsync(Token);
+        Assert.Contains("RCPT", refusing.Commands);
+        Assert.Contains(logs.Lines, line => line.Contains("SmtpCommandException", StringComparison.Ordinal));
+        Assert.DoesNotContain(logs.Lines, line => line.Contains(organization.AdminEmail, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task AResetLinkNeedsTheSharedKeysAndAnInvitationDoesNot()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        await using var api = new ApiHost(database, keys);
+        using var admin = await SignInAsync(api, organization, organization.AdminEmail);
+        using var worker = await StartWorkerAsync();
+        using var browser = api.CreateBrowser();
+        var guest = $"guest@{organization.Slug}.test";
+        using var invited = await admin.PostAsync($"/api/v1/orgs/{organization.Id}/invitations", new
+        {
+            email = guest,
+            grants = new[] { new { role = nameof(Role.Planner), facilityId = organization.FacilityId } },
+        });
+        Assert.Equal(HttpStatusCode.Created, invited.StatusCode);
+        await RequestAsync(browser, Forgot, organization, organization.AdminEmail);
+        var link = (await mail.WaitAsync(organization.AdminEmail, 1))[0].ReadLink("/reset-password");
+        var code = (await mail.WaitAsync(guest, 1))[0].ReadLink("/invitations/accept")["code"];
+
+        // The same installation after its keys were replaced, for example because one was seen by a stranger.
+        var otherKeys = Directory.CreateDirectory(Path.Combine(keys, "replaced")).FullName;
+        await using var later = new ApiHost(database, otherKeys);
+        const string Chosen = NewPassword;
+        using var laterBrowser = later.CreateBrowser();
+        using var reset = await laterBrowser.PostAsync(
+            Reset, new { organization = organization.Slug, userId = link["user"], token = link["token"], newPassword = Chosen });
+        using var accepted = await laterBrowser.PostAsync(
+            "/api/v1/invitations/accept", new { code, displayName = "Guest", password = Chosen });
+
+        Assert.Equal("auth.token_invalid", await BrowserClient.ReadCodeAsync(reset));
+        Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+        await worker.StopAsync(Token);
+    }
+
+    [Fact]
     public async Task LinkOfOnePersonDoesNotResetAnother()
     {
         var organization = await TestOrganization.CreateAsync(database);
@@ -260,9 +337,11 @@ public sealed class AccountMailTests(DatabaseFixture database, MailFixture mail)
             "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND type = 'password.reset_requested' AND "
             + condition, organization.Id);
 
-    private async Task<IHost> StartWorkerAsync()
+    private async Task<IHost> StartWorkerAsync(params KeyValuePair<string, string?>[] changes)
     {
-        var settings = database.WorkerSettings.Concat(mail.Settings).Append(new("DataProtection:KeysPath", keys));
+        // The last value of a setting counts.
+        var settings = database.WorkerSettings.Concat(mail.Settings).Append(new("DataProtection:KeysPath", keys))
+            .Concat(changes);
         var worker = WorkerHost.Build([.. settings.Select(setting => $"--{setting.Key}={setting.Value}")]);
         await worker.StartAsync(Token);
         return worker;

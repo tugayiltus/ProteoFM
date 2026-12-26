@@ -107,6 +107,14 @@ setup() {
   write_secret storage \
     "{\"identities\":[{\"name\":\"proteofm\",\"credentials\":[$credentials],\"actions\":[$actions]}]}"
 
+  # The keys of sessions, links and stored secrets are encrypted with this certificate. Without the file nobody can
+  # open them again. Nobody checks its dates or its name.
+  if [[ ! -f "$STATE/key_ring" ]]; then
+    local ring
+    ring="$(openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj /CN=proteofm-keys -keyout - 2> /dev/null)"
+    write_secret key_ring "$ring"
+  fi
+
   # The parts of the storage know each other by this certificate. It never leaves the container, so it is its own
   # authority and lasts ten years.
   if [[ ! -f "$STATE/storage_certificate" ]]; then

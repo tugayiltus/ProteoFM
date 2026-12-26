@@ -64,6 +64,8 @@ public static class ModuleServices
         services.AddScoped<DomainVerifier>();
         services.AddOptions<MailOptions>().BindConfiguration(MailOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<SessionOptions>().BindConfiguration(SessionOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<ImportOptions>().BindConfiguration(ImportOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
@@ -78,14 +80,18 @@ public static class ModuleServices
 
     /// <summary>
     /// Keeps the encryption keys in a directory that every replica of the API and the worker shares. Without
-    /// the same keys, one process cannot read what another one encrypted.
+    /// the same keys, one process cannot read what another one encrypted. A certificate protects the files.
     /// </summary>
     public static IServiceCollection AddSharedKeys(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         var path = configuration["DataProtection:KeysPath"]
             ?? throw new InvalidOperationException("DataProtection:KeysPath is required.");
-        services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(path));
+        var certificate = KeyRing.ReadCertificate(configuration[KeyRing.CertificateSetting]
+            ?? throw new InvalidOperationException($"{KeyRing.CertificateSetting} is required."));
+        var directory = new DirectoryInfo(path);
+        KeyRing.Encrypt(directory, certificate);
+        services.AddDataProtection().PersistKeysToFileSystem(directory).ProtectKeysWithCertificate(certificate);
         return services;
     }
 

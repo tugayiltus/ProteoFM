@@ -112,8 +112,9 @@ sequenceDiagram
 ## 4. Deployment
 
 `deploy/compose.yaml` runs everything on one machine through `tools/server.sh`. Only the gateway publishes ports to
-the network. The mailbox for development listens on `127.0.0.1`. The database and the file storage are on an inner
-network. Settings and generated secrets are in `deploy/.secrets`, outside Git. There is no public installation.
+the network. The mailbox for development listens on `127.0.0.1`. Each pair of
+services that talk to each other has its own inner network, so the database and the file storage have no way out, and
+the API and the worker do not reach each other (ADR-0030). Settings and generated secrets are in `deploy/.secrets`, outside Git. There is no public installation.
 
 ## 5. Cross-cutting
 

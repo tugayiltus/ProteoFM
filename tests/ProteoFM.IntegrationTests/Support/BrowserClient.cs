@@ -21,6 +21,9 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
     /// <summary>The languages that the browser asks for, as in the header.</summary>
     public string? AcceptLanguage { get; set; }
 
+    /// <summary>The name of the server that a request claims to ask.</summary>
+    public string? ClaimedHost { get; set; }
+
     public string? SessionKey
     {
         get => cookies.GetCookies(Origin)[SessionCookie]?.Value;
@@ -87,6 +90,12 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
         if (AcceptLanguage is not null)
         {
             request.Headers.Add("Accept-Language", AcceptLanguage);
+        }
+
+        if (ClaimedHost is not null)
+        {
+            request.Headers.Host = ClaimedHost;
+            request.Headers.Add("X-Forwarded-Host", ClaimedHost);
         }
 
         if (token is not null)
