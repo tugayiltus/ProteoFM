@@ -90,6 +90,32 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         ["asset of a checkpoint"] = new(
             "org.assets", NewCheckpoint, "tr_inspection_program_checkpoints_asset_facility",
             "fk_inspection_program_checkpoints_assets_tenant_id_asset_id"),
+        ["work of a last control"] = new(
+            "org.work_orders",
+            """
+            INSERT INTO org.last_controls (tenant_id, id, facility_id, work_order_id, procedure_version_id, finished_at,
+                created_at, version)
+            SELECT $1, gen_random_uuid(), $2, $3, id, now(), now(), 1 FROM org.procedure_versions LIMIT 1
+            """,
+            "fk_last_controls_work_orders_tenant_id_facility_id_work_order_"),
+        ["control before a last control"] = new(
+            "org.last_controls",
+            """
+            INSERT INTO org.last_controls (tenant_id, id, facility_id, work_order_id, procedure_version_id, finished_at,
+                previous_id, created_at, version)
+            SELECT $1, gen_random_uuid(), $2, work_order_id, procedure_version_id, finished_at, $3, now(), 1
+            FROM org.last_controls WHERE facility_id = $2 LIMIT 1
+            """,
+            "fk_last_controls_last_controls_tenant_id_facility_id_previous_"),
+        ["last control of an inspection"] = new(
+            "org.last_controls",
+            """
+            INSERT INTO org.inspections (tenant_id, id, facility_id, last_control_id, procedure_version_id, assignee_id,
+                status, created_by, created_at, answers_version, version)
+            SELECT $1, gen_random_uuid(), $2, $3, version.id, member.id, 'Open', member.user_id, now(), 1, 1
+            FROM org.procedure_versions version, identity.memberships member LIMIT 1
+            """,
+            "fk_inspections_last_controls_tenant_id_facility_id_last_contro"),
     };
 
     private const string NewCheckpoint =
@@ -268,7 +294,13 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
                     work_type_id, priority, title, description, created_by, created_at, version)
                 SELECT $1, gen_random_uuid(), 2026, 3, false, 'Open', site.id, type.id, 'Low', 'S', 'S',
                     gen_random_uuid(), now(), 1
-                FROM site, org.work_types type WHERE type.tenant_id = $1 AND type.key = 'inspection'),
+                FROM site, org.work_types type WHERE type.tenant_id = $1 AND type.key = 'inspection'
+                RETURNING id, facility_id),
+            control AS (
+                INSERT INTO org.last_controls (tenant_id, id, facility_id, work_order_id, procedure_version_id, finished_at,
+                    created_at, version)
+                SELECT $1, gen_random_uuid(), work.facility_id, work.id, version.id, now(), now(), 1
+                FROM work, org.procedure_versions version WHERE version.tenant_id = $1 LIMIT 1),
             link AS (
                 INSERT INTO identity.join_links (tenant_id, id, facility_id, role, code_hash, created_at, expires_at,
                     max_uses, uses, version)

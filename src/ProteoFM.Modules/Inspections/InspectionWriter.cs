@@ -46,7 +46,8 @@ public sealed class InspectionWriter(
         var holder = await context.Inspections.Where(row => row.Id == id)
             .Select(row => new
             {
-                row.WorkOrderId,
+                WorkOrderId = row.WorkOrderId ?? context.LastControls.Where(control => control.Id == row.LastControlId)
+                    .Select(control => (Guid?)control.WorkOrderId).SingleOrDefault(),
                 RoundId = context.InspectionRoundCheckpoints.Where(stop => stop.Id == row.RoundCheckpointId)
                     .Select(stop => (Guid?)stop.RoundId).SingleOrDefault(),
             }).SingleOrDefaultAsync(cancellationToken);

@@ -1596,11 +1596,20 @@ internal static class RowLevelSecurity
         CREATE POLICY tenant_rows ON org.calibrations USING (tenant_id = platform.current_tenant_id())
             WITH CHECK (tenant_id = platform.current_tenant_id());
         GRANT SELECT, INSERT ON org.calibrations TO proteofm_api;
+
+        ALTER TABLE org.last_controls ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.last_controls FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.last_controls USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_ones_change ON org.last_controls AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (cancelled_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (cancelled_at, cancel_reason, version) ON org.last_controls TO proteofm_api;
+        GRANT SELECT, INSERT ON org.last_controls TO proteofm_worker;
         """;
 
     /// <summary>
-    /// The version before knows no controls, certificates and calibrations. So the way back stops while there is one,
-    /// before it takes anything away. A notification about a control cannot be there without its plan, and a file of a certificate not
+    /// The version before knows no controls, certificates and calibrations, and would lose from a procedure that it asks for a
+    /// last control. So the way back stops while there is one, before it takes anything away. A notification about a control cannot be there without its plan, and a file of a certificate not
     /// without the certificate.
     /// </summary>
     public const string ControlsDown =
@@ -1608,6 +1617,9 @@ internal static class RowLevelSecurity
         ALTER TABLE org.control_plans NO FORCE ROW LEVEL SECURITY;
         ALTER TABLE org.certificates NO FORCE ROW LEVEL SECURITY;
         ALTER TABLE org.calibrations NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.last_controls NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions NO FORCE ROW LEVEL SECURITY;
         DO $$
         BEGIN
             IF EXISTS (SELECT 1 FROM org.control_plans) THEN
@@ -1619,6 +1631,15 @@ internal static class RowLevelSecurity
             IF EXISTS (SELECT 1 FROM org.calibrations) THEN
                 RAISE EXCEPTION 'There are calibrations. The version before cannot keep them.';
             END IF;
+            IF EXISTS (SELECT 1 FROM org.last_controls) THEN
+                RAISE EXCEPTION 'There are last controls. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.procedures WHERE draft @? '$.lastControlProcedureId')
+                OR EXISTS (SELECT 1 FROM org.procedure_versions WHERE definition @? '$.lastControlProcedureId') THEN
+                RAISE EXCEPTION 'There are procedures that ask for a last control. The version before cannot keep that.';
+            END IF;
         END $$;
+        ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
         """;
 }

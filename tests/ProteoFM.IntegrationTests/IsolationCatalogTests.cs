@@ -250,6 +250,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             CHECK (status = 'Open');
         CREATE POLICY only_open_ones_change ON org.inspections AS RESTRICTIVE FOR UPDATE TO proteofm_api
             USING (status = 'Open') WITH CHECK (true);
+        CREATE POLICY only_open_ones_change ON org.last_controls AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (cancelled_at IS NULL) WITH CHECK (true);
         CREATE POLICY only_samples_go ON org.locations AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY only_drafts_change ON org.maintenance_plan_revisions AS RESTRICTIVE FOR UPDATE USING

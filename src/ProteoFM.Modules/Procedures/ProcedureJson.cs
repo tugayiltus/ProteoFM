@@ -124,7 +124,12 @@ public static class ProcedureJson
 
         try
         {
-            return new ProcedureDefinition { Sections = root.Deserialize<StoredDefinition>(Options)!.Sections };
+            var stored = root.Deserialize<StoredDefinition>(Options)!;
+            return new ProcedureDefinition
+            {
+                Sections = stored.Sections,
+                LastControlProcedureId = stored.LastControlProcedureId,
+            };
         }
         catch (NotSupportedException exception)
         {
@@ -155,7 +160,7 @@ public static class ProcedureJson
         JsonSerializer.Deserialize<ProcedureAnswer>(json, Options) ?? throw new JsonException("The answer is empty.");
 
     private static string Serialize(ProcedureDefinition definition) =>
-        JsonSerializer.Serialize(new StoredDefinition(Format, definition.Sections), Options);
+        JsonSerializer.Serialize(new StoredDefinition(Format, definition.Sections, definition.LastControlProcedureId), Options);
 
     private static bool HasKnownFormat(JsonElement root) =>
         root.ValueKind == JsonValueKind.Object
@@ -192,5 +197,7 @@ public static class ProcedureJson
         return options;
     }
 
-    private sealed record StoredDefinition(int Format, ImmutableArray<ProcedureSection> Sections);
+    /// <summary>A text from before the last control does not have it, and stays readable.</summary>
+    private sealed record StoredDefinition(
+        int Format, ImmutableArray<ProcedureSection> Sections, Guid? LastControlProcedureId = null);
 }

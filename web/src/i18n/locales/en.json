@@ -960,6 +960,9 @@
     "finding_wrong_target": "This choice is not possible here. Choose something else.",
     "control_inactive": "This control plan is out of use. Put it into use first.",
     "control_wrong_target": "This choice is not possible here. Choose something else.",
+    "control_already_assigned": "Somebody has this last control already, or it is over. Load the list again.",
+    "control_not_independent": "This person took part in the work. Choose somebody else for the last control.",
+    "control_prevention_required": "A last control failed. Write what keeps this from happening again.",
     "certificate_has_file": "This version already has a file. Renew the certificate to add another one.",
     "calibration_already_recorded": "This measurement is already recorded.",
     "work_order_dependency_circle": "This work would depend on itself. Choose other work.",
@@ -2352,6 +2355,7 @@
       "FileNotClean": "A chosen file is not checked yet, or the check has closed it. Wait for the check or choose another file.",
       "UnknownPerson": "The responsible person is no longer an active member. Choose somebody else.",
       "UnknownAsset": "The chosen asset is no longer there. Choose another one.",
+      "UnknownLastControl": "The procedure of the last control is not published or not in use. Choose another one.",
       "MisplacedMark": "This kind of field cannot have this setting.",
       "WrongWeight": "The weight has to be between 1 and 100."
     },

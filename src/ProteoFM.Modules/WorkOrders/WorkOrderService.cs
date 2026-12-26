@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
@@ -42,7 +43,8 @@ public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
     WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences,
-    ProcedureVersions versions, InspectionService inspections, TimeProvider clock)
+    ProcedureVersions versions, InspectionService inspections, LastControls lastControls,
+    TimeProvider clock)
 {
     internal const int LongestEstimate = 7 * 24 * 60;
 
@@ -153,6 +155,7 @@ public sealed class WorkOrderService(
             row.PostponedUntil = null;
             await timer.StopAsync(id, token);
             await inspections.CancelForWorkAsync(row, active.UserId, token);
+            await lastControls.CancelForWorkAsync(row, row.CancelReason, active.UserId, token);
             events.Audit("work_order.cancelled", WorkOrder.Subject, id, active.UserId);
             await notifier.NotifyAssigneeAsync(row, NotificationKind.Cancelled, active.UserId, token);
         }, cancellationToken);

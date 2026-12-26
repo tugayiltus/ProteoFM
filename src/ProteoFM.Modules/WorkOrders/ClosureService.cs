@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Compliance;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
@@ -18,7 +19,7 @@ public sealed record WorkOrderReturn([property: JsonRequired] int Version, strin
 /// <summary>Decides about delivered work. Nobody decides about work in which they had a part.</summary>
 public sealed class ClosureService(
     WorkOrderService workOrders, WorkOrderReader reader, AssignmentRules rules, ComplianceRecorder records,
-    EventRecorder events, SlaClock slaClock, Notifier notifier, TimeProvider clock)
+    EventRecorder events, SlaClock slaClock, Notifier notifier, LastControls lastControls, TimeProvider clock)
 {
     public Task<WorkOrderDetails> CloseAsync(
         ActiveSession active, Guid id, WorkOrderStep step, WriteKey? key, string location,
@@ -40,14 +41,15 @@ public sealed class ClosureService(
         CancellationToken cancellationToken)
     {
         var reason = ReasonOf(request);
-        return ReviewAsync(active, id, request.Version, WorkOrderAction.Return, key, location, (row, token) =>
+        return ReviewAsync(active, id, request.Version, WorkOrderAction.Return, key, location, async (row, token) =>
         {
             // Nobody has the work when its person lost the access to a sensitive category while it waited.
             row.Status = row.AssigneeId is null ? WorkOrderStatus.Open : WorkOrderStatus.InProgress;
             row.ReviewNote = reason;
             row.RoundStartedAt = clock.GetUtcNow();
+            await lastControls.CancelForWorkAsync(row, reason, active.UserId, token);
             events.Audit("work_order.returned", WorkOrder.Subject, id, active.UserId);
-            return notifier.NotifyAssigneeAsync(row, NotificationKind.Returned, active.UserId, token);
+            await notifier.NotifyAssigneeAsync(row, NotificationKind.Returned, active.UserId, token);
         }, cancellationToken);
     }
 
@@ -69,6 +71,7 @@ public sealed class ClosureService(
             row.RoundStartedAt = clock.GetUtcNow();
             row.ClosedAt = null;
             await slaClock.StartAsync(row, isReopened: true, token);
+            await lastControls.CancelForWorkAsync(row, reason, active.UserId, token);
             Record(row, "work_order.reopened", "asset.work_reopened", active.UserId);
             await notifier.NotifyAssigneeAsync(row, NotificationKind.Reopened, active.UserId, token);
         }, cancellationToken);

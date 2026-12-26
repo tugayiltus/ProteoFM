@@ -967,6 +967,9 @@
     "finding_wrong_target": "Ce choix n’est pas possible ici. Choisissez autre chose.",
     "control_inactive": "Ce plan de contrôle n’est plus utilisé. Remettez-le d’abord en service.",
     "control_wrong_target": "Ce choix n’est pas possible ici. Choisissez autre chose.",
+    "control_already_assigned": "Ce contrôle final est déjà attribué ou terminé. Rechargez la liste.",
+    "control_not_independent": "Cette personne a participé au travail. Choisissez quelqu’un d’autre pour le contrôle final.",
+    "control_prevention_required": "Un contrôle final a échoué. Indiquez ce qui évite que cela se reproduise.",
     "certificate_has_file": "Cette version a déjà un fichier. Renouvelez le certificat pour en ajouter un autre.",
     "calibration_already_recorded": "Cette mesure est déjà enregistrée.",
     "work_order_dependency_circle": "Ce travail dépendrait de lui-même. Choisissez-en un autre.",
@@ -2381,6 +2384,7 @@
       "FileNotClean": "Un fichier choisi n’est pas encore contrôlé, ou le contrôle l’a bloqué. Attendez le contrôle ou choisissez un autre fichier.",
       "UnknownPerson": "La personne responsable n’est plus un membre actif. Choisissez quelqu’un d’autre.",
       "UnknownAsset": "L’équipement choisi n’existe plus. Choisissez-en un autre.",
+      "UnknownLastControl": "La procédure du contrôle final n’est pas publiée ou n’est plus utilisée. Choisissez-en une autre.",
       "MisplacedMark": "Ce type de champ ne peut pas avoir ce réglage.",
       "WrongWeight": "Le poids doit être compris entre 1 et 100."
     },

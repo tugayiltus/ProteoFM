@@ -143,6 +143,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<Calibration> Calibrations => Set<Calibration>();
 
+    public DbSet<LastControl> LastControls => Set<LastControl>();
+
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
     public DbSet<WorkOrderDependency> WorkOrderDependencies => Set<WorkOrderDependency>();

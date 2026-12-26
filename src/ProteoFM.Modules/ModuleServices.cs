@@ -307,6 +307,9 @@ public static class ModuleServices
             .AddScoped<CertificateService>()
             .AddScoped<CalibrationReader>()
             .AddScoped<CalibrationService>()
+            .AddScoped<LastControls>()
+            .AddScoped<LastControlReader>()
+            .AddScoped<LastControlService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
@@ -378,6 +381,7 @@ public static class ModuleServices
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
             .AddScoped<IOutboxConsumer, ComplianceDocumentMaker>()
+            .AddScoped<IOutboxConsumer, LastControlOpening>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();
     }
 

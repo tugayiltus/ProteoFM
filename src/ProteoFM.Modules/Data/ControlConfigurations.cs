@@ -5,7 +5,10 @@ using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Data;
 
@@ -110,5 +113,33 @@ internal sealed class CalibrationConfiguration : IEntityTypeConfiguration<Calibr
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FindingId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class LastControlConfiguration : IEntityTypeConfiguration<LastControl>
+{
+    public void Configure(EntityTypeBuilder<LastControl> builder)
+    {
+        builder.ToTable("last_controls", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_last_controls_cancelled", "(cancelled_at IS NULL) = (cancel_reason IS NULL)"));
+        builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
+        builder.Property(row => row.CancelReason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.FinishedAt });
+
+        // One finish asks for one control, and one failed control is repeated once.
+        builder.HasIndex(row => new { row.WorkOrderId, row.FinishedAt }, "ix_last_controls_one_of_finish").IsUnique()
+            .HasFilter("previous_id IS NULL");
+        builder.HasIndex(row => row.PreviousId, "ix_last_controls_one_repeat").IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<PublishedProcedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureVersionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<LastControl>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.PreviousId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }

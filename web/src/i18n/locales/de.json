@@ -960,6 +960,9 @@
     "finding_wrong_target": "Diese Auswahl ist hier nicht möglich. Bitte wählen Sie etwas anderes.",
     "control_inactive": "Dieser Prüfplan ist außer Betrieb. Nehmen Sie ihn zuerst wieder in Betrieb.",
     "control_wrong_target": "Diese Auswahl ist hier nicht möglich. Bitte wählen Sie etwas anderes.",
+    "control_already_assigned": "Diese Endkontrolle ist schon vergeben oder beendet. Laden Sie die Liste neu.",
+    "control_not_independent": "Diese Person war an der Arbeit beteiligt. Wählen Sie für die Endkontrolle jemand anderen.",
+    "control_prevention_required": "Eine Endkontrolle ist fehlgeschlagen. Schreiben Sie, was eine Wiederholung verhindert.",
     "certificate_has_file": "Diese Version hat schon eine Datei. Erneuern Sie das Zertifikat, um eine weitere hinzuzufügen.",
     "calibration_already_recorded": "Diese Messung ist schon erfasst.",
     "work_order_dependency_circle": "Diese Arbeit würde von sich selbst abhängen. Bitte wählen Sie eine andere.",
@@ -2352,6 +2355,7 @@
       "FileNotClean": "Eine gewählte Datei ist noch nicht geprüft, oder die Prüfung hat sie gesperrt. Warten Sie auf die Prüfung oder wählen Sie eine andere Datei.",
       "UnknownPerson": "Die verantwortliche Person ist kein aktives Mitglied mehr. Wählen Sie jemand anderen.",
       "UnknownAsset": "Die gewählte Anlage ist nicht mehr vorhanden. Wählen Sie eine andere.",
+      "UnknownLastControl": "Das Verfahren der Endkontrolle ist nicht veröffentlicht oder nicht in Gebrauch. Wählen Sie ein anderes.",
       "MisplacedMark": "Diese Art von Feld kann diese Einstellung nicht haben.",
       "WrongWeight": "Das Gewicht muss zwischen 1 und 100 liegen."
     },

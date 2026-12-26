@@ -16,6 +16,18 @@ internal static class ControlRefusals
         Errors = new Dictionary<string, string[]> { [field] = ["not_supported"] },
     };
 
+    /// <summary>The person did the work that the control looks at.</summary>
+    public static RejectedException NotIndependent() => new(RejectionKind.Conflict, "control.not_independent");
+
+    /// <summary>Somebody has the last control, or it is over.</summary>
+    public static RejectedException AlreadyAssigned() => new(RejectionKind.Conflict, "control.already_assigned");
+
+    /// <summary>The correction of a failed last control does not say what keeps it from happening again.</summary>
+    public static RejectedException PreventionRequired() => new(RejectionKind.Mismatch, "control.prevention_required")
+    {
+        Errors = new Dictionary<string, string[]> { ["prevention"] = ["required"] },
+    };
+
     /// <summary>The plan is out of use.</summary>
     public static RejectedException Inactive() => new(RejectionKind.Conflict, "control.inactive");
 }

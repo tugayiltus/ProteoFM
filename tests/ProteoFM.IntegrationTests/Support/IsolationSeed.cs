@@ -405,6 +405,14 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), id, 1, 'D', 'I', '2098-01-01', '2099-01-01', {{Person}}, now() FROM certificate
         """,
 
+        $$"""
+        INSERT INTO org.last_controls (tenant_id, id, facility_id, work_order_id, procedure_version_id, finished_at, created_at,
+            version)
+        SELECT $1, gen_random_uuid(), {{Site}}, work.id, version.id, now(), now(), 1
+        FROM org.work_orders work, org.procedure_versions version
+        WHERE work.tenant_id = $1 AND work.facility_id = {{Site}} AND version.tenant_id = $1 LIMIT 1
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

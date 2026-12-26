@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
@@ -23,6 +24,9 @@ internal sealed class InspectionConfiguration : IEntityTypeConfiguration<Inspect
                 + "AND due_at IS NULL AND started_at IS NOT NULL "
                 + "AND (status = 'HandedIn' OR (location_id IS NULL AND asset_id IS NULL)) END");
             table.HasCheckConstraint("ck_inspections_round", "round_checkpoint_id IS NULL OR work_order_id IS NULL");
+            table.HasCheckConstraint(
+                "ck_inspections_last_control",
+                "last_control_id IS NULL OR (work_order_id IS NULL AND round_checkpoint_id IS NULL)");
             table.HasCheckConstraint("ck_inspections_handed_in",
                 "(status = 'HandedIn') = (handed_in_at IS NOT NULL) AND (status = 'HandedIn') = (handed_in_by IS NOT NULL) "
                 + "AND (status = 'HandedIn') = (is_nonconforming IS NOT NULL) AND (status = 'HandedIn' OR score IS NULL) "
@@ -46,9 +50,15 @@ internal sealed class InspectionConfiguration : IEntityTypeConfiguration<Inspect
         builder.HasIndex(row => row.WorkOrderId, "ix_inspections_open_of_work").IsUnique().HasFilter("status = 'Open'");
         builder.HasIndex(row => row.RoundCheckpointId, "ix_inspections_one_of_checkpoint").IsUnique()
             .HasFilter("status <> 'Cancelled'");
+        builder.HasIndex(row => row.LastControlId, "ix_inspections_one_of_last_control").IsUnique()
+            .HasFilter("status <> 'Cancelled'");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<LastControl>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.LastControlId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<PublishedProcedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureVersionId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.WorkOrderId })

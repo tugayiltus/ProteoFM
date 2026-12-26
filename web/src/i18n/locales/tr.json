@@ -960,6 +960,9 @@
     "finding_wrong_target": "Bu seçim burada mümkün değil. Başka bir seçim yapın.",
     "control_inactive": "Bu kontrol planı kullanım dışı. Önce yeniden kullanıma alın.",
     "control_wrong_target": "Bu seçim burada mümkün değil. Başka bir seçim yapın.",
+    "control_already_assigned": "Bu son kontrol birine verilmiş ya da sona ermiş. Listeyi yeniden yükleyin.",
+    "control_not_independent": "Bu kişi işte görev aldı. Son kontrol için başka birini seçin.",
+    "control_prevention_required": "Bir son kontrol başarısız oldu. Bunun yinelenmesini neyin önleyeceğini yazın.",
     "certificate_has_file": "Bu sürümün zaten bir dosyası var. Başka bir dosya eklemek için sertifikayı yenileyin.",
     "calibration_already_recorded": "Bu ölçüm zaten kayıtlı.",
     "work_order_dependency_circle": "Bu iş kendisine bağlı olurdu. Başka bir iş seçin.",
@@ -2352,6 +2355,7 @@
       "FileNotClean": "Seçilen bir dosya henüz denetlenmedi veya denetim onu kapattı. Denetimi bekleyin ya da başka bir dosya seçin.",
       "UnknownPerson": "Sorumlu kişi artık etkin bir üye değil. Başka birini seçin.",
       "UnknownAsset": "Seçilen varlık artık yok. Başka bir varlık seçin.",
+      "UnknownLastControl": "Son kontrolün prosedürü yayımlanmamış ya da kullanımda değil. Başka bir prosedür seçin.",
       "MisplacedMark": "Bu tür bir alanda bu ayar olamaz.",
       "WrongWeight": "Ağırlık 1 ile 100 arasında olmalı."
     },

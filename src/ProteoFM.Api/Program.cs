@@ -164,6 +164,7 @@ organization.MapFindings();
 organization.MapControls();
 organization.MapCertificates();
 organization.MapCalibrations();
+organization.MapLastControls();
 organization.MapComplianceDocuments();
 organization.MapReports();
 organization.MapNotifications();
