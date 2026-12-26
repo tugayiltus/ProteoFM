@@ -1144,7 +1144,7 @@
     "bind": "Choisir une procédure",
     "change": "Changer la procédure",
     "remove": "Retirer la procédure",
-    "removeQuestion": "Le travail n’a alors plus de questions. Vous pouvez choisir une autre procédure jusqu’au début du travail.",
+    "removeQuestion": "{{name}}, version {{number}}, est retirée et le travail n’a alors plus de questions. Vous pouvez choisir une autre procédure jusqu’au début du travail.",
     "begun": "Le travail a commencé, sa procédure ne peut donc plus changer.",
     "ended": "Le travail est terminé, sa procédure ne peut donc plus changer.",
     "present": "Actuellement : {{name}}, version {{number}}",
@@ -1170,7 +1170,11 @@
     "enterFollowUp": "Saisir un travail : {{name}}",
     "afterQuestion": "Après la question : {{name}}",
     "withTemplate": "Le modèle apporte la procédure {{name}}, version {{number}}.",
-    "archivedWithTemplate": "La procédure {{name}} de ce modèle est archivée, un nouveau travail ne peut donc pas la recevoir. Retirez le modèle ici ou choisissez-en un autre."
+    "archivedWithTemplate": "La procédure {{name}} de ce modèle est archivée, un nouveau travail ne peut donc pas la recevoir. Retirez le modèle ici ou choisissez-en un autre.",
+    "pending": "Cette demande attend une décision. Vous pourrez choisir une procédure une fois la demande approuvée.",
+    "readAgain": "Comparer à nouveau",
+    "arrived": "Le premier essai est finalement arrivé. Le travail a déjà les valeurs du modèle, il n’y a plus rien à faire.",
+    "uncertain": "La réponse s’est perdue et quelque chose a changé depuis. Regardez à nouveau la comparaison avant de confirmer encore une fois."
   },
   "requestCategories": {
     "title": "Catégories de demandes",

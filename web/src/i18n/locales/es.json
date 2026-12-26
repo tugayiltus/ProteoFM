@@ -1144,7 +1144,7 @@
     "bind": "Elegir procedimiento",
     "change": "Cambiar procedimiento",
     "remove": "Quitar procedimiento",
-    "removeQuestion": "El trabajo se queda sin preguntas. Puede elegir otro procedimiento hasta que empiece el trabajo.",
+    "removeQuestion": "Se quita {{name}}, versión {{number}}, y el trabajo se queda sin preguntas. Puede elegir otro procedimiento hasta que empiece el trabajo.",
     "begun": "El trabajo ha empezado, por eso su procedimiento ya no puede cambiar.",
     "ended": "El trabajo ha terminado, por eso su procedimiento ya no puede cambiar.",
     "present": "Ahora: {{name}}, versión {{number}}",
@@ -1170,7 +1170,11 @@
     "enterFollowUp": "Crear trabajo: {{name}}",
     "afterQuestion": "Tras la pregunta: {{name}}",
     "withTemplate": "La plantilla trae el procedimiento {{name}}, versión {{number}}.",
-    "archivedWithTemplate": "El procedimiento {{name}} de esta plantilla está archivado, por eso un trabajo nuevo no puede recibirlo. Quite aquí la plantilla o elija otra."
+    "archivedWithTemplate": "El procedimiento {{name}} de esta plantilla está archivado, por eso un trabajo nuevo no puede recibirlo. Quite aquí la plantilla o elija otra.",
+    "pending": "Esta solicitud espera una decisión. Podrá elegir un procedimiento cuando se apruebe.",
+    "readAgain": "Comparar de nuevo",
+    "arrived": "El primer intento llegó al final. El trabajo ya tiene los valores de la plantilla, no hace falta nada más.",
+    "uncertain": "La respuesta se perdió y algo ha cambiado desde entonces. Mire de nuevo la comparación antes de confirmar otra vez."
   },
   "requestCategories": {
     "title": "Categorías de solicitudes",

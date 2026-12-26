@@ -1134,7 +1134,7 @@
     "bind": "Choose procedure",
     "change": "Change procedure",
     "remove": "Remove procedure",
-    "removeQuestion": "The work then has no questions to answer. You can choose a procedure again until the work starts.",
+    "removeQuestion": "{{name}}, version {{number}}, goes away, and the work then has no questions to answer. You can choose a procedure again until the work starts.",
     "begun": "The work has started, so its procedure can no longer change.",
     "ended": "The work is over, so its procedure can no longer change.",
     "present": "Now: {{name}}, version {{number}}",
@@ -1160,7 +1160,11 @@
     "enterFollowUp": "Enter work: {{name}}",
     "afterQuestion": "After the question: {{name}}",
     "withTemplate": "The template brings the procedure {{name}}, version {{number}}.",
-    "archivedWithTemplate": "The procedure {{name}} of this template is archived, so new work cannot get it. Remove the template here or choose another one."
+    "archivedWithTemplate": "The procedure {{name}} of this template is archived, so new work cannot get it. Remove the template here or choose another one.",
+    "pending": "This request waits for a decision. You can choose a procedure once it is approved.",
+    "readAgain": "Compare again",
+    "arrived": "The first try has arrived after all. The work already has the values of the template, so nothing more is needed.",
+    "uncertain": "The answer got lost, and something has changed since. Look at the comparison again before you confirm once more."
   },
   "requestCategories": {
     "title": "Request categories",

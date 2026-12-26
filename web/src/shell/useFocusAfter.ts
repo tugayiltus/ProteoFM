@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 /**
- * Moves the focus to the title of the page when something has ended and the button that started it is gone.
+ * Moves the focus to the title of the page, or to the given part of a dialog, when something has ended and the button that started it is gone.
  * Without this a keyboard starts again at the top of the page, and a screen reader says nothing.
  */
-export function useFocusAfter(isBusy: boolean) {
+export function useFocusAfter(isBusy: boolean, target?: RefObject<HTMLElement | null>) {
   const wasBusy = useRef(isBusy);
   useEffect(() => {
     const hasEnded = wasBusy.current && !isBusy;
@@ -15,9 +15,9 @@ export function useFocusAfter(isBusy: boolean) {
     // A dialog that closes gives the focus back to its button a moment later, and only while nothing else has taken it.
     const timer = setTimeout(() => {
       if (document.activeElement === null || document.activeElement === document.body) {
-        document.querySelector('h1')?.focus();
+        (target ? target.current : document.querySelector('h1'))?.focus();
       }
     });
     return () => clearTimeout(timer);
-  }, [isBusy]);
+  }, [isBusy, target]);
 }

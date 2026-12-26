@@ -1134,7 +1134,7 @@
     "bind": "Prosedür seç",
     "change": "Prosedürü değiştir",
     "remove": "Prosedürü kaldır",
-    "removeQuestion": "İşte yanıtlanacak soru kalmaz. İş başlayana kadar yeniden prosedür seçebilirsiniz.",
+    "removeQuestion": "{{name}}, sürüm {{number}} kaldırılır ve işte yanıtlanacak soru kalmaz. İş başlayana kadar yeniden prosedür seçebilirsiniz.",
     "begun": "İş başladı, bu yüzden prosedürü artık değişmez.",
     "ended": "İş bitti, bu yüzden prosedürü artık değişmez.",
     "present": "Şu an: {{name}}, sürüm {{number}}",
@@ -1160,7 +1160,11 @@
     "enterFollowUp": "İş gir: {{name}}",
     "afterQuestion": "Şu sorudan sonra: {{name}}",
     "withTemplate": "Şablon şu prosedürü getirir: {{name}}, sürüm {{number}}.",
-    "archivedWithTemplate": "Bu şablonun {{name}} prosedürü arşivde, bu yüzden yeni iş onu alamaz. Şablonu buradan kaldırın veya başka bir şablon seçin."
+    "archivedWithTemplate": "Bu şablonun {{name}} prosedürü arşivde, bu yüzden yeni iş onu alamaz. Şablonu buradan kaldırın veya başka bir şablon seçin.",
+    "pending": "Bu talep karar bekliyor. Onaylandıktan sonra prosedür seçebilirsiniz.",
+    "readAgain": "Yeniden karşılaştır",
+    "arrived": "İlk deneme aslında ulaşmış. İşte şablonun değerleri zaten var, başka bir şey yapmanız gerekmiyor.",
+    "uncertain": "Yanıt kayboldu ve o zamandan beri bir şey değişti. Tekrar onaylamadan önce karşılaştırmaya yeniden bakın."
   },
   "requestCategories": {
     "title": "Talep kategorileri",

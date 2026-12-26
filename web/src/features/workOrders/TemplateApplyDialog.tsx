@@ -1,5 +1,6 @@
 import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Spinner } from '@astryxdesign/core/Spinner';
@@ -7,11 +8,14 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, unwrap } from '../../api/client';
+import { isPassing } from '../../api/queries';
 import { EditDialog } from '../../shell/EditDialog';
+import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
 import { TemplatePicker, type TemplateEntry } from './TemplatePicker';
 import { useTemplateDifference, type TemplateDifference, type TemplateValues } from './binding';
@@ -42,6 +46,13 @@ function valueText(t: TFunction, name: ValueName, values: TemplateValues): strin
   }
 }
 
+const isSame = (t: TFunction, one: TemplateValues, other: TemplateValues) => NAMES.every((name) => valueText(t, name, one) === valueText(t, name, other));
+
+function Value({ text }: { text: string | null }) {
+  const { t } = useTranslation();
+  return <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{text ?? t('workProcedure.empty')}</Text>;
+}
+
 /** The values that the template changes, and the procedure also when it stays. */
 function Comparison({ difference, seen }: { difference: TemplateDifference; seen: TemplateDifference | null }) {
   const { t } = useTranslation();
@@ -53,7 +64,7 @@ function Comparison({ difference, seen }: { difference: TemplateDifference; seen
   });
   const isAnyChanged = rows.some(({ before, after }) => before !== after);
   return (
-    <VStack gap={4} role="group" aria-label={t('workProcedure.comparison')}>
+    <VStack gap={4}>
       <Heading level={4} accessibilityLevel={3}>{t('workProcedure.comparison')}</Heading>
       {!isAnyChanged && <Text>{t('workProcedure.nothing')}</Text>}
       {difference.overwrites.length > 0 && <Text>{t('workProcedure.losses')}</Text>}
@@ -67,8 +78,8 @@ function Comparison({ difference, seen }: { difference: TemplateDifference; seen
             {row.isNew && <Badge variant="error" label={t('workProcedure.isNew')} />}
           </HStack>
           <MetadataList>
-            <MetadataListItem label={t('workProcedure.before')}>{row.before ?? t('workProcedure.empty')}</MetadataListItem>
-            <MetadataListItem label={t('workProcedure.after')}>{row.after ?? t('workProcedure.empty')}</MetadataListItem>
+            <MetadataListItem label={t('workProcedure.before')}><Value text={row.before} /></MetadataListItem>
+            <MetadataListItem label={t('workProcedure.after')}><Value text={row.after} /></MetadataListItem>
           </MetadataList>
         </VStack>
       ))}
@@ -77,13 +88,13 @@ function Comparison({ difference, seen }: { difference: TemplateDifference; seen
 }
 
 /** Fills existing work from a template. The person sees what changes first, and only then says yes. */
-export function TemplateApplyDialog({ workOrder: { id, title }, onClose }: { workOrder: WorkOrderDetails; onClose: () => void }) {
+export function TemplateApplyDialog({ workOrder: { id, title, template: linked }, onClose }: { workOrder: WorkOrderDetails; onClose: () => void }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const send = useSendWork();
   const refresh = useRefreshWorkOrders();
   const [template, setTemplate] = useState<TemplateEntry | null>(null);
-  // The comparison to which the person has said yes. Only a refused yes leaves it here.
+  // The comparison to which the person has said yes. Only a yes that failed leaves it here.
   const [seen, setSeen] = useState<TemplateDifference | null>(null);
   const comparison = useTemplateDifference(id, template?.id ?? null);
   const apply = useMutation({
@@ -96,17 +107,30 @@ export function TemplateApplyDialog({ workOrder: { id, title }, onClose }: { wor
     },
     onSuccess: onClose,
   });
-  const isOvertaken = apply.error instanceof ApiError && OVERTAKEN.includes(apply.error.code);
   const difference = comparison.error ? undefined : comparison.data;
+  // Until the comparison has been read again, nothing can be said about what became of the yes.
+  const read = apply.error && seen && !comparison.isFetching ? difference : undefined;
+  const isLost = isPassing(apply.error);
+  const hasMoved = read && seen && JSON.stringify(read) !== JSON.stringify(seen);
+  // The answer got lost, but the work has what the template proposed: the template must not be applied a second time.
+  const hasArrived = isLost && read && seen && read.version !== seen.version && isSame(t, read.current, seen.proposed)
+    && (linked?.id === seen.templateId || !isSame(t, seen.current, seen.proposed));
+  const isRefused = apply.error instanceof ApiError && OVERTAKEN.includes(apply.error.code);
+  const isOvertaken = !hasArrived && read !== undefined && (hasMoved || isRefused);
+  const outcome = useRef<HTMLElement>(null);
+  // The button that read the comparison again, or the one that said yes, can be gone.
+  useFocusAfter(comparison.isFetching || apply.isPending, outcome);
+  const canApply = difference && !hasArrived;
   return (
     <EditDialog
       title={t('workProcedure.apply')}
       subtitle={title}
-      error={comparison.error ?? (isOvertaken ? null : apply.error)}
-      isUnsaved={template !== null && !apply.isPending && !apply.isSuccess}
+      error={comparison.error || isRefused || isLost ? null : apply.error}
+      isUnsaved={template !== null && !hasArrived && !apply.isPending && !apply.isSuccess}
       isSaving={apply.isPending || (difference !== undefined && comparison.isFetching)}
-      saveLabel={t(difference && difference.overwrites.length > 0 ? 'workProcedure.replaceNow' : 'workProcedure.applyNow')}
-      {...(difference && {
+      saveLabel={hasArrived ? t('common.close') : t(difference && difference.overwrites.length > 0 ? 'workProcedure.replaceNow' : 'workProcedure.applyNow')}
+      {...(hasArrived && { onSave: onClose })}
+      {...(canApply && {
         onSave: () => {
           setSeen(difference);
           apply.mutate(difference);
@@ -115,7 +139,6 @@ export function TemplateApplyDialog({ workOrder: { id, title }, onClose }: { wor
       onReload={() => void refresh()}
       onClose={onClose}
     >
-      <Unconfirmed error={apply.error} />
       <Text color="secondary">{t('workProcedure.applyHelp')}</Text>
       <TemplatePicker
         value={template}
@@ -127,11 +150,19 @@ export function TemplateApplyDialog({ workOrder: { id, title }, onClose }: { wor
         status={undefined}
         isRequired
       />
-      {isOvertaken && !comparison.isFetching && difference && (
-        <Banner role="alert" status="warning" container="card" title={t('workProcedure.overtaken')} />
-      )}
-      {template && comparison.isPending && <Spinner label={t('common.loading')} />}
-      {difference && <Comparison difference={difference} seen={isOvertaken ? seen : null} />}
+      <VStack ref={outcome} gap={4} role="group" aria-label={t('workProcedure.comparison')} tabIndex={-1}>
+        <ProblemBanner
+          error={comparison.error}
+          endContent={<Button label={t('workProcedure.readAgain')} onClick={() => void refresh()} />}
+        />
+        {!hasArrived && !isOvertaken && <Unconfirmed error={apply.error} />}
+        {hasArrived && <Banner role="status" status="success" container="card" title={t('workProcedure.arrived')} />}
+        {isOvertaken && (
+          <Banner role="alert" status="warning" container="card" title={t(isLost ? 'workProcedure.uncertain' : 'workProcedure.overtaken')} />
+        )}
+        {template && comparison.isPending && <Spinner label={t('common.loading')} />}
+        {canApply && <Comparison difference={difference} seen={isOvertaken ? seen : null} />}
+      </VStack>
     </EditDialog>
   );
 }

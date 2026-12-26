@@ -85,6 +85,9 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
     const instant = edited?.[name];
     return edited && instant ? clockTime(instant, edited.timeZone) : '';
   };
+  const shownProcedure = template?.procedure
+    ? { procedureId: template.procedure.id, number: template.procedure.publishedNumber }
+    : procedure && { procedureId: procedure.id, number: procedure.number };
   const placeSite = place && (place.kind === 'Facility' ? place.id : place.facilityId);
   const form = useForm({
     initial: {
@@ -148,8 +151,8 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
         remindAt,
         assignment: { assigneeId: values.assigneeId || null, teamId: values.teamId || null, departmentId: values.departmentId || null },
         ...(values.templateId && { templateId: values.templateId }),
-        // The number that the person has seen. A newer version that comes in between does not slip in.
-        ...(procedure && { procedure: { procedureId: procedure.id, number: procedure.number } }),
+        // The version that the person has seen, also with a template. A newer one that comes in between does not slip in.
+        ...(shownProcedure && { procedure: shownProcedure }),
       });
     },
   });
@@ -183,6 +186,8 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
   const chooseTemplate = (next: WorkOrderTemplateItem | null) => {
     setTemplate(next);
     form.set('templateId', next?.id ?? '');
+    // A refusal of the procedure spoke about the template before this one.
+    form.set('procedureId', procedure?.id ?? '');
     if (!next) {
       return;
     }
@@ -203,6 +208,8 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
       chooseProcedure(null);
     }
   };
+  // The procedure of a template has no field of its own.
+  const templateStatus = form.field('templateId').status ?? (template?.procedure ? form.field('procedureId').status : undefined);
   const { title, description, workTypeId, priority, estimateMinutes } = form.values;
   const isFilled = [title, description, workTypeId, estimateMinutes].some((text) => text.trim() !== '') || priority !== 'None'
     || procedure !== null || target.team !== null || target.department !== null;
@@ -235,7 +242,7 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
         <VStack gap={6}>
           {!edited && (
             <SettingsGroup title={t('templates.start')} help={t('templates.startHelp')}>
-              <TemplateField value={template} isFilled={isFilled} onChange={chooseTemplate} status={form.field('templateId').status} />
+              <TemplateField value={template} isFilled={isFilled} onChange={chooseTemplate} status={templateStatus} />
               {template?.procedure
                 ? (
                   <Text color={template.procedure.isActive ? 'secondary' : 'primary'}>

@@ -1134,7 +1134,7 @@
     "bind": "Verfahren wählen",
     "change": "Verfahren ändern",
     "remove": "Verfahren entfernen",
-    "removeQuestion": "Die Arbeit hat dann keine Fragen mehr. Bis zum Beginn der Arbeit können Sie wieder ein Verfahren wählen.",
+    "removeQuestion": "{{name}}, Fassung {{number}}, wird entfernt, und die Arbeit hat dann keine Fragen mehr. Bis zum Beginn der Arbeit können Sie wieder ein Verfahren wählen.",
     "begun": "Die Arbeit hat begonnen, deshalb kann sich ihr Verfahren nicht mehr ändern.",
     "ended": "Die Arbeit ist beendet, deshalb kann sich ihr Verfahren nicht mehr ändern.",
     "present": "Jetzt: {{name}}, Fassung {{number}}",
@@ -1160,7 +1160,11 @@
     "enterFollowUp": "Arbeit eingeben: {{name}}",
     "afterQuestion": "Nach der Frage: {{name}}",
     "withTemplate": "Die Vorlage bringt das Verfahren {{name}}, Fassung {{number}}, mit.",
-    "archivedWithTemplate": "Das Verfahren {{name}} dieser Vorlage ist archiviert, deshalb kann neue Arbeit es nicht bekommen. Entfernen Sie hier die Vorlage oder wählen Sie eine andere."
+    "archivedWithTemplate": "Das Verfahren {{name}} dieser Vorlage ist archiviert, deshalb kann neue Arbeit es nicht bekommen. Entfernen Sie hier die Vorlage oder wählen Sie eine andere.",
+    "pending": "Diese Meldung wartet auf eine Entscheidung. Nach der Freigabe können Sie ein Verfahren wählen.",
+    "readAgain": "Erneut vergleichen",
+    "arrived": "Der erste Versuch ist doch angekommen. Die Arbeit hat die Werte der Vorlage bereits, es ist nichts mehr zu tun.",
+    "uncertain": "Die Antwort ging verloren, und seitdem hat sich etwas geändert. Sehen Sie den Vergleich noch einmal an, bevor Sie erneut bestätigen."
   },
   "requestCategories": {
     "title": "Anfragekategorien",

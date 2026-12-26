@@ -28,6 +28,15 @@ import { followUpAddress, type WorkOrderDetails, type WorkOrderStatus } from './
 
 const ENDED: readonly WorkOrderStatus[] = ['Closed', 'Cancelled', 'Rejected'];
 
+/** Why the procedure of work cannot change. A request that nobody has approved has not started. */
+const closedReason = (status: WorkOrderStatus) => {
+  if (status === 'PendingApproval') {
+    return 'workProcedure.pending';
+  }
+
+  return ENDED.includes(status) ? 'workProcedure.ended' : 'workProcedure.begun';
+};
+
 /** The questions of the bound version. They are read when somebody opens them. */
 function Questions({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { t } = useTranslation();
@@ -41,7 +50,7 @@ function Questions({ workOrder }: { workOrder: WorkOrderDetails }) {
         <VStack gap={4}>
           <ProblemBanner error={error} />
           {!data && !error && <Spinner label={t('common.loading')} />}
-          {data?.description && <Text>{data.description}</Text>}
+          {data?.description && <Text style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{data.description}</Text>}
           {data && <ProcedureReading definition={data.definition} />}
           {procedure && canReadProcedures(account) && (
             <Link href={previewAddress(procedure.procedureId, procedure.number)}>{t('workProcedure.tryOut')}</Link>
@@ -128,12 +137,18 @@ export function WorkProcedure({ workOrder }: { workOrder: WorkOrderDetails }) {
           <Button label={t(procedure ? 'workProcedure.change' : 'workProcedure.bind')} onClick={() => setOpen('bind')} />
           <Button label={t('workProcedure.apply')} onClick={() => setOpen('apply')} />
           {procedure && (
-            <ConfirmButton label={t('workProcedure.remove')} question={t('workProcedure.removeQuestion')} onConfirm={remove} isRepeatable />
+            <ConfirmButton
+              label={t('workProcedure.remove')}
+              question={t('workProcedure.removeQuestion', { name: procedure.title, number: procedure.number })}
+              onConfirm={remove}
+              isRepeatable
+              subject={`${procedure.procedureId} ${procedure.number}`}
+            />
           )}
         </HStack>
       )}
       {isPlanner && !canBindProcedure && (
-        <Text type="supporting" color="secondary">{t(ENDED.includes(status) ? 'workProcedure.ended' : 'workProcedure.begun')}</Text>
+        <Text type="supporting" color="secondary">{t(closedReason(status))}</Text>
       )}
       {isPlanner && template && <FollowUps workOrder={workOrder} templateId={template.id} />}
       {open === 'bind' && <ProcedureBindDialog workOrder={workOrder} onClose={() => setOpen(null)} />}

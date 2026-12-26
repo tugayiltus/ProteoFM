@@ -38,9 +38,13 @@ export function ProcedureBindDialog({ workOrder, onClose }: { workOrder: WorkOrd
       onClose();
     },
   });
-  /** Reads the work again and keeps the choice, unless the work has begun since. */
+  /** Reads the work again and keeps the choice, unless the work has begun since. After a failed reading the refusal stays. */
   const reload = async () => {
-    const { data } = await refetch();
+    const { data, isError } = await refetch();
+    if (isError) {
+      return;
+    }
+
     if (data?.canBindProcedure === false) {
       onClose();
     } else if (data) {

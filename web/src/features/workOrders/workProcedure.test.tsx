@@ -109,6 +109,7 @@ test('a planner removes the procedure after a question', async () => {
   const { user } = await openApp(PAGE, api);
   await user.click(await screen.findByRole('button', { name: 'Remove procedure' }));
   const question = within(await screen.findByRole('alertdialog', { name: 'Remove procedure' }));
+  expect(question.getByText(/^First pump round, version 1,/)).toBeInTheDocument();
   expect(api.sent(BIND)).toEqual([]);
   await user.click(question.getByRole('button', { name: 'Remove procedure' }));
   await waitFor(() => expect(api.sent(BIND)).toEqual([{ version: BOUND.version, procedure: null }]));
@@ -117,6 +118,7 @@ test('a planner removes the procedure after a question', async () => {
 test.each([
   ['InProgress', /^The work has started/],
   ['Closed', /^The work is over/],
+  ['PendingApproval', /^This request waits for a decision/],
 ] as const)('a planner learns why the procedure of work in the state %s is closed', async (status, reason) => {
   await openApp(PAGE, server({ ...BOUND, status, canBindProcedure: false }));
   expect(await screen.findByText(reason)).toBeInTheDocument();
@@ -182,6 +184,127 @@ test('after a conflict the comparison is read again, shows what is new and asks 
   });
 });
 
+/** The two ways in which an answer gets lost: before the change has arrived, or after. */
+async function applyAndLose(next: typeof DIFFERENCE, more: Partial<WorkOrderDetails> = {}) {
+  let current = DIFFERENCE;
+  let work: WorkOrderDetails = { ...PUMP_CHECK, canBindProcedure: true };
+  const api = server(work, {
+    [`GET ${ONE}`]: () => work,
+    [COMPARE]: () => current,
+    [APPLY]: () => {
+      current = next;
+      work = { ...work, version: next.version, ...more };
+      throw new TypeError('The connection is lost');
+    },
+  });
+  const { user } = await openApp(PAGE, api);
+  const dialog = await openDialog(user, 'Apply a template');
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Template/ }), 'Pump template');
+  await user.click(await dialog.findByRole('button', { name: 'Replace and apply' }));
+  return { api, dialog, user };
+}
+
+test('after a lost answer a template that has arrived is not applied a second time', async () => {
+  const { api, dialog, user } = await applyAndLose(
+    { ...DIFFERENCE, version: 5, overwrites: [], current: DIFFERENCE.proposed }, { template: { id: PUMP_TEMPLATE.id, name: PUMP_TEMPLATE.name } },
+  );
+  expect(await dialog.findByText(/^The first try has arrived after all/)).toBeInTheDocument();
+  expect(dialog.queryByRole('button', { name: /apply/i })).not.toBeInTheDocument();
+  expect(dialog.queryByText(/^It is not certain that this was saved/)).not.toBeInTheDocument();
+  await user.click(dialog.getByRole('button', { name: 'Close' }));
+  await expectClosed();
+  expect(api.sent(APPLY)).toHaveLength(1);
+});
+
+test('after a lost answer the person sees what somebody else has changed since', async () => {
+  const { dialog } = await applyAndLose({ ...DIFFERENCE, version: 5, current: { ...DIFFERENCE.current, description: 'Written by somebody else.' } });
+  await expectAlert('The answer got lost, and something has changed since.');
+  const description = within(dialog.getByRole('group', { name: 'Description' }));
+  expect(description.getByText('New since your last look')).toBeInTheDocument();
+  expect(dialog.getByRole('button', { name: 'Replace and apply' })).toBeInTheDocument();
+});
+
+test('after a lost answer the same yes is sent again as the same request when nothing has changed', async () => {
+  const { api, dialog, user } = await applyAndLose(DIFFERENCE);
+  expect(await dialog.findByText(/^It is not certain that this was saved/)).toBeInTheDocument();
+  await waitFor(() => expect(api.asked(COMPARE)).toHaveLength(2));
+  // A button that is still loading takes no click.
+  await waitFor(() => expect(dialog.getByRole('button', { name: 'Replace and apply' })).not.toHaveAttribute('aria-disabled'));
+  api.on({ [APPLY]: SAVED });
+  await user.click(dialog.getByRole('button', { name: 'Replace and apply' }));
+  await expectClosed();
+  const keys = api.calls.filter(({ route }) => route === APPLY).map(({ headers }) => headers.get('Idempotency-Key'));
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toBe(keys[1]);
+});
+
+test('a comparison that failed is read again, and the focus stays in the dialog', async () => {
+  const api = server({ ...PUMP_CHECK, canBindProcedure: true }, {
+    [COMPARE]: () => problem(409, 'work_order.wrong_target', { errors: { departmentId: ['work_order.wrong_target'] } }),
+  });
+  const { user } = await openApp(PAGE, api);
+  const dialog = await openDialog(user, 'Apply a template');
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Template/ }), 'Pump template');
+  const again = await dialog.findByRole('button', { name: 'Compare again' });
+  api.on({ [COMPARE]: { ...DIFFERENCE, current: { ...DIFFERENCE.current, description: 'First line\nSecond line' } } });
+  await user.click(again);
+  const text = await dialog.findByText(/First line/);
+  // A line break of the description stays visible.
+  expect(text).toHaveStyle({ whiteSpace: 'pre-wrap' });
+  await waitFor(() => expect(dialog.getByRole('group', { name: 'What the template changes' })).toHaveFocus());
+});
+
+test('the question before the removal closes when somebody binds another procedure', async () => {
+  let work = BOUND;
+  const api = server(BOUND, { [`GET ${ONE}`]: () => work });
+  const { user } = await openApp(PAGE, api);
+  await user.click(await screen.findByRole('button', { name: 'Remove procedure' }));
+  await screen.findByRole('alertdialog', { name: 'Remove procedure' });
+  work = { ...BOUND, version: 5, procedure: { procedureId: PUMP_ROUND.id, number: 2, title: PUMP_ROUND.title } };
+  // The app reads again when the person comes back to its window.
+  window.dispatchEvent(new Event('visibilitychange'));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  expect(screen.getByText('Pump round')).toBeInTheDocument();
+  expect(api.sent(BIND)).toEqual([]);
+});
+
+test('a refusal stays while the work cannot be read again', async () => {
+  let refusal: string | null = null;
+  const work = { ...PUMP_CHECK, canBindProcedure: true };
+  const api = server(work, {
+    [`GET ${ONE}`]: () => (refusal ? problem(403, refusal) : work),
+    [BIND]: () => {
+      refusal = 'auth.forbidden';
+      return problem(409, 'version.conflict');
+    },
+  });
+  const { user } = await openApp(PAGE, api);
+  const dialog = await openDialog(user, 'Choose procedure');
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Procedure/ }), 'PMP-1 Pump round');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  const reload = await dialog.findByRole('button', { name: 'Load the current version' });
+  await expectAlert('You are not allowed to do this.');
+  // Another sentence shows that the page has the answer to the second reading.
+  refusal = 'not_found';
+  await user.click(reload);
+  await expectAlert('This item does not exist any more.');
+  expect(dialog.getByRole('button', { name: 'Load the current version' })).toBeInTheDocument();
+  expect(dialog.getByRole('button', { name: /PMP-1 Pump round/ })).toBeInTheDocument();
+});
+
+test('the work is read again when its questions come from another version', async () => {
+  let work = BOUND;
+  const api = server(BOUND, {
+    [`GET ${ONE}`]: () => work, [`GET ${ONE}/procedure`]: () => ({ ...READING, number: 2, title: PUMP_ROUND.title }),
+  });
+  const { user } = await openApp(PAGE, api);
+  await screen.findByText('First pump round');
+  work = { ...BOUND, version: 5, procedure: { procedureId: PUMP_ROUND.id, number: 2, title: PUMP_ROUND.title } };
+  await user.click(screen.getByRole('button', { name: 'Questions of this version' }));
+  expect(await screen.findByText('Pump round')).toBeInTheDocument();
+  expect(screen.queryByText('First pump round')).not.toBeInTheDocument();
+});
+
 test('a template that replaces nothing is applied without a confirmed loss', async () => {
   const difference = { ...DIFFERENCE, overwrites: [], current: { ...DIFFERENCE.current, description: '' } };
   const api = server({ ...PUMP_CHECK, canBindProcedure: true }, { [COMPARE]: difference, [APPLY]: SAVED });
@@ -212,9 +335,17 @@ test('new work from a template names its procedure and gets its department', asy
   expect(screen.queryByRole('combobox', { name: /^Procedure/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Create the work order' }));
   await waitFor(() => expect(api.sent(CREATE)).toEqual([expect.objectContaining({
-    templateId: PUMP_TEMPLATE.id, departmentId: ELECTRIC.id, facilityId: SITE.id, locationId: null,
+    templateId: PUMP_TEMPLATE.id, facilityId: SITE.id, locationId: null, assignment: { assigneeId: null, teamId: null, departmentId: ELECTRIC.id },
+    procedure: { procedureId: PUMP_ROUND.id, number: 2 },
   })]));
-  expect(api.sent(CREATE)[0]).not.toHaveProperty('procedure');
+});
+
+test('a refused procedure of a template is told at the template', async () => {
+  const api = server(PUMP_CHECK, { [CREATE]: () => problem(409, 'work_order.wrong_target', { errors: { procedure: ['work_order.wrong_target'] } }) });
+  const { user } = await openApp(`/work-orders/new?template=${PUMP_TEMPLATE.id}&place=${SITE.id}`, api);
+  await user.click(await screen.findByRole('button', { name: 'Create the work order' }));
+  await waitFor(() => expect(document.querySelector('[role="combobox"][aria-invalid="true"]')).toHaveAccessibleName(/^Template/));
+  expect(screen.getByRole('textbox', { name: /^Subject/ })).toHaveValue(PUMP_TEMPLATE.title);
 });
 
 test('new work gets a chosen procedure, and a template with an archived one says what to do', async () => {
