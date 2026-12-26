@@ -342,8 +342,11 @@ public sealed class MaintenanceSweepTests(DatabaseFixture database) : Maintenanc
     private async Task<IEnumerable<string?>> StatusesAsync(DateOnly from, DateOnly to) =>
         (await OccurrencesAsync(from, to)).Select(row => TextOf(row, "status"));
 
-    private async Task<IEnumerable<string?>> NoticesAsync() =>
-        ItemsOf(await Technician.ReadAsync("notifications")).Select(row => TextOf(row, "kind"));
+    private async Task<IEnumerable<string?>> NoticesAsync()
+    {
+        await DeliverAsync();
+        return ItemsOf(await Technician.ReadAsync("notifications")).Select(row => TextOf(row, "kind"));
+    }
 
     private async Task<Answer> CloseAsync(Guid work)
     {

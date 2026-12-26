@@ -7,6 +7,7 @@ using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -139,20 +140,24 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
     /// <param name="failures">How many plans the worker cannot handle.</param>
     protected async Task SweepAsync(int failures = 0)
     {
-        await using var worker = new ServiceCollection()
-            .AddSingleton<IConfiguration>(
-                new ConfigurationBuilder().AddInMemoryCollection(Database.WorkerSettings).Build())
-            .AddLogging()
-            .AddSingleton<TimeProvider>(Api.Clock)
-            .AddProteoModules()
-            .AddFileStorage()
-            .AddDueSweep()
-            .BuildServiceProvider(validateScopes: true);
+        await using var worker = CreateWorker();
         using var logs = new LogRecorder();
         logs.Listen(worker);
         await worker.GetRequiredService<MaintenanceSweep>().RunAsync(Token);
         var failed = logs.Lines.Where(line => line.Contains("could not be made", StringComparison.Ordinal)).ToList();
         Assert.True(failed.Count == failures, string.Join('\n', failed));
+    }
+
+    /// <summary>
+    /// Delivers the waiting events, as the worker does beside its sweeps. Only then people have their notifications.
+    /// The events of every organization are taken, so the class of the test runs alone.
+    /// </summary>
+    protected async Task DeliverAsync()
+    {
+        await using var worker = CreateWorker();
+        while (await worker.GetRequiredService<OutboxProcessor>().ProcessBatchAsync(Token) > 0)
+        {
+        }
     }
 
     /// <summary>Copies a published plan without its records, an hour earlier for the worker.</summary>
@@ -211,4 +216,15 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
         string Title, string Description, Guid WorkTypeId, Guid CategoryId, string Priority, int EstimateMinutes,
         Guid? AssigneeId, Guid? TeamId, Guid? DepartmentId, string Unit, int Every, string StartsOn, string? EndsOn,
         int LocalMinute, string TimeZone, IReadOnlyList<int> Months, IReadOnlyList<string> SkippedDays, int WarningDays);
+
+    private ServiceProvider CreateWorker() => new ServiceCollection()
+        .AddSingleton<IConfiguration>(
+            new ConfigurationBuilder().AddInMemoryCollection(Database.WorkerSettings).Build())
+        .AddLogging()
+        .AddSingleton<TimeProvider>(Api.Clock)
+        .AddProteoModules()
+        .AddFileStorage()
+        .AddDueSweep()
+        .AddOutboxProcessing()
+        .BuildServiceProvider(validateScopes: true);
 }
