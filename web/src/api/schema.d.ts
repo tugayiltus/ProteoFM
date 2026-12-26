@@ -1092,6 +1092,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/inspection-queues/{queue}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListInspectionQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/finding-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetFindingRule"];
+        put: operations["ChangeFindingRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/summary": {
         parameters: {
             query?: never;
@@ -3508,6 +3540,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/dependents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderDependents"];
+        put?: never;
+        post: operations["OpenDependentWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/dependents/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListWorkOrderDependentTeams"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/dependents/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["LinkDependentWorkOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/template-difference": {
         parameters: {
             query?: never;
@@ -4142,6 +4222,182 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["SettleRoundCheckpoint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListFindings"];
+        put?: never;
+        post: operations["CreateFinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/findings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetFinding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/findings/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetFindingHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/findings/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AssignFinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/findings/{id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CorrectFinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/findings/{id}/create-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateFindingOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/findings/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VerifyFinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/findings/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReopenFinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/compliance-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListComplianceDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/compliance-documents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DownloadComplianceDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/compliance-documents/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RetryComplianceDocument"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5019,6 +5275,8 @@ export interface components {
         };
         /** @enum {unknown} */
         AuthProviderKind: "Ldap" | "Oidc";
+        /** @enum {unknown} */
+        AutomaticWork: "Never" | "CriticalOnly" | "EveryFailure";
         BoundProcedure: {
             /** Format: uuid */
             procedureId: string;
@@ -5179,6 +5437,28 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        ComplianceDocumentItem: {
+            /** Format: uuid */
+            id: string;
+            source: components["schemas"]["ComplianceSource"];
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: int32 */
+            number: number;
+            /** Format: uuid */
+            previousId: null | string;
+            /** Format: date-time */
+            approvedAt: string;
+            approvedByName: null | string;
+            /** Format: int64 */
+            size: null | number;
+            /** Format: date-time */
+            storedAt: null | string;
+            canOpen: boolean;
+            canRetry: boolean;
+        };
+        /** @enum {unknown} */
+        ComplianceSource: "WorkOrder" | "Inspection";
         ConfirmEmailRequest: {
             organization: string;
             /** Format: uuid */
@@ -5265,6 +5545,15 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             version: number;
+        };
+        DependentWorkLink: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            workOrderId: string;
+            diagnosis: string;
+            reason: string;
+            isRequired: boolean;
         };
         DirectorySignInRequest: {
             login: string;
@@ -5369,6 +5658,121 @@ export interface components {
         };
         /** @enum {unknown} */
         FileScanState: "Waiting" | "Clean" | "Refused" | "Failed" | "Uncheckable";
+        FindingAssignment: {
+            /** Format: int32 */
+            version: number;
+            severity: components["schemas"]["FindingSeverity"];
+            /** Format: uuid */
+            responsibleId: string;
+            /** Format: date-time */
+            dueAt: string;
+        };
+        FindingCorrectionItem: {
+            /** Format: uuid */
+            id: string;
+            rootCause: string;
+            correction: string;
+            prevention: null | string;
+            correctedByName: null | string;
+            /** Format: date-time */
+            correctedAt: string;
+        };
+        FindingDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            item: components["schemas"]["FindingItem"];
+            description: null | string;
+            createdByName: null | string;
+            corrections: components["schemas"]["FindingCorrectionItem"][];
+            verifications: components["schemas"]["FindingVerificationItem"][];
+            canSeeInspection: boolean;
+            canAssign: boolean;
+            canCreateOrder: boolean;
+            canCorrect: boolean;
+            canVerify: boolean;
+            canReopen: boolean;
+        };
+        FindingHistoryItem: {
+            /** Format: uuid */
+            id: string;
+            action: string;
+            actorName: null | string;
+            /** Format: date-time */
+            occurredAt: string;
+            fromName: null | string;
+            toName: null | string;
+        };
+        FindingItem: {
+            /** Format: uuid */
+            id: string;
+            state: components["schemas"]["FindingState"];
+            severity: components["schemas"]["FindingSeverity"];
+            isCriticalQuestion: boolean;
+            isOverdue: boolean;
+            title: string;
+            /** Format: uuid */
+            facilityId: string;
+            path: string[];
+            asset: null | components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            inspectionId: null | string;
+            work: null | components["schemas"]["InspectedWork"];
+            correctiveWork: null | components["schemas"]["InspectedWork"];
+            /** Format: uuid */
+            responsibleId: null | string;
+            responsibleName: null | string;
+            /** Format: date-time */
+            dueAt: null | string;
+            timeZone: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            correctedAt: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        FindingListState: "Open" | "Overdue" | "AwaitingVerification" | "Closed" | "ClosedInTime" | null;
+        FindingReopening: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        FindingRuleChange: {
+            /** Format: int32 */
+            version: number;
+            automaticWork: components["schemas"]["AutomaticWork"];
+        };
+        FindingRuleItem: {
+            automaticWork: components["schemas"]["AutomaticWork"];
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        FindingSeverity: "Low" | "Medium" | "High" | "Critical";
+        /** @enum {unknown} */
+        FindingState: "Open" | "InCorrection" | "AwaitingVerification" | "Closed" | "Reopened";
+        FindingVerdict: {
+            /** Format: int32 */
+            version: number;
+            passed: boolean;
+            reason: string;
+        };
+        FindingVerificationItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            correctionId: string;
+            outcome: components["schemas"]["VerificationOutcome"];
+            reason: string;
+            decidedByName: null | string;
+            /** Format: date-time */
+            decidedAt: string;
+        };
         FollowUpChoice: {
             /** Format: uuid */
             fieldId: string;
@@ -5612,6 +6016,8 @@ export interface components {
             note: null | string;
             marks?: null | components["schemas"]["PhotoMark"][];
         };
+        /** @enum {unknown} */
+        InspectionGap: "WaitingSignature" | "MissingEvidence";
         InspectionHistory: {
             /** Format: date-time */
             asOf: string;
@@ -5674,6 +6080,7 @@ export interface components {
             /** Format: double */
             score: null | number;
             isNonconforming: null | boolean;
+            isConforming: null | boolean;
             /** Format: int32 */
             version: number;
             /** Format: uuid */
@@ -5978,6 +6385,25 @@ export interface components {
             providerName: string;
             /** Format: date-time */
             createdAt: string;
+        };
+        LinkedWork: {
+            number: string;
+            status: components["schemas"]["WorkOrderStatus"];
+            teamName: null | string;
+            details: null | components["schemas"]["LinkedWorkDetails"];
+        };
+        LinkedWorkDetails: {
+            /** Format: uuid */
+            workOrderId: string;
+            title: string;
+            assigneeName: null | string;
+            /** Format: date-time */
+            dueAt: null | string;
+            isRequired: boolean;
+            diagnosis: string;
+            reason: string;
+            /** Format: date-time */
+            linkedAt: string;
         };
         LinkRedirectResponse: {
             redirectUrl: string;
@@ -6351,6 +6777,13 @@ export interface components {
             text: string;
             mentions: null | string[];
         };
+        NewCorrection: {
+            /** Format: int32 */
+            version: number;
+            rootCause: string;
+            correction: string;
+            prevention: null | string;
+        };
         NewDepartment: {
             code: string;
             name: string;
@@ -6359,10 +6792,35 @@ export interface components {
             /** Format: uuid */
             managerId?: null | string;
         };
+        NewDependentWork: {
+            /** Format: int32 */
+            version: number;
+            title: string;
+            /** Format: uuid */
+            workTypeId: string;
+            priority: components["schemas"]["WorkPriority"];
+            assignment: null | components["schemas"]["Assignment"];
+            /** Format: date-time */
+            dueAt: null | string;
+            diagnosis: string;
+            reason: string;
+            isRequired: boolean;
+        };
         NewEscalationRuleSet: {
             /** Format: uuid */
             facilityId: null | string;
             levels: components["schemas"]["EscalationLevel"][];
+        };
+        NewFinding: {
+            title: string;
+            description: null | string;
+            severity: components["schemas"]["FindingSeverity"];
+            /** Format: uuid */
+            workOrderId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+            /** Format: uuid */
+            locationId?: null | string;
         };
         NewGuestLink: {
             /** Format: uuid */
@@ -6568,9 +7026,11 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             readAt: null | string;
+            /** Format: uuid */
+            findingId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "ApprovalRequested";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "ApprovalRequested";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -6697,6 +7157,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfComplianceDocumentItem: {
+            items: components["schemas"]["ComplianceDocumentItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfDepartmentItem: {
             items: components["schemas"]["DepartmentItem"][];
             /** Format: int32 */
@@ -6709,6 +7174,16 @@ export interface components {
         };
         PageOfFileItem: {
             items: components["schemas"]["FileItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfFindingHistoryItem: {
+            items: components["schemas"]["FindingHistoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfFindingItem: {
+            items: components["schemas"]["FindingItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -6784,6 +7259,11 @@ export interface components {
         };
         PageOfMemberItem: {
             items: components["schemas"]["MemberItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfNamedReference: {
+            items: components["schemas"]["NamedReference"][];
             /** Format: int32 */
             total: number;
         };
@@ -8393,6 +8873,8 @@ export interface components {
         UpstreamLogoutResponse: {
             logoutUrl: null | string;
         };
+        /** @enum {unknown} */
+        VerificationOutcome: "Passed" | "Failed" | "Reopened";
         VersionBody: {
             /** Format: int32 */
             version: number;
@@ -8403,6 +8885,16 @@ export interface components {
             fromMinute: number;
             /** Format: int32 */
             toMinute: number;
+        };
+        WorkLinks: {
+            /** Format: uuid */
+            workOrderId: string;
+            /** Format: int32 */
+            version: number;
+            main: null | components["schemas"]["LinkedWork"];
+            dependents: components["schemas"]["LinkedWork"][];
+            canAdd: boolean;
+            canLink: boolean;
         };
         /** @enum {unknown} */
         WorkMeasure: "Open" | "Unassigned" | "Overdue" | "DueToday" | "WaitingForApproval" | "Completed" | "Cancelled" | null;
@@ -10444,6 +10936,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageOfPersonItem"];
+                };
+            };
+        };
+    };
+    ListInspectionQueue: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                procedureId?: string;
+                programId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                queue: components["schemas"]["InspectionGap"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfInspectionItem"];
+                };
+            };
+        };
+    };
+    GetFindingRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingRuleItem"];
+                };
+            };
+        };
+    };
+    ChangeFindingRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingRuleChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingRuleItem"];
                 };
             };
         };
@@ -15347,6 +15916,110 @@ export interface operations {
             };
         };
     };
+    GetWorkOrderDependents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkLinks"];
+                };
+            };
+        };
+    };
+    OpenDependentWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewDependentWork"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkLinks"];
+                };
+            };
+        };
+    };
+    ListWorkOrderDependentTeams: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfNamedReference"];
+                };
+            };
+        };
+    };
+    LinkDependentWorkOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DependentWorkLink"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkLinks"];
+                };
+            };
+        };
+    };
     CompareWorkOrderTemplate: {
         parameters: {
             query: {
@@ -16556,6 +17229,316 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["InspectionRoundDetails"];
                 };
+            };
+        };
+    };
+    ListFindings: {
+        parameters: {
+            query?: {
+                mine?: boolean;
+                facilityId?: string;
+                inspectionId?: string;
+                workOrderId?: string;
+                severity?: components["schemas"]["FindingSeverity"];
+                state?: components["schemas"]["FindingListState"];
+                procedureId?: string;
+                programId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFindingItem"];
+                };
+            };
+        };
+    };
+    CreateFinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewFinding"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingDetails"];
+                };
+            };
+        };
+    };
+    GetFinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingDetails"];
+                };
+            };
+        };
+    };
+    GetFindingHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFindingHistoryItem"];
+                };
+            };
+        };
+    };
+    AssignFinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingAssignment"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingDetails"];
+                };
+            };
+        };
+    };
+    CorrectFinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCorrection"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingDetails"];
+                };
+            };
+        };
+    };
+    CreateFindingOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingDetails"];
+                };
+            };
+        };
+    };
+    VerifyFinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingVerdict"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingDetails"];
+                };
+            };
+        };
+    };
+    ReopenFinding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingReopening"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingDetails"];
+                };
+            };
+        };
+    };
+    ListComplianceDocuments: {
+        parameters: {
+            query?: {
+                inspectionId?: string;
+                workOrderId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfComplianceDocumentItem"];
+                };
+            };
+        };
+    };
+    DownloadComplianceDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    RetryComplianceDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
