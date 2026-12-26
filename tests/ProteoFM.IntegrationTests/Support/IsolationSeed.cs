@@ -75,12 +75,12 @@ internal static class IsolationSeed
         service AS (
             INSERT INTO org.request_definitions (tenant_id, id, category_id, title, description, position, facility_ids,
                 department_ids, draft, is_active, created_at, version)
-            SELECT $1, gen_random_uuid(), id, 'S', 'D', 0, '{}', '{}', '{"sections":[]}', true, now(), 1
+            SELECT $1, gen_random_uuid(), id, 'S', 'D', 0, '{}', '{}', '{"format":1,"sections":[]}', false, now(), 1
             FROM category RETURNING id),
         form AS (
             INSERT INTO org.request_definition_versions (tenant_id, id, definition_id, number, title, description,
                 definition, published_at)
-            SELECT $1, gen_random_uuid(), id, 1, 'S', 'D', '{"sections":[]}', now() FROM service RETURNING id),
+            SELECT $1, gen_random_uuid(), id, 1, 'S', 'D', '{"format":1,"sections":[]}', now() FROM service RETURNING id),
         code AS (
             INSERT INTO org.closure_codes (tenant_id, id, name, is_active, created_at, version)
             VALUES ($1, gen_random_uuid(), 'C', true, now(), 1)),
