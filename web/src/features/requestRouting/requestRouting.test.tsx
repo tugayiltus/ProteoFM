@@ -47,7 +47,7 @@ test('the rules stand in their order, and one of them shows everything that it s
   expect(names.map((text) => DRAFT_RULES.rules.findIndex(({ name }) => text.includes(name)))).toEqual([0, 1, 2]);
   const rule = await choose(app, POWER_RULE.name);
   expect(rule.getByRole('textbox', { name: /^Name of the rule/ })).toHaveValue(POWER_RULE.name);
-  expect(await rule.findByRole('button', { name: new RegExp(`^${FAULT_TYPE.label}`) })).toHaveTextContent(NO_POWER.label);
+  expect(await rule.findByRole('combobox', { name: new RegExp(`^${FAULT_TYPE.label}`) })).toHaveTextContent(NO_POWER.label);
   expect(rule.getByRole('spinbutton', { name: /^Estimated time/ })).toHaveValue(45);
   expect(rule.getByRole('list', { name: 'Order of the approvals' })).toHaveTextContent(new RegExp(`${ADA.displayName}.*${BORA.displayName}`));
 });
@@ -167,8 +167,8 @@ test('a published version is only read', async () => {
   expect(screen.queryByRole('button', { name: 'Add a rule' })).toBeNull();
 });
 
-async function pick({ user }: App, field: RegExp, option: string) {
-  await user.click(await screen.findByRole('button', { name: field }));
+async function pick({ user }: App, field: RegExp, option: string, role: 'button' | 'combobox' = 'button') {
+  await user.click(await screen.findByRole(role, { name: field }));
   await user.click(await screen.findByRole('option', { name: option, hidden: true }));
 }
 
@@ -178,7 +178,7 @@ test('the preview says which rule decides, why, and who has to agree', async () 
   await pick(app, /^Site/, SITE.name);
   await pick(app, /^Category/, WATER.name);
   await pick(app, /^Service/, POS_ITEM.title);
-  await pick(app, new RegExp(`^${FAULT_TYPE.label}`), NO_POWER.label);
+  await pick(app, new RegExp(`^${FAULT_TYPE.label}`), NO_POWER.label, 'combobox');
   expect(await screen.findByRole('heading', { name: POWER_RULE.name })).toBeInTheDocument();
   expect(screen.getByText(/^All its 4 conditions fit/)).toBeInTheDocument();
   expect(await screen.findByText(ADA.displayName)).toBeInTheDocument();

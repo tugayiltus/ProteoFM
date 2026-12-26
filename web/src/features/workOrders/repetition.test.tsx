@@ -158,7 +158,7 @@ test('a repetition is stopped once, also after a lost connection', async () => {
   await stop();
   expect(await screen.findByText('Stopped')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Stop the repetition' })).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Set a repetition' })).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Set a repetition' })).toHaveFocus());
   expect(api.sent(STOP)).toEqual([{ version: 3 }, { version: 3 }]);
   const keys = api.calls.filter(({ route }) => route === STOP).map(({ headers }) => headers.get('Idempotency-Key'));
   expect(new Set(keys).size).toBe(1);
