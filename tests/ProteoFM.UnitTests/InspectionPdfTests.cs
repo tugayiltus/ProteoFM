@@ -176,5 +176,5 @@ public sealed class InspectionPdfTests
     private static InspectionEvidenceItem Piece(Guid id, Guid? originalId, bool isShown, string name, string? note) => new(
         id, Photo, 1, originalId is null ? EvidenceCategory.Photo : EvidenceCategory.MarkedPhoto, originalId, isShown,
         new FileItem(id, name, "image/jpeg", 900, false, "Ada", HandedIn, FileScanState.Clean), note, "Ada", HandedIn, null,
-        null);
+        null, []);
 }

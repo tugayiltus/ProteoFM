@@ -270,6 +270,7 @@
   "org.inspection_evidence.field_id": "A field in the definition of the version.",
   "org.inspection_evidence.file_id": "A file of the purpose `Inspection`. Empty when the scan refused the file and its quarantine is over.",
   "org.inspection_evidence.original_id": "The photo of the same field that this one is an edited copy of. The original stays as it was.",
+  "org.inspection_evidence.marks": "What was drawn on an edited copy: arrows, lines and words with their color and their place as parts of the photo. It is written once.",
   "org.inspection_evidence.signer_role": "In which role the person signed, in their own words. It is a drawn signature and no qualified electronic one.",
   "org.inspection_evidence.signed_answers_version": "The state of the answers that the signature covers. It counts only while the inspection still has this state.",
   "org.inspection_evidence.removed_at": "When it was taken away. It then counts for nothing and stays readable.",

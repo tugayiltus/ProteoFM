@@ -17,6 +17,7 @@ internal static class InspectionEndpoints
         var group = organization.MapGroup("/inspections");
         group.MapGet("", ListAsync).WithName("ListInspections");
         group.MapPost("", CreateAsync).WithName("CreateInspection");
+        group.MapGet("/procedures", ListProceduresAsync).WithName("ListInspectionProcedures");
         group.MapGet("/{id:guid}", GetAsync).WithName("GetInspection");
         group.MapGet("/{id:guid}/procedure", GetProcedureAsync).WithName("GetInspectionProcedure");
         group.MapGet("/{id:guid}/pdf", DownloadPdfAsync).WithName("DownloadInspectionPdf")
@@ -53,6 +54,13 @@ internal static class InspectionEndpoints
             cancellationToken);
         return TypedResults.Created($"{Collection(http)}/{created.Id}", created);
     }
+
+    /// <summary>The published procedures for an inspection that stands alone, also for a technician.</summary>
+    private static async Task<Ok<Page<InspectionProcedure>>> ListProceduresAsync(
+        HttpContext http, ProcedureService procedures, CancellationToken cancellationToken, string? search = null,
+        int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await procedures.ListForInspectionsAsync(
+            http.GetSession(), search, new PageRequest(page, pageSize), cancellationToken));
 
     private static async Task<Ok<InspectionDetails>> GetAsync(
         Guid id, HttpContext http, InspectionReader inspections, CancellationToken cancellationToken) =>

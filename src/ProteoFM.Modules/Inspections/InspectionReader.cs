@@ -250,7 +250,8 @@ public sealed class InspectionReader(
                         ? new InspectionSignature(
                             piece.SignerRole!, piece.Declaration!, piece.SignedAnswersVersion!.Value, signedAt,
                             form.IsSigned(present, row))
-                        : null);
+                        : null,
+                    piece.Marks);
             }),
         ];
     }

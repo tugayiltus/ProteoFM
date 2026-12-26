@@ -12,7 +12,9 @@ namespace ProteoFM.Modules.Inspections;
 /// <param name="LocationId">A place in the facility.</param>
 /// <param name="AssetId">An asset of the facility.</param>
 /// <param name="Procedure">What an inspection that stands alone asks.</param>
-/// <param name="AssigneeId">The membership of the technician who fills an inspection that stands alone.</param>
+/// <param name="AssigneeId">
+/// The membership of the technician who fills an inspection that stands alone. Without it a technician fills it themselves.
+/// </param>
 /// <param name="DueAt">When it should be handed in.</param>
 public sealed record NewInspection(
     Guid? WorkOrderId = null, Guid? FacilityId = null, Guid? LocationId = null, Guid? AssetId = null,
@@ -98,13 +100,17 @@ public enum EvidenceCategory
 /// <param name="File">Empty when the scan refused the file and it is gone.</param>
 /// <param name="RemovedAt">When it was taken away. It then counts for nothing and stays readable.</param>
 /// <param name="Signature">Only with a question for a signature, and only when it was declared.</param>
+/// <param name="Marks">What was drawn on a marked copy. Empty when nobody has named it.</param>
 public sealed record InspectionEvidenceItem(
     Guid Id, Guid FieldId, int Version, EvidenceCategory Category, Guid? OriginalId, bool IsShown, FileItem? File,
-    string? Note, string? CreatedByName, DateTimeOffset CreatedAt, DateTimeOffset? RemovedAt, InspectionSignature? Signature);
+    string? Note, string? CreatedByName, DateTimeOffset CreatedAt, DateTimeOffset? RemovedAt, InspectionSignature? Signature,
+    IReadOnlyList<PhotoMark> Marks);
 
 /// <param name="Version">The version of the piece that the person has seen.</param>
 /// <param name="Note">What it shows. Empty takes the note away.</param>
-public sealed record InspectionEvidenceNote([property: JsonRequired] int Version, string? Note);
+/// <param name="Marks">What was drawn on a marked copy. It is named once and never changes. Empty leaves it as it is.</param>
+public sealed record InspectionEvidenceNote(
+    [property: JsonRequired] int Version, string? Note, IReadOnlyList<PhotoMark>? Marks = null);
 
 /// <param name="AnswersVersion">The state of the answers that the person has seen.</param>
 /// <param name="Role">In which role the person signs.</param>
