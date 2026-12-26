@@ -92,7 +92,7 @@ export function useMarks(language: Locale, t: TFunction) {
     const names = new Map(data?.items.map((form) => (
       mark === 'workKind' ? [form.workKind, typeName(t, { key: form.workKind, name: null })] as const : [form[mark].key, form[mark].name] as const
     )));
-    if (chosen !== null && !names.has(chosen)) {
+    if (chosen && !names.has(chosen)) {
       names.set(chosen, chosen);
     }
 
