@@ -2,6 +2,7 @@ using System.Net.Mail;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.Joining;
@@ -32,7 +33,7 @@ public sealed record JoinProofEvent(Guid ProofId);
 /// </summary>
 public sealed class JoinService(
     ProteoDbContext context, ITenantSession session, UserManager<User> users, NewAccounts accounts,
-    EventRecorder events, TimeProvider clock)
+    EventRecorder events, EarlyMailLimit earlyMail, TimeProvider clock)
 {
     public const string ProofRequestedEvent = "join.proof_requested";
 
@@ -51,7 +52,7 @@ public sealed class JoinService(
 
     /// <summary>
     /// Mails a link that proves the address. The answer never tells whether a message goes out, so nobody learns
-    /// who asked before.
+    /// who asked before or whether a new organization has used up its messages. Its administrators see the second.
     /// </summary>
     public async Task RequestProofAsync(JoinAccount input, CancellationToken cancellationToken)
     {
@@ -76,6 +77,11 @@ public sealed class JoinService(
                 return false;
             }
 
+            if (!await earlyMail.HasRoomAsync(1, token))
+            {
+                return false;
+            }
+
             await context.JoinProofs.Where(row => row.NormalizedEmail == normalized || row.ExpiresAt <= now)
                 .ExecuteDeleteAsync(token);
             var proof = new JoinProof
@@ -89,6 +95,7 @@ public sealed class JoinService(
                 ExpiresAt = now + JoinProof.Lifetime,
             };
             context.Add(proof);
+            events.Audit(EarlyMailLimit.ProofRequested, "join_link", link.Id, actorUserId: null);
             events.Publish(ProofRequestedEvent, $"{proof.Id}", new JoinProofEvent(proof.Id));
             await context.SaveChangesAsync(token);
             return true;

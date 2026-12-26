@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useForm } from '../../shell/useForm';
+import { useRegistrationStatus } from '../onboarding/onboarding';
 import type { Identity, Provider } from './SignInPage';
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 /** Asks for the organization and the email address. The answer never tells whether the account exists. */
 export function IdentityStep({ organization, onFound }: Props) {
   const { t } = useTranslation();
+  const { data: registration } = useRegistrationStatus();
   const form = useForm({
     initial: { organization, email: '' },
     required: ['organization', 'email'],
@@ -41,6 +43,7 @@ export function IdentityStep({ organization, onFound }: Props) {
         <Link href="/forgot-password">{t('signIn.forgot')}</Link>
         <Link href="/verify-email">{t('signIn.confirmEmail')}</Link>
         <Link href="/invitations">{t('invitations.openTitle')}</Link>
+        {registration?.isOpen && <Link href="/register">{t('onboarding.registerTitle')}</Link>}
       </VStack>
     </form>
   );

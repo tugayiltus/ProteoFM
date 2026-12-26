@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Mail;
+using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.Joining;
@@ -29,10 +30,13 @@ public sealed record NewJoinLink(Guid FacilityId, Role Role, int ValidDays, int 
 /// <param name="QrCode">The address as an SVG image.</param>
 public sealed record CreatedJoinLink(JoinLinkItem Link, string Address, string QrCode);
 
+/// <param name="IsReached">Whether join links send no messages now, because the organization is new.</param>
+public sealed record JoinMailLimit(bool IsReached);
+
 /// <summary>Creates, lists and revokes the links through which people ask to join.</summary>
 public sealed class JoinLinkService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    IOptions<MailOptions> options, TimeProvider clock)
+    IOptions<MailOptions> options, EarlyMailLimit earlyMail, TimeProvider clock)
 {
     internal const string NotFoundCode = "join.not_found";
     private const int MaxValidDays = 90;
@@ -50,6 +54,11 @@ public sealed class JoinLinkService(
             return new Page<JoinLinkItem>([.. found.Select(Describe)], await rows.CountAsync(token));
         }, cancellationToken);
     }
+
+    public Task<JoinMailLimit> ReadMailLimitAsync(ActiveSession active, CancellationToken cancellationToken) =>
+        access.ExecuteAsync(
+            active, Permission.AssignRoles,
+            async (_, token) => new JoinMailLimit(!await earlyMail.HasRoomAsync(1, token)), cancellationToken);
 
     public Task<CreatedJoinLink> CreateAsync(
         ActiveSession active, NewJoinLink input, WriteKey? key, string collection,

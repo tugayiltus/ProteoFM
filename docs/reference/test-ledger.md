@@ -139,6 +139,22 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | G1-T: a text that is fixed in a component fails the check | `lintRules.test.ts`, `tools/lint.sh` | Written |
 | G1-T: older clients of the API keep working | `ContractCompatibilityTests`, `ApiContractTests` | Written |
 
+## B2, registration and opening an organization
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| B2-T: loading again, a repeat and two requests at once open one organization | `OnboardingTests.ARepeatAndTwoRequestsAtOnceOpenOneOrganization`, `onboarding.test.tsx`, `onboarding.spec.ts` | Written |
+| B2-T: the domain of an address gives no membership and no hint | `OnboardingTests.TheDomainOfAnAddressGivesNoMembershipAndNoHint` | Written |
+| B2-T: a failure leaves no organization, role, membership or site | `OnboardingTests.AFailureLeavesNothingBehindAndTheKeyStaysFree` | Written |
+| B2-T: the last administrator goes only after handing over | `HandoverTests.TheLastAdministratorGoesOnlyAfterHandingOver` | Written, with closing the access. Leaving by oneself comes with card WB8. |
+| Nothing is possible before the address is confirmed, and no answer tells whether it is known | `OnboardingTests`, `onboarding.test.tsx` | Written |
+| An account that exists needs its password and second factor | `OnboardingTests.ThePersonBehindAnExistingAccountProvesThePassword`, `ASecondFactorIsAskedForToo` | Written |
+| An invited person joins instead of opening | `OnboardingTests.AnInvitedPersonJoinsInsteadOfOpening`, `onboarding.test.tsx` | Written |
+| Limits for a person and for the mail of a new organization, also at the same time | `OnboardingTests.RequestsAtOnceDoNotPassTheLimitOfAPerson`, `ANewOrganizationSendsFewInvitationsInItsFirstDays`, `ProofsForAJoinLinkCountTooAndThePublicAnswerStaysTheSame` | Written |
+| On a shared browser the signed-in person counts, and signing in or out ends a registration | `OnboardingTests.OnASharedBrowserTheSignedInPersonCounts`, `ARegistrationEndsTheSessionOfAnotherPersonInTheBrowser`, `AnOldKeyOpensNothingAfterSigningInOrOut` | Written |
+| The tour follows the records, closes and comes back | `OnboardingTests.TheTourFollowsTheRecordsAndCanBeClosedAndOpened`, `onboarding.test.tsx` | Written |
+| Isolation and upgrade of the new tables | `OnboardingIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheOnboardingMigrationKeepsPresentOrganizationsAndRunsAgain` | Written |
+
 ## WB8, account and personal data requests
 
 The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
@@ -159,7 +175,6 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | K4 (F1) | Dashboard and reports | K4-T | Planned |
 | G2 (F1) | Interface languages and images | G2-T | Planned |
 | B1 (F1) | CSV import | B1-T | Planned |
-| B2 (F1) | Registration of people and organizations | B2-T | Planned |
 | WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Written |
 | C2 (F1) | Files, identity and production | C2-T | Planned |
 | G3 (F1) | Phone verification and invitations | G3-T | Planned |

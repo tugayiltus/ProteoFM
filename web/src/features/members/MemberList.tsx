@@ -14,7 +14,7 @@ import { ROLES, useMemberFilter, useMembers, type MemberItem } from './members';
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const PERSON_WIDTH = 220;
 const ROLES_WIDTH = 220;
-const ACTIONS_WIDTH = 150;
+const ACTIONS_WIDTH = 220;
 
 type MemberRow = MemberItem & Record<string, unknown>;
 

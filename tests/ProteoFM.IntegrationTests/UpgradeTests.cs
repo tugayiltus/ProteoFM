@@ -60,6 +60,33 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task TheOnboardingMigrationKeepsPresentOrganizationsAndRunsAgain()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("PersonalData", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection,
+            """
+            INSERT INTO platform.tenants (id, slug, name, default_locale, time_zone, created_at, version)
+            VALUES (gen_random_uuid(), 'a', 'A', 'en', 'UTC', now(), 1)
+            """);
+        var before = await DescribeAsync(connection);
+
+        await context.Database.MigrateAsync("Onboarding", Token);
+        var after = await DescribeAsync(connection);
+        await using var present = new NpgsqlCommand(
+            "SELECT count(*) FROM platform.tenants WHERE slug = 'a' AND sector IS NULL AND NOT is_tour_open", connection);
+        Assert.Equal(1L, await present.ExecuteScalarAsync(Token));
+        await context.Database.MigrateAsync("PersonalData", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        await context.Database.MigrateAsync("Onboarding", Token);
+
+        Assert.NotEqual(before, after);
+        Assert.Equal(after, await DescribeAsync(connection));
+    }
+
+    [Fact]
     public async Task FilesFromBeforeTheScannerStayAndWait()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

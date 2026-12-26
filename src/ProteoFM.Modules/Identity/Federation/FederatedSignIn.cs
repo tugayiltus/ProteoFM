@@ -103,8 +103,8 @@ public sealed class FederatedSignIn(
                     provider.Settings.SessionMinutes ?? int.MaxValue, limits.Value.AbsoluteMinutes);
                 // A directory has checked the password in this very call.
                 var now = clock.GetUtcNow();
-                var key = sessions.Start(
-                    provider.TenantId, userId.Value, provider.Id, now.AddMinutes(minutes), identity.UpstreamSessionId,
+                var key = await sessions.StartAsync(
+                    provider.TenantId, userId.Value, provider.Id, token, now.AddMinutes(minutes), identity.UpstreamSessionId,
                     secondFactor is null ? identity.AuthenticatedAt : now);
                 await context.SaveChangesAsync(token);
                 return (key, null);

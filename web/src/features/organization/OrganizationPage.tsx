@@ -26,6 +26,7 @@ import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { Upload } from '../files/Upload';
 import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, pauseWhileChecked, useFileSize } from '../files/files';
+import { ReopenTour } from '../onboarding/SetupTour';
 
 type Settings = components['schemas']['OrganizationSettings'];
 type Step = components['schemas']['SetupStep'];
@@ -160,6 +161,7 @@ function SetupSteps() {
           ))}
         </List>
       )}
+      <ReopenTour />
     </VStack>
   );
 }

@@ -47,6 +47,15 @@ export function useJoinLinks(page: number) {
   });
 }
 
+/** Whether the links send no messages now, because the organization is new and has used up what it may send. */
+export function useJoinMailLimit() {
+  const orgId = useSignedIn().organization.id;
+  return useQuery({
+    queryKey: [...root(orgId), 'mail-limit'],
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/join-links/mail-limit', { params: { path: { orgId } } })),
+  });
+}
+
 export function useRefreshJoining() {
   const orgId = useSignedIn().organization.id;
   const client = useQueryClient();

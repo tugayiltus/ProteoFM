@@ -12,6 +12,8 @@ internal static class SettingsEndpoints
         settings.MapGet("", ReadAsync).WithName("GetOrganizationSettings");
         settings.MapPut("", UpdateAsync).WithName("UpdateOrganizationSettings");
         settings.MapGet("/setup-steps", ReadStepsAsync).WithName("GetSetupSteps");
+        settings.MapGet("/setup-tour", ReadTourAsync).WithName("GetSetupTour");
+        settings.MapPut("/setup-tour", ChangeTourAsync).WithName("ChangeSetupTour");
     }
 
     private static async Task<Ok<OrganizationSettings>> ReadAsync(
@@ -31,4 +33,12 @@ internal static class SettingsEndpoints
     private static async Task<Ok<IReadOnlyList<SetupStepItem>>> ReadStepsAsync(
         HttpContext http, SettingsService settings, CancellationToken cancellationToken) =>
         TypedResults.Ok(await settings.ReadSetupStepsAsync(http.GetSession(), cancellationToken));
+
+    private static async Task<Ok<SetupTour>> ReadTourAsync(
+        HttpContext http, SetupTourService tour, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await tour.ReadAsync(http.GetSession(), cancellationToken));
+
+    private static async Task<Ok<SetupTour>> ChangeTourAsync(
+        SetupTourChange input, HttpContext http, SetupTourService tour, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await tour.ChangeAsync(http.GetSession(), input, cancellationToken));
 }

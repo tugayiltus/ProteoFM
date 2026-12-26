@@ -7,6 +7,7 @@ import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
 import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { BORA } from '../test/members';
+import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
 import { LEAK, REFUSED } from '../test/requests';
 import { INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
@@ -17,6 +18,7 @@ const LOCALES = ['en', 'tr', 'de', 'fr', 'es'];
 const PUBLIC = [
   '/sign-in', '/forgot-password', '/reset-password', '/verify-email',
   '/invitations', '/invitations/accept', `/invitations/accept#code=${CODE}`,
+  '/register', `/register/confirm#code=${REGISTRATION_CODE}`, `/organizations/new?attempt=${ATTEMPT}`,
   '/join', `/join#code=${LINK_CODE}`, `/join/request#code=${PROOF_CODE}`,
 ];
 const PRIVATE = [

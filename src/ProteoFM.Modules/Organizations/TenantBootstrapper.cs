@@ -2,8 +2,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
-using ProteoFM.Modules.Platform;
-using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Organizations;
 
@@ -65,64 +63,13 @@ public sealed class TenantBootstrapper(
                     TenantBootstrapOutcome.InvalidAccount, string.Join(", ", created.Errors.Select(error => error.Code)));
             }
 
-            AddTenant(request, tenantId, userId, now);
+            var start = new TenantStart(
+                tenantId, userId, request.Slug, request.Name, request.FacilityCode, request.FacilityName, request.Locale,
+                request.TimeZone);
+            context.AddTenant(start, now);
+            context.AddFoundation(start, now, actorUserId: null);
             await context.SaveChangesAsync(token);
             return new TenantBootstrapResult(TenantBootstrapOutcome.Created);
         }, cancellationToken);
-    }
-
-    private void AddTenant(TenantBootstrapRequest request, Guid tenantId, Guid userId, DateTimeOffset now)
-    {
-        var membershipId = Guid.CreateVersion7();
-        context.Add(new Tenant
-        {
-            Id = tenantId,
-            Slug = request.Slug,
-            Name = request.Name,
-            DefaultLocale = request.Locale,
-            TimeZone = request.TimeZone,
-            CreatedAt = now,
-        });
-        context.Add(new Facility
-        {
-            Id = Guid.CreateVersion7(),
-            TenantId = tenantId,
-            Code = request.FacilityCode,
-            Name = request.FacilityName,
-            TimeZone = request.TimeZone,
-            CreatedAt = now,
-        });
-        context.Add(new Membership
-        {
-            Id = membershipId,
-            TenantId = tenantId,
-            UserId = userId,
-            IsEmergencyAdmin = true,
-            CreatedAt = now,
-        });
-        context.Add(new RoleAssignment
-        {
-            Id = Guid.CreateVersion7(),
-            TenantId = tenantId,
-            MembershipId = membershipId,
-            Role = Role.OrgAdmin,
-            CreatedAt = now,
-        });
-        context.AddRange(WorkType.SystemKeys.Select(key => new WorkType
-        {
-            Id = Guid.CreateVersion7(),
-            TenantId = tenantId,
-            Key = key,
-            CreatedAt = now,
-        }));
-        context.Add(new AuditEvent
-        {
-            Id = Guid.CreateVersion7(),
-            TenantId = tenantId,
-            Action = "tenant.created",
-            SubjectType = "tenant",
-            SubjectId = tenantId,
-            OccurredAt = now,
-        });
     }
 }
