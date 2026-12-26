@@ -277,6 +277,26 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | M3-E: a form with a missing signature stays open | `InspectionHandInTests.AMissingSignatureKeepsItOpen` | Written, not run yet |
 | A06-T: an answer after the signature needs a new declaration, and the old evidence stays | `InspectionEvidenceTests.ALaterAnswerEndsTheSignature` | Written, not run yet |
 | E07-T: an edited photo leaves its original, both have the same readers, and nothing changes after the hand-in | `InspectionEvidenceTests.AnEditedPhotoLeavesItsOriginal`, `InspectionHandInTests.NothingChangesAfterwards`, `InspectionHandInTests.TheDatabaseKeepsItToo` | Written, not run yet |
+| M3-T: three checkpoints, two valid and one not applicable: the divisor is two | `InspectionRoundTests.ACheckpointThatDoesNotApplyLeavesTheDivisor` | Written, not run yet |
+| M3-T: a divisor of zero gives no score | `InspectionRoundTests.ARoundWithoutACountedCheckpointHasNoScore` | Written, not run yet |
+| M3-T: one that is left out needs a reason and counts with no points | `InspectionRoundTests.ACheckpointThatIsLeftOutKeepsItsReasonAndCounts` | Written, not run yet |
+| M3-T: the next checkpoint is offered in order | `InspectionRoundTests.OnlyTheNextCheckpointOpens` | Written, not run yet |
+| M3-T: a critical failure makes the round nonconforming whatever its score is | `InspectionRoundTests.ACriticalFailureMakesTheRoundNonconforming` | Written, not run yet |
+| M3-T: the version is the newest one at the making of the round | `InspectionRoundTests.ARoundKeepsTheVersionOfItsMaking` | Written, not run yet |
+| M3-T: a person starts a round by hand | `InspectionRoundTests.APersonStartsARoundByHand` | Written, not run yet |
+| M3-T: the worker makes a period once, also when it runs twice | `InspectionRoundSweepTests.APeriodIsMadeOnce` | Written, not run yet |
+| M3-T: missed periods are shown as missed and not made up | `InspectionRoundSweepTests.AfterAStandstillEarlierPeriodsAreMissed` | Written, not run yet |
+| M3-T: a round that nobody began is missed, and cannot be begun | `InspectionRoundSweepTests.ARoundThatNobodyBeganIsMissed` | Written, not run yet |
+| M3-T: a program follows the rules of the maintenance plans | `InspectionProgramTests.ThePeriodsAreThoseOfAMaintenanceSchedule` | Written, not run yet |
+| M3-T: what a program refuses | `InspectionProgramTests.AProgramRefusesWhatItCannotUse` | Written, not run yet |
+| M3-T: the history counts by facility, team and program | `InspectionHistoryTests.AWeekCountsByFacilityTeamAndProgram` | Written, not run yet |
+| M3-T: weeks follow the time zone of the facility | `InspectionHistoryTests.AWeekBeginsOnMondayInTheZoneOfTheFacility` | Written, not run yet |
+| M3-T: at most 53 weeks, and only with the right to see them | `InspectionHistoryTests.AHistoryIsLimitedToWeeksAndRights` | Written, not run yet |
+| M3-T: the database keeps the rules without the application | `InspectionRoundIsolationTests` | Written, not run yet |
+| M3-T: nothing marks or changes the original of a photo, and it stays while a copy of it counts | `InspectionEvidenceTests.AMarkedPhotoNeverChangesItsOriginal` | Written, not run yet |
+| M3-T: a handed-in inspection prints the same each time | `InspectionPrintTests.AHandedInInspectionPrintsTheSameEachTime` | Written, not run yet |
+| M3-T: the print of an open inspection says so and shows no old signature | `InspectionPrintTests.AnOpenOneSaysSoAndShowsNoOldSignature` | Written, not run yet |
+| M3-T: only a reader of the inspection prints it | `InspectionPrintTests.OnlyAReaderOfTheInspectionPrintsIt` | Written, not run yet |
 | U29: a critical failure is a nonconformity, whatever the score is | `InspectionResultTests.ACriticalFailureCountsWhateverTheScore` | Written, not run yet |
 | A template overwrites no value that was entered by hand without a confirmation | `ProcedureBindingTests.ATemplateFillsWorkAndOverwritesNothingWithoutAYes`, `ProcedureBindingTests.AYesCountsOnlyForTheTemplateAndTheWorkThatWereSeen` | Written, not run yet |
 | A confirmation does not cover a procedure version that was published after the comparison | `ProcedureBindingTests.AYesDoesNotCountForAProcedureVersionThatWasNotSeen` | Written, not run yet |

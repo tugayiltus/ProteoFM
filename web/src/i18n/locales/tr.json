@@ -76,6 +76,9 @@
     "maintenance_moved_after_end": "Taşınan bir dönem bu bitişten sonra. Daha geç bir bitiş seçin ya da döneme daha erken bir tarih verin.",
     "maintenance_too_many_periods": "Bu, tek görünüm için çok fazla. Daha kısa bir süre ya da tek bir tesis seçin.",
     "maintenance_due_range": "Önümüzdeki 366 gün içinde ve planın bitişinden sonra olmayan bir zaman seçin.",
+    "inspection_history_weeks_range": "Geçmiş en çok 53 haftayı kapsar. Daha kısa bir süre seçin.",
+    "inspection_program_checkpoints_range": "Bir tur 1 ile 100 arasında kontrol noktası gerektirir.",
+    "inspection_program_window_range": "Süre en az bir dakika olmalı ve bir dönemden uzun olmamalıdır.",
     "maintenance_range": "En fazla 366 gün seçin; hiçbir gün beş yıldan ileride olmasın.",
     "calendar_no_hours": "En az bir gün için saat girin.",
     "calendar_wrong_hours": "08:00-12:00, 13:00-17:00 gibi, çakışmayan aralıklar yazın.",
@@ -887,6 +890,9 @@
     "inspection_no_procedure": "Bu işin doldurulacak bir prosedürü yok.",
     "inspection_too_many_files": "Bu denetim daha fazla dosya almıyor.",
     "inspection_wrong_answer": "Bu cevap soruya uymuyor.",
+    "inspection_original_in_use": "Bu fotoğrafın düzenlenmiş kopyası hâlâ denetimde. Önce kopyayı kaldırın.",
+    "inspection_round_missed": "Bu tura zamanında başlanmadı. Elle yeni bir tur başlatın.",
+    "inspection_round_not_next": "Kontrol noktalarını sırasıyla tamamlayın. Turu yeniden yükleyin.",
     "inspection_wrong_status": "Bu denetim şu an değiştirilemez. Yeniden yükleyin."
   },
   "assets": {

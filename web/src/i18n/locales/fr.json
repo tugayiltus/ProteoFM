@@ -76,6 +76,9 @@
     "maintenance_moved_after_end": "Une échéance déplacée tombe après cette fin. Choisissez une fin plus tardive ou une date antérieure pour cette échéance.",
     "maintenance_too_many_periods": "C’est trop pour une seule vue. Choisissez une période plus courte ou un seul site.",
     "maintenance_due_range": "Choisissez un moment dans les 366 prochains jours, et pas après la fin du plan.",
+    "inspection_history_weeks_range": "Un historique couvre au plus 53 semaines. Choisissez une durée plus courte.",
+    "inspection_program_checkpoints_range": "Une ronde demande de 1 à 100 points de contrôle.",
+    "inspection_program_window_range": "La fenêtre demande au moins une minute et ne doit pas dépasser une période.",
     "maintenance_range": "Choisissez 366 jours au plus, et aucun jour à plus de cinq ans.",
     "calendar_no_hours": "Saisissez des heures pour au moins un jour.",
     "calendar_wrong_hours": "Écrivez des périodes comme 08:00-12:00, 13:00-17:00, sans chevauchement.",
@@ -893,6 +896,9 @@
     "inspection_no_procedure": "Ce travail n’a pas de procédure à remplir.",
     "inspection_too_many_files": "Cette inspection n’accepte plus de fichiers.",
     "inspection_wrong_answer": "Cette réponse ne correspond pas à la question.",
+    "inspection_original_in_use": "Une copie modifiée de cette photo est encore dans l’inspection. Retirez d’abord la copie.",
+    "inspection_round_missed": "Personne n’a commencé cette ronde à temps. Démarrez-en une nouvelle à la main.",
+    "inspection_round_not_next": "Traitez les points de contrôle dans l’ordre. Rechargez la ronde.",
     "inspection_wrong_status": "Cette inspection n’accepte pas de modification pour le moment. Rechargez-la."
   },
   "assets": {

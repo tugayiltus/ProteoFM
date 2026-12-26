@@ -58,6 +58,14 @@ round, was missed. Late means finished after the time, or still open
 after it and not missed. Cancelled inspections and samples do
 not count.
 
+**Personal data.** The rule of ADR-0025 stays, as in ADR-0042. A round names persons by their account or membership only:
+`assignee_id`, `created_by` and `outcome_by`. Two texts are free: `hint` and `outcome_reason`. A clearing does not touch them.
+A round stores no signature and no position. Its inspections hold them, and ADR-0042 lists the places.
+
+**Database.** The worker reads programs, makes rounds and moves the clock of a program, and changes nothing else. A finished
+round and a settled checkpoint cannot be changed with the rights of the application. The way back stops while there is a program
+or a round.
+
 **Routes.** `/inspection-programs` (list, create, read, change), `POST /inspection-programs/{id}/rounds`, `/inspection-rounds`
 (list, read), `POST /inspection-rounds/{id}/checkpoints/{checkpoint}/open` and `.../settle`, and the weekly history.
 

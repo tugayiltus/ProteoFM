@@ -76,6 +76,9 @@
     "maintenance_moved_after_end": "Ein verschobener Termin liegt nach diesem Ende. Wählen Sie ein späteres Ende oder ein früheres Datum für den Termin.",
     "maintenance_too_many_periods": "Das ist zu viel für eine Ansicht. Wählen Sie einen kürzeren Zeitraum oder einen Standort.",
     "maintenance_due_range": "Wählen Sie eine Zeit in den nächsten 366 Tagen und nicht nach dem Ende des Plans.",
+    "inspection_history_weeks_range": "Ein Verlauf umfasst höchstens 53 Wochen. Wählen Sie einen kürzeren Zeitraum.",
+    "inspection_program_checkpoints_range": "Ein Rundgang braucht 1 bis 100 Kontrollpunkte.",
+    "inspection_program_window_range": "Das Zeitfenster braucht mindestens eine Minute und darf nicht länger als ein Zeitraum sein.",
     "maintenance_range": "Wählen Sie höchstens 366 Tage und keinen Tag, der mehr als fünf Jahre in der Zukunft liegt.",
     "calendar_no_hours": "Geben Sie für mindestens einen Tag Zeiten ein.",
     "calendar_wrong_hours": "Schreiben Sie Zeiträume wie 08:00-12:00, 13:00-17:00 ohne Überschneidungen.",
@@ -887,6 +890,9 @@
     "inspection_no_procedure": "Diese Arbeit hat kein Verfahren zum Ausfüllen.",
     "inspection_too_many_files": "Diese Prüfung nimmt keine weiteren Dateien an.",
     "inspection_wrong_answer": "Diese Antwort passt nicht zur Frage.",
+    "inspection_original_in_use": "Eine bearbeitete Kopie dieses Fotos ist noch in der Prüfung. Entfernen Sie zuerst die Kopie.",
+    "inspection_round_missed": "Niemand hat diesen Rundgang rechtzeitig begonnen. Starten Sie von Hand einen neuen.",
+    "inspection_round_not_next": "Erledigen Sie die Kontrollpunkte der Reihe nach. Laden Sie den Rundgang neu.",
     "inspection_wrong_status": "Diese Prüfung nimmt jetzt keine Änderungen an. Laden Sie sie neu."
   },
   "assets": {

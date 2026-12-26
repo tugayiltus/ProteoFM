@@ -76,6 +76,9 @@
     "maintenance_moved_after_end": "Un mantenimiento aplazado queda después de este final. Elija un final posterior o una fecha anterior para él.",
     "maintenance_too_many_periods": "Es demasiado para una sola vista. Elija un periodo más corto o un solo sitio.",
     "maintenance_due_range": "Elija un momento en los próximos 366 días y no después del final del plan.",
+    "inspection_history_weeks_range": "Un historial abarca como máximo 53 semanas. Elija un período más corto.",
+    "inspection_program_checkpoints_range": "Una ronda necesita de 1 a 100 puntos de control.",
+    "inspection_program_window_range": "La ventana necesita al menos un minuto y no debe superar un período.",
     "maintenance_range": "Elija 366 días como máximo y ningún día a más de cinco años.",
     "calendar_no_hours": "Introduzca horas para al menos un día.",
     "calendar_wrong_hours": "Escriba periodos como 08:00-12:00, 13:00-17:00, sin solapamientos.",
@@ -893,6 +896,9 @@
     "inspection_no_procedure": "Este trabajo no tiene un procedimiento que rellenar.",
     "inspection_too_many_files": "Esta inspección no admite más archivos.",
     "inspection_wrong_answer": "Esta respuesta no encaja con la pregunta.",
+    "inspection_original_in_use": "Una copia editada de esta foto sigue en la inspección. Quite primero la copia.",
+    "inspection_round_missed": "Nadie comenzó esta ronda a tiempo. Inicie una nueva a mano.",
+    "inspection_round_not_next": "Resuelva los puntos de control en su orden. Vuelva a cargar la ronda.",
     "inspection_wrong_status": "Esta inspección no admite cambios ahora. Vuelva a cargarla."
   },
   "assets": {

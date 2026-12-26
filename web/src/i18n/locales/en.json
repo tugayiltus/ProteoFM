@@ -76,6 +76,9 @@
     "maintenance_moved_after_end": "A moved period is due after this end. Choose a later end, or give the period an earlier date.",
     "maintenance_too_many_periods": "This is too much for one view. Choose a shorter time or one site.",
     "maintenance_due_range": "Choose a time in the coming 366 days, and not after the end of the plan.",
+    "inspection_history_weeks_range": "A history covers at most 53 weeks. Choose a shorter time.",
+    "inspection_program_checkpoints_range": "A round needs 1 to 100 checkpoints.",
+    "inspection_program_window_range": "The window needs at least one minute and must not be longer than one period.",
     "maintenance_range": "Choose at most 366 days, and no day more than five years ahead.",
     "calendar_no_hours": "Enter hours for at least one day.",
     "calendar_wrong_hours": "Write periods such as 08:00-12:00, 13:00-17:00, without overlaps.",
@@ -887,6 +890,9 @@
     "inspection_no_procedure": "This work has no procedure to fill in.",
     "inspection_too_many_files": "This inspection takes no more files.",
     "inspection_wrong_answer": "This answer does not fit the question.",
+    "inspection_original_in_use": "An edited copy of this photo is still in the inspection. Remove the copy first.",
+    "inspection_round_missed": "Nobody began this round in time. Start a new one by hand.",
+    "inspection_round_not_next": "Settle the checkpoints in their order. Load the round again.",
     "inspection_wrong_status": "This inspection does not take changes now. Load it again."
   },
   "assets": {

@@ -1,6 +1,6 @@
 {
   "de": {
-    "title": "Inspektion",
+    "title": "Prüfung",
     "version": "{title}, Fassung {number}",
     "fields": {
       "procedure": "Verfahren",
@@ -20,7 +20,7 @@
       "HandedIn": "Abgegeben",
       "Cancelled": "Abgebrochen"
     },
-    "notFinal": "Diese Inspektion ist nicht abgegeben. Die Antworten können sich noch ändern.",
+    "notFinal": "Diese Prüfung ist nicht abgegeben. Die Antworten können sich noch ändern.",
     "conforming": "In Ordnung",
     "nonconforming": "Nicht in Ordnung",
     "nonconformities": "Abweichungen",
