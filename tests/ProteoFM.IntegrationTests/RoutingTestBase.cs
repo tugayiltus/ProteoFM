@@ -91,4 +91,55 @@ public abstract class RoutingTestBase(DatabaseFixture database) : CatalogTestBas
     /// <summary>The rule that decided about a request, or null.</summary>
     protected async Task<Guid?> RuleOfAsync(Guid request) => (Guid?)await Organization.ExecuteAsync(
         "SELECT rule_id FROM org.request_routes WHERE work_order_id = $1", request);
+
+    /// <summary>A request whose rule names these approvers.</summary>
+    protected async Task<Guid> SendForAsync(params object[] approvers)
+    {
+        await PublishRulesAsync(Rule(new { categoryId = Category }, await CreateTeamAsync(), approvers: approvers));
+        var sent = await SendAsync(Requester.Client);
+        Assert.True(sent.Status == HttpStatusCode.Created, $"{sent.Status} {sent.Body}");
+        return sent.Id;
+    }
+
+    /// <summary>The step of a request, also one that is still closed.</summary>
+    protected async Task<Guid> ApprovalStepAsync(Guid request, int position) => (Guid)(await Organization.ExecuteAsync(
+        "SELECT id FROM org.request_approval_steps WHERE work_order_id = $1 AND position = $2", request, position))!;
+
+    /// <summary>Decides one step, or passes it on, with the present version of the request.</summary>
+    protected async Task<Answer> DecideStepAsync(
+        OrganizationClient person, Guid request, int position, string action, Guid? to = null, int? version = null,
+        string? reason = "Checked")
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return await person.PostAsync(
+            $"work-orders/{request}/approval-steps/{await ApprovalStepAsync(request, position)}/{action}",
+            new { version = version ?? await VersionOfRequestAsync(request), reason, approverId = to });
+    }
+
+    /// <summary>The last approval. Without a team the target of the rule counts.</summary>
+    protected async Task<Answer> ApproveAsync(OrganizationClient person, Guid request, Guid? team = null)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return await person.PostAsync($"work-orders/{request}/approve", new
+        {
+            version = await VersionOfRequestAsync(request),
+            priority = "Medium",
+            workTypeId = WorkType,
+            assignment = new { assigneeId = (Guid?)null, teamId = team, departmentId = (Guid?)null },
+        });
+    }
+
+    protected async Task<int> VersionOfRequestAsync(Guid request) => (int)(await Organization.ExecuteAsync(
+        "SELECT version FROM org.work_orders WHERE id = $1", request))!;
+
+    /// <summary>Takes the right to decide in the present facility from a member, who keeps it in another one.</summary>
+    protected Task MoveRightAsync(Guid member, Guid facility) => Organization.ExecuteAsync(
+        "UPDATE identity.role_assignments SET facility_id = $1 WHERE membership_id = $2", facility, member);
+
+    /// <summary>How often somebody was asked for a step.</summary>
+    protected async Task<long> CountQuestionsAsync(Guid step, Guid member) => (long)(await Organization.ExecuteAsync(
+        "SELECT count(*) FROM platform.outbox o JOIN identity.memberships m ON m.id = $2 WHERE o.tenant_id = $1 "
+        + "AND position('step:' || $3::text in o.payload::text) > 0 "
+        + "AND o.payload::jsonb -> 'targets' @> jsonb_build_array(jsonb_build_object('userId', m.user_id))",
+        Organization.Id, member, step))!;
 }

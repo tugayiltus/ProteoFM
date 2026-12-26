@@ -58,6 +58,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<RequestRoute> RequestRoutes => Set<RequestRoute>();
 
+    public DbSet<RequestApprovalStep> RequestApprovalSteps => Set<RequestApprovalStep>();
+
     public DbSet<WorkCalendar> WorkCalendars => Set<WorkCalendar>();
 
     public DbSet<SlaPolicy> SlaPolicies => Set<SlaPolicy>();
@@ -224,6 +226,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<RequestRouting>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestRoutingRuleVersion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestRoute>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestApprovalStep>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Recurrence>().HasQueryFilter(row => row.TenantId == TenantId);

@@ -151,6 +151,46 @@ public sealed class RequestRoutingTests(DatabaseFixture database) : RoutingTestB
     }
 
     [Fact]
+    public async Task TwoTerminalsOfOneCategoryGoToDifferentTeams()
+    {
+        Guid[] teams = [await CreateTeamAsync(), await CreateTeamAsync()];
+        Guid[] terminals = [await AddAssetAsync("POS-1"), await AddAssetAsync("POS-2")];
+        await PublishRulesAsync(
+            Rule(new { categoryId = Category, assetId = terminals[0] }, teams[0], estimate: 45),
+            Rule(new { categoryId = Category, assetId = terminals[1] }, teams[1]));
+        Guid[] sent =
+        [
+            (await SendAsync(Requester.Client, terminals[0])).Id, (await SendAsync(Requester.Client, terminals[1])).Id,
+        ];
+
+        var answers = new[] { await ApproveAsync(Admin, sent[0]), await ApproveAsync(Admin, sent[1]) };
+
+        Assert.All(answers, answer => Assert.Equal(HttpStatusCode.OK, answer.Status));
+        foreach (var index in new[] { 0, 1 })
+        {
+            Assert.Equal(teams[index], await Organization.ExecuteAsync(
+                "SELECT team_id FROM org.work_orders WHERE id = $1", sent[index]));
+        }
+
+        Assert.Equal(45, await Organization.ExecuteAsync(
+            "SELECT estimate_minutes FROM org.work_orders WHERE id = $1", sent[0]));
+    }
+
+    [Fact]
+    public async Task ATargetThatIsGoneIsRefusedAtTheLastApproval()
+    {
+        var team = await CreateTeamAsync();
+        await PublishRulesAsync(Rule(new { categoryId = Category }, team));
+        var sent = await SendAsync(Requester.Client);
+        await Organization.ExecuteAsync("UPDATE org.teams SET is_active = false WHERE id = $1", team);
+
+        var refused = await ApproveAsync(Admin, sent.Id);
+
+        Assert.Equal(WrongTarget, refused.Refusal);
+        Assert.Equal(HttpStatusCode.OK, (await ApproveAsync(Admin, sent.Id, await CreateTeamAsync())).Status);
+    }
+
+    [Fact]
     public async Task AnAssetOfAnotherFacilityTellsNothing()
     {
         var elsewhere = await AddAssetAsync("POS-9", await Admin.AddFacilityAsync("F-2"));

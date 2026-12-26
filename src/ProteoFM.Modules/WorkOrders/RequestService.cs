@@ -75,7 +75,7 @@ public sealed record PortalRequest(
 public sealed class RequestService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
     PlaceRules places, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock,
-    RequestForms forms, RequestRouter router, TimeProvider clock)
+    RequestForms forms, RequestRouter router, ApprovalSteps steps, TimeProvider clock)
 {
     public Task<Page<RequestLocation>> ListLocationsAsync(
         ActiveSession active, string? search, Guid? facilityId, PageRequest page, CancellationToken cancellationToken)
@@ -185,7 +185,7 @@ public sealed class RequestService(
 
             if (route is not null)
             {
-                router.Add(created, route);
+                await router.AddAsync(created, route, token);
             }
 
             await slaClock.StartAsync(created, isReopened: false, token);
@@ -247,6 +247,11 @@ public sealed class RequestService(
             if (request.Version != version)
             {
                 throw new RejectedException(RejectionKind.Conflict, "version.conflict");
+            }
+
+            if (await steps.FindOpenAsync(id, token) is { } open)
+            {
+                await steps.CloseAsync(request, open, ApprovalDecision.Ended, reason: null, active.UserId, token);
             }
 
             request.Status = WorkOrderStatus.Cancelled;

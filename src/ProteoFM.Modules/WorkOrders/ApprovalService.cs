@@ -5,6 +5,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 
@@ -30,6 +31,7 @@ public sealed record ApprovalItem(
 /// <param name="Version">The version the decision is based on.</param>
 /// <param name="Message">What the person who asked reads.</param>
 /// <param name="InternalNote">What only the organization reads.</param>
+/// <param name="Assignment">Who does the work. Without any value the target of the rule counts, when a rule decided.</param>
 public sealed record Approval(
     int Version, WorkPriority Priority, Guid WorkTypeId, Assignment Assignment, string? Message, string? InternalNote);
 
@@ -38,6 +40,15 @@ public sealed record Approval(
 /// <param name="InternalNote">What only the organization reads.</param>
 public sealed record Rejection(int Version, string Reason, string? InternalNote);
 
+/// <param name="Version">The version the decision is based on.</param>
+/// <param name="Reason">Why, for the organization.</param>
+public sealed record StepApproval(int Version, string? Reason);
+
+/// <param name="Version">The version the change is based on.</param>
+/// <param name="ApproverId">The membership of the person who decides from now on.</param>
+/// <param name="Reason">Why, for the organization.</param>
+public sealed record StepTransfer(int Version, Guid ApproverId, string Reason);
+
 /// <summary>Where a record stands after an action.</summary>
 public sealed record WorkOrderState(Guid Id, string Number, WorkOrderStatus Status, int Version);
 
@@ -45,7 +56,7 @@ public sealed record WorkOrderState(Guid Id, string Number, WorkOrderStatus Stat
 public sealed class ApprovalService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, LocationReader locations,
     IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock, Notifier notifier,
-    TimeProvider clock)
+    RequestRouter router, ApprovalSteps steps, WorkOrderAccess people, TimeProvider clock)
 {
     private const int MostSimilar = 5;
 
@@ -70,7 +81,7 @@ public sealed class ApprovalService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(approval);
-        var assignment = approval.Assignment;
+        var given = approval.Assignment;
         var errors = new Dictionary<string, string[]>();
         if (approval.Assignment is null)
         {
@@ -87,7 +98,12 @@ public sealed class ApprovalService(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
+            var route = (await router.ReadAsync([id], token)).GetValueOrDefault(id)?.Rule.Result;
+            var assignment = route is not null && given.IsEmpty ? route.Target : given;
+
+            // Also for the target of the rule: the person or the queue can be gone since it was published.
             await assignments.RequireAsync(assignment, row.FacilityId, row.CategoryId, token);
+            row.EstimateMinutes = route?.EstimateMinutes ?? row.EstimateMinutes;
             row.Status = WorkOrderRules.StatusFor(assignment.AssigneeId);
             row.Priority = approval.Priority;
             row.WorkTypeId = approval.WorkTypeId;
@@ -108,18 +124,96 @@ public sealed class ApprovalService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(rejection);
-        var errors = new Dictionary<string, string[]>();
-        errors.CheckText("reason", rejection.Reason, Lengths.Reason);
-        errors.CheckOptionalText("internalNote", rejection.InternalNote, Lengths.Comment);
-        RejectedException.ThrowIfAny(errors);
+        Check(rejection);
         return DecideAsync(active, id, rejection.Version, WorkOrderAction.Reject, key, location, (row, _) =>
         {
-            row.Status = WorkOrderStatus.Rejected;
-            row.RequesterMessage = rejection.Reason.Trim();
-            row.InternalNote = Clean(rejection.InternalNote);
-            events.Audit("request.rejected", WorkOrder.Subject, id, active.UserId);
-            NotifyRequester(row, NotificationKind.RequestRejected, active.UserId);
+            Reject(row, rejection, active.UserId);
             return Task.CompletedTask;
+        }, cancellationToken);
+    }
+
+    /// <summary>Says yes in one step. The request keeps waiting for the next step or for the last approval.</summary>
+    public Task<WorkOrderState> ApproveStepAsync(
+        ActiveSession active, Guid id, Guid stepId, StepApproval approval, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(approval);
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckOptionalText("reason", approval.Reason, Lengths.Reason);
+        RejectedException.ThrowIfAny(errors);
+        return DecideStepAsync(active, id, stepId, approval.Version, WorkOrderAction.Approve, key, location, async (row, step, token) =>
+        {
+            await RequireApproverAsync(active, step, token);
+            await steps.CloseAsync(row, step, ApprovalDecision.Approved, Clean(approval.Reason), active.UserId, token);
+            events.Audit("request.step_approved", WorkOrder.Subject, id, active.UserId);
+        }, cancellationToken);
+    }
+
+    /// <summary>Says no in one step, which refuses the request.</summary>
+    public Task<WorkOrderState> RejectStepAsync(
+        ActiveSession active, Guid id, Guid stepId, Rejection rejection, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(rejection);
+        Check(rejection);
+        return DecideStepAsync(active, id, stepId, rejection.Version, WorkOrderAction.Reject, key, location, async (row, step, token) =>
+        {
+            await RequireApproverAsync(active, step, token);
+            await steps.CloseAsync(row, step, ApprovalDecision.Rejected, rejection.Reason.Trim(), active.UserId, token);
+            Reject(row, rejection, active.UserId);
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Gives an open step to another person who may decide the request. The approver can always do so. Others can when the
+    /// approver may not decide any more or has let the time pass.
+    /// </summary>
+    public Task<WorkOrderState> PassStepOnAsync(
+        ActiveSession active, Guid id, Guid stepId, StepTransfer transfer, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(transfer);
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("reason", transfer.Reason, Lengths.Reason);
+        RejectedException.ThrowIfAny(errors);
+        return DecideStepAsync(active, id, stepId, transfer.Version, WorkOrderAction.Approve, key, location, async (row, step, token) =>
+        {
+            var deciders = people.DecidersOf(row.FacilityId, row.CategoryId);
+            if (step.DueAt is not { } due || due > clock.GetUtcNow())
+            {
+                if (await deciders.AnyAsync(member => member.Id == step.ApproverId, token))
+                {
+                    await RequireApproverAsync(active, step, token);
+                }
+            }
+
+            if (transfer.ApproverId == step.ApproverId
+                || !await deciders.AnyAsync(member => member.Id == transfer.ApproverId, token))
+            {
+                throw WorkOrderRefusals.WrongTarget("approverId");
+            }
+
+            events.Audit(
+                "request.step_passed_on", WorkOrder.Subject, id, active.UserId,
+                new StepRecord(step.ApproverId, transfer.ApproverId, transfer.Reason.Trim()));
+            await steps.PassOnAsync(row, step, transfer.ApproverId, active.UserId, token);
+        }, cancellationToken);
+    }
+
+    /// <summary>The people who may decide this request, to choose one of them.</summary>
+    public Task<Page<PersonItem>> ListApproversAsync(
+        ActiveSession active, Guid id, string? search, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
+        {
+            var row = await FindAsync(scope, active.UserId, id, token);
+            return await people.ListAsync(
+                people.DecidersOf(row.FacilityId, row.CategoryId), search, page, active.Language, token);
         }, cancellationToken);
     }
 
@@ -129,20 +223,75 @@ public sealed class ApprovalService(
 
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
+    private static void Check(Rejection rejection)
+    {
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("reason", rejection.Reason, Lengths.Reason);
+        errors.CheckOptionalText("internalNote", rejection.InternalNote, Lengths.Comment);
+        RejectedException.ThrowIfAny(errors);
+    }
+
+    private void Reject(WorkOrder row, Rejection rejection, Guid userId)
+    {
+        row.Status = WorkOrderStatus.Rejected;
+        row.RequesterMessage = rejection.Reason.Trim();
+        row.InternalNote = Clean(rejection.InternalNote);
+        events.Audit("request.rejected", WorkOrder.Subject, row.Id, userId);
+        NotifyRequester(row, NotificationKind.RequestRejected, userId);
+    }
+
+    private async Task RequireApproverAsync(
+        ActiveSession active, RequestApprovalStep step, CancellationToken cancellationToken)
+    {
+        if (!await context.Memberships.AnyAsync(
+            member => member.Id == step.ApproverId && member.UserId == active.UserId, cancellationToken))
+        {
+            throw new RejectedException(RejectionKind.Forbidden, "approval.not_yours");
+        }
+    }
+
+    /// <summary>The last decision. It has to wait for the steps before it.</summary>
     private Task<WorkOrderState> DecideAsync(
         ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
         Func<WorkOrder, CancellationToken, Task> decide, CancellationToken cancellationToken) =>
+        ChangeAsync(active, id, version, action, key, location, async (row, token) =>
+        {
+            if (await steps.FindOpenAsync(id, token) is not null)
+            {
+                throw new RejectedException(RejectionKind.Conflict, "approval.step_open");
+            }
+
+            await decide(row, token);
+        }, cancellationToken);
+
+    /// <summary>A decision inside one step. Another step than the open one is not there for anybody.</summary>
+    private Task<WorkOrderState> DecideStepAsync(
+        ActiveSession active, Guid id, Guid stepId, int version, WorkOrderAction action, WriteKey? key, string location,
+        Func<WorkOrder, RequestApprovalStep, CancellationToken, Task> decide, CancellationToken cancellationToken) =>
+        ChangeAsync(active, id, version, action, key, location, async (row, token) =>
+        {
+            var step = await steps.FindOpenAsync(id, token);
+            await decide(row, step?.Id == stepId ? step : throw NotFound(), token);
+        }, cancellationToken);
+
+    private async Task<WorkOrder> FindAsync(
+        AccessScope scope, Guid userId, Guid id, CancellationToken cancellationToken)
+    {
+        var row = await context.WorkOrders.WithoutForeignSensitive(context, userId)
+            .SingleOrDefaultAsync(row => row.Id == id && row.IsRequest, cancellationToken);
+        return row is not null && scope.Includes(row.FacilityId) ? row : throw NotFound();
+    }
+
+    private static RejectedException NotFound() => new(RejectionKind.NotFound, "not_found");
+
+    private Task<WorkOrderState> ChangeAsync(
+        ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
+        Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken) =>
         access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
             await idempotency.EnterAsync(key, token);
             await context.LockWorkOrderAsync(id, token);
-            var row = await context.WorkOrders.WithoutForeignSensitive(context, active.UserId)
-                .SingleOrDefaultAsync(row => row.Id == id && row.IsRequest, token);
-            if (row is null || !scope.Includes(row.FacilityId))
-            {
-                throw new RejectedException(RejectionKind.NotFound, "not_found");
-            }
-
+            var row = await FindAsync(scope, active.UserId, id, token);
             if (!WorkOrderRules.Allows(row.Status, action))
             {
                 throw WorkOrderRefusals.WrongStatus();
@@ -153,9 +302,13 @@ public sealed class ApprovalService(
                 throw new RejectedException(RejectionKind.Conflict, "version.conflict");
             }
 
-            await decide(row, token);
-            await slaClock.FollowAsync(row, token);
-            row.DecidedAt = clock.GetUtcNow();
+            await change(row, token);
+            if (row.Status != WorkOrderStatus.PendingApproval)
+            {
+                await slaClock.FollowAsync(row, token);
+                row.DecidedAt = clock.GetUtcNow();
+            }
+
             row.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);

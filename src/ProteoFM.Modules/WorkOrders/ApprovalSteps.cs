@@ -1,0 +1,78 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Notifications;
+
+namespace ProteoFM.Modules.WorkOrders;
+
+/// <summary>What the history keeps about a step that was passed on. The names of the two people are read like the ones of an assignment.</summary>
+internal sealed record StepRecord(Guid? FromId, Guid? ToId, string Reason);
+
+/// <summary>Moves the steps of a request from one approver to the next. The callers check rights, state and version.</summary>
+public sealed class ApprovalSteps(ProteoDbContext context, Notifier notifier, TimeProvider clock)
+{
+    /// <summary>Notes the approvers of a new request and opens the first step.</summary>
+    internal async Task AddAsync(
+        WorkOrder request, IReadOnlyList<RoutingApprover> approvers, CancellationToken cancellationToken)
+    {
+        RequestApprovalStep[] steps =
+        [
+            .. approvers.Select((approver, index) => new RequestApprovalStep
+            {
+                Id = Guid.CreateVersion7(),
+                TenantId = request.TenantId,
+                WorkOrderId = request.Id,
+                Position = index + 1,
+                ApproverId = approver.ApproverId,
+                AllowedMinutes = approver.AllowedMinutes,
+            }),
+        ];
+        context.AddRange(steps);
+        if (steps is [var first, ..])
+        {
+            await OpenAsync(request, first, request.CreatedBy, cancellationToken);
+        }
+    }
+
+    /// <summary>The step that waits for a decision. Null when only the last approval is left.</summary>
+    internal Task<RequestApprovalStep?> FindOpenAsync(Guid workOrderId, CancellationToken cancellationToken) =>
+        context.RequestApprovalSteps.SingleOrDefaultAsync(
+            row => row.WorkOrderId == workOrderId && row.OpenedAt != null && row.DecidedAt == null, cancellationToken);
+
+    /// <summary>Ends a step. The ones after it stay closed unless it was approved.</summary>
+    internal async Task CloseAsync(
+        WorkOrder request, RequestApprovalStep step, ApprovalDecision decision, string? reason, Guid actorUserId,
+        CancellationToken cancellationToken)
+    {
+        step.DecidedAt = clock.GetUtcNow();
+        step.Decision = decision;
+        step.Reason = reason;
+        if (decision == ApprovalDecision.Approved && await context.RequestApprovalSteps.SingleOrDefaultAsync(
+            row => row.WorkOrderId == request.Id && row.Position == step.Position + 1, cancellationToken) is { } next)
+        {
+            await OpenAsync(request, next, actorUserId, cancellationToken);
+        }
+    }
+
+    internal Task PassOnAsync(
+        WorkOrder request, RequestApprovalStep step, Guid approverId, Guid actorUserId, CancellationToken cancellationToken)
+    {
+        step.ApproverId = approverId;
+        return OpenAsync(request, step, actorUserId, cancellationToken);
+    }
+
+    private async Task OpenAsync(
+        WorkOrder request, RequestApprovalStep step, Guid actorUserId, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        step.OpenedAt = now;
+        step.DueAt = step.AllowedMinutes is { } minutes ? now.AddMinutes(minutes) : null;
+        step.EscalatedAt = null;
+        var users = await context.Memberships.Where(member => member.Id == step.ApproverId && member.IsActive)
+            .Select(member => member.UserId).ToListAsync(cancellationToken);
+
+        // The version tells apart a step that comes back to somebody who had it before.
+        notifier.Notify(
+            request, $"step:{step.Id}:{request.Version}:{step.ApproverId}", actorUserId,
+            users.Select(user => new NotificationTarget(user, NotificationKind.ApprovalRequested)));
+    }
+}
