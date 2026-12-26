@@ -61,8 +61,8 @@ internal sealed class MeterReadingConfiguration : IEntityTypeConfiguration<Meter
         builder.Property(row => row.ReviewReason).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.HasIndex(row => new { row.TenantId, row.MeterId, row.ObservedAt });
 
-        // One message makes one reading in the organization, whichever meter or measurement it is sent to (ADR-0057).
-        builder.HasIndex(row => new { row.TenantId, row.Origin, row.ExternalId }).IsUnique()
+        // One message makes one reading of a meter, whichever way it comes in (ADR-0057).
+        builder.HasIndex(row => new { row.TenantId, row.MeterId, row.Origin, row.ExternalId }).IsUnique()
             .HasFilter("origin IS NOT NULL");
         builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.DeviceId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
