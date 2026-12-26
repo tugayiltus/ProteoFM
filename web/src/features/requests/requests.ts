@@ -12,6 +12,8 @@ export type RequestAsset = components['schemas']['RequestAsset'];
 
 export const REQUESTS_ADDRESS = '/portal/requests';
 export const requestAddress = (id: string) => `${REQUESTS_ADDRESS}/${id}`;
+/** A new request about a place. */
+export const newRequestAtAddress = (locationId: string) => `${REQUESTS_ADDRESS}/new?location=${locationId}`;
 export const newRequestAddress = (assetId?: string) => `${REQUESTS_ADDRESS}/new${assetId ? `?asset=${assetId}` : ''}`;
 
 export const STATUS_COLORS = {

@@ -695,8 +695,8 @@
     "PeopleHelp": "Chaque personne reçoit un rôle sur un site.",
     "Import": "Importer depuis un fichier",
     "ImportHelp": "Reprenez vos listes existantes sous forme de fichiers CSV.",
-    "Labels": "Imprimer des étiquettes pour les équipements",
-    "LabelsHelp": "Ouvrez un équipement et créez son étiquette QR.",
+    "Labels": "Imprimer des étiquettes pour les équipements et les lieux",
+    "LabelsHelp": "Ouvrez un équipement ou un lieu et créez son étiquette QR.",
     "closeTour": "Masquer ces étapes",
     "openTour": "Afficher les étapes suivantes sur la page d’accueil"
   },
@@ -1087,14 +1087,19 @@
     "stopCamera": "Arrêter la caméra",
     "picture": "Image de la caméra",
     "noCamera": "La caméra ne peut pas être utilisée. Autorisez-la dans le navigateur ou saisissez le code ci-dessous.",
-    "foreign": "Ce code QR n'appartient pas à l'étiquette d'un équipement.",
+    "foreign": "Ce code QR n’appartient à aucune étiquette.",
     "type": "Saisir le code",
     "typeHelp": "Le code se trouve sous le code QR de l'étiquette.",
     "typed": "Code de l'étiquette",
     "wrong": "Ce n'est pas le code d'une étiquette. Il comporte 10 lettres et chiffres.",
-    "open": "Ouvrir l'équipement",
+    "open": "Ouvrir la page",
     "resolveTitle": "Étiquette",
-    "again": "Scanner une autre étiquette"
+    "again": "Scanner une autre étiquette",
+    "locationHelp": "L’étiquette mène au lieu. Les personnes qui ne peuvent pas voir les lieux reçoivent une nouvelle demande avec ce lieu.",
+    "locationNone": "Ce lieu n’a pas d’étiquette.",
+    "locationRenewQuestion": "L’étiquette actuelle cesse aussitôt de fonctionner, même celle posée sur place. La nouvelle doit être imprimée et posée.",
+    "locationClosed": "Ce lieu est inactif. Son étiquette actuelle l’ouvre toujours, mais il n’en reçoit pas de nouvelle.",
+    "backToLocation": "Retour au lieu"
   },
   "templates": {
     "title": "Modèles",

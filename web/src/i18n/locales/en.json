@@ -690,8 +690,8 @@
     "PeopleHelp": "Each person gets a role at a site.",
     "Import": "Import from a file",
     "ImportHelp": "Bring lists that exist already as CSV files.",
-    "Labels": "Print labels for assets",
-    "LabelsHelp": "Open an asset and make its QR label.",
+    "Labels": "Print labels for assets and locations",
+    "LabelsHelp": "Open an asset or a location and make its QR label.",
     "closeTour": "Hide these steps",
     "openTour": "Show the next steps on the start page"
   },
@@ -1077,14 +1077,19 @@
     "stopCamera": "Stop the camera",
     "picture": "Picture of the camera",
     "noCamera": "The camera cannot be used. Allow it in the browser, or type the code below.",
-    "foreign": "This QR code does not belong to a label of an asset.",
+    "foreign": "This QR code does not belong to a label.",
     "type": "Type the code",
     "typeHelp": "The code stands below the QR code on the label.",
     "typed": "Code of the label",
     "wrong": "This is not the code of a label. It has 10 letters and digits.",
-    "open": "Open the asset",
+    "open": "Open the page",
     "resolveTitle": "Label",
-    "again": "Scan another label"
+    "again": "Scan another label",
+    "locationHelp": "The label leads to the location. People who may not see locations get a new request with this place instead.",
+    "locationNone": "This location has no label.",
+    "locationRenewQuestion": "The present label stops working at once, also the one at the location. The new one has to be printed and attached.",
+    "locationClosed": "This location is inactive. Its present label still opens it, but it gets no new one.",
+    "backToLocation": "Back to the location"
   },
   "templates": {
     "title": "Templates",

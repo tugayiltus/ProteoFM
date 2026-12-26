@@ -98,6 +98,8 @@ export function server(locale = 'en') {
       [`GET ${LOCATIONS}/${item.id}/work`]: () => ({ items: [PUMP_CHECK, DRIP].map(workItem), total: 60 }),
       [`GET ${LOCATIONS}/${item.id}/history`]: () => ({ items: LOCATION_HISTORY, total: 60 }),
       [`GET ${LOCATIONS}/${item.id}/files`]: () => ({ items: FILES, total: 60 }),
+      [`GET ${LOCATIONS}/${item.id}/labels/current`]: () => (item === SITE ? undefined : LABEL),
+      [`GET ${LOCATIONS}/${item.id}/labels/current/svg`]: drawing,
     });
   }
   for (const category of CATEGORIES) {
@@ -145,8 +147,8 @@ export function server(locale = 'en') {
   const assets = `/orgs/${NORTH.id}/assets`;
   api.on({
     [`GET ${assets}`]: () => ({ items: ASSETS.map(itemOf), total: 60 }),
-    [`GET /labels/${LABEL_CODE}`]: () => ({ assetId: BOOSTER.id }),
-    [`GET /labels/${REVOKED_CODE}`]: () => problem(409, 'label.revoked'),
+    [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true }),
+    [`GET /labels/${REVOKED_CODE}/target`]: () => problem(409, 'label.revoked'),
     [`GET ${assets}/critical`]: () => ({ items: [itemOf(BOOSTER)], total: 60 }),
   });
   for (const asset of ASSETS) {

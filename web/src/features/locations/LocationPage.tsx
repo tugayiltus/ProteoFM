@@ -24,7 +24,8 @@ import { oneOf } from '../assets/assets';
 import { LocationForm, type LocationValues } from './LocationForm';
 import { AssetsHere, Below, History, LocationFiles, WorkHere } from './LocationSections';
 import {
-  KINDS_BELOW, locationAddress, NEW, newLocationAddress, useDeactivationImpact, useLocationDetails, useLocationTree, useOrgId, useRefresh, wayTo,
+  KINDS_BELOW, locationAddress, locationLabelAddress, NEW, newLocationAddress, useDeactivationImpact, useLocationDetails, useLocationTree, useOrgId,
+  useRefresh, wayTo,
   type LocationDetails, type LocationItem,
 } from './locations';
 
@@ -207,6 +208,7 @@ function OneLocation({ location }: { location: LocationDetails }) {
       actions={(
         <>
           {mayChange && isActive && <Button label={t('locations.addBelow')} href={newLocationAddress(id)} />}
+          <Button label={t('labels.label')} href={locationLabelAddress(id)} />
           <ListLink />
         </>
       )}

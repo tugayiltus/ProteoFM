@@ -31,14 +31,16 @@ const isKnownAction = (action: string): action is keyof typeof ACTIONS => action
 /** The text of an action. One that this client does not know yet reads as a change. */
 export const locationAction = (action: string) => (isKnownAction(action) ? ACTIONS[action] : 'locations.changed');
 
-const root = (orgId: string) => ['orgs', orgId, 'locations'] as const;
+export const locationLabelAddress = (id: string) => `${locationAddress(id)}/label`;
+
+export const locationRoot = (orgId: string) => ['orgs', orgId, 'locations'] as const;
 
 export const useOrgId = () => useSignedIn().organization.id;
 
 export function useLocationTree() {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: [...root(orgId), 'tree'],
+    queryKey: [...locationRoot(orgId), 'tree'],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/locations/tree', { params: { path: { orgId } } })),
   });
 }
@@ -46,7 +48,7 @@ export function useLocationTree() {
 export function useLocationDetails(id: string) {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: [...root(orgId), 'one', id],
+    queryKey: [...locationRoot(orgId), 'one', id],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/locations/{id}', { params: { path: { orgId, id } } })),
   });
 }
@@ -54,7 +56,7 @@ export function useLocationDetails(id: string) {
 export function useDeactivationImpact(id: string) {
   const orgId = useOrgId();
   return useQuery({
-    queryKey: [...root(orgId), 'impact', id],
+    queryKey: [...locationRoot(orgId), 'impact', id],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/locations/{id}/deactivation-impact', { params: { path: { orgId, id } } })),
   });
 }
@@ -64,7 +66,7 @@ export function useLocationWork(id: string, isOpen: boolean, page: number) {
   const orgId = useOrgId();
   const query = { open: isOpen, page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...root(orgId), 'work', id, query],
+    queryKey: [...locationRoot(orgId), 'work', id, query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/locations/{id}/work', { params: { path: { orgId, id }, query }, signal })),
     placeholderData: keepPreviousData,
   });
@@ -74,7 +76,7 @@ export function useLocationHistory(id: string, page: number) {
   const orgId = useOrgId();
   const query = { page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...root(orgId), 'history', id, page],
+    queryKey: [...locationRoot(orgId), 'history', id, page],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/locations/{id}/history', { params: { path: { orgId, id }, query } })),
     placeholderData: keepPreviousData,
   });
@@ -84,7 +86,7 @@ export function useLocationFiles(id: string, page: number) {
   const orgId = useOrgId();
   const query = { page, pageSize: PAGE_SIZE };
   return useQuery({
-    queryKey: [...root(orgId), 'files', id, page],
+    queryKey: [...locationRoot(orgId), 'files', id, page],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/locations/{id}/files', { params: { path: { orgId, id }, query } })),
     refetchInterval: ({ state }) => pauseWhileChecked(state.data?.items.map(({ scanState }) => scanState)),
     placeholderData: keepPreviousData,
@@ -95,7 +97,7 @@ export function useLocationFiles(id: string, page: number) {
 export function useRefresh() {
   const orgId = useOrgId();
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: root(orgId) });
+  return () => client.invalidateQueries({ queryKey: locationRoot(orgId) });
 }
 
 /** The location itself and everything above it, from the site down. */

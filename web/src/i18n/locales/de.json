@@ -690,8 +690,8 @@
     "PeopleHelp": "Jede Person erhält eine Rolle an einem Standort.",
     "Import": "Aus einer Datei importieren",
     "ImportHelp": "Übernehmen Sie vorhandene Listen als CSV-Dateien.",
-    "Labels": "Etiketten für Anlagen drucken",
-    "LabelsHelp": "Öffnen Sie eine Anlage und erstellen Sie ihr QR-Etikett.",
+    "Labels": "Etiketten für Anlagen und Orte drucken",
+    "LabelsHelp": "Öffnen Sie eine Anlage oder einen Ort und erstellen Sie das QR-Etikett.",
     "closeTour": "Schritte ausblenden",
     "openTour": "Nächste Schritte auf der Startseite zeigen"
   },
@@ -1077,14 +1077,19 @@
     "stopCamera": "Kamera stoppen",
     "picture": "Bild der Kamera",
     "noCamera": "Die Kamera kann nicht verwendet werden. Erlauben Sie sie im Browser oder geben Sie den Code unten ein.",
-    "foreign": "Dieser QR-Code gehört nicht zum Etikett einer Anlage.",
+    "foreign": "Dieser QR-Code gehört zu keinem Etikett.",
     "type": "Code eingeben",
     "typeHelp": "Der Code steht auf dem Etikett unter dem QR-Code.",
     "typed": "Code des Etiketts",
     "wrong": "Das ist kein Code eines Etiketts. Er hat 10 Buchstaben und Ziffern.",
-    "open": "Anlage öffnen",
+    "open": "Seite öffnen",
     "resolveTitle": "Etikett",
-    "again": "Anderes Etikett scannen"
+    "again": "Anderes Etikett scannen",
+    "locationHelp": "Das Etikett führt zum Ort. Wer keine Orte sehen darf, bekommt stattdessen eine neue Meldung mit diesem Ort.",
+    "locationNone": "Dieser Ort hat kein Etikett.",
+    "locationRenewQuestion": "Das jetzige Etikett wird sofort ungültig, auch das vor Ort. Das neue muss gedruckt und angebracht werden.",
+    "locationClosed": "Dieser Ort ist inaktiv. Sein jetziges Etikett öffnet ihn weiterhin, aber ein neues gibt es nicht.",
+    "backToLocation": "Zurück zum Ort"
   },
   "templates": {
     "title": "Vorlagen",

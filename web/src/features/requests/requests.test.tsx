@@ -133,6 +133,6 @@ test('a request that the planner cancelled is not shown as withdrawn by the pers
 });
 
 test('a label leads a person without the right to see assets to a new request', async () => {
-  const app = await openApp(`/q/${LABEL_CODE}`, portal({ [`GET /labels/${LABEL_CODE}`]: () => ({ assetId: BOOSTER.id }) }));
+  const app = await openApp(`/q/${LABEL_CODE}`, portal({ [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true }) }));
   await waitFor(() => expect(app.address()).toBe(`${NEW}?asset=${BOOSTER.id}`));
 });

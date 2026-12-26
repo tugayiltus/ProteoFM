@@ -695,8 +695,8 @@
     "PeopleHelp": "Cada persona recibe un rol en un sitio.",
     "Import": "Importar desde un archivo",
     "ImportHelp": "Traiga las listas que ya tiene como archivos CSV.",
-    "Labels": "Imprimir etiquetas para los activos",
-    "LabelsHelp": "Abra un activo y cree su etiqueta QR.",
+    "Labels": "Imprimir etiquetas para los activos y las ubicaciones",
+    "LabelsHelp": "Abra un activo o una ubicación y cree su etiqueta QR.",
     "closeTour": "Ocultar estos pasos",
     "openTour": "Mostrar los próximos pasos en la página de inicio"
   },
@@ -1087,14 +1087,19 @@
     "stopCamera": "Detener la cámara",
     "picture": "Imagen de la cámara",
     "noCamera": "No se puede usar la cámara. Permítala en el navegador o escriba el código abajo.",
-    "foreign": "Este código QR no pertenece a la etiqueta de un activo.",
+    "foreign": "Este código QR no pertenece a ninguna etiqueta.",
     "type": "Escribir el código",
     "typeHelp": "El código está debajo del código QR de la etiqueta.",
     "typed": "Código de la etiqueta",
     "wrong": "Este no es el código de una etiqueta. Tiene 10 letras y cifras.",
-    "open": "Abrir el activo",
+    "open": "Abrir la página",
     "resolveTitle": "Etiqueta",
-    "again": "Escanear otra etiqueta"
+    "again": "Escanear otra etiqueta",
+    "locationHelp": "La etiqueta lleva a la ubicación. Quien no puede ver ubicaciones obtiene una solicitud nueva con este lugar.",
+    "locationNone": "Esta ubicación no tiene etiqueta.",
+    "locationRenewQuestion": "La etiqueta actual deja de funcionar enseguida, también la que está en el lugar. Hay que imprimir y colocar la nueva.",
+    "locationClosed": "Esta ubicación está inactiva. Su etiqueta actual la sigue abriendo, pero no recibe una nueva.",
+    "backToLocation": "Volver a la ubicación"
   },
   "templates": {
     "title": "Plantillas",

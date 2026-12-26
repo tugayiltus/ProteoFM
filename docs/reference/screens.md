@@ -267,6 +267,13 @@ connection shows.
   an asset out of use cannot change.
 - **Tests:** `assets.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`, `screens.spec.ts`.
 
+## `/locations/:id/label` Label of a location
+
+- **Shows and prints:** the same as the label of an asset. One valid label, and a question before a new one or a revocation.
+- **Who:** everyone who sees the location can print. Creating and revoking need `ManageLabels` in the site.
+- **Inactive location:** the present label still opens it, and can be printed and revoked. It gets no new one.
+- **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
+
 ## `/assets/:id/label` Label of an asset
 
 - **Shows:** the label with its QR code, the code to type and the day it was created. Printing puts only the label on the
@@ -281,10 +288,10 @@ connection shows.
 - **Camera:** it starts only with a button. The pictures stay on the device. Without a camera, or without permission, the
   page says so, and the code can always be typed, in any case and with spaces or hyphens.
 - **Foreign codes:** only a code of a label is taken from what the camera reads. An address in a QR code is never opened.
-- **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset opens.
-  People without `ViewAssets` get a new request about the asset instead.
-- **Refused:** a revoked label is named as such only to people who see the asset. Everyone else gets the answer for an
-  unknown code. The code is looked up in the organization that is open.
+- **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset or
+  the location opens. People without `ViewAssets` or `ViewLocations` get a new request about it instead.
+- **Refused:** a revoked label of an asset is named as such only to people who see the asset. Everyone else, and every revoked
+  label of a location, gets the answer for an unknown code. The code is looked up in the organization that is open.
 - **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/new` New asset, `/assets/:id/edit` Edit an asset
