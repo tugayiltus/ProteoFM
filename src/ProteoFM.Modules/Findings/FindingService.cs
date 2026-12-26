@@ -2,8 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Findings;
@@ -12,7 +14,7 @@ namespace ProteoFM.Modules.Findings;
 public sealed class FindingService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     FindingReader reader, FindingWriter writer, WorkOrderReader workOrders, CorrectiveWork correctiveWork,
-    TimeProvider clock)
+    FindingNotifier notifier, TimeProvider clock)
 {
     private static readonly List<Role> Viewers = AccessRules.RolesWith(Permission.ViewWorkOrders);
 
@@ -69,10 +71,12 @@ public sealed class FindingService(
         ActiveSession active, Guid id, FindingAssignment assignment, WriteKey? key, string location,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(assignment);
+        var dueAt = WholeMicroseconds(assignment.DueAt.ToUniversalTime());
         var errors = new Dictionary<string, string[]>();
         CheckValue(errors, assignment.Severity);
-        if (assignment.DueAt <= clock.GetUtcNow())
+        if (dueAt <= clock.GetUtcNow())
         {
             errors["dueAt"] = ["not_supported"];
         }
@@ -99,10 +103,21 @@ public sealed class FindingService(
             events.Audit(
                 "finding.assigned", Finding.Subject, id, active.UserId,
                 new AssignmentRecord(row.ResponsibleId, assignment.ResponsibleId));
+            var isNews = row.ResponsibleId != assignment.ResponsibleId || row.DueAt != dueAt;
             row.Severity = assignment.Severity;
             row.ResponsibleId = assignment.ResponsibleId;
-            row.DueAt = assignment.DueAt.ToUniversalTime();
             row.State = FindingState.InCorrection;
+            if (row.DueAt != dueAt)
+            {
+                row.DueAt = dueAt;
+                FindingSchedule.Restart(row, clock.GetUtcNow(), await LevelsOfAsync(row.FacilityId, token));
+            }
+
+            FindingSchedule.Follow(row);
+            if (isNews)
+            {
+                await notifier.TellResponsibleAsync(row, NotificationKind.FindingAssigned, active.UserId, token);
+            }
         }, cancellationToken);
     }
 
@@ -142,6 +157,7 @@ public sealed class FindingService(
             });
             row.CorrectedAt = now;
             row.State = FindingState.AwaitingVerification;
+            FindingSchedule.Follow(row);
             events.Audit("finding.corrected", Finding.Subject, id, active.UserId);
         }, cancellationToken);
     }
@@ -181,6 +197,17 @@ public sealed class FindingService(
             errors["severity"] = ["not_supported"];
         }
     }
+
+    /// <summary>What the database keeps of a time. Without this, the same due time would look like a new one.</summary>
+    private static DateTimeOffset WholeMicroseconds(DateTimeOffset time) =>
+        time.AddTicks(-(time.Ticks % TimeSpan.TicksPerMicrosecond));
+
+    /// <summary>The rules of the facility, or else those of the organization.</summary>
+    private async Task<List<EscalationLevel>> LevelsOfAsync(Guid facilityId, CancellationToken cancellationToken) =>
+        await context.EscalationRuleSets.AsNoTracking()
+            .Where(rules => rules.FacilityId == facilityId || rules.FacilityId == null)
+            .OrderBy(rules => rules.FacilityId == null).Select(rules => rules.Levels)
+            .FirstOrDefaultAsync(cancellationToken) ?? [];
 
     private async Task RequireOrderDoneAsync(Finding row, CancellationToken cancellationToken)
     {

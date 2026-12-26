@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Findings;
@@ -15,7 +16,8 @@ public sealed record FindingReopening([property: JsonRequired] int Version, stri
 
 /// <summary>Closes a finding after a second person has seen the correction, and opens it again.</summary>
 public sealed class FindingVerifier(
-    ProteoDbContext context, EventRecorder events, FindingReader reader, FindingWriter writer, TimeProvider clock)
+    ProteoDbContext context, EventRecorder events, FindingReader reader, FindingWriter writer, FindingNotifier notifier,
+    TimeProvider clock)
 {
     public Task<FindingDetails> VerifyAsync(
         ActiveSession active, Guid id, FindingVerdict verdict, WriteKey? key, string location,
@@ -43,6 +45,10 @@ public sealed class FindingVerifier(
             row.State = verdict.Passed ? FindingState.Closed : FindingState.Reopened;
             events.Audit(
                 verdict.Passed ? "finding.verified" : "finding.verification_failed", Finding.Subject, id, active.UserId);
+            if (!verdict.Passed)
+            {
+                await OweAgainAsync(row, active.UserId, token);
+            }
         }, cancellationToken);
     }
 
@@ -65,6 +71,7 @@ public sealed class FindingVerifier(
             row.ClosedAt = null;
             row.State = FindingState.Reopened;
             events.Audit("finding.reopened", Finding.Subject, id, active.UserId);
+            await OweAgainAsync(row, active.UserId, token);
         }, cancellationToken);
     }
 
@@ -73,6 +80,13 @@ public sealed class FindingVerifier(
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("reason", reason, Lengths.Reason);
         RejectedException.ThrowIfAny(errors);
+    }
+
+    /// <summary>The correction is owed until the same due time, so its notices go on where they stopped.</summary>
+    private Task OweAgainAsync(Finding row, Guid userId, CancellationToken cancellationToken)
+    {
+        FindingSchedule.Follow(row);
+        return notifier.TellResponsibleAsync(row, NotificationKind.FindingReopened, userId, cancellationToken);
     }
 
     private async Task<DateTimeOffset> DecideAsync(

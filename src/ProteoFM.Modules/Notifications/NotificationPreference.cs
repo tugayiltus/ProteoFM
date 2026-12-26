@@ -19,7 +19,8 @@ public sealed record NotificationPreferences(
     {
         NotificationKind.Commented => Comments,
         NotificationKind.Mentioned => Mentions,
-        NotificationKind.Reminder or NotificationKind.Escalated => Overdue,
+        NotificationKind.Reminder or NotificationKind.Escalated or NotificationKind.FindingDue
+            or NotificationKind.FindingOverdue or NotificationKind.FindingEscalated => Overdue,
         _ => Status,
     };
 }

@@ -1,4 +1,5 @@
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Sla;
 
 namespace ProteoFM.Modules.Findings;
 
@@ -70,6 +71,18 @@ public sealed class Finding : ITenantOwned
     public Guid? ResponsibleId { get; set; }
 
     public DateTimeOffset? DueAt { get; set; }
+
+    /// <summary>When this due time was agreed. The escalation levels count from here.</summary>
+    public DateTimeOffset? DueSetAt { get; set; }
+
+    /// <summary>The levels as they were when the due time was agreed. A later change of the rules does not touch them.</summary>
+    public List<EscalationLevel> EscalationLevels { get; set; } = [];
+
+    /// <summary>How many notices of the schedule are done. Only a new due time starts again.</summary>
+    public int NoticesSent { get; set; }
+
+    /// <summary>When the worker looks again. Empty while nobody owes a correction.</summary>
+    public DateTimeOffset? NextNoticeAt { get; set; }
 
     /// <summary>When the last correction was handed over. A reopening leaves it.</summary>
     public DateTimeOffset? CorrectedAt { get; set; }

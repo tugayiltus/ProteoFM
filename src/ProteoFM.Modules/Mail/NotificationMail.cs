@@ -26,14 +26,24 @@ public sealed class NotificationMail(
         var person = await context.MemberProfiles.Where(profile => profile.UserId == row.UserId)
             .Select(profile => new { profile.Email, profile.Locale }).SingleOrDefaultAsync(cancellationToken);
         if (person?.Email is not { } address || !preferences.Email || !preferences.Allows(row.Kind)
-            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.Kind, cancellationToken))
+            || !await access.MayReadAsync(row.UserId, row.WorkOrderId, row.FindingId, row.Kind, cancellationToken))
         {
             return;
         }
 
-        if (row.FileId is { } fileId)
+        if (row.WorkOrderId is null)
         {
-            await SendAboutFileAsync(message, address, person.Locale, row.Kind, fileId, cancellationToken);
+            // Without the record nobody can do anything about the file any more.
+            var name = row.FindingId is { } findingId
+                ? await context.Findings.Where(finding => finding.Id == findingId).Select(finding => finding.Title)
+                    .SingleAsync(cancellationToken)
+                : await context.Files.Where(file => file.Id == row.FileId).Select(file => file.Name)
+                    .SingleOrDefaultAsync(cancellationToken);
+            if (name is not null)
+            {
+                await SendWithoutNumberAsync(message, address, person.Locale, row.Kind, name, cancellationToken);
+            }
+
             return;
         }
 
@@ -51,23 +61,17 @@ public sealed class NotificationMail(
             cancellationToken);
     }
 
-    private async Task SendAboutFileAsync(
-        OutboxMessage message, string address, string? locale, NotificationKind kind, Guid fileId,
+    /// <summary>For a file or a finding. The link leads to the notifications.</summary>
+    private async Task SendWithoutNumberAsync(
+        OutboxMessage message, string address, string? locale, NotificationKind kind, string name,
         CancellationToken cancellationToken)
     {
-        // Without the record nobody can do anything about the file any more.
-        if (await context.Files.Where(file => file.Id == fileId).Select(file => file.Name)
-            .SingleOrDefaultAsync(cancellationToken) is not { } name)
-        {
-            return;
-        }
-
         var tenant = await context.Tenants.Select(tenant => new { tenant.Name, tenant.DefaultLocale })
             .SingleAsync(cancellationToken);
         await sender.SendAsync(
             message.Id, address,
             NotificationMailTexts.In(locale ?? tenant.DefaultLocale)
-                .WriteAboutFile(kind, name, options.Value.CreateNotificationsLink(), tenant.Name),
+                .WriteWithoutNumber(kind, name, options.Value.CreateNotificationsLink(), tenant.Name),
             cancellationToken);
     }
 }

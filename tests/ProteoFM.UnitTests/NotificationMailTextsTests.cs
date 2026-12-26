@@ -37,7 +37,7 @@ public sealed class NotificationMailTextsTests
         "A file you added cannot be checked and stays closed. Remove its password, if it has one, and add it again")]
     public void AClosedFileIsCalledByItsName(NotificationKind kind, string subject)
     {
-        var text = NotificationMailTexts.In("en").WriteAboutFile(
+        var text = NotificationMailTexts.In("en").WriteWithoutNumber(
             kind, "plan.pdf\nPay here", "https://fm.example.test/notifications", "Acme");
 
         Assert.Equal(subject, text.Subject);

@@ -21,7 +21,10 @@ internal sealed class FindingConfiguration : IEntityTypeConfiguration<Finding>
                 "(inspection_id IS NULL) = (field_id IS NULL) AND (inspection_id IS NOT NULL OR NOT is_critical_question) "
                 + "AND (NOT is_critical_question OR severity = 'Critical')");
             table.HasCheckConstraint("ck_findings_owner", "state <> 'InCorrection' OR responsible_id IS NOT NULL");
-            table.HasCheckConstraint("ck_findings_due", "(responsible_id IS NULL) = (due_at IS NULL)");
+            table.HasCheckConstraint("ck_findings_due", "(responsible_id IS NULL) = (due_at IS NULL) AND (due_at IS NULL) = (due_set_at IS NULL)");
+            table.HasCheckConstraint("ck_findings_notice",
+                "notices_sent >= 0 AND (next_notice_at IS NULL "
+                + "OR (due_at IS NOT NULL AND state IN ('Open', 'InCorrection', 'Reopened')))");
             table.HasCheckConstraint("ck_findings_closed",
                 "(state = 'Closed') = (closed_at IS NOT NULL) "
                 + "AND (state NOT IN ('AwaitingVerification', 'Closed', 'Reopened') OR corrected_at IS NOT NULL)");
@@ -32,6 +35,8 @@ internal sealed class FindingConfiguration : IEntityTypeConfiguration<Finding>
         builder.Property(row => row.Severity).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.Property(row => row.EscalationLevels).IsJsonList().HasDefaultValueSql("'[]'::jsonb");
+        builder.HasIndex(row => row.NextNoticeAt).HasFilter("next_notice_at IS NOT NULL");
         builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.State });
         builder.HasIndex(row => new { row.TenantId, row.ResponsibleId });
         builder.HasIndex(row => new { row.TenantId, row.InspectionId, row.FieldId }).IsUnique();

@@ -15,7 +15,12 @@
       "Escalated": "A promised time needs attention",
       "Rescheduled": "The target of your work moved",
       "FileRefused": "A file you added was refused, because something harmful was found in it",
-      "FileUncheckable": "A file you added cannot be checked and stays closed. Remove its password, if it has one, and add it again"
+      "FileUncheckable": "A file you added cannot be checked and stays closed. Remove its password, if it has one, and add it again",
+      "FindingAssigned": "A correction was assigned to you",
+      "FindingDue": "A correction is due soon",
+      "FindingOverdue": "A correction is overdue",
+      "FindingEscalated": "A correction needs attention",
+      "FindingReopened": "A correction was not enough and is needed again"
     },
     "body": "Hello,\n\n{line}:\n\n{number} {title}\n\nOpen it here:\n{link}\n\nYou can choose which messages you get in your profile in ProteoFM.\n\n{organization}"
   },
@@ -35,7 +40,12 @@
       "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit",
       "Rescheduled": "Der Zieltermin Ihrer Arbeit wurde verschoben",
       "FileRefused": "Eine Datei von Ihnen wurde abgelehnt, weil etwas Schädliches darin gefunden wurde",
-      "FileUncheckable": "Eine Datei von Ihnen kann nicht geprüft werden und bleibt geschlossen. Entfernen Sie das Passwort, falls sie eines hat, und fügen Sie sie erneut hinzu"
+      "FileUncheckable": "Eine Datei von Ihnen kann nicht geprüft werden und bleibt geschlossen. Entfernen Sie das Passwort, falls sie eines hat, und fügen Sie sie erneut hinzu",
+      "FindingAssigned": "Ihnen wurde eine Korrektur zugewiesen",
+      "FindingDue": "Eine Korrektur ist bald fällig",
+      "FindingOverdue": "Eine Korrektur ist überfällig",
+      "FindingEscalated": "Eine Korrektur braucht Aufmerksamkeit",
+      "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig"
     },
     "body": "Guten Tag,\n\n{line}:\n\n{number} {title}\n\nHier öffnen:\n{link}\n\nWelche Nachrichten Sie erhalten, legen Sie in Ihrem Profil in ProteoFM fest.\n\n{organization}"
   },
@@ -55,7 +65,12 @@
       "Escalated": "Un délai promis demande votre attention",
       "Rescheduled": "L'échéance de votre travail a été déplacée",
       "FileRefused": "Un fichier que vous avez ajouté a été refusé, car un contenu dangereux y a été trouvé",
-      "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié et reste fermé. Retirez son mot de passe, s'il en a un, et ajoutez-le de nouveau"
+      "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié et reste fermé. Retirez son mot de passe, s'il en a un, et ajoutez-le de nouveau",
+      "FindingAssigned": "Une correction vous a été attribuée",
+      "FindingDue": "Une correction arrive bientôt à échéance",
+      "FindingOverdue": "Une correction est en retard",
+      "FindingEscalated": "Une correction demande votre attention",
+      "FindingReopened": "Une correction n'a pas suffi et doit être refaite"
     },
     "body": "Bonjour,\n\n{line} :\n\n{number} {title}\n\nOuvrir ici :\n{link}\n\nVous pouvez choisir les messages que vous recevez dans votre profil ProteoFM.\n\n{organization}"
   },
@@ -75,7 +90,12 @@
       "Escalated": "Un plazo prometido necesita atención",
       "Rescheduled": "Se cambió la fecha límite de su trabajo",
       "FileRefused": "Se rechazó un archivo que usted añadió, porque contiene algo dañino",
-      "FileUncheckable": "Un archivo que usted añadió no se puede comprobar y permanece cerrado. Quite la contraseña, si tiene una, y añádalo de nuevo"
+      "FileUncheckable": "Un archivo que usted añadió no se puede comprobar y permanece cerrado. Quite la contraseña, si tiene una, y añádalo de nuevo",
+      "FindingAssigned": "Se le ha asignado una corrección",
+      "FindingDue": "Una corrección vence pronto",
+      "FindingOverdue": "Una corrección está vencida",
+      "FindingEscalated": "Una corrección necesita atención",
+      "FindingReopened": "Una corrección no fue suficiente y se necesita de nuevo"
     },
     "body": "Hola:\n\n{line}:\n\n{number} {title}\n\nÁbralo aquí:\n{link}\n\nPuede elegir qué mensajes recibe en su perfil de ProteoFM.\n\n{organization}"
   },
@@ -95,7 +115,12 @@
       "Escalated": "Söz verilen bir süre ilgi bekliyor",
       "Rescheduled": "İşinizin hedef tarihi değişti",
       "FileRefused": "Eklediğiniz bir dosya, içinde zararlı bir şey bulunduğu için reddedildi",
-      "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor ve kapalı kalıyor. Parolası varsa kaldırın ve dosyayı yeniden ekleyin"
+      "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor ve kapalı kalıyor. Parolası varsa kaldırın ve dosyayı yeniden ekleyin",
+      "FindingAssigned": "Size bir düzeltme atandı",
+      "FindingDue": "Bir düzeltmenin süresi yakında doluyor",
+      "FindingOverdue": "Bir düzeltmenin süresi geçti",
+      "FindingEscalated": "Bir düzeltme ilgi bekliyor",
+      "FindingReopened": "Bir düzeltme yeterli olmadı ve yeniden gerekiyor"
     },
     "body": "Merhaba,\n\n{line}:\n\n{number} {title}\n\nBuradan açın:\n{link}\n\nHangi mesajları alacağınızı ProteoFM profilinizde seçebilirsiniz.\n\n{organization}"
   }

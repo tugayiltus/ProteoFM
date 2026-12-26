@@ -2,7 +2,7 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Why somebody is told about a piece of work or a file.</summary>
+/// <summary>Why somebody is told about a piece of work, a file or a finding.</summary>
 public enum NotificationKind
 {
     Assigned,
@@ -33,6 +33,21 @@ public enum NotificationKind
 
     /// <summary>For the person who added a file that the scanner cannot look into.</summary>
     FileUncheckable,
+
+    /// <summary>For the person who is responsible for the correction from now on, or until another time.</summary>
+    FindingAssigned,
+
+    /// <summary>A correction is due soon.</summary>
+    FindingDue,
+
+    /// <summary>The due time of a correction is over.</summary>
+    FindingOverdue,
+
+    /// <summary>A correction has reached a level of the escalation rules.</summary>
+    FindingEscalated,
+
+    /// <summary>The correction was not enough and is owed again.</summary>
+    FindingReopened,
 }
 
 /// <summary>
@@ -47,11 +62,13 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    /// <summary>Null exactly when the notification is about a file.</summary>
+    /// <summary>Null exactly when the notification is about a file or a finding.</summary>
     public required Guid? WorkOrderId { get; init; }
 
     /// <summary>The refused file. Its record can be gone.</summary>
     public Guid? FileId { get; init; }
+
+    public Guid? FindingId { get; init; }
 
     public required NotificationKind Kind { get; init; }
 

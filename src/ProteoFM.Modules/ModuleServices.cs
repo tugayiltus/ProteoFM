@@ -58,6 +58,7 @@ public static class ModuleServices
         services.AddScoped<ITenantSession, TenantSession>();
         services.AddScoped<EventRecorder>();
         services.AddScoped<Notifier>();
+        services.AddScoped<FindingNotifier>();
         services.AddScoped<WorkOrderAccess>();
         services.AddScoped<NotificationAccess>();
         services.AddScoped<IdempotencyGuard>();
@@ -286,7 +287,7 @@ public static class ModuleServices
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
         services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
-            .AddSingleton<ReminderSweep>().AddSingleton<RegistrationMailSweep>()
+            .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>();
 
