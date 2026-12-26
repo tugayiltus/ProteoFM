@@ -28,11 +28,11 @@ internal static class FindingEndpoints
     private static async Task<Ok<Page<FindingItem>>> ListAsync(
         HttpContext http, FindingReader findings, CancellationToken cancellationToken, bool mine = false,
         Guid? facilityId = null, Guid? inspectionId = null, Guid? workOrderId = null, FindingSeverity? severity = null,
-        int? page = null, int? pageSize = null)
+        FindingListState? state = null, Guid? procedureId = null, int? page = null, int? pageSize = null)
     {
-        QueryValues.Check(("severity", severity));
+        QueryValues.Check(("severity", severity), ("state", state));
         return TypedResults.Ok(await findings.ListAsync(
-            http.GetSession(), new FindingFilter(mine, facilityId, inspectionId, workOrderId, severity),
+            http.GetSession(), new FindingFilter(mine, facilityId, inspectionId, workOrderId, severity, state, procedureId),
             new PageRequest(page, pageSize), cancellationToken));
     }
 

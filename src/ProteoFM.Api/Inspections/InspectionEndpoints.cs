@@ -28,6 +28,7 @@ internal static class InspectionEndpoints
         group.MapPost("/{id:guid}/evidence/{piece:guid}/sign", SignAsync).WithName("SignInspection");
         group.MapPost("/{id:guid}/submit", HandInAsync).WithName("HandInInspection");
         group.MapPost("/{id:guid}/cancel", CancelAsync).WithName("CancelInspection");
+        organization.MapGet("/inspection-queues/{queue}", ReadQueueAsync).WithName("ListInspectionQueue");
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/inspections";
@@ -40,6 +41,16 @@ internal static class InspectionEndpoints
         QueryValues.Check(("state", state));
         return TypedResults.Ok(await inspections.ListAsync(
             http.GetSession(), new InspectionFilter(mine, state, facilityId, workOrderId), new PageRequest(page, pageSize),
+            cancellationToken));
+    }
+
+    private static async Task<Ok<Page<InspectionItem>>> ReadQueueAsync(
+        InspectionGap queue, HttpContext http, InspectionQueues queues, CancellationToken cancellationToken,
+        Guid? facilityId = null, Guid? procedureId = null, int? page = null, int? pageSize = null)
+    {
+        QueryValues.Check(("queue", queue));
+        return TypedResults.Ok(await queues.ReadAsync(
+            http.GetSession(), queue, new InspectionQueueFilter(facilityId, procedureId), new PageRequest(page, pageSize),
             cancellationToken));
     }
 

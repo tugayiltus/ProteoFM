@@ -185,7 +185,30 @@ public sealed class FindingReader(
             rows = rows.Where(row => row.WorkOrderId == workOrderId);
         }
 
-        return filter.Severity is { } severity ? rows.Where(row => row.Severity == severity) : rows;
+        if (filter.ProcedureId is { } procedureId)
+        {
+            rows = rows.Where(row => context.Inspections.Any(inspection => inspection.Id == row.InspectionId
+                && context.PublishedProcedures.Any(
+                    version => version.Id == inspection.ProcedureVersionId && version.ProcedureId == procedureId)));
+        }
+
+        if (filter.Severity is { } severity)
+        {
+            rows = rows.Where(row => row.Severity == severity);
+        }
+
+        var now = clock.GetUtcNow();
+        return filter.State switch
+        {
+            null => rows,
+            FindingListState.Open => rows.Where(row => FindingRules.Owed.Contains(row.State)),
+            FindingListState.Overdue => rows.Where(row => FindingRules.Owed.Contains(row.State) && row.DueAt < now),
+            FindingListState.AwaitingVerification => rows.Where(row => row.State == FindingState.AwaitingVerification),
+            FindingListState.Closed => rows.Where(row => row.State == FindingState.Closed),
+            FindingListState.ClosedInTime => rows.Where(
+                row => row.State == FindingState.Closed && row.CorrectedAt <= row.DueAt),
+            _ => throw new ArgumentOutOfRangeException(nameof(filter), filter.State, "The queue is unknown."),
+        };
     }
 
     private async Task<IReadOnlyList<FindingItem>> ToItemsAsync(

@@ -20,10 +20,26 @@ public sealed record FindingAssignment(
 public sealed record NewCorrection(
     [property: JsonRequired] int Version, string RootCause, string Correction, string? Prevention);
 
+/// <summary>The lists of findings that somebody works through.</summary>
+public enum FindingListState
+{
+    /// <summary>A correction is owed, also when it is late.</summary>
+    Open,
+
+    /// <summary>A correction is owed, and the due time has passed.</summary>
+    Overdue,
+    AwaitingVerification,
+    Closed,
+
+    /// <summary>Closed, and the last correction was handed over by the due time.</summary>
+    ClosedInTime,
+}
+
 /// <param name="Mine">Only those that name the person as responsible.</param>
+/// <param name="ProcedureId">Only those from inspections that ask this procedure, in any version.</param>
 public sealed record FindingFilter(
     bool Mine = false, Guid? FacilityId = null, Guid? InspectionId = null, Guid? WorkOrderId = null,
-    FindingSeverity? Severity = null);
+    FindingSeverity? Severity = null, FindingListState? State = null, Guid? ProcedureId = null);
 
 /// <param name="IsOverdue">The due time has passed and the correction is still owed.</param>
 /// <param name="Path">The names from the facility down to the place.</param>

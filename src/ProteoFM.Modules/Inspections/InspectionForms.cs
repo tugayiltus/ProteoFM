@@ -86,6 +86,48 @@ public sealed class InspectionForms(ProteoDbContext context)
             where piece.InspectionId == row.Id
             orderby piece.Id
             select new PresentEvidence(piece, file)).ToListAsync(cancellationToken);
+        return Compose(row, procedure, answers, evidence);
+    }
+
+    /// <summary>Reads many at once, with the same number of queries for any number of them.</summary>
+    internal async Task<IReadOnlyDictionary<Guid, InspectionForm>> ReadAsync(
+        IReadOnlyCollection<Inspection> rows, CancellationToken cancellationToken)
+    {
+        var versionIds = rows.Select(row => row.ProcedureVersionId).Distinct().ToList();
+        var definitions = await context.PublishedProcedures.Where(version => versionIds.Contains(version.Id))
+            .Select(version => new { version.Id, version.Definition }).ToListAsync(cancellationToken);
+        var procedures = definitions.ToDictionary(
+            version => version.Id,
+            version => CheckedProcedure.TryCreate(ProcedureJson.Read(version.Definition), out var procedure, out _)
+                ? procedure
+                : throw new InvalidOperationException($"The procedure version {version.Id} has faults."));
+
+        var ids = rows.Select(row => row.Id).ToList();
+        var revisions = context.InspectionAnswers.AsNoTracking().Where(answer => ids.Contains(answer.InspectionId));
+        var answers = (await revisions
+            .Where(answer => !revisions.Any(later => later.InspectionId == answer.InspectionId
+                && later.FieldId == answer.FieldId && later.Version > answer.Version))
+            .OrderBy(answer => answer.FieldId).ToListAsync(cancellationToken))
+            .ToLookup(
+                answer => answer.InspectionId,
+                answer => new PresentAnswer(
+                    answer, answer.Content is { } content ? ProcedureJson.ReadAnswer(content) : null));
+        var evidence = (await (
+            from piece in context.InspectionEvidence.AsNoTracking()
+            join file in context.Files.AsNoTracking() on piece.FileId equals file.Id into files
+            from file in files.DefaultIfEmpty()
+            where ids.Contains(piece.InspectionId)
+            orderby piece.Id
+            select new PresentEvidence(piece, file)).ToListAsync(cancellationToken))
+            .ToLookup(piece => piece.Row.InspectionId);
+        return rows.ToDictionary(
+            row => row.Id,
+            row => Compose(row, procedures[row.ProcedureVersionId], [.. answers[row.Id]], [.. evidence[row.Id]]));
+    }
+
+    private static InspectionForm Compose(
+        Inspection row, CheckedProcedure procedure, PresentAnswer[] answers, List<PresentEvidence> evidence)
+    {
         ProcedureAnswer[] given =
         [
             .. answers.Select(answer => answer.Content).OfType<ProcedureAnswer>(),

@@ -262,6 +262,7 @@ public static class ModuleServices
             .AddScoped<InspectionAnswerService>()
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
+            .AddScoped<InspectionQueues>()
             .AddScoped<InspectionFindings>()
             .AddScoped<FindingReader>()
             .AddScoped<FindingWriter>()

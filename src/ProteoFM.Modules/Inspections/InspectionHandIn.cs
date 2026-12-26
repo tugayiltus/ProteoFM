@@ -57,7 +57,8 @@ public sealed class InspectionHandIn(
         }, cancellationToken);
     }
 
-    private static IEnumerable<(Guid FieldId, AnswerFault Fault)> FaultsOf(InspectionForm form)
+    /// <summary>What still has to be answered, sent or signed.</summary>
+    internal static IEnumerable<(Guid FieldId, AnswerFault Fault)> FaultsOf(InspectionForm form)
     {
         foreach (var state in form.Evaluation.FaultsUpToAndIncluding(ProcedurePhase.HandOver))
         {
