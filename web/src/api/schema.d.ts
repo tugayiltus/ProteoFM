@@ -964,6 +964,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/reliability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssetReliability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/reports/critical-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCriticalAssetReliability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/approvals": {
         parameters: {
             query?: never;
@@ -2510,6 +2542,118 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ActivateClosureCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListFailureModes"];
+        put?: never;
+        post: operations["CreateFailureMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateFailureMode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivateFailureMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/failure-modes/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateFailureMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListDowntimes"];
+        put?: never;
+        post: operations["RecordDowntime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetDowntime"];
+        put: operations["CorrectDowntime"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EndDowntime"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4248,6 +4392,8 @@ export interface components {
             inspectorId?: null | string;
             attributes?: components["schemas"]["AttributeValue"][];
         };
+        /** @enum {unknown} */
+        AssetCondition: "Running" | "PlannedStop" | "UnplannedStop";
         AssetDetails: {
             /** Format: uuid */
             id: string;
@@ -4267,6 +4413,10 @@ export interface components {
             parent: null | components["schemas"]["AssetReference"];
             criticality: components["schemas"]["Criticality"];
             operatingStatus: components["schemas"]["OperatingStatus"];
+            /** Format: date-time */
+            operatingStatusSince: null | string;
+            operatingStatusSource: null | components["schemas"]["OperatingStatusSource"];
+            operatingStatusReason: null | string;
             /** Format: date */
             installedOn: null | string;
             /** Format: date */
@@ -4341,6 +4491,35 @@ export interface components {
             code: string;
             name: string;
             isSample: boolean;
+        };
+        AssetReliability: {
+            /** Format: date */
+            from: null | string;
+            /** Format: date */
+            to: null | string;
+            timeZone: string;
+            /** Format: date-time */
+            observedFrom: null | string;
+            /** Format: date-time */
+            observedTo: null | string;
+            isRecorded: boolean;
+            /** Format: double */
+            standingHours: null | number;
+            /** Format: double */
+            unplannedHours: null | number;
+            /** Format: int32 */
+            failures: null | number;
+            /** Format: double */
+            hoursBetweenFailures: null | number;
+            maintenance: components["schemas"]["PlannedMaintenance"];
+            /** Format: date */
+            commissionedOn: null | string;
+            /** Format: int32 */
+            ageInDays: null | number;
+        };
+        AssetReliabilityDetails: {
+            figures: components["schemas"]["AssetReliability"];
+            stretches: components["schemas"]["ConditionStretch"][];
         };
         Assignment: {
             /** Format: uuid */
@@ -4553,6 +4732,13 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        ConditionStretch: {
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            condition: components["schemas"]["AssetCondition"];
+        };
         ConfirmEmailRequest: {
             organization: string;
             /** Format: uuid */
@@ -4580,6 +4766,12 @@ export interface components {
             code: string;
             name: string;
             operatingStatus: components["schemas"]["OperatingStatus"];
+        };
+        CriticalAssetReliability: {
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            figures: components["schemas"]["AssetReliability"];
         };
         CriticalAssetSummary: {
             /** Format: int32 */
@@ -4648,6 +4840,91 @@ export interface components {
         DiscoverProvidersResponse: {
             providers: components["schemas"]["ProviderChoice"][];
         };
+        DowntimeCorrectionInput: {
+            /** Format: int32 */
+            version: number;
+            correctionReason: string;
+            isPlanned: boolean;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt?: null | string;
+            /** Format: uuid */
+            failureModeId?: null | string;
+            reason: string;
+            effect?: null | string;
+            rootCause?: null | string;
+            /** Format: uuid */
+            workOrderId?: null | string;
+        };
+        DowntimeCorrectionItem: {
+            before: components["schemas"]["DowntimeValues"];
+            reason: string;
+            correctedByName: null | string;
+            /** Format: date-time */
+            correctedAt: string;
+        };
+        DowntimeDetails: {
+            downtime: components["schemas"]["DowntimeItem"];
+            corrections: components["schemas"]["DowntimeCorrectionItem"][];
+        };
+        DowntimeEnd: {
+            /** Format: int32 */
+            version: number;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: uuid */
+            failureModeId?: null | string;
+            effect?: null | string;
+            rootCause?: null | string;
+        };
+        DowntimeInput: {
+            isPlanned: boolean;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt?: null | string;
+            /** Format: uuid */
+            failureModeId?: null | string;
+            reason: string;
+            effect?: null | string;
+            rootCause?: null | string;
+            /** Format: uuid */
+            workOrderId?: null | string;
+        };
+        DowntimeItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            assetId: string;
+            values: components["schemas"]["DowntimeValues"];
+            recordedByName: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+            endedByName: null | string;
+            isCorrected: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        DowntimeValues: {
+            isPlanned: boolean;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: null | string;
+            failureMode: null | components["schemas"]["FailureModeReference"];
+            reason: string;
+            effect: null | string;
+            rootCause: null | string;
+            work: null | components["schemas"]["DowntimeWork"];
+        };
+        DowntimeWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            status: components["schemas"]["WorkOrderStatus"];
+        };
         EnableMfaRequest: {
             code: string;
         };
@@ -4711,6 +4988,24 @@ export interface components {
         };
         /** @enum {unknown} */
         ExportFormat: "Csv" | "Xlsx";
+        FailureModeChange: {
+            /** Format: int32 */
+            version: number;
+            name: string;
+        };
+        FailureModeItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            isActive: boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        FailureModeReference: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         FieldState: {
             /** Format: uuid */
             fieldId: string;
@@ -5381,6 +5676,9 @@ export interface components {
             facilityId: null | string;
             levels: components["schemas"]["EscalationLevel"][];
         };
+        NewFailureMode: {
+            name: string;
+        };
         NewInvitation: {
             email: string;
             grants: components["schemas"]["Grant"][];
@@ -5580,7 +5878,13 @@ export interface components {
             /** Format: int32 */
             version: number;
             status: components["schemas"]["OperatingStatus"];
+            /** Format: date-time */
+            since?: null | string;
+            source?: null | components["schemas"]["OperatingStatusSource"];
+            reason?: null | string;
         };
+        /** @enum {unknown} */
+        OperatingStatusSource: "Observed" | "Reported" | "Measured" | null;
         OrganizationSettings: {
             name: string;
             slug: string;
@@ -5675,13 +5979,28 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfCriticalAssetReliability: {
+            items: components["schemas"]["CriticalAssetReliability"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfDepartmentItem: {
             items: components["schemas"]["DepartmentItem"][];
             /** Format: int32 */
             total: number;
         };
+        PageOfDowntimeItem: {
+            items: components["schemas"]["DowntimeItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfEscalationRuleSetItem: {
             items: components["schemas"]["EscalationRuleSetItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfFailureModeItem: {
+            items: components["schemas"]["FailureModeItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -5903,6 +6222,14 @@ export interface components {
             isAvailable: boolean;
             number: null | string;
             isConfirmed: boolean;
+        };
+        PlannedMaintenance: {
+            /** Format: int32 */
+            due: number;
+            /** Format: int32 */
+            done: number;
+            /** Format: double */
+            share: null | number;
         };
         PolicyDraftChange: {
             /** Format: int32 */
@@ -8940,6 +9267,62 @@ export interface operations {
             };
         };
     };
+    GetAssetReliability: {
+        parameters: {
+            query?: {
+                today?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetReliabilityDetails"];
+                };
+            };
+        };
+    };
+    ListCriticalAssetReliability: {
+        parameters: {
+            query?: {
+                facilityId?: string;
+                today?: boolean;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfCriticalAssetReliability"];
+                };
+            };
+        };
+    };
     ListApprovals: {
         parameters: {
             query?: {
@@ -11973,6 +12356,273 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClosureCodeItem"];
+                };
+            };
+        };
+    };
+    ListFailureModes: {
+        parameters: {
+            query?: {
+                search?: string;
+                active?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFailureModeItem"];
+                };
+            };
+        };
+    };
+    CreateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewFailureMode"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    UpdateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FailureModeChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    DeactivateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    ActivateFailureMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureModeItem"];
+                };
+            };
+        };
+    };
+    ListDowntimes: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfDowntimeItem"];
+                };
+            };
+        };
+    };
+    RecordDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DowntimeInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeItem"];
+                };
+            };
+        };
+    };
+    GetDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeDetails"];
+                };
+            };
+        };
+    };
+    CorrectDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DowntimeCorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeItem"];
+                };
+            };
+        };
+    };
+    EndDowntime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                assetId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DowntimeEnd"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DowntimeItem"];
                 };
             };
         };
