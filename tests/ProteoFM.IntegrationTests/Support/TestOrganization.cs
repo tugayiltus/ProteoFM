@@ -68,6 +68,11 @@ public sealed class TestOrganization
             Id, name, role == Role.OrgAdmin ? DBNull.Value : FacilityId, role.ToString());
     }
 
+    /// <summary>Gives a member one more role, in the facility named.</summary>
+    public Task GrantAsync(Guid membership, Guid facility, Role role) => ExecuteAsync(
+        "INSERT INTO identity.role_assignments (id, tenant_id, membership_id, facility_id, role, created_at) "
+        + "VALUES (gen_random_uuid(), $1, $2, $3, $4, now())", Id, membership, facility, role.ToString());
+
     public Task DeactivateMemberAsync(string email) => ExecuteAsync(
         "UPDATE identity.memberships SET is_active = false WHERE tenant_id = $1 "
         + "AND user_id = (SELECT id FROM identity.users WHERE email = $2)", Id, email);

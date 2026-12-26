@@ -179,6 +179,50 @@ public sealed class TenantIsolationTests(DatabaseFixture database)
         Assert.Equal(new long[] { 1, 0, 1 }, withCode);
     }
 
+    [Fact]
+    public async Task ImportsBelongToTheirTenantAndTheWorkerSeesNoValueOfARow()
+    {
+        var own = await CreateTenantAsync();
+        var other = await TestOrganization.CreateAsync(database);
+        await other.ExecuteAsync(
+            """
+            WITH batch AS (
+                INSERT INTO org.import_batches (tenant_id, id, facility_id, created_by_membership_id, kind, file_hash,
+                    mapping_hash, source_hash, status, row_count, valid_count, invalid_count, skipped_count, error_count,
+                    created_at, version)
+                SELECT $1, gen_random_uuid(), $2, id, 'Locations', '\x01', '\x01', '\x01', 'Ready', 1, 1, 0, 0, 0,
+                    now(), 1
+                FROM identity.memberships WHERE tenant_id = $1 RETURNING id)
+            INSERT INTO org.import_rows (tenant_id, batch_id, position, status, data, issues)
+            SELECT $1, id, 1, 'New', '[]', '[]' FROM batch
+            """, other.Id, other.FacilityId);
+        const string Count =
+            """
+            SELECT array[(SELECT count(*) FROM org.import_batches WHERE tenant_id = $1),
+                (SELECT count(batch_id) FROM org.import_rows WHERE tenant_id = $1)]
+            """;
+        await using var connection = await DatabaseFixture.OpenAsync(database.ApiConnection);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await using var read = new NpgsqlCommand(Count, connection);
+        read.Parameters.AddWithValue(other.Id);
+        await SelectTenantAsync(connection, other.Id);
+        var inside = await read.ExecuteScalarAsync(Token);
+        await SelectTenantAsync(connection, own);
+        var outside = await read.ExecuteScalarAsync(Token);
+
+        await using var workerConnection = await DatabaseFixture.OpenAsync(database.WorkerConnection);
+        await using var find = new NpgsqlCommand(Count, workerConnection);
+        find.Parameters.AddWithValue(other.Id);
+        var worker = await find.ExecuteScalarAsync(Token);
+        await using var values = new NpgsqlCommand("SELECT data FROM org.import_rows", workerConnection);
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => values.ExecuteScalarAsync(Token));
+
+        Assert.Equal(new long[] { 1, 1 }, inside);
+        Assert.Equal(new long[] { 0, 0 }, outside);
+        Assert.Equal(new long[] { 1, 0 }, worker);
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+    }
+
     [Theory]
     [InlineData("INSERT INTO identity.memberships (id, tenant_id, user_id, is_active, is_emergency_admin, created_at, version) "
         + "VALUES (gen_random_uuid(), $1, $2, true, false, now(), 1)")]

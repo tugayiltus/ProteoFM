@@ -15,6 +15,7 @@
     <PackageReference Include="System.DirectoryServices.Protocols" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Importing/import-texts.json" LogicalName="ProteoFM.Modules.Importing.import-texts.json" />
     <EmbeddedResource Include="Mail/account-mails.json" LogicalName="ProteoFM.Modules.Mail.account-mails.json" />
     <EmbeddedResource Include="Mail/notification-mails.json" LogicalName="ProteoFM.Modules.Mail.notification-mails.json" />
     <EmbeddedResource Include="WorkOrders/work-order-pdf.json" LogicalName="ProteoFM.Modules.WorkOrders.work-order-pdf.json" />

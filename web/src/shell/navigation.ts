@@ -1,4 +1,5 @@
 import {
+  ArrowUpTrayIcon,
   Bars3Icon,
   BellAlertIcon,
   BellIcon,
@@ -115,6 +116,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
     administration.push({ href: '/admin/closure-codes', text: 'closureCodes', icon: CheckBadgeIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
     administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });
+  }
+
+  if (isAllowed(account, 'ImportData')) {
+    administration.push({ href: '/admin/imports', text: 'imports', icon: ArrowUpTrayIcon });
   }
 
   if (isAllowed(account, 'ManageSla')) {

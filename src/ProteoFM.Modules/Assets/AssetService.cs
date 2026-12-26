@@ -114,6 +114,74 @@ public sealed class AssetService(
         }, cancellationToken);
     }
 
+    /// <summary>
+    /// Adds assets with the rules of a single one, inside the work of the caller, who also saves. They have no people,
+    /// no department and no asset above them.
+    /// </summary>
+    internal async Task AddAsync(
+        ActiveSession active, IReadOnlyList<(Guid Id, NewAsset Input)> items, CancellationToken cancellationToken)
+    {
+        var scope = await access.LockAsync(active, Permission.ManageAssets, cancellationToken);
+        var facilityIds = items.Select(item => item.Input.FacilityId).Distinct().ToArray();
+        if (!facilityIds.All(scope.Includes))
+        {
+            throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+        }
+
+        var facilities = await context.Facilities.Where(row => facilityIds.Contains(row.Id) && row.IsActive)
+            .Select(row => row.Id).ToHashSetAsync(cancellationToken);
+        var categoryIds = items.Select(item => item.Input.CategoryId).Distinct().ToArray();
+        var categories = await context.AssetCategories.Where(row => categoryIds.Contains(row.Id) && row.IsActive)
+            .Select(row => row.Id).ToHashSetAsync(cancellationToken);
+        var definitions = (await context.AttributeDefinitions.AsNoTracking()
+            .Where(row => categoryIds.Contains(row.CategoryId) && row.IsActive).ToListAsync(cancellationToken))
+            .ToLookup(row => row.CategoryId);
+        var locationIds = items.Select(item => item.Input.LocationId).OfType<Guid>().Distinct().ToArray();
+        var places = await context.Locations.Where(row => locationIds.Contains(row.Id) && row.IsActive)
+            .ToDictionaryAsync(row => row.Id, row => row.FacilityId, cancellationToken);
+        var now = clock.GetUtcNow();
+        foreach (var (id, input) in items)
+        {
+            Validate(input);
+            if (input is not
+                {
+                    ParentId: null, DepartmentId: null, ResponsibleId: null, MaintainerId: null,
+                    InspectorId: null, CopyOf: null
+                })
+            {
+                throw new ArgumentException("These assets stand alone.", nameof(items));
+            }
+
+            if (!facilities.Contains(input.FacilityId))
+            {
+                throw FieldChecks.NotSupported("facilityId");
+            }
+
+            if (!categories.Contains(input.CategoryId))
+            {
+                throw FieldChecks.NotSupported("categoryId");
+            }
+
+            if (input.LocationId is { } locationId && places.GetValueOrDefault(locationId) != input.FacilityId)
+            {
+                throw FieldChecks.NotSupported("locationId");
+            }
+
+            CheckValues([.. definitions[input.CategoryId]], input);
+            var asset = new Asset
+            {
+                Id = id,
+                TenantId = active.TenantId,
+                FacilityId = input.FacilityId,
+                CreatedAt = now,
+            };
+            Copy(input, asset);
+            context.Add(asset);
+            context.AddRange(Entered(input).Select(value => NewValue(asset, value)));
+            events.Audit("asset.created", AssetReader.Subject, id, active.UserId, new { input.CopyOf });
+        }
+    }
+
     /// <summary>Replaces the card. Values that do not belong to the category stay as they are.</summary>
     public Task<AssetDetails> UpdateAsync(
         ActiveSession active, Guid id, AssetChange change, WriteKey? key, string collection,
@@ -187,7 +255,10 @@ public sealed class AssetService(
         }, cancellationToken);
     }
 
-    private static void Validate(AssetInput input)
+    private static void Validate(AssetInput input) => RejectedException.ThrowIfAny(Check(input));
+
+    /// <summary>The fields that nobody can store, whatever else is in the organization.</summary>
+    internal static Dictionary<string, string[]> Check(AssetInput input)
     {
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("code", input.Code, Lengths.Code);
@@ -213,7 +284,42 @@ public sealed class AssetService(
             errors["attributes"] = ["not_supported"];
         }
 
-        RejectedException.ThrowIfAny(errors);
+        return errors;
+    }
+
+    private static void CheckValues(IReadOnlyCollection<AttributeDefinition> definitions, AssetInput input) =>
+        RejectedException.ThrowIfAny(AttributeValues.Validate(definitions, input.Attributes)
+            .ToDictionary(error => $"attributes.{error.DefinitionId}", error => new[] { error.Code }));
+
+    private static IEnumerable<AttributeValue> Entered(AssetInput input) =>
+        input.Attributes.Where(value => !string.IsNullOrWhiteSpace(value.Value));
+
+    private static AssetAttributeValue NewValue(Asset asset, AttributeValue value) => new()
+    {
+        TenantId = asset.TenantId,
+        AssetId = asset.Id,
+        DefinitionId = value.DefinitionId,
+        Value = value.Value!,
+    };
+
+    private static void Copy(AssetInput input, Asset asset)
+    {
+        asset.Code = input.Code.Trim();
+        asset.Name = input.Name.Trim();
+        asset.CategoryId = input.CategoryId;
+        asset.Brand = Clean(input.Brand);
+        asset.Model = Clean(input.Model);
+        asset.SerialNumber = Clean(input.SerialNumber);
+        asset.LocationId = input.LocationId;
+        asset.ParentId = input.ParentId;
+        asset.Criticality = input.Criticality;
+        asset.InstalledOn = input.InstalledOn;
+        asset.WarrantyStartsOn = input.WarrantyStartsOn;
+        asset.WarrantyEndsOn = input.WarrantyEndsOn;
+        asset.DepartmentId = input.DepartmentId;
+        asset.ResponsibleId = input.ResponsibleId;
+        asset.MaintainerId = input.MaintainerId;
+        asset.InspectorId = input.InspectorId;
     }
 
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
@@ -251,22 +357,7 @@ public sealed class AssetService(
         await CheckReferencesAsync(asset, input, cancellationToken);
         await CheckPeopleAsync(active, asset.FacilityId, known, input, cancellationToken);
         await StoreValuesAsync(asset, input, cancellationToken);
-        asset.Code = input.Code.Trim();
-        asset.Name = input.Name.Trim();
-        asset.CategoryId = input.CategoryId;
-        asset.Brand = Clean(input.Brand);
-        asset.Model = Clean(input.Model);
-        asset.SerialNumber = Clean(input.SerialNumber);
-        asset.LocationId = input.LocationId;
-        asset.ParentId = input.ParentId;
-        asset.Criticality = input.Criticality;
-        asset.InstalledOn = input.InstalledOn;
-        asset.WarrantyStartsOn = input.WarrantyStartsOn;
-        asset.WarrantyEndsOn = input.WarrantyEndsOn;
-        asset.DepartmentId = input.DepartmentId;
-        asset.ResponsibleId = input.ResponsibleId;
-        asset.MaintainerId = input.MaintainerId;
-        asset.InspectorId = input.InspectorId;
+        Copy(input, asset);
     }
 
     /// <summary>Something inactive can stay where it is, but cannot be chosen.</summary>
@@ -360,28 +451,21 @@ public sealed class AssetService(
     {
         var definitions = await context.AttributeDefinitions
             .Where(row => row.CategoryId == input.CategoryId && row.IsActive).ToListAsync(cancellationToken);
-        RejectedException.ThrowIfAny(AttributeValues.Validate(definitions, input.Attributes)
-            .ToDictionary(error => $"attributes.{error.DefinitionId}", error => new[] { error.Code }));
+        CheckValues(definitions, input);
 
         var ids = definitions.Select(definition => definition.Id).ToArray();
         var stored = await context.AssetAttributeValues
             .Where(row => row.AssetId == asset.Id && ids.Contains(row.DefinitionId))
             .ToDictionaryAsync(row => row.DefinitionId, cancellationToken);
-        foreach (var (definitionId, value, _) in input.Attributes.Where(value => !string.IsNullOrWhiteSpace(value.Value)))
+        foreach (var value in Entered(input))
         {
-            if (stored.Remove(definitionId, out var row))
+            if (stored.Remove(value.DefinitionId, out var row))
             {
-                row.Value = value!;
+                row.Value = value.Value!;
             }
             else
             {
-                context.Add(new AssetAttributeValue
-                {
-                    TenantId = asset.TenantId,
-                    AssetId = asset.Id,
-                    DefinitionId = definitionId,
-                    Value = value!,
-                });
+                context.Add(NewValue(asset, value));
             }
         }
 

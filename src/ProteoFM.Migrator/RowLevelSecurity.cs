@@ -655,4 +655,28 @@ internal static class RowLevelSecurity
         ALTER POLICY worker_lease_update ON platform.outbox USING (true) WITH CHECK (true);
         ALTER POLICY worker_lease ON platform.outbox USING (true);
         """;
+
+    /// <summary>
+    /// The counts and the content hashes of a file never change. The worker finds open batches of every organization by
+    /// their age, marks them as expired and removes their rows. It cannot read the values of a row.
+    /// </summary>
+    public const string Imports =
+        """
+        ALTER TABLE org.import_batches ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.import_batches FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.import_batches
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_open_imports ON org.import_batches FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND status IN ('Ready', 'Blocked'));
+        GRANT SELECT, INSERT, UPDATE (status, applied_at, version) ON org.import_batches TO proteofm_api;
+        GRANT SELECT (id, tenant_id, status, created_at, version), UPDATE (status, version)
+            ON org.import_batches TO proteofm_worker;
+
+        ALTER TABLE org.import_rows ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.import_rows FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.import_rows
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (data, created_id) ON org.import_rows TO proteofm_api;
+        GRANT SELECT (tenant_id, batch_id), DELETE ON org.import_rows TO proteofm_worker;
+        """;
 }

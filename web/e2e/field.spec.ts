@@ -10,6 +10,13 @@ const WORK = `/orgs/${NORTH.id}/work-orders`;
 const PAGE = `/field/my-jobs/${JOB.id}`;
 const UNCONFIRMED = /^It is not certain that this was saved/;
 
+/** The list asks for each state on its own. Only the state of the work has a row. */
+const listWork = (api: ReturnType<typeof server>, read: () => typeof JOB) => api.on({ [`GET ${WORK}`]: () => {
+  const job = read();
+  const isAsked = new URLSearchParams(api.asked(`GET ${WORK}`).at(-1)).get('status') === job.status;
+  return { items: isAsked ? [workItem(job)] : [], total: isAsked ? 1 : 0 };
+} });
+
 const expectUsable = async (page: Page) => {
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
@@ -20,11 +27,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('on a phone the list leads to the work, with the keyboard only', async ({ page }) => {
-  const api = server();
-  api.on({ [`GET ${WORK}`]: () => {
-    const isAsked = new URLSearchParams(api.asked(`GET ${WORK}`).at(-1)).get('status') === JOB.status;
-    return { items: isAsked ? [workItem(JOB)] : [], total: isAsked ? 1 : 0 };
-  } });
+  const api = listWork(server(), () => JOB);
   await open(page, '/field/my-jobs', api);
   await expectUsable(page);
   await page.getByRole('list', { name: 'My jobs' }).getByRole('link').focus();
@@ -150,4 +153,35 @@ test('a phone without a connection says so instead of loading for ever', async (
   await other.click();
   await expect(page.getByRole('alert').filter({ hasText: 'There is no connection to the server.' }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' }).first()).toBeVisible();
+});
+
+test.describe('with a mobile browser', () => {
+  test.use({ viewport: PHONE, isMobile: true, hasTouch: true });
+
+  test('the work is found, started and paused by touch only', async ({ page }) => {
+    const path = `${WORK}/${JOB.id}`;
+    let job: typeof JOB = { ...JOB, status: 'Assigned' };
+    const move = (status: typeof JOB.status) => () => {
+      job = { ...job, status, version: job.version + 1 };
+      return job;
+    };
+    const api = listWork(server(), () => job).on({
+      [`GET ${path}`]: () => job, [`POST ${path}/start`]: move('InProgress'), [`POST ${path}/hold`]: move('OnHold'),
+    });
+    await open(page, '/field/my-jobs', api);
+    await page.getByRole('list', { name: 'My jobs' }).getByRole('link').tap();
+    await expect(page).toHaveURL(PAGE);
+
+    await page.getByRole('button', { name: 'Start the work' }).tap();
+    await page.getByRole('button', { name: 'Pause the work' }).tap();
+    const dialog = page.getByRole('dialog', { name: 'Pause the work' });
+    await dialog.getByRole('combobox', { name: /^Reason/ }).tap();
+    await page.getByRole('option', { name: 'Waiting for parts' }).tap();
+    await expectNoSidewaysScroll(page);
+    await dialog.getByRole('button', { name: 'Pause the work' }).tap();
+
+    await expect(page.getByRole('button', { name: 'Continue the work' })).toBeVisible();
+    expect(api.sent(`POST ${path}/start`)).toEqual([{ version: JOB.version }]);
+    expect(api.sent(`POST ${path}/hold`)).toEqual([{ version: JOB.version + 1, reason: 'Parts', note: null }]);
+  });
 });

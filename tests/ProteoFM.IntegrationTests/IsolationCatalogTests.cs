@@ -13,11 +13,11 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     private const string Worker = "proteofm_worker";
     private const string OwnSchemas = "n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'";
 
-    /// <summary>What the worker looks over while no organization is chosen: waiting events, due work, periods, rules and files.</summary>
+    /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.file_deletions", "org.files", "org.sla_periods", "org.work_order_recurrences", "org.work_orders",
-        "platform.outbox",
+        "org.file_deletions", "org.files", "org.import_batches", "org.sla_periods", "org.work_order_recurrences",
+        "org.work_orders", "platform.outbox",
     ];
 
     /// <summary>The API reaches only the rows of the signed-in person there. The general rule holds for the worker.</summary>
@@ -43,6 +43,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.
+        "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
         "org.notification_preferences.user_id", // The person. The rows open only for that person.
         "org.notifications.actor_id", // History. Only the name is shown, and only of a member.
         "org.notifications.file_id", // May outlive the file. Only the name is shown, and only of an own file.
@@ -119,6 +120,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (scan_state = 'Waiting');
         CREATE POLICY worker_files ON org.files FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
+        CREATE POLICY worker_open_imports ON org.import_batches FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND status IN ('Ready', 'Blocked'));
         CREATE POLICY own_rows ON org.notification_preferences TO proteofm_api USING (tenant_id =
             platform.current_tenant_id() AND user_id = platform.current_user_id()) WITH CHECK (tenant_id =
             platform.current_tenant_id() AND user_id = platform.current_user_id());

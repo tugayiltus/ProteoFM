@@ -9,6 +9,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
@@ -985,6 +986,55 @@ internal sealed class EscalationConfiguration : IEntityTypeConfiguration<Escalat
         builder.HasOne<SlaPeriod>().WithMany()
             .HasForeignKey(row => new { row.TenantId, row.WorkOrderId, row.PeriodId })
             .HasPrincipalKey(row => new { row.TenantId, row.WorkOrderId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ImportBatchConfiguration : IEntityTypeConfiguration<ImportBatch>
+{
+    public void Configure(EntityTypeBuilder<ImportBatch> builder)
+    {
+        builder.ToTable("import_batches", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_import_batches_applied", "(status = 'Applied') = (applied_at IS NOT NULL)");
+            table.HasCheckConstraint(
+                "ck_import_batches_counts",
+                "valid_count >= 0 AND invalid_count >= 0 AND skipped_count >= 0 AND error_count >= invalid_count "
+                + "AND row_count = valid_count + invalid_count + skipped_count");
+            table.HasCheckConstraint(
+                "ck_import_batches_faulty", "status NOT IN ('Ready', 'Applied') OR invalid_count = 0");
+        });
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.FileHash).HasMaxLength(Lengths.Hash);
+        builder.Property(row => row.MappingHash).HasMaxLength(Lengths.Hash);
+        builder.Property(row => row.SourceHash).HasMaxLength(Lengths.Hash);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Kind, row.FileHash, row.MappingHash })
+            .IsUnique().HasFilter("status = 'Applied'").HasDatabaseName("ix_import_batches_applied_content");
+        builder.HasIndex(row => row.CreatedAt).HasFilter("status IN ('Ready', 'Blocked')")
+            .HasDatabaseName("ix_import_batches_open");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.CreatedByMembershipId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ImportRowConfiguration : IEntityTypeConfiguration<ImportRow>
+{
+    public void Configure(EntityTypeBuilder<ImportRow> builder)
+    {
+        builder.ToTable("import_rows", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_import_rows_created", "created_id IS NULL OR status = 'New'"));
+        builder.HasKey(row => new { row.TenantId, row.BatchId, row.Position });
+        builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Data).IsJsonList();
+        builder.Property(row => row.Issues).IsJsonList();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ImportBatch>().WithMany().HasForeignKey(row => new { row.TenantId, row.BatchId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
