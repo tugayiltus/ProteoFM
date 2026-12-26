@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { openChoice } from '../i18n';
+import { keptWork } from '../keptWork';
 import { leaveTo } from '../leave';
 import { api, forgetToken, unwrap } from './client';
 import { accountKey, isSessionEnd } from './queries';
@@ -48,7 +49,7 @@ export function useSession() {
     client.clear();
   };
   return {
-    /** The server has already ended the session. */
+    /** The server has already ended the session. Unsaved work stays in this tab for the same person. */
     end,
     enter: async (address: string) => {
       forgetToken();
@@ -56,10 +57,12 @@ export function useSession() {
       await client.resetQueries();
       await navigate(address);
     },
+    /** The person leaves on purpose, so nothing of the unsaved work stays either. */
     signOut: async (account: Account) => {
       const answer = account.provider?.kind === 'Oidc'
         ? await unwrap(api.POST('/api/v1/auth/oidc/{providerId}/logout', { params: { path: { providerId: account.provider.id } } }))
         : await unwrap(api.POST('/api/v1/auth/sign-out'));
+      keptWork.forgetAll();
       await end();
       if (answer?.logoutUrl) {
         leaveTo(answer.logoutUrl);

@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isConflict } from '../../api/queries';
+import { keptWork, type WorkName } from '../../keptWork';
 import type { Definition } from './definition';
 import { differencesOf, textOf } from './differences';
 import { useReadDraft, useRefreshProcedures, type ProcedureDraft } from './procedures';
@@ -10,22 +11,32 @@ import { useProcedureChanges } from './useProcedureChanges';
  * The definition as it is being edited, and what the server knows of it. Saving never overwrites the work of somebody else in silence:
  * a draft with other content becomes a conflict, and the person decides after seeing what is different.
  */
-export function useDraftEditor(id: string, start: ProcedureDraft) {
+export function useDraftEditor(id: string, start: ProcedureDraft, restored: Definition | null, { organizationId, personId, what }: WorkName) {
   const readDraft = useReadDraft(id);
   const refresh = useRefreshProcedures();
   const { saveDraft } = useProcedureChanges(id);
   const [saved, setSaved] = useState(start);
-  const [definition, setDefinition] = useState(start.definition);
+  const [definition, setDefinition] = useState(restored ?? start.definition);
   /** The draft of somebody else that keeps the own one from being saved. */
   const [theirs, setTheirs] = useState<ProcedureDraft | null>(null);
   const [isReplaced, setIsReplaced] = useState(false);
   /** What stands in the editor now, for an answer that arrives while the person goes on. */
-  const latest = useRef(start.definition);
+  const latest = useRef(definition);
   /** What was sent last. The server can have it although its answer was lost. */
   const sent = useRef<string | null>(null);
   const savedText = useMemo(() => textOf(saved.definition), [saved]);
   const isUnsaved = useMemo(() => definition !== saved.definition && textOf(definition) !== savedText, [definition, saved, savedText]);
   const differences = useMemo(() => (theirs ? differencesOf(definition, theirs.definition) : []), [definition, theirs]);
+
+  // The session can end at any moment, and then nothing of this page is left. So each change is kept at once.
+  useEffect(() => {
+    const name = { organizationId, personId, what };
+    if (isUnsaved) {
+      keptWork.keep(name, { version: saved.version, base: savedText, definition });
+    } else {
+      keptWork.forget(name);
+    }
+  }, [organizationId, personId, what, isUnsaved, saved, savedText, definition]);
 
   const save = useMutation({
     mutationFn: async ({ mine, version, known }: { mine: Definition; version: number; known: string }) => {

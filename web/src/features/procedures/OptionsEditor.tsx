@@ -5,10 +5,18 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
+import { RemoveButton } from './RemoveButton';
 import { MAX_OPTIONS, move, newOption, replace, type ChoiceOption } from './definition';
 
+interface Props {
+  options: ChoiceOption[];
+  /** What to ask before an option is removed, or null. */
+  questionOf: (id: string) => string | null;
+  onChange: (options: ChoiceOption[]) => void;
+}
+
 /** The options of a choice. The upper part writes them, the list below it sorts them. */
-export function OptionsEditor({ options, onChange }: { options: ChoiceOption[]; onChange: (options: ChoiceOption[]) => void }) {
+export function OptionsEditor({ options, questionOf, onChange }: Props) {
   const { t } = useTranslation();
   const reorderable = createReorderable({ onReorder: ({ key, to }) => onChange(move(options, key, to)) });
   return (
@@ -21,13 +29,14 @@ export function OptionsEditor({ options, onChange }: { options: ChoiceOption[]; 
             onChange={(label) => onChange(replace(options, { ...option, label }))}
             isRequired
           />
-          <Button
+          <RemoveButton
             label={t('procedures.removeOption', { name: option.label.trim() || index + 1 })}
-            variant="ghost"
-            onClick={() => onChange(options.filter(({ id }) => id !== option.id))}
+            name={option.label.trim() || t('procedures.option', { number: index + 1 })}
+            question={questionOf(option.id)}
+            onRemove={() => onChange(options.filter(({ id }) => id !== option.id))}
           >
             {t('common.remove')}
-          </Button>
+          </RemoveButton>
         </HStack>
       ))}
       <HStack>

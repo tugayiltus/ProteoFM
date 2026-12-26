@@ -360,3 +360,98 @@ test('the editor stays closed for a person without the right and for an archived
   expect(await screen.findByText('This procedure is archived. Bring it back first.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
 });
+
+const keptParts = () => Object.keys(window.sessionStorage).filter((key) => key.startsWith('proteofm.work:'));
+const QUESTION = 'You have changes that were not saved';
+
+/** Types a title, loses the session at the save, and opens the page again. */
+async function afterLostSession({ next = WRITER, change = () => {} }: { next?: typeof WRITER; change?: (library: ReturnType<typeof procedureServer>) => void } = {}) {
+  const { user, address, library, server, unmount } = await openEditor();
+  server.on({ [DRAFT]: () => problem(401, 'auth.required') });
+  await newTitle(user, 'Other checks');
+  await save(user);
+  await waitFor(() => expect(address()).toMatch(/^\/sign-in/));
+  unmount();
+  change(library);
+  const again = new FakeApi({ 'GET /me': next, ...library.routes });
+  const app = await openApp(`${PAGE}/edit`, again);
+  return { ...app, library, saved: () => again.sent(DRAFT) as Change[] };
+}
+
+test('unsaved changes survive the end of the session, and are gone after the save', async () => {
+  const { user, library } = await afterLostSession();
+  expect(await screen.findByText(QUESTION)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Restore the changes' }));
+  expect(screen.getByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Other checks');
+  await save(user);
+  expect(await screen.findByText('The draft is saved.')).toBeInTheDocument();
+  expect(library.state.definition.sections[0]).toMatchObject({ title: 'Other checks' });
+  expect(keptParts()).toEqual([]);
+});
+
+test('restored changes do not overwrite what somebody else has saved since then', async () => {
+  const { user, library } = await afterLostSession({ change: ({ saveElsewhere }) => { saveElsewhere(theirs); } });
+  await user.click(await screen.findByRole('button', { name: 'Restore the changes' }));
+  await save(user);
+  expect(await screen.findByRole('dialog', { name: CONFLICT })).toBeInTheDocument();
+  expect(library.state.definition).toEqual(theirs);
+});
+
+test('kept changes can be discarded', async () => {
+  const { user } = await afterLostSession();
+  await user.click(await screen.findByRole('button', { name: 'Discard the changes' }));
+  expect(screen.getByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Checks');
+  expect(keptParts()).toEqual([]);
+});
+
+test('kept changes are never shown to another person', async () => {
+  await afterLostSession({ next: account({ permissions: WHOLE_ORGANIZATION, user: { ...WRITER.user, id: '0199b3a0-0000-7000-8000-0000000000a2' } }) });
+  expect(await screen.findByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Checks');
+  expect(screen.queryByText(QUESTION)).not.toBeInTheDocument();
+});
+
+test('leaving without saving and signing out keep nothing', async () => {
+  const first = await openEditor();
+  await newTitle(first.user, 'Other checks');
+  expect(keptParts()).toHaveLength(1);
+  await first.user.click(screen.getByRole('link', { name: 'Back to the procedure' }));
+  await first.user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Leave' }));
+  await waitFor(() => expect(first.address()).toBe(PAGE));
+  expect(keptParts()).toEqual([]);
+  first.unmount();
+
+  const second = await openEditor();
+  second.server.on({ 'POST /auth/sign-out': () => undefined });
+  await newTitle(second.user, 'Other checks');
+  expect(keptParts()).toHaveLength(1);
+  await second.user.click(screen.getAllByRole('button', { name: 'Sign out' })[0] as HTMLElement);
+  await waitFor(() => expect(keptParts()).toEqual([]));
+});
+
+const question = async (name: string) => within(await screen.findByRole('alertdialog', { name }));
+
+test('a section with fields is removed only after a question', async () => {
+  const { user } = await openEditor();
+  await user.click(screen.getByRole('button', { name: /^Closing/ }));
+  await user.click(screen.getByRole('button', { name: 'Remove section' }));
+  const dialog = await question('Remove “Closing”?');
+  expect(dialog.getByText('Its 1 field is removed with it.')).toBeInTheDocument();
+  await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+  expect(screen.getByRole('button', { name: /^Closing/ })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Remove section' }));
+  await user.click((await question('Remove “Closing”?')).getByRole('button', { name: 'Remove' }));
+  await waitFor(() => expect(screen.queryByRole('button', { name: /^Closing/ })).not.toBeInTheDocument());
+});
+
+test('a field that a condition asks for is removed only after a question', async () => {
+  const { user } = await openEditor();
+  await openField(user, /^Does the pump leak/);
+  await user.click(screen.getByRole('button', { name: 'Remove field' }));
+  const dialog = await question('Remove “Does the pump leak?”?');
+  expect(dialog.getByText(/^A condition of these fields asks for it: Where does it leak\?\./)).toBeInTheDocument();
+  await user.click(dialog.getByRole('button', { name: 'Remove' }));
+  await waitFor(() => expect(fields().queryByRole('button', { name: /^Does the pump leak/ })).not.toBeInTheDocument());
+  await openField(user, /^Pressure/);
+  await user.click(screen.getByRole('button', { name: 'Remove field' }));
+  expect(fields().queryByRole('button', { name: /^Pressure/ })).not.toBeInTheDocument();
+});

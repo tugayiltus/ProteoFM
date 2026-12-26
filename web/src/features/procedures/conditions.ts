@@ -1,5 +1,5 @@
 import type { components } from '../../api/schema';
-import { isOfType, type Condition, type Field } from './definition';
+import { allFields, isOfType, type Condition, type Definition, type Field } from './definition';
 
 export type Comparison = components['schemas']['NumberComparison'];
 export type GroupMode = 'all' | 'any';
@@ -25,6 +25,15 @@ export function groupOf(condition: Condition | null | undefined): Group {
     ? { type: condition.type === 'any' ? 'any' : 'all', conditions: condition.conditions as Condition[] }
     : { type: 'all', conditions: [condition] };
 }
+
+const rulesOf = (condition: Condition): Rule[] => (isGroup(condition) ? groupOf(condition).conditions.flatMap(rulesOf) : [condition]);
+
+/** The other fields with a condition that asks for one of these fields, or for one option of them. */
+export const fieldsAsking = (definition: Definition, fieldIds: readonly string[], optionId?: string) => (
+  allFields(definition).filter(({ id, visibleWhen, requiredWhen }) => !fieldIds.includes(id) && [visibleWhen, requiredWhen].some((condition) => (
+    condition && rulesOf(condition).some((rule) => fieldIds.includes(rule.fieldId) && (!optionId || (rule.type === 'option' && rule.optionId === optionId)))
+  )))
+);
 
 /** Writes a group as simply as it can be said: one rule needs no group around it, and without parts there is no condition. */
 export function conditionOf({ type, conditions }: Group): Condition | null {

@@ -11,9 +11,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { oneOf } from '../assets/assets';
 import { FaultNote } from './FaultNote';
+import { RemoveButton } from './RemoveButton';
 import { allFields, FIELD_TYPES, MAX_FIELDS, move, newField, typeOf, type Definition, type Section } from './definition';
 import type { ProcedureFault } from './faults';
 import { useFocusOnVisit } from './useFocusOnVisit';
+import { useRemovalQuestion } from './useRemovalQuestion';
 
 interface Props {
   section: Section;
@@ -32,6 +34,7 @@ export function SectionPanel({ section, definition, chosen, faults, visit, onCha
   const heading = useFocusOnVisit(visit);
   const [type, setType] = useState<(typeof FIELD_TYPES)[number]>('text');
   const { fields } = section;
+  const questionOf = useRemovalQuestion(definition);
   const isFull = allFields(definition).length >= MAX_FIELDS;
   const add = () => {
     // A new field belongs to the same stage as the one before it.
@@ -83,7 +86,12 @@ export function SectionPanel({ section, definition, chosen, faults, visit, onCha
           onChange={(value) => setType(oneOf(FIELD_TYPES, value) ?? type)}
         />
         <Button label={t('procedures.addField')} isDisabled={isFull} onClick={add} />
-        <Button label={t('procedures.removeSection')} variant="ghost" onClick={onRemove} />
+        <RemoveButton
+          label={t('procedures.removeSection')}
+          name={section.title.trim() || t('procedures.unnamedSection')}
+          question={questionOf({ fieldIds: fields.map(({ id }) => id), count: fields.length })}
+          onRemove={onRemove}
+        />
       </HStack>
       {isFull && <Text type="supporting" color="secondary">{t('procedures.fullFields', { count: MAX_FIELDS })}</Text>}
     </VStack>

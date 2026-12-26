@@ -8,6 +8,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { keptWork, type WorkName } from '../../keptWork';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
@@ -36,12 +37,21 @@ const placeOf = ({ sections }: Definition, { sectionId, fieldId }: Place) => {
   return { section, field: section?.fields.find(({ id }) => id === fieldId) };
 };
 
-interface Props { procedure: ProcedureItem; draft: ProcedureDraft; closed: Closed | null }
+interface Props {
+  procedure: ProcedureItem;
+  /** The saved draft that the changes start from. */
+  draft: ProcedureDraft;
+  /** Unsaved changes of an earlier visit that the person wants back. */
+  restored: Definition | null;
+  /** Where unsaved changes are kept in this tab. */
+  name: WorkName;
+  closed: Closed | null;
+}
 
-export function DraftEditor({ procedure, draft, closed }: Props) {
+export function DraftEditor({ procedure, draft, restored, name, closed }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const editor = useDraftEditor(procedure.id, draft);
+  const editor = useDraftEditor(procedure.id, draft, restored, name);
   const { definition, saved, change, isUnsaved } = editor;
   const [place, setPlace] = useState<Place>({ sectionId: null, fieldId: null, visit: 0 });
   // Counts the questions, so that publishing can be asked for again after a refusal. Zero means that nobody asks.
@@ -60,7 +70,7 @@ export function DraftEditor({ procedure, draft, closed }: Props) {
         </>
       )}
     >
-      <UnsavedChanges isUnsaved={isUnsaved || editor.isSaving} />
+      <UnsavedChanges isUnsaved={isUnsaved || editor.isSaving} onLeave={() => { keptWork.forget(name); }} />
       {closed && <ClosedNote closed={closed} procedureId={procedure.id} />}
       <ProblemBanner error={editor.error} />
       <Unconfirmed error={editor.error} />

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { CAUSE, CHECKS, CLOSING, FORM, HANDED_OVER, LEAKS, PRESSURE } from '../../../test/procedures';
-import { conditionOf, groupOf, testsFor } from './conditions';
+import { conditionOf, fieldsAsking, groupOf, testsFor } from './conditions';
 import { allFields, changeField, FIELD_TYPES, fieldsBefore, move, newField, type Definition, type Field } from './definition';
 import { differencesOf, textOf } from './differences';
 
@@ -74,4 +74,20 @@ test('the comparison names what is new, gone, moved and changed', () => {
     { id: PRESSURE, what: 'field', kind: 'changed', name: 'Outlet', parts: ['label', 'section'] },
   ]);
   expect(differencesOf(FORM, withSections((sections) => [...sections].reverse())).map(({ parts }) => parts)).toEqual([['order'], ['order']]);
+});
+
+test('the fields that ask for a field or an option are found, also inside a nested group', () => {
+  const choice: Field = { type: 'singleChoice', id: 'choice', phase: 'Work', label: 'State', options: [{ id: 'good', label: 'Good' }, { id: 'bad', label: 'Bad' }] };
+  const asking: Field = {
+    type: 'text', id: 'asking', phase: 'Work', label: 'Why?',
+    requiredWhen: { type: 'all', conditions: [
+      { type: 'answered', fieldId: 'other' },
+      { type: 'any', conditions: [{ type: 'option', fieldId: 'choice', optionId: 'bad' }] },
+    ] },
+  };
+  const form: Definition = { sections: [{ id: 'one', title: 'One', fields: [choice, asking] }] };
+  expect(fieldsAsking(form, ['choice'])).toEqual([asking]);
+  expect(fieldsAsking(form, ['choice'], 'bad')).toEqual([asking]);
+  expect(fieldsAsking(form, ['choice'], 'good')).toEqual([]);
+  expect(fieldsAsking(form, ['choice', 'asking'])).toEqual([]);
 });

@@ -1,4 +1,3 @@
-import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Selector } from '@astryxdesign/core/Selector';
@@ -13,9 +12,11 @@ import { FaultNote } from './FaultNote';
 import { FileRules } from './FileRules';
 import { NumberLimits } from './NumberLimits';
 import { OptionsEditor } from './OptionsEditor';
+import { RemoveButton } from './RemoveButton';
 import { fieldsBefore, isOfType, PHASES, typeOf, type Definition, type Field, type Section } from './definition';
 import type { ProcedureFault } from './faults';
 import { useFocusOnVisit } from './useFocusOnVisit';
+import { useRemovalQuestion } from './useRemovalQuestion';
 
 interface Props {
   field: Field;
@@ -33,6 +34,7 @@ export function FieldPanel({ field, section, definition, faults, visit, onChange
   const { t } = useTranslation();
   const heading = useFocusOnVisit(visit);
   const before = fieldsBefore(definition, field);
+  const questionOf = useRemovalQuestion(definition);
   return (
     <VStack gap={4}>
       <Heading level={3} accessibilityLevel={2} ref={heading} tabIndex={-1}>
@@ -69,7 +71,11 @@ export function FieldPanel({ field, section, definition, faults, visit, onChange
       )}
       {isOfType(field, 'number', 'score') && <NumberLimits field={field} onChange={onChange} />}
       {isOfType(field, 'singleChoice', 'multipleChoice') && (
-        <OptionsEditor options={field.options} onChange={(options) => onChange({ ...field, options })} />
+        <OptionsEditor
+          options={field.options}
+          questionOf={(optionId) => questionOf({ fieldIds: [field.id], optionId })}
+          onChange={(options) => onChange({ ...field, options })}
+        />
       )}
       {isOfType(field, 'photo', 'signature', 'sound', 'file') && <FileRules field={field} onChange={onChange} />}
       <CheckboxInput
@@ -97,7 +103,12 @@ export function FieldPanel({ field, section, definition, faults, visit, onChange
         />
       )}
       <HStack>
-        <Button label={t('procedures.removeField')} variant="ghost" onClick={onRemove} />
+        <RemoveButton
+          label={t('procedures.removeField')}
+          name={field.label.trim() || t('procedures.unnamedField')}
+          question={questionOf({ fieldIds: [field.id] })}
+          onRemove={onRemove}
+        />
       </HStack>
     </VStack>
   );

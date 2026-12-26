@@ -1970,7 +1970,7 @@
       "discard": "Değişiklikleri at"
     },
     "removal": {
-      "title": "{{name}} kaldırılsın mı?",
+      "title": "“{{name}}” kaldırılsın mı?",
       "fields_one": "İçindeki {{count}} alan da kaldırılır.",
       "fields_other": "İçindeki {{count}} alan da kaldırılır.",
       "asked": "Şu alanların bir koşulu bunu kullanıyor: {{names}}. Taslağı yayımlamadan önce bu koşulu değiştirmeniz gerekir."

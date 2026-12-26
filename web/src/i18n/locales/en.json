@@ -1970,7 +1970,7 @@
       "discard": "Discard the changes"
     },
     "removal": {
-      "title": "Remove {{name}}?",
+      "title": "Remove “{{name}}”?",
       "fields_one": "Its {{count}} field is removed with it.",
       "fields_other": "Its {{count}} fields are removed with it.",
       "asked": "A condition of these fields asks for it: {{names}}. You have to change that condition before you can publish the draft."
