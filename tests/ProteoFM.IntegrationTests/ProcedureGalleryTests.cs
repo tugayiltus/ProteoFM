@@ -215,6 +215,93 @@ public sealed class ProcedureGalleryTests(DatabaseFixture database) : IAsyncLife
         Assert.Equal((Lift, 1), OriginOf(changed.Body));
     }
 
+    /// <summary>A05-T: a second instance on the same database is the next version of the application.</summary>
+    [Fact]
+    public async Task ALaterVersionOfAReadyFormChangesNoCopy()
+    {
+        var copied = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-1", language: "en"));
+        var published = await admin.PostAsync($"{Procedures}/{copied.Id}/publish", new { version = 1 });
+        Assert.Equal(HttpStatusCode.OK, published.Status);
+        string[] paths = ["", "/draft", "/versions/1"];
+        var before = await TextsAsync(admin, copied.Id, paths);
+        var shipped = ProcedureGallery.Load();
+        var changed = shipped.Get(Lift) with { Version = 2, Texts = shipped.Get("generator-test-run").Texts };
+
+        await using var next = new ApiHost(database, keys) { Gallery = new ProcedureGallery([changed]) };
+        var later = new OrganizationClient(await next.SignInAsync(organization), organization);
+        var form = await later.ReadAsync($"{Gallery}/{Lift}?language=en");
+        var after = await TextsAsync(later, copied.Id, paths);
+        var outdated = await later.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-2"));
+        var renewed = await later.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-2", version: 2, language: "en"));
+
+        Assert.Equal("Generator test run", form.GetProperty("form").GetProperty("title").GetString());
+        Assert.Equal(before, after);
+        Assert.Equal((HttpStatusCode.Conflict, "version.conflict"), outdated.Refusal);
+        Assert.Equal((Lift, 2), OriginOf(renewed.Body));
+        Assert.Equal("Generator test run", renewed.Body.GetProperty("title").GetString());
+        Assert.Equal(before, await TextsAsync(later, copied.Id, paths));
+    }
+
+    /// <summary>A15-T, first half.</summary>
+    [Fact]
+    public async Task TwoFormsWithTheSameTitleCanBeToldApart()
+    {
+        var items = (await admin.ReadAsync($"{Gallery}?search=pump%20service&language=en")).GetProperty("items")
+            .EnumerateArray().ToList();
+
+        var heating = await admin.PostAsync($"{Gallery}/heating-pump-service/copy", Copy("P-1", language: "en"));
+        var waste = await admin.PostAsync($"{Gallery}/waste-water-pump-service/copy", Copy("P-2", language: "en"));
+
+        Assert.Equal(["Pump service", "Pump service"], items.Select(item => item.GetProperty("title").GetString()));
+        Assert.Equal(2, items.Select(item => item.GetProperty("code").GetString()).Distinct().Count());
+        Assert.Equal(2, items.Select(item => item.GetProperty("description").GetString()).Distinct().Count());
+        Assert.Equal(
+            ["Apartment building", "Waste water plant"],
+            items.Select(item => item.GetProperty("subSector").GetProperty("name").GetString()));
+        Assert.Equal(heating.Body.GetProperty("title").GetString(), waste.Body.GetProperty("title").GetString());
+        Assert.Equal(("heating-pump-service", 1), OriginOf(heating.Body));
+        Assert.Equal(("waste-water-pump-service", 1), OriginOf(waste.Body));
+        Assert.Equal("Apartment building", heating.Body.GetProperty("subSector").GetString());
+        Assert.Equal("Waste water plant", waste.Body.GetProperty("subSector").GetString());
+    }
+
+    /// <summary>A15-T, second half. Whatever else a client sends along is ignored.</summary>
+    [Fact]
+    public async Task ACopyCarriesOnlyTheForm()
+    {
+        var person = await admin.AddMemberAsync("signer", Role.Technician);
+        var user = await organization.ExecuteAsync("SELECT user_id FROM identity.memberships WHERE id = $1", person);
+        var file = Guid.NewGuid();
+
+        var copied = await admin.PostAsync($"{Gallery}/{Lift}/copy", new
+        {
+            code = "L-1",
+            version = 1,
+            language = "en",
+            signature = file,
+            files = new[] { file },
+            assigneeId = person,
+            answers = new[] { new { type = "file", fieldId = file, fileId = file, contentType = "image/png", bytes = 1 } },
+        });
+
+        Assert.Equal(HttpStatusCode.Created, copied.Status);
+        var form = await admin.ReadAsync($"{Gallery}/{Lift}?language=en");
+        var draft = await admin.ReadAsync($"{Procedures}/{copied.Id}/draft");
+        Assert.True(JsonElement.DeepEquals(form.GetProperty("definition"), draft.GetProperty("definition")));
+        var row = (string)(await organization.ExecuteAsync(
+            "SELECT p::text FROM org.procedures p WHERE id = $1", copied.Id))!;
+        Assert.All(
+            [$"{person}", $"{user}", $"{file}", organization.AdminEmail, "signer"],
+            trace => Assert.DoesNotContain(trace, row, StringComparison.Ordinal));
+        Assert.Equal("0/0/0", await organization.ExecuteAsync(
+            """
+            SELECT concat((SELECT count(*) FROM org.files WHERE tenant_id = $1), '/',
+                (SELECT count(*) FROM org.procedure_versions WHERE tenant_id = $1), '/',
+                (SELECT count(*) FROM org.work_orders WHERE tenant_id = $1))
+            """,
+            organization.Id));
+    }
+
     [Theory]
     [InlineData(Role.Planner)]
     [InlineData(Role.Technician)]
@@ -281,6 +368,18 @@ public sealed class ProcedureGalleryTests(DatabaseFixture database) : IAsyncLife
 
     private static JsonElement StateOf(Answer preview, Guid field) =>
         preview.Body.GetProperty("fields").EnumerateArray().Single(row => row.GetProperty("fieldId").GetGuid() == field);
+
+    /// <summary>What the library says about a procedure, word for word.</summary>
+    private static async Task<List<string>> TextsAsync(OrganizationClient client, Guid id, string[] paths)
+    {
+        var texts = new List<string>();
+        foreach (var path in paths)
+        {
+            texts.Add((await client.ReadAsync($"{Procedures}/{id}{path}")).GetRawText());
+        }
+
+        return texts;
+    }
 
     private async Task<Answer> PreviewAsync(Guid fieldId, bool value)
     {
