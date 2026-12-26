@@ -77,12 +77,37 @@ highest value, everything else gives 0 or 1. The score is the sum of these share
 items that were not marked as not applicable, in percent with two places. A visible item without an answer gives nothing and
 stays in the divisor. Without any weight there is no score. A failed critical item is a nonconformity, whatever the score.
 
+**Print.** `GET {id}/pdf` draws an inspection with the PDF of the server (ADR-0023) for whoever can read it, in the language that
+the person has open: the version of the procedure, the visible answers, the score, the nonconformities, the evidence with its
+caption, author and time, and the signature with its role, time, declaration and the state that it covers. Of a photo it shows
+one copy and says which one it is, the original or a marked one. Beside a signature stands that it is drawn and no qualified
+electronic signature. A signature that no longer covers the answers is not printed. A handed-in inspection prints the same
+content each time: it carries the time of the hand-in and not that of the print, and `org.inspections.heading` keeps the names
+of that moment, which are those of the organization, the place, the asset and the work, and the time zone. An open or cancelled
+inspection says that it is not handed in. The file is made anew for each request and is never stored. The pictures themselves are
+not in it, only their names, because only the service for images decodes them (ADR-0031).
+
+**Personal data.** The rule of ADR-0025 stays: a clearing takes the profile of a person, and leaves the records of the
+organization. In an inspection personal data stands in these places, and a clearing does not touch them today:
+
+| Place | What it holds |
+| --- | --- |
+| `org.inspection_evidence.signer_role`, `declaration`, `signed_at`, `signed_answers_version` | The words and the time of a signature |
+| `org.inspection_evidence.file_id`, with `org.files` and the file store | The drawn picture of a signature, and photos that can show people |
+| `org.inspection_evidence.note` | A caption that somebody writes |
+| `org.inspection_answers.content` | A position with its accuracy, free text, and the reason of an answer that does not apply |
+| `org.inspections.cancel_reason` | A reason that somebody writes |
+| `answered_by`, `created_by`, `removed_by`, `handed_in_by` | The account. The name comes from the profile when it is read |
+
+The heading holds no name of a person. A print reads the names of people from their profiles, so it follows a change of a name, and
+after a clearing it shows the mark that ADR-0025 puts in place of the name.
+
 **Data.** `org.inspections`, `org.inspection_answers` (only added to) and `org.inspection_evidence`. The migration does
 not go back while there is an inspection, a file of one, or a procedure with one of these marks, because the version before cannot
 read them.
 
 **Routes**, below `/api/v1/orgs/{tenant}/inspections`: `GET` with `mine`, `state`, `facilityId`, `workOrderId` and pages,
-`POST`, `GET {id}`, `GET {id}/procedure`, `POST {id}/start`, `PUT {id}/answers/{field}`, `POST {id}/evidence`,
+`POST`, `GET {id}`, `GET {id}/procedure`, `GET {id}/pdf`, `POST {id}/start`, `PUT {id}/answers/{field}`, `POST {id}/evidence`,
 `PUT {id}/evidence/{piece}`, `POST {id}/evidence/{piece}/sign`, `DELETE {id}/evidence/{piece}`, `POST {id}/submit` and
 `POST {id}/cancel`.
 
@@ -100,6 +125,11 @@ read them.
 | Taking the markings away leaves the original | `InspectionEvidenceTests.AnEditedPhotoLeavesItsOriginal` |
 | Each marking is a copy with its author and type, and the original stays | `InspectionEvidenceTests.AMarkedPhotoNeverChangesItsOriginal` |
 | No marking after the hand-in | `InspectionHandInTests.NothingChangesAfterwards` |
+| A handed-in inspection prints the same each time | `InspectionPrintTests.AHandedInInspectionPrintsTheSameEachTime` |
+| The print has the answers, the score and the nonconformities | `InspectionPdfTests.ItHasTheAnswersTheScoreAndTheNonconformities` |
+| The print names the copy of a photo | `InspectionPdfTests.OfAPhotoItNamesTheCopyThatIsShown` |
+| An open inspection prints as open, without an old signature | `InspectionPrintTests.AnOpenOneSaysSoAndShowsNoOldSignature` |
+| Only a reader prints it | `InspectionPrintTests.OnlyAReaderOfTheInspectionPrintsIt` |
 | Refused evidence ends the signature that covered it | `InspectionEvidenceTests.ASignatureEndsWhenTheScanRefusesWhatItCovered` |
 | The hand-in waits for the scan | `InspectionHandInTests.ItWaitsForTheScan` |
 | Work is inspected once in a round | `InspectionHandInTests.ARoundHasOneHandIn` |
@@ -140,6 +170,7 @@ read them.
 - A form that is corrected often has many rows.
 - A technician can deliver work without ever opening the form of its procedure. The planner sees that no inspection is there.
 - A yes/no question that asks for something bad cannot be judged. It has to be turned around, or use passed/failed.
+- The print names the photos and does not show them.
 
 ### Risks
 - The hand-in waits for the scan of the evidence. When the scanner stands still, nobody can hand in a form with photos.

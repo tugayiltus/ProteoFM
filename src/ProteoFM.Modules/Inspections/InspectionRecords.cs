@@ -93,13 +93,14 @@ public enum EvidenceCategory
 /// <param name="OriginalId">The piece that this one is a marked copy of.</param>
 /// <param name="IsShown">
 /// It counts, and it is the copy that stands for its photo: the newest marked one, or the original when there is none.
+/// Of a signature it says whether it is given and covers the present answers.
 /// </param>
 /// <param name="File">Empty when the scan refused the file and it is gone.</param>
 /// <param name="RemovedAt">When it was taken away. It then counts for nothing and stays readable.</param>
 /// <param name="Signature">Only with a question for a signature, and only when it was declared.</param>
 public sealed record InspectionEvidenceItem(
-    Guid Id, Guid FieldId, int Version, EvidenceCategory Category, Guid? OriginalId, bool IsShown, FileItem? File, string? Note, string? CreatedByName,
-    DateTimeOffset CreatedAt, DateTimeOffset? RemovedAt, InspectionSignature? Signature);
+    Guid Id, Guid FieldId, int Version, EvidenceCategory Category, Guid? OriginalId, bool IsShown, FileItem? File,
+    string? Note, string? CreatedByName, DateTimeOffset CreatedAt, DateTimeOffset? RemovedAt, InspectionSignature? Signature);
 
 /// <param name="Version">The version of the piece that the person has seen.</param>
 /// <param name="Note">What it shows. Empty takes the note away.</param>

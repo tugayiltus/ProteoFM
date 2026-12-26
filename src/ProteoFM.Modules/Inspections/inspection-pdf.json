@@ -1,0 +1,272 @@
+{
+  "de": {
+    "title": "Inspektion",
+    "version": "{title}, Fassung {number}",
+    "fields": {
+      "procedure": "Verfahren",
+      "state": "Zustand",
+      "place": "Ort",
+      "asset": "Anlage",
+      "work": "Arbeitsauftrag",
+      "startedAt": "Begonnen",
+      "handedInAt": "Abgegeben",
+      "handedInBy": "Abgegeben von",
+      "score": "Punktzahl",
+      "result": "Ergebnis",
+      "cancelReason": "Grund des Abbruchs"
+    },
+    "states": {
+      "Open": "Offen",
+      "HandedIn": "Abgegeben",
+      "Cancelled": "Abgebrochen"
+    },
+    "notFinal": "Diese Inspektion ist nicht abgegeben. Die Antworten können sich noch ändern.",
+    "conforming": "In Ordnung",
+    "nonconforming": "Nicht in Ordnung",
+    "nonconformities": "Abweichungen",
+    "noNonconformities": "Kein Punkt ist durchgefallen.",
+    "failed": "Durchgefallen",
+    "critical": "Kritisch",
+    "yes": "Ja",
+    "no": "Nein",
+    "noAnswer": "Keine Antwort",
+    "notApplicable": "Nicht zutreffend: {reason}",
+    "accuracy": "auf {meters} m genau",
+    "evidence": {
+      "Photo": "Originalfoto",
+      "MarkedPhoto": "Markiertes Foto",
+      "Sound": "Ton",
+      "File": "Datei",
+      "Signature": "Gezeichnete Unterschrift"
+    },
+    "markedCopy": "Das ist eine markierte Kopie von {name}. Das Original bleibt unverändert.",
+    "signature": {
+      "role": "Funktion",
+      "signedBy": "Unterschrieben von",
+      "signedAt": "Unterschrieben am",
+      "declaration": "Erklärung",
+      "covers": "Stand der Antworten",
+      "note": "Eine gezeichnete Unterschrift. Sie ist keine qualifizierte elektronische Signatur."
+    },
+    "timeFormat": "d. MMMM yyyy HH:mm",
+    "dateFormat": "d. MMMM yyyy",
+    "printed": "Erstellt am {time}",
+    "page": "Seite {page} von {pages}"
+  },
+  "en": {
+    "title": "Inspection",
+    "version": "{title}, version {number}",
+    "fields": {
+      "procedure": "Procedure",
+      "state": "State",
+      "place": "Place",
+      "asset": "Asset",
+      "work": "Work order",
+      "startedAt": "Started",
+      "handedInAt": "Handed in",
+      "handedInBy": "Handed in by",
+      "score": "Score",
+      "result": "Result",
+      "cancelReason": "Reason for cancelling"
+    },
+    "states": {
+      "Open": "Open",
+      "HandedIn": "Handed in",
+      "Cancelled": "Cancelled"
+    },
+    "notFinal": "This inspection is not handed in. The answers can still change.",
+    "conforming": "Conforming",
+    "nonconforming": "Nonconforming",
+    "nonconformities": "Nonconformities",
+    "noNonconformities": "No item failed.",
+    "failed": "Failed",
+    "critical": "Critical",
+    "yes": "Yes",
+    "no": "No",
+    "noAnswer": "No answer",
+    "notApplicable": "Not applicable: {reason}",
+    "accuracy": "accurate to {meters} m",
+    "evidence": {
+      "Photo": "Original photo",
+      "MarkedPhoto": "Marked photo",
+      "Sound": "Sound",
+      "File": "File",
+      "Signature": "Drawn signature"
+    },
+    "markedCopy": "This is a marked copy of {name}. The original is kept unchanged.",
+    "signature": {
+      "role": "Role",
+      "signedBy": "Signed by",
+      "signedAt": "Signed on",
+      "declaration": "Declaration",
+      "covers": "State of the answers",
+      "note": "A drawn signature. It is not a qualified electronic signature."
+    },
+    "timeFormat": "d MMMM yyyy HH:mm",
+    "dateFormat": "d MMMM yyyy",
+    "printed": "Created on {time}",
+    "page": "Page {page} of {pages}"
+  },
+  "es": {
+    "title": "Inspección",
+    "version": "{title}, versión {number}",
+    "fields": {
+      "procedure": "Procedimiento",
+      "state": "Estado",
+      "place": "Lugar",
+      "asset": "Activo",
+      "work": "Orden de trabajo",
+      "startedAt": "Inicio",
+      "handedInAt": "Entregada el",
+      "handedInBy": "Entregada por",
+      "score": "Puntuación",
+      "result": "Resultado",
+      "cancelReason": "Motivo de la cancelación"
+    },
+    "states": {
+      "Open": "Abierta",
+      "HandedIn": "Entregada",
+      "Cancelled": "Cancelada"
+    },
+    "notFinal": "Esta inspección no está entregada. Las respuestas todavía pueden cambiar.",
+    "conforming": "Conforme",
+    "nonconforming": "No conforme",
+    "nonconformities": "No conformidades",
+    "noNonconformities": "Ningún punto ha fallado.",
+    "failed": "Fallido",
+    "critical": "Crítico",
+    "yes": "Sí",
+    "no": "No",
+    "noAnswer": "Sin respuesta",
+    "notApplicable": "No aplicable: {reason}",
+    "accuracy": "con {meters} m de precisión",
+    "evidence": {
+      "Photo": "Foto original",
+      "MarkedPhoto": "Foto marcada",
+      "Sound": "Sonido",
+      "File": "Archivo",
+      "Signature": "Firma dibujada"
+    },
+    "markedCopy": "Esta es una copia marcada de {name}. El original se conserva sin cambios.",
+    "signature": {
+      "role": "Función",
+      "signedBy": "Firmado por",
+      "signedAt": "Firmado el",
+      "declaration": "Declaración",
+      "covers": "Estado de las respuestas",
+      "note": "Una firma dibujada. No es una firma electrónica cualificada."
+    },
+    "timeFormat": "d 'de' MMMM 'de' yyyy HH:mm",
+    "dateFormat": "d 'de' MMMM 'de' yyyy",
+    "printed": "Creado el {time}",
+    "page": "Página {page} de {pages}"
+  },
+  "fr": {
+    "title": "Inspection",
+    "version": "{title}, version {number}",
+    "fields": {
+      "procedure": "Procédure",
+      "state": "État",
+      "place": "Lieu",
+      "asset": "Équipement",
+      "work": "Ordre de travail",
+      "startedAt": "Début",
+      "handedInAt": "Remise le",
+      "handedInBy": "Remise par",
+      "score": "Note",
+      "result": "Résultat",
+      "cancelReason": "Motif de l’annulation"
+    },
+    "states": {
+      "Open": "Ouverte",
+      "HandedIn": "Remise",
+      "Cancelled": "Annulée"
+    },
+    "notFinal": "Cette inspection n’est pas remise. Les réponses peuvent encore changer.",
+    "conforming": "Conforme",
+    "nonconforming": "Non conforme",
+    "nonconformities": "Non-conformités",
+    "noNonconformities": "Aucun point en échec.",
+    "failed": "Échec",
+    "critical": "Critique",
+    "yes": "Oui",
+    "no": "Non",
+    "noAnswer": "Sans réponse",
+    "notApplicable": "Sans objet : {reason}",
+    "accuracy": "à {meters} m près",
+    "evidence": {
+      "Photo": "Photo originale",
+      "MarkedPhoto": "Photo annotée",
+      "Sound": "Son",
+      "File": "Fichier",
+      "Signature": "Signature dessinée"
+    },
+    "markedCopy": "Ceci est une copie annotée de {name}. L’original est conservé sans changement.",
+    "signature": {
+      "role": "Fonction",
+      "signedBy": "Signé par",
+      "signedAt": "Signé le",
+      "declaration": "Déclaration",
+      "covers": "État des réponses",
+      "note": "Une signature dessinée. Ce n’est pas une signature électronique qualifiée."
+    },
+    "timeFormat": "d MMMM yyyy HH:mm",
+    "dateFormat": "d MMMM yyyy",
+    "printed": "Créé le {time}",
+    "page": "Page {page} sur {pages}"
+  },
+  "tr": {
+    "title": "Denetim",
+    "version": "{title}, sürüm {number}",
+    "fields": {
+      "procedure": "Prosedür",
+      "state": "Durum",
+      "place": "Yer",
+      "asset": "Varlık",
+      "work": "İş emri",
+      "startedAt": "Başlangıç",
+      "handedInAt": "Teslim tarihi",
+      "handedInBy": "Teslim eden",
+      "score": "Puan",
+      "result": "Sonuç",
+      "cancelReason": "İptal nedeni"
+    },
+    "states": {
+      "Open": "Açık",
+      "HandedIn": "Teslim edildi",
+      "Cancelled": "İptal edildi"
+    },
+    "notFinal": "Bu denetim henüz teslim edilmedi. Yanıtlar hâlâ değişebilir.",
+    "conforming": "Uygun",
+    "nonconforming": "Uygun değil",
+    "nonconformities": "Uygunsuzluklar",
+    "noNonconformities": "Başarısız madde yok.",
+    "failed": "Başarısız",
+    "critical": "Kritik",
+    "yes": "Evet",
+    "no": "Hayır",
+    "noAnswer": "Yanıt yok",
+    "notApplicable": "Uygulanamaz: {reason}",
+    "accuracy": "{meters} m doğrulukla",
+    "evidence": {
+      "Photo": "Özgün fotoğraf",
+      "MarkedPhoto": "İşaretli fotoğraf",
+      "Sound": "Ses",
+      "File": "Dosya",
+      "Signature": "Çizilmiş imza"
+    },
+    "markedCopy": "Bu, {name} dosyasının işaretli bir kopyasıdır. Özgün dosya değişmeden saklanır.",
+    "signature": {
+      "role": "Görev",
+      "signedBy": "İmzalayan",
+      "signedAt": "İmza tarihi",
+      "declaration": "Beyan",
+      "covers": "Yanıtların durumu",
+      "note": "Bu bir çizilmiş imzadır, nitelikli elektronik imza değildir."
+    },
+    "timeFormat": "d MMMM yyyy HH:mm",
+    "dateFormat": "d MMMM yyyy",
+    "printed": "Oluşturma: {time}",
+    "page": "Sayfa {page} / {pages}"
+  }
+}

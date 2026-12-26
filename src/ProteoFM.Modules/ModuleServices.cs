@@ -260,6 +260,7 @@ public static class ModuleServices
             .AddScoped<InspectionAnswerService>()
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
+            .AddScoped<InspectionPdfService>()
             .AddScoped<InspectionStops>()
             .AddScoped<InspectionProgramReader>()
             .AddScoped<InspectionProgramService>()

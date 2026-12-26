@@ -10,6 +10,13 @@ public sealed class OrganizationClient(BrowserClient browser, TestOrganization o
 
     public Task<Answer> GetAsync(string path) => AnswerAsync(browser.GetAsync(Address(path)));
 
+    public async Task<byte[]> ReadBytesAsync(string path)
+    {
+        using var response = await browser.GetAsync(Address(path));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
+    }
+
     public Task<Answer> PostAsync(string path, object body, string? idempotencyKey = null) =>
         AnswerAsync(browser.PostAsync(Address(path), body, idempotencyKey));
 

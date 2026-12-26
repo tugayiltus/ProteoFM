@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
@@ -26,6 +27,7 @@ internal sealed class InspectionConfiguration : IEntityTypeConfiguration<Inspect
                 "(status = 'HandedIn') = (handed_in_at IS NOT NULL) AND (status = 'HandedIn') = (handed_in_by IS NOT NULL) "
                 + "AND (status = 'HandedIn') = (is_nonconforming IS NOT NULL) AND (status = 'HandedIn' OR score IS NULL) "
                 + "AND (status <> 'HandedIn' OR (started_at IS NOT NULL AND handed_in_at >= started_at))");
+            table.HasCheckConstraint("ck_inspections_heading", "heading IS NULL OR status = 'HandedIn'");
             table.HasCheckConstraint("ck_inspections_cancelled",
                 "(status = 'Cancelled') = (cancelled_at IS NOT NULL) "
                 + "AND (status = 'Cancelled') = (cancel_reason IS NOT NULL)");
@@ -33,6 +35,9 @@ internal sealed class InspectionConfiguration : IEntityTypeConfiguration<Inspect
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Score).HasPrecision(5, 2);
         builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Heading).HasColumnType("jsonb").HasConversion(
+            heading => JsonSerializer.Serialize(heading, JsonSerializerOptions.Web),
+            text => JsonSerializer.Deserialize<InspectionHeading>(text, JsonSerializerOptions.Web)!);
         builder.Property(row => row.CancelReason).HasMaxLength(Lengths.Reason);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Status });

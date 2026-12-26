@@ -57,6 +57,11 @@ internal sealed record InspectionForm(
     /// <summary>The newest marked copy stands for its photo, and the original when no copy counts.</summary>
     public bool IsShown(PresentEvidence piece, Inspection inspection)
     {
+        if (Find(piece.Row.FieldId) is SignatureField)
+        {
+            return IsSigned(piece, inspection);
+        }
+
         var originalId = piece.Row.OriginalId ?? piece.Row.Id;
         var counting = Evidence.Where(other => other.CountsIn(inspection)).ToList();
         var shown = counting.LastOrDefault(other => other.Row.OriginalId == originalId)

@@ -1,0 +1,214 @@
+using System.Globalization;
+using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.WorkOrders;
+using SkiaSharp;
+
+namespace ProteoFM.Modules.Inspections;
+
+/// <summary>What stands on the printed inspection.</summary>
+/// <param name="Procedure">The questions of the version that was filled.</param>
+public sealed record InspectionSheet(
+    InspectionHeading Heading, ProcedureDefinition Procedure, InspectionDetails Inspection);
+
+/// <summary>
+/// Draws an inspection as a PDF. One that is handed in gives the same content each time, so it carries the time of the hand-in
+/// and not that of the print.
+/// </summary>
+public static class InspectionPdf
+{
+    public const string ContentType = "application/pdf";
+    private const string PlaceSeparator = " / ";
+    private const string Separator = " · ";
+    private const float SmallSize = 10;
+    private const float TextSize = 11;
+    private const float HeadingSize = 13;
+    private const float TitleSize = 18;
+    private const float Gap = 14;
+
+    // A heading and two lines below it.
+    private const float SectionStart = 60;
+
+    public static byte[] Draw(InspectionSheet sheet, string locale, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        var texts = InspectionPdfTexts.In(locale);
+        var culture = CultureInfo.GetCultureInfo(locale);
+        var heading = sheet.Heading;
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(heading.TimeZone);
+        var inspection = sheet.Inspection;
+        var item = inspection.Item;
+        var isFinal = item.Status == InspectionStatus.HandedIn;
+        var answers = inspection.Answers.Where(answer => answer.Answer is not null)
+            .ToDictionary(answer => answer.FieldId, answer => answer.Answer!);
+        var visible = inspection.Fields.Where(field => field.IsVisible).Select(field => field.FieldId).ToHashSet();
+
+        using var pages = new PdfPages();
+        pages.AddText($"{heading.Organization}{Separator}{texts.Title}", SmallSize, isPale: true);
+        pages.AddText(item.Procedure.Title, TitleSize, isBold: true);
+        pages.AddSpace(Gap);
+        AddHeading();
+        if (isFinal)
+        {
+            AddNonconformities();
+        }
+
+        foreach (var section in sheet.Procedure.Sections)
+        {
+            var fields = section.Fields.Where(field => visible.Contains(field.Id) && field is not PictureField).ToList();
+            if (fields.Count == 0)
+            {
+                continue;
+            }
+
+            AddTitle(section.Title);
+            foreach (var field in fields)
+            {
+                AddAnswer(field);
+            }
+        }
+
+        var printed = isFinal
+            ? $"{texts.Fields.HandedInAt}: {Time(item.HandedInAt)}"
+            : texts.Printed.Replace("{time}", Time(now), StringComparison.Ordinal);
+        var metadata = SKDocumentPdfMetadata.Default with
+        {
+            Title = $"{texts.Title}{Separator}{item.Procedure.Title}",
+            Author = heading.Organization,
+            Creation = (item.HandedInAt ?? now).UtcDateTime,
+        };
+        return pages.Write(metadata, (page, count) => string.Join(
+            Separator, printed,
+            texts.Page.Replace("{page}", page.ToString(culture), StringComparison.Ordinal)
+                .Replace("{pages}", count.ToString(culture), StringComparison.Ordinal)));
+
+        void AddHeading()
+        {
+            var labels = texts.Fields;
+            AddField(labels.Procedure, texts.Version
+                .Replace("{number}", item.Procedure.Number.ToString(culture), StringComparison.Ordinal)
+                .Replace("{title}", item.Procedure.Title, StringComparison.Ordinal));
+            AddField(labels.State, texts.States[item.Status]);
+            AddField(labels.CancelReason, inspection.CancelReason);
+            AddField(labels.Place, string.Join(PlaceSeparator, heading.Place));
+            AddField(labels.Asset, heading.Asset);
+            AddField(labels.Work, heading.Work);
+            AddField(labels.StartedAt, Time(item.StartedAt));
+            if (!isFinal)
+            {
+                pages.AddText(texts.NotFinal, TextSize, isBold: true);
+                return;
+            }
+
+            AddField(labels.HandedInAt, Time(item.HandedInAt));
+            AddField(labels.HandedInBy, inspection.HandedInByName);
+            AddField(labels.Score, item.Score is { } score ? $"{Number(score)} %" : null);
+            AddField(labels.Result, item.IsNonconforming == true ? texts.Nonconforming : texts.Conforming);
+        }
+
+        void AddNonconformities()
+        {
+            AddTitle(texts.Nonconformities);
+            var failed = sheet.Procedure.Sections.SelectMany(section => section.Fields)
+                .Where(field => inspection.Result.FailedFieldIds.Contains(field.Id)).ToList();
+            foreach (var field in failed)
+            {
+                AddField(field.Label, MarkOf(field.Id));
+            }
+
+            if (failed.Count == 0)
+            {
+                pages.AddText(texts.NoNonconformities, TextSize);
+            }
+        }
+
+        void AddAnswer(ProcedureField field)
+        {
+            var pieces = inspection.Evidence.Where(piece => piece.FieldId == field.Id && piece.IsShown).ToList();
+            var value = answers.TryGetValue(field.Id, out var answer) ? Describe(field, answer)
+                : field is MediaField && pieces.Count > 0 ? string.Join(Separator, pieces.Select(NameOf))
+                : texts.NoAnswer;
+            AddField(field.Label, MarkOf(field.Id) is { } mark ? $"{value}{Separator}{mark}" : value);
+            foreach (var piece in pieces)
+            {
+                AddPiece(piece);
+            }
+        }
+
+        void AddPiece(InspectionEvidenceItem piece)
+        {
+            if (piece.Signature is { } signature)
+            {
+                var labels = texts.Signature;
+                AddField(texts.Evidence[piece.Category], labels.Note);
+                AddField(labels.SignedBy, piece.CreatedByName);
+                AddField(labels.Role, signature.Role);
+                AddField(labels.SignedAt, Time(signature.SignedAt));
+                AddField(labels.Declaration, signature.Declaration);
+                AddField(labels.Covers, signature.AnswersVersion.ToString(culture));
+                return;
+            }
+
+            List<string?> lines =
+            [
+                string.Join(Separator, new[] { NameOf(piece), piece.File?.ContentType }.OfType<string>()),
+                string.Join(Separator, new[] { piece.CreatedByName, Time(piece.CreatedAt) }.OfType<string>()),
+                piece.OriginalId is { } originalId
+                    && inspection.Evidence.SingleOrDefault(other => other.Id == originalId) is { } original
+                    ? texts.MarkedCopy.Replace("{name}", NameOf(original), StringComparison.Ordinal)
+                    : null,
+                piece.Note,
+            ];
+            AddField(texts.Evidence[piece.Category], string.Join('\n', lines.Where(line => !string.IsNullOrEmpty(line))));
+        }
+
+        string? MarkOf(Guid fieldId) => !inspection.Result.FailedFieldIds.Contains(fieldId) ? null
+            : inspection.Result.CriticalFieldIds.Contains(fieldId) ? $"{texts.Failed}{Separator}{texts.Critical}"
+            : texts.Failed;
+
+        string Describe(ProcedureField field, ProcedureAnswer answer) => answer switch
+        {
+            TextAnswer text => text.Value,
+            NumberAnswer number => field is NumberField { Unit: var unit } ? $"{Number(number.Value)} {unit}" : Number(number.Value),
+            BooleanAnswer yes => yes.Value ? texts.Yes : texts.No,
+            ChoiceAnswer choice => string.Join(", ", ((ChoiceField)field).Options
+                .Where(option => choice.OptionIds.Contains(option.Id)).Select(option => option.Label)),
+            DateAnswer date => date.Value.ToString(texts.DateFormat, culture),
+            PlaceAnswer place => DescribePlace(place),
+            NotApplicableAnswer none => texts.NotApplicable.Replace("{reason}", none.Reason, StringComparison.Ordinal),
+            _ => texts.NoAnswer,
+        };
+
+        // Coordinates go into other programs, so they keep the point in every language.
+        string DescribePlace(PlaceAnswer place)
+        {
+            var position = string.Create(CultureInfo.InvariantCulture, $"{place.Latitude}, {place.Longitude}");
+            return place.AccuracyMeters is { } meters
+                ? $"{position} ({texts.Accuracy.Replace("{meters}", Number(meters), StringComparison.Ordinal)})"
+                : position;
+        }
+
+        void AddTitle(string title)
+        {
+            pages.AddSpace(Gap);
+            pages.Keep(SectionStart);
+            pages.AddText(title, HeadingSize, isBold: true);
+        }
+
+        void AddField(string label, string? value)
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                pages.AddField(label, value, TextSize);
+            }
+        }
+
+        string Number(decimal value) => value.ToString("0.############", culture);
+
+        string? Time(DateTimeOffset? time) => time is { } known
+            ? $"{TimeZoneInfo.ConvertTime(known, zone).ToString(texts.TimeFormat, culture)} ({heading.TimeZone})"
+            : null;
+    }
+
+    /// <summary>The scan can take the file of a piece that never counted. The row then stands without a name.</summary>
+    private static string NameOf(InspectionEvidenceItem piece) => piece.File?.Name ?? piece.Id.ToString();
+}

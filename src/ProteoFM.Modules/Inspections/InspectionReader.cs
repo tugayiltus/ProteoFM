@@ -182,6 +182,15 @@ public sealed class InspectionReader(
         ];
     }
 
+    internal async Task<InspectionHeading> ReadHeadingAsync(Inspection row, CancellationToken cancellationToken)
+    {
+        var item = (await ToItemsAsync([row], cancellationToken)).Single();
+        return new InspectionHeading(
+            await context.Tenants.Select(tenant => tenant.Name).SingleAsync(cancellationToken), item.TimeZone, item.Path,
+            item.Asset is { } asset ? $"{asset.Code} {asset.Name}" : null,
+            item.Work is { } work ? $"{work.Number} {work.Title}" : null);
+    }
+
     /// <summary>A form of work is late when its work is.</summary>
     private IQueryable<Inspection> InState(IQueryable<Inspection> rows, InspectionState? state)
     {
