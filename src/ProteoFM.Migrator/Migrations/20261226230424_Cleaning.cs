@@ -18,10 +18,22 @@ namespace ProteoFM.Migrator.Migrations
                 schema: "org",
                 table: "notifications");
 
+            migrationBuilder.DropCheckConstraint(
+                name: "ck_inspection_rounds_origin",
+                schema: "org",
+                table: "inspection_rounds");
+
             migrationBuilder.AddColumn<Guid>(
                 name: "round_id",
                 schema: "org",
                 table: "notifications",
+                type: "uuid",
+                nullable: true);
+
+            migrationBuilder.AddColumn<Guid>(
+                name: "origin_work_order_id",
+                schema: "org",
+                table: "findings",
                 type: "uuid",
                 nullable: true);
 
@@ -241,6 +253,18 @@ namespace ProteoFM.Migrator.Migrations
                 table: "notifications",
                 sql: "num_nonnulls(work_order_id, file_id, finding_id, round_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL) AND (kind LIKE 'Cleaning%') = (round_id IS NOT NULL)");
 
+            migrationBuilder.AddCheckConstraint(
+                name: "ck_inspection_rounds_origin",
+                schema: "org",
+                table: "inspection_rounds",
+                sql: "(period_on IS NULL OR created_by IS NULL) AND (created_by IS NULL OR started_at IS NOT NULL)");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_findings_tenant_id_facility_id_origin_work_order_id",
+                schema: "org",
+                table: "findings",
+                columns: new[] { "tenant_id", "facility_id", "origin_work_order_id" });
+
             migrationBuilder.CreateIndex(
                 name: "ix_cleaning_checks_tenant_id_facility_id_round_id",
                 schema: "org",
@@ -308,6 +332,16 @@ namespace ProteoFM.Migrator.Migrations
                 columns: new[] { "tenant_id", "facility_id", "zone_id" });
 
             migrationBuilder.AddForeignKey(
+                name: "fk_findings_work_orders_tenant_id_facility_id_origin_work_orde",
+                schema: "org",
+                table: "findings",
+                columns: new[] { "tenant_id", "facility_id", "origin_work_order_id" },
+                principalSchema: "org",
+                principalTable: "work_orders",
+                principalColumns: new[] { "tenant_id", "facility_id", "id" },
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
                 name: "fk_notifications_cleaning_rounds_tenant_id_round_id",
                 schema: "org",
                 table: "notifications",
@@ -324,6 +358,11 @@ namespace ProteoFM.Migrator.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.Sql(RowLevelSecurity.CleaningDown);
+
+            migrationBuilder.DropForeignKey(
+                name: "fk_findings_work_orders_tenant_id_facility_id_origin_work_orde",
+                schema: "org",
+                table: "findings");
 
             migrationBuilder.DropForeignKey(
                 name: "fk_notifications_cleaning_rounds_tenant_id_round_id",
@@ -360,16 +399,37 @@ namespace ProteoFM.Migrator.Migrations
                 schema: "org",
                 table: "notifications");
 
+            migrationBuilder.DropCheckConstraint(
+                name: "ck_inspection_rounds_origin",
+                schema: "org",
+                table: "inspection_rounds");
+
+            migrationBuilder.DropIndex(
+                name: "ix_findings_tenant_id_facility_id_origin_work_order_id",
+                schema: "org",
+                table: "findings");
+
             migrationBuilder.DropColumn(
                 name: "round_id",
                 schema: "org",
                 table: "notifications");
+
+            migrationBuilder.DropColumn(
+                name: "origin_work_order_id",
+                schema: "org",
+                table: "findings");
 
             migrationBuilder.AddCheckConstraint(
                 name: "ck_notifications_subject",
                 schema: "org",
                 table: "notifications",
                 sql: "num_nonnulls(work_order_id, file_id, finding_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL)");
+
+            migrationBuilder.AddCheckConstraint(
+                name: "ck_inspection_rounds_origin",
+                schema: "org",
+                table: "inspection_rounds",
+                sql: "(period_on IS NULL) = (created_by IS NOT NULL) AND (created_by IS NULL OR started_at IS NOT NULL)");
         }
     }
 }
