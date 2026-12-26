@@ -58,11 +58,32 @@ test('a template is changed with the version that the person saw, and an inactiv
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(server.sent(change)).toEqual([{
     version: 1, name: 'Filter change 2', title: FILTER_CHANGE.title, description: FILTER_CHANGE.description, workTypeId: INSPECTION.id,
-    priority: 'High', estimateMinutes: 45,
+    priority: 'High', estimateMinutes: 45, departmentId: null, procedureId: null, followUps: [],
   }]));
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Filter change' })).not.toBeInTheDocument());
   await chooseAction(user, 'Windows', 'Activate');
   await waitFor(() => expect(server.sent(activate)).toEqual([{ version: 2 }]));
+});
+
+test('a change sends back the department, the procedure and the follow-ups that the form does not show', async () => {
+  const id = (last: string) => `0199b3a0-0000-7000-8000-0000000000${last}`;
+  const followUp = { fieldId: id('f3'), templateId: WINDOWS.id };
+  const bound = {
+    ...FILTER_CHANGE,
+    department: { id: id('f1'), name: 'Electrical' },
+    procedure: { id: id('f2'), code: 'P-1', title: 'Check the filter', publishedNumber: 2, isActive: true },
+    followUps: [{ ...followUp, templateName: WINDOWS.name }],
+  };
+  const change = `PUT ${LIST}/${bound.id}`;
+  const server = templates({ [`GET ${LIST}`]: () => ({ items: [bound], total: 1 }), [change]: () => bound });
+  const { user } = await openApp('/admin/templates', server);
+  await chooseAction(user, 'Filter change', 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Edit Filter change' }));
+  await user.type(dialog.getByRole('textbox', { name: /^Name/ }), ' 2');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(change)).toEqual([expect.objectContaining({
+    name: 'Filter change 2', departmentId: id('f1'), procedureId: id('f2'), followUps: [followUp],
+  })]));
 });
 
 test('a template fills the form of new work, and only active ones are offered', async () => {
