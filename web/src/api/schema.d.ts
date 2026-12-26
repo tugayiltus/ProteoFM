@@ -4000,6 +4000,7 @@ export interface components {
             kind: components["schemas"]["LabelKind"];
             /** Format: uuid */
             id: string;
+            isActive: boolean;
         };
         LabelItem: {
             /** Format: uuid */

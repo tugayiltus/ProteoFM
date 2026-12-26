@@ -13721,7 +13721,8 @@
       "LabelDestination": {
         "required": [
           "kind",
-          "id"
+          "id",
+          "isActive"
         ],
         "type": "object",
         "properties": {
@@ -13731,6 +13732,9 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
           }
         }
       },
