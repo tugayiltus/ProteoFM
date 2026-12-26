@@ -27,6 +27,14 @@ internal static class ImageProtocol
     public const int LargestPreview = 1024 * 1024;
     public const int LargestAnswer = LengthSize + LargestImage + LargestPreview;
 
+    /// <summary>
+    /// Turns a stored preview into what a PDF can draw without a decoder. The answer is the width and the height in four
+    /// bytes each (big endian), and then the pixels row by row: red, green, blue and one byte that says nothing.
+    /// </summary>
+    public const string PrintTask = "print";
+    public const int PixelSize = 4;
+    public const int PrintHeadSize = 2 * sizeof(int);
+
     /// <summary>The tasks by the type that the sender claims. The new image has the same type.</summary>
     public static IReadOnlyDictionary<string, string> Tasks { get; } = new Dictionary<string, string>
     {

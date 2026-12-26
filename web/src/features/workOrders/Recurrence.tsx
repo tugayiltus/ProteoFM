@@ -4,7 +4,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { isAllowedIn } from '../../api/session';
@@ -58,8 +58,9 @@ export function Recurrence({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { id, status, facilityId, timeZone } = workOrder;
   const { data, error } = useRecurrence(id);
   const isActive = data !== undefined && data.rule !== null && data.outcome === null;
-  // The button that stopped the rule goes away with it.
-  useFocusAfter(isActive);
+  // The button that stopped the rule goes away with it, and the one beside it stays.
+  const change = useRef<HTMLButtonElement>(null);
+  useFocusAfter(isActive, change);
   useFocusAfter(isOpen);
   const isPlanner = isAllowedIn(account, 'ManageWorkOrders', facilityId);
   const stop = (version: number) => send([orgId, id, 'recurrence', 'stop', version], (headers) => (
@@ -73,7 +74,7 @@ export function Recurrence({ workOrder }: { workOrder: WorkOrderDetails }) {
       {data && isPlanner && (
         <HStack gap={2} wrap="wrap">
           {canRecur(status) && (
-            <Button label={t(isActive ? 'workPage.changeRecurrence' : 'workPage.setRecurrence')} onClick={() => setIsOpen(true)} />
+            <Button ref={change} label={t(isActive ? 'workPage.changeRecurrence' : 'workPage.setRecurrence')} onClick={() => setIsOpen(true)} />
           )}
           {isActive && (
             <ConfirmButton

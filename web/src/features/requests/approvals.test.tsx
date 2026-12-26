@@ -17,6 +17,7 @@ const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/approvals`;
 const APPROVE = `POST ${ORG}/work-orders/${WAITING.id}/approve`;
 const REJECT = `POST ${ORG}/work-orders/${WAITING.id}/reject`;
+const GUEST_READS = /Guests do not see this text/;
 const PLANNER = ['ViewLocations', 'ViewTeams', 'ViewWorkOrders', 'ManageWorkOrders', 'CreateRequests'] as const;
 
 const queue = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
@@ -100,6 +101,18 @@ test('a rejection needs a reason', async () => {
   await app.user.type(dialog.getByRole('textbox', { name: /^Internal note/ }), 'Sent twice');
   await app.user.click(dialog.getByRole('button', { name: 'Reject' }));
   await waitFor(() => expect(server.sent(REJECT)).toEqual([{ version: 1, reason: 'Not ours', internalNote: 'Sent twice' }]));
+});
+
+test('the decision on the request of a guest says that no guest reads its texts', async () => {
+  const guest = { ...WAITING, isGuest: true, requesterName: '' };
+  const app = await openApp('/operations/approvals', queue({ [LIST]: () => ({ items: [guest], total: 1 }) }));
+  expect((await rowOf(WAITING.title)).getByText('A guest without an account')).toBeInTheDocument();
+  const dialog = await decide(app);
+  expect(dialog.getByText('A guest without an account')).toBeInTheDocument();
+  expect(dialog.getByRole('textbox', { name: /^Message/ })).toHaveAccessibleDescription(GUEST_READS);
+  await app.user.click(dialog.getByRole('radio', { name: 'Reject' }));
+  expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveAccessibleDescription(GUEST_READS);
+  expect(dialog.queryByText('The person who asked reads this.')).toBeNull();
 });
 
 test('a decision that came too late is told and loads the list again', async () => {

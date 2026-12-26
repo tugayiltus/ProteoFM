@@ -7,7 +7,7 @@ namespace ProteoFM.Modules.Notifications;
 /// <param name="Comments">New comments on work they have a part in.</param>
 /// <param name="Mentions">Comments that name them.</param>
 /// <param name="Overdue">Reminders, and promised times that come near or are over.</param>
-/// <param name="Status">Assignments, decisions and every other step of the work.</param>
+/// <param name="Status">Assignments, decisions and every other step of the work. A question for a decision always comes.</param>
 /// <param name="Email">A message for each notification as well.</param>
 public sealed record NotificationPreferences(
     [property: JsonRequired] bool Comments, [property: JsonRequired] bool Mentions, [property: JsonRequired] bool Overdue,
@@ -20,6 +20,9 @@ public sealed record NotificationPreferences(
         NotificationKind.Commented => Comments,
         NotificationKind.Mentioned => Mentions,
         NotificationKind.Reminder or NotificationKind.Escalated => Overdue,
+
+        // Nobody else does this work, so it is not one of the messages that can be turned off.
+        NotificationKind.ApprovalRequested => true,
         _ => Status,
     };
 }

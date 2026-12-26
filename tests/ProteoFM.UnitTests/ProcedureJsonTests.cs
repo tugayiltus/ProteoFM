@@ -213,6 +213,34 @@ public sealed class ProcedureJsonTests
         }
     }
 
+    /// <summary>A version from before the weights is written as it was, so its stored text does not change.</summary>
+    [Fact]
+    public void MarksAreWrittenOnlyWhereTheyWereSet()
+    {
+        var marked = ProcedureSamples.Write(Define(
+            YesNo(3) with { MayBeNotApplicable = true, Weight = 5, IsCritical = true, NeedsPhotoOnFailure = true }));
+        var plain = ProcedureSamples.Write(Define(YesNo(3)));
+
+        Assert.Equal(marked, ProcedureSamples.Write(ProcedureJson.Read(marked)));
+        foreach (var name in new[] { "mayBeNotApplicable", "weight", "isCritical", "needsPhotoOnFailure" })
+        {
+            Assert.Contains($"\"{name}\"", marked, StringComparison.Ordinal);
+            Assert.DoesNotContain($"\"{name}\"", plain, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void AStoredAnswerIsReadBackAsItWas()
+    {
+        ProcedureAnswer[] answers =
+        [
+            new PlaceAnswer(Id(5), 41.0082m, 28.9784m, 12.5m), new NumberAnswer(Id(2), 1.50m),
+            new NotApplicableAnswer(Id(9), "Gone"),
+        ];
+
+        Assert.Equal(answers, answers.Select(answer => ProcedureJson.ReadAnswer(ProcedureJson.WriteAnswer(answer))));
+    }
+
     [Fact]
     public async Task EveryKindOfAnswerIsReadFromARequest()
     {
@@ -220,7 +248,8 @@ public sealed class ProcedureJsonTests
         [
             new TextAnswer(Id(1), "Clean"), new NumberAnswer(Id(2), 1.5m), new BooleanAnswer(Id(3), false),
             new DateAnswer(Id(4), new DateOnly(2026, 12, 26)), new PlaceAnswer(Id(5), 41, 29),
-            new FileAnswer(Id(6), Id(7), "image/jpeg", 10), new ChoiceAnswer(Id(8), [FirstOption]),
+            new FileAnswer(Id(6), Id(7), "image/jpeg", 10), new NotApplicableAnswer(Id(9), "Gone"),
+            new ChoiceAnswer(Id(8), [FirstOption]),
         ];
 
         var read = await ReadAsync<ProcedurePreview>(

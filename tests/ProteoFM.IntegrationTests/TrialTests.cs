@@ -135,7 +135,7 @@ public sealed class TrialReadOnlyTests(DatabaseFixture database) : TrialTestBase
         "ApprovePersonalDataRequest", "DeactivateMember", "DeleteFile", "DisableAuthProvider", "EndAuthProviderSessions",
         "HandOverAdministration", "MarkAllNotificationsRead", "MarkNotificationRead", "RejectJoinRequest",
         "RejectLinkRequest", "RejectPersonalDataRequest", "RemoveAuthProviderDomain", "RemoveAuthProviderIdentity",
-        "RemoveSamples", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "SetMemberRoles", "StartTrial",
+        "RemoveSamples", "RevokeGuestLink", "RevokeInvitation", "RevokeJoinLink", "RevokeLabel", "SetMemberRoles", "StartTrial",
         "StopWorkOrderRecurrence", "SuspendMaintenancePlan", "UpdateNotificationPreferences",
     ];
 

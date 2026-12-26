@@ -35,6 +35,7 @@ test.each([
   ['Importing/import-texts.json', []],
   ['Reports/export-texts.json', []],
   ['WorkOrders/work-order-pdf.json', ['timeFormat']],
+  ['Inspections/inspection-pdf.json', ['timeFormat', 'dateFormat']],
 ])('the texts of the server in %s are complete in the five languages, and each in its own', (file, formats) => {
   const trees = JSON.parse(readFileSync(join(root, 'src/ProteoFM.Modules', file), 'utf8')) as Catalogues;
   expect(Object.keys(trees).sort()).toEqual([...LOCALES].sort());

@@ -52,4 +52,7 @@ public static class ProcedureLimits
 
     public const int LongestTextAnswer = 4000;
     public const int LongestBarcode = 500;
+
+    /// <summary>The most that one item can count for the score.</summary>
+    public const int LargestWeight = 100;
 }

@@ -148,6 +148,12 @@ public static class ProcedureJson
         }
     }
 
+    /// <summary>The stored form of an answer that the evaluator found right.</summary>
+    public static string WriteAnswer(ProcedureAnswer answer) => JsonSerializer.Serialize(answer, Options);
+
+    public static ProcedureAnswer ReadAnswer(string json) =>
+        JsonSerializer.Deserialize<ProcedureAnswer>(json, Options) ?? throw new JsonException("The answer is empty.");
+
     private static string Serialize(ProcedureDefinition definition) =>
         JsonSerializer.Serialize(new StoredDefinition(Format, definition.Sections), Options);
 
