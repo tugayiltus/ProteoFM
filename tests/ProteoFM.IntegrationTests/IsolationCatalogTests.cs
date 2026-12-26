@@ -16,8 +16,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.assignment_policies", "org.file_deletions", "org.files", "org.import_batches", "org.maintenance_plans",
-        "org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox",
+        "org.assignment_policies", "org.file_deletions", "org.files", "org.findings", "org.import_batches",
+        "org.inspection_programs", "org.maintenance_plans", "org.request_approval_steps", "org.sla_periods",
+        "org.work_order_recurrences", "org.work_orders", "platform.outbox",
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
@@ -53,10 +54,26 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
         "org.bookings.created_by", // History. Empty when the assistant made the booking.
+        "org.compliance_documents.approved_by", // History.
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.
+        "org.finding_corrections.corrected_by", // History.
+        "org.finding_rules.changed_by", // History.
+        "org.finding_verifications.decided_by", // History.
+        "org.findings.created_by", // History.
+        "org.findings.field_id", // Stands inside the version that the inspection asks.
+        "org.guest_links.definition_ids", // Checked when they are written, and only compared after that.
         "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
+        "org.inspection_answers.answered_by", // History.
+        "org.inspection_answers.field_id", // Stands inside the version that the inspection asks.
+        "org.inspection_evidence.created_by", // History.
+        "org.inspection_evidence.removed_by", // History.
+        "org.inspection_programs.created_by", // History.
+        "org.inspection_round_checkpoints.outcome_by", // History.
+        "org.inspection_rounds.created_by", // History.
+        "org.inspections.created_by", // History.
+        "org.inspections.handed_in_by", // History.
         "org.maintenance_moves.moved_by", // History.
         "org.maintenance_plan_revisions.created_by", // History.
         "org.maintenance_plan_revisions.published_by", // History.
@@ -68,12 +85,14 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.notifications.user_id", // The person. The rows open only for that person.
         "org.request_definitions.department_ids", // Checked when they are written, and only compared after that.
         "org.request_definitions.facility_ids", // Checked when they are written, and only compared after that.
+        "org.request_routes.rule_id", // A rule inside the published version. It is only looked up there.
         "org.shift_handovers.created_by", // History.
         "org.skills.work_type_ids", // Checked when the skill is saved. A type that is gone needs nothing.
         "org.time_entries.user_id", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
         "org.work_order_comments.author_id", // History.
         "org.work_order_comments.mentioned_ids", // Checked when the comment is written. Only the notifications use them.
+        "org.work_order_dependencies.created_by", // History.
         "org.work_order_recurrences.created_by", // History.
         "org.work_order_template_follow_ups.field_id", // Stands inside the definition of a procedure. It is only compared.
         "org.work_orders.created_by", // History.
@@ -176,6 +195,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY worker_due ON org.assignment_policies FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND mode = 'Automatic');
+        CREATE POLICY new_ones_have_no_file ON org.compliance_documents AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (stored_at IS NULL);
         CREATE POLICY only_samples_go ON org.escalations AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = escalations.tenant_id
                 AND w.id = escalations.work_order_id AND w.sample_set_id IS NOT NULL));
@@ -191,8 +212,42 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
         CREATE POLICY worker_unused_answers ON org.files FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND purpose = 'Answer' AND created_at < now() - interval '1 day');
+        CREATE POLICY new_ones_are_open ON org.findings AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Open');
+        CREATE POLICY worker_due ON org.findings FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        CREATE POLICY guest_link_by_code ON org.guest_links FOR SELECT TO proteofm_api USING (code_hash =
+            decode(nullif(current_setting('app.guest_code_hash', true), ''), 'hex'));
+        CREATE POLICY guest_request_by_key ON org.guest_requests FOR SELECT TO proteofm_api USING (key_hash =
+            decode(nullif(current_setting('app.guest_key_hash', true), ''), 'hex'));
         CREATE POLICY worker_open_imports ON org.import_batches FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND status IN ('Ready', 'Blocked'));
+        CREATE POLICY only_while_open ON org.inspection_answers AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
+            inspection_answers.tenant_id AND i.id = inspection_answers.inspection_id AND i.status =
+            'Open'));
+        CREATE POLICY only_while_open ON org.inspection_evidence AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
+            inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status =
+            'Open'));
+        CREATE POLICY only_open_ones_change ON org.inspection_evidence AS RESTRICTIVE FOR UPDATE TO
+            proteofm_api USING (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
+            inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status =
+            'Open')) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.inspection_programs FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
+        CREATE POLICY new_ones_are_open ON org.inspection_round_checkpoints AS RESTRICTIVE FOR INSERT
+            TO proteofm_api, proteofm_worker WITH CHECK (outcome IS NULL);
+        CREATE POLICY only_open_ones_change ON org.inspection_round_checkpoints AS RESTRICTIVE FOR UPDATE
+            TO proteofm_api USING (outcome IS NULL) WITH CHECK (true);
+        CREATE POLICY new_ones_are_open ON org.inspection_rounds AS RESTRICTIVE FOR INSERT
+            TO proteofm_api, proteofm_worker WITH CHECK (finished_at IS NULL);
+        CREATE POLICY only_open_ones_change ON org.inspection_rounds AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (finished_at IS NULL) WITH CHECK (true);
+        CREATE POLICY new_ones_are_open ON org.inspections AS RESTRICTIVE FOR INSERT TO proteofm_api WITH
+            CHECK (status = 'Open');
+        CREATE POLICY only_open_ones_change ON org.inspections AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (status = 'Open') WITH CHECK (true);
         CREATE POLICY only_samples_go ON org.locations AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY only_drafts_change ON org.maintenance_plan_revisions AS RESTRICTIVE FOR UPDATE USING
@@ -209,6 +264,11 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             user_id = platform.current_user_id());
         CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker USING (tenant_id =
             platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_steps_change ON org.request_approval_steps AS RESTRICTIVE FOR UPDATE USING
+            (decided_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_late_steps ON org.request_approval_steps FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND due_at IS NOT NULL AND decided_at IS NULL AND escalated_at IS
+            NULL);
         CREATE POLICY worker_only_locks ON org.request_categories AS RESTRICTIVE FOR UPDATE TO proteofm_worker
             USING (true) WITH CHECK (false);
         CREATE POLICY only_samples_go ON org.sla_periods AS RESTRICTIVE FOR DELETE TO proteofm_api
@@ -440,7 +500,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// </summary>
     [Theory]
     [InlineData("tenant_id")]
-    [InlineData("facility_id", "fk_work_orders_assets_tenant_id_asset_id")]
+    [InlineData(
+        "facility_id", "fk_findings_assets_tenant_id_asset_id", "fk_inspection_program_checkpoints_assets_tenant_id_asset_id",
+        "fk_inspection_round_checkpoints_assets_tenant_id_asset_id", "fk_inspections_assets_tenant_id_asset_id",
+        "fk_work_orders_assets_tenant_id_asset_id")]
     public async Task ARelationKeepsTheOrganizationAndTheSite(string column, params string[] guardedByATrigger)
     {
         await using var connection = await DatabaseFixture.OpenAsync(database.OwnerConnection);

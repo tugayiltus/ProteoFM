@@ -8,7 +8,10 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <param name="AssigneeId">The membership of the person.</param>
 /// <param name="TeamId">The team whose queue holds the work. Not together with a department.</param>
 /// <param name="DepartmentId">The department whose queue holds the work.</param>
-public sealed record Assignment(Guid? AssigneeId, Guid? TeamId, Guid? DepartmentId);
+public sealed record Assignment(Guid? AssigneeId, Guid? TeamId, Guid? DepartmentId)
+{
+    internal bool IsEmpty => AssigneeId is null && TeamId is null && DepartmentId is null;
+}
 
 /// <summary>Checks that the chosen person or queue can do work in a facility.</summary>
 public sealed class AssignmentRules(ProteoDbContext context)

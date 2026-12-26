@@ -1225,6 +1225,336 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// An inspection begins open and changes only while it is, and so do its answers and its evidence. An answer is only added. The worker
+    /// takes the name of a refused file out of the evidence.
+    /// </summary>
+    public const string Inspections =
+        """
+        ALTER TABLE org.inspections ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspections FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspections USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.inspections AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (status = 'Open');
+        CREATE POLICY only_open_ones_change ON org.inspections AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (status = 'Open') WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (status, started_at, handed_in_at, handed_in_by, score, is_nonconforming, location_id,
+            asset_id, cancelled_at, cancel_reason, answers_version, version) ON org.inspections TO proteofm_api;
+
+        ALTER TABLE org.inspection_answers ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_answers FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_answers USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_while_open ON org.inspection_answers AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i
+                WHERE i.tenant_id = inspection_answers.tenant_id AND i.id = inspection_answers.inspection_id AND i.status = 'Open'));
+        GRANT SELECT, INSERT ON org.inspection_answers TO proteofm_api;
+
+        ALTER TABLE org.inspection_evidence ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_evidence FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_evidence USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_while_open ON org.inspection_evidence AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i
+                WHERE i.tenant_id = inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status = 'Open'));
+        CREATE POLICY only_open_ones_change ON org.inspection_evidence AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM org.inspections i
+                WHERE i.tenant_id = inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status = 'Open'))
+            WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (note, marks, signer_role, declaration, signed_answers_version, signed_at, removed_at,
+            removed_by, version) ON org.inspection_evidence TO proteofm_api;
+        GRANT SELECT (tenant_id, id, file_id), UPDATE (file_id) ON org.inspection_evidence TO proteofm_worker;
+
+        -- An asset can move later, so only writing the relation is checked. An inspection of work takes the asset of the
+        -- work, which has its own check and may have moved since.
+        CREATE FUNCTION org.check_inspection_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.assets a WHERE a.tenant_id = NEW.tenant_id AND a.id = NEW.asset_id
+                AND a.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The asset stands in another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_' || TG_TABLE_NAME || '_asset_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.inspections FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL AND NEW.work_order_id IS NULL)
+            EXECUTE FUNCTION org.check_inspection_asset();
+        CREATE TRIGGER check_asset_on_update BEFORE UPDATE ON org.inspections FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL AND NEW.work_order_id IS NULL AND (NEW.asset_id, NEW.facility_id)
+                IS DISTINCT FROM (OLD.asset_id, OLD.facility_id))
+            EXECUTE FUNCTION org.check_inspection_asset();
+        """;
+
+    /// <summary>
+    /// The version before knows neither inspections nor their files, and cannot read a procedure with marks for them. So the way
+    /// back stops while there is one, before it takes anything away. The tables go with their own rules. The owner sees the
+    /// rows only while the rules do not bind it.
+    /// </summary>
+    public const string InspectionsDown =
+        """
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspections NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        DECLARE
+            marked CONSTANT jsonpath := '$.sections[*].fields[*] ? (exists(@.weight) || exists(@.isCritical)
+                || exists(@.needsPhotoOnFailure) || exists(@.mayBeNotApplicable))';
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.inspections) OR EXISTS (SELECT 1 FROM org.files WHERE purpose = 'Inspection') THEN
+                RAISE EXCEPTION 'There are inspections or their files. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.procedures WHERE draft @? marked)
+                OR EXISTS (SELECT 1 FROM org.procedure_versions WHERE definition @? marked) THEN
+                RAISE EXCEPTION 'There are procedures with marks for inspections. The version before cannot read them.';
+            END IF;
+        END $$;
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
+        DROP TRIGGER check_asset_on_insert ON org.inspections;
+        DROP TRIGGER check_asset_on_update ON org.inspections;
+        DROP FUNCTION org.check_inspection_asset();
+        """;
+
+    /// <summary>
+    /// The worker finds the programs that are due before it knows their organization, and works on each one inside it. A round
+    /// that is finished and a checkpoint that is settled stay as they are.
+    /// </summary>
+    public const string InspectionRounds =
+        """
+        ALTER TABLE org.inspection_programs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_programs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_programs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.inspection_programs FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (name, team_id, unit, every, starts_on, ends_on, local_minute, time_zone, months,
+            skipped_days, window_minutes, is_active, last_on, next_at, version) ON org.inspection_programs TO proteofm_api;
+        GRANT SELECT, UPDATE (is_active, last_on, next_at, version) ON org.inspection_programs TO proteofm_worker;
+
+        ALTER TABLE org.inspection_program_checkpoints ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_program_checkpoints FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_program_checkpoints USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.inspection_program_checkpoints TO proteofm_api;
+        GRANT SELECT ON org.inspection_program_checkpoints TO proteofm_worker;
+
+        ALTER TABLE org.inspection_rounds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_rounds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_rounds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.inspection_rounds AS RESTRICTIVE FOR INSERT TO proteofm_api, proteofm_worker
+            WITH CHECK (finished_at IS NULL);
+        CREATE POLICY only_open_ones_change ON org.inspection_rounds AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (finished_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (started_at, finished_at, score, is_nonconforming) ON org.inspection_rounds
+            TO proteofm_api;
+        GRANT SELECT, INSERT ON org.inspection_rounds TO proteofm_worker;
+
+        ALTER TABLE org.inspection_round_checkpoints ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_round_checkpoints FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_round_checkpoints USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.inspection_round_checkpoints AS RESTRICTIVE FOR INSERT
+            TO proteofm_api, proteofm_worker WITH CHECK (outcome IS NULL);
+        CREATE POLICY only_open_ones_change ON org.inspection_round_checkpoints AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (outcome IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (outcome, outcome_reason, outcome_by, outcome_at) ON org.inspection_round_checkpoints
+            TO proteofm_api;
+        GRANT SELECT, INSERT ON org.inspection_round_checkpoints TO proteofm_worker;
+
+        GRANT UPDATE (heading) ON org.inspections TO proteofm_api;
+
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.inspection_program_checkpoints FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL) EXECUTE FUNCTION org.check_inspection_asset();
+
+        -- A round copies its program. An asset that has moved since must not stop the rounds, so the copy is checked
+        -- against the program and not against the asset.
+        CREATE FUNCTION org.check_round_checkpoint_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM org.inspection_rounds r JOIN org.inspection_program_checkpoints p
+                ON p.tenant_id = r.tenant_id AND p.program_id = r.program_id
+                WHERE r.tenant_id = NEW.tenant_id AND r.id = NEW.round_id AND p.asset_id = NEW.asset_id) THEN
+                RAISE EXCEPTION 'The program of the round does not name the asset.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_inspection_round_checkpoints_asset_program';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.inspection_round_checkpoints FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL) EXECUTE FUNCTION org.check_round_checkpoint_asset();
+        """;
+
+    /// <summary>
+    /// The version before does not know rounds, so the way back stops while there is a program or a round, before it takes
+    /// anything away.
+    /// </summary>
+    public const string InspectionRoundsDown =
+        """
+        ALTER TABLE org.inspection_programs NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_rounds NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.inspection_programs) OR EXISTS (SELECT 1 FROM org.inspection_rounds) THEN
+                RAISE EXCEPTION 'There are rounds of inspections or their programs. The version before cannot keep them.';
+            END IF;
+        END $$;
+        DROP TRIGGER check_asset_on_insert ON org.inspection_program_checkpoints;
+        DROP TRIGGER check_asset_on_insert ON org.inspection_round_checkpoints;
+        DROP FUNCTION org.check_round_checkpoint_asset();
+        """;
+
+    /// <summary>
+    /// Published rules and what they said about a request are only added. A decided step never changes. The worker finds
+    /// the steps whose time ends, and notes only that it has told somebody.
+    /// </summary>
+    public const string RequestRouting =
+        """
+        ALTER TABLE org.request_routings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_routings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_routings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (draft, updated_at, version) ON org.request_routings TO proteofm_api;
+
+        ALTER TABLE org.request_routing_rule_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_routing_rule_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_routing_rule_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.request_routing_rule_versions TO proteofm_api;
+
+        ALTER TABLE org.request_routes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_routes FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_routes USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.request_routes TO proteofm_api;
+
+        ALTER TABLE org.request_approval_steps ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.request_approval_steps FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.request_approval_steps USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_steps_change ON org.request_approval_steps AS RESTRICTIVE FOR UPDATE
+            USING (decided_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_late_steps ON org.request_approval_steps FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND due_at IS NOT NULL AND decided_at IS NULL
+                AND escalated_at IS NULL);
+        GRANT SELECT, INSERT, UPDATE (approver_id, opened_at, due_at, escalated_at, decided_at, decision, reason)
+            ON org.request_approval_steps TO proteofm_api;
+        GRANT SELECT, UPDATE (escalated_at) ON org.request_approval_steps TO proteofm_worker;
+        """;
+
+    /// <summary>The older version does not know this kind. The tables go with their own rules.</summary>
+    public const string RequestRoutingDown =
+        """
+        ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.notifications WHERE kind = 'ApprovalRequested';
+        ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// A person without an account reads one link with its code and one request with its key, before the organization is
+    /// known. A link can only be closed, and what a guest sent never changes.
+    /// </summary>
+    public const string GuestRequests =
+        """
+        ALTER TABLE org.guest_links ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.guest_links FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.guest_links USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY guest_link_by_code ON org.guest_links FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.guest_code_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT, UPDATE (revoked_at, version) ON org.guest_links TO proteofm_api;
+        ALTER TABLE org.guest_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.guest_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.guest_requests USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY guest_request_by_key ON org.guest_requests FOR SELECT TO proteofm_api
+            USING (key_hash = decode(nullif(current_setting('app.guest_key_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT ON org.guest_requests TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// A finding begins open. Corrections, verifications, the ties between work and the records of approvals are only added.
+    /// The worker reads the due findings of every organization, and counts what it has told inside the organization of the
+    /// finding. It also makes the files of the records.
+    /// </summary>
+    public const string Findings =
+        """
+        ALTER TABLE org.findings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.findings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.findings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.findings AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Open');
+        CREATE POLICY worker_due ON org.findings FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (severity, state, corrective_work_order_id, responsible_id, due_at, due_set_at,
+            escalation_levels, notices_sent, next_notice_at, corrected_at, closed_at, version) ON org.findings TO proteofm_api;
+        GRANT SELECT, UPDATE (notices_sent, next_notice_at) ON org.findings TO proteofm_worker;
+
+        -- A finding of work or of an inspection takes the asset from there. It may have moved since.
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.findings FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL AND NEW.work_order_id IS NULL AND NEW.inspection_id IS NULL)
+            EXECUTE FUNCTION org.check_inspection_asset();
+
+        ALTER TABLE org.finding_corrections ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_corrections FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.finding_corrections USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.finding_corrections TO proteofm_api;
+
+        ALTER TABLE org.finding_verifications ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_verifications FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.finding_verifications USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.finding_verifications TO proteofm_api;
+
+        ALTER TABLE org.finding_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.finding_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (automatic_work, changed_by, changed_at, version) ON org.finding_rules TO proteofm_api;
+
+        ALTER TABLE org.work_order_dependencies ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_dependencies FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_dependencies USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.work_order_dependencies TO proteofm_api;
+
+        ALTER TABLE org.compliance_documents ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.compliance_documents FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.compliance_documents USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_have_no_file ON org.compliance_documents AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (stored_at IS NULL);
+        GRANT SELECT, INSERT, UPDATE (requested_at) ON org.compliance_documents TO proteofm_api;
+        GRANT SELECT, UPDATE (size, stored_at) ON org.compliance_documents TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The version before knows neither findings, nor ties between work, nor records of approvals. So the way back stops while there is one, before it
+    /// takes anything away. A notification about a finding cannot be there without the finding.
+    /// </summary>
+    public const string FindingsDown =
+        """
+        ALTER TABLE org.findings NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_rules NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_dependencies NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.compliance_documents NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.findings) OR EXISTS (SELECT 1 FROM org.finding_rules) THEN
+                RAISE EXCEPTION 'There are findings or a rule for them. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.work_order_dependencies) THEN
+                RAISE EXCEPTION 'There is work that belongs to other work. The version before cannot keep the tie.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.compliance_documents) THEN
+                RAISE EXCEPTION 'There are records of approvals. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
+
+    /// <summary>
     /// Two bookings of one person that count never overlap. The rule needs an operator class for identifiers, which comes
     /// with PostgreSQL in the trusted extension btree_gist. A handover is only added. The worker gives out the open work of
     /// the sites in the automatic mode. It sees these sites of all organizations, and all other rows only inside one.

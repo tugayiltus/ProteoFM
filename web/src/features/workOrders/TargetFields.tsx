@@ -1,29 +1,24 @@
 import { VStack } from '@astryxdesign/core/Stack';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, unwrap } from '../../api/client';
 import type { Form } from '../../shell/useForm';
-import { DepartmentPicker, LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
-import { useOrgId, type Entry } from '../assets/assets';
+import { DepartmentPicker, RecordPicker } from '../assets/RecordPicker';
+import { useFindTargets } from './useFindTargets';
 import type { useTarget } from './useTarget';
 import type { TargetName } from './workOrders';
 
-interface Props { target: ReturnType<typeof useTarget>; field: Form<TargetName>['field']; site: string }
+type Status = ReturnType<Form<TargetName>['field']>['status'];
+
+interface Props {
+  target: Omit<ReturnType<typeof useTarget>, 'clear'>;
+  field: (name: TargetName) => { status?: Status };
+  /** Without a site every member and every team is offered. */
+  site: string | null;
+}
 
 /** The person, the team and the department for work in a site. */
 export function TargetFields({ target, field, site }: Props) {
   const { t } = useTranslation();
-  const orgId = useOrgId();
-  const findPeople = useMemo(() => async (search: string): Promise<Entry[]> => {
-    const query = { ...(search.trim() && { search: search.trim() }), facilityId: site, pageSize: LARGEST_ANSWER };
-    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders/assignees', { params: { path: { orgId }, query } }));
-    return items.map(({ id, name }) => ({ id, label: name }));
-  }, [orgId, site]);
-  const findTeams = useMemo(() => async (search: string): Promise<Entry[]> => {
-    const query = { ...(search.trim() && { search: search.trim() }), facilityId: site, active: true, pageSize: LARGEST_ANSWER };
-    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/teams', { params: { path: { orgId }, query } }));
-    return items.map(({ id, name }) => ({ id, label: name }));
-  }, [orgId, site]);
+  const { findPeople, findTeams } = useFindTargets(site);
   return (
     <VStack gap={4}>
       <RecordPicker

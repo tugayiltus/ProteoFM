@@ -14,6 +14,9 @@ public enum FilePurpose
     /// <summary>Explains the work of a procedure. Which procedures have it stands in <see cref="Procedures.ProcedureFile"/>.</summary>
     Procedure,
 
+    /// <summary>Evidence of an inspection. Which answer it belongs to stands in <see cref="Inspections.InspectionEvidence"/>.</summary>
+    Inspection,
+
     /// <summary>
     /// An answer for a request that does not exist yet. Only the person who sent it can use it. With the request it becomes
     /// one of <see cref="Request"/>.

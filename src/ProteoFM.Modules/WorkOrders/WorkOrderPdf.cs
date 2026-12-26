@@ -33,9 +33,28 @@ public static class WorkOrderPdf
         ArgumentNullException.ThrowIfNull(sheet);
         var texts = WorkOrderPdfTexts.In(locale);
         var culture = CultureInfo.GetCultureInfo(locale);
-        var zone = TimeZoneInfo.FindSystemTimeZoneById(sheet.TimeZone);
         using var pages = new PdfPages();
         pages.AddText($"{sheet.Organization} · {texts.Title} {sheet.Number}", SmallSize, isPale: true);
+        AddContent(pages, sheet, locale);
+
+        var printed = texts.Printed.Replace("{time}", TimeIn(sheet.TimeZone, now, texts, culture), StringComparison.Ordinal);
+        var metadata = SKDocumentPdfMetadata.Default with
+        {
+            Title = $"{sheet.Number} {sheet.Title}",
+            Author = sheet.Organization,
+            Creation = now.UtcDateTime,
+        };
+        return pages.Write(metadata, (page, count) => string.Join(
+            " · ", sheet.Number, printed,
+            texts.Page.Replace("{page}", page.ToString(culture), StringComparison.Ordinal)
+                .Replace("{pages}", count.ToString(culture), StringComparison.Ordinal)));
+    }
+
+    /// <summary>The title of the work and everything below it. The record of its closing shows it too.</summary>
+    internal static void AddContent(PdfPages pages, WorkOrderSheet sheet, string locale)
+    {
+        var texts = WorkOrderPdfTexts.In(locale);
+        var culture = CultureInfo.GetCultureInfo(locale);
         pages.AddText(sheet.Title, TitleSize, isBold: true);
         pages.AddSpace(Gap);
 
@@ -63,18 +82,6 @@ public static class WorkOrderPdf
         AddSection(texts.Solution, sheet.Solution);
         AddSection(texts.CancelReason, sheet.CancelReason);
 
-        var printed = texts.Printed.Replace("{time}", Time(now), StringComparison.Ordinal);
-        var metadata = SKDocumentPdfMetadata.Default with
-        {
-            Title = $"{sheet.Number} {sheet.Title}",
-            Author = sheet.Organization,
-            Creation = now.UtcDateTime,
-        };
-        return pages.Write(metadata, (page, count) => string.Join(
-            " · ", sheet.Number, printed,
-            texts.Page.Replace("{page}", page.ToString(culture), StringComparison.Ordinal)
-                .Replace("{pages}", count.ToString(culture), StringComparison.Ordinal)));
-
         void AddField(string label, string? value)
         {
             if (!string.IsNullOrEmpty(value))
@@ -94,8 +101,11 @@ public static class WorkOrderPdf
             }
         }
 
-        string? Time(DateTimeOffset? time) => time is { } known
-            ? $"{TimeZoneInfo.ConvertTime(known, zone).ToString(texts.TimeFormat, culture)} ({sheet.TimeZone})"
-            : null;
+        string? Time(DateTimeOffset? time) => TimeIn(sheet.TimeZone, time, texts, culture);
     }
+
+    private static string? TimeIn(string timeZone, DateTimeOffset? time, WorkOrderPdfTexts texts, CultureInfo culture) =>
+        time is { } known
+            ? $"{TimeZoneInfo.ConvertTimeBySystemTimeZoneId(known, timeZone).ToString(texts.TimeFormat, culture)} ({timeZone})"
+            : null;
 }

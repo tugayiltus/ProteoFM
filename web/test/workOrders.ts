@@ -1,6 +1,7 @@
 import type { components } from '../src/api/schema';
 import { BOOSTER } from './assets';
 import { BUILDING, SITE } from './locations';
+import { NORTH } from './people';
 import { NIGHT } from './teams';
 import { INSPECTION, WATER } from './workCatalog';
 
@@ -19,8 +20,8 @@ export const PUMP_CHECK: WorkOrderDetails = {
   department: null, createdByName: 'Ada Yılmaz', createdAt: '2026-12-24T09:00:00Z', decidedAt: null, requesterMessage: null, internalNote: null,
   cancelReason: null, holdReason: null, holdNote: null, solution: null, closureCode: null, submittedAt: null, reviewNote: null, postponedUntil: null, closedAt: null, sla: null,
   escalations: [], canEscalate: false, template: null, procedure: null, canBindProcedure: false,
-  evidence: { requiresPhoto: false, requiresClosureCode: false, leastMinutes: null }, files: [], form: null, canEdit: true, canCancel: true, canAssign: true,
-  canPostpone: false, canClaim: false, canWork: false, canReview: false, isSample: false, version: 4,
+  evidence: { requiresPhoto: false, requiresClosureCode: false, leastMinutes: null }, files: [], form: null, steps: [], canEdit: true, canCancel: true, canAssign: true,
+  canPostpone: false, canClaim: false, canWork: false, canReview: false, isSample: false, isGuest: false, version: 4,
 };
 /** Work that came from a request and has ended. */
 export const DRIP: WorkOrderDetails = {
@@ -96,8 +97,17 @@ export const FORTNIGHTLY: RecurrenceState = {
   nextAt: '2027-01-18T05:30:00Z', latestId: id('e204'), outcome: null,
 };
 
+/** Work that needs no other work. */
+const alone = (path: string): components['schemas']['WorkLinks'] => ({
+  workOrderId: path.slice(path.lastIndexOf('/') + 1), version: 1, main: null, dependents: [], canAdd: false, canLink: false,
+});
+
 /** What the page of a work order asks for beside the work, its times and its files. */
 export const sideRoutes = (path: string) => ({
   [`GET ${path}/comments`]: () => ({ items: COMMENTS, total: COMMENTS.length }),
   [`GET ${path}/recurrence`]: () => ONCE,
+  [`GET ${path}/dependents`]: () => alone(path),
+  [`GET ${path.slice(0, path.indexOf('/work-orders'))}/findings`]: () => ({ items: [], total: 0 }),
+  [`GET ${path.slice(0, path.indexOf('/work-orders'))}/compliance-documents`]: () => ({ items: [], total: 0 }),
+  [`GET /orgs/${NORTH.id}/inspections`]: () => ({ items: [], total: 0 }),
 });
