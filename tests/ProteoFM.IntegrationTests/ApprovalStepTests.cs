@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -188,6 +189,80 @@ public sealed class ApprovalStepTests(DatabaseFixture database) : RoutingTestBas
         Assert.Equal(
             HttpStatusCode.Forbidden, (await technician.Client.GetAsync($"work-orders/{request}/approvers")).Status);
     }
+
+    [Fact]
+    public async Task TheListShowsWhatWaitsForWhom()
+    {
+        var (first, second) = (await SignInAsync("first", Role.Planner), await SignInAsync("second", Role.Planner));
+        var department = await AddDepartmentAsync("SALES", Requester.Member);
+        var request = await SendForAsync(Approver(first.Member, minutes: 60), Approver(second.Member));
+
+        var row = Assert.Single(await ListAsync(first.Client, "waitingForMe=true"));
+        var notYet = await ListAsync(second.Client, "waitingForMe=true");
+        var all = await ListAsync(second.Client, $"departmentId={department}");
+        var elsewhere = await ListAsync(second.Client, $"departmentId={await AddDepartmentAsync("LEGAL")}");
+        await DecideStepAsync(first.Client, request, 1, "approve", reason: "In the budget");
+        var later = Assert.Single(await ListAsync(second.Client, "waitingForMe=true"));
+
+        Assert.Empty(notYet);
+        Assert.Single(all);
+        Assert.Empty(elsewhere);
+        Assert.Equal("Rule", TextOf(row.GetProperty("route"), "ruleName"));
+        Assert.Equal(1, row.GetProperty("route").GetProperty("number").GetInt32());
+        var steps = later.GetProperty("steps");
+        Assert.Equal(2, steps.GetArrayLength());
+        Assert.Equal(("Approved", "In the budget"), (TextOf(steps[0], "decision"), TextOf(steps[0], "reason")));
+        Assert.Equal(second.Member, steps[1].GetProperty("approverId").GetGuid());
+        Assert.True(steps[1].GetProperty("mayDecide").GetBoolean());
+        Assert.Empty(await ListAsync(first.Client, "waitingForMe=true"));
+    }
+
+    [Fact]
+    public async Task TheListShowsTheAnswersOfTheForm()
+    {
+        var form = Terminal();
+        var service = await AddServiceAsync("Terminal fault", form.Definition);
+        var asked = await AskAsync(Requester.Client, await VersionOfAsync(service), form.Answers());
+
+        var row = Assert.Single(await ListAsync(Admin, string.Empty));
+
+        Assert.Equal(HttpStatusCode.Created, asked.Status);
+        Assert.Equal("Terminal fault", TextOf(row.GetProperty("form"), "title"));
+        Assert.NotEqual(0, row.GetProperty("form").GetProperty("fields").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task AForeignSensitiveRequestLeavesNoTrace()
+    {
+        var (member, stranger) = (await SignInAsync("member", Role.Planner), await SignInAsync("stranger", Role.Planner));
+        var request = await SendForAsync(Approver(member.Member), Approver(stranger.Member));
+        await MakeSensitiveAsync(Category, await CreateTeamAsync(member.Member));
+
+        var list = await stranger.Client.ReadAsync("approvals");
+        Answer[] refused =
+        [
+            await DecideStepAsync(stranger.Client, request, 1, "approve"),
+            await DecideStepAsync(stranger.Client, request, 1, "reject"),
+            await DecideStepAsync(stranger.Client, request, 1, "pass-on", stranger.Member),
+            await stranger.Client.GetAsync($"work-orders/{request}/approvers"),
+            await stranger.Client.GetAsync($"work-orders/{request}/history"),
+        ];
+        var given = await DecideStepAsync(member.Client, request, 1, "pass-on", stranger.Member);
+        var approved = await DecideStepAsync(member.Client, request, 1, "approve");
+        var row = Assert.Single(await ListAsync(member.Client, string.Empty));
+        var passed = await DecideStepAsync(member.Client, request, 2, "pass-on", member.Member);
+
+        Assert.Empty(ItemsOf(list));
+        Assert.Equal(0, list.GetProperty("total").GetInt32());
+        Assert.All(refused, answer => Assert.Equal(NotFound, answer.Refusal));
+        Assert.Equal(WrongTarget, given.Refusal);
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        Assert.False(row.GetProperty("steps")[1].GetProperty("mayDecide").GetBoolean());
+        Assert.Equal(HttpStatusCode.OK, passed.Status);
+    }
+
+    private static async Task<IReadOnlyList<JsonElement>> ListAsync(OrganizationClient person, string query) =>
+        ItemsOf(await person.ReadAsync($"approvals?{query}"));
 
     private async Task<string> StatusAsync(Guid request) => (string)(await Organization.ExecuteAsync(
         "SELECT status FROM org.work_orders WHERE id = $1", request))!;

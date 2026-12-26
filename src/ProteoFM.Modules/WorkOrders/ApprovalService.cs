@@ -15,18 +15,43 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <param name="FacilityId">Only requests of this facility.</param>
 /// <param name="CategoryId">Only requests of this category.</param>
 /// <param name="CreatedBefore">Only requests that wait since an earlier time.</param>
-public sealed record ApprovalFilter(string? Search, Guid? FacilityId, Guid? CategoryId, DateTimeOffset? CreatedBefore);
+/// <param name="DepartmentId">Only requests of people of this department.</param>
+/// <param name="WaitingForMe">Only requests whose next decision this person can take: an own step, or the last approval.</param>
+public sealed record ApprovalFilter(
+    string? Search, Guid? FacilityId, Guid? CategoryId, DateTimeOffset? CreatedBefore, Guid? DepartmentId = null,
+    bool WaitingForMe = false);
+
+/// <summary>What the rules said about a request.</summary>
+/// <param name="Number">The number of the version of the rules.</param>
+/// <param name="RuleId">The rule that decided.</param>
+/// <param name="RuleName">Its name in that version.</param>
+/// <param name="Target">Who gets the work when the last approval names nobody.</param>
+/// <param name="EstimateMinutes">The time that the work is expected to take.</param>
+public sealed record ApprovalRoute(int Number, Guid RuleId, string RuleName, Assignment Target, int? EstimateMinutes);
+
+/// <summary>One step before the last approval.</summary>
+/// <param name="ApproverId">The membership of the approver.</param>
+/// <param name="MayDecide">False when the approver has lost the right, so that others can pass the step on.</param>
+/// <param name="OpenedAt">Since when the approver is asked. Empty while an earlier step is open.</param>
+/// <param name="Reason">What the approver wrote.</param>
+public sealed record ApprovalStepItem(
+    Guid Id, int Position, Guid ApproverId, string ApproverName, bool MayDecide, DateTimeOffset? OpenedAt,
+    DateTimeOffset? DueAt, DateTimeOffset? DecidedAt, ApprovalDecision? Decision, string? Reason);
 
 /// <summary>Another record about the same thing, to notice a request that was sent twice.</summary>
 public sealed record SimilarWork(Guid Id, string Number, string Title, WorkOrderStatus Status);
 
 /// <summary>A request that waits for a decision, with everything the decision needs.</summary>
 /// <param name="HasForm">True when the person filled in the form of a service. The details of the work show it.</param>
+/// <param name="Form">The answers in the form.</param>
+/// <param name="Route">What the rules said, or null for a request that no rule fits.</param>
+/// <param name="Steps">The steps before the last approval, in their order. Decided ones stay in the list.</param>
 /// <param name="Similar">Unfinished records about the same asset, or without one, of the same place and category.</param>
 public sealed record ApprovalItem(
     Guid Id, string Number, string Title, string Description, Guid FacilityId, IReadOnlyList<string> Place,
     AssetReference? Asset, string CategoryName, WorkPriority Priority, Guid WorkTypeId, string RequesterName,
-    DateTimeOffset CreatedAt, IReadOnlyList<PortalFile> Files, bool HasForm, IReadOnlyList<SimilarWork> Similar, int Version);
+    DateTimeOffset CreatedAt, IReadOnlyList<PortalFile> Files, bool HasForm, IReadOnlyList<SimilarWork> Similar, int Version,
+    RequestForm? Form, ApprovalRoute? Route, IReadOnlyList<ApprovalStepItem> Steps);
 
 /// <param name="Version">The version the decision is based on.</param>
 /// <param name="Message">What the person who asked reads.</param>
@@ -56,7 +81,8 @@ public sealed record WorkOrderState(Guid Id, string Number, WorkOrderStatus Stat
 public sealed class ApprovalService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, LocationReader locations,
     IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock, Notifier notifier,
-    RequestRouter router, ApprovalSteps steps, WorkOrderAccess people, TimeProvider clock)
+    RequestRouter router, ApprovalSteps steps, WorkOrderAccess people, PersonDirectory directory, RequestForms forms,
+    TimeProvider clock)
 {
     private const int MostSimilar = 5;
 
@@ -326,6 +352,20 @@ public sealed class ApprovalService(
             rows = rows.Where(row => ids.Contains(row.FacilityId));
         }
 
+        if (filter.DepartmentId is { } departmentId)
+        {
+            rows = rows.Where(row => context.DepartmentMembers.Any(link => link.DepartmentId == departmentId
+                && context.Memberships.Any(member => member.Id == link.MembershipId && member.UserId == row.CreatedBy)));
+        }
+
+        if (filter.WaitingForMe)
+        {
+            var open = context.RequestApprovalSteps.Where(step => step.OpenedAt != null && step.DecidedAt == null);
+            rows = rows.Where(row => !open.Any(step => step.WorkOrderId == row.Id)
+                || open.Any(step => step.WorkOrderId == row.Id
+                    && context.Memberships.Any(member => member.Id == step.ApproverId && member.UserId == userId)));
+        }
+
         return WorkOrderReader.Search(rows, filter.Search);
     }
 
@@ -341,7 +381,7 @@ public sealed class ApprovalService(
             .Select(row => new AssetReference(row.Id, row.Code, row.Name))
             .ToDictionaryAsync(row => row.Id, cancellationToken);
         var userIds = rows.Select(row => row.CreatedBy).ToList();
-        var people = await context.MemberProfiles.Where(row => userIds.Contains(row.UserId))
+        var requesters = await context.MemberProfiles.Where(row => userIds.Contains(row.UserId))
             .ToDictionaryAsync(row => row.UserId, row => row.DisplayName, cancellationToken);
         var files = (await context.Files.AsNoTracking()
             .Where(row => row.WorkOrderId != null && ids.Contains(row.WorkOrderId.Value))
@@ -350,17 +390,39 @@ public sealed class ApprovalService(
             .ToListAsync(cancellationToken)).ToLookup(row => row.WorkOrderId, row => row.File);
         var withForm = await context.RequestAnswerSets.Where(row => ids.Contains(row.WorkOrderId))
             .Select(row => row.WorkOrderId).ToListAsync(cancellationToken);
+        var routes = await router.ReadAsync(ids, cancellationToken);
+        var stepsOf = (await context.RequestApprovalSteps.AsNoTracking().Where(row => ids.Contains(row.WorkOrderId))
+            .OrderBy(row => row.Position).ToListAsync(cancellationToken)).ToLookup(row => row.WorkOrderId);
+        var approverIds = stepsOf.SelectMany(group => group).Select(step => step.ApproverId).Distinct().ToList();
+        var names = (await directory.ReadAsync(approverIds, cancellationToken))
+            .ToDictionary(person => person.Id, person => person.Name);
         var paths = await locations.PathAsync(
             [.. rows.Select(row => row.LocationId ?? row.FacilityId).Distinct()], cancellationToken);
         var items = new List<ApprovalItem>(rows.Count);
         foreach (var row in rows)
         {
+            var hasForm = withForm.Contains(row.Id);
+            var deciders = stepsOf[row.Id].Any()
+                ? await people.DecidersOf(row.FacilityId, row.CategoryId).Where(member => approverIds.Contains(member.Id))
+                    .Select(member => member.Id).ToListAsync(cancellationToken)
+                : [];
             items.Add(new ApprovalItem(
                 row.Id, row.Number, row.Title, row.Description, row.FacilityId,
                 [.. paths[row.LocationId ?? row.FacilityId].Select(step => step.Name)],
                 row.AssetId is { } assetId ? assets[assetId] : null, categories[row.CategoryId!.Value], row.Priority,
-                row.WorkTypeId, people.GetValueOrDefault(row.CreatedBy, string.Empty), row.CreatedAt,
-                [.. files[row.Id]], withForm.Contains(row.Id), await FindSimilarAsync(row, userId, cancellationToken), row.Version));
+                row.WorkTypeId, requesters.GetValueOrDefault(row.CreatedBy, string.Empty), row.CreatedAt,
+                [.. files[row.Id]], hasForm, await FindSimilarAsync(row, userId, cancellationToken), row.Version,
+                hasForm ? await forms.ReadAsync(row.Id, [.. files[row.Id]], cancellationToken) : null,
+                routes.GetValueOrDefault(row.Id) is { } route
+                    ? new ApprovalRoute(
+                        route.Number, route.Rule.Id, route.Rule.Name, route.Rule.Result.Target, route.Rule.Result.EstimateMinutes)
+                    : null,
+                [
+                    .. stepsOf[row.Id].Select(step => new ApprovalStepItem(
+                        step.Id, step.Position, step.ApproverId, names.GetValueOrDefault(step.ApproverId, string.Empty),
+                        deciders.Contains(step.ApproverId), step.OpenedAt, step.DueAt, step.DecidedAt, step.Decision,
+                        step.Reason)),
+                ]));
         }
 
         return items;

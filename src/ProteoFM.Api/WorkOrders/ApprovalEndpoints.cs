@@ -26,10 +26,11 @@ internal static class ApprovalEndpoints
 
     private static async Task<Ok<Page<ApprovalItem>>> ListAsync(
         HttpContext http, ApprovalService approvals, CancellationToken cancellationToken, string? search = null,
-        Guid? facilityId = null, Guid? categoryId = null, DateTimeOffset? createdBefore = null, int? page = null,
-        int? pageSize = null) =>
+        Guid? facilityId = null, Guid? categoryId = null, DateTimeOffset? createdBefore = null, Guid? departmentId = null,
+        bool waitingForMe = false, int? page = null, int? pageSize = null) =>
         TypedResults.Ok(await approvals.ListAsync(
-            http.GetSession(), new ApprovalFilter(search, facilityId, categoryId, createdBefore?.ToUniversalTime()),
+            http.GetSession(), new ApprovalFilter(
+                search, facilityId, categoryId, createdBefore?.ToUniversalTime(), departmentId, waitingForMe),
             new PageRequest(page, pageSize), cancellationToken));
 
     private static async Task<Ok<WorkOrderState>> ApproveAsync(
