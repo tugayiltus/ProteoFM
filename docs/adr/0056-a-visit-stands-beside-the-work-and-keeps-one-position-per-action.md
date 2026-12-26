@@ -68,7 +68,8 @@ technician are personal data, and nobody may be forced to give a position away.
   nothing is followed between two actions.
 - The point of the fault and the position of a device are two fields of different records. One never fills the other.
 - A position is shown only to people who plan the site of the visit. Clearing personal data deletes it and overwrites
-  the notes of the visits and the reasons why somebody else ended them.
+  the notes of the visits and the reasons why somebody else ended them. A visit that still runs ends with the clearing,
+  without a reason, so nobody can write words about the person afterwards.
 - The day is a list. Today it also has every visit of the site that has begun and not ended, whoever is there and
   whenever it was planned. A map needs a provider and is a connection point: the setting `FieldService:MapProvider`
   knows only `None` today, and the server does not start with another value.

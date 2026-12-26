@@ -38,4 +38,23 @@ public sealed class VisitCloser(
             row.Visit.Version++;
         }
     }
+
+    /// <summary>
+    /// Ends the visits that still run for a person whose personal data is cleared. Otherwise a planner would end them
+    /// afterwards with words about that person.
+    /// </summary>
+    internal async Task CloseClearedAsync(Guid membershipId, Guid actorUserId, CancellationToken cancellationToken)
+    {
+        var workIds = await context.Bookings
+            .Where(row => row.MembershipId == membershipId
+                && context.Visits.Where(Visit.IsRunning).Any(visit => visit.BookingId == row.Id))
+            .Select(row => row.WorkOrderId).Distinct().OrderBy(id => id).ToListAsync(cancellationToken);
+        foreach (var workId in workIds)
+        {
+            await context.LockWorkOrderAsync(workId, cancellationToken);
+            await CloseForeignAsync(workId, actorUserId, cancellationToken);
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }

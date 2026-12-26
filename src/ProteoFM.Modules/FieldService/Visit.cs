@@ -22,7 +22,7 @@ public enum VisitClosing
     /// <summary>A planner of the site ended it and wrote a reason.</summary>
     ByPlanner,
 
-    /// <summary>The work is sensitive now, or the person left the teams that handle it.</summary>
+    /// <summary>The work is sensitive now, the person left the teams that handle it, or was cleared.</summary>
     AccessLost,
 }
 

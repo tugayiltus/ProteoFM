@@ -436,7 +436,7 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "shift.tenant_id, $3, $4, shift.id, current_date, now(), now() + interval '1 hour', false, "
             + "gen_random_uuid(), now(), 1 FROM shift RETURNING tenant_id, id), "
             + "visit AS (INSERT INTO org.visits (id, tenant_id, booking_id, arrived_at, created_by, created_at, version) "
-            + "SELECT gen_random_uuid(), tenant_id, id, now(), gen_random_uuid(), now(), 1 FROM booking "
+            + "SELECT gen_random_uuid(), tenant_id, id, now() - interval '1 hour', gen_random_uuid(), now(), 1 FROM booking "
             + "RETURNING tenant_id, id) "
             + "INSERT INTO org.visit_positions (tenant_id, visit_id, step, latitude, longitude, measured_at) "
             + "SELECT tenant_id, id, 'Arrive', 52.5, 13.4, now() FROM visit",
@@ -450,7 +450,12 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         Assert.Equal(HttpStatusCode.OK, approved.Status);
         Assert.Equal(0L, await left.ExecuteAsync(
             "SELECT count(*) FROM org.visit_positions WHERE tenant_id = $1", left.Id));
-        Assert.Equal(1L, await left.ExecuteAsync("SELECT count(*) FROM org.visits WHERE tenant_id = $1", left.Id));
+        // The visit was still running. Nobody can write words about the person into it any more.
+        var visit = (Guid)(await left.ExecuteAsync(
+            "SELECT id FROM org.visits WHERE tenant_id = $1 AND closing = 'AccessLost' AND close_reason IS NULL "
+            + "AND finished_at IS NULL AND version = 2", left.Id))!;
+        var late = await leftAdmin.PostAsync($"visits/{visit}/close", new { version = 2, reason = "Went home ill." });
+        Assert.Equal((HttpStatusCode.Conflict, "visit.is_closed"), late.Refusal);
         Assert.Equal(1L, await left.ExecuteAsync(
             "SELECT count(*) FROM org.service_calls WHERE work_order_id = $1 AND caller_phone IS NULL "
             + "AND caller_name <> 'Robin Reed'", first));
@@ -496,6 +501,51 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         Assert.Equal(1L, await left.ExecuteAsync($"{Count} LIKE '#%' AND visits.note LIKE '#%'", member));
         Assert.Equal(
             1L, await left.ExecuteAsync($"{Count} = 'Went home ill.' AND visits.note = 'Felt dizzy.'", other));
+    }
+
+    /// <summary>The words of a handover are cleared for the person who gave the work away and for the one who got it.</summary>
+    [Fact]
+    public async Task ClearingTakesTheWordsOutOfTheHandoversOfThePerson()
+    {
+        const string Insert =
+            "WITH shift AS (INSERT INTO org.shifts (id, tenant_id, facility_id, name, start_minute, end_minute, weekdays, "
+            + "is_active, created_at, version) VALUES (gen_random_uuid(), $1, $2, $6, 480, 960, ARRAY[1], true, now(), 1) "
+            + "RETURNING tenant_id, id), "
+            + "bookings AS (INSERT INTO org.bookings (id, tenant_id, work_order_id, membership_id, shift_id, shift_on, "
+            + "starts_at, ends_at, is_automatic, created_by, created_at, released_at, version) SELECT gen_random_uuid(), "
+            + "shift.tenant_id, $3, people.id, shift.id, current_date, now(), now() + interval '1 hour', false, "
+            + "gen_random_uuid(), now(), now(), 1 FROM shift, (VALUES ($4), ($5)) AS people (id) "
+            + "RETURNING tenant_id, id) "
+            + "INSERT INTO org.shift_handovers (id, tenant_id, work_order_id, from_booking_id, to_booking_id, "
+            + "from_membership_id, to_membership_id, reason, note, created_by, created_at) SELECT gen_random_uuid(), "
+            + "$1, $3, min(id::text)::uuid, max(id::text)::uuid, $4, $5, 'Went home ill.', "
+            + "CASE WHEN $6 = 'Second' THEN NULL ELSE 'Felt dizzy.' END, gen_random_uuid(), now() FROM bookings";
+        var member = await leftAdmin.MemberAsync(email);
+        var other = await leftAdmin.MemberAsync(left.AdminEmail);
+        foreach (var (from, to, name) in new[]
+        {
+            (member, other, "First"), (other, member, "Second"), (other, other, "Third"),
+        })
+        {
+            await left.ExecuteAsync(
+                Insert, left.Id, left.FacilityId, await CreateWorkAsync(member), from, to, name);
+        }
+
+        var browser = await OpenAsync(left, email);
+        var request = await AskAsync(browser);
+        await SendAsync(browser, Leave, Proof);
+
+        var approved = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        const string Count = "SELECT count(*) FROM org.shift_handovers WHERE ";
+        Assert.Equal(
+            1L, await left.ExecuteAsync($"{Count} from_membership_id = $1 AND reason LIKE '#%' AND note LIKE '#%'", member));
+        Assert.Equal(
+            1L, await left.ExecuteAsync($"{Count} to_membership_id = $1 AND reason LIKE '#%' AND note IS NULL", member));
+        Assert.Equal(1L, await left.ExecuteAsync(
+            $"{Count} from_membership_id = $1 AND to_membership_id = $1 AND reason = 'Went home ill.' "
+            + "AND note = 'Felt dizzy.'", other));
     }
 
     [Fact]

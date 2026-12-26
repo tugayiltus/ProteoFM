@@ -1736,5 +1736,7 @@ internal static class RowLevelSecurity
             booking_id, arrived_at, finished_at, note, closed_at, closed_by, closing, close_reason, version)
             ON org.visits TO proteofm_api;
         GRANT SELECT, INSERT, DELETE ON org.visit_positions TO proteofm_api;
+        -- Only the clearing of personal data changes a handover.
+        GRANT UPDATE (reason, note) ON org.shift_handovers TO proteofm_api;
         """;
 }

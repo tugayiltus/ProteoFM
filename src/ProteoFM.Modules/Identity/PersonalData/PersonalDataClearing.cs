@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Phones;
@@ -14,7 +15,8 @@ namespace ProteoFM.Modules.Identity.PersonalData;
 /// organizations stay. From then on the organization sees a neutral name instead of the person.
 /// </summary>
 public sealed class PersonalDataClearing(
-    ProteoDbContext context, EventRecorder events, PhoneCodes phoneCodes, TimeProvider clock)
+    ProteoDbContext context, EventRecorder events, PhoneCodes phoneCodes, VisitCloser visitCloser,
+    TimeProvider clock)
 {
     private const int NeutralDigits = 8;
 
@@ -41,7 +43,7 @@ public sealed class PersonalDataClearing(
             return;
         }
 
-        await ClearCopiesAsync(member, cancellationToken);
+        await ClearCopiesAsync(member, actorId, cancellationToken);
         var now = clock.GetUtcNow();
         member.PersonalDataClearedAt = now;
         member.Version++;
@@ -62,7 +64,7 @@ public sealed class PersonalDataClearing(
     /// <summary>The same name as in the view of the members, for the copies that stand in other tables.</summary>
     internal static string NeutralName(Guid id) => $"#{id.ToString()[^NeutralDigits..]}";
 
-    private async Task ClearCopiesAsync(Membership member, CancellationToken cancellationToken)
+    private async Task ClearCopiesAsync(Membership member, Guid actorId, CancellationToken cancellationToken)
     {
         var neutral = NeutralName(member.Id);
         var (email, phone) = await context.MemberProfiles.Where(row => row.UserId == member.UserId)
@@ -113,6 +115,7 @@ public sealed class PersonalDataClearing(
         await context.Absences.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
         await context.WorkforceProfiles.Where(row => row.MembershipId == member.Id)
             .ExecuteDeleteAsync(cancellationToken);
+        await visitCloser.CloseClearedAsync(member.Id, actorId, cancellationToken);
         await ClearFieldServiceAsync(member, phones, neutral, cancellationToken);
         foreach (var own in await context.PersonalDataRequests
             .Where(row => row.UserId == member.UserId && row.Details != null).ToListAsync(cancellationToken))
@@ -147,6 +150,11 @@ public sealed class PersonalDataClearing(
             row => row.SetProperty(item => item.CloseReason, neutral), cancellationToken);
         await visits.Where(row => row.Note != null).ExecuteUpdateAsync(
             row => row.SetProperty(item => item.Note, neutral), cancellationToken);
+        await context.ShiftHandovers.Where(row => row.FromMembershipId == member.Id || row.ToMembershipId == member.Id)
+            .ExecuteUpdateAsync(
+                row => row.SetProperty(item => item.Reason, neutral)
+                    .SetProperty(item => item.Note, item => item.Note == null ? null : neutral),
+                cancellationToken);
     }
 
     /// <summary>
