@@ -89,6 +89,7 @@ public sealed class FileService(
         await access.ExecuteAsync(active, Permission.CreateRequests, async (_, token) =>
         {
             await context.FindForPhotoAsync(active.UserId, requestId, token);
+            CheckType(upload, FilePurpose.Request);
             await RequireRoomForPhotoAsync(requestId, key, token);
             return true;
         }, cancellationToken);
@@ -133,6 +134,7 @@ public sealed class FileService(
         await access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             await FindForFileAsync(active, grants, workOrderId, token);
+            CheckType(upload, FilePurpose.Work);
             await RequireRoomForWorkFileAsync(workOrderId, key, token);
             return true;
         }, cancellationToken);
@@ -278,6 +280,16 @@ public sealed class FileService(
         }
     }
 
+    /// <summary>A file of a wrong type is refused for that, also when there is no room for another one.</summary>
+    private static string CheckType(Upload upload, FilePurpose purpose)
+    {
+        var contentType = upload.ContentType ?? string.Empty;
+        return Endings.ContainsKey(contentType)
+            && (contentType != Pdf || purpose is FilePurpose.Asset or FilePurpose.Work)
+            ? contentType
+            : throw WrongType();
+    }
+
     private static string CheckName(string? name, string contentType)
     {
         var errors = new Dictionary<string, string[]>();
@@ -320,12 +332,7 @@ public sealed class FileService(
         ActiveSession active, FilePurpose purpose, Guid? ownerId, Upload upload,
         Func<StoredFile, CancellationToken, Task<FileItem>> save, CancellationToken cancellationToken)
     {
-        var contentType = upload.ContentType ?? string.Empty;
-        if (!Endings.ContainsKey(contentType) || (purpose is not (FilePurpose.Asset or FilePurpose.Work) && contentType == Pdf))
-        {
-            throw WrongType();
-        }
-
+        var contentType = CheckType(upload, purpose);
         var name = CheckName(upload.Name, contentType);
         var content = await ReadAsync(upload.Content, cancellationToken);
         byte[]? thumbnail = null;
