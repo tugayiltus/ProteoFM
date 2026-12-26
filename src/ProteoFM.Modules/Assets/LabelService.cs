@@ -18,7 +18,8 @@ public sealed record LabelTarget(Guid AssetId);
 /// <param name="Kind">What the code belongs to.</param>
 /// <param name="Id">The asset or the location.</param>
 /// <param name="IsActive">An inactive location still opens because of its history, but nothing new is recorded there.</param>
-public sealed record LabelDestination(LabelKind Kind, Guid Id, bool IsActive);
+/// <param name="FacilityId">The site that it belongs to. Rights can differ between sites, so the client decides with it.</param>
+public sealed record LabelDestination(LabelKind Kind, Guid Id, bool IsActive, Guid FacilityId);
 
 /// <summary>Creates, revokes and reads the labels of assets and locations.</summary>
 public sealed class LabelService(
@@ -133,13 +134,13 @@ public sealed class LabelService(
             var wanted = LabelCode.Read(code);
             if (await FindAssetAsync(scope, wanted, token) is { } asset)
             {
-                return new LabelDestination(LabelKind.Asset, asset.Id, asset.IsActive);
+                return new LabelDestination(LabelKind.Asset, asset.Id, asset.IsActive, asset.FacilityId);
             }
 
             var label = await context.LocationLabels.AsNoTracking()
                 .SingleOrDefaultAsync(row => row.Code == wanted && row.RevokedAt == null, token) ?? throw NotFound();
             var location = await locations.FindAsync(scope, label.LocationId ?? label.FacilityId, token);
-            return new LabelDestination(LabelKind.Location, location.Id, location.IsActive);
+            return new LabelDestination(LabelKind.Location, location.Id, location.IsActive, location.FacilityId);
         }, cancellationToken);
     }
 

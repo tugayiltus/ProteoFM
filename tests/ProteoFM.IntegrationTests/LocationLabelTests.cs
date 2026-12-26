@@ -252,6 +252,51 @@ public sealed class LocationLabelTests(DatabaseFixture database) : WorkOrderTest
     }
 
     [Fact]
+    public async Task ACodeNamesItsSiteToAPersonWithDifferentRightsInTwoSites()
+    {
+        var west = await Admin.AddFacilityAsync("WEST");
+        var category = (await Admin.PostAsync("asset-categories", new { code = "PUMP", name = "Pumps" })).Id;
+        var mixed = (await SignInAsync("mixed", Role.Technician)).Member;
+        await SignInAsync("guest", Role.Requester);
+        var granted = await Admin.PutAsync($"members/{mixed}/roles", new
+        {
+            version = 1,
+            grants = new[]
+            {
+                new { role = "Technician", facilityId = Organization.FacilityId },
+                new { role = "Requester", facilityId = west },
+            },
+        });
+        Assert.True(granted.Status is HttpStatusCode.OK or HttpStatusCode.NoContent);
+
+        // New rights end the session, so the person signs in after they were given.
+        using var browser = await Api.SignInAsync(Organization, EmailOf("mixed"));
+        using var guest = await Api.SignInAsync(Organization, EmailOf("guest"));
+        foreach (var site in new[] { Organization.FacilityId, west })
+        {
+            var asset = (await Admin.PostAsync("assets", new
+            {
+                code = site == west ? "P-2" : "P-1",
+                name = "Pump",
+                categoryId = category,
+                facilityId = site,
+                criticality = "Low",
+            })).Id;
+            var ofAsset = CodeOf(await Admin.PostAsync($"assets/{asset}/labels", new { }));
+            var ofSite = await LabelAsync(site);
+            foreach (var code in new[] { ofAsset, ofSite })
+            {
+                Assert.Equal(site, (await ResolveAsync(browser, code)).Body.GetProperty("facilityId").GetGuid());
+
+                // A person without any right there learns nothing, also not the id of the site.
+                var other = await ResolveAsync(guest, code);
+                Assert.Equal(site == west ? HttpStatusCode.NotFound : HttpStatusCode.OK, other.Status);
+                Assert.Equal(site != west, other.Body.TryGetProperty("facilityId", out _));
+            }
+        }
+    }
+
+    [Fact]
     public async Task LabelsAtTheSameTimeLeaveOneValid()
     {
         var labels = await Task.WhenAll(Enumerable.Range(0, 4)
