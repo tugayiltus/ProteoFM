@@ -21,7 +21,7 @@ import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName, useOrgId } from '../assets/assets';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
-import { detailOf, measuredValue } from '../fieldRules/fieldRules';
+import { detailOf, measuredValue, type MeasuredUnit } from '../fieldRules/fieldRules';
 import { inspectionAddress } from '../inspections/inspections';
 import { STATUS_COLORS, workOrderAddress } from '../workOrders/workOrders';
 import { AssignFindingDialog } from './AssignFindingDialog';
@@ -81,10 +81,14 @@ function RelatedWork({ work: { number, status, teamName, details } }: { work: Fi
 }
 
 /** The value that opened the finding and the last one after it. A value within the limits closes nothing. */
-function Measurement({ measurement, timeZone }: { measurement: NonNullable<FindingDetails['measurement']>; timeZone: string }) {
+function Measurement({ measurement, unit, timeZone }: {
+  measurement: NonNullable<FindingDetails['measurement']>;
+  unit: MeasuredUnit;
+  timeZone: string;
+}) {
   const { t, i18n } = useTranslation();
   const { dateTimeIn } = useDates();
-  const { quantity, unit, least, most, value, measuredAt, latest } = measurement;
+  const { quantity, least, most, value, measuredAt, latest } = measurement;
   const write = (one: number, at: string) => `${measuredValue(t, i18n.language, one, unit)}, ${dateTimeIn(timeZone, at)}`;
   return (
     <VStack gap={1}>
@@ -128,9 +132,9 @@ function Details({ finding: { item, description, createdByName, canSeeInspection
               : assetEntry(t, asset).label}
           </MetadataListItem>
         )}
-        {measurement && (
+        {measurement?.unit && (
           <MetadataListItem label={t('findings.outsideLimit')}>
-            <Measurement measurement={measurement} timeZone={timeZone} />
+            <Measurement measurement={measurement} unit={measurement.unit} timeZone={timeZone} />
           </MetadataListItem>
         )}
         {work && (

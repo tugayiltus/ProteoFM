@@ -4,22 +4,13 @@ import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
-import type { MeasuredQuantity, MeasuredUnit } from '../fieldRules/fieldRules';
 import { useRefreshWorkOrders } from '../workOrders/workOrders';
 
 type Schemas = components['schemas'];
 
 export type FindingItem = Schemas['FindingItem'];
 export type FindingWork = Schemas['FindingWork'];
-/** The measurement outside its limits that a finding comes from. The generated types take its place with the next contract. */
-interface FindingMeasurement extends Pick<Schemas['FieldConditionItem'], 'least' | 'most'> {
-  quantity: MeasuredQuantity;
-  unit: MeasuredUnit;
-  value: number;
-  measuredAt: string;
-  latest: { value: number; measuredAt: string; isOutside: boolean } | null;
-}
-export type FindingDetails = Schemas['FindingDetails'] & { measurement?: FindingMeasurement | null };
+export type FindingDetails = Schemas['FindingDetails'];
 export type FindingHistoryItem = Schemas['FindingHistoryItem'];
 export type FindingSeverity = Schemas['FindingSeverity'];
 export type FindingState = Schemas['FindingState'];
