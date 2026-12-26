@@ -413,6 +413,13 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "proteofm.images": {
+        "type": "Project",
+        "dependencies": {
+          "SkiaSharp": "[4.159.0, )",
+          "SkiaSharp.NativeAssets.Linux.NoDependencies": "[4.159.0, )"
+        }
+      },
       "proteofm.modules": {
         "type": "Project",
         "dependencies": {

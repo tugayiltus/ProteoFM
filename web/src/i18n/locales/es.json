@@ -781,6 +781,7 @@
     "file_scan_waiting": "Este archivo todavía se está comprobando. Inténtelo de nuevo en breve.",
     "file_too_large": "Este archivo es demasiado grande. El máximo es de 20 MB.",
     "file_type": "Este archivo no se puede usar. Elija una imagen JPEG, PNG o WebP o un documento PDF.",
+    "images_unavailable": "Las imágenes no se pueden preparar en este momento. Inténtelo más tarde.",
     "storage_unavailable": "Los archivos no están disponibles en este momento. Inténtelo más tarde.",
     "label_revoked": "Esta etiqueta ya no es válida. Pida una nueva.",
     "comment_too_many_mentions": "Mencione a 20 personas como máximo.",

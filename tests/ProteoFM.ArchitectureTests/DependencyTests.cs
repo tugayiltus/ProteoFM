@@ -6,6 +6,7 @@ public sealed class DependencyTests
 {
     [Theory]
     [InlineData("ProteoFM.Modules", "")]
+    [InlineData("ProteoFM.Images", "")]
     [InlineData("ProteoFM.Api", "ProteoFM.Modules")]
     [InlineData("ProteoFM.Worker", "ProteoFM.Modules")]
     [InlineData("ProteoFM.Migrator", "ProteoFM.Modules")]

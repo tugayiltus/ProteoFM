@@ -526,6 +526,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(205)")
                         .HasColumnName("name");
 
+                    b.Property<long?>("PreviewSize")
+                        .HasColumnType("bigint")
+                        .HasColumnName("preview_size");
+
                     b.Property<string>("Purpose")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -583,6 +587,8 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("files", "org", t =>
                         {
                             t.HasCheckConstraint("ck_files_owner", "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_files_preview", "preview_size IS NULL OR (preview_size > 0 AND content_type <> 'application/pdf')");
 
                             t.HasCheckConstraint("ck_files_scan", "(scan_state IN ('Clean', 'Uncheckable')) = (action_due_at IS NULL)");
                         });
