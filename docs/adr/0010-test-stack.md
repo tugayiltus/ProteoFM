@@ -40,3 +40,12 @@ Implemented in `ec8e017` and later commits.
 ## Verification
 
 - The complete run passes locally. The workflow has not run on GitHub yet, because nothing is published.
+
+## Amendment 2026-12-26
+
+On GitHub each part of `tools/verify.sh` runs on its own machine. The integration tests alone took 46 minutes there, so four
+machines share them as `integration-1` to `integration-4`. `tools/test-parts.mjs` reads the classes from the built assembly and
+gives each class to the part with the fewest tests of the same collection. No list is kept by hand. The part `code` fails when a
+class is not in exactly one part, when a part is empty, or when the workflow starts other parts. Each part also fails when it
+runs fewer tests than the assembly holds for it. Every machine has its own database, and how the tests share it stays the same.
+Without a part, `tools/verify.sh` still runs everything on one machine.

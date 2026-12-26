@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Usage: tools/test.sh unit|names|integration|ldap|web|browser|only <TestClass>...
+# Usage: tools/test.sh unit|names|parts|integration [<part>]|ldap|web|browser|only <TestClass>...
+# `integration` runs every class. With a number it runs one of the parts that tools/test-parts.mjs makes, on Linux only.
 # SKIP_BUILD=1 tests the output of an earlier build. tools/verify.sh uses it to build only once.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -54,10 +55,24 @@ case "${1:-}" in
   names)
     node --test tools/naming-scan.test.mjs
     ;;
+  parts)
+    build
+    node --test tools/test-parts.test.mjs
+    node tools/test-parts.mjs check
+    ;;
   integration)
     use_docker
     build
-    if [[ "$(uname)" == Linux ]]; then
+    if [[ -n "${2:-}" ]]; then
+      if [[ "$(uname)" != Linux ]]; then
+        echo "A part runs on Linux only. Use tools/test.sh integration." >&2
+        exit 2
+      fi
+      list="$(node tools/test-parts.mjs arguments "$2")"
+      arguments=()
+      while IFS= read -r argument; do arguments+=("$argument"); done <<<"$list"
+      run_project ProteoFM.IntegrationTests "${arguments[@]}"
+    elif [[ "$(uname)" == Linux ]]; then
       run_project ProteoFM.IntegrationTests
     else
       run_project ProteoFM.IntegrationTests --filter-not-trait Category=Ldap &
@@ -89,7 +104,7 @@ case "${1:-}" in
     run_ldap_in_container "${@:2}"
     ;;
   *)
-    echo "Usage: tools/test.sh unit|names|integration|ldap|web|browser|only <TestClass>..." >&2
+    echo "Usage: tools/test.sh unit|names|parts|integration [<part>]|ldap|web|browser|only <TestClass>..." >&2
     exit 2
     ;;
 esac
