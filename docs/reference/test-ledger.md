@@ -84,6 +84,13 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | C1-T: the database refuses a relation to another organization or a wrong site | `CrossingRelationTests`, `IsolationCatalogTests` | Written |
 | C1-T: work orders, requests, service levels and escalations of another organization cannot be read, changed or named | `CrossingRequestTests` | Written |
 | C1-T: the migration for integrity can be taken back and run again | `UpgradeTests` | Written |
+
+## WB8, account and personal data requests
+
+The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
 | WB8-T, A34-T: a person who leaves one organization keeps the membership in another | `PersonalDataTests.LeavingOneOrganizationKeepsTheMembershipInTheOther` | Written |
 | WB8-T: an administrator without the right cannot read a request of another organization | `PersonalDataTests.AnAdministratorCannotReachTheRequestOfAnotherOrganization` | Written |
 | WB8-T: creating a request deletes no data | `PersonalDataTests.CreatingARequestDeletesNothing` | Written |
