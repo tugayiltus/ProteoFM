@@ -431,7 +431,10 @@ connection shows.
   reader hears each step. A field gets into another section through its own form.
 - **Faults:** they come from the check of the server at the last save. They stand at their field and in a list that leads there.
 - **Conflict:** when somebody else has saved the draft, the page shows what is different. Nothing is overwritten before the
-  person decides, and nothing typed is lost.
+  person decides, and nothing typed is lost. A new title of the procedure alone is no conflict.
+- **Unsaved work:** it is kept in the session storage of the tab, for the same person and organization only. After the end of a
+  session the editor offers it again. A save, discarding it, leaving without saving and every deliberate exit remove it.
+- **Removing:** the page asks first when a section has fields, or when a condition asks for the field or option.
 - **Not offered:** the picture as a field, because it cannot be published yet.
 - **Tests:** `procedureEditor.test.tsx`, `procedureDraft.test.ts`, `procedures.spec.ts`.
 
