@@ -309,11 +309,29 @@ internal static class IsolationSeed
             INSERT INTO org.inspection_rounds (tenant_id, id, program_id, facility_id, period_on, starts_at, due_at,
                 created_at)
             SELECT $1, gen_random_uuid(), id, {{Site}}, '2099-01-01', '2099-01-01Z', '2099-01-02Z', now() FROM program
-            RETURNING id)
-        INSERT INTO org.inspection_round_checkpoints (tenant_id, id, round_id, position, facility_id, location_id,
-            procedure_version_id, assignee_id)
-        SELECT $1, gen_random_uuid(), round.id, 1, {{Site}}, place.id, version.id, {{Member}}
-        FROM round, place, org.procedure_versions version WHERE version.tenant_id = $1
+            RETURNING id),
+        stop AS (
+            INSERT INTO org.inspection_round_checkpoints (tenant_id, id, round_id, position, facility_id, location_id,
+                procedure_version_id, assignee_id)
+            SELECT $1, gen_random_uuid(), round.id, 1, {{Site}}, place.id, version.id, {{Member}}
+            FROM round, place, org.procedure_versions version WHERE version.tenant_id = $1 RETURNING id),
+        cleaning AS (
+            INSERT INTO org.cleaning_programs (tenant_id, program_id, facility_id, zone_id, shift, products, equipment)
+            SELECT $1, program.id, {{Site}}, place.id, 'S', '{}', '{}' FROM program, place),
+        cleaned AS (
+            INSERT INTO org.cleaning_rounds (tenant_id, round_id, facility_id, zone_id, shift, products, equipment, notice_at)
+            SELECT $1, round.id, {{Site}}, place.id, 'S', '{}', '{}', '2099-01-02Z' FROM round, place),
+        confirmed AS (
+            INSERT INTO org.cleaning_confirmations (tenant_id, checkpoint_id, facility_id, confirmed_by, confirmed_at)
+            SELECT $1, id, {{Site}}, {{Person}}, now() FROM stop),
+        checked AS (
+            INSERT INTO org.cleaning_checks (tenant_id, round_id, facility_id, verdict, checked_by, checked_at)
+            SELECT $1, id, {{Site}}, 'Accepted', {{Person}}, now() FROM round)
+        INSERT INTO org.cleaning_follow_ups (tenant_id, id, facility_id, program_id, location_id, work_order_id, reports,
+            opened_at, reported_at)
+        SELECT $1, gen_random_uuid(), {{Site}}, program.id, place.id,
+            (SELECT id FROM org.work_orders WHERE tenant_id = $1 ORDER BY id LIMIT 1), 1, now(), now()
+        FROM program, place
         """,
         $$"""
         WITH finding AS (
