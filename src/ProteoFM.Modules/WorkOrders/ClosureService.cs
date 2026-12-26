@@ -41,7 +41,8 @@ public sealed class ClosureService(
         var reason = ReasonOf(request);
         return ReviewAsync(active, id, request.Version, WorkOrderAction.Return, key, location, (row, token) =>
         {
-            row.Status = WorkOrderStatus.InProgress;
+            // Nobody has the work when its person lost the access to a sensitive category while it waited.
+            row.Status = row.AssigneeId is null ? WorkOrderStatus.Open : WorkOrderStatus.InProgress;
             row.ReviewNote = reason;
             row.RoundStartedAt = clock.GetUtcNow();
             events.Audit("work_order.returned", WorkOrder.Subject, id, active.UserId);

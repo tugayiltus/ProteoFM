@@ -42,6 +42,19 @@ public sealed class WorkTimer(ProteoDbContext context, TimeProvider clock) : IMe
         running.ForEach(Stop);
     }
 
+    /// <summary>Stops the timers on this sensitive work of everybody who is in none of the teams that handle it.</summary>
+    internal async Task StopForeignAsync(IQueryable<WorkOrder> sensitive, CancellationToken cancellationToken)
+    {
+        var running = await context.TimeEntries
+            .Where(entry => entry.EndedAt == null && sensitive.Any(work => work.Id == entry.WorkOrderId
+                && !context.RequestCategoryTeams.Any(link =>
+                    link.CategoryId == work.CategoryId && link.FacilityId == work.FacilityId
+                    && context.TeamMembers.Any(member => member.TeamId == link.TeamId && context.Memberships.Any(
+                        person => person.Id == member.MembershipId && person.UserId == entry.UserId)))))
+            .ToListAsync(cancellationToken);
+        running.ForEach(Stop);
+    }
+
     private void Stop(TimeEntry entry)
     {
         entry.EndedAt = clock.GetUtcNow();

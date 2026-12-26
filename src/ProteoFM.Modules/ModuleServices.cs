@@ -225,7 +225,7 @@ public static class ModuleServices
             .AddScoped<ActivityService>()
             .AddScoped<WorkOrderReportService>()
             .AddScoped<ReportExportService>()
-            .AddScoped<WorkTimer>()
+            .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
             .AddScoped<ExecutionService>()
             .AddScoped<RecurrenceService>()

@@ -33,7 +33,8 @@ public sealed record CategoryPlacement(
 
 /// <summary>Puts the categories in order for the catalog, and names who handles the sensitive ones.</summary>
 public sealed class CategoryTreeService(
-    ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events)
+    ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
+    SensitiveHandover handover)
 {
     /// <summary>Levels of the tree, the top one included.</summary>
     public const int Deepest = 5;
@@ -58,6 +59,11 @@ public sealed class CategoryTreeService(
 
             // Two categories that go below each other at the same moment would make a circle.
             await access.LockAsync(active, Permission.ManageCategories, token);
+            if (change.IsSensitive)
+            {
+                await handover.HoldAsync([id], facilityId: null, token);
+            }
+
             var category = await FindAsync(id, token);
             if (category.Version != change.Version)
             {
@@ -76,7 +82,8 @@ public sealed class CategoryTreeService(
             }
 
             await RequireParentAsync(id, change.ParentId, token);
-            await SetTeamsAsync(category, change.TeamIds.ToHashSet(), token);
+            var handlersChange = await SetTeamsAsync(category, change.TeamIds.ToHashSet(), token);
+            handlersChange |= change.IsSensitive != category.IsSensitive;
             category.ParentId = change.ParentId;
             category.Position = change.Position;
             category.Description = CatalogChecks.Clean(change.Description);
@@ -86,6 +93,12 @@ public sealed class CategoryTreeService(
             events.Audit(
                 "request_category.placed", Subject, id, active.UserId,
                 new { change.ParentId, change.IsSensitive, change.TeamIds });
+            if (handlersChange)
+            {
+                await context.SaveOrRejectAsync("version.conflict", token);
+                await handover.SettleAsync(active.UserId, [id], facilityId: null, token);
+            }
+
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
             return await DescribeAsync(category, token);
@@ -156,7 +169,9 @@ public sealed class CategoryTreeService(
 
     private static RejectedException WrongParent() => new(RejectionKind.Conflict, "request_category.wrong_parent");
 
-    private async Task SetTeamsAsync(RequestCategory category, HashSet<Guid> wanted, CancellationToken cancellationToken)
+    /// <returns>True when the teams are not the same as before.</returns>
+    private async Task<bool> SetTeamsAsync(
+        RequestCategory category, HashSet<Guid> wanted, CancellationToken cancellationToken)
     {
         var present = await context.RequestCategoryTeams.Where(row => row.CategoryId == category.Id)
             .ToListAsync(cancellationToken);
@@ -168,7 +183,8 @@ public sealed class CategoryTreeService(
             throw FieldChecks.NotSupported("teamIds");
         }
 
-        context.RemoveRange(present.Where(row => !wanted.Contains(row.TeamId)));
+        var removed = present.Where(row => !wanted.Contains(row.TeamId)).ToList();
+        context.RemoveRange(removed);
         context.AddRange(teams.Select(team => new RequestCategoryTeam
         {
             TenantId = category.TenantId,
@@ -176,6 +192,7 @@ public sealed class CategoryTreeService(
             FacilityId = team.FacilityId,
             TeamId = team.Id,
         }));
+        return added.Count > 0 || removed.Count > 0;
     }
 
     private async Task<RequestCategory> FindAsync(Guid id, CancellationToken cancellationToken) =>
