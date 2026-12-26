@@ -9,6 +9,7 @@ import { isAllowedIn } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import type { WorkOrderDetails } from '../workOrders/workOrders';
 import { FindingTable } from './FindingTable';
@@ -23,6 +24,7 @@ export function WorkFindings({ workOrder }: { workOrder: WorkOrderDetails }) {
   const [isReporting, setIsReporting] = useState(false);
   const { data, error } = useFindingsOfWork(workOrder.id, page);
   const canReport = workOrder.canWork || isAllowedIn(account, 'ManageWorkOrders', workOrder.facilityId);
+  useFocusAfter(isReporting);
   return (
     <SettingsGroup title={t('findings.title')}>
       <ProblemBanner error={error} />

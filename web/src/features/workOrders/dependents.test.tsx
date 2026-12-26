@@ -43,6 +43,7 @@ async function openDialog(user: UserEvent, name: string) {
   return within(await screen.findByRole('dialog', { name }));
 }
 const expectClosed = () => waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+const expectTitleFocused = () => waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
 
 test('a technician opens work for another team with a diagnosis and a reason', async () => {
   const api = server({ [`GET ${ONE}/dependents/teams`]: () => items([{ id: NIGHT.id, name: NIGHT.name }]), [ADD]: () => LINKS });
@@ -80,6 +81,27 @@ test('a planner chooses a person, and work that is not required does not hold th
   expect(api.sent(ADD)).toEqual([expect.objectContaining({
     isRequired: false, assignment: { assigneeId: CAN.id, teamId: null, departmentId: null },
   })]);
+});
+
+test('when the work takes no more work of others, the focus goes to the title', async () => {
+  let isOpen = true;
+  const api = server({
+    'GET /me': PLANNER, [`GET ${ONE}/dependents`]: () => ({ ...LINKS, canAdd: isOpen, canLink: isOpen }),
+    [`GET ${ORG}/work-orders`]: () => items([JOB, PUMP_CHECK].map(workItem)),
+    [LINK]: () => {
+      isOpen = false;
+      return LINKS;
+    },
+  });
+  const { user } = await openApp(PAGE, api);
+  const dialog = await openDialog(user, 'Link existing work');
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Work/ }), `${PUMP_CHECK.number} ${PUMP_CHECK.title}`);
+  await user.type(dialog.getByRole('textbox', { name: /^Diagnosis/ }), 'The shaft is bent.');
+  await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The motor cannot turn.');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectClosed();
+  expect(screen.queryByRole('button', { name: 'Link existing work' })).not.toBeInTheDocument();
+  await expectTitleFocused();
 });
 
 test('the page shows the state, the team, the due time and the reason of the other work, and the work above', async () => {
@@ -125,4 +147,22 @@ test('whoever does the work reports a finding, and the page lists what was found
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await expectClosed();
   expect(api.sent(report)).toEqual([{ workOrderId: JOB.id, title: 'The guard is loose', description: null, severity: 'Medium' }]);
+});
+
+test('when the person has no more part in the work after a report, the focus goes to the title', async () => {
+  let isMine = true;
+  const api = server({
+    [`GET ${ONE}`]: () => ({ ...JOB, canWork: isMine }),
+    [`POST ${FINDINGS}`]: () => {
+      isMine = false;
+      return LEAKING;
+    },
+  });
+  const { user } = await openApp(PAGE, api);
+  const dialog = await openDialog(user, 'Report a finding');
+  await user.type(dialog.getByRole('textbox', { name: /^What is wrong/ }), 'The guard is loose');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectClosed();
+  expect(screen.queryByRole('button', { name: 'Report a finding' })).not.toBeInTheDocument();
+  await expectTitleFocused();
 });

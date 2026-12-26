@@ -13,6 +13,7 @@ import type { components } from '../../api/schema';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useOrgId } from '../assets/assets';
 import { AddDependentDialog } from './AddDependentDialog';
 import { LinkDependentDialog } from './LinkDependentDialog';
@@ -54,6 +55,7 @@ export function DependentWork({ workOrder }: { workOrder: WorkOrderDetails }) {
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders/{id}/dependents', { params: { path: { orgId, id } } })),
   });
   const close = () => setOpen(null);
+  useFocusAfter(open !== null);
   return (
     <SettingsGroup title={t('dependents.title')} help={t('dependents.help')}>
       <ProblemBanner error={error} />

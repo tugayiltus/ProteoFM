@@ -52,14 +52,23 @@ test('a record with content that the person may not see gives the reason instead
 test('a record that is still being made cannot be loaded, and one that failed is asked for again', async () => {
   const waiting = { ...SECOND_RECORD, storedAt: null, size: null };
   const retry = `POST ${DOCUMENTS}/${SECOND_RECORD.id}/retry`;
-  const api = server([{ ...waiting, canRetry: true }, FIRST_RECORD], { [retry]: () => new Response(null, { status: 202 }) });
+  let isAsked = false;
+  const api = server([], {
+    [`GET ${DOCUMENTS}`]: () => items([{ ...waiting, canRetry: !isAsked }, FIRST_RECORD]),
+    [retry]: () => {
+      isAsked = true;
+      return new Response(null, { status: 202 });
+    },
+  });
   const { user } = await openApp(PAGE, api);
-  await user.click(await screen.findByRole('button', { name: 'Make version 2 again' }));
-  await waitFor(() => expect(api.calls.filter(({ route }) => route === retry)).toHaveLength(1));
+  const again = await screen.findByRole('button', { name: 'Make version 2 again' });
+  expect(screen.getByRole('button', { name: 'Download version 1' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Download version 2' })).not.toBeInTheDocument();
-  api.on({ [`GET ${DOCUMENTS}`]: () => items([waiting]) });
-  await user.click(screen.getByRole('button', { name: 'Make version 2 again' }));
+  await user.click(again);
   expect(await screen.findByText('The record is being made. This can take a few minutes.')).toBeInTheDocument();
+  expect(api.calls.filter(({ route }) => route === retry)).toHaveLength(1);
+  // The button is gone, so the focus goes to the title of the page.
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
 });
 
 test('without a record the page says nothing about one', async () => {
