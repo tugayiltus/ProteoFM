@@ -14,7 +14,7 @@ public sealed class WorkforceTests(DatabaseFixture database) : ScheduleTestBase(
     public async Task AShiftKeepsItsTermsAndItsPeople()
     {
         var id = await AddDayShiftAsync(Member);
-        var shift = Assert.Single((await Planner.ReadAsync("shifts")).EnumerateArray());
+        var shift = Assert.Single(ItemsOf(await Planner.ReadAsync("shifts")));
         Assert.Equal(Member, Assert.Single(shift.GetProperty("members").EnumerateArray()).GetProperty("id").GetGuid());
         var version = shift.GetProperty("version").GetInt32();
         var change = new
@@ -31,7 +31,7 @@ public sealed class WorkforceTests(DatabaseFixture database) : ScheduleTestBase(
 
         Assert.True(saved.Status == HttpStatusCode.OK, $"{saved.Status} {saved.Body}");
         Assert.Equal(OldVersion, (await Planner.PutAsync($"shifts/{id}", change)).Refusal);
-        shift = Assert.Single((await Planner.ReadAsync("shifts")).EnumerateArray());
+        shift = Assert.Single(ItemsOf(await Planner.ReadAsync("shifts")));
         Assert.Equal("Early", TextOf(shift, "name"));
         Assert.Equal([1], shift.GetProperty("weekdays").EnumerateArray().Select(day => day.GetInt32()));
     }
