@@ -438,16 +438,30 @@ connection shows.
 - **Unsaved work:** it is kept in the session storage of the tab, for the same person and organization only. After the end of a
   session the editor offers it again. A save, discarding it, leaving without saving and every deliberate exit remove it.
 - **Removing:** the page asks first when a section has fields, or when a condition asks for the field or option.
-- **Not offered:** the picture as a field, because it cannot be published yet.
-- **Tests:** `procedureEditor.test.tsx`, `procedureDraft.test.ts`, `procedures.spec.ts`.
+- **Focus:** after the last condition is removed the focus stays at that part of the form, or goes to the heading of the field when
+  the part goes away.
+- **Full storage:** when the browser cannot keep unsaved work in the tab, the page says so until it can, or until the draft is saved.
+- **Files of the procedure:** pictures, PDF documents and MP4 videos, at most 20 MB each and 100 per procedure. Both limits
+  stand at the upload. A file shows the state of its check, and which fields of the draft use it. Deleting asks first. A file that
+  the draft in the editor uses is not offered for it, and the server refuses one that the saved draft or a version uses.
+- **Contents of a step:** a note, a web address, a document, a video, a responsible role or person, and an asset. The picture is a
+  field of its own that asks nothing, and its label is the text for people who cannot see it. Pictures and other files appear in
+  the order of the fields.
+- **Web address:** it has to start with `https://`. When the person leaves the input, and before saving, it is written in its plain
+  form: `xn--` for international names, percent form for other letters. A text that is no such address stays as typed.
+- **Tests:** `procedureEditor.test.tsx`, `procedureFiles.test.tsx`, `webAddress.test.ts`, `procedureDraft.test.ts`, `procedures.spec.ts`.
 
 ## `/procedures/:id/preview`
 
 - **Who:** the draft with `ManageCategories` for the whole organization, a version (`?version=2`) for everybody who reads it.
 - **Use:** the form in one narrow column, as on a phone. The server evaluates every answer: what is shown, what is required and
   what is wrong. No work, no notification and no file is made.
+- **Contents:** pictures, notes, documents, videos, web addresses, the responsible role or person and the asset stand below their
+  question. A file that is not checked, or that is gone, says so instead. A web address says that it leaves the application.
+- **Video:** it is read only after a press on its button, with the progress and a way to stop. Then the player gets the focus. The
+  video never starts by itself, and it starts without sound. The memory is released when the page is left.
 - **Refused:** a draft with faults. The page leads to the editor.
-- **Tests:** `procedurePreview.test.tsx`, `procedures.spec.ts`.
+- **Tests:** `procedurePreview.test.tsx`, `stepContents.test.tsx`, `procedures.spec.ts`.
 
 ## `/forms`
 
