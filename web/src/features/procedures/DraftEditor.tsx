@@ -63,7 +63,7 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
   const editor = useDraftEditor(procedure.id, draft, restored, name);
   const { definition, saved, change, isUnsaved } = editor;
   const files = useProcedureFiles(procedure.id);
-  useFreshFaults(files.data, saved.faults, editor.readAgain);
+  useFreshFaults(files.data, saved.faults, isUnsaved, editor.readAgain);
   const [place, setPlace] = useState<Place>({ sectionId: null, fieldId: null, add: null, visit: 0 });
   // Counts the questions, so that publishing can be asked for again after a refusal. Zero means that nobody asks.
   const [publishing, setPublishing] = useState(0);
