@@ -92,9 +92,10 @@ check_key_files() { # <folder>
   done < <(printf '%s\n' "$names")
 }
 
-# <read|write>. Runs tools/storage-objects.sh in a container beside the storage, which knows the access key as a secret.
+# <read|write>. Runs tools/storage-objects.sh inside the storage, which has the access key as a secret. Never in a
+# container of its own: Docker writes what such a container prints into a log on the disk, also stored files.
 stored_objects() {
-  compose run --rm --no-deps --no-TTY --entrypoint sh storage -euc "$(< tools/storage-objects.sh)" sh "$1"
+  compose exec -T storage sh -euc "$(< tools/storage-objects.sh)" sh "$1"
 }
 
 # One line for each table. It reads whatever tables there are, so a new one needs no change here.

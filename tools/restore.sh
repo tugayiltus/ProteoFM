@@ -21,11 +21,39 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source tools/recovery-common.sh
 
 umask 077
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+work="$(mktemp -d "${TMPDIR:-/tmp}/proteofm-restore.XXXXXX")" # Only this user can enter it.
+created=0
+finish() {
+  local result=$?
+  trap - EXIT
+  rm -rf "$work"
+  if [[ "$result" != 0 && "$created" == 1 ]]; then
+    # The installation was empty before, so everything in it comes from this run.
+    compose down --volumes --remove-orphans > /dev/null 2>&1 || true
+    echo "The restore failed and was removed. The backup is unchanged." >&2
+  fi
+  exit "$result"
+}
+trap finish EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
-# --- Checks. Up to the line "Restore" nothing is written and nothing starts.
+# --- Checks. Up to the line "Restore of" nothing is written into the new installation and nothing starts.
 [[ -f "$settings" ]] || fail "$settings is missing. Write the settings of the new installation first."
+[[ -d "$source_folder" ]] || fail "$source_folder is no folder."
+# Every check and every later step reads this private copy, which is still encrypted. So nobody can change a file
+# between its check and its use.
+only_files() { [[ -z "$(find "$1" -mindepth 1 ! -type f)" ]] || fail "The backup has links or folders that do not belong there."; }
+only_files "$source_folder/"
+needed="$(du -sk "$source_folder/" | awk '{ print $1 + 1024 }')"
+free="$(df -Pk "$work" | awk 'NR == 2 { print $4 }')"
+[[ "$free" -ge "$needed" ]] \
+  || fail "The private copy of the backup needs $needed KB, but $work has $free KB. Set TMPDIR to a folder with more space."
+mkdir "$work/backup"
+cp -R -P "$source_folder/." "$work/backup/"
+source_folder="$work/backup"
+only_files "$source_folder"
 check_complete "$source_folder"
 
 if [[ -n "$secrets" ]]; then
@@ -43,7 +71,6 @@ fi
 public_key > "$work/public_key"
 signature -verify "$work/public_key" -signature "$source_folder/SHA256SUMS.sig" "$source_folder/SHA256SUMS" \
   > /dev/null 2>&1 || fail "The signature of the backup is wrong. Somebody changed it, or it comes from elsewhere."
-[[ -z "$(find "$source_folder" -mindepth 1 ! -type f)" ]] || fail "The backup has links or folders that do not belong there."
 listed_files "$source_folder" > "$work/present"
 sed 's/^[^ ]* [ *]//' "$source_folder/SHA256SUMS" | LC_ALL=C sort > "$work/listed"
 cmp -s "$work/present" "$work/listed" || fail "The backup lacks files, or has files that its signed list does not name."
@@ -77,20 +104,6 @@ unknown="$(unseal "$source_folder" migrations.txt | LC_ALL=C sort | LC_ALL=C com
 
 echo "Restore of $(manifest "$source_folder" project), state of $(manifest "$source_folder" created_at), into $project"
 created=1
-finish() {
-  local result=$?
-  trap - EXIT
-  rm -rf "$work"
-  if [[ "$result" != 0 && "$created" == 1 ]]; then
-    # The installation was empty before, so everything in it comes from this run.
-    compose down --volumes --remove-orphans > /dev/null 2>&1 || true
-    echo "The restore failed and was removed. The backup is unchanged." >&2
-  fi
-  exit "$result"
-}
-trap finish EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
 
 if [[ -n "$secrets" ]]; then
   mkdir -p "$STATE/certificates"

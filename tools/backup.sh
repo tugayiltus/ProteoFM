@@ -119,8 +119,9 @@ start_worker
 paused_for=$(($(date +%s) - paused_at))
 
 # Key files are only ever added. Copied after the snapshot, they open everything in it.
+# Read inside the running API: Docker would write what a container of its own prints into a log on the disk.
 echo "Key files"
-compose run --rm --no-deps --no-TTY --entrypoint sh api -c 'cd /keys && exec tar -c -f - *.xml' < /dev/null \
+compose exec -T api sh -c 'cd /keys && exec tar -c -f - *.xml' < /dev/null \
   | seal > "$partial/keys.tar.enc"
 check_key_files "$partial"
 
