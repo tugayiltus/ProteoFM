@@ -77,6 +77,23 @@ public sealed class CapacityTests(DatabaseFixture database) : ScheduleTestBase(d
     }
 
     [Fact]
+    public async Task AnAbsenceCoversWholeMinutes()
+    {
+        await AddDayShiftAsync(Member);
+
+        var added = await Planner.PostAsync($"workforce/{Member}/absences", new
+        {
+            startsAt = At(Tomorrow, Noon).AddSeconds(30),
+            endsAt = At(Tomorrow, Noon + 10).AddSeconds(1),
+        });
+
+        var absence = Assert.Single(added.Body.GetProperty("absences").EnumerateArray());
+        Assert.Equal(At(Tomorrow, Noon), absence.GetProperty("startsAt").GetDateTimeOffset());
+        Assert.Equal(At(Tomorrow, Noon + 11), absence.GetProperty("endsAt").GetDateTimeOffset());
+        Assert.Equal((0, Four - Eight - 11), await LoadAsync(Member, Tomorrow));
+    }
+
+    [Fact]
     public async Task TheFiltersNameTheTeamTheDepartmentAndThePerson()
     {
         var second = await SignInAsync("second", Role.Technician);
@@ -112,6 +129,52 @@ public sealed class CapacityTests(DatabaseFixture database) : ScheduleTestBase(d
         Assert.Equal([given], (await ReadPoolAsync("&kind=Unscheduled")).Select(WorkOf));
     }
 
+    /// <summary>
+    /// Whoever cannot do the work any more stands on no board, so the time goes back and the work into the pool. A
+    /// booking that has ended stays as it was.
+    /// </summary>
+    [Theory]
+    [InlineData("roles")]
+    [InlineData("deactivate")]
+    [InlineData("leave")]
+    public async Task WorkOfAPersonWhoIsNoLongerATechnicianGoesBackToThePool(string way)
+    {
+        var person = await SignInAsync("second", Role.Technician);
+        await AddDayShiftAsync(person.Member);
+        var (over, open) = (await AddWorkAsync(), await AddWorkAsync());
+        var past = await BookAsync(over, person.Member, At(Tomorrow, Noon));
+        var next = await BookAsync(open, person.Member, At(Tomorrow.AddDays(1), Noon));
+        await GoToAsync(At(Tomorrow, Four));
+
+        await EndTechnicianAsync(way, person.Member, person.Email);
+
+        var waiting = Assert.Single(await ReadPoolAsync("&kind=Unscheduled"));
+        Assert.Equal(open, WorkOf(waiting));
+        Assert.Equal(person.Member, waiting.GetProperty("assigneeId").GetGuid());
+        Assert.Equal(1, await CountAsync("org.bookings", $"id = '{past.Id}' AND released_at IS NULL"));
+        Assert.Equal(1, await CountAsync(
+            "org.bookings", $"id = '{next.Id}' AND released_at IS NOT NULL AND version = {next.Version + 1}"));
+    }
+
+    [Fact]
+    public async Task ARoleThatEndsInOneSiteLeavesTheTimeInTheOther()
+    {
+        var other = await Admin.AddFacilityAsync("B2");
+        await Organization.GrantAsync(Member, other, Role.Technician);
+        await AddDayShiftAsync(Member);
+        await AddShiftAsync(other, "Late", Four, Four + 240, Member);
+        var here = await AddWorkAsync();
+        var there = await AddWorkAsync(facility: other);
+        var ends = await BookAsync(here, Member, At(Tomorrow, Noon));
+        var stays = await BookAsync(there, Member, At(Tomorrow, Four));
+
+        await SetRolesAsync(Member, "Technician", other);
+
+        Assert.Equal(1, await CountAsync("org.bookings", $"id = '{ends.Id}' AND released_at IS NOT NULL"));
+        Assert.Equal(1, await CountAsync("org.bookings", $"id = '{stays.Id}' AND released_at IS NULL"));
+        Assert.Equal([here], (await ReadPoolAsync("&kind=Unscheduled")).Select(WorkOf));
+    }
+
     /// <summary>A person of two sites is busy in both. A planner of one site does not learn what the other work is.</summary>
     [Fact]
     public async Task WorkOfAnotherSiteShowsOnlyThatThePersonIsBusy()
@@ -136,5 +199,35 @@ public sealed class CapacityTests(DatabaseFixture database) : ScheduleTestBase(d
             (HttpStatusCode.Forbidden, "auth.forbidden"),
             (await manager.Client.GetAsync(
                 $"work-schedule/capacity?facilityId={Organization.FacilityId}&from={Text(Tomorrow)}&days=1")).Refusal);
+    }
+
+    private async Task EndTechnicianAsync(string way, Guid member, string email)
+    {
+        switch (way)
+        {
+            case "roles":
+                await SetRolesAsync(member, "Requester", Organization.FacilityId);
+                break;
+            case "deactivate":
+                var closed = await Planner.PostAsync($"members/{member}/deactivate", new { version = 1 });
+                Assert.Equal(HttpStatusCode.OK, closed.Status);
+                break;
+            default:
+                using (var browser = await Api.SignInAsync(Organization, email))
+                using (var left = await browser.PostAsync(
+                    "/api/v1/profile/leave", new { password = TestOrganization.Password }))
+                {
+                    Assert.Equal(HttpStatusCode.NoContent, left.StatusCode);
+                }
+
+                break;
+        }
+    }
+
+    private async Task SetRolesAsync(Guid member, string role, Guid facility)
+    {
+        var saved = await Planner.PutAsync(
+            $"members/{member}/roles", new { version = 1, grants = new[] { new { role, facilityId = facility } } });
+        Assert.Equal(HttpStatusCode.OK, saved.Status);
     }
 }

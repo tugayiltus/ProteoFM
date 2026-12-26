@@ -98,6 +98,38 @@ public sealed class BookingTests(DatabaseFixture database) : ScheduleTestBase(da
         Assert.Equal(second.Member, AssigneeOf(present));
     }
 
+    /// <summary>The first booking for another person is an assignment: that person has not seen the work yet.</summary>
+    [Fact]
+    public async Task AFirstBookingForAnotherPersonStartsLikeAnAssignment()
+    {
+        var second = await SignInAsync("second", Role.Technician);
+        await AddDayShiftAsync(Member, second.Member);
+        var work = await AddWorkAsync(assignee: Member);
+        await ActAsync(Technician, work, "start");
+        Assert.Equal(1, await CountAsync("org.time_entries", "ended_at IS NULL"));
+
+        await BookAsync(work, second.Member, At(Tomorrow, Noon));
+
+        var present = await ReadWorkAsync(work);
+        Assert.Equal("Assigned", TextOf(present, "status"));
+        Assert.Equal(second.Member, AssigneeOf(present));
+        Assert.Equal(0, await CountAsync("org.time_entries", "ended_at IS NULL"));
+        Assert.Equal(1, await CountAsync("org.time_entries"));
+    }
+
+    [Fact]
+    public async Task AFirstBookingForTheSamePersonLeavesTheState()
+    {
+        await AddDayShiftAsync(Member);
+        var work = await AddWorkAsync(assignee: Member);
+        await ActAsync(Technician, work, "start");
+
+        await BookAsync(work, Member, At(Tomorrow, Noon));
+
+        Assert.Equal("InProgress", TextOf(await ReadWorkAsync(work), "status"));
+        Assert.Equal(1, await CountAsync("org.time_entries", "ended_at IS NULL"));
+    }
+
     [Theory]
     [InlineData("schedule.outside_shift")]
     [InlineData("schedule.absent")]

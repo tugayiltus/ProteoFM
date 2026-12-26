@@ -13,7 +13,7 @@ public sealed record AdministrationReceivedEvent(Guid UserId);
 /// </summary>
 public sealed class AdministrationHandover(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    IMemberAccessObserver observer, TimeProvider clock)
+    MemberAccessNotice notice, TimeProvider clock)
 {
     public const string ReceivedEvent = "member.administration_received";
     private const string Subject = "member";
@@ -76,7 +76,7 @@ public sealed class AdministrationHandover(
                     Role = Role.OrgAdmin,
                     CreatedAt = clock.GetUtcNow(),
                 });
-                await observer.AccessChangedAsync(successor.UserId, [.. grants, administrator], token);
+                await notice.AccessChangedAsync(successor.UserId, [.. grants, administrator], token);
             }
 
             successor.IsEmergencyAdmin |= becomesEmergencyAdmin;

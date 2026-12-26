@@ -105,6 +105,10 @@ public sealed class WorkforceService(
             throw FieldChecks.NotSupported("startsAt");
         }
 
+        // The schedule counts in whole minutes, so a part of a minute is absent as a whole.
+        var startsAt = request.StartsAt.ToUniversalTime();
+        startsAt = startsAt.AddTicks(-(startsAt.Ticks % TimeSpan.TicksPerMinute));
+        var endsAt = AssignmentAssistant.NextMinute(request.EndsAt.ToUniversalTime());
         return WriteAsync(active, membershipId, key, _ =>
         {
             var absence = new Absence
@@ -112,8 +116,8 @@ public sealed class WorkforceService(
                 Id = Guid.CreateVersion7(),
                 TenantId = active.TenantId,
                 MembershipId = membershipId,
-                StartsAt = request.StartsAt.ToUniversalTime(),
-                EndsAt = request.EndsAt.ToUniversalTime(),
+                StartsAt = startsAt,
+                EndsAt = endsAt,
                 CreatedAt = now,
             };
             context.Add(absence);
