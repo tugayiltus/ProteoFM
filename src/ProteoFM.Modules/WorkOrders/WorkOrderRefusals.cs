@@ -10,6 +10,13 @@ internal static class WorkOrderRefusals
         Errors = new Dictionary<string, string[]> { [field] = ["not_supported"] },
     };
 
+    /// <summary>A template would replace these values. The person has to confirm it first.</summary>
+    public static RejectedException Overwrites(IEnumerable<string> fields) =>
+        new(RejectionKind.Conflict, "work_order.template_overwrites")
+        {
+            Errors = fields.ToDictionary<string, string, string[]>(field => field, _ => ["work_order.template_overwrites"]),
+        };
+
     /// <summary>Samples send nothing to anybody and make no further work (ADR-0039).</summary>
     public static void RefuseSample(WorkOrder work)
     {

@@ -46,6 +46,7 @@ const ACTIONS = {
   'work_order.escalated': 'escalated',
   'work_order.recurrence_set': 'recurrenceSet', 'work_order.recurrence_stopped': 'recurrenceStopped',
   'work_order.recurrence_ended': 'recurrenceEnded', 'work_order.recurred': 'recurred',
+  'work_order.procedure_changed': 'procedureChanged', 'work_order.template_applied': 'templateApplied',
   'work_order.planned': 'planned', 'work_order.rescheduled': 'rescheduled',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
@@ -58,6 +59,10 @@ export const editWorkOrderAddress = (id: string) => `${workOrderAddress(id)}/edi
 /** New work at a place. */
 export const newWorkOrderAtAddress = (locationId: string) => `${WORK_ORDERS_ADDRESS}/new?location=${locationId}`;
 export const newWorkOrderAddress = (assetId?: string) => `${WORK_ORDERS_ADDRESS}/new${assetId ? `?asset=${assetId}` : ''}`;
+/** New work from a template, at the place of the work that it follows. The server keeps no link between the two. */
+export const followUpAddress = (templateId: string, { asset, locationId, facilityId }: WorkOrderDetails, canSeeAssets: boolean) => (
+  `${WORK_ORDERS_ADDRESS}/new?${new URLSearchParams({ template: templateId, ...(asset && canSeeAssets ? { asset: asset.id } : { location: locationId ?? facilityId }) })}`
+);
 
 interface CountedWork { period: Period; site: string | null; measure?: WorkMeasure; type?: string; team?: string }
 

@@ -593,6 +593,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasKey("Id")
                         .HasName("pk_files");
 
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_files_tenant_id_id");
+
                     b.HasIndex("ActionDueAt")
                         .HasDatabaseName("ix_files_action_due_at")
                         .HasFilter("action_due_at IS NOT NULL");
@@ -3258,6 +3261,29 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("procedures", "org");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Procedures.ProcedureFile", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("ProcedureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_id");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.HasKey("TenantId", "ProcedureId", "FileId")
+                        .HasName("pk_procedure_files");
+
+                    b.HasIndex("TenantId", "FileId")
+                        .HasDatabaseName("ix_procedure_files_tenant_id_file_id");
+
+                    b.ToTable("procedure_files", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Procedures.PublishedProcedure", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3304,6 +3330,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("ak_procedure_versions_tenant_id_id");
 
+                    b.HasAlternateKey("TenantId", "ProcedureId", "Id")
+                        .HasName("ak_procedure_versions_tenant_id_procedure_id_id");
+
                     b.HasIndex("TenantId", "ProcedureId", "Number")
                         .IsUnique()
                         .HasDatabaseName("ix_procedure_versions_tenant_id_procedure_id_number");
@@ -3312,6 +3341,36 @@ namespace ProteoFM.Migrator.Migrations
                         {
                             t.HasCheckConstraint("ck_procedure_versions_number", "number > 0");
                         });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Procedures.PublishedProcedureFile", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("VersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("version_id");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<Guid>("ProcedureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_id");
+
+                    b.HasKey("TenantId", "VersionId", "FileId")
+                        .HasName("pk_procedure_version_files");
+
+                    b.HasIndex("TenantId", "ProcedureId", "FileId")
+                        .HasDatabaseName("ix_procedure_version_files_tenant_id_procedure_id_file_id");
+
+                    b.HasIndex("TenantId", "ProcedureId", "VersionId")
+                        .HasDatabaseName("ix_procedure_version_files_tenant_id_procedure_id_version_id");
+
+                    b.ToTable("procedure_version_files", "org");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Sla.Escalation", b =>
@@ -3975,6 +4034,36 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.TemplateFollowUp", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("TemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("template_id");
+
+                    b.Property<Guid>("FieldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("field_id");
+
+                    b.Property<Guid>("OpensTemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("opens_template_id");
+
+                    b.HasKey("TenantId", "TemplateId", "FieldId")
+                        .HasName("pk_work_order_template_follow_ups");
+
+                    b.HasIndex("TenantId", "OpensTemplateId")
+                        .HasDatabaseName("ix_work_order_template_follow_ups_tenant_id_opens_template_id");
+
+                    b.ToTable("work_order_template_follow_ups", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_work_order_template_follow_ups_itself", "opens_template_id <> template_id");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.TimeEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4135,6 +4224,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("priority");
 
+                    b.Property<Guid?>("ProcedureVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_version_id");
+
                     b.Property<Guid?>("RecursFromId")
                         .HasColumnType("uuid")
                         .HasColumnName("recurs_from_id");
@@ -4191,6 +4284,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.Property<Guid?>("TeamId")
                         .HasColumnType("uuid")
                         .HasColumnName("team_id");
+
+                    b.Property<Guid?>("TemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("template_id");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
@@ -4250,12 +4347,18 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "DepartmentId")
                         .HasDatabaseName("ix_work_orders_tenant_id_department_id");
 
+                    b.HasIndex("TenantId", "ProcedureVersionId")
+                        .HasDatabaseName("ix_work_orders_tenant_id_procedure_version_id");
+
                     b.HasIndex("TenantId", "SampleSetId")
                         .HasDatabaseName("ix_work_orders_tenant_id_sample_set_id")
                         .HasFilter("sample_set_id IS NOT NULL");
 
                     b.HasIndex("TenantId", "TeamId")
                         .HasDatabaseName("ix_work_orders_tenant_id_team_id");
+
+                    b.HasIndex("TenantId", "TemplateId")
+                        .HasDatabaseName("ix_work_orders_tenant_id_template_id");
 
                     b.HasIndex("TenantId", "WorkTypeId")
                         .HasDatabaseName("ix_work_orders_tenant_id_work_type_id");
@@ -4368,6 +4471,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(4000)
@@ -4394,6 +4501,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("priority");
 
+                    b.Property<Guid?>("ProcedureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_id");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
@@ -4416,9 +4527,18 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasKey("Id")
                         .HasName("pk_work_order_templates");
 
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_work_order_templates_tenant_id_id");
+
+                    b.HasIndex("TenantId", "DepartmentId")
+                        .HasDatabaseName("ix_work_order_templates_tenant_id_department_id");
+
                     b.HasIndex("TenantId", "Name")
                         .IsUnique()
                         .HasDatabaseName("ix_work_order_templates_tenant_id_name");
+
+                    b.HasIndex("TenantId", "ProcedureId")
+                        .HasDatabaseName("ix_work_order_templates_tenant_id_procedure_id");
 
                     b.HasIndex("TenantId", "WorkTypeId")
                         .HasDatabaseName("ix_work_order_templates_tenant_id_work_type_id");
@@ -5343,6 +5463,32 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_procedures_work_types_tenant_id_work_type_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Procedures.ProcedureFile", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_files_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FileId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_files_files_tenant_id_file_id");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.Procedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_files_procedures_tenant_id_procedure_id");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Procedures.PublishedProcedure", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -5359,6 +5505,31 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_procedure_versions_procedures_tenant_id_procedure_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Procedures.PublishedProcedureFile", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_version_files_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.ProcedureFile", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureId", "FileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_version_files_procedure_files_tenant_id_procedure");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.PublishedProcedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureId", "VersionId")
+                        .HasPrincipalKey("TenantId", "ProcedureId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_version_files_procedure_versions_tenant_id_proced");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Sla.Escalation", b =>
@@ -5538,6 +5709,25 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_request_categories_tenants_tenant_id");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.WorkOrders.TemplateFollowUp", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrderTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "OpensTemplateId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_template_follow_ups_work_order_templates_tenant_");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrderTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TemplateId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_template_follow_ups_work_order_templates_tenant_1");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.TimeEntry", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -5601,12 +5791,26 @@ namespace ProteoFM.Migrator.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_work_orders_facilities_tenant_id_facility_id");
 
+                    b.HasOne("ProteoFM.Modules.Procedures.PublishedProcedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureVersionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_orders_procedure_versions_tenant_id_procedure_version_");
+
                     b.HasOne("ProteoFM.Modules.Trials.SampleSet", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "SampleSetId")
                         .HasPrincipalKey("TenantId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_work_orders_sample_sets_tenant_id_sample_set_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrderTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "TemplateId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_orders_work_order_templates_tenant_id_template_id");
 
                     b.HasOne("ProteoFM.Modules.WorkOrders.WorkType", null)
                         .WithMany()
@@ -5674,6 +5878,20 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_work_order_templates_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Department", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DepartmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_order_templates_departments_tenant_id_department_id");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.Procedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_order_templates_procedures_tenant_id_procedure_id");
 
                     b.HasOne("ProteoFM.Modules.WorkOrders.WorkType", null)
                         .WithMany()

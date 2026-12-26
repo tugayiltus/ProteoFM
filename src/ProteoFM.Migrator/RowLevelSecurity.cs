@@ -403,6 +403,57 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT ON org.procedure_versions TO proteofm_api;
         """;
 
+    /// <summary>
+    /// Rights and policies of the files of the procedures. A link of a published version stays for ever. The worker takes a
+    /// refused file away from the drafts when its quarantine ends.
+    /// </summary>
+    public const string ProcedureFiles =
+        """
+        ALTER TABLE org.procedure_files ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_files FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.procedure_files
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.procedure_files TO proteofm_api;
+        GRANT SELECT, DELETE ON org.procedure_files TO proteofm_worker;
+
+        ALTER TABLE org.procedure_version_files ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_version_files FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.procedure_version_files
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.procedure_version_files TO proteofm_api;
+        """;
+
+    /// <summary>Takes back <see cref="ProcedureFiles"/>. The tables go with their own rules.</summary>
+    public const string ProcedureFilesDown =
+        """
+        -- The version before does not know this purpose. The owner sees rows only while the rules do not bind it.
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.files WHERE purpose = 'Procedure';
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// Rights and policy of the links between templates, and rights on what templates and work name. The worker finds the
+    /// newest version for repeated work and cannot read what stands in it.
+    /// </summary>
+    public const string ProcedureBinding =
+        """
+        ALTER TABLE org.work_order_template_follow_ups ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_template_follow_ups FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_template_follow_ups
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE, UPDATE (opens_template_id)
+            ON org.work_order_template_follow_ups TO proteofm_api;
+        GRANT UPDATE (department_id, procedure_id) ON org.work_order_templates TO proteofm_api;
+        GRANT UPDATE (template_id, procedure_version_id) ON org.work_orders TO proteofm_api;
+        GRANT SELECT (tenant_id, id, procedure_id, number) ON org.procedure_versions TO proteofm_worker;
+        """;
+
+    public const string ProcedureBindingDown =
+        """
+        REVOKE SELECT (tenant_id, id, procedure_id, number) ON org.procedure_versions FROM proteofm_worker;
+        """;
+
     /// <summary>Rights and policy of the worked time, and rights on the reason of a pause.</summary>
     public const string TimeEntries =
         """

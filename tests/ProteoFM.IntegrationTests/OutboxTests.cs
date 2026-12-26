@@ -183,6 +183,9 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
         var clock = new TestClock();
         await using var worker = CreateWorker(clock, new RecordingConsumer("first") { Fails = _ => true });
         var processor = worker.GetRequiredService<OutboxProcessor>();
+
+        // Tests that move the clock of the API leave events that are due only months from now.
+        clock.Advance(TimeSpan.FromDays(365));
         await UseAllAttemptsAsync(worker, clock);
         var before = await processor.GetStatusAsync(Token);
 

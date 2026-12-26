@@ -130,7 +130,7 @@ public sealed partial class RecurrenceSweep(
     private static WorkTemplate Copy(WorkOrder source, Recurrence rule) => new(
         source.TenantId, source.AssetId, source.CategoryId, source.WorkTypeId, source.Priority, source.Title,
         source.Description, source.EstimateMinutes, null, source.AssigneeId, source.TeamId, source.DepartmentId, source.Id,
-        rule.CreatedBy);
+        rule.CreatedBy, source.TemplateId, source.ProcedureVersionId);
 
     [LoggerMessage(LogLevel.Error, "Work of rule {Id} could not be repeated: {Error}\n{StackTrace}")]
     private static partial void LogFailure(ILogger logger, Guid id, string error, string? stackTrace);

@@ -171,7 +171,12 @@ export function AnswerField(props: Props) {
   }
 
   if (isOfType(field, 'picture')) {
-    return <Text>{common.label}</Text>;
+    return (
+      <VStack gap={1}>
+        <Text type="label">{common.label}</Text>
+        {description && <Text type="supporting" color="secondary">{description}</Text>}
+      </VStack>
+    );
   }
 
   return (

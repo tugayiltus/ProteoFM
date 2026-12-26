@@ -54,6 +54,10 @@ public sealed class UpgradeTests(DatabaseFixture database)
         GoForthAndBackAsync("LocationLabels", "Procedures");
 
     [Fact]
+    public Task TheProcedureUseMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Procedures", "ProcedureUse");
+
+    [Fact]
     public async Task TheWayBackStopsWhileALocationHasFiles()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();

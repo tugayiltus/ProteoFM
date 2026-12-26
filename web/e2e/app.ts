@@ -23,7 +23,7 @@ import { procedureServer } from '../test/procedures';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
-import { TEMPLATES } from '../test/templates';
+import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
 import { CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
 
@@ -31,7 +31,8 @@ const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
 const LOCATIONS = `/orgs/${NORTH.id}/locations`;
 
-const picture = () => new Response(
+/** A small drawing that stands for every picture. */
+export const picture = () => new Response(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="teal"/></svg>',
   { headers: { 'Content-Type': 'image/svg+xml' } },
 );
@@ -56,6 +57,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/asset-categories`]: () => ({ items: CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/request-categories`]: () => ({ items: REQUEST_CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
+    [`GET /orgs/${NORTH.id}/work-order-templates/${FILTER_CHANGE.id}`]: FILTER_CHANGE,
     ...procedureServer().routes,
     [`GET /orgs/${NORTH.id}/sla/calendars`]: () => ({ items: CALENDARS, total: CALENDARS.length }),
     [`GET /orgs/${NORTH.id}/sla/policies`]: () => ({ items: POLICIES, total: POLICIES.length }),

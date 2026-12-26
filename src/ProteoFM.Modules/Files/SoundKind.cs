@@ -28,10 +28,6 @@ public static class SoundKind
     private const int OggFlags = 5;
     private const byte OggBegins = 0x02;
 
-    private const int Mp4Head = 8;
-    private const int Mp4LongHead = 16;
-    private const int Mp4HandlerType = 8;
-
     private const int WavStart = 12;
     private const int WavPartHead = 8;
 
@@ -55,7 +51,7 @@ public static class SoundKind
     public static string? Read(ReadOnlySpan<byte> sound) =>
         sound.StartsWith("RIFF"u8) ? (IsWav(sound) ? FileKinds.Wav : null)
         : sound.StartsWith("OggS"u8) ? (IsOgg(sound) ? FileKinds.Ogg : null)
-        : sound.Length > Mp4Head && sound[4..].StartsWith("ftyp"u8) ? (IsMp4(sound) ? FileKinds.Mp4 : null)
+        : Mp4Boxes.IsContainer(sound) ? (Mp4Boxes.ReadTracks(sound) is Mp4Tracks.Sound ? FileKinds.Mp4 : null)
         : IsMp3(sound) ? FileKinds.Mp3
         : null;
 
@@ -142,96 +138,6 @@ public static class SoundKind
         }
 
         return (sound[OggFlags] & OggBegins) != 0;
-    }
-
-    /// <summary>The file is a tree of boxes. Every track names its kind, and all of them have to be sound.</summary>
-    private static bool IsMp4(ReadOnlySpan<byte> sound)
-    {
-        var tracks = 0;
-        var rest = sound;
-        while (!rest.IsEmpty)
-        {
-            if (!TryTakeBox(ref rest, out var name, out var content)
-                || (name.SequenceEqual("moov"u8) && !HasOnlySound(content, ref tracks)))
-            {
-                return false;
-            }
-        }
-
-        return tracks > 0;
-    }
-
-    private static bool HasOnlySound(ReadOnlySpan<byte> movie, ref int tracks)
-    {
-        while (!movie.IsEmpty)
-        {
-            if (!TryTakeBox(ref movie, out var name, out var track))
-            {
-                return false;
-            }
-
-            if (name.SequenceEqual("trak"u8))
-            {
-                if (!TryFind(track, "mdia"u8, out var media) || !TryFind(media, "hdlr"u8, out var handler)
-                    || handler.Length < Mp4Head || !handler[Mp4HandlerType..].StartsWith("soun"u8))
-                {
-                    return false;
-                }
-
-                tracks++;
-            }
-        }
-
-        return true;
-    }
-
-    private static bool TryFind(ReadOnlySpan<byte> boxes, ReadOnlySpan<byte> wanted, out ReadOnlySpan<byte> found)
-    {
-        while (TryTakeBox(ref boxes, out var name, out found))
-        {
-            if (name.SequenceEqual(wanted))
-            {
-                return true;
-            }
-        }
-
-        found = default;
-        return false;
-    }
-
-    /// <summary>A box is its length, a name and the content. Length 1 stands for a longer number, 0 for the rest of the file.</summary>
-    private static bool TryTakeBox(
-        scoped ref ReadOnlySpan<byte> rest, out ReadOnlySpan<byte> name, out ReadOnlySpan<byte> content)
-    {
-        name = default;
-        content = default;
-        if (rest.Length < Mp4Head)
-        {
-            return false;
-        }
-
-        ulong length = BinaryPrimitives.ReadUInt32BigEndian(rest);
-        var head = length == 1 ? Mp4LongHead : Mp4Head;
-        if (rest.Length < head)
-        {
-            return false;
-        }
-
-        length = length switch
-        {
-            0 => (ulong)rest.Length,
-            1 => BinaryPrimitives.ReadUInt64BigEndian(rest[Mp4Head..]),
-            _ => length,
-        };
-        if (length < (ulong)head || length > (ulong)rest.Length)
-        {
-            return false;
-        }
-
-        name = rest[4..Mp4Head];
-        content = rest[head..(int)length];
-        rest = rest[(int)length..];
-        return true;
     }
 
     private static bool IsMp3(ReadOnlySpan<byte> sound)

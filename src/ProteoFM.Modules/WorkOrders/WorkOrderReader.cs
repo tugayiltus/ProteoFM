@@ -63,6 +63,11 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="Evidence">What the category asks for before the work is delivered.</param>
 /// <param name="Files">The photos of the request. The files of the work have a list of their own.</param>
 /// <param name="Sla">Empty for work that began without a policy.</param>
+/// <param name="Template">The template that filled the work.</param>
+/// <param name="Procedure">The version whose questions the work asks. Empty for simple work.</param>
+/// <param name="CanBindProcedure">
+/// True when this person may choose another procedure or template. After the first start nobody may.
+/// </param>
 /// <param name="CanEdit">True when this person may change it in its present state.</param>
 /// <param name="CanCancel">True when this person may cancel it in its present state.</param>
 /// <param name="CanAssign">True when this person may give it to somebody else in its present state.</param>
@@ -83,7 +88,8 @@ public sealed record WorkOrderDetails(
     string? CancelReason, HoldReason? HoldReason, string? HoldNote, string? Solution, NamedReference? ClosureCode,
     DateTimeOffset? SubmittedAt, string? ReviewNote, DateTimeOffset? PostponedUntil, DateTimeOffset? ClosedAt,
     EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, SlaSummary? Sla,
-    IReadOnlyList<EscalationItem> Escalations, bool CanEdit, bool CanCancel, bool CanAssign, bool CanEscalate,
+    IReadOnlyList<EscalationItem> Escalations, NamedReference? Template, BoundProcedure? Procedure, bool CanBindProcedure,
+    bool CanEdit, bool CanCancel, bool CanAssign, bool CanEscalate,
     bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version, bool IsSample);
 
 /// <param name="Level">1 to 3 when its time ran out, empty when a person escalated.</param>
@@ -111,7 +117,7 @@ public sealed record WorkOrderHistoryItem(
 /// <summary>Reads work orders. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
 public sealed class WorkOrderReader(
     ProteoDbContext context, OrganizationAccess access, LocationReader locations, PersonDirectory people,
-    AssignmentRules rules, WorkMeasures measures, TimeProvider clock)
+    AssignmentRules rules, WorkMeasures measures, ProcedureVersions versions, TimeProvider clock)
 {
     public Task<Page<WorkOrderItem>> ListAsync(
         ActiveSession active, WorkOrderFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -312,6 +318,8 @@ public sealed class WorkOrderReader(
                     .Select(profile => profile.DisplayName).FirstOrDefault(),
                 item.CreatedAt))
             .ToListAsync(cancellationToken);
+        var template = await context.WorkOrderTemplates.Where(template => template.Id == row.TemplateId)
+            .Select(template => new NamedReference(template.Id, template.Name)).SingleOrDefaultAsync(cancellationToken);
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
         var claims = WorkOrderRules.Allows(row.Status, WorkOrderAction.Claim)
             && AssignmentRules.IsTechnician(grants, row.FacilityId)
@@ -327,7 +335,9 @@ public sealed class WorkOrderReader(
             row.DueAt, row.EstimateMinutes, row.RemindAt, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
             row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote,
             row.Solution, closureCode, row.SubmittedAt, row.ReviewNote, row.PostponedUntil, row.ClosedAt, evidence, files,
-            await ReadSlaAsync(row.Id, cancellationToken), escalations,
+            await ReadSlaAsync(row.Id, cancellationToken), escalations, template,
+            await versions.DescribeAsync(row.ProcedureVersionId, cancellationToken),
+            plans && WorkOrderRules.MayBindProcedure(row),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign),

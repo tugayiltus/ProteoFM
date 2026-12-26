@@ -25,6 +25,8 @@ public static class ProcedureLimits
     /// <summary>For the code of a field, and for the code and the number of a section.</summary>
     public const int LongestItemCode = 50;
     public const int LongestInstructions = 4000;
+    public const int LongestNote = 1000;
+    public const int LongestAddress = 2000;
     public const int LongestUnit = 20;
 
     /// <summary>Characters of the whole definition as <see cref="ProcedureJson"/> writes it.</summary>
@@ -38,6 +40,9 @@ public static class ProcedureLimits
 
     /// <summary>Digits after the point.</summary>
     public const int FinestPrecision = 6;
+
+    /// <summary>Files that one procedure can have, those of its earlier versions included.</summary>
+    public const int MostFiles = 100;
 
     /// <summary>The file storage takes no larger file.</summary>
     public const long LargestFile = FileService.LargestSize;

@@ -25,6 +25,8 @@ public abstract class FileUpkeepTestBase(DatabaseFixture database, StorageFixtur
 
     protected static CancellationToken Token => TestContext.Current.CancellationToken;
 
+    protected DatabaseFixture Database { get; } = database;
+
     protected StorageFixture Storage { get; } = storage;
 
     protected FakeScanner Scanner { get; } = new();
@@ -37,8 +39,8 @@ public abstract class FileUpkeepTestBase(DatabaseFixture database, StorageFixtur
 
     public async ValueTask InitializeAsync()
     {
-        Api = new ApiHost(database, keys) { Settings = Storage.Settings };
-        Organization = await TestOrganization.CreateAsync(database);
+        Api = new ApiHost(Database, keys) { Settings = Storage.Settings };
+        Organization = await TestOrganization.CreateAsync(Database);
         await SignInAsync();
         var category = await Admin.PostAsync("asset-categories", new { code = "P", name = "Pump" });
         var created = await Admin.PostAsync("assets", new
@@ -122,7 +124,7 @@ public abstract class FileUpkeepTestBase(DatabaseFixture database, StorageFixtur
     {
         var services = new ServiceCollection()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder()
-                .AddInMemoryCollection(database.WorkerSettings).AddInMemoryCollection(Storage.Settings)
+                .AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(Storage.Settings)
                 .AddInMemoryCollection(Scanner.Settings).AddInMemoryCollection(settings ?? Storage.Settings).Build())
             .AddLogging()
             .AddSingleton<TimeProvider>(Api.Clock)

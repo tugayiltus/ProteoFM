@@ -3,6 +3,7 @@ import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useRef, useState } from 'react';
@@ -21,6 +22,8 @@ import { clockTime, isClockTime, onlyInstantOf } from '../../shell/zonedTime';
 import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, oneOf, type Entry } from '../assets/assets';
 import { placesIn, type LocationItem } from '../locations/locations';
+import { ProcedurePicker } from '../procedures/ProcedurePicker';
+import type { ProcedureEntry } from '../procedures/procedures';
 import { RequestCategoryPicker, WorkTypePicker } from '../workCatalog/CatalogPickers';
 import { PRIORITIES, typeName } from '../workCatalog/workCatalog';
 import { TargetFields } from './TargetFields';
@@ -43,18 +46,37 @@ interface Props {
   asset?: { id: string; code: string; name: string; facilityId: string; isSample: boolean } | null;
   /** The place that new work without an asset starts with. */
   place?: Pick<LocationItem, 'id' | 'kind' | 'facilityId'> | null;
+  /** The template that new work starts with. */
+  template?: WorkOrderTemplateItem | null;
   onSave: (input: NewWorkOrder) => Promise<unknown>;
   onReload?: () => void;
 }
 
+/** The values that a template brings. An inactive type takes no new work, so the person chooses another one. */
+const valuesOf = (template: WorkOrderTemplateItem) => ({
+  title: template.title,
+  description: template.description,
+  workTypeId: template.workType.isActive ? template.workType.id : '',
+  priority: template.priority,
+  estimateMinutes: template.estimateMinutes?.toString() ?? '',
+});
+const departmentOf = (template: WorkOrderTemplateItem | null): Entry | null => (
+  template?.department ? { id: template.department.id, label: template.department.name } : null
+);
+
 /** A new or an existing work order. */
-export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = null, onSave, onReload }: Props) {
+export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = null, template: firstTemplate = null, onSave, onReload }: Props) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const startAsset = edited ? edited.asset : firstAsset;
   const [asset, setAsset] = useState<Entry | null>(startAsset && assetEntry(t, startAsset));
   const [category, setCategory] = useState<Entry | null>(edited?.category ? { id: edited.category.id, label: edited.category.name } : null);
-  const [type, setType] = useState<Entry | null>(edited ? { id: edited.workType.id, label: typeName(t, edited.workType) } : null);
+  const typeOf = (source: WorkOrderTemplateItem | null) => (
+    source?.workType.isActive ? { id: source.workType.id, label: typeName(t, source.workType) } : null
+  );
+  const [type, setType] = useState<Entry | null>(edited ? { id: edited.workType.id, label: typeName(t, edited.workType) } : typeOf(firstTemplate));
+  const [template, setTemplate] = useState(firstTemplate);
+  const [procedure, setProcedure] = useState<ProcedureEntry | null>(null);
   // These fields keep a text that is no value to themselves, so the form would send the value before it.
   const wrongEntries = useRef({ dueAt: false, remindAt: false, estimateMinutes: false });
   // The person who asked chose a category, so one stays.
@@ -64,6 +86,9 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
     const instant = edited?.[name];
     return edited && instant ? clockTime(instant, edited.timeZone) : '';
   };
+  const shownProcedure = template?.procedure
+    ? { procedureId: template.procedure.id, number: template.procedure.publishedNumber }
+    : procedure && { procedureId: procedure.id, number: procedure.number };
   const form = useForm({
     initial: {
       facilityId: edited?.facilityId ?? firstAsset?.facilityId ?? place?.facilityId ?? '',
@@ -80,8 +105,12 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
       estimateMinutes: edited?.estimateMinutes?.toString() ?? '',
       assigneeId: '',
       teamId: '',
-      departmentId: '',
+      departmentId: firstTemplate?.department?.id ?? '',
+      templateId: firstTemplate?.id ?? '',
+      procedureId: '',
+      ...(firstTemplate && valuesOf(firstTemplate)),
     },
+    serverNames: { procedureId: 'procedure' },
     required: ['facilityId', 'title', 'description', 'workTypeId', ...(needsCategory ? ['categoryId' as const] : [])],
     submit: async (values) => {
       const wrong = Object.entries(wrongEntries.current).filter(([, isWrong]) => isWrong);
@@ -122,10 +151,13 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
         estimateMinutes: values.estimateMinutes === '' ? null : Number(values.estimateMinutes),
         remindAt,
         assignment: { assigneeId: values.assigneeId || null, teamId: values.teamId || null, departmentId: values.departmentId || null },
+        ...(values.templateId && { templateId: values.templateId }),
+        // The version that the person has seen, also with a template. A newer one that comes in between does not slip in.
+        ...(shownProcedure && { procedure: shownProcedure }),
       });
     },
   });
-  const target = useTarget(form.set);
+  const target = useTarget(form.set, { person: null, team: null, department: departmentOf(firstTemplate) });
   const site = form.values.facilityId;
   const sites = tree.filter(({ id, kind, isActive }) => kind === 'Facility' && isActive && isAllowedIn(account, 'ManageWorkOrders', id));
   // Place, asset and people belong to the site.
@@ -135,6 +167,10 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
     form.set('assetId', '');
     setAsset(null);
     target.clear();
+    // A department belongs to the whole organization, so the one of the template stays.
+    if (template?.department) {
+      target.chooseDepartment(departmentOf(template));
+    }
   };
   const chooseAsset = (next: Entry | null) => {
     setAsset(next);
@@ -144,19 +180,40 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
       form.set('locationId', '');
     }
   };
-  const fillFrom = (template: WorkOrderTemplateItem) => {
-    // An inactive type takes no new work, so the person chooses another one.
-    const next = template.workType.isActive ? { id: template.workType.id, label: typeName(t, template.workType) } : null;
-    setType(next);
-    form.set('workTypeId', next?.id ?? '');
-    form.set('title', template.title);
-    form.set('description', template.description);
-    form.set('priority', template.priority);
-    form.set('estimateMinutes', template.estimateMinutes?.toString() ?? '');
-    wrongEntries.current.estimateMinutes = false;
+  const chooseProcedure = (next: ProcedureEntry | null) => {
+    setProcedure(next);
+    form.set('procedureId', next?.id ?? '');
   };
+  const chooseTemplate = (next: WorkOrderTemplateItem | null) => {
+    setTemplate(next);
+    form.set('templateId', next?.id ?? '');
+    // A refusal of the procedure spoke about the template before this one.
+    form.set('procedureId', procedure?.id ?? '');
+    if (!next) {
+      return;
+    }
+
+    setType(typeOf(next));
+    const values = valuesOf(next);
+    for (const name of ['title', 'description', 'workTypeId', 'priority', 'estimateMinutes'] as const) {
+      form.set(name, values[name]);
+    }
+
+    wrongEntries.current.estimateMinutes = false;
+    if (next.department) {
+      target.chooseDepartment(departmentOf(next));
+    }
+
+    // The server refuses another procedure beside the one of the template.
+    if (next.procedure) {
+      chooseProcedure(null);
+    }
+  };
+  // The procedure of a template has no field of its own.
+  const templateStatus = form.field('templateId').status ?? (template?.procedure ? form.field('procedureId').status : undefined);
   const { title, description, workTypeId, priority, estimateMinutes } = form.values;
-  const isFilled = [title, description, workTypeId, estimateMinutes].some((text) => text.trim() !== '') || priority !== 'None';
+  const isFilled = [title, description, workTypeId, estimateMinutes].some((text) => text.trim() !== '') || priority !== 'None'
+    || procedure !== null || target.team !== null || target.department !== null;
   const location = form.field('locationId');
   const timeInput = (name: TimeField, label: string, description?: string) => {
     const { value, status } = form.field(name);
@@ -186,7 +243,16 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
         <VStack gap={6}>
           {!edited && (
             <SettingsGroup title={t('templates.start')} help={t('templates.startHelp')}>
-              <TemplateField isFilled={isFilled} onFill={fillFrom} />
+              <TemplateField value={template} isFilled={isFilled} onChange={chooseTemplate} status={templateStatus} />
+              {template?.procedure
+                ? (
+                  <Text color={template.procedure.isActive ? 'secondary' : 'primary'}>
+                    {t(template.procedure.isActive ? 'workProcedure.withTemplate' : 'workProcedure.archivedWithTemplate', {
+                      name: template.procedure.title, number: template.procedure.publishedNumber,
+                    })}
+                  </Text>
+                )
+                : <ProcedurePicker value={procedure} onChange={chooseProcedure} status={form.field('procedureId').status} />}
             </SettingsGroup>
           )}
           <SettingsGroup title={t('requests.where')} help={t(edited ? 'workOrders.siteStays' : 'workOrders.whereHelp')}>

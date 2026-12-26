@@ -18,7 +18,7 @@ export const PUMP_CHECK: WorkOrderDetails = {
   description: 'Measure the pressure.', dueAt: '2027-01-04T21:30:15Z', estimateMinutes: 45, remindAt: null, assignee: null, team: { id: NIGHT.id, name: NIGHT.name },
   department: null, createdByName: 'Ada Yılmaz', createdAt: '2026-12-24T09:00:00Z', decidedAt: null, requesterMessage: null, internalNote: null,
   cancelReason: null, holdReason: null, holdNote: null, solution: null, closureCode: null, submittedAt: null, reviewNote: null, postponedUntil: null, closedAt: null, sla: null,
-  escalations: [], canEscalate: false,
+  escalations: [], canEscalate: false, template: null, procedure: null, canBindProcedure: false,
   evidence: { requiresPhoto: false, requiresClosureCode: false, leastMinutes: null }, files: [], canEdit: true, canCancel: true, canAssign: true,
   canPostpone: false, canClaim: false, canWork: false, canReview: false, isSample: false, version: 4,
 };
