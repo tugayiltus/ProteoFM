@@ -153,7 +153,7 @@ export function server(locale = 'en') {
   const assets = `/orgs/${NORTH.id}/assets`;
   api.on({
     [`GET ${assets}`]: () => ({ items: ASSETS.map(itemOf), total: 60 }),
-    [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true }),
+    [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true, facilityId: BOOSTER.facilityId }),
     [`GET /labels/${REVOKED_CODE}/target`]: () => problem(409, 'label.revoked'),
     [`GET ${assets}/critical`]: () => ({ items: [itemOf(BOOSTER)], total: 60 }),
   });

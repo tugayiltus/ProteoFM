@@ -133,7 +133,7 @@ test('a request that the planner cancelled is not shown as withdrawn by the pers
 });
 
 test('a label leads a person without the right to see assets to a new request', async () => {
-  const app = await openApp(`/q/${LABEL_CODE}`, portal({ [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true }) }));
+  const app = await openApp(`/q/${LABEL_CODE}`, portal({ [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true, facilityId: BOOSTER.facilityId }) }));
   await waitFor(() => expect(app.address()).toBe(`${NEW}?asset=${BOOSTER.id}`));
 });
 
@@ -141,7 +141,7 @@ const AT_PLACE = `GET ${ORG}/requests/locations/${BUILDING.id}`;
 
 test('the label of a location leads to a request with its place, and it goes out without an asset', async () => {
   const server = portal({
-    [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Location', id: BUILDING.id, isActive: true }),
+    [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Location', id: BUILDING.id, isActive: true, facilityId: SITE.id }),
     [AT_PLACE]: () => ({ id: BUILDING.id, facilityId: SITE.id, kind: 'Building', path: ['Main site', 'Laboratory'] }),
     [`POST ${ORG}/requests`]: () => Response.json(LEAK, { status: 201 }),
   });

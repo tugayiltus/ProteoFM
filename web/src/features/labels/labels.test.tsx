@@ -4,9 +4,10 @@ import { expect, test, vi } from 'vitest';
 import { BOOSTER } from '../../../test/assets';
 import { FakeApi, problem } from '../../../test/fakeApi';
 import { drawing, LABEL, LABEL_CODE, NEXT_LABEL } from '../../../test/labels';
-import { BUILDING, details, ROOM } from '../../../test/locations';
+import { BUILDING, details, OTHER_SITE, ROOM, SITE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
+import { SCANNED } from '../../../test/requests';
 import type { LocationItem } from '../locations/locations';
 import { readLabelCode } from './labels';
 
@@ -24,7 +25,7 @@ function server(permissions: ('ViewAssets' | 'ManageLabels')[] = ['ViewAssets', 
     [`GET ${ASSET}`]: () => BOOSTER,
     [CURRENT]: () => LABEL,
     [DRAWING]: drawing,
-    [RESOLVE]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true }),
+    [RESOLVE]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true, facilityId: BOOSTER.facilityId }),
   });
 }
 
@@ -153,7 +154,7 @@ function locationServer(place: LocationItem, permissions: ('ViewLocations' | 'Ma
     [`GET ${route}`]: () => details(place),
     [`GET ${route}/labels/current`]: () => LABEL,
     [`GET ${route}/labels/current/svg`]: drawing,
-    [RESOLVE]: () => ({ kind: 'Location', id: place.id, isActive: place.isActive }),
+    [RESOLVE]: () => ({ kind: 'Location', id: place.id, isActive: place.isActive, facilityId: place.facilityId }),
   });
 }
 
@@ -225,4 +226,30 @@ test('the label of a location that cannot be read leads back to the locations', 
   expect(await screen.findByText('This item does not exist any more.')).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1, name: 'Locations' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'All locations' })).toHaveAttribute('href', '/locations');
+});
+
+test.each([
+  ['Asset', 'the own site', SITE.id, `/assets/${BOOSTER.id}`],
+  ['Asset', 'the other site', OTHER_SITE.id, `/portal/requests/new?asset=${BOOSTER.id}`],
+  ['Location', 'the own site', SITE.id, `/locations/${BUILDING.id}`],
+  ['Location', 'the other site', OTHER_SITE.id, `/portal/requests/new?location=${BUILDING.id}`],
+])('the right in the site of the label decides which page opens (%s in %s)', async (kind, _, facilityId, page) => {
+  const isAsset = kind === 'Asset';
+  const { address } = await openApp(`/q/${LABEL_CODE}`, locationServer(BUILDING).on({
+    'GET /me': account({
+      permissions: [
+        { permission: 'ViewAssets', facilityIds: [SITE.id] },
+        { permission: 'ViewLocations', facilityIds: [SITE.id] },
+        { permission: 'ViewAssetNames', facilityIds: [SITE.id, OTHER_SITE.id] },
+        { permission: 'CreateRequests', facilityIds: [OTHER_SITE.id] },
+      ],
+    }),
+    [`GET ${ASSET}`]: () => BOOSTER,
+    [`GET ${ORG}/requests/assets/${BOOSTER.id}`]: () => SCANNED,
+    [`GET ${ORG}/requests/locations/${BUILDING.id}`]: () => ({ id: BUILDING.id, facilityId, kind: 'Building', path: ['West site', 'Laboratory'] }),
+    [`GET ${ORG}/request-categories`]: () => ({ items: [], total: 0 }),
+    [RESOLVE]: () => ({ kind, id: isAsset ? BOOSTER.id : BUILDING.id, isActive: true, facilityId }),
+  }));
+
+  await waitFor(() => expect(address()).toBe(page));
 });

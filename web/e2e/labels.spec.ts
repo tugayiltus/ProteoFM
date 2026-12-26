@@ -118,7 +118,7 @@ test('only the label is printed', async ({ page }) => {
 test('the label of a building is printed, and its address leads on a phone to a report without an asset', async ({ page }) => {
   const send = `POST /orgs/${NORTH.id}/requests`;
   const api = server().on({
-    [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Location', id: BUILDING.id, isActive: true }),
+    [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Location', id: BUILDING.id, isActive: true, facilityId: SITE.id }),
     [send]: () => Response.json(LEAK, { status: 201 }),
   });
   await page.setViewportSize({ width: 360, height: 740 });

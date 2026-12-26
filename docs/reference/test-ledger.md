@@ -243,6 +243,8 @@ M2), and the last measurements (M6). `screens.md` says so for the page of a loca
 | An inactive location still opens with its code and takes nothing new | `LocationLabelTests.AnInactiveLocationStillOpensButTakesNothingNew`, `labels.test.tsx`, `locations.test.tsx`, `requests.test.tsx`, `workOrders.test.tsx` | Written |
 | The codes of assets still lead to them | `LocationLabelTests.TheCodesOfAssetsStillLeadToThem`, `labels.test.tsx`, `labels.spec.ts` | Written |
 | One label is valid at a time, and it is created, printed, replaced and revoked on its page | `LocationLabelTests.LabelsAtTheSameTimeLeaveOneValid`, `LocationLabelTests.ThePrintedLabelHoldsTheAddressAndTheCodeOfTheLocation`, `labels.test.tsx`, `labels.spec.ts` | Written |
+| The rights in the site of the label decide whether its page or a new request opens | `LocationLabelTests.ACodeNamesItsSiteToAPersonWithDifferentRightsInTwoSites`, `labels.test.tsx` | Written |
+| Coming back to the window keeps the text of a request for a closed place | `requests.test.tsx` | Written |
 | The page of a location shows only what the person may see | `LocationLabelTests.ATechnicianSeesAtALocationOnlyTheOwnWorkAndNoDescription`, `LocationLabelTests.ALocationListsItsAssetsAndThoseBelow`, `locations.test.tsx`, `screens.spec.ts` | Written |
 
 ## Planned cards

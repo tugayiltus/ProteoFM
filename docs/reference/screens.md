@@ -292,7 +292,7 @@ connection shows.
   page says so, and the code can always be typed, in any case and with spaces or hyphens.
 - **Foreign codes:** only a code of a label is taken from what the camera reads. An address in a QR code is never opened.
 - **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset or
-  the location opens. People without `ViewAssets` or `ViewLocations` get a new request about it instead.
+  the location opens. People without `ViewAssets` or `ViewLocations` in its site get a new request about it instead.
 - **Refused:** a revoked label of an asset is named as such only to people who see the asset. Everyone else, and every revoked
   label of a location, gets the answer for an unknown code. The code is looked up in the organization that is open.
 - **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.

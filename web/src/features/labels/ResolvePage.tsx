@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
-import { isAllowedSomewhere, type Account } from '../../api/session';
+import { isAllowedIn, type Account } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -16,12 +16,12 @@ import { SCAN_ADDRESS } from './labels';
 
 type LabelDestination = components['schemas']['LabelDestination'];
 
-/** The page of the asset or the location, or a request about it for people who may not open such pages. */
-function pageOf(account: Account, { kind, id }: LabelDestination) {
+/** The page of the asset or the location, or a request about it for people who may not open such pages in its site. */
+function pageOf(account: Account, { kind, id, facilityId }: LabelDestination) {
   if (kind === 'Asset') {
-    return isAllowedSomewhere(account, 'ViewAssets') ? assetAddress(id) : newRequestAddress(id);
+    return isAllowedIn(account, 'ViewAssets', facilityId) ? assetAddress(id) : newRequestAddress(id);
   }
-  return isAllowedSomewhere(account, 'ViewLocations') ? locationAddress(id) : newRequestAtAddress(id);
+  return isAllowedIn(account, 'ViewLocations', facilityId) ? locationAddress(id) : newRequestAtAddress(id);
 }
 
 /** The address in the QR code of a label. It leads to what the label is attached to. */
