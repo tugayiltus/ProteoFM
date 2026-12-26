@@ -27,6 +27,21 @@ internal sealed class BaselineContract(JsonElement document)
             response.GetProperty("content").GetProperty("application/json").GetProperty("schema"), answer.Body, place);
     }
 
+    /// <summary>
+    /// The contract may get new permissions. A client asks this list for a permission that it knows and passes over the
+    /// others, so the ones that were always there have to be there still.
+    /// </summary>
+    /// <param name="answer">The access of an administrator, who has every permission.</param>
+    public void AssertUnderstandsAccess(Answer answer)
+    {
+        var known = document.GetProperty("components").GetProperty("schemas").GetProperty("Permission").GetProperty("enum")
+            .EnumerateArray().Select(name => name.GetString()).ToHashSet();
+        var entries = answer.Body.EnumerateArray()
+            .Where(entry => known.Contains(entry.GetProperty("permission").GetString())).ToArray();
+        Assert.Equal(known.Order(), entries.Select(entry => entry.GetProperty("permission").GetString()).Order());
+        AssertUnderstands("get", "access", answer with { Body = JsonSerializer.SerializeToElement(entries) });
+    }
+
     private void AssertFits(JsonElement schema, JsonElement value, string place)
     {
         if (schema.TryGetProperty("$ref", out var reference))

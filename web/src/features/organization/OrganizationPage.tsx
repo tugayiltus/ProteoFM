@@ -6,6 +6,7 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
+import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -25,6 +26,7 @@ import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { Upload } from '../files/Upload';
 import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, pauseWhileChecked, useFileSize } from '../files/files';
+import { ReopenTour } from '../onboarding/SetupTour';
 
 type Settings = components['schemas']['OrganizationSettings'];
 type Step = components['schemas']['SetupStep'];
@@ -36,6 +38,8 @@ const STEP_PAGES: Record<Step, string | undefined> = {
   Logo: undefined, Locations: '/locations', Members: '/admin/invitations', Categories: '/admin/categories', Assets: '/assets',
 };
 
+/** The longest text that the server takes. */
+const MAX_NOTE = 2000;
 const settingsKey = (orgId: string) => ['orgs', orgId, 'settings'] as const;
 const stepsKey = (orgId: string) => ['orgs', orgId, 'setup-steps'] as const;
 
@@ -57,11 +61,13 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
   const orgId = useOrgId();
   const refresh = useRefresh();
   const form = useForm({
-    initial: { name: settings.name, defaultLocale: settings.defaultLocale, timeZone: settings.timeZone },
+    initial: { name: settings.name, defaultLocale: settings.defaultLocale, timeZone: settings.timeZone, personalDataNote: settings.personalDataNote ?? '' },
     required: ['name'],
     submit: async (values) => {
       await unwrap(api.PUT('/api/v1/orgs/{orgId}/settings', {
-        params: { path: { orgId } }, body: { ...values, name: values.name.trim(), version: settings.version },
+        params: { path: { orgId } }, body: {
+          ...values, name: values.name.trim(), personalDataNote: values.personalDataNote.trim(), version: settings.version,
+        },
       }));
       onSaved();
       await refresh();
@@ -91,6 +97,9 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
             hasSearch
             options={[...new Set([settings.timeZone, ...Intl.supportedValuesOf('timeZone')])]}
           />
+        </SettingsGroup>
+        <SettingsGroup title={t('organization.dataNote')} help={t('organization.dataNoteHelp')}>
+          <TextArea {...form.field('personalDataNote')} label={t('organization.dataNoteLabel')} maxLength={MAX_NOTE} />
         </SettingsGroup>
         <HStack><Button label={t('common.save')} type="submit" variant="primary" isLoading={form.isPending} /></HStack>
       </VStack>
@@ -152,6 +161,7 @@ function SetupSteps() {
           ))}
         </List>
       )}
+      <ReopenTour />
     </VStack>
   );
 }

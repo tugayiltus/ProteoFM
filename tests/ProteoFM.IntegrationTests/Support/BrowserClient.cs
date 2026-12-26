@@ -8,6 +8,7 @@ namespace ProteoFM.IntegrationTests.Support;
 public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
 {
     public const string SessionCookie = "__Host-proteofm-session";
+    private const string OnboardingCookie = "__Host-proteofm-onboarding";
     private const string AntiforgeryHeader = "X-CSRF-TOKEN";
     private static readonly Uri Origin = new("https://localhost");
     private readonly HttpClient http = new(handler) { BaseAddress = Origin };
@@ -28,6 +29,13 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
     {
         get => cookies.GetCookies(Origin)[SessionCookie]?.Value;
         set => cookies.Add(Origin, new Cookie(SessionCookie, value) { Secure = true });
+    }
+
+    /// <summary>The key of a person who confirmed an address and has no session yet.</summary>
+    public string? OnboardingKey
+    {
+        get => cookies.GetCookies(Origin)[OnboardingCookie]?.Value;
+        set => cookies.Add(Origin, new Cookie(OnboardingCookie, value) { Secure = true });
     }
 
     public Task<HttpResponseMessage> GetAsync(string path) => SendAsync(HttpMethod.Get, path, null, null);

@@ -115,7 +115,14 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | C2-T: a refused file is kept for the quarantine and then deleted, and its uploader is told | `FileScanTests`, `FileCleanupTests`, `NotificationMailTextsTests`, `notifications.test.tsx` | Written |
 | C2-T: a deletion survives a crash, and content in use is never deleted, also with two workers | `FileCleanupTests` | Written |
 | C2-T: an expired session and a withdrawn membership open no file | `FileAccessTests` | Written |
-| C2-T: decoding images has a limit of time and of waiting | `LimitedWorkTests` | Written |
+| C2-T: uploaded images are decoded only in the image service | `ImageDecodingTests`, `DependencyTests` | Written |
+| C2-T: decoding images has a limit of time and of waiting | `ImageDecoderTests` | Written |
+| C2-T: a decoder that hangs, crashes or leaves something behind does not reach the next image | `ImageDecoderTests`, `tools/test-deployment.sh` | Written |
+| C2-T: the image service has no secret, no way out and no use of the API, and a decoder cannot read or end it | `ImageDecoderTests`, `PeerGuardTests`, `tools/test-deployment.sh` | Written |
+| C2-T: a wrong, slow or missing answer of the image service stores nothing and has a clear code | `ImageServiceTests`, `tools/test-deployment.sh` | Written |
+| C2-T: an image whose size can be read in two ways, or with something behind its end, is refused | `ImageHeaderTests`, `ImageServiceTests` | Written |
+| C2-T: one organization has one image in work, others keep their turn, and a full request decodes nothing | `ImageServiceTests`, `RequestTests` | Written |
+| C2-T: no image opens before its preview was scanned, also one from before the upgrade | `FileScanTests`, `UpgradeTests` | Written |
 | C2-T: groups and roles of a provider give no rights, and sign-in asks for no more than the name and the address | `OidcSignInTests` | Written |
 | C2-T: the shared keys are encrypted on the disk, earlier keys go on working, and another certificate stops the start | `KeyRingTests`, `tools/test-deployment.sh` | Written |
 | C2-T: an invitation does not depend on the shared keys, a reset link does | `AccountMailTests` | Written |
@@ -137,6 +144,34 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | G2-T: names are sorted by the rules of the language | `LanguageTests.NamesAreSortedTheWayTheLanguageDoesIt` | Written |
 | G2-T: a missing key, picture or plural form, another placeholder and a text of another language fail the check | `i18n.test.ts` | Written |
 
+## B2, registration and opening an organization
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| B2-T: loading again, a repeat and two requests at once open one organization | `OnboardingTests.ARepeatAndTwoRequestsAtOnceOpenOneOrganization`, `onboarding.test.tsx`, `onboarding.spec.ts` | Written |
+| B2-T: the domain of an address gives no membership and no hint | `OnboardingTests.TheDomainOfAnAddressGivesNoMembershipAndNoHint` | Written |
+| B2-T: a failure leaves no organization, role, membership or site | `OnboardingTests.AFailureLeavesNothingBehindAndTheKeyStaysFree` | Written |
+| B2-T: the last administrator goes only after handing over | `HandoverTests.TheLastAdministratorGoesOnlyAfterHandingOver` | Written, with closing the access. Leaving by oneself comes with card WB8. |
+| Nothing is possible before the address is confirmed, and no answer tells whether it is known | `OnboardingTests`, `onboarding.test.tsx` | Written |
+| An account that exists needs its password and second factor | `OnboardingTests.ThePersonBehindAnExistingAccountProvesThePassword`, `ASecondFactorIsAskedForToo` | Written |
+| An invited person joins instead of opening | `OnboardingTests.AnInvitedPersonJoinsInsteadOfOpening`, `onboarding.test.tsx` | Written |
+| Limits for a person and for the mail of a new organization, also at the same time | `OnboardingTests.RequestsAtOnceDoNotPassTheLimitOfAPerson`, `ANewOrganizationSendsFewInvitationsInItsFirstDays`, `ProofsForAJoinLinkCountTooAndThePublicAnswerStaysTheSame` | Written |
+| On a shared browser the signed-in person counts, and signing in or out ends a registration | `OnboardingTests.OnASharedBrowserTheSignedInPersonCounts`, `ARegistrationEndsTheSessionOfAnotherPersonInTheBrowser`, `AnOldKeyOpensNothingAfterSigningInOrOut` | Written |
+| The tour follows the records, closes and comes back | `OnboardingTests.TheTourFollowsTheRecordsAndCanBeClosedAndOpened`, `onboarding.test.tsx` | Written |
+| Isolation and upgrade of the new tables | `OnboardingIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheOnboardingMigrationKeepsPresentOrganizationsAndRunsAgain` | Written |
+
+## WB8, account and personal data requests
+
+The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| WB8-T, A34-T: a person who leaves one organization keeps the membership in another | `PersonalDataTests.LeavingOneOrganizationKeepsTheMembershipInTheOther` | Written |
+| WB8-T: an administrator without the right cannot read a request of another organization | `PersonalDataTests.AnAdministratorCannotReachTheRequestOfAnotherOrganization` | Written |
+| WB8-T: creating a request deletes no data | `PersonalDataTests.CreatingARequestDeletesNothing` | Written |
+| A34-T: repeating the same request starts no second deletion | `PersonalDataTests.RepeatingARequestOrADecisionStartsNoSecondDeletion` | Written |
+| A34-T: the result and the pending fields are visible | `PersonalDataTests.ResultAndPendingFieldsAreVisible`, `personalData.test.tsx` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -144,8 +179,7 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | K3 (F1) | Field work, closing and SLA | K3-T, U03, U04 | Planned |
 | K4 (F1) | Dashboard and reports | K4-T | Planned |
 | B1 (F1) | CSV import | B1-T | Planned |
-| B2 (F1) | Registration of people and organizations | B2-T | Planned |
-| WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Planned |
+| WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Written |
 | C2 (F1) | Files, identity and production | C2-T | Planned |
 | G3 (F1) | Phone verification and invitations | G3-T | Planned |
 | C3 (F1) | Recovery and pilot | C3-T | Planned |

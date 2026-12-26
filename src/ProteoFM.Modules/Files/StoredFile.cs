@@ -54,6 +54,9 @@ public sealed class StoredFile : ITenantOwned
     /// <summary>The bytes that are stored, which are not those that were sent when the file is an image.</summary>
     public required long Size { get; init; }
 
+    /// <summary>The bytes of the preview. Nothing for a document, and for an image from before this was written down.</summary>
+    public long? PreviewSize { get; init; }
+
     public required Guid CreatedBy { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }

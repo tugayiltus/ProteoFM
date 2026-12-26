@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="PdfPig" />
     <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../../src/ProteoFM.Images/ProteoFM.Images.csproj" />
     <ProjectReference Include="../../src/ProteoFM.Modules/ProteoFM.Modules.csproj" />
   </ItemGroup>
 </Project>

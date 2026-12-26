@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ProteoFM.Api/ProteoFM.Api.csproj" />
+    <Project Path="src/ProteoFM.Images/ProteoFM.Images.csproj" />
     <Project Path="src/ProteoFM.Migrator/ProteoFM.Migrator.csproj" />
     <Project Path="src/ProteoFM.Modules/ProteoFM.Modules.csproj" />
     <Project Path="src/ProteoFM.Worker/ProteoFM.Worker.csproj" />

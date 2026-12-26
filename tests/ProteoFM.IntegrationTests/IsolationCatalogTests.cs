@@ -23,12 +23,17 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
     private static readonly string[] WorkerOnly = ["org.file_deletions"];
 
+    /// <summary>The messages that confirm an address. They belong to no organization, so only the discovery sees them.</summary>
+    private const string Registrations = "identity.registrations";
+
     /// <summary>The API reaches only the rows of the signed-in person there. The general rule holds for the worker.</summary>
     private static readonly string[] Personal = ["org.notification_preferences", "org.notifications"];
 
     /// <summary>The tables without a tenant_id. Each has a reason; every other table belongs to organizations.</summary>
     private static readonly string[] Shared =
     [
+        "identity.onboarding_sessions", // Belongs to a person who may be in no organization yet.
+        "identity.registrations", // An address that nobody has confirmed. There is no person and no organization.
         "identity.user_claims", // Belongs to a person, who can be in several organizations.
         "identity.user_logins", // The same.
         "identity.user_tokens", // The same.
@@ -78,18 +83,44 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             nullif(current_setting('app.provider_id', true), '')::uuid);
         CREATE POLICY invitation_by_code ON identity.invitations FOR SELECT TO proteofm_api USING (code_hash =
             decode(nullif(current_setting('app.invitation_code_hash', true), ''), 'hex'));
+        CREATE POLICY invitation_by_address ON identity.invitations FOR SELECT TO proteofm_api USING (status =
+            'Pending' AND normalized_email = nullif(current_setting('app.invited_address', true), ''));
         CREATE POLICY join_link_by_code ON identity.join_links FOR SELECT TO proteofm_api USING (code_hash =
             decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex'));
         CREATE POLICY join_proof_by_code ON identity.join_proofs FOR SELECT TO proteofm_api USING (code_hash =
             decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex'));
+        CREATE POLICY own_requests ON identity.join_requests FOR SELECT TO proteofm_api USING (user_id =
+            platform.current_user_id());
         CREATE POLICY own_new_request ON identity.join_requests AS RESTRICTIVE FOR INSERT TO proteofm_api WITH
             CHECK (user_id = platform.current_user_id() AND status = 'Pending');
         CREATE POLICY own_memberships ON identity.memberships FOR SELECT USING (user_id =
             platform.current_user_id());
         CREATE POLICY own_new_membership ON identity.memberships AS RESTRICTIVE FOR INSERT TO proteofm_api WITH
-            CHECK (NOT is_emergency_admin AND (user_id = platform.current_user_id() OR EXISTS (SELECT 1 FROM
-            identity.join_requests r WHERE r.tenant_id = memberships.tenant_id AND r.user_id = memberships.user_id
-            AND r.status = 'Pending')));
+            CHECK ((user_id = platform.current_user_id() OR EXISTS (SELECT 1 FROM identity.join_requests r WHERE
+            r.tenant_id = memberships.tenant_id AND r.user_id = memberships.user_id AND r.status = 'Pending')) AND
+            (NOT is_emergency_admin OR EXISTS (SELECT 1 FROM identity.onboarding_attempts a WHERE a.tenant_id =
+            memberships.tenant_id AND a.user_id = memberships.user_id AND a.user_id =
+            platform.current_user_id())));
+        CREATE POLICY own_attempts ON identity.onboarding_attempts FOR SELECT TO proteofm_api USING (user_id =
+            platform.current_user_id());
+        CREATE POLICY own_new_attempt ON identity.onboarding_attempts AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (user_id = platform.current_user_id() AND NOT EXISTS (SELECT 1 FROM identity.memberships m
+            WHERE m.tenant_id = onboarding_attempts.tenant_id));
+        CREATE POLICY onboarding_by_key ON identity.onboarding_sessions FOR SELECT TO proteofm_api USING (key_hash
+            = decode(nullif(current_setting('app.onboarding_key_hash', true), ''), 'hex'));
+        CREATE POLICY own_onboarding ON identity.onboarding_sessions TO proteofm_api USING (user_id =
+            platform.current_user_id()) WITH CHECK (user_id = platform.current_user_id());
+        CREATE POLICY own_new_request ON identity.personal_data_requests AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (user_id = platform.current_user_id() AND status = 'Open');
+        CREATE POLICY own_requests ON identity.personal_data_requests FOR SELECT TO proteofm_api USING (user_id =
+            platform.current_user_id());
+        CREATE POLICY registration_by_address ON identity.registrations TO proteofm_api USING (normalized_email =
+            nullif(current_setting('app.registration_address', true), '')) WITH CHECK (normalized_email =
+            nullif(current_setting('app.registration_address', true), ''));
+        CREATE POLICY registration_by_code ON identity.registrations FOR SELECT TO proteofm_api USING (code_hash =
+            decode(nullif(current_setting('app.registration_code_hash', true), ''), 'hex'));
+        CREATE POLICY worker_mail ON identity.registrations TO proteofm_worker USING (platform.current_tenant_id()
+            IS NULL) WITH CHECK (platform.current_tenant_id() IS NULL);
         CREATE POLICY end_own_sessions ON identity.sessions FOR DELETE USING (user_id =
             platform.current_user_id());
         CREATE POLICY own_sessions ON identity.sessions FOR SELECT USING (user_id = platform.current_user_id());
@@ -114,6 +145,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY proven_user ON identity.users FOR SELECT TO proteofm_api USING (EXISTS (SELECT 1 FROM
             identity.join_proofs p WHERE p.normalized_email = users.normalized_user_name AND p.code_hash =
             decode(nullif(current_setting('app.join_code_hash', true), ''), 'hex')));
+        CREATE POLICY registered_user ON identity.users FOR SELECT TO proteofm_api USING (EXISTS (SELECT 1 FROM
+            identity.registrations r WHERE r.normalized_email = users.normalized_user_name AND r.code_hash =
+            decode(nullif(current_setting('app.registration_code_hash', true), ''), 'hex')));
         CREATE POLICY worker_member_users ON identity.users FOR SELECT TO proteofm_worker USING (EXISTS (SELECT 1
             FROM identity.memberships m WHERE m.user_id = users.id AND m.tenant_id =
             platform.current_tenant_id()));
@@ -213,7 +247,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             }
         }
 
-        Assert.Equal(role == Worker ? Discovery : [], open);
+        Assert.Equal(role == Worker ? [Registrations, .. Discovery] : [], open);
     }
 
     [Theory]

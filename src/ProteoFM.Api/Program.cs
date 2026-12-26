@@ -13,6 +13,7 @@ using ProteoFM.Api.Importing;
 using ProteoFM.Api.Locations;
 using ProteoFM.Api.Members;
 using ProteoFM.Api.Notifications;
+using ProteoFM.Api.Onboarding;
 using ProteoFM.Api.Organizations;
 using ProteoFM.Api.Profile;
 using ProteoFM.Api.Reports;
@@ -28,7 +29,7 @@ builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
 
 InstallationCheck.Require(builder.Configuration, answersRequests: true);
 builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration).AddFileStorage()
-    .AddFederation();
+    .AddImagePreparation().AddFederation();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<OidcSchemes>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblem.AddDefaultCode);
@@ -88,6 +89,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+app.UseMiddleware<PeerGuard>();
 app.UseForwardedHeaders();
 app.UseMiddleware<RequestLog>();
 app.UseExceptionHandler();
@@ -108,6 +110,7 @@ api.MapAuth();
 api.MapAccountRecovery();
 api.MapInvitationAcceptance();
 api.MapJoining();
+api.MapOnboarding();
 api.MapProfile();
 api.MapAccountSecurity();
 api.MapOidc();
@@ -119,6 +122,7 @@ organization.MapLocations();
 organization.MapMembers();
 organization.MapInvitations();
 organization.MapJoinAdministration();
+api.MapPersonalData(organization);
 organization.MapDepartments();
 organization.MapTeams();
 organization.MapAssetCategories();

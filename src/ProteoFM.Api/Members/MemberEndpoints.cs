@@ -15,6 +15,7 @@ internal static class MemberEndpoints
         members.MapPut("/{id:guid}/roles", SetRolesAsync).WithName("SetMemberRoles");
         members.MapPost("/{id:guid}/deactivate", DeactivateAsync).WithName("DeactivateMember");
         members.MapPost("/{id:guid}/activate", ActivateAsync).WithName("ActivateMember");
+        members.MapPost("/{id:guid}/hand-over", HandOverAsync).WithName("HandOverAdministration");
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/members";
@@ -44,4 +45,14 @@ internal static class MemberEndpoints
         TypedResults.Ok(await members.SetActiveAsync(
             http.GetSession(), id, isActive: true, body.Version,
             WriteKeys.Read(http.Request, $"ActivateMember:{id}", body), Collection(http), cancellationToken));
+
+    private static async Task<NoContent> HandOverAsync(
+        Guid id, VersionBody body, HttpContext http, AdministrationHandover handover,
+        CancellationToken cancellationToken)
+    {
+        await handover.HandOverAsync(
+            http.GetSession(), id, body.Version, WriteKeys.Read(http.Request, $"HandOverAdministration:{id}", body),
+            Collection(http), cancellationToken);
+        return TypedResults.NoContent();
+    }
 }

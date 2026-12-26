@@ -172,7 +172,12 @@ public sealed class RequestTests(DatabaseFixture database, StorageFixture storag
             Assert.Equal(HttpStatusCode.Created, (await AddPhotoAsync(requester, created.Id)).Status);
         }
 
-        var last = await Task.WhenAll(AddPhotoAsync(requester, created.Id), AddPhotoAsync(requester, created.Id));
+        // Two processes, because one decodes only one image of an organization at a time.
+        await using var second = new ApiHost(database, keys) { Settings = storage.Settings };
+        using var browser = await second.SignInAsync(organization, $"requester@{organization.Slug}.test");
+        var last = await Task.WhenAll(
+            AddPhotoAsync(requester, created.Id),
+            AddPhotoAsync(new OrganizationClient(browser, organization), created.Id));
         var document = await requester.PostAsync(
             $"requests/mine/{created.Id}/files?name=a.pdf", ContentOf("application/pdf", TestImages.Pdf));
 

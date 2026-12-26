@@ -148,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile/reauthenticate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartReauthentication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/ldap/{providerId}/sign-in": {
         parameters: {
             query?: never;
@@ -350,6 +366,118 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["RequestJoin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetRegistration"];
+        put?: never;
+        post: operations["Register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registration/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registration/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConfirmRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetOnboarding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EndOnboarding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OpenOrganization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/invitations/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AcceptOwnInvitation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1220,6 +1348,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/members/{id}/hand-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HandOverAdministration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/invitations": {
         parameters: {
             query?: never;
@@ -1284,6 +1428,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/join-links/mail-limit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetJoinMailLimit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/join-links/{id}/revoke": {
         parameters: {
             query?: never;
@@ -1342,6 +1502,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["RejectJoinRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/personal-data-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListPersonalDataRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/personal-data-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApprovePersonalDataRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/personal-data-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RejectPersonalDataRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2836,6 +3044,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/settings/setup-tour": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetSetupTour"];
+        put: operations["ChangeSetupTour"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/data-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListOwnPersonalDataRequests"];
+        put?: never;
+        post: operations["CreatePersonalDataRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["LeaveOrganization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CloseAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3131,6 +3403,8 @@ export interface components {
             isDone: boolean;
             code: null | string;
         };
+        /** @enum {unknown} */
+        BusinessSector: "Offices" | "Healthcare" | "Education" | "Hospitality" | "Retail" | "Industry" | "Housing" | "PublicSector" | "Other" | null;
         CalendarDraftChange: {
             /** Format: int32 */
             version: number;
@@ -3209,6 +3483,11 @@ export interface components {
             link: components["schemas"]["JoinLinkItem"];
             address: string;
             qrCode: string;
+        };
+        CreatePersonalDataRequest: {
+            kind: null | components["schemas"]["PersonalDataRequestKind"];
+            details: null | string;
+            confirmation: null | components["schemas"]["IdentityConfirmationRequest"];
         };
         Credentials: {
             password: string;
@@ -3357,6 +3636,13 @@ export interface components {
         };
         /** @enum {unknown} */
         HoldReason: "Parts" | "Access" | "Vendor" | "Approval" | "Other";
+        /** @enum {unknown} */
+        IdentityConfirmation: "Password" | "ProviderSignIn";
+        IdentityConfirmationRequest: {
+            password: null | string;
+            code: null | string;
+            recoveryCode: null | string;
+        };
         /** Format: binary */
         IFormFile: string;
         ImportDetails: {
@@ -3461,6 +3747,9 @@ export interface components {
         };
         /** @enum {unknown} */
         JoinLinkStatus: "Active" | "Expired" | "Full" | "Revoked";
+        JoinMailLimit: {
+            isReached: boolean;
+        };
         JoinPreview: {
             organization: string;
             facility: string;
@@ -3481,7 +3770,7 @@ export interface components {
             version: number;
         };
         /** @enum {unknown} */
-        JoinRequestStatus: "Pending" | "Approved" | "Rejected";
+        JoinRequestStatus: "Pending" | "Approved" | "Rejected" | "Withdrawn";
         LabelItem: {
             /** Format: uuid */
             id: string;
@@ -3725,6 +4014,12 @@ export interface components {
             name: string;
             timeZone: null | string;
         };
+        NewOrganization: {
+            name: string;
+            sector: null | components["schemas"]["BusinessSector"];
+            timeZone: string;
+            facilityName: string;
+        };
         NewPolicyDraft: {
             /** Format: uuid */
             facilityId: null | string;
@@ -3835,6 +4130,18 @@ export interface components {
             issuer: string;
             clientId: string;
         };
+        OnboardingState: {
+            email: string;
+            displayName: string;
+            invitations: components["schemas"]["OwnInvitation"][];
+            opened: null | components["schemas"]["OpenedOrganization"];
+        };
+        OpenedOrganization: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: string;
+        };
         /** @enum {unknown} */
         OperatingStatus: "NotTracked" | "Running" | "Down" | "Faulty" | "InMaintenance";
         OperatingStatusChange: {
@@ -3852,6 +4159,7 @@ export interface components {
             logoState: null | components["schemas"]["FileScanState"];
             /** Format: int32 */
             version: number;
+            personalDataNote?: null | string;
         };
         OrganizationSettingsChange: {
             name: null | string;
@@ -3859,6 +4167,31 @@ export interface components {
             timeZone: null | string;
             /** Format: int32 */
             version: number;
+            personalDataNote?: null | string;
+        };
+        OwnInvitation: {
+            /** Format: uuid */
+            id: string;
+            organization: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        OwnPersonalDataRequest: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PersonalDataRequestKind"];
+            details: null | string;
+            organizationName: string;
+            isOwnOrganization: boolean;
+            status: components["schemas"]["PersonalDataRequestStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            reason: null | string;
+            /** Format: date-time */
+            clearedAt: null | string;
+            fields: components["schemas"]["PersonalDataFieldItem"][];
         };
         PageOfActivityItem: {
             items: components["schemas"]["ActivityItem"][];
@@ -3955,6 +4288,16 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfOwnPersonalDataRequest: {
+            items: components["schemas"]["OwnPersonalDataRequest"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfPersonalDataRequestItem: {
+            items: components["schemas"]["PersonalDataRequestItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfPersonItem: {
             items: components["schemas"]["PersonItem"][];
             /** Format: int32 */
@@ -4019,11 +4362,54 @@ export interface components {
             recipientIds: string[];
         };
         /** @enum {unknown} */
-        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports";
+        Permission: "ManageMembers" | "ManageOrgSettings" | "ViewMembers" | "AssignRoles" | "ViewTeams" | "ManageTeams" | "ManageCategories" | "ImportData" | "ViewLocations" | "ManageLocations" | "ViewAssets" | "ManageAssets" | "ManageLabels" | "ViewAssetNames" | "CreateRequests" | "ViewWorkOrders" | "ManageWorkOrders" | "ManageSla" | "ViewReports" | "ManagePersonalData";
         PermissionScope: {
             permission: components["schemas"]["Permission"];
             facilityIds: null | string[];
         };
+        PersonalDataDecision: {
+            reason: null | string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        PersonalDataField: "Profile" | "Copies" | "Account" | "WorkHistory" | "AuditTrail";
+        PersonalDataFieldItem: {
+            field: components["schemas"]["PersonalDataField"];
+            state: components["schemas"]["PersonalDataFieldState"];
+            reason: null | components["schemas"]["PersonalDataFieldReason"];
+        };
+        /** @enum {unknown} */
+        PersonalDataFieldReason: "StillMember" | "AccountInUse" | "WorkEvidence" | "Traceability" | null;
+        /** @enum {unknown} */
+        PersonalDataFieldState: "Cleared" | "Pending" | "Kept";
+        PersonalDataRequestItem: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PersonalDataRequestKind"];
+            details: null | string;
+            displayName: string;
+            email: null | string;
+            isMember: boolean;
+            isOwn: boolean;
+            confirmation: components["schemas"]["IdentityConfirmation"];
+            status: components["schemas"]["PersonalDataRequestStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            decidedByName: null | string;
+            reason: null | string;
+            /** Format: date-time */
+            clearedAt: null | string;
+            fields: components["schemas"]["PersonalDataFieldItem"][];
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        PersonalDataRequestKind: "Correction" | "Deletion";
+        /** @enum {unknown} */
+        PersonalDataRequestStatus: "Open" | "Approved" | "Rejected";
         PersonItem: {
             /** Format: uuid */
             id: string;
@@ -4218,6 +4604,27 @@ export interface components {
         };
         /** @enum {unknown} */
         RecurrenceUnit: "Day" | "Week" | "Month";
+        RegistrationCode: {
+            code: string;
+        };
+        RegistrationConfirmation: {
+            code: string;
+            displayName: null | string;
+            password: null | string;
+            mfaCode?: null | string;
+            recoveryCode?: null | string;
+        };
+        RegistrationPreview: {
+            email: string;
+            hasAccount: boolean;
+        };
+        RegistrationRequest: {
+            email: string;
+            locale: string;
+        };
+        RegistrationStatus: {
+            isOpen: boolean;
+        };
         Rejection: {
             /** Format: int32 */
             version: number;
@@ -4294,6 +4701,13 @@ export interface components {
         SetupStepItem: {
             step: components["schemas"]["SetupStep"];
             isDone: boolean;
+        };
+        SetupTour: {
+            isOpen: boolean;
+            steps: components["schemas"]["TourStepItem"][];
+        };
+        SetupTourChange: {
+            isOpen: boolean;
         };
         SimilarWork: {
             /** Format: uuid */
@@ -4377,6 +4791,12 @@ export interface components {
         };
         /** @enum {unknown} */
         TimeEntryKind: "Timer" | "Manual";
+        /** @enum {unknown} */
+        TourStep: "Locations" | "People" | "Import" | "Labels";
+        TourStepItem: {
+            step: components["schemas"]["TourStep"];
+            isDone: boolean;
+        };
         UnreadCount: {
             /** Format: int32 */
             count: number;
@@ -4925,6 +5345,26 @@ export interface operations {
             };
         };
     };
+    StartReauthentication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkRedirectResponse"];
+                };
+            };
+        };
+    };
     SignInLdap: {
         parameters: {
             query?: never;
@@ -5212,6 +5652,180 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    GetRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationStatus"];
+                };
+            };
+        };
+    };
+    Register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrationRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PreviewRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrationCode"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationPreview"];
+                };
+            };
+        };
+    };
+    ConfirmRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrationConfirmation"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetOnboarding: {
+        parameters: {
+            query?: {
+                attempt?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingState"];
+                };
+            };
+        };
+    };
+    EndOnboarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OpenOrganization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewOrganization"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenedOrganization"];
+                };
+            };
+        };
+    };
+    AcceptOwnInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenedOrganization"];
+                };
             };
         };
     };
@@ -6732,6 +7346,31 @@ export interface operations {
             };
         };
     };
+    HandOverAdministration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListInvitations: {
         parameters: {
             query?: {
@@ -6890,6 +7529,28 @@ export interface operations {
             };
         };
     };
+    GetJoinMailLimit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinMailLimit"];
+                };
+            };
+        };
+    };
     RevokeJoinLink: {
         parameters: {
             query?: never;
@@ -6994,6 +7655,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JoinRequestItem"];
+                };
+            };
+        };
+    };
+    ListPersonalDataRequests: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PersonalDataRequestStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPersonalDataRequestItem"];
+                };
+            };
+        };
+    };
+    ApprovePersonalDataRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonalDataDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalDataRequestItem"];
+                };
+            };
+        };
+    };
+    RejectPersonalDataRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonalDataDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalDataRequestItem"];
                 };
             };
         };
@@ -10126,6 +10867,145 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SetupStepItem"][];
                 };
+            };
+        };
+    };
+    GetSetupTour: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupTour"];
+                };
+            };
+        };
+    };
+    ChangeSetupTour: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupTourChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupTour"];
+                };
+            };
+        };
+    };
+    ListOwnPersonalDataRequests: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfOwnPersonalDataRequest"];
+                };
+            };
+        };
+    };
+    CreatePersonalDataRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePersonalDataRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnPersonalDataRequest"];
+                };
+            };
+        };
+    };
+    LeaveOrganization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityConfirmationRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CloseAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityConfirmationRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

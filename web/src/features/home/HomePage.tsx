@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { isAllowed } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { SetupTour } from '../onboarding/SetupTour';
 
 export default function HomePage() {
   const { t } = useTranslation();
@@ -16,6 +17,7 @@ export default function HomePage() {
         <Heading level={2}>{t('home.welcome', { name: account.user.displayName })}</Heading>
         <Text type="body" color="secondary">{t('home.organization', { name: account.organization.name })}</Text>
       </VStack>
+      {isAllowed(account, 'ManageOrgSettings') && <SetupTour />}
       <VStack gap={2}>
         <Heading level={3} accessibilityLevel={2}>{t('home.next')}</Heading>
         <List hasDividers>

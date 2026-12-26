@@ -11,7 +11,7 @@ public interface ITenantSession
     /// <summary>Continues the running transaction in another organization of the same person.</summary>
     Task MoveToAsync(Guid tenantId, CancellationToken cancellationToken);
 
-    /// <summary>Reads the one row a caller can name before the tenant is known.</summary>
+    /// <summary>Works with the one row that a caller can name before the tenant is known.</summary>
     Task<T> LookUpAsync<T>(LookupKey key, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken);
 }
 
@@ -34,6 +34,18 @@ public sealed class LookupKey
         new("app.invitation_code_hash", Convert.ToHexString(hash));
 
     public static LookupKey JoinCodeHash(byte[] hash) => new("app.join_code_hash", Convert.ToHexString(hash));
+
+    public static LookupKey RegistrationAddress(string normalizedEmail) =>
+        new("app.registration_address", normalizedEmail);
+
+    public static LookupKey RegistrationCodeHash(byte[] hash) =>
+        new("app.registration_code_hash", Convert.ToHexString(hash));
+
+    public static LookupKey OnboardingKeyHash(byte[] hash) =>
+        new("app.onboarding_key_hash", Convert.ToHexString(hash));
+
+    /// <summary>Opens the invitations to one address. Only for the confirmed address of the calling person.</summary>
+    internal static LookupKey InvitedAddress(string normalizedEmail) => new("app.invited_address", normalizedEmail);
 }
 
 public sealed class TenantSession(ProteoDbContext context, TenantContext current) : ITenantSession
@@ -78,7 +90,7 @@ public sealed class TenantSession(ProteoDbContext context, TenantContext current
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(work);
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-        await context.Database.ExecuteSqlAsync($"SELECT set_config({key.Setting}, {key.Value}, true)", cancellationToken);
+        await context.UseLookupAsync(key, cancellationToken);
         var result = await work(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return result;

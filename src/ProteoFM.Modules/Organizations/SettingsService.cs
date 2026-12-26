@@ -13,11 +13,14 @@ namespace ProteoFM.Modules.Organizations;
 /// <param name="LogoId">Changes with the logo. Null means that there is none to show.</param>
 /// <param name="LogoState">What is known about the logo that was chosen last. Null without one.</param>
 /// <param name="Version">Has to be sent back with a change.</param>
+/// <param name="PersonalDataNote">What the organization says about keeping and deleting personal data, if anything.</param>
 public sealed record OrganizationSettings(
     string Name, string Slug, string DefaultLocale, string TimeZone, Guid? LogoId, FileScanState? LogoState,
-    int Version);
+    int Version, string? PersonalDataNote = null);
 
-public sealed record OrganizationSettingsChange(string? Name, string? DefaultLocale, string? TimeZone, int Version);
+/// <param name="PersonalDataNote">Without it the text stays, because older clients do not know it. An empty one removes it.</param>
+public sealed record OrganizationSettingsChange(
+    string? Name, string? DefaultLocale, string? TimeZone, int Version, string? PersonalDataNote = null);
 
 public enum SetupStep
 {
@@ -65,6 +68,11 @@ public sealed class SettingsService(
             tenant.Name = change.Name!.Trim();
             tenant.DefaultLocale = change.DefaultLocale!;
             tenant.TimeZone = change.TimeZone!;
+            if (change.PersonalDataNote is { } note)
+            {
+                tenant.PersonalDataNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+            }
+
             tenant.Version++;
             events.Audit(
                 "organization.settings_changed", "organization", tenant.Id, active.UserId, new { tenant.Version });
@@ -92,6 +100,7 @@ public sealed class SettingsService(
     {
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("name", change.Name, Lengths.Name);
+        errors.CheckOptionalText("personalDataNote", change.PersonalDataNote, Lengths.Comment);
         if (change.DefaultLocale is null || !Languages.IsSupported(change.DefaultLocale))
         {
             errors["defaultLocale"] = ["not_supported"];
@@ -111,6 +120,7 @@ public sealed class SettingsService(
             .Select(row => new { row.Id, row.ScanState }).SingleOrDefaultAsync(cancellationToken);
         return new OrganizationSettings(
             tenant.Name, tenant.Slug, tenant.DefaultLocale, tenant.TimeZone,
-            logo?.ScanState == FileScanState.Clean ? logo.Id : null, logo?.ScanState, tenant.Version);
+            logo?.ScanState == FileScanState.Clean ? logo.Id : null, logo?.ScanState, tenant.Version,
+            tenant.PersonalDataNote);
     }
 }

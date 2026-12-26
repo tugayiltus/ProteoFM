@@ -6,17 +6,20 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Reports;
@@ -30,6 +33,7 @@ public static class ModuleServices
     private const string ApplicationName = "ProteoFM";
     private const int ProviderResponseLimit = 1024 * 1024;
     private static readonly TimeSpan ProviderTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan ImageServiceConnectTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ConnectionLifetime = TimeSpan.FromMinutes(5);
 
     /// <summary>Registers the services shared by the API, the worker and the migrator.</summary>
@@ -68,6 +72,8 @@ public static class ModuleServices
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<ImportOptions>().BindConfiguration(ImportOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<OnboardingOptions>().BindConfiguration(OnboardingOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
         services.AddIdentityCore<User>(LocalAccountPolicy.Configure)
@@ -103,6 +109,30 @@ public static class ModuleServices
         return services.AddSingleton<IObjectStorage, S3ObjectStorage>();
     }
 
+    /// <summary>Registers the client of the image service. Only the API calls this.</summary>
+    public static IServiceCollection AddImagePreparation(this IServiceCollection services)
+    {
+        services.AddOptions<ImageServiceOptions>().BindConfiguration(ImageServiceOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<ImageTurns>();
+        services.AddHttpClient<ImageServiceClient>((provider, client) =>
+            {
+                var options = provider.GetRequiredService<IOptions<ImageServiceOptions>>().Value;
+                client.BaseAddress = new Uri(options.Url);
+                client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+                client.MaxResponseContentBufferSize = ImageProtocol.LargestAnswer;
+            })
+            // The answer comes from a process that reads untrusted bytes. It must not send the API somewhere else.
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+                UseProxy = false,
+                ConnectTimeout = ImageServiceConnectTimeout,
+            });
+        return services;
+    }
+
     /// <summary>Registers sign-in through the identity providers of organizations. Only the API calls this.</summary>
     public static IServiceCollection AddFederation(this IServiceCollection services)
     {
@@ -133,11 +163,22 @@ public static class ModuleServices
             .AddScoped<LocationReader>()
             .AddScoped<LocationService>()
             .AddScoped<MemberService>()
+            .AddScoped<PersonalDataClearing>()
+            .AddScoped<MembershipEnd>()
+            .AddScoped<IdentityProof>()
+            .AddScoped<PersonalDataRequestService>()
+            .AddScoped<AccountExit>()
             .AddSingleton<ImportFileLimit>()
             .AddScoped<ImportService>()
+            .AddScoped<EarlyMailLimit>()
             .AddScoped<InvitationService>()
             .AddScoped<InvitationAcceptance>()
             .AddScoped<NewAccounts>()
+            .AddScoped<OnboardingAccess>()
+            .AddScoped<RegistrationService>()
+            .AddScoped<OnboardingService>()
+            .AddScoped<AdministrationHandover>()
+            .AddScoped<SetupTourService>()
             .AddScoped<JoinLinkService>()
             .AddScoped<JoinRequestService>()
             .AddScoped<JoinService>()
@@ -193,7 +234,7 @@ public static class ModuleServices
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
         services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
-            .AddSingleton<ReminderSweep>()
+            .AddSingleton<ReminderSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddSingleton<RecurrenceSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
@@ -220,6 +261,8 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, InvitationMail>()
             .AddScoped<IOutboxConsumer, JoinProofMail>()
             .AddScoped<IOutboxConsumer, JoinApprovedMail>()
+            .AddScoped<IOutboxConsumer, AdministrationMail>()
+            .AddScoped<IOutboxConsumer, PersonalDataDecidedMail>()
             .AddScoped<IOutboxConsumer, NotificationDelivery>()
             .AddScoped<IOutboxConsumer, NotificationMail>()
             .AddScoped<OrganizationAccess>()
