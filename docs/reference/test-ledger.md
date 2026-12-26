@@ -94,6 +94,20 @@ not run yet: the state becomes `Passed` with the first green run of `tools/verif
 | Time counter | `ExecutionTests.TheTimerRunsFromStartToHoldAndAgainFromResume`, `ExecutionTests.OnePersonHasOneTimerAlsoWithTwoDevices`, `CoreRegressionTests` | New and reused |
 | Closing and reopening, and no earlier record gets lost | `ClosureTests`, `SlaTests.ReopeningBeginsANewPeriodAndLeavesTheOldOneAsItIs`, `CoreRegressionTests.WorkOnAnAssetThatIsDownKeepsItsRecordThroughReturnClosingAndReopening`, `web/live/field.spec.ts` | New and reused |
 
+## C1, rights and data integrity
+
+The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| C1-T: a query without an organization gives nothing or is refused, for every table of the catalog | `IsolationCatalogTests`, `IsolationModelTests`, `TenantIsolationTests` | Written |
+| C1-T: every entity of an organization has a query filter, and every table a policy | `IsolationModelTests`, `IsolationCatalogTests` | Written |
+| C1-T: the worker finds due work of all organizations, and inside one organization sees only that one | `IsolationModelTests`, `IsolationCatalogTests` | Written |
+| C1-T: files, labels, joining and sign-in with two organizations and different roles | `CrossingRequestTests` | Written |
+| C1-T: the database refuses a relation to another organization or a wrong site | `CrossingRelationTests`, `IsolationCatalogTests` | Written |
+| C1-T: work orders, requests, service levels and escalations of another organization cannot be read, changed or named | `CrossingRequestTests` | Written |
+| C1-T: the migration for integrity can be taken back and run again | `UpgradeTests` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -104,7 +118,6 @@ not run yet: the state becomes `Passed` with the first green run of `tools/verif
 | G2 (F1) | Interface languages and images | G2-T | Planned |
 | B1 (F1) | CSV import | B1-T | Planned |
 | B2 (F1) | Registration of people and organizations | B2-T | Planned |
-| C1 (F1) | Rights and data integrity | C1-T | Planned |
 | WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Planned |
 | C2 (F1) | Files, identity and production | C2-T | Planned |
 | G3 (F1) | Phone verification and invitations | G3-T | Planned |
