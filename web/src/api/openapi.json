@@ -2170,6 +2170,224 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/field-rules/creation": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReadCreationConditions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreationCondition"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/locations/{id}/center": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReadFacilityCenter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCenterDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "SetFacilityCenter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceCenterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCenterDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{id}/center": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReadAssetCenter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCenterDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "SetAssetCenter",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceCenterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceCenterDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/summary": {
       "get": {
         "tags": [
@@ -11878,6 +12096,536 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReadFieldRules",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRuleItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/draft": {
+      "put": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "SaveFieldRules",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FieldRuleDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRuleItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/publish": {
+      "post": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "PublishFieldRules",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRuleItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/versions": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ListFieldRuleVersions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfFieldRuleVersionItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/versions/{number}": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReadFieldRuleVersion",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldRuleVersionDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions": {
+      "get": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ListFieldConditions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldConditionItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/proof": {
+      "post": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "RecordFieldProof",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "conditionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFieldProof"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldConditionItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/position": {
+      "post": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "CheckFieldPlace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "conditionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Position"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldConditionItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/review": {
+      "post": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReviewFieldPlace",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "conditionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/release": {
+      "post": {
+        "tags": [
+          "FieldRuleEndpoints"
+        ],
+        "operationId": "ReleaseFieldCondition",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "conditionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConditionRelease"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOrderDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/{id}/recurrence": {
       "get": {
         "tags": [
@@ -15468,6 +16216,22 @@
           }
         }
       },
+      "ConditionRelease": {
+        "required": [
+          "version",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "ConfirmEmailRequest": {
         "required": [
           "organization",
@@ -15538,6 +16302,73 @@
               },
               {
                 "$ref": "#/components/schemas/IdentityConfirmationRequest"
+              }
+            ]
+          }
+        }
+      },
+      "CreationCondition": {
+        "required": [
+          "id",
+          "kind",
+          "subject",
+          "target",
+          "radiusMeters"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldConditionKind"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceTarget"
+              }
+            ]
+          },
+          "radiusMeters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CreationProof": {
+        "type": "object",
+        "properties": {
+          "declared": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Position"
               }
             ]
           }
@@ -16132,6 +16963,443 @@
         "enum": [
           "Csv",
           "Xlsx"
+        ]
+      },
+      "FieldCondition": {
+        "required": [
+          "id",
+          "stage",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/FieldStage"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldConditionKind"
+          },
+          "teamIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "departmentIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "memberId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceTarget"
+              }
+            ]
+          },
+          "radiusMeters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "keepDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quantity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasuredQuantity"
+              }
+            ]
+          },
+          "unit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasuredUnit"
+              }
+            ]
+          },
+          "least": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "most": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "leastCharacters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FieldConditionItem": {
+        "required": [
+          "id",
+          "stage",
+          "kind",
+          "subject",
+          "target",
+          "radiusMeters",
+          "quantity",
+          "unit",
+          "least",
+          "most",
+          "leastCharacters",
+          "isMet",
+          "refusal",
+          "source",
+          "place",
+          "isReleased",
+          "releaseReason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/FieldStage"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldConditionKind"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceTarget"
+              }
+            ]
+          },
+          "radiusMeters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "quantity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasuredQuantity"
+              }
+            ]
+          },
+          "unit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasuredUnit"
+              }
+            ]
+          },
+          "least": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "most": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "leastCharacters": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "isMet": {
+            "type": "boolean"
+          },
+          "refusal": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PictureSource"
+              }
+            ]
+          },
+          "place": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceState"
+              }
+            ]
+          },
+          "isReleased": {
+            "type": "boolean"
+          },
+          "releaseReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FieldConditionKind": {
+        "enum": [
+          "AllowedGroups",
+          "AuthorizedPerson",
+          "Place",
+          "LivePicture",
+          "Evidence",
+          "DocumentRead",
+          "VideoWatched",
+          "SoundRecording",
+          "ReporterSignature",
+          "FinalMeasurement",
+          "SolutionNote"
+        ]
+      },
+      "FieldRuleDraft": {
+        "required": [
+          "version",
+          "conditions"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldCondition"
+            }
+          }
+        }
+      },
+      "FieldRuleFault": {
+        "required": [
+          "kind",
+          "conditionId"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/FieldRuleFaultKind"
+          },
+          "conditionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "field": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "categoryName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FieldRuleFaultKind": {
+        "enum": [
+          "DuplicateId",
+          "Twice",
+          "WrongStage",
+          "MissingField",
+          "UnusedField",
+          "WrongValue",
+          "UnknownTarget",
+          "CategoryConflict"
+        ]
+      },
+      "FieldRuleItem": {
+        "required": [
+          "workTypeId",
+          "version",
+          "conditions",
+          "faults",
+          "publishedNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "workTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldCondition"
+            }
+          },
+          "faults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldRuleFault"
+            }
+          },
+          "publishedNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FieldRuleVersionDetails": {
+        "required": [
+          "number",
+          "publishedAt",
+          "publishedByName",
+          "conditions"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldCondition"
+            }
+          }
+        }
+      },
+      "FieldRuleVersionItem": {
+        "required": [
+          "number",
+          "publishedAt",
+          "publishedByName"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FieldStage": {
+        "enum": [
+          "Create",
+          "Start",
+          "Step",
+          "HandIn"
         ]
       },
       "FieldState": {
@@ -18725,6 +19993,27 @@
           }
         }
       },
+      "MeasuredQuantity": {
+        "enum": [
+          "Pressure",
+          "Temperature",
+          "Acidity",
+          null
+        ]
+      },
+      "MeasuredUnit": {
+        "enum": [
+          "Bar",
+          "Kilopascal",
+          "Megapascal",
+          "PoundPerSquareInch",
+          "Celsius",
+          "Fahrenheit",
+          "Kelvin",
+          "Ph",
+          null
+        ]
+      },
       "MemberIdentity": {
         "required": [
           "id",
@@ -19121,6 +20410,45 @@
           }
         }
       },
+      "NewFieldProof": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "value": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MeasuredUnit"
+              }
+            ]
+          },
+          "origin": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PictureOrigin"
+              }
+            ]
+          }
+        }
+      },
       "NewInspection": {
         "type": "object",
         "properties": {
@@ -19462,6 +20790,16 @@
           },
           "description": {
             "type": "string"
+          },
+          "proof": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CreationProof"
+              }
+            ]
           }
         }
       },
@@ -19635,6 +20973,16 @@
               },
               {
                 "$ref": "#/components/schemas/ProcedureChoice"
+              }
+            ]
+          },
+          "proof": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CreationProof"
               }
             ]
           }
@@ -20300,6 +21648,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EscalationRuleSetItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfFieldRuleVersionItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldRuleVersionItem"
             }
           },
           "total": {
@@ -21164,6 +22531,161 @@
           }
         }
       },
+      "PictureOrigin": {
+        "enum": [
+          "Camera",
+          "Gallery",
+          "PermissionRefused",
+          null
+        ]
+      },
+      "PictureSource": {
+        "enum": [
+          "NotProven",
+          null
+        ]
+      },
+      "PlaceCenterDetails": {
+        "required": [
+          "latitude",
+          "longitude",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "longitude": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PlaceCenterInput": {
+        "required": [
+          "version",
+          "latitude",
+          "longitude"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "PlaceOutcome": {
+        "enum": [
+          "Inside",
+          "Outside",
+          "Uncertain"
+        ]
+      },
+      "PlaceReview": {
+        "required": [
+          "version",
+          "checkId",
+          "accept",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accept": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaceState": {
+        "required": [
+          "id",
+          "outcome",
+          "checkedAt",
+          "isAccepted",
+          "distanceMeters",
+          "accuracyMeters",
+          "measuredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/PlaceOutcome"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isAccepted": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "distanceMeters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "PlaceTarget": {
+        "enum": [
+          "Facility",
+          "Asset",
+          null
+        ]
+      },
       "PolicyDraftChange": {
         "required": [
           "version",
@@ -21408,6 +22930,33 @@
           "Rejected",
           "Cancelled"
         ]
+      },
+      "Position": {
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracyMeters",
+          "measuredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "accuracyMeters": {
+            "type": "number",
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "ProblemDetails": {
         "type": "object",
@@ -27429,6 +28978,9 @@
     },
     {
       "name": "ApprovalEndpoints"
+    },
+    {
+      "name": "FieldRuleEndpoints"
     },
     {
       "name": "ReportEndpoints"
