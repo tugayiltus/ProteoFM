@@ -361,9 +361,11 @@ for target in "database 5432" "storage 8333" "worker 8080" "scanner 3310" "gatew
 done
 check "the image service cannot look up a name outside" equals unknown \
   "$(inside sh -c 'nslookup example.com > /dev/null 2>&1 && echo known || echo unknown')"
+# With a name that the API accepts. Any other name is refused before the address of the caller counts.
 for path in health/ready api/v1/me; do
   check "the API does not answer to the image service at $path" contains "403 Forbidden" \
-    "$(inside wget -q -O - --header "X-Forwarded-For: 127.0.0.1" "http://api:8080/$path" 2>&1 || true)"
+    "$(inside wget -q -O - --header "Host: localhost" --header "X-Forwarded-For: 127.0.0.1" \
+      "http://api:8080/$path" 2>&1 || true)"
 done
 
 limits="$(inside cat /proc/1/status | tr '\t' ' ')"
