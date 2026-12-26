@@ -235,8 +235,9 @@ public sealed class ApprovalStepTests(DatabaseFixture database) : RoutingTestBas
     public async Task AForeignSensitiveRequestLeavesNoTrace()
     {
         var (member, stranger) = (await SignInAsync("member", Role.Planner), await SignInAsync("stranger", Role.Planner));
+        var colleague = await SignInAsync("colleague", Role.Planner);
         var request = await SendForAsync(Approver(member.Member), Approver(stranger.Member));
-        await MakeSensitiveAsync(Category, await CreateTeamAsync(member.Member));
+        await MakeSensitiveAsync(Category, await CreateTeamAsync(member.Member, colleague.Member));
 
         var list = await stranger.Client.ReadAsync("approvals");
         Answer[] refused =
@@ -250,7 +251,7 @@ public sealed class ApprovalStepTests(DatabaseFixture database) : RoutingTestBas
         var given = await DecideStepAsync(member.Client, request, 1, "pass-on", stranger.Member);
         var approved = await DecideStepAsync(member.Client, request, 1, "approve");
         var row = Assert.Single(await ListAsync(member.Client, string.Empty));
-        var passed = await DecideStepAsync(member.Client, request, 2, "pass-on", member.Member);
+        var passed = await DecideStepAsync(member.Client, request, 2, "pass-on", colleague.Member);
 
         Assert.Empty(ItemsOf(list));
         Assert.Equal(0, list.GetProperty("total").GetInt32());
@@ -259,6 +260,94 @@ public sealed class ApprovalStepTests(DatabaseFixture database) : RoutingTestBas
         Assert.Equal(HttpStatusCode.OK, approved.Status);
         Assert.False(row.GetProperty("steps")[1].GetProperty("mayDecide").GetBoolean());
         Assert.Equal(HttpStatusCode.OK, passed.Status);
+        Assert.Equal(0L, await CountQuestionsAsync(await ApprovalStepAsync(request, 2), stranger.Member));
+    }
+
+    [Fact]
+    public async Task AStepWhoseApproverLostTheRightBeforeItOpensAsksThoseWhoCanPassItOn()
+    {
+        var (first, lost) = (await SignInAsync("first", Role.Planner), await SignInAsync("lost", Role.Planner));
+        var next = await SignInAsync("next", Role.Planner);
+        var technician = await SignInAsync("tech", Role.Technician);
+        var request = await SendForAsync(Approver(first.Member), Approver(lost.Member));
+        await MoveRightAsync(lost.Member, await Admin.AddFacilityAsync("F-2"));
+
+        await DecideStepAsync(first.Client, request, 1, "approve");
+        var step = await ApprovalStepAsync(request, 2);
+
+        Assert.Equal(1L, await CountQuestionsAsync(step, next.Member));
+        Assert.Equal(1L, await CountQuestionsAsync(step, first.Member));
+        Assert.Equal(0L, await CountQuestionsAsync(step, lost.Member));
+        Assert.Equal(0L, await CountQuestionsAsync(step, technician.Member));
+        Assert.Single(await ListAsync(next.Client, "waitingForMe=true"));
+    }
+
+    [Fact]
+    public async Task AStepWhoseApproverLosesTheRightLaterWaitsForThoseWhoCanPassItOn()
+    {
+        var (lost, next) = (await SignInAsync("lost", Role.Planner), await SignInAsync("next", Role.Planner));
+        var elsewhere = await SignInAsync("elsewhere", Role.Planner);
+        var place = await Admin.AddFacilityAsync("F-2");
+        await MoveRightAsync(elsewhere.Member, place);
+        await SendForAsync(Approver(lost.Member));
+
+        var before = await ListAsync(next.Client, "waitingForMe=true");
+        await MoveRightAsync(lost.Member, place);
+        var after = await ListAsync(next.Client, "waitingForMe=true");
+
+        Assert.Empty(before);
+        Assert.False(Assert.Single(after).GetProperty("steps")[0].GetProperty("mayDecide").GetBoolean());
+        Assert.Empty(await ListAsync(lost.Client, "waitingForMe=true"));
+        Assert.Empty(await ListAsync(elsewhere.Client, "waitingForMe=true"));
+    }
+
+    [Fact]
+    public async Task AStepOfSomebodyOutsideTheHandlingTeamWaitsForTheTeam()
+    {
+        var (member, outside) = (await SignInAsync("member", Role.Planner), await SignInAsync("outside", Role.Planner));
+        var request = await SendForAsync(Approver(outside.Member));
+
+        await MakeSensitiveAsync(Category, await CreateTeamAsync(member.Member));
+
+        Assert.Equal(request, Assert.Single(await ListAsync(member.Client, "waitingForMe=true")).GetProperty("id").GetGuid());
+        Assert.Empty(await ListAsync(outside.Client, "waitingForMe=true"));
+    }
+
+    [Fact]
+    public async Task NobodyGetsTwoStepsOfOneRequest()
+    {
+        var (first, second) = (await SignInAsync("first", Role.Planner), await SignInAsync("second", Role.Planner));
+        var next = await SignInAsync("next", Role.Planner);
+        var request = await SendForAsync(Approver(first.Member), Approver(second.Member));
+
+        var early = await DecideStepAsync(first.Client, request, 1, "pass-on", second.Member);
+        await DecideStepAsync(first.Client, request, 1, "approve");
+        var back = await DecideStepAsync(second.Client, request, 2, "pass-on", first.Member);
+        var offered = ItemsOf(await second.Client.ReadAsync($"work-orders/{request}/approvers"))
+            .Select(row => row.GetProperty("id").GetGuid()).ToList();
+        var passed = await DecideStepAsync(second.Client, request, 2, "pass-on", next.Member);
+
+        Assert.All([early, back], answer =>
+        {
+            Assert.Equal(WrongTarget, answer.Refusal);
+            Assert.Equal(["approverId"], answer.Fields);
+        });
+        Assert.DoesNotContain(first.Member, offered);
+        Assert.Contains(next.Member, offered);
+        Assert.Equal(HttpStatusCode.OK, passed.Status);
+    }
+
+    [Fact]
+    public async Task AnApproverWhoAskedIsAskedToo()
+    {
+        var approver = await SignInAsync("first", Role.Planner);
+        await PublishRulesAsync(
+            Rule(new { categoryId = Category }, await CreateTeamAsync(), approvers: [Approver(approver.Member)]));
+
+        var sent = await SendAsync(approver.Client);
+
+        Assert.Equal(HttpStatusCode.Created, sent.Status);
+        Assert.Equal(1L, await CountQuestionsAsync(await ApprovalStepAsync(sent.Id, 1), approver.Member));
     }
 
     private static async Task<IReadOnlyList<JsonElement>> ListAsync(OrganizationClient person, string query) =>

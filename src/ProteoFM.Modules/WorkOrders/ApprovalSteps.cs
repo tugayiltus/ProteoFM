@@ -31,7 +31,7 @@ public sealed class ApprovalSteps(
         context.AddRange(steps);
         if (steps is [var first, ..])
         {
-            await OpenAsync(request, first, request.CreatedBy, cancellationToken);
+            await OpenAsync(request, first, request.CreatedBy, tellsActor: true, cancellationToken);
         }
     }
 
@@ -51,7 +51,7 @@ public sealed class ApprovalSteps(
         if (decision == ApprovalDecision.Approved && await context.RequestApprovalSteps.SingleOrDefaultAsync(
             row => row.WorkOrderId == request.Id && row.Position == step.Position + 1, cancellationToken) is { } next)
         {
-            await OpenAsync(request, next, actorUserId, cancellationToken);
+            await OpenAsync(request, next, actorUserId, tellsActor: true, cancellationToken);
         }
     }
 
@@ -59,7 +59,9 @@ public sealed class ApprovalSteps(
         WorkOrder request, RequestApprovalStep step, Guid approverId, Guid actorUserId, CancellationToken cancellationToken)
     {
         step.ApproverId = approverId;
-        return OpenAsync(request, step, actorUserId, cancellationToken);
+
+        // Whoever takes the step over knows it already.
+        return OpenAsync(request, step, actorUserId, tellsActor: false, cancellationToken);
     }
 
     /// <summary>
@@ -86,19 +88,28 @@ public sealed class ApprovalSteps(
         return true;
     }
 
+    /// <summary>
+    /// Asks the approver. When this person cannot decide the request any more, the people who can are asked, because
+    /// one of them has to pass the step on.
+    /// </summary>
     private async Task OpenAsync(
-        WorkOrder request, RequestApprovalStep step, Guid actorUserId, CancellationToken cancellationToken)
+        WorkOrder request, RequestApprovalStep step, Guid actorUserId, bool tellsActor, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         step.OpenedAt = now;
         step.DueAt = step.AllowedMinutes is { } minutes ? now.AddMinutes(minutes) : null;
         step.EscalatedAt = null;
-        var users = await context.Memberships.Where(member => member.Id == step.ApproverId && member.IsActive)
-            .Select(member => member.UserId).ToListAsync(cancellationToken);
+        var deciders = people.DecidersOf(request.FacilityId, request.CategoryId);
+        var users = await deciders.Where(member => member.Id == step.ApproverId).Select(member => member.UserId)
+            .ToListAsync(cancellationToken);
+        if (users.Count == 0)
+        {
+            users = await deciders.Select(member => member.UserId).ToListAsync(cancellationToken);
+        }
 
         // The version tells apart a step that comes back to somebody who had it before.
         notifier.Notify(
             request, $"step:{step.Id}:{request.Version}:{step.ApproverId}", actorUserId,
-            users.Select(user => new NotificationTarget(user, NotificationKind.ApprovalRequested)));
+            users.Select(user => new NotificationTarget(user, NotificationKind.ApprovalRequested)), tellsActor);
     }
 }

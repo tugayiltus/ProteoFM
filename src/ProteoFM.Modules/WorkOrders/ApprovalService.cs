@@ -16,7 +16,9 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <param name="CategoryId">Only requests of this category.</param>
 /// <param name="CreatedBefore">Only requests that wait since an earlier time.</param>
 /// <param name="DepartmentId">Only requests of people of this department.</param>
-/// <param name="WaitingForMe">Only requests whose next decision this person can take: an own step, or the last approval.</param>
+/// <param name="WaitingForMe">
+/// Only requests that this person can move on: an own step, a step whose approver cannot decide any more, or the last approval.
+/// </param>
 public sealed record ApprovalFilter(
     string? Search, Guid? FacilityId, Guid? CategoryId, DateTimeOffset? CreatedBefore, Guid? DepartmentId = null,
     bool WaitingForMe = false);
@@ -216,7 +218,9 @@ public sealed class ApprovalService(
                 }
             }
 
-            if (transfer.ApproverId == step.ApproverId
+            // A person has one step of a request at most, as in the rules.
+            if (await context.RequestApprovalSteps.AnyAsync(
+                    other => other.WorkOrderId == id && other.ApproverId == transfer.ApproverId, token)
                 || !await deciders.AnyAsync(member => member.Id == transfer.ApproverId, token))
             {
                 throw WorkOrderRefusals.WrongTarget("approverId");
@@ -229,7 +233,7 @@ public sealed class ApprovalService(
         }, cancellationToken);
     }
 
-    /// <summary>The people who may decide this request, to choose one of them.</summary>
+    /// <summary>The people who may decide this request and have no other step of it, to choose one of them.</summary>
     public Task<Page<PersonItem>> ListApproversAsync(
         ActiveSession active, Guid id, string? search, PageRequest page, CancellationToken cancellationToken)
     {
@@ -238,8 +242,11 @@ public sealed class ApprovalService(
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
             var row = await FindAsync(scope, active.UserId, id, token);
+            var others = context.RequestApprovalSteps.Where(
+                step => step.WorkOrderId == id && (step.OpenedAt == null || step.DecidedAt != null));
             return await people.ListAsync(
-                people.DecidersOf(row.FacilityId, row.CategoryId), search, page, active.Language, token);
+                people.DecidersOf(row.FacilityId, row.CategoryId).Where(
+                    member => !others.Any(step => step.ApproverId == member.Id)), search, page, active.Language, token);
         }, cancellationToken);
     }
 
@@ -361,7 +368,9 @@ public sealed class ApprovalService(
         if (filter.WaitingForMe)
         {
             var open = context.RequestApprovalSteps.Where(step => step.OpenedAt != null && step.DecidedAt == null);
+            var abandoned = people.StepsWithoutDecider();
             rows = rows.Where(row => !open.Any(step => step.WorkOrderId == row.Id)
+                || abandoned.Any(step => step.WorkOrderId == row.Id)
                 || open.Any(step => step.WorkOrderId == row.Id
                     && context.Memberships.Any(member => member.Id == step.ApproverId && member.UserId == userId)));
         }
