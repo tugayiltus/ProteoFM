@@ -25,6 +25,61 @@ namespace ProteoFM.Migrator.Migrations
                 nullable: true);
 
             migrationBuilder.CreateTable(
+                name: "compliance_documents",
+                schema: "org",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    tenant_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    inspection_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    work_order_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    number = table.Column<int>(type: "integer", nullable: false),
+                    previous_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    snapshot = table.Column<string>(type: "jsonb", nullable: false),
+                    approved_by = table.Column<Guid>(type: "uuid", nullable: false),
+                    approved_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    requested_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    size = table.Column<long>(type: "bigint", nullable: true),
+                    stored_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_compliance_documents", x => x.id);
+                    table.UniqueConstraint("ak_compliance_documents_tenant_id_id", x => new { x.tenant_id, x.id });
+                    table.CheckConstraint("ck_compliance_documents_file", "(size IS NULL) = (stored_at IS NULL)");
+                    table.CheckConstraint("ck_compliance_documents_number", "number >= 1 AND (number = 1) = (previous_id IS NULL)");
+                    table.CheckConstraint("ck_compliance_documents_source", "(inspection_id IS NULL) <> (work_order_id IS NULL)");
+                    table.ForeignKey(
+                        name: "fk_compliance_documents_compliance_documents_tenant_id_previou",
+                        columns: x => new { x.tenant_id, x.previous_id },
+                        principalSchema: "org",
+                        principalTable: "compliance_documents",
+                        principalColumns: new[] { "tenant_id", "id" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_compliance_documents_inspections_tenant_id_inspection_id",
+                        columns: x => new { x.tenant_id, x.inspection_id },
+                        principalSchema: "org",
+                        principalTable: "inspections",
+                        principalColumns: new[] { "tenant_id", "id" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_compliance_documents_tenants_tenant_id",
+                        column: x => x.tenant_id,
+                        principalSchema: "platform",
+                        principalTable: "tenants",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_compliance_documents_work_orders_tenant_id_work_order_id",
+                        columns: x => new { x.tenant_id, x.work_order_id },
+                        principalSchema: "org",
+                        principalTable: "work_orders",
+                        principalColumns: new[] { "tenant_id", "id" },
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "finding_rules",
                 schema: "org",
                 columns: table => new
@@ -267,6 +322,26 @@ namespace ProteoFM.Migrator.Migrations
                 sql: "num_nonnulls(work_order_id, file_id, finding_id) = 1 AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL)");
 
             migrationBuilder.CreateIndex(
+                name: "ix_compliance_documents_tenant_id_inspection_id_number",
+                schema: "org",
+                table: "compliance_documents",
+                columns: new[] { "tenant_id", "inspection_id", "number" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_compliance_documents_tenant_id_previous_id",
+                schema: "org",
+                table: "compliance_documents",
+                columns: new[] { "tenant_id", "previous_id" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_compliance_documents_tenant_id_work_order_id_number",
+                schema: "org",
+                table: "compliance_documents",
+                columns: new[] { "tenant_id", "work_order_id", "number" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "ix_finding_verifications_tenant_id_finding_id_correction_id_ou",
                 schema: "org",
                 table: "finding_verifications",
@@ -364,6 +439,10 @@ namespace ProteoFM.Migrator.Migrations
                 name: "fk_notifications_findings_tenant_id_finding_id",
                 schema: "org",
                 table: "notifications");
+
+            migrationBuilder.DropTable(
+                name: "compliance_documents",
+                schema: "org");
 
             migrationBuilder.DropTable(
                 name: "finding_rules",

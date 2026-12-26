@@ -474,6 +474,85 @@ namespace ProteoFM.Migrator.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Compliance.ComplianceDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<Guid>("ApprovedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("approved_by");
+
+                    b.Property<Guid?>("InspectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inspection_id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<Guid?>("PreviousId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("previous_id");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<long?>("Size")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size");
+
+                    b.Property<string>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("snapshot");
+
+                    b.Property<DateTimeOffset?>("StoredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stored_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_compliance_documents");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_compliance_documents_tenant_id_id");
+
+                    b.HasIndex("TenantId", "PreviousId")
+                        .HasDatabaseName("ix_compliance_documents_tenant_id_previous_id");
+
+                    b.HasIndex("TenantId", "InspectionId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_compliance_documents_tenant_id_inspection_id_number");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_compliance_documents_tenant_id_work_order_id_number");
+
+                    b.ToTable("compliance_documents", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_compliance_documents_file", "(size IS NULL) = (stored_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_compliance_documents_number", "number >= 1 AND (number = 1) = (previous_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_compliance_documents_source", "(inspection_id IS NULL) <> (work_order_id IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Files.FileDeletion", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -5786,6 +5865,37 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_asset_attribute_definitions_asset_categories_tenant_id_cate");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Compliance.ComplianceDocument", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_compliance_documents_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Inspections.Inspection", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "InspectionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_compliance_documents_inspections_tenant_id_inspection_id");
+
+                    b.HasOne("ProteoFM.Modules.Compliance.ComplianceDocument", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PreviousId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_compliance_documents_compliance_documents_tenant_id_previou");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_compliance_documents_work_orders_tenant_id_work_order_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Files.FileDeletion", b =>
