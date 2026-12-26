@@ -55,12 +55,13 @@ export const todayIn = (timeZone: string) => clockTime(Date.now(), timeZone).sli
 export const timeAt = (instant: string, timeZone: string) => clockTime(instant, timeZone).slice(DAY_LENGTH + 1);
 
 type FieldErrorKey = keyof typeof en.fieldError;
-const isKnown = (key: string): key is FieldErrorKey => key.startsWith('maintenance_') && key in en.fieldError;
+const isKnown = (key: string): key is FieldErrorKey => key in en.fieldError;
 
-/** What an answer says about single fields, for a page that has no form for them. */
-export function fieldErrorsOf(error: unknown): FieldErrorKey[] {
-  const codes = error instanceof ApiError ? Object.values(error.fields).flat() : [];
-  return codes.map((code) => code.replaceAll('.', '_')).filter(isKnown);
+/** What an answer says about fields that the page does not show. A code without a dot, such as `invalid`, says nothing without its field. */
+export function fieldErrorsOf(error: unknown, shown: readonly string[] = []): { codes: FieldErrorKey[]; isStale: boolean } {
+  const fields = error instanceof ApiError ? Object.entries(error.fields).filter(([name]) => !shown.includes(name)) : [];
+  const codes = fields.flatMap(([, found]) => found).filter((code) => code.includes('.')).map((code) => code.replaceAll('.', '_')).filter(isKnown);
+  return { codes: [...new Set(codes)], isStale: fields.length > 0 && codes.length === 0 };
 }
 
 const root = (orgId: string) => ['orgs', orgId, 'maintenance'] as const;
@@ -172,11 +173,31 @@ export function usePeriodCounts(filter: PeriodFilter) {
   });
 }
 
+const readPeriod = (orgId: string, id: string, periodOn: string) => (
+  unwrap(api.GET('/api/v1/orgs/{orgId}/maintenance-plans/{id}/occurrences/{periodOn}', { params: { path: { orgId, id, periodOn } } }))
+);
+
 export function usePeriod(id: string, periodOn: string) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: [...root(orgId), 'period', id, periodOn],
-    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/maintenance-plans/{id}/occurrences/{periodOn}', { params: { path: { orgId, id, periodOn } } })),
+    queryFn: () => readPeriod(orgId, id, periodOn),
+  });
+}
+
+/**
+ * What a move starts from. The plan is read first: when somebody moves the period in between, its version is the older one,
+ * so the server refuses the move instead of overwriting that change. Each dialog reads for itself.
+ */
+export function usePeriodToMove({ planId, periodOn }: Pick<Period, 'planId' | 'periodOn'>) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...root(orgId), 'move', planId, periodOn],
+    queryFn: async () => {
+      const { version, state } = await readPlan(orgId, planId);
+      return { version, state, period: (await readPeriod(orgId, planId, periodOn)).occurrence };
+    },
+    gcTime: 0,
   });
 }
 

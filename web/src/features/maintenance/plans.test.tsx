@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { focusManager } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
@@ -198,6 +199,50 @@ test('a plan with a conflict is not published silently: another date with a reas
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument());
   expect(server.sent(publish)).toEqual([{ version: 1 }, { version: 2 }]);
   expect(screen.queryByRole('table', { name: 'Conflicts with other plans' })).not.toBeInTheDocument();
+});
+
+/** Publishes a plan that has a conflict, and opens the dialog for another date. */
+async function openOtherDate(server: FakeApi) {
+  server.on({
+    [`GET ${PLANS}/${DRAFT_PLAN.id}/conflicts`]: () => [CONFLICT],
+    [`POST ${PLANS}/${DRAFT_PLAN.id}/publish`]: () => problem(409, 'maintenance.conflict'),
+  });
+  const app = await openApp(pageOf(DRAFT_PLAN), server);
+  await press(app, 'Publish');
+  await press(app, 'Choose another date');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Choose another date' }));
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Can is away.');
+  return { app, dialog };
+}
+
+afterEach(() => focusManager.setFocused(undefined));
+
+test('another date does not overwrite a change that somebody else made behind the open dialog', async () => {
+  const [one, change] = [`GET ${PLANS}/${DRAFT_PLAN.id}`, `PUT ${PLANS}/${DRAFT_PLAN.id}`];
+  const server = plans({ [change]: () => problem(409, 'version.conflict') });
+  const { app, dialog } = await openOtherDate(server);
+  const draft = { ...REVISION, terms: { ...TERMS, title: 'Clean both pumps' }, publishedAt: null };
+  server.on({ [one]: () => ({ ...DRAFT_PLAN, version: 9, draft, revisions: [draft] }) });
+  act(() => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+  });
+  // The page behind the dialog shows the change already.
+  await screen.findAllByText('Clean both pumps');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectAlert('Someone else has changed this in the meantime.');
+  expect(server.sent(change)).toEqual([{ version: 1, reason: 'Can is away.', terms: { ...TERMS, title: 'Clean the pump' } }]);
+  expect(dialog.getByRole('button', { name: 'Load the current version' })).toBeInTheDocument();
+});
+
+test.each([
+  [{ endsOn: ['recurrence.ends_too_early'] }, 'No work would be made before this date. Choose a later one.'],
+  [{ assigneeId: ['invalid'] }, /^Something that this plan names cannot be used any more/],
+])('a refusal of a field that the dialog does not have is said in words', async (errors, text) => {
+  const { app, dialog } = await openOtherDate(plans({ [`PUT ${PLANS}/${DRAFT_PLAN.id}`]: () => problem(400, 'validation.failed', { errors }) }));
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect(await dialog.findByText(text)).toBeInTheDocument();
+  expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveValue('Can is away.');
 });
 
 test('a plan that names somebody who left says how to go on', async () => {

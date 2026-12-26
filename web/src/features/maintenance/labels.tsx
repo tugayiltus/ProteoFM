@@ -41,8 +41,19 @@ export function Interval({ unit, every }: Pick<RecurrenceRule, 'unit' | 'every'>
   return <Text>{t(`workPage.distance${unit}`, { count: every })}</Text>;
 }
 
-/** What is wrong with single fields, where the page has no form that could show it. */
-export function FieldProblems({ error }: { error: unknown }) {
+/** What is wrong with single fields, where the page has no form that could show it. `shown` names those that it has. */
+export function FieldProblems({ error, shown }: { error: unknown; shown?: readonly string[] }) {
   const { t } = useTranslation();
-  return fieldErrorsOf(error).map((key) => <Text key={key}>{t(`fieldError.${key}`)}</Text>);
+  return fieldErrorsOf(error, shown).codes.map((key) => <Text key={key}>{t(`fieldError.${key}`)}</Text>);
+}
+
+/** The same for a plan. A person, a team or a type of it can be gone since it was written. Only its form can name another one. */
+export function PlanProblems({ error, shown }: { error: unknown; shown?: readonly string[] }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <FieldProblems error={error} shown={shown} />
+      {fieldErrorsOf(error, shown).isStale && <Text>{t('maintenance.stale')}</Text>}
+    </>
+  );
 }

@@ -1806,6 +1806,8 @@
     "newDay": "Nouveau jour",
     "firstTarget": "Première échéance : {{time}}. Cette date reste enregistrée.",
     "moveHelp": "Seule cette période est déplacée. Les suivantes ne changent pas.",
+    "goOnFirst": "Ce plan est suspendu. Reprenez d’abord le plan, puis déplacez la période.",
+    "chosenCategory": "Catégorie choisie",
     "moves": "Changements de date",
     "noMoves": "Cette période n’a pas été déplacée.",
     "before": "Avant",

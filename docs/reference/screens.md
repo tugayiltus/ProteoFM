@@ -649,7 +649,9 @@ connection shows.
 - **Shows:** the state, the first target and the present one, the work order, and each change of the date with person and
   reason. The day in the address is the day by the plan, so it stays the same after a move.
 - **Move:** needs a reason. The first target stays in the record, and the later periods do not move. A missed period
-  can get a new date too. Work that is done or cancelled cannot move, and a suspended plan must go on first.
+  can get a new date too. Work that is done or cancelled cannot move, and a suspended plan must go on first: the dialog says
+  so and links to the plan.
+- **Changed by somebody else:** the dialog starts from the present date. A move in the meantime is not overwritten.
 - **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/maintenance/calendar` Maintenance calendar
@@ -658,6 +660,8 @@ connection shows.
   the day and the filters.
 - **States:** coming, late, suspended, missed, done, cancelled and moved are words, so nobody needs the color.
 - **Numbers:** the periods by category and state. Each number opens the list of what it counts, such as the late ones.
+- **Days:** in the list, a first day after the last one takes the last one along, and the reverse. Earlier, later and another
+  view start from the days that the list shows. A chosen category stays in the choice, also when the days have none of it.
 - **Move:** from the menu of a row in the list, or from the page of the period, also with the keyboard.
 - **Limits:** a board shows at most 500 periods and asks for a filter above that. The list covers at most 366 days.
 - **Who:** `ManageWorkOrders`.

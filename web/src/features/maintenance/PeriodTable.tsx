@@ -60,7 +60,7 @@ export function PeriodTable({ periods }: { periods: Period[] }) {
           },
         ]}
       />
-      {moved && <MoveDialog period={moved} onClose={() => setMoved(null)} />}
+      {moved && <MoveDialog key={periodAddress(moved)} period={moved} onClose={() => setMoved(null)} />}
     </>
   );
 }

@@ -1784,6 +1784,8 @@
     "newDay": "Neuer Tag",
     "firstTarget": "Zuerst fällig: {{time}}. Dieser Termin bleibt erhalten.",
     "moveHelp": "Nur dieser Zeitraum wird verschoben. Die folgenden bleiben.",
+    "goOnFirst": "Dieser Plan ist ausgesetzt. Setzen Sie zuerst den Plan fort und verschieben Sie dann den Zeitraum.",
+    "chosenCategory": "Gewählte Kategorie",
     "moves": "Änderungen des Termins",
     "noMoves": "Dieser Zeitraum wurde nicht verschoben.",
     "before": "Vorher",

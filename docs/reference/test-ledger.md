@@ -223,6 +223,8 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | Pages: a period moves with the keyboard and shows its first target and its history | `plans.test.tsx`, `maintenance.spec.ts` | Written |
 | Pages: suspend with a reason and resume, also on the card of the asset, with its last and next maintenance | `plans.test.tsx`, `calendar.test.tsx` | Written |
 | Pages: a refused entry is not lost | `plans.test.tsx`, `calendar.test.tsx` | Written |
+| Pages: a change that somebody else made behind an open dialog is not overwritten | `plans.test.tsx`, `calendar.test.tsx` | Written |
+| A day that is no period of the plan is not found, also the earliest and the latest day | `MaintenancePlanTests.ADayThatIsNoPeriodIsNotFound` | Written |
 | Pages: accessible, and usable on a screen of 320 px | `maintenance.spec.ts`, `screens.spec.ts` | Written |
 
 ## Planned cards

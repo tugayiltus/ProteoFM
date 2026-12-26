@@ -59,11 +59,22 @@ function Boards({ view, day, filter }: { view: 'week' | 'month'; day: string; fi
   );
 }
 
-function List({ address, filter }: { address: ReturnType<typeof useAddressFilter>; filter: PeriodFilter }) {
+function List({ address, filter, range }: {
+  address: ReturnType<typeof useAddressFilter>; filter: PeriodFilter; range: ReturnType<typeof rangeOf>;
+}) {
   const { t } = useTranslation();
   const { data, error } = usePeriods(filter, address.page);
+  // The first day never lies after the last one: the other end moves along.
+  const change = (name: 'from' | 'to', next: string) => {
+    const day = next || range[name];
+    address.changeAll({
+      from: name === 'to' && day < filter.from ? day : filter.from,
+      to: name === 'from' && day > filter.to ? day : filter.to,
+      [name]: next || null,
+    });
+  };
   const input = (name: 'from' | 'to') => (
-    { value: filter[name], onChange: (next: string) => address.changeAll({ from: filter.from, to: filter.to, [name]: next || null }), isRequired: false }
+    { value: filter[name], onChange: (next: string) => change(name, next), isRequired: false }
   );
   return (
     <>
@@ -108,10 +119,21 @@ export default function CalendarPage() {
   const counts = usePeriodCounts({ ...filter, category: null, status: null });
   const { data: tree } = useLocationTree();
   const sites = (tree ?? []).filter(({ id, kind }) => kind === 'Facility' && isAllowedIn(account, 'ManageWorkOrders', id));
-  const categories = [...new Map((counts.data ?? []).map((one) => [one.category.id, one.category])).values()];
+  const found = [...new Map((counts.data ?? []).map((one) => [one.category.id, one.category])).values()];
+  // Other days can have no period of the chosen category. It still filters, so it must stay in the choice.
+  const [kept, setKept] = useState<(typeof found)[number] | null>(null);
+  const present = found.find(({ id }) => id === category);
+  if (present && (present.id !== kept?.id || present.name !== kept.name)) {
+    setKept(present);
+  }
+
+  const missing = { id: category ?? '', name: kept?.id === category ? kept.name : t('maintenance.chosenCategory') };
+  const categories = category && !present ? [...found, missing] : found;
   // Another time shows other days, so days that the person chose for the list do not stay.
   const go = (next: string | null) => address.changeAll({ day: next, from: null, to: null });
-  const step = (count: number) => go(view === 'week' ? addDays(day, count * WEEK) : addMonths(day, count));
+  // Steps and views start from what is shown. The list can show days that the day in the address does not belong to.
+  const start = chosen?.from ?? chosen?.to ? filter.from : day;
+  const step = (count: number) => go(view === 'week' ? addDays(start, count * WEEK) : addMonths(start, count));
   const month = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(firstOfMonth(day)));
   return (
     <Page title={t('maintenance.calendar')} actions={<Link href={PLANS_ADDRESS}>{t('maintenance.plans')}</Link>}>
@@ -121,7 +143,7 @@ export default function CalendarPage() {
             <SegmentedControl
               label={t('maintenance.view')}
               value={view}
-              onChange={(next) => address.changeAll({ view: next, day, from: null, to: null })}
+              onChange={(next) => address.changeAll({ view: next, day: start, from: null, to: null })}
             >
               {VIEWS.map((one) => <SegmentedControlItem key={one} value={one} label={t(`maintenance.views.${one}`)} />)}
             </SegmentedControl>
@@ -163,7 +185,7 @@ export default function CalendarPage() {
         <Heading level={3} accessibilityLevel={2}>
           {view === 'month' ? month : t('maintenance.range', { from: write(filter.from), to: write(filter.to) })}
         </Heading>
-        {view === 'list' ? <List address={address} filter={filter} /> : <Boards view={view} day={day} filter={filter} />}
+        {view === 'list' ? <List address={address} filter={filter} range={range} /> : <Boards view={view} day={day} filter={filter} />}
         <ProblemBanner error={counts.error} />
         {counts.data && counts.data.length > 0 && (
           <PeriodCounts

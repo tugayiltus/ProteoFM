@@ -16,8 +16,8 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useDates } from '../../shell/useDates';
 import { DatesDialog } from './DatesDialog';
 import { SuspendDialog } from './SuspendDialog';
-import { FieldProblems } from './labels';
-import { fieldErrorsOf, newestRevision, planAddress, useConflicts, type PlanConflict, type PlanDetails } from './maintenance';
+import { PlanProblems } from './labels';
+import { newestRevision, planAddress, useConflicts, type PlanConflict, type PlanDetails } from './maintenance';
 import { usePlanChanges } from './usePlanChanges';
 
 /** The narrowest column, in pixels. On a phone the table scrolls inside its own frame. */
@@ -80,8 +80,6 @@ export function PlanSteps({ plan }: { plan: PlanDetails }) {
   const close = () => setOpen(null);
   const { error } = step;
   const isRefused = error instanceof ApiError && error.code === 'maintenance.conflict';
-  // A person, a team or a type of the plan can be gone since it was written. Only its form can name another one.
-  const isStale = error instanceof ApiError && error.code === 'validation.failed' && fieldErrorsOf(error).length === 0;
   return (
     <VStack gap={3}>
       <ProblemBanner
@@ -89,8 +87,7 @@ export function PlanSteps({ plan }: { plan: PlanDetails }) {
         endContent={isConflict(error) ? <Button label={t('common.reload')} onClick={() => void refresh().then(step.reset)} /> : undefined}
       />
       <Unconfirmed error={error} />
-      <FieldProblems error={error} />
-      {isStale && <Text>{t('maintenance.stale')}</Text>}
+      <PlanProblems error={error} />
       {isRefused && revision && <Conflicts id={id} timeZone={revision.terms.timeZone} onChoose={() => setOpen('dates')} />}
       {draft && (
         <Banner

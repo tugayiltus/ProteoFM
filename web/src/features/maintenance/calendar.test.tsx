@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { focusManager } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { BOOSTER } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
 import {
-  ACTIVE_PLAN, ALL_PERIODS, COMING_PERIOD, MOVED_PERIOD, onMaintenance, PERIODS, PLANS, SUSPENDED_PERIOD, SUSPENDED_PLAN,
+  ACTIVE_PLAN, ALL_PERIODS, COMING_PERIOD, MISSED_PERIOD, MOVED_PERIOD, onMaintenance, PERIODS, PLANS, SUSPENDED_PERIOD, SUSPENDED_PLAN,
 } from '../../../test/maintenance';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
@@ -39,6 +40,14 @@ async function openMove({ user }: App) {
   await user.click(await listOf(trigger).findByRole('menuitem', { name: 'Move', hidden: true }));
   return within(await screen.findByRole('dialog', { name: 'Move' }));
 }
+
+/** What a person does who looks at another window and comes back: the page reads its answers again. */
+const comeBack = () => act(() => {
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
+});
+
+afterEach(() => focusManager.setFocused(undefined));
 
 test('week, month and list show the same periods', async () => {
   const app = await openApp(WEEK, calendar());
@@ -176,4 +185,108 @@ test('people who do not plan work read the maintenance of an asset only', async 
   expect(panel.queryByRole('link', { name: 'Check the pump' })).not.toBeInTheDocument();
   expect(panel.queryByRole('button')).not.toBeInTheDocument();
   expect(panel.queryByRole('link', { name: 'New maintenance plan' })).not.toBeInTheDocument();
+});
+
+test('a move starts from the period of now and not from the list', async () => {
+  const move = `POST ${PLANS}/${ACTIVE_PLAN.id}/occurrences/${COMING_PERIOD.periodOn}/reschedule`;
+  const server = calendar({ [move]: () => COMING_PERIOD });
+  const app = await openApp('/maintenance/calendar?view=list&day=2027-01-20', server);
+  await rowOf('Check the pump');
+  // Somebody else moves the period while the list is open.
+  server.on({
+    [`GET ${PLANS}/${ACTIVE_PLAN.id}`]: () => ({ ...ACTIVE_PLAN, version: 5 }),
+    [`GET ${PLANS}/${ACTIVE_PLAN.id}/occurrences/${COMING_PERIOD.periodOn}`]: () => (
+      { occurrence: { ...COMING_PERIOD, dueAt: '2027-01-27T06:15:00Z', endsAt: '2027-01-27T07:45:00Z' }, moves: [] }
+    ),
+  });
+  const dialog = await openMove(app);
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Can is away.');
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(move)).toEqual([{ version: 5, dueOn: '2027-01-27', localMinute: 555, reason: 'Can is away.' }]));
+});
+
+test('a move that somebody else made behind the open dialog is not overwritten', async () => {
+  const [one, move] = [`${PLANS}/${ACTIVE_PLAN.id}`, `POST ${PLANS}/${ACTIVE_PLAN.id}/occurrences/${COMING_PERIOD.periodOn}/reschedule`];
+  const server = calendar({ [move]: () => problem(409, 'version.conflict') });
+  const app = await openApp('/maintenance/calendar?view=list&day=2027-01-20', server);
+  const dialog = await openMove(app);
+  await app.user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Can is away.');
+
+  server.on({ [`GET ${one}`]: () => ({ ...ACTIVE_PLAN, version: 5 }) });
+  const before = server.asked(`GET ${one}`).length;
+  comeBack();
+  await waitFor(() => expect(server.asked(`GET ${one}`).length).toBeGreaterThan(before));
+  await app.user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectAlert('Someone else has changed this in the meantime.');
+  expect(server.sent(move)).toEqual([{ version: 4, dueOn: '2027-01-25', localMinute: 480, reason: 'Can is away.' }]);
+  expect(dialog.getByRole('button', { name: 'Load the current version' })).toBeInTheDocument();
+});
+
+test.each([SUSPENDED_PERIOD, MISSED_PERIOD])('a period of a suspended plan says that the plan must go on first ($status)', async ({ planId, periodOn }) => {
+  const app = await openApp(`/maintenance/plans/${planId}/periods/${periodOn}`, calendar());
+  await app.user.click(await screen.findByRole('button', { name: 'Move' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Move' }));
+  expect(dialog.getByText('This plan is suspended. Resume the plan first, then move the period.')).toBeInTheDocument();
+  expect(dialog.getByRole('link', { name: 'Back to the plan' })).toHaveAttribute('href', `/maintenance/plans/${planId}`);
+  expect(dialog.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(dialog.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+});
+
+test('a chosen category stays in the choice when the new days have none of it', async () => {
+  const app = await openApp(`${WEEK}&category=${WATER.id}`, calendar());
+  await screen.findByRole('table', { name: 'Periods by category' });
+  const choice = () => screen.getByRole('combobox', { name: /^Category/ });
+  expect(choice()).toHaveTextContent('Water');
+  await app.user.click(screen.getByRole('button', { name: 'Later' }));
+  await app.user.click(await screen.findByRole('button', { name: 'Later' }));
+  expect(await screen.findByText('No maintenance is due in this time.')).toBeInTheDocument();
+  expect(app.address()).toContain('day=2027-02-03');
+  expect(choice()).toHaveTextContent('Water');
+});
+
+test('an address with a category that no period has still shows that it filters', async () => {
+  await openApp(`/maintenance/calendar?view=week&day=2027-02-03&category=${WATER.id}`, calendar());
+  await screen.findByText('No maintenance is due in this time.');
+  expect(screen.getByRole('combobox', { name: /^Category/ })).toHaveTextContent('Chosen category');
+});
+
+test('steps and views start from the days that the list shows', async () => {
+  const address = '/maintenance/calendar?view=list&day=2027-01-20&from=2027-05-10&to=2027-05-20';
+  const app = await openApp(address, calendar());
+  await app.user.click(await screen.findByRole('button', { name: 'Later' }));
+  await waitFor(() => expect(app.address()).toContain('day=2027-06-01'));
+  expect(app.address()).not.toContain('from=');
+
+  await app.router.navigate(address);
+  await waitFor(() => expect(app.address()).toContain('from=2027-05-10'));
+  await app.user.click(screen.getByRole('radio', { name: 'Month' }));
+  expect(await screen.findByRole('heading', { name: 'May 2027' })).toBeInTheDocument();
+});
+
+test('one end of the days takes the other one along', async () => {
+  const server = calendar();
+  const app = await openApp('/maintenance/calendar?view=list&day=2027-01-20&from=2027-01-04&to=2027-01-10', server);
+  const enter = async (field: HTMLElement, day: string) => {
+    await app.user.clear(field);
+    await app.user.type(field, `${day}{Enter}`);
+  };
+  await enter(await screen.findByLabelText(/^From/), '2027-02-01');
+  await waitFor(() => expect(app.address()).toContain('from=2027-02-01'));
+  expect(app.address()).toContain('to=2027-02-01');
+  await enter(screen.getByLabelText(/^Until/), '2027-01-05');
+  await waitFor(() => expect(app.address()).toContain('to=2027-01-05'));
+  expect(app.address()).toContain('from=2027-01-05');
+  for (const query of server.asked(LIST).map((one) => new URLSearchParams(one))) {
+    expect((query.get('from') ?? '') <= (query.get('to') ?? '')).toBe(true);
+  }
+});
+
+test('the card of an asset uses the clocks of the plan everywhere', async () => {
+  const viewer = may('ViewAssets', 'ManageWorkOrders');
+  await openApp(`/assets/${BOOSTER.id}?tab=maintenance`, calendar({
+    'GET /me': { ...viewer, user: { ...viewer.user, timeZone: 'America/New_York' } },
+  }));
+  const panel = within(await screen.findByRole('tabpanel', { name: 'Maintenance' }));
+  expect(await panel.findAllByText('Jan 4, 2027, 10:00 AM')).toHaveLength(2);
+  expect(panel.getAllByText('Jan 20, 2027, 8:00 AM')).toHaveLength(2);
 });

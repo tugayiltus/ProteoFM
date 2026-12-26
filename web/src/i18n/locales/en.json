@@ -1784,6 +1784,8 @@
     "newDay": "New day",
     "firstTarget": "First due: {{time}}. This date stays in the record.",
     "moveHelp": "Only this period moves. The periods after it stay where they are.",
+    "goOnFirst": "This plan is suspended. Resume the plan first, then move the period.",
+    "chosenCategory": "Chosen category",
     "moves": "Changes of the date",
     "noMoves": "This period has not been moved.",
     "before": "Before",

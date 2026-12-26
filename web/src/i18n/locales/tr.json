@@ -1784,6 +1784,8 @@
     "newDay": "Yeni gün",
     "firstTarget": "İlk hedef: {{time}}. Bu tarih kayıtta kalır.",
     "moveHelp": "Yalnız bu dönem taşınır. Sonraki dönemler yerinde kalır.",
+    "goOnFirst": "Bu plan askıda. Önce planı devam ettirin, sonra dönemi taşıyın.",
+    "chosenCategory": "Seçilen kategori",
     "moves": "Tarih değişiklikleri",
     "noMoves": "Bu dönem taşınmadı.",
     "before": "Önce",

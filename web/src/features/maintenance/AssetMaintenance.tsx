@@ -54,6 +54,9 @@ export function AssetMaintenance({ id, canPlan, isActive }: { id: string; canPla
   const time = (instant: string | null, timeZone?: string) => (
     instant ? (timeZone ? dateTimeIn(timeZone, instant) : dateTime(instant)) : '–'
   );
+  // The header repeats the time of one plan, so it uses the clocks of that plan too.
+  const last = data?.plans.find(({ lastDoneAt }) => lastDoneAt === data.lastDoneAt);
+  const next = data?.plans.find(({ nextDueAt }) => nextDueAt === data.nextDueAt);
   return (
     <VStack gap={4}>
       <ProblemBanner error={error} />
@@ -61,8 +64,8 @@ export function AssetMaintenance({ id, canPlan, isActive }: { id: string; canPla
       {data && (
         <>
           <MetadataList>
-            <MetadataListItem label={t('maintenance.last')}>{time(data.lastDoneAt)}</MetadataListItem>
-            <MetadataListItem label={t('maintenance.next')}>{time(data.nextDueAt)}</MetadataListItem>
+            <MetadataListItem label={t('maintenance.last')}>{time(data.lastDoneAt, last?.timeZone)}</MetadataListItem>
+            <MetadataListItem label={t('maintenance.next')}>{time(data.nextDueAt, next?.timeZone)}</MetadataListItem>
           </MetadataList>
           {data.plans.length === 0 && <Text>{t('maintenance.noPlans')}</Text>}
           {data.plans.length > 0 && (
