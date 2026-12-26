@@ -500,7 +500,14 @@ The server says for every record whether it is a sample, and the pages show it a
 | Without a record there is no figure | `ReliabilityTests.WithoutARecordThereIsNoFigure`, `reliability.test.tsx` | Written |
 | The times of running and standing are a chart and a table | `stretches.test.ts`, `reliability.test.tsx`, `reliability.spec.ts` | Written |
 | Downtimes are recorded, ended and corrected, and failure modes are kept, in the web app | `reliability.test.tsx`, `reliability.spec.ts`, `screens.spec.ts` | Written |
+| The range begins with the day of commissioning and ends when the asset was taken out of use | `ReliabilityTests.NothingCountsBeforeTheDayOfCommissioning`, `ReliabilityTests.NothingCountsAfterAnAssetWasTakenOutOfUse` | Written |
+| A correction that ends a downtime names who ended it | `DowntimeTests.ACorrectionThatEndsADowntimeNamesWhoEndedIt` | Written |
+| Sensitive work is neither counted nor named for people who do not handle it | `ReliabilityTests.ThePlannedMaintenanceLeavesOutSensitiveWorkOfOthers`, `DowntimeTests.ADowntimeDoesNotNameSensitiveWorkToOthers` | Written |
+| The downtimes stay in reach without the figures, and a refused operating state keeps what was written | `reliability.test.tsx` | Written |
 | Organizations stay apart, and a trial that is over is read-only | `DowntimeIsolationTests`, `DowntimeTests.AnotherOrganizationNeitherSeesNorChangesADowntime`, `DowntimeTrialTests.ATrialThatIsOverReadsAndRecordsNothing` | Written |
+
+The link from a downtime to a corrective action is a connection point without code and without a test: a corrective action
+has no record yet (ADR-0051).
 
 ## Planned cards
 
