@@ -10,12 +10,11 @@ namespace ProteoFM.Modules.Data;
 internal static class StockColumns
 {
     private const int Digits = 14;
-    private const int CostPlaces = 4;
 
     public static void IsQuantity<T>(this PropertyBuilder<T> property) =>
         property.HasPrecision(Digits, StockRules.Places);
 
-    public static void IsCost(this PropertyBuilder<decimal?> property) => property.HasPrecision(Digits, CostPlaces);
+    public static void IsCost(this PropertyBuilder<decimal?> property) => property.HasPrecision(Digits, StockRules.CostPlaces);
 }
 
 internal sealed class PartConfiguration : IEntityTypeConfiguration<Part>

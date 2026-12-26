@@ -8,6 +8,9 @@ public static class StockRules
     /// <summary>The decimal places of a quantity.</summary>
     public const int Places = 3;
 
+    /// <summary>The decimal places of a cost.</summary>
+    public const int CostPlaces = 4;
+
     public const int CurrencyLength = 3;
 
     /// <summary>More than any store holds, and still far from the end of the column.</summary>

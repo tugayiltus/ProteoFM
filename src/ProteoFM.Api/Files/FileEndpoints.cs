@@ -32,6 +32,10 @@ internal static class FileEndpoints
         workFiles.MapGet("", ListWorkFilesAsync).WithName("ListWorkOrderFiles");
         workFiles.MapPost("", UploadWorkFileAsync).WithName("UploadWorkOrderFile")
             .Accepts<Stream>(EveryType);
+        var partFiles = organization.MapGroup("/parts/{id:guid}/files");
+        partFiles.MapGet("", ListPartFilesAsync).WithName("ListPartFiles");
+        partFiles.MapPost("", UploadPartFileAsync).WithName("UploadPartFile")
+            .Accepts<Stream>(EveryType);
         var procedureFiles = organization.MapGroup("/procedures/{id:guid}/files");
         procedureFiles.MapGet("", ListProcedureFilesAsync).WithName("ListProcedureFiles");
         procedureFiles.MapPost("", UploadProcedureFileAsync).WithName("UploadProcedureFile")
@@ -80,6 +84,23 @@ internal static class FileEndpoints
         var created = await files.AddToLocationAsync(
             session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadLocationFile:{id}", name),
             $"{root}/locations/{id}/files", cancellationToken);
+        return TypedResults.Created($"{root}/files/{created.Id}/content", created);
+    }
+
+    private static async Task<Ok<Page<FileItem>>> ListPartFilesAsync(
+        Guid id, HttpContext http, FileService files, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await files.ListForPartAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<FileItem>> UploadPartFileAsync(
+        Guid id, string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var root = $"/api/v1/orgs/{session.TenantId}";
+        var created = await files.AddToPartAsync(
+            session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadPartFile:{id}", name),
+            $"{root}/parts/{id}/files", cancellationToken);
         return TypedResults.Created($"{root}/files/{created.Id}/content", created);
     }
 

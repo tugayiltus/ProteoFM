@@ -27,6 +27,7 @@ using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Parts;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Reports;
@@ -305,6 +306,9 @@ public static class ModuleServices
             .AddScoped<FindingVerifier>()
             .AddScoped<FindingRuleService>()
             .AddScoped<CorrectiveWork>()
+            .AddScoped<StockReader>()
+            .AddScoped<PartService>()
+            .AddScoped<WarehouseService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
