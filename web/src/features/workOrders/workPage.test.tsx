@@ -19,7 +19,7 @@ const PAGE = `/work-orders/${JOB.id}`;
 const ESCALATE = `POST ${ONE}/escalate`;
 const PDF = `GET ${ONE}/pdf`;
 const MAIL = `POST ${ONE}/pdf/email`;
-const CANDIDATES = `GET ${ONE}/mention-candidates`;
+const RECIPIENTS = `GET ${ONE}/pdf/recipients`;
 const UNCONFIRMED = /^It is not certain that this was saved/;
 const items = (all: object[]) => ({ items: all, total: all.length });
 const lost = () => {
@@ -126,7 +126,7 @@ test('a planner of another site cannot send the PDF', async () => {
 });
 
 test('the PDF goes to the chosen people once, also after a lost connection', async () => {
-  const api = server(JOB, { 'GET /me': planner(), [CANDIDATES]: () => items([CAN, ECE]), [MAIL]: lost });
+  const api = server(JOB, { 'GET /me': planner(), [RECIPIENTS]: () => items([CAN, ECE]), [MAIL]: lost });
   const { user } = await openApp(PAGE, api);
   const dialog = await openDialog(user, 'Send the PDF by mail');
   const send = dialog.getByRole('button', { name: 'Send' });
@@ -147,9 +147,23 @@ test('the PDF goes to the chosen people once, also after a lost connection', asy
   expect(new Set(keysOf(api, MAIL)).size).toBe(1);
 });
 
+test('a planner sends the PDF to themselves', async () => {
+  const { user: { id, displayName } } = planner();
+  const self = { id, name: displayName, isActive: true };
+  const api = server(JOB, {
+    'GET /me': planner(), [RECIPIENTS]: () => items([CAN, self]), [MAIL]: () => new Response(null, { status: 202 }),
+  });
+  const { user } = await openApp(PAGE, api);
+  const dialog = await openDialog(user, 'Send the PDF by mail');
+  await user.click(await dialog.findByRole('button', { name: `Add ${self.name}` }));
+  await user.click(dialog.getByRole('button', { name: 'Send' }));
+  await expectClosed();
+  expect(api.sent(MAIL)).toEqual([{ recipientIds: [self.id] }]);
+});
+
 test('a recipient without an address is refused at the field', async () => {
   const api = server(JOB, {
-    'GET /me': planner(), [CANDIDATES]: () => items([CAN]),
+    'GET /me': planner(), [RECIPIENTS]: () => items([CAN]),
     [MAIL]: () => problem(400, 'validation.failed', { errors: { recipientIds: ['work_order.pdf_recipient_access'] } }),
   });
   const { user } = await openApp(PAGE, api);

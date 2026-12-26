@@ -48,19 +48,7 @@ public sealed class CommentService(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var work = await reader.FindAsync(grants, active.UserId, id, token);
-            var rows = CandidatesFor(work, active.UserId).Join(
-                context.MemberProfiles, member => member.UserId, profile => profile.UserId,
-                (member, profile) => new { member.Id, profile.DisplayName });
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                var pattern = SearchPattern.Containing(search);
-                rows = rows.Where(row => EF.Functions.ILike(row.DisplayName, pattern, SearchPattern.Escape));
-            }
-
-            var found = await rows.OrderBy(row => row.DisplayName).ThenBy(row => row.Id)
-                .Skip(page.Offset).Take(page.Size)
-                .Select(row => new PersonItem(row.Id, row.DisplayName, true)).ToListAsync(token);
-            return new Page<PersonItem>(found, await rows.CountAsync(token));
+            return await people.ListAsync(CandidatesFor(work, active.UserId), search, page, token);
         }, cancellationToken);
     }
 

@@ -112,6 +112,7 @@ export function server(locale = 'en') {
     api.on({
       ...sideRoutes(`${work}/${one.id}`),
       [`GET ${work}/${one.id}/mention-candidates`]: () => ({ items: [CAN, ECE], total: 2 }),
+      [`GET ${work}/${one.id}/pdf/recipients`]: () => ({ items: [CAN, ECE], total: 2 }),
       [`GET ${work}/${one.id}`]: () => one,
       [`GET ${work}/${one.id}/history`]: () => ({ items: WORK_HISTORY, total: 60 }),
       [`GET ${work}/${one.id}/time-entries`]: () => ({ items: [RUNNING, MEASURED, BY_HAND], total: 3 }),

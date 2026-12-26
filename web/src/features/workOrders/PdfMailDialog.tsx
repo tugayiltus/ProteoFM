@@ -12,7 +12,7 @@ import { useRefreshWorkOrders, type WorkOrderDetails } from './workOrders';
 
 interface Props { workOrder: WorkOrderDetails; onSent: (count: number) => void; onClose: () => void }
 
-/** Sends the PDF by mail to people who see the work. The server refuses somebody without an address. */
+/** Sends the PDF by mail to people who see the work. The list leaves out somebody without an address. */
 export function PdfMailDialog({ workOrder: { id, title }, onSent, onClose }: Props) {
   const { t } = useTranslation();
   const orgId = useOrgId();
@@ -46,6 +46,7 @@ export function PdfMailDialog({ workOrder: { id, title }, onSent, onClose }: Pro
       <Unconfirmed error={form.error} />
       <CandidatePicker
         workOrderId={id}
+        purpose="pdf"
         label={t('workPage.recipients')}
         help={t('workPage.recipientsHelp')}
         chosen={people}

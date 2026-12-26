@@ -149,6 +149,35 @@ public sealed class PdfTests(DatabaseFixture database, MailFixture mail) : IClas
     }
 
     [Fact]
+    public async Task TheListNamesThePlannerAndEverybodyElseWhoCanGetThePdf()
+    {
+        var self = (Guid)(await organization.ExecuteAsync(
+            "SELECT id FROM identity.memberships WHERE tenant_id = $1", organization.Id))!;
+        var planner = await admin.AddMemberAsync("plans", Role.Planner);
+        await admin.AddMemberAsync("silent", Role.Planner);
+        await organization.ExecuteAsync("UPDATE identity.users SET email = NULL WHERE email = $1", EmailOf("silent"));
+        await admin.AddMemberAsync("idle", Role.Technician);
+        using var technician = await SignInAsync("tech", Role.Technician);
+        var assignee = await admin.MemberAsync(EmailOf("tech"));
+        var work = await CreateAsync(assignee);
+        var path = $"work-orders/{work.Id}/pdf";
+
+        var list = await admin.ReadAsync($"{path}/recipients");
+        var listed = list.GetProperty("items").EnumerateArray().Select(row => row.GetProperty("id").GetGuid()).ToArray();
+        var second = await admin.ReadAsync($"{path}/recipients?page=2&pageSize=2");
+        var refused = await new OrganizationClient(technician, organization).GetAsync($"{path}/recipients");
+        var unknown = await admin.GetAsync($"work-orders/{Guid.NewGuid()}/pdf/recipients");
+        var sent = await admin.PostAsync($"{path}/email", To(listed));
+
+        Assert.Equal(new[] { self, planner, assignee }.Order(), listed.Order());
+        Assert.Equal(3, list.GetProperty("total").GetInt32());
+        Assert.Equal(listed[2], Assert.Single(second.GetProperty("items").EnumerateArray()).GetProperty("id").GetGuid());
+        Assert.Equal(HttpStatusCode.Forbidden, refused.Status);
+        Assert.Equal(HttpStatusCode.NotFound, unknown.Status);
+        Assert.Equal(HttpStatusCode.Accepted, sent.Status);
+    }
+
+    [Fact]
     public async Task TenPeopleAreNotTooMany()
     {
         var planners = new List<Guid>();

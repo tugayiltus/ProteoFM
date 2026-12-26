@@ -641,3 +641,38 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
   with an error. A target now lies at most ten years ahead.
 - Open: the records are kept, but nobody is told yet. That comes with the notifications of task 9. The button for
   escalation by hand comes with the pages of task 12.
+
+### Tasks 9 to 11: notifications, repetition, PDF
+
+- Decisions: ADR-0021 (notifications), ADR-0022 (repetition), ADR-0023 (PDF with SkiaSharp).
+- The three tasks were written in parallel work trees and joined on 2026-12-26. Since then tests run on GitHub Actions.
+- Found while joining: work whose asset had moved to another facility could not be changed any more. Fixed with a test.
+- Found while joining: one kind of due records that failed held up the others. Each kind now runs on its own.
+- Open: a PDF shows emoji, Arabic and Chinese characters as boxes. 100 records that fail for ever would hold up later
+  ones of the same kind.
+- Not done: the rules of tasks 10 and 11 were not broken one by one to see a test fail.
+
+### Task 12: pages for field work, comments, targets, repetition and PDF
+
+- The pages for field work are on `main`. The page of a piece of work with comments, promised times, escalation by hand,
+  repetition and the PDF is in pull request 13.
+- Found by the first run of its tests: after a dialog closed, the focus went to the heading instead of the button that
+  had opened it. `useFocusAfter` now looks a moment later, after the dialog has given the focus back.
+- The recipients of a PDF have their own list, `GET /work-orders/{id}/pdf/recipients`. It contains the sender and leaves
+  out people without an address. Branch `k3/pdf-recipients`, to be opened after pull request 13.
+- Open: `PUT recurrence` has no idempotency key, and the page has no control for `canPostpone`.
+
+## Card K4, dashboard, report and activity
+
+- Decision: ADR-0024. Pull request 9.
+- Found by the full check: `WorkOrderReader` had got a service that the worker did not register, so the worker handled no
+  event and sent no mail. `ModuleServices.AddOutboxProcessing` has its own list; a new dependency belongs there too.
+- Found by the full check: two tests that wait for a blocked connection read `pg_stat_activity` inside a transaction,
+  where the list stays as first read. They now clear the snapshot between two looks.
+- Open: work that waits for its review counts as overdue on the dashboard but not under "My jobs".
+
+## Where to resume
+
+- Merge order, each only with a green run on its latest commit: 9 (K4), 7 (C1), 13 (page of the work), 11 (import, server),
+  14 (import, pages), then `k3/pdf-recipients`.
+- Then task 13, the acceptance of card K3, and after it cards D0, G1, G2, B2, WB8, C2, G3 and C3.

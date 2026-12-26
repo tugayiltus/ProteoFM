@@ -39,6 +39,7 @@ internal static class WorkOrderEndpoints
         group.MapGet("/{id:guid}/mention-candidates", ListCandidatesAsync).WithName("ListWorkOrderMentionCandidates");
         group.MapGet("/{id:guid}/pdf", DownloadPdfAsync).WithName("DownloadWorkOrderPdf")
             .Produces<byte[]>(contentType: WorkOrderPdf.ContentType);
+        group.MapGet("/{id:guid}/pdf/recipients", ListRecipientsAsync).WithName("ListWorkOrderPdfRecipients");
         group.MapPost("/{id:guid}/pdf/email", EmailPdfAsync).WithName("EmailWorkOrderPdf");
         group.MapPost("/bulk/assign", BulkAssignAsync).WithName("BulkAssignWorkOrders");
         group.MapPost("/bulk/cancel", BulkCancelAsync).WithName("BulkCancelWorkOrders");
@@ -238,6 +239,12 @@ internal static class WorkOrderEndpoints
             http.GetSession(), id, comment, WriteKeys.Read(http.Request, $"AddWorkOrderComment:{id}", comment),
             location, cancellationToken));
     }
+
+    private static async Task<Ok<Page<PersonItem>>> ListRecipientsAsync(
+        Guid id, HttpContext http, PdfMailService service, CancellationToken cancellationToken, string? search = null,
+        int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await service.ListRecipientsAsync(
+            http.GetSession(), id, search, new PageRequest(page, pageSize), cancellationToken));
 
     private static async Task<Ok<Page<PersonItem>>> ListCandidatesAsync(
         Guid id, HttpContext http, CommentService service, CancellationToken cancellationToken, string? search = null,

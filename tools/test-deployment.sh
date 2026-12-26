@@ -174,6 +174,14 @@ done
 echo "# A person in a browser"
 check "mail, password, profile" browser_tests journey chromium webkit
 check "a request becomes work" browser_tests work chromium webkit
+# The tests before have used up the attempts to sign in of this minute, and six more people join now.
+sleep 60
+check "work is done, reviewed and opened again" browser_tests field chromium webkit
+check "opening work again leaves its first period of the target as it was" equals 2 "$(database \
+  "select count(*) from org.sla_periods first join org.sla_periods second using (tenant_id, work_order_id)
+   join platform.tenants on tenants.id = tenant_id
+   where slug in ('chromium', 'webkit') and not first.is_reopened and second.is_reopened
+   and first.responded_at is not null and first.ended_at <= second.started_at and second.ended_at is null")"
 check "every event is delivered" eventually 0 database \
   'select count(*) from platform.outbox where processed_at is null'
 
