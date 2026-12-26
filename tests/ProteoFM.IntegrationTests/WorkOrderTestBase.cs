@@ -116,6 +116,22 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
         Assert.Equal(HttpStatusCode.OK, saved.Status);
     }
 
+    /// <summary>Closes a category to everybody but these teams and the people who ask.</summary>
+    protected async Task<Answer> MakeSensitiveAsync(Guid category, params Guid[] teams)
+    {
+        var place = await Admin.ReadAsync($"request-categories/{category}/placement");
+        return await Admin.PutAsync($"request-categories/{category}/placement", new
+        {
+            version = place.GetProperty("version").GetInt32(),
+            parentId = place.GetProperty("parentId"),
+            position = place.GetProperty("position").GetInt32(),
+            description = place.GetProperty("description"),
+            icon = place.GetProperty("icon"),
+            isSensitive = true,
+            teamIds = teams,
+        });
+    }
+
     protected async Task<Answer> AssignAsync(Guid id, Guid? assignee, Guid? team = null)
     {
         var answer = await Admin.PutAsync(
