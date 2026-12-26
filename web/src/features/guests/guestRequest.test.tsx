@@ -142,9 +142,11 @@ test('a form that has changed is explained, and the answers that still fit are k
   const app = await openApp(NEW, server);
   await fill(app);
   await check(app);
-  const next = { ...GUEST_POS, versionId: 'next', definition: form('Device', DEVICE, { ...FAULT_TYPE, id: 'cause', label: 'Cause' }) };
+  // Another service may have the same title, and this one a new title.
+  const other = { ...GUEST_RIDE, title: GUEST_POS.title };
+  const next = { ...GUEST_POS, versionId: 'next', title: 'Reader at the till', definition: form('Device', DEVICE, { ...FAULT_TYPE, id: 'cause', label: 'Cause' }) };
   server.on({
-    [PREVIEW]: () => ({ ...GUEST_PLACE, services: [next] }),
+    [PREVIEW]: () => ({ ...GUEST_PLACE, services: [other, next] }),
     [CREATE]: () => problem(422, 'work_order.wrong_target', { errors: { definitionVersionId: ['not_supported'] } }),
   });
   await press(app, SEND);

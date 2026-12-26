@@ -103,8 +103,7 @@ export function GuestRequest({ code, place }: { code: string; place: GuestPlace 
   const renew = useMutation({
     mutationFn: async (before: GuestService) => {
       const newest = await client.fetchQuery({ ...guestPlace(code), staleTime: 0 });
-      // The guest knows a service only by its title.
-      const next = newest.services.find((item) => item.title === before.title);
+      const next = newest.services.find((item) => item.id === before.id);
       if (next) {
         setNotice({ kind: 'changed', lost: goOn(next) });
       } else {

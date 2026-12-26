@@ -81,29 +81,30 @@ http://{$PROTEOFM_DOMAIN} {
 	}
 
 	handle /api/* {
-		# A file has at most 20 MB. The API checks that too, and this is a little more so that the API can answer.
+		# A file has at most 20 MB. The API checks that too, and this is a little more so that the API can answer. A test compares
+		# the addresses with those of the API.
 		@upload {
 			method POST
-			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|procedures/[^/]+/files|settings/logo)/*$
+			path_regexp (?i)^/api/v1/(guest/requests/photos|orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|request-catalog/files|work-orders/[^/]+/files|procedures/[^/]+/files|settings/logo))/*$
 		}
 		# An import has at most 2 MB, and the form around the file needs a little more.
 		@table {
 			method POST
 			path_regexp (?i)^/api/v1/orgs/[^/]+/imports/preview/*$
 		}
-		# The draft of a procedure is one large document. The number is ProcedureLimits.LargestDraftRequest, and a test compares them.
+		# The draft of a procedure or of a form is one large document. The number is ProcedureLimits.LargestDraftRequest, and a test compares them.
 		@draft {
 			method PUT
-			path_regexp (?i)^/api/v1/orgs/[^/]+/procedures/[^/]+/draft/*$
+			path_regexp (?i)^/api/v1/orgs/[^/]+/(procedures|request-definitions)/[^/]+/draft/*$
 		}
 		@other {
 			not {
 				method POST
-				path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|procedures/[^/]+/files|settings/logo|imports/preview)/*$
+				path_regexp (?i)^/api/v1/(guest/requests/photos|orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|request-catalog/files|work-orders/[^/]+/files|procedures/[^/]+/files|settings/logo|imports/preview))/*$
 			}
 			not {
 				method PUT
-				path_regexp (?i)^/api/v1/orgs/[^/]+/procedures/[^/]+/draft/*$
+				path_regexp (?i)^/api/v1/orgs/[^/]+/(procedures|request-definitions)/[^/]+/draft/*$
 			}
 		}
 		request_body @upload {

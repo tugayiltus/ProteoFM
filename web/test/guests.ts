@@ -10,7 +10,7 @@ export const GUEST_CODE = '3C'.repeat(32);
 export const TRACKING_KEY = '4D'.repeat(32);
 
 export const guestService = (service: Schemas['CatalogService'], definition: Schemas['ProcedureDefinition']): Schemas['GuestServiceItem'] => ({
-  versionId: published(service, definition).versionId, title: service.title, description: service.description, icon: service.icon, definition,
+  id: service.id, versionId: published(service, definition).versionId, title: service.title, description: service.description, icon: service.icon, definition,
 });
 export const GUEST_POS = guestService(POS_SERVICE, POS_FORM);
 export const GUEST_RIDE = guestService(RIDE_SERVICE, RIDE_FORM);

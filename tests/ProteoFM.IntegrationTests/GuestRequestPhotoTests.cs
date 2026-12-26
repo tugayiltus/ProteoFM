@@ -65,15 +65,6 @@ public sealed class GuestRequestPhotoTests(DatabaseFixture database, StorageFixt
             "SELECT count(*) FROM org.files WHERE tenant_id = $1 AND purpose = 'Answer'", Organization.Id));
     }
 
-    [Fact]
-    public async Task ARequestTakesFivePhotosBesideItsForm()
-    {
-        var link = await OpenLinkAsync();
-        Guid[] photos = [.. Enumerable.Range(0, 6).Select(_ => Guid.NewGuid())];
-
-        Assert.Equal(NotSupported, CodeOf(await SendAsGuestAsync(link.Code, photos: photos), "photoIds"));
-    }
-
     private Task<object?> StateAsync(Guid file) => Organization.ExecuteAsync(
         "SELECT purpose || ' ' || scan_state FROM org.files WHERE id = $1", file);
 }

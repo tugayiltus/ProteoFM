@@ -18,13 +18,14 @@ public sealed record GuestCode(string? Code);
 /// <param name="Key">The key that the guest got for the request.</param>
 public sealed record GuestTrackingKey(string? Key);
 
+/// <param name="Id">The service. It stays the same when the form or the title changes.</param>
 /// <param name="VersionId">What the request names.</param>
 /// <param name="Title">What a guest can ask for.</param>
 /// <param name="Description">When to choose this service. Can be empty.</param>
 /// <param name="Icon">The name of a symbol.</param>
 /// <param name="Definition">The fields.</param>
 public sealed record GuestServiceItem(
-    Guid VersionId, string Title, string Description, string? Icon, ProcedureDefinition Definition);
+    Guid Id, Guid VersionId, string Title, string Description, string? Icon, ProcedureDefinition Definition);
 
 /// <summary>What a guest sees behind a link.</summary>
 /// <param name="OrganizationName">Who takes the request.</param>
@@ -77,6 +78,9 @@ public sealed class GuestRequestService(
 {
     internal const int MostExtraPhotos = 5;
 
+    /// <summary>A guest sends the photos of the form and those beside it only after all of them have been uploaded.</summary>
+    private const int MostWaitingPhotos = FileService.MostRequestPhotos + MostExtraPhotos;
+
     public async Task<GuestPlace> PreviewAsync(string? code, CancellationToken cancellationToken)
     {
         var found = await FindLinkAsync(code, cancellationToken);
@@ -88,13 +92,13 @@ public sealed class GuestRequestService(
             var paths = await locations.PathAsync([place], token);
             var offered = await services.OfferedByAsync(link, token);
             var rows = await offered.Join(forms.NewestOf(offered), row => row.Id, version => version.DefinitionId,
-                    (row, version) => new { version.Id, version.Title, version.Description, row.Icon, row.Position, version.Definition })
+                    (row, version) => new { row.Id, VersionId = version.Id, version.Title, version.Description, row.Icon, row.Position, version.Definition })
                 .OrderBy(row => row.Position).ThenBy(row => row.Title).ThenBy(row => row.Id).ToListAsync(token);
             return new GuestPlace(
                 organization, [.. paths[place].Select(step => step.Name)],
                 [
                     .. rows.Select(row => new GuestServiceItem(
-                        row.Id, row.Title, row.Description, row.Icon, ProcedureJson.Read(row.Definition))),
+                        row.Id, row.VersionId, row.Title, row.Description, row.Icon, ProcedureJson.Read(row.Definition))),
                 ]);
         }, cancellationToken);
     }
@@ -123,7 +127,7 @@ public sealed class GuestRequestService(
                 await context.LockTenantAsync(found.TenantId, token);
                 var link = await ReadOpenLinkAsync(found.LinkId, token);
                 await limits.RequireRoomForPhotoAsync(link.Id, token);
-                await files.MakeRoomForAnswerAsync(found.TenantId, key.GuestId, token);
+                await files.MakeRoomForAnswerAsync(found.TenantId, key.GuestId, MostWaitingPhotos, token);
                 context.Add(file);
                 events.Audit(
                     GuestLimits.PhotoAdded, GuestLinkService.Subject, link.Id, actorUserId: null, new { fileId = file.Id });

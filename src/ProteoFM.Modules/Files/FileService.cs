@@ -165,7 +165,7 @@ public sealed class FileService(
             active, Permission.CreateRequests, async (_, inner) =>
             {
                 await idempotency.EnterAsync(key, inner);
-                await MakeRoomForAnswerAsync(active.TenantId, active.UserId, inner);
+                await MakeRoomForAnswerAsync(active.TenantId, active.UserId, MostRequestPhotos, inner);
                 context.Add(file);
                 events.Audit("request.answer_file_added", "file", file.Id, active.UserId);
                 idempotency.Complete(key, $"{collection}/{file.Id}/content");
@@ -456,7 +456,8 @@ public sealed class FileService(
     /// pass the limit. Every upload takes it after its key. The oldest photo gives way: nobody sees the photos of a form
     /// that was left, so nobody could delete them.
     /// </summary>
-    internal async Task MakeRoomForAnswerAsync(Guid tenantId, Guid personId, CancellationToken cancellationToken)
+    internal async Task MakeRoomForAnswerAsync(
+        Guid tenantId, Guid personId, int most, CancellationToken cancellationToken)
     {
         await context.Database.ExecuteSqlAsync(
             $"SELECT pg_advisory_xact_lock(hashtextextended({$"answer-files:{tenantId}:{personId}"}, 0))",
@@ -466,7 +467,7 @@ public sealed class FileService(
             .OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id)
             .Select(row => new { row.Id, row.CreatedAt }).ToListAsync(cancellationToken);
         await context.RemoveUnusedAnswersAsync(
-            events, [.. waiting.Where((file, index) => index >= MostRequestPhotos - 1 || file.CreatedAt < oldest).Select(file => file.Id)],
+            events, [.. waiting.Where((file, index) => index >= most - 1 || file.CreatedAt < oldest).Select(file => file.Id)],
             cancellationToken);
     }
 

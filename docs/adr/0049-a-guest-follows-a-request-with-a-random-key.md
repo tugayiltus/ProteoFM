@@ -46,8 +46,10 @@ other work runs inside the organization, like everywhere else.
 | Limit | Requests | Photos | Reads |
 | --- | --- | --- | --- |
 | One network address | 20 in an hour | 60 in an hour | 30 in a minute |
-| One link | 60 in an hour | 300 in an hour | |
-| One organization | 500 in 24 hours | 2,500 in 24 hours | |
+| One link | 60 in an hour and 150 in 24 hours | 300 in an hour and 750 in 24 hours | |
+| All open links of one organization | 500 in 24 hours | 2,500 in 24 hours | |
+
+What came through a withdrawn link does not count for the organization any more.
 
 **After that it is an ordinary request.** `RequestIntake` is the one place that creates requests, for the portal and for
 guests. Rules, steps, approval, service level and lists are the same. Approvals and details carry `isGuest`, and the history
@@ -78,7 +80,7 @@ names nobody. Nobody is told by a notification on the side of the guest, because
 | The state holds no internal note, no name and no other record | `GuestRequestTests.TheStatusHoldsOnlyTheStateAndTheOwnWords` |
 | Rules and approvals work as for every request | `GuestRequestTests.ARequestOfAGuestGoesThroughTheRulesAndTheApprovals` |
 | The portal stays as it is | `GuestRequestTests.AGuestChangesNothingForThePortal` |
-| Limits for a link, an organization and an address | `GuestRequestTests.ALinkAndAnOrganizationTakeALimitedNumberOfRequests` and `OneAddressSendsALimitedNumberOfRequests` |
+| Limits for a link, an organization and an address | `GuestLimitTests`, `GuestRequestTests.ALinkAndAnOrganizationTakeALimitedNumberOfRequests` and `OneAddressSendsALimitedNumberOfRequests` |
 | A photo waits for the scan and belongs to one request | `GuestRequestPhotoTests` |
 | A key shows one row before the organization is known | `RequestCatalogIsolationTests.WithoutAnOrganizationAKeyOpensOnlyItsOwnRow` |
 
@@ -108,9 +110,11 @@ names nobody. Nobody is told by a notification on the side of the guest, because
 ### Negative
 - A guest who loses the key cannot follow the request any more.
 - A printed address cannot be shown again. A lost label needs a new link.
+- A link is never deleted. A sample place that ever had one stays when the sample data is removed.
 - A guest does not learn why a request was refused, because that text comes from the staff.
 
 ### Risks
 - Many people behind one address share its limit. The settings can raise it.
-- Whoever has a link can use up its hour. The organization withdraws the link and prints a new one.
+- Whoever has a link can use up its hour and its day. The other links stay open. The organization withdraws the link and
+  prints a new one. Several misused links together can use up the day of the organization, until they are withdrawn.
 - Free text can hold personal data although nobody asks for them. The page says that it is not needed.

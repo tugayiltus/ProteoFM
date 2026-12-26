@@ -7,7 +7,8 @@ namespace ProteoFM.Modules.WorkOrders.Guests;
 
 /// <summary>
 /// Limits what guests send through one link and into one organization. The caller holds the lock of the organization when
-/// the count has to be exact.
+/// the count has to be exact. What came through a withdrawn link does not count for the organization: after a misuse the
+/// other links are open again as soon as that link is withdrawn.
 /// </summary>
 public sealed class GuestLimits(ProteoDbContext context, IOptions<GuestOptions> options, TimeProvider clock)
 {
@@ -18,9 +19,12 @@ public sealed class GuestLimits(ProteoDbContext context, IOptions<GuestOptions> 
     internal async Task RequireRoomForRequestAsync(Guid linkId, CancellationToken cancellationToken)
     {
         var (hour, day) = Starts();
-        if (await context.GuestRequests.CountAsync(
-                row => row.GuestLinkId == linkId && row.CreatedAt > hour, cancellationToken) >= options.Value.MostRequestsPerLink
-            || await context.GuestRequests.CountAsync(row => row.CreatedAt > day, cancellationToken)
+        var today = context.GuestRequests.Where(row => row.CreatedAt > day);
+        var ofLink = today.Where(row => row.GuestLinkId == linkId);
+        if (await ofLink.CountAsync(row => row.CreatedAt > hour, cancellationToken) >= options.Value.MostRequestsPerLink
+            || await ofLink.CountAsync(cancellationToken) >= options.Value.MostRequestsPerLinkInADay
+            || await today.CountAsync(
+                row => context.GuestLinks.Any(link => link.Id == row.GuestLinkId && link.RevokedAt == null), cancellationToken)
                 >= options.Value.MostRequestsPerDay)
         {
             throw Reached();
@@ -31,10 +35,13 @@ public sealed class GuestLimits(ProteoDbContext context, IOptions<GuestOptions> 
     internal async Task RequireRoomForPhotoAsync(Guid linkId, CancellationToken cancellationToken)
     {
         var (hour, day) = Starts();
-        var photos = context.AuditEvents.Where(row => row.Action == PhotoAdded);
-        if (await photos.CountAsync(row => row.SubjectId == linkId && row.OccurredAt > hour, cancellationToken)
-                >= options.Value.MostPhotosPerLink
-            || await photos.CountAsync(row => row.OccurredAt > day, cancellationToken) >= options.Value.MostPhotosPerDay)
+        var today = context.AuditEvents.Where(row => row.Action == PhotoAdded && row.OccurredAt > day);
+        var ofLink = today.Where(row => row.SubjectId == linkId);
+        if (await ofLink.CountAsync(row => row.OccurredAt > hour, cancellationToken) >= options.Value.MostPhotosPerLink
+            || await ofLink.CountAsync(cancellationToken) >= options.Value.MostPhotosPerLinkInADay
+            || await today.CountAsync(
+                row => context.GuestLinks.Any(link => link.Id == row.SubjectId && link.RevokedAt == null), cancellationToken)
+                >= options.Value.MostPhotosPerDay)
         {
             throw Reached();
         }
