@@ -3,6 +3,9 @@
 Which test proves which feature. A card gets its rows when it is built; until then only its acceptance ids stand here,
 so that nothing gets lost. `Passed` means that `tools/verify.sh` was green with these tests.
 
+The acceptance sentences of F0 and F1 were compared with the bodies of their tests on 2026-12-26. The green
+run is `51912255861` of the workflow `verify`, on commit `1286297`, which has the same files as `971cd96` on `main`.
+
 Acceptance ids: `-T` is the main scenario of a card, `-E` its end-to-end run, `A`, `E` and `U` are single requirements
 that the card covers.
 
@@ -30,7 +33,7 @@ that the card covers.
 | Accessible in light and dark, 360 px, 200% text | `screens.spec.ts` | Passed in Chromium and WebKit. No screen reader was used. |
 | Brand name from one manifest | `brand.test.ts` | Passed |
 | Clean installation, restart, outage and recovery, limits | `tools/test-deployment.sh`, `journey.spec.ts`, `restart.spec.ts`, `leave.spec.ts` | Passed on macOS with Colima |
-| F0-T: clean installation twice on empty databases | `tools/test-clean-install.sh` | Passed on macOS, 2026-12-25, commit `679c8bf` |
+| F0-T: clean installation twice on empty databases | `tools/test-clean-install.sh`, on GitHub the part `clean-install` | Passed on macOS, 2026-12-25, commit `679c8bf`. On GitHub not run yet |
 
 ## K1, identity and master data
 
@@ -57,10 +60,10 @@ that the card covers.
 | Requirement | Tests | State |
 | --- | --- | --- |
 | F1-07, SRC-L039: a request with place, asset, category and photos, and a label that fills it in | `RequestTests`, `requests.test.tsx`, `requests.spec.ts`, `work.spec.ts` | Passed |
-| F1-08, SRC-L038: own requests with state, message and photos, and withdrawal before the decision | `RequestTests`, `requests.test.tsx` | Passed. Comments follow with card K3. |
+| F1-08, SRC-L038: own requests with state, message and photos, and withdrawal before the decision | `RequestTests`, `requests.test.tsx` | Passed. Comments stay with the people who see the work; there is no comment that a requester may read. |
 | F1-09: approvals with filters, similar records, internal note, rejection with a reason | `ApprovalTests`, `approvals.test.tsx`, `requests.spec.ts` | Passed |
-| F1-10, SRC-L016, SRC-L017: entry, list and filters of work orders | `WorkOrderTests`, `workOrders.test.tsx`, `workOrders.spec.ts` | Passed. Reminders follow with the notifications, vendors and the other filters with card M10. |
-| F1-11, SRC-L029: assignment to a person, team or department, taking work from a queue, history | `AssignmentTests`, `WorkOrderTests`, `workOrders.test.tsx` | Passed. SLA and comments follow with card K3. |
+| F1-10, SRC-L016, SRC-L017: entry, list and filters of work orders | `WorkOrderTests`, `workOrders.test.tsx`, `workOrders.spec.ts` | Passed. Vendors and the other filters follow with card M10. |
+| F1-11, SRC-L029: assignment to a person, team or department, taking work from a queue, history | `AssignmentTests`, `WorkOrderTests`, `workOrders.test.tsx` | Passed |
 | SRC-L015: work assigned to me, with my teams and departments, from my requests, entered by me | `WorkOrderTests`, `workOrders.test.tsx` | Passed |
 | SRC-L019: eight work types of the start, and own ones | `WorkCatalogTests` | Passed. The other types follow with card M10. |
 | SRC-L020: five priorities | `WorkOrderTests`, `WorkCatalogTests` | Passed |
@@ -71,128 +74,158 @@ that the card covers.
 | K2-T: internal notes and the work file never reach the portal | `RequestTests`, `ApprovalTests`, `work.spec.ts` | Passed |
 | K2-T: an assignment to another site is refused | `ApprovalTests`, `BulkTests` | Passed |
 
-## D0, tests of the core behavior
-
-Most points were held already. `Reused` names tests of the cards K1 to K4, `New` came with this card. The new tests have
-not run yet: the state becomes `Passed` with the first green run of `tools/verify.sh`.
-
-| Point of D0-T | Tests | State |
-| --- | --- | --- |
-| Two organizations with the same names, and one account in both | `CoreRegressionTests.TwoOrganizationsWithTheSameNamesAndOnePersonInBothNeverMix`, `TenantIsolationTests`, `k1.spec.ts` | New and reused |
-| Two sites and two teams | `CoreScenario` as the data, `WorkOrderTests.APersonSeesAllWorkWhereTheyPlanAndOnlyTheirOwnElsewhere`, `DashboardTests.EachSiteHasItsOwnDayInOneQuery` | New and reused |
-| One person with two different roles | `WorkOrderTests.APersonSeesAllWorkWhereTheyPlanAndOnlyTheirOwnElsewhere`, `ClosureTests.TheAssigneeDoesNotReviewTheirOwnWorkEvenAsAPlanner`, `CoreRegressionTests` | New and reused |
-| An asset that is down: its work goes on, and its state stays | `CoreRegressionTests.WorkOnAnAssetThatIsDownKeepsItsRecordThroughReturnClosingAndReopening`, `DashboardTests.ThePageCountsCriticalAssetsThatDoNotRun` | New and reused |
-| An asset that is not used any more | `RecurrenceTests.ARuleEndsWhenItsPlaceOrAssetIsOutOfUse`, `RequestTests.ARequestNeedsATargetThatFits` | Reused |
-| K1: revoked label, cycle, reversed dates, last administrator, another category | `LabelTests`, `LocationTests`, `AssetTests`, `MemberTests` | Reused |
-| K2: one record after two approvals, nothing internal in the portal, no other site | `ApprovalTests`, `RequestTests`, `BulkTests` | Reused |
-| K3: one of two technicians takes the work, nobody reviews their own work | `AssignmentTests.OfTwoClaimsAtTheSameTimeOneWins`, `ClosureTests` | Reused |
-| K4: card, list, report and file agree around midnight of the site, and no formula runs | `DashboardTests.ACardAndItsListShowTheSameWorkAroundMidnightOfTheSite`, `ReportTests.TheCardTheListTheReportAndTheFileHoldTheSameRecords`, `ReportTests.ACsvIsSafeToOpen` | Reused |
-| An old client sends what it always sent and understands the answers | `CoreRegressionTests.AnOldClientSendsWhatItAlwaysSentAndUnderstandsTheAnswers` | New |
-| The contract loses no path, operation, field or value, and asks for nothing more | `ContractCompatibilityTests` with `tests/openapi-baseline.json`, `ApiContractTests` | New and reused |
-| Mobile browser | `field.spec.ts`, also by touch only, `workPage.spec.ts` | New and reused. Chromium and WebKit act as a phone; no phone was used. |
-| Two workers make one period once | `RecurrenceTests.TwoWorkersMakeOnePieceOfWork`, `RecurrenceTests.APersonWaitsForTheWorkerThatHoldsTheRule` | Reused |
-| Time counter | `ExecutionTests.TheTimerRunsFromStartToHoldAndAgainFromResume`, `ExecutionTests.OnePersonHasOneTimerAlsoWithTwoDevices`, `CoreRegressionTests` | New and reused |
-| Closing and reopening, and no earlier record gets lost | `ClosureTests`, `SlaTests.ReopeningBeginsANewPeriodAndLeavesTheOldOneAsItIs`, `CoreRegressionTests.WorkOnAnAssetThatIsDownKeepsItsRecordThroughReturnClosingAndReopening`, `web/live/field.spec.ts` | New and reused |
-
-## C1, rights and data integrity
-
-The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
+## K3, field work, closing and SLA
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| C1-T: a query without an organization gives nothing or is refused, for every table of the catalog | `IsolationCatalogTests`, `IsolationModelTests`, `TenantIsolationTests` | Written |
-| C1-T: every entity of an organization has a query filter, and every table a policy | `IsolationModelTests`, `IsolationCatalogTests` | Written |
-| C1-T: the worker finds due work of all organizations, and inside one organization sees only that one | `IsolationModelTests`, `IsolationCatalogTests` | Written |
-| C1-T: files, labels, joining and sign-in with two organizations and different roles | `CrossingRequestTests` | Written |
-| C1-T: the database refuses a relation to another organization or a wrong site | `CrossingRelationTests`, `IsolationCatalogTests` | Written |
-| C1-T: work orders, requests, service levels and escalations of another organization cannot be read, changed or named | `CrossingRequestTests` | Written |
-| C1-T: the migration for integrity can be taken back and run again | `UpgradeTests` | Written |
-| C2-T: content is given out only when the scanner has passed it, in every state and on every address | `FileAccessTests`, `FileScanTests`, `files.test.tsx`, `tools/test-deployment.sh` | Written |
-| C2-T: a scan that breaks off, a scanner that is away and an unknown answer leave the file closed and are repeated | `FileScanTests`, `tools/test-deployment.sh` | Written |
-| C2-T: content that the scanner cannot see into stays closed and is not called harmful | `FileScanTests`, `tools/test-deployment.sh` | Written |
-| C2-T: no file opens while the scanner passes samples that it has to stop | `FileScanTests`, `ScannerSettingsTests` | Written |
-| C2-T: files from before the upgrade are kept, stay closed and are checked step by step | `UpgradeTests`, `FileScanTests` | Written |
-| C2-T: a refused file is kept for the quarantine and then deleted, and its uploader is told | `FileScanTests`, `FileCleanupTests`, `NotificationMailTextsTests`, `notifications.test.tsx` | Written |
-| C2-T: a deletion survives a crash, and content in use is never deleted, also with two workers | `FileCleanupTests` | Written |
-| C2-T: an expired session and a withdrawn membership open no file | `FileAccessTests` | Written |
-| C2-T: uploaded images are decoded only in the image service | `ImageDecodingTests`, `DependencyTests` | Written |
-| C2-T: decoding images has a limit of time and of waiting | `ImageDecoderTests` | Written |
-| C2-T: a decoder that hangs, crashes or leaves something behind does not reach the next image | `ImageDecoderTests`, `tools/test-deployment.sh` | Written |
-| C2-T: the image service has no secret, no way out and no use of the API, and a decoder cannot read or end it | `ImageDecoderTests`, `PeerGuardTests`, `tools/test-deployment.sh` | Written |
-| C2-T: a wrong, slow or missing answer of the image service stores nothing and has a clear code | `ImageServiceTests`, `tools/test-deployment.sh` | Written |
-| C2-T: an image whose size can be read in two ways, or with something behind its end, is refused | `ImageHeaderTests`, `ImageServiceTests` | Written |
-| C2-T: one organization has one image in work, others keep their turn, and a full request decodes nothing | `ImageServiceTests`, `RequestTests` | Written |
-| C2-T: no image opens before its preview was scanned, also one from before the upgrade | `FileScanTests`, `UpgradeTests` | Written |
-| C2-T: groups and roles of a provider give no rights, and sign-in asks for no more than the name and the address | `OidcSignInTests` | Written |
-| C2-T: the shared keys are encrypted on the disk, earlier keys go on working, and another certificate stops the start | `KeyRingTests`, `tools/test-deployment.sh` | Written |
-| C2-T: an invitation does not depend on the shared keys, a reset link does | `AccountMailTests` | Written |
-| C2-T: the limits of a session are settings with a sensible range, and a provider can only shorten them | `SessionTests`, `OidcSignInTests` | Written |
-| C2-T: a forged address or server name changes neither the limits nor a mailed link | `LocalSignInTests`, `AccountMailTests`, `tools/test-deployment.sh` | Written |
-| C2-T: pages and answers of the API carry the security headers, and no page breaks the content policy | `tools/test-deployment.sh`, `web/live` | Written |
-| C2-T: no password, code, token, address, search text or file name reaches a log, also not in an error | `LogTests`, `AccountMailTests`, `tools/test-deployment.sh` | Written |
-| C2-T: each service reaches only what it calls, and the database and the file storage have no way out | `tools/test-deployment.sh` | Written |
-| C2-T: mail without a trusted encrypted connection is not sent and says why | `MailEncryptionTests` | Written |
-| C2-T: settings of the example stop the start and are named without their value | `InstallationCheckTests`, `MailEncryptionTests`, `tools/test-deployment.sh` | Written |
-| C3-T: a backup taken while people work is one set: nothing confirmed before it is lost, and no row names a missing file | `tools/test-recovery.sh` | Written |
-| C3-T: the copy in an empty installation has the same sign-in, label code, operation, file, report, waiting work and rights | `tools/test-recovery.sh` | Written |
-| C3-T: mail and identity traffic of the copy stay off until they are turned on, and waiting mail is neither lost nor sent twice | `tools/test-recovery.sh`, `OutboxTests`, `RestoredCopyTests`, `OutboundTests`, `PhoneTests.APausedInstallationSendsNoTextMessage` | Written |
-| C3-T: sessions and mailed one-time links of the original do not open the copy, and still work in the original | `tools/test-recovery.sh`, `RestoredCopyTests` | Written |
-| C3-T: a damaged, incomplete, changed, foreign or newer backup and a wrong key ring are refused, and the present installation stays as it is | `tools/test-recovery.sh` | Written |
-| C3-T: no known content is readable in the backup or in a log of a container | `tools/test-recovery.sh` | Written |
-| C3-T: downtime, lost writes, the search in Turkish and the times of 20,000 work orders are measured, and a missing index is noticed | `tools/test-recovery.sh`, `tools/recovery-traffic.py` | Written |
-| C3-T: a search finds words with and without a dot on the i | `WorkOrderTests`, `tools/test-recovery.sh` | Written |
-| G1-T: one manifest names every address, and routes, screens and all links of client and server agree with it | `routes.test.tsx` | Written |
-| G1-T: old addresses, labels, invitations and bookmarks lead to their page with values, query and the part behind the `#` | `routes.test.tsx`, `tools/test-deployment.sh` | Written |
-| G1-T: a Turkish technical name, a wrong style or a link to an old address fails the check | `tools/naming-scan.test.mjs`, `tools/lint.sh` | Written |
-| G1-T: a text that is fixed in a component fails the check | `lintRules.test.ts`, `tools/lint.sh` | Written |
-| G1-T: older clients of the API keep working | `ContractCompatibilityTests`, `ApiContractTests` | Written |
-| G2-T: the same person changes the language; address, form, fields and codes stay | `language.test.tsx`, `profile.test.tsx`, `LanguageTests.ANewChoiceIsKeptWithoutAVersionAndChangesNothingElse` | Written |
-| G2-T: the order of the choice, each step, in the client and on the server | `i18n.test.ts`, `language.test.tsx`, `LanguagesTests`, `LanguageTests.TheServerFollowsTheOrderOfTheChoice` | Written |
-| G2-T: two people at the same time get mail, notification, PDF, file and error in their own language | `LanguageTests` | Written |
-| G2-T: names are sorted by the rules of the language | `LanguageTests.NamesAreSortedTheWayTheLanguageDoesIt` | Written |
-| G2-T: a missing key, picture or plural form, another placeholder and a text of another language fail the check | `i18n.test.ts` | Written |
+| K3-T: of two technicians one takes the work | `AssignmentTests.OfTwoClaimsAtTheSameTimeOneWins` | Passed |
+| K3-T: whoever did the work does not approve it | `ClosureTests.TheAssigneeDoesNotReviewTheirOwnWorkEvenAsAPlanner`, `ClosureTests.AFormerWorkerDoesNotReviewWhatSomebodyElseDelivered` | Passed |
+| K3-T: returned work keeps the earlier evidence | `web/live/field.spec.ts`, `ClosureTests.ReturnedWorkKeepsWhatWasDeliveredAndStartsNoTimer`, `SubmissionTests.OnlyPhotosOfTheAssigneeInTheCurrentRoundCount` | Passed |
+| K3-T: reopened work keeps the earlier service level | `SlaTests.ReopeningBeginsANewPeriodAndLeavesTheOldOneAsItIs`, `tools/test-deployment.sh` | Passed |
+| U03: priority and escalation | `EscalationTests`, `SlaTests.ANewPriorityUsesThePolicyOfTheStartAndIsRecorded`, `NotificationTests.EachLevelOfAnEscalationTellsItsPeopleOnce` | Passed |
+| U04: history with times | `CoreRegressionTests.WorkOnAnAssetThatIsDownKeepsItsRecordThroughReturnClosingAndReopening`, `ExecutionTests.TheTimerRunsFromStartToHoldAndAgainFromResume` | Passed |
+| Only a reason that pauses stops the clock, and only working time counts | `SlaTests.OnlyAPausingReasonStopsTheClockAndOnlyWorkingTimeIsAdded` | Passed |
+| Comments and mentions reach only people who see the work | `CommentTests.WhoeverSeesTheWorkReadsAndWritesComments`, `CommentTests.OnlyPeopleWhoSeeTheWorkCanBeMentioned`, `CommentTests.ACommentNeverReachesThePortal` | Passed |
+| A reminder comes once, and a lost right hides a notification | `NotificationTests.AReminderComesOnceAtItsTime`, `NotificationTests.ALostRightHidesTextAndLink` | Passed |
+| Work that repeats, with two workers | `RecurrenceTests.TwoWorkersMakeOnePieceOfWork`, `RecurrenceTests.APersonWaitsForTheWorkerThatHoldsTheRule` | Passed. The rules of this part were not broken one by one to see a test fail. |
+| The PDF of work, and who gets it by mail | `PdfTests` | Passed. The PDF shows emoji, Arabic and Chinese characters as boxes. |
+
+## K4, dashboard and reports
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| K4-T: around midnight in the time of the site, the card, the list, the report and the file hold the same records | `DashboardTests.ACardAndItsListShowTheSameWorkAroundMidnightOfTheSite`, `DashboardTests.ACardOfTodayAndItsListShowTheSameWork`, `ReportTests.TheCardTheListTheReportAndTheFileHoldTheSameRecords` | Passed |
+| K4-T: a cell with a formula does not run | `ReportTests.ACsvIsSafeToOpen`, `ReportTests.AnXlsxHasTypedCellsAndNamesItsFilters`, `ExportFileTests` | Passed. No spreadsheet program was used. |
+| A day of a clock change, and a day of its own for each site | `DashboardTests.ADayOfAClockChangeHasTwentyThreeHours`, `DashboardTests.EachSiteHasItsOwnDayInOneQuery` | Passed |
+| A right that is taken away closes list, report and file at once | `ReportTests.ARightThatIsTakenAwayClosesEveryWayAtOnce`, `ActivityTests.ARightThatIsTakenAwayHidesTheActivityAtOnce` | Passed |
+| The activity shows only records that the person may open | `ActivityTests` | Passed |
+
+## B1, CSV import
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| B1-T: the preview writes no domain data | `ImportTests.APreviewChangesNothingButThePreparation` | Passed |
+| B1-T: one faulty row blocks the whole file | `ImportTests.OneFaultyRowBlocksEverything` | Passed |
+| B1-T: the same file twice gives one result | `ImportApplyTests.ARepeatGetsTheFirstResult`, `ImportApplyTests.ConfirmationsAtTheSameTimeGiveOneResult` | Passed |
+| B1-T: a changed right or parent needs another preview | `ImportApplyTests.WhoLosesTheRightAfterThePreviewCanNeitherApplyNorRead`, `ImportApplyTests.AChangedParentNeedsAnotherPreview`, `ImportApplyTests.AChangedCategoryNeedsAnotherPreview` | Passed |
+| B1-T: a formula in the error report stays plain text | `ImportReportTests.AValueThatLooksLikeAFormulaStaysText` | Passed. No spreadsheet program was used. |
+| An import neither sees nor touches another organization | `ImportTests.AnotherOrganizationIsNeitherSeenNorTouched` | Passed |
+
+## D0, tests of the core behavior
+
+Most points were held already. `Reused` names tests of the cards K1 to K4, `New` came with this card.
+
+| Point of D0-T | Tests | State |
+| --- | --- | --- |
+| Two organizations with the same names, and one account in both | `CoreRegressionTests.TwoOrganizationsWithTheSameNamesAndOnePersonInBothNeverMix`, `TenantIsolationTests`, `k1.spec.ts` | Passed, new and reused |
+| Two sites and two teams | `CoreScenario` as the data, `WorkOrderTests.APersonSeesAllWorkWhereTheyPlanAndOnlyTheirOwnElsewhere`, `DashboardTests.EachSiteHasItsOwnDayInOneQuery` | Passed, new and reused |
+| One person with two different roles | `WorkOrderTests.APersonSeesAllWorkWhereTheyPlanAndOnlyTheirOwnElsewhere`, `ClosureTests.TheAssigneeDoesNotReviewTheirOwnWorkEvenAsAPlanner`, `CoreRegressionTests` | Passed, new and reused |
+| An asset that is down: its work goes on, and its state stays | `CoreRegressionTests.WorkOnAnAssetThatIsDownKeepsItsRecordThroughReturnClosingAndReopening`, `DashboardTests.ThePageCountsCriticalAssetsThatDoNotRun` | Passed, new and reused |
+| An asset that is not used any more | `RecurrenceTests.ARuleEndsWhenItsPlaceOrAssetIsOutOfUse`, `RequestTests.ARequestNeedsATargetThatFits` | Passed, reused |
+| K1: revoked label, cycle, reversed dates, last administrator, another category | `LabelTests`, `LocationTests`, `AssetTests`, `MemberTests` | Passed, reused |
+| K2: one record after two approvals, nothing internal in the portal, no other site | `ApprovalTests`, `RequestTests`, `BulkTests` | Passed, reused |
+| K3: one of two technicians takes the work, nobody reviews their own work | `AssignmentTests.OfTwoClaimsAtTheSameTimeOneWins`, `ClosureTests` | Passed, reused |
+| K4: card, list, report and file agree around midnight of the site, and no formula runs | `DashboardTests.ACardAndItsListShowTheSameWorkAroundMidnightOfTheSite`, `ReportTests.TheCardTheListTheReportAndTheFileHoldTheSameRecords`, `ReportTests.ACsvIsSafeToOpen` | Passed, reused |
+| An old client sends what it always sent and understands the answers | `CoreRegressionTests.AnOldClientSendsWhatItAlwaysSentAndUnderstandsTheAnswers` | Passed, new |
+| The contract loses no path, operation, field or value, and asks for nothing more | `ContractCompatibilityTests` with `tests/openapi-baseline.json`, `ApiContractTests` | Passed, new and reused |
+| Mobile browser | `field.spec.ts`, also by touch only, `workPage.spec.ts` | Passed, new and reused. Chromium and WebKit act as a phone; no phone was used. |
+| Two workers make one period once | `RecurrenceTests.TwoWorkersMakeOnePieceOfWork`, `RecurrenceTests.APersonWaitsForTheWorkerThatHoldsTheRule` | Passed, reused |
+| Time counter | `ExecutionTests.TheTimerRunsFromStartToHoldAndAgainFromResume`, `ExecutionTests.OnePersonHasOneTimerAlsoWithTwoDevices`, `CoreRegressionTests` | Passed, new and reused |
+| Closing and reopening, and no earlier record gets lost | `ClosureTests`, `SlaTests.ReopeningBeginsANewPeriodAndLeavesTheOldOneAsItIs`, `CoreRegressionTests.WorkOnAnAssetThatIsDownKeepsItsRecordThroughReturnClosingAndReopening`, `web/live/field.spec.ts` | Passed, new and reused |
+
+## C1, rights and data integrity
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| C1-T: a query without an organization gives nothing or is refused, for every table of the catalog | `IsolationCatalogTests`, `IsolationModelTests`, `TenantIsolationTests` | Passed |
+| C1-T: every entity of an organization has a query filter, and every table a policy | `IsolationModelTests`, `IsolationCatalogTests` | Passed |
+| C1-T: the worker finds due work of all organizations, and inside one organization sees only that one | `IsolationModelTests`, `IsolationCatalogTests` | Passed |
+| C1-T: files, labels, joining and sign-in with two organizations and different roles | `CrossingRequestTests` | Passed |
+| C1-T: the database refuses a relation to another organization or a wrong site | `CrossingRelationTests`, `IsolationCatalogTests` | Passed |
+| C1-T: work orders, requests, service levels and escalations of another organization cannot be read, changed or named | `CrossingRequestTests` | Passed |
+| C1-T: the migration for integrity can be taken back and run again | `UpgradeTests` | Passed. No test and no report covers old rows that do not fit together. |
+| C2-T: content is given out only when the scanner has passed it, in every state and on every address | `FileAccessTests`, `FileScanTests`, `files.test.tsx`, `tools/test-deployment.sh` | Passed |
+| C2-T: a scan that breaks off, a scanner that is away and an unknown answer leave the file closed and are repeated | `FileScanTests`, `tools/test-deployment.sh` | Passed |
+| C2-T: content that the scanner cannot see into stays closed and is not called harmful | `FileScanTests`, `tools/test-deployment.sh` | Passed |
+| C2-T: no file opens while the scanner passes samples that it has to stop | `FileScanTests`, `ScannerSettingsTests` | Passed |
+| C2-T: files from before the upgrade are kept, stay closed and are checked step by step | `UpgradeTests`, `FileScanTests` | Passed |
+| C2-T: a refused file is kept for the quarantine and then deleted, and its uploader is told | `FileScanTests`, `FileCleanupTests`, `NotificationMailTextsTests`, `notifications.test.tsx` | Passed |
+| C2-T: a deletion survives a crash, and content in use is never deleted, also with two workers | `FileCleanupTests` | Passed |
+| C2-T: an expired session and a withdrawn membership open no file | `FileAccessTests` | Passed |
+| C2-T: uploaded images are decoded only in the image service | `ImageDecodingTests`, `DependencyTests` | Passed |
+| C2-T: decoding images has a limit of time and of waiting | `ImageDecoderTests` | Passed |
+| C2-T: a decoder that hangs, crashes or leaves something behind does not reach the next image | `ImageDecoderTests`, `tools/test-deployment.sh` | Passed |
+| C2-T: the image service has no secret, no way out and no use of the API, and a decoder cannot read or end it | `ImageDecoderTests`, `PeerGuardTests`, `tools/test-deployment.sh` | Passed |
+| C2-T: a wrong, slow or missing answer of the image service stores nothing and has a clear code | `ImageServiceTests`, `tools/test-deployment.sh` | Passed |
+| C2-T: an image whose size can be read in two ways, or with something behind its end, is refused | `ImageHeaderTests`, `ImageServiceTests` | Passed |
+| C2-T: one organization has one image in work, others keep their turn, and a full request decodes nothing | `ImageServiceTests` | Passed |
+| C2-T: no image opens before its preview was scanned, also one from before the upgrade | `FileScanTests`, `UpgradeTests` | Passed |
+| C2-T: groups and roles of a provider give no rights, and sign-in asks for no more than the name and the address | `OidcSignInTests` | Passed |
+| C2-T: the shared keys are encrypted on the disk, earlier keys go on working, and another certificate stops the start | `KeyRingTests`, `tools/test-deployment.sh` | Passed |
+| C2-T: an invitation does not depend on the shared keys, a reset link does | `AccountMailTests` | Passed |
+| C2-T: the limits of a session are settings with a sensible range, and a provider can only shorten them | `SessionTests`, `OidcSignInTests` | Passed |
+| C2-T: a forged address or server name changes neither the limits nor a mailed link | `LocalSignInTests`, `AccountMailTests`, `tools/test-deployment.sh` | Passed |
+| C2-T: pages and answers of the API carry the security headers, and no page breaks the content policy | `tools/test-deployment.sh`, `web/live` | Passed |
+| C2-T: no password, code, token, address, search text or file name reaches a log, also not in an error | `LogTests`, `AccountMailTests`, `tools/test-deployment.sh` | Passed |
+| C2-T: each service reaches only what it calls, and the database and the file storage have no way out | `tools/test-deployment.sh` | Passed |
+| C2-T: mail without a trusted encrypted connection is not sent and says why | `MailEncryptionTests` | Passed |
+| C2-T: settings of the example stop the start and are named without their value | `InstallationCheckTests`, `MailEncryptionTests`, `tools/test-deployment.sh` | Passed |
+| C3-T: a backup taken while people work is one set: nothing confirmed before it is lost, and no row names a missing file | `tools/test-recovery.sh` | Passed |
+| C3-T: the copy in an empty installation has the same sign-in, label code, operation, file, report, waiting work and rights | `tools/test-recovery.sh` | Passed |
+| C3-T: mail and identity traffic of the copy stay off until they are turned on, and waiting mail is neither lost nor sent twice | `tools/test-recovery.sh`, `OutboxTests`, `RestoredCopyTests`, `OutboundTests`, `PhoneTests.APausedInstallationSendsNoTextMessage` | Passed |
+| C3-T: sessions and mailed one-time links of the original do not open the copy, and still work in the original | `tools/test-recovery.sh`, `RestoredCopyTests` | Passed |
+| C3-T: a damaged, incomplete, changed, foreign or newer backup and a wrong key ring are refused, and the present installation stays as it is | `tools/test-recovery.sh` | Passed |
+| C3-T: no known content is readable in the backup or in a log of a container | `tools/test-recovery.sh` | Passed |
+| C3-T: downtime, lost writes, the search in Turkish and the times of 20,000 work orders are measured, and a missing index is noticed | `tools/test-recovery.sh`, `tools/recovery-traffic.py` | Passed |
+| C3-T: a search finds words with and without a dot on the i | `WorkOrderTests`, `tools/test-recovery.sh` | Passed |
+| G1-T: one manifest names every address, and routes, screens and all links of client and server agree with it | `routes.test.tsx` | Passed |
+| G1-T: old addresses, labels, invitations and bookmarks lead to their page with values, query and the part behind the `#` | `routes.test.tsx`, `tools/test-deployment.sh` | Passed |
+| G1-T: a Turkish technical name, a wrong style or a link to an old address fails the check | `tools/naming-scan.test.mjs`, `tools/lint.sh` | Passed |
+| G1-T: a text that is fixed in a component fails the check | `lintRules.test.ts`, `tools/lint.sh` | Passed |
+| G1-T: older clients of the API keep working | `ContractCompatibilityTests`, `ApiContractTests` | Passed |
+| G2-T: the same person changes the language; address, form, fields and codes stay | `language.test.tsx`, `profile.test.tsx`, `LanguageTests.ANewChoiceIsKeptWithoutAVersionAndChangesNothingElse` | Passed |
+| G2-T: the order of the choice, each step, in the client and on the server | `i18n.test.ts`, `language.test.tsx`, `LanguagesTests`, `LanguageTests.TheServerFollowsTheOrderOfTheChoice` | Passed |
+| G2-T: two people at the same time get mail, notification, PDF, file and error in their own language | `LanguageTests` | Passed |
+| G2-T: names are sorted by the rules of the language | `LanguageTests.NamesAreSortedTheWayTheLanguageDoesIt` | Passed |
+| G2-T: a missing key, picture or plural form, another placeholder and a text of another language fail the check | `i18n.test.ts` | Passed. Calendar files come with card M1 and push messages with card N1, and get their language test there. |
 
 ## B2, registration and opening an organization
 
 | Requirement | Tests | State |
 | --- | --- | --- |
-| B2-T: loading again, a repeat and two requests at once open one organization | `OnboardingTests.ARepeatAndTwoRequestsAtOnceOpenOneOrganization`, `onboarding.test.tsx`, `onboarding.spec.ts` | Written |
-| B2-T: the domain of an address gives no membership and no hint | `OnboardingTests.TheDomainOfAnAddressGivesNoMembershipAndNoHint` | Written |
-| B2-T: a failure leaves no organization, role, membership or site | `OnboardingTests.AFailureLeavesNothingBehindAndTheKeyStaysFree` | Written |
-| B2-T: the last administrator goes only after handing over | `HandoverTests.TheLastAdministratorGoesOnlyAfterHandingOver` | Written, with closing the access. Leaving by oneself comes with card WB8. |
-| Nothing is possible before the address is confirmed, and no answer tells whether it is known | `OnboardingTests`, `onboarding.test.tsx` | Written |
-| An account that exists needs its password and second factor | `OnboardingTests.ThePersonBehindAnExistingAccountProvesThePassword`, `ASecondFactorIsAskedForToo` | Written |
-| An invited person joins instead of opening | `OnboardingTests.AnInvitedPersonJoinsInsteadOfOpening`, `onboarding.test.tsx` | Written |
-| Limits for a person and for the mail of a new organization, also at the same time | `OnboardingTests.RequestsAtOnceDoNotPassTheLimitOfAPerson`, `ANewOrganizationSendsFewInvitationsInItsFirstDays`, `ProofsForAJoinLinkCountTooAndThePublicAnswerStaysTheSame` | Written |
-| On a shared browser the signed-in person counts, and signing in or out ends a registration | `OnboardingTests.OnASharedBrowserTheSignedInPersonCounts`, `ARegistrationEndsTheSessionOfAnotherPersonInTheBrowser`, `AnOldKeyOpensNothingAfterSigningInOrOut` | Written |
-| The tour follows the records, closes and comes back | `OnboardingTests.TheTourFollowsTheRecordsAndCanBeClosedAndOpened`, `onboarding.test.tsx` | Written |
-| Isolation and upgrade of the new tables | `OnboardingIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheOnboardingMigrationKeepsPresentOrganizationsAndRunsAgain` | Written |
+| B2-T: loading again, a repeat and two requests at once open one organization | `OnboardingTests.ARepeatAndTwoRequestsAtOnceOpenOneOrganization`, `onboarding.test.tsx`, `onboarding.spec.ts` | Passed |
+| B2-T: the domain of an address gives no membership and no hint | `OnboardingTests.TheDomainOfAnAddressGivesNoMembershipAndNoHint` | Passed |
+| B2-T: a failure leaves no organization, role, membership or site | `OnboardingTests.AFailureLeavesNothingBehindAndTheKeyStaysFree` | Passed |
+| B2-T: the last administrator goes only after handing over | `HandoverTests.TheLastAdministratorGoesOnlyAfterHandingOver`, `PersonalDataTests.TheLastAdministratorStays` | Passed |
+| Nothing is possible before the address is confirmed, and no answer tells whether it is known | `OnboardingTests`, `onboarding.test.tsx` | Passed |
+| An account that exists needs its password and second factor | `OnboardingTests.ThePersonBehindAnExistingAccountProvesThePassword`, `ASecondFactorIsAskedForToo` | Passed |
+| An invited person joins instead of opening | `OnboardingTests.AnInvitedPersonJoinsInsteadOfOpening`, `onboarding.test.tsx` | Passed |
+| Limits for a person and for the mail of a new organization, also at the same time | `OnboardingTests.RequestsAtOnceDoNotPassTheLimitOfAPerson`, `ANewOrganizationSendsFewInvitationsInItsFirstDays`, `ProofsForAJoinLinkCountTooAndThePublicAnswerStaysTheSame` | Passed |
+| On a shared browser the signed-in person counts, and signing in or out ends a registration | `OnboardingTests.OnASharedBrowserTheSignedInPersonCounts`, `ARegistrationEndsTheSessionOfAnotherPersonInTheBrowser`, `AnOldKeyOpensNothingAfterSigningInOrOut` | Passed |
+| The tour follows the records, closes and comes back | `OnboardingTests.TheTourFollowsTheRecordsAndCanBeClosedAndOpened`, `onboarding.test.tsx` | Passed |
+| Isolation and upgrade of the new tables | `OnboardingIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheOnboardingMigrationKeepsPresentOrganizationsAndRunsAgain` | Passed |
 
 ## WB8, account and personal data requests
 
-The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
-| WB8-T, A34-T: a person who leaves one organization keeps the membership in another | `PersonalDataTests.LeavingOneOrganizationKeepsTheMembershipInTheOther` | Written |
-| WB8-T: an administrator without the right cannot read a request of another organization | `PersonalDataTests.AnAdministratorCannotReachTheRequestOfAnotherOrganization` | Written |
-| WB8-T: creating a request deletes no data | `PersonalDataTests.CreatingARequestDeletesNothing` | Written |
-| A34-T: repeating the same request starts no second deletion | `PersonalDataTests.RepeatingARequestOrADecisionStartsNoSecondDeletion` | Written |
-| A34-T: the result and the pending fields are visible | `PersonalDataTests.ResultAndPendingFieldsAreVisible`, `personalData.test.tsx` | Written |
+| WB8-T, A34-T: a person who leaves one organization keeps the membership in another | `PersonalDataTests.LeavingOneOrganizationKeepsTheMembershipInTheOther` | Passed |
+| WB8-T: an administrator without the right cannot read a request of another organization | `PersonalDataTests.AnAdministratorCannotReachTheRequestOfAnotherOrganization` | Passed |
+| WB8-T: creating a request deletes no data | `PersonalDataTests.CreatingARequestDeletesNothing` | Passed |
+| A34-T: repeating the same request starts no second deletion | `PersonalDataTests.RepeatingARequestOrADecisionStartsNoSecondDeletion` | Passed |
+| A34-T: the result and the pending fields are visible | `PersonalDataTests.ResultAndPendingFieldsAreVisible`, `personalData.test.tsx` | Passed |
 
 ## G3, phone verification and invitations
 
-The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
-
 | Requirement | Tests | State |
 | --- | --- | --- |
-| G3-T: an old or used code is refused | `PhoneTests.AnOldOrUsedCodeIsRefused`, `PhoneTests.ACodeEndsAfterFiveWrongTries`, `PhoneTests.OneCodeCountsOnceAtTheSameTime`, `PhoneTests.TheCodeOfAGuestCountsOnceAtTheSameTime`, `PhoneTests.WrongTriesAtTheSameTimeAllCount`, `phone.test.tsx`, `join.test.tsx` | Written |
-| G3-T: two spellings of one number do not give two invitations | `PhoneTests.DifferentSpellingsGiveOneInvitationAlsoAtTheSameTime`, `PhoneNumbersTests.DifferentSpellingsAreOneNumber` | Written |
-| G3-T: a refused contact list does not break the invitation by email | `invitations.test.tsx`, `invitations.spec.ts`, `PhoneTests.WithoutAnAdapterOnlyThePhoneIsMissing` | Written |
-| G3-T: a withdrawn link gives no membership | `PhoneTests.AWithdrawnInvitationOrLinkGivesNoMembership` | Written |
-| G3-T: neither the code nor the whole number stands in a log | `LogTests.TypicalRequestsLeaveNothingPrivateInTheLog`, `PhoneTests.APersonInvitedByPhoneNamesAnAddressAndAcceptsThere`, `PhoneTests.AGuestConfirmsANumberAndStillWaitsForApproval` | Written |
-| The limits of text messages hold and tell nothing about others | `PhoneTests.ANumberAndAPersonGetFiveMessagesADay`, `PhoneTests.ALinkGivesAHundredMessagesADay`, `PhoneTests.AnOrganizationCausesTwoHundredMessagesADay`, `PhoneTests.ANewProofGivesNoNewMessages`, `PhoneTests.AGuestDoesNotLearnAboutALimitOfOthers`, `PhoneTests.AMemberDoesNotLearnThatANumberIsFull` | Written |
-| The tries to name an address are limited and tell nothing | `PhoneTests.AnAddressThatGetsNoMailCountsAsATry`, `PhoneTests.TheAnswerDoesNotTellWhetherAnAddressIsInvited` | Written |
+| G3-T: an old or used code is refused | `PhoneTests.AnOldOrUsedCodeIsRefused`, `PhoneTests.ACodeEndsAfterFiveWrongTries`, `PhoneTests.OneCodeCountsOnceAtTheSameTime`, `PhoneTests.TheCodeOfAGuestCountsOnceAtTheSameTime`, `PhoneTests.WrongTriesAtTheSameTimeAllCount`, `phone.test.tsx`, `join.test.tsx` | Passed |
+| G3-T: two spellings of one number do not give two invitations | `PhoneTests.DifferentSpellingsGiveOneInvitationAlsoAtTheSameTime`, `PhoneNumbersTests.DifferentSpellingsAreOneNumber` | Passed |
+| G3-T: a refused contact list does not break the invitation by email | `invitations.test.tsx`, `invitations.spec.ts`, `PhoneTests.WithoutAnAdapterOnlyThePhoneIsMissing` | Passed |
+| G3-T: a withdrawn link gives no membership | `PhoneTests.AWithdrawnInvitationOrLinkGivesNoMembership` | Passed |
+| G3-T: neither the code nor the whole number stands in a log | `LogTests.TypicalRequestsLeaveNothingPrivateInTheLog`, `PhoneTests.APersonInvitedByPhoneNamesAnAddressAndAcceptsThere`, `PhoneTests.AGuestConfirmsANumberAndStillWaitsForApproval` | Passed |
+| The limits of text messages hold and tell nothing about others | `PhoneTests.ANumberAndAPersonGetFiveMessagesADay`, `PhoneTests.ALinkGivesAHundredMessagesADay`, `PhoneTests.AnOrganizationCausesTwoHundredMessagesADay`, `PhoneTests.ANewProofGivesNoNewMessages`, `PhoneTests.AGuestDoesNotLearnAboutALimitOfOthers`, `PhoneTests.AMemberDoesNotLearnThatANumberIsFull` | Passed |
+| The tries to name an address are limited and tell nothing | `PhoneTests.AnAddressThatGetsNoMailCountsAsATry`, `PhoneTests.TheAnswerDoesNotTellWhetherAnAddressIsInvited` | Passed |
 
 ## D1, work by location
 
@@ -213,12 +246,6 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 
 | Card | Feature | Acceptance ids | State |
 | --- | --- | --- | --- |
-| K3 (F1) | Field work, closing and SLA | K3-T, U03, U04 | Planned |
-| K4 (F1) | Dashboard and reports | K4-T | Planned |
-| B1 (F1) | CSV import | B1-T | Planned |
-| WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Written |
-| C2 (F1) | Files, identity and production | C2-T | Planned |
-| G3 (F1) | Phone verification and invitations | G3-T | Written |
 | M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Planned |
 | M2 (F2) | Procedures and form studio | M2-T, M2-E, A05-T, A15-T, E06-T, U25, U29 | Planned |
 | D1 (F2) | Work by location and QR code without an asset | D1-T | Written |

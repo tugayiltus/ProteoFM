@@ -112,7 +112,7 @@ You need the .NET SDK 10.0.404 and Node 26. The solution is `ProteoFM.slnx`.
 | `tools/build.sh` | Restores and builds the server and the client |
 | `tools/lint.sh` | Format and lint, without a single warning |
 | `tools/test.sh unit\|integration\|ldap\|web\|browser` | One kind of tests |
-| `tools/verify.sh` | The gate before every commit: all of the above and a complete installation |
+| `tools/verify.sh` | The gate before every commit: all of the above, a complete installation and two from nothing |
 | `tools/test-clean-install.sh` | Installs the last commit twice from nothing, with the commands above |
 | `tools/add-migration.sh <Name>` | A new database migration |
 | `tools/api-types.sh`, `tools/reference.sh` | Rewrite the generated contract and references |

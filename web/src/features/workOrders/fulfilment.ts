@@ -28,17 +28,21 @@ function byUrgency(one: WorkOrderItem, other: WorkOrderItem) {
   return PRIORITIES.indexOf(other.priority) - PRIORITIES.indexOf(one.priority) || due(one) - due(other) || one.number.localeCompare(other.number);
 }
 
-/** All unfinished work of the signed-in person. */
+/** All unfinished work of the signed-in person. The server says which of it is late, as in the dashboard and the report. */
 export function useMyJobs() {
   const orgId = useOrgId();
   return useQuery({
     queryKey: [...workOrderRoot(orgId), 'mine'],
     queryFn: async ({ signal }) => {
-      const lists = await Promise.all(UNFINISHED.map((status) => readAll((page) => unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders', {
-        params: { path: { orgId }, query: { group: 'AssignedToMe', status, ...page } }, signal,
-      })))));
+      const read = (filter: { status: WorkOrderStatus } | { measure: 'Overdue' }) => (
+        readAll((page) => unwrap(api.GET('/api/v1/orgs/{orgId}/work-orders', {
+          params: { path: { orgId }, query: { group: 'AssignedToMe', ...filter, ...page } }, signal,
+        })))
+      );
+      const [overdue, ...lists] = await Promise.all([read({ measure: 'Overdue' }), ...UNFINISHED.map((status) => read({ status }))]);
+      const late = new Set(overdue.map(({ id }) => id));
       // Work that moves on between two answers can stand in both.
-      return [...new Map(lists.flat().map((item) => [item.id, item])).values()].sort(byUrgency);
+      return [...new Map(lists.flat().map((item) => [item.id, { ...item, isOverdue: late.has(item.id) }])).values()].sort(byUrgency);
     },
   });
 }

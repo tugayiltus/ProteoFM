@@ -11,41 +11,24 @@ namespace ProteoFM.Modules.Notifications;
 public sealed partial class ReminderSweep(
     IServiceScopeFactory scopes, TimeProvider clock, ILogger<ReminderSweep> logger)
 {
-    private const int BatchSize = 100;
-
     /// <returns>The number of reminders that this run has handled.</returns>
-    public async Task<int> RunAsync(CancellationToken cancellationToken)
-    {
-        var count = 0;
-        foreach (var due in await FindAsync(cancellationToken))
-        {
-            try
-            {
-                count += await RemindAsync(due, cancellationToken) ? 1 : 0;
-            }
-            catch (Exception error) when (!cancellationToken.IsCancellationRequested)
-            {
-                // The others do not wait for it. The next run tries it again. The message can hold personal data.
-                LogFailure(logger, due.Id, error.GetType().Name, error.StackTrace);
-            }
-        }
+    public Task<int> RunAsync(CancellationToken cancellationToken) => DueRecords.HandleAsync(
+        FindAsync, RemindAsync, (due, error) => LogFailure(logger, due.Id, error.GetType().Name, error.StackTrace),
+        cancellationToken);
 
-        return count;
-    }
-
-    private async Task<List<DueReminder>> FindAsync(CancellationToken cancellationToken)
+    private async Task<List<DueRecord>> FindAsync(List<Guid> passed, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
         var now = clock.GetUtcNow();
         return await context.WorkOrders.IgnoreQueryFilters()
-            .Where(row => row.RemindAt <= now && row.RemindedAt == null)
-            .OrderBy(row => row.RemindAt).ThenBy(row => row.Id).Take(BatchSize)
-            .Select(row => new DueReminder(row.TenantId, row.Id)).ToListAsync(cancellationToken);
+            .Where(row => row.RemindAt <= now && row.RemindedAt == null && !passed.Contains(row.Id))
+            .OrderBy(row => row.RemindAt).ThenBy(row => row.Id).Take(DueRecords.BatchSize)
+            .Select(row => new DueRecord(row.TenantId, row.Id)).ToListAsync(cancellationToken);
     }
 
     /// <returns>False when another worker or a person was faster.</returns>
-    private async Task<bool> RemindAsync(DueReminder due, CancellationToken cancellationToken)
+    private async Task<bool> RemindAsync(DueRecord due, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var services = scope.ServiceProvider;
@@ -88,6 +71,4 @@ public sealed partial class ReminderSweep(
 
     [LoggerMessage(LogLevel.Error, "Reminder of record {Id} could not be sent: {Error}\n{StackTrace}")]
     private static partial void LogFailure(ILogger logger, Guid id, string error, string? stackTrace);
-
-    private sealed record DueReminder(Guid TenantId, Guid Id);
 }
