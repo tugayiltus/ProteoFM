@@ -108,7 +108,7 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
         var made = OrderOf(Done(await CreateOrderAsync(handler.Client, id)))!.Value;
 
         var own = await handler.Client.ReadAsync($"work-orders/{made}");
-        Assert.Equal(Title, TextOf(own.GetProperty("item"), "title"));
+        Assert.Equal(Title, TextOf(own, "title"));
         Assert.Equal(NotFound, (await Admin.GetAsync($"work-orders/{made}")).Refusal);
         Assert.Equal(NotFound, (await outsider.Client.GetAsync($"work-orders/{made}")).Refusal);
         Assert.DoesNotContain(Title, (await Admin.ReadAsync("work-orders")).GetRawText(), StringComparison.Ordinal);
@@ -244,6 +244,8 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
     {
         var hidden = await SensitiveWorkAsync(handler);
         var other = await CreateWorkAsync(Technician.Member);
+        // The technician can work on only one thing at a time.
+        await ActAsync(Technician.Client, hidden, "hold", version => new { version, reason = "Parts" });
         await ActAsync(Technician.Client, other, "start");
 
         // An administrator who guesses its id cannot tie it to other work, and hears the same as for work that is not there.

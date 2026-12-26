@@ -57,6 +57,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.cleaning_checks.checked_by", // History.
         "org.cleaning_confirmations.confirmed_by", // History.
         "org.compliance_documents.approved_by", // History.
+        "org.compliance_documents.finding_ids", // The snapshot names them. They only hide a document, never open one.
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.
