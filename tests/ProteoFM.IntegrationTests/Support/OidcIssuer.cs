@@ -92,6 +92,8 @@ public sealed class OidcIssuer : IDisposable
         Assert.Equal("code", query["response_type"]);
         Assert.Equal("S256", query["code_challenge_method"]);
         Assert.Equal(ClientId, query["client_id"]);
+        // Only who the person is. No right to read groups or to manage anything at the issuer.
+        Assert.Equal("openid profile email", query["scope"]);
         Assert.NotNull(Session);
         var code = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
         grants[code] = new IssuedCode(Session, query["nonce"], query["code_challenge"], query["redirect_uri"]);

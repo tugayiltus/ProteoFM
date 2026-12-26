@@ -19,6 +19,9 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
     /// <summary>The client address that the gateway, or an attacker, claims in a header.</summary>
     public string? ForwardedFor { get; set; }
 
+    /// <summary>The name of the server that a request claims to ask.</summary>
+    public string? ClaimedHost { get; set; }
+
     public string? SessionKey
     {
         get => cookies.GetCookies(Origin)[SessionCookie]?.Value;
@@ -87,6 +90,12 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
         if (ForwardedFor is not null)
         {
             request.Headers.Add("X-Forwarded-For", ForwardedFor);
+        }
+
+        if (ClaimedHost is not null)
+        {
+            request.Headers.Host = ClaimedHost;
+            request.Headers.Add("X-Forwarded-Host", ClaimedHost);
         }
 
         if (token is not null)

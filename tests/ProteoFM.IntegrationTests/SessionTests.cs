@@ -35,6 +35,48 @@ public sealed class SessionTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task AnInstallationCanShortenBothLimits()
+    {
+        await using var api = new ApiHost(database, keys)
+        {
+            Settings = new Dictionary<string, string?>
+            {
+                ["Session:IdleMinutes"] = "15",
+                ["Session:AbsoluteMinutes"] = "30",
+            },
+        };
+        var organization = await TestOrganization.CreateAsync(database);
+        using var idle = await SignInAdminAsync(api, organization);
+        using var busy = await SignInAdminAsync(api, organization);
+
+        api.Clock.Advance(TimeSpan.FromMinutes(14));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(busy));
+        api.Clock.Advance(TimeSpan.FromMinutes(2));
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(idle));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(busy));
+        api.Clock.Advance(TimeSpan.FromMinutes(12));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(busy));
+        api.Clock.Advance(TimeSpan.FromMinutes(3));
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(busy));
+    }
+
+    [Theory]
+    [InlineData("IdleMinutes", "0")]
+    [InlineData("IdleMinutes", "601")]
+    [InlineData("AbsoluteMinutes", "1441")]
+    public async Task ASessionWithoutASensibleLimitStopsTheStart(string name, string minutes)
+    {
+        await using var api = new ApiHost(database, keys)
+        {
+            Settings = new Dictionary<string, string?> { [$"Session:{name}"] = minutes },
+        };
+
+        var error = Assert.ThrowsAny<Exception>(api.CreateBrowser);
+
+        Assert.Contains(name, error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task ActivityExtendsTheSessionButNeverPastTenHours()
     {
         await using var api = new ApiHost(database, keys);

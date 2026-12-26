@@ -10,4 +10,20 @@ People who use ProteoFM find help in the guide of their language. This page is f
 | Mails were given up after a long outage | Correct the cause, then run `tools/server.sh migrator retry-dead-letters`. |
 | A provider test says that the address is not approved | Add the host to the approved hosts in `deploy/.secrets/settings.env` and restart. |
 | A mail domain stays unverified | Check that it belongs to the organization, then use `tools/server.sh migrator verify-domain`. |
+| The API or the worker stops right after the start | Its log names the settings that belong to the example. Change them in `deploy/.secrets/settings.env`, or set `Installation__Development=true` on a computer that serves nobody else. |
+| The start says that a shared key belongs to another certificate | Put the `key_ring` that belongs to this installation back into `deploy/.secrets`. Do not delete the keys: second factors and provider secrets depend on them. |
+| Mails fail with `MailEncryptionException` | The mail server offers no encryption, or its certificate is not trusted or has another name. Check `Mail__Host`, `Mail__Port` and `Mail__Security`. Nothing was sent. |
 | Something else | `tools/server.sh compose ps` shows the state, `tools/server.sh compose logs api worker` the logs. A trace id from an error message finds the matching lines. |
+
+## Rights at an identity provider
+
+ProteoFM needs very little from a provider, for example Keycloak:
+
+- A client of its own for each organization, with the sign-in by authorization code and the exact return address that
+  ProteoFM shows. Turn off every other way to sign in, and service accounts.
+- Only the scopes `openid`, `profile` and `email`. ProteoFM ignores groups and roles, so do not send them.
+- No administrator right and no access to the administration interface of the provider.
+- For a directory server, an account that may search and read the people who sign in, and nothing else. It must not
+  change entries or read passwords.
+
+Who may do what is decided in ProteoFM alone.

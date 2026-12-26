@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
 
@@ -26,11 +27,10 @@ public enum SwitchOutcome
 }
 
 /// <summary>Starts, checks and ends server-side sessions.</summary>
-public sealed class SessionService(ProteoDbContext context, ITenantSession session, EventRecorder events, TimeProvider clock)
+public sealed class SessionService(
+    ProteoDbContext context, ITenantSession session, EventRecorder events, IOptions<SessionOptions> limits, TimeProvider clock)
 {
     private const int KeySize = 32;
-    internal static readonly TimeSpan AbsoluteLifetime = TimeSpan.FromHours(10);
-    private static readonly TimeSpan IdleLifetime = TimeSpan.FromHours(8);
 
     // Saving every request would turn each read into a write.
     private static readonly TimeSpan ActivityPrecision = TimeSpan.FromMinutes(1);
@@ -65,7 +65,7 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
             AuthenticatedAt = authenticatedAt,
             CreatedAt = now,
             LastSeenAt = now,
-            ExpiresAt = expiresAt ?? now + AbsoluteLifetime,
+            ExpiresAt = expiresAt ?? now + limits.Value.Absolute,
         };
         context.Add(started);
         events.Audit("session.started", "session", started.Id, userId);
@@ -89,7 +89,7 @@ public sealed class SessionService(ProteoDbContext context, ITenantSession sessi
                 .SingleOrDefaultAsync(row => row.KeyHash == hash, token),
             cancellationToken);
         var now = clock.GetUtcNow();
-        if (stored is null || now >= stored.ExpiresAt || now >= stored.LastSeenAt + IdleLifetime)
+        if (stored is null || now >= stored.ExpiresAt || now >= stored.LastSeenAt + limits.Value.Idle)
         {
             return null;
         }

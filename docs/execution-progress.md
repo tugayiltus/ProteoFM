@@ -31,8 +31,8 @@
   are removed in a copy. The tests use a real Mailpit server.
 - Not tested: the expiry of a mailed link after one hour (Identity reads the system clock), and SMTP with TLS
   and credentials against a real provider.
-- The API and the worker must share `DataProtection:KeysPath`. Its keys are not encrypted at rest, so the
-  deployment must protect that directory. Mail needs `Mail:Host`, `Mail:From` and `Mail:PublicUrl`.
+- The API and the worker must share `DataProtection:KeysPath`. Its keys are encrypted with the certificate in
+  `DataProtection:CertificateFile` (ADR-0030). Mail needs `Mail:Host`, `Mail:From` and `Mail:PublicUrl`.
 - `Otp.NET` is a test-only dependency: it plays the authenticator app, so the tests do not share code with
   the product. MailKit and `Otp.NET` need their ADR rows in Task 9.
 - A security review of Task 5b found three problems, now fixed with tests: a blank recovery code caused a server
