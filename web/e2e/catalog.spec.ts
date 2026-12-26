@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { OTHER_SITE, SITE } from '../test/locations';
 import { NORTH } from '../test/people';
 import { DEVICE, NO_POWER, onCatalog, POS_DRAFT, POS_ITEM, POS_REQUEST, POS_ROUTE, POS_SERVICE } from '../test/requestCatalog';
+import { WATER } from '../test/workCatalog';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const CREATE = `POST /orgs/${NORTH.id}/requests`;
@@ -83,12 +84,13 @@ test('a draft gets a field with the keyboard only', async ({ page }) => {
 
 test('the warnings of a confidential category fit the smallest screen', async ({ page }) => {
   await page.setViewportSize(SMALLEST);
-  await open(page, '/admin/request-catalog?tab=categories', server());
+  const api = server().on({ [`GET /orgs/${NORTH.id}/request-categories`]: () => ({ items: [WATER], total: 1 }) });
+  await open(page, '/admin/request-catalog?tab=categories', api);
   await press(page, 'Placement of Water');
   const dialog = page.getByRole('dialog', { name: 'Placement of Water' });
   await dialog.getByRole('checkbox', { name: /^This category is confidential/ }).focus();
   await page.keyboard.press('Space');
-  await expect(dialog.getByText(/This cannot be undone\./)).toBeVisible();
+  await expect(dialog.getByText('A confidential category stays confidential. This cannot be undone.', { exact: true })).toBeVisible();
   await expect(dialog.getByRole('combobox', { name: /^Teams in Main site/ })).toBeVisible();
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
