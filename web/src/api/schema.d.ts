@@ -3364,6 +3364,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListInspections"];
+        put?: never;
+        post: operations["CreateInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/inspections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetInspection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/inspections/{id}/procedure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetInspectionProcedure"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/inspections/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/inspections/{id}/answers/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AnswerInspection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/inspections/{id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddInspectionEvidence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/inspections/{id}/evidence/{piece}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["NoteInspectionEvidence"];
+        post?: never;
+        delete: operations["RemoveInspectionEvidence"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/inspections/{id}/evidence/{piece}/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SignInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/inspections/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HandInInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/inspections/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/recurrence": {
         parameters: {
             query?: never;
@@ -3940,7 +4100,7 @@ export interface components {
         /** @enum {unknown} */
         ActivitySubject: "WorkOrder" | "Asset";
         /** @enum {unknown} */
-        AnswerFault: "Missing" | "Repeated" | "WrongType" | "TooLong" | "ForbiddenCharacter" | "OutsideLimits" | "TooPrecise" | "UnknownOption" | "TooManyOptions" | "WrongContentType" | "WrongFileSize" | null;
+        AnswerFault: "Missing" | "Repeated" | "WrongType" | "TooLong" | "ForbiddenCharacter" | "OutsideLimits" | "TooPrecise" | "UnknownOption" | "TooManyOptions" | "WrongContentType" | "WrongFileSize" | "PhotoMissing" | "FileWaiting" | "FileRefused" | null;
         AntiforgeryResponse: {
             token: string;
         };
@@ -4556,6 +4716,133 @@ export interface components {
         ImportKind: "People" | "Locations" | "Assets";
         /** @enum {unknown} */
         ImportStatus: "Ready" | "Blocked" | "Applied" | "Expired";
+        InspectedWork: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+        };
+        InspectionAnswerChange: {
+            /** Format: int32 */
+            version: number;
+            answer: null | components["schemas"]["ProcedureAnswer"];
+        };
+        InspectionAnswerItem: {
+            /** Format: uuid */
+            fieldId: string;
+            /** Format: int32 */
+            version: number;
+            answer: null | components["schemas"]["ProcedureAnswer"];
+            answeredByName: null | string;
+            /** Format: date-time */
+            answeredAt: string;
+        };
+        InspectionCancellation: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        InspectionDeclaration: {
+            /** Format: int32 */
+            answersVersion: number;
+            role: string;
+            declaration: string;
+        };
+        InspectionDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            item: components["schemas"]["InspectionItem"];
+            answers: components["schemas"]["InspectionAnswerItem"][];
+            evidence: components["schemas"]["InspectionEvidenceItem"][];
+            fields: components["schemas"]["FieldState"][];
+            result: components["schemas"]["InspectionResult"];
+            /** Format: int32 */
+            answersVersion: number;
+            createdByName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            handedInByName: null | string;
+            /** Format: date-time */
+            cancelledAt: null | string;
+            cancelReason: null | string;
+            canStart: boolean;
+            canAnswer: boolean;
+            canCancel: boolean;
+        };
+        InspectionEvidenceItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            fieldId: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            originalId: null | string;
+            file: null | components["schemas"]["FileItem"];
+            note: null | string;
+            createdByName: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            removedAt: null | string;
+            signature: null | components["schemas"]["InspectionSignature"];
+        };
+        InspectionEvidenceNote: {
+            /** Format: int32 */
+            version: number;
+            note: null | string;
+        };
+        InspectionItem: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["InspectionStatus"];
+            isLate: boolean;
+            procedure: components["schemas"]["BoundProcedure"];
+            work: null | components["schemas"]["InspectedWork"];
+            /** Format: uuid */
+            facilityId: string;
+            path: string[];
+            asset: null | components["schemas"]["AssetReference"];
+            assigneeName: null | string;
+            /** Format: date-time */
+            dueAt: null | string;
+            timeZone: string;
+            /** Format: date-time */
+            startedAt: null | string;
+            /** Format: date-time */
+            handedInAt: null | string;
+            /** Format: double */
+            score: null | number;
+            isNonconforming: null | boolean;
+            /** Format: int32 */
+            version: number;
+        };
+        InspectionResult: {
+            /** Format: double */
+            score: null | number;
+            /** Format: double */
+            points: number;
+            /** Format: int32 */
+            highestPoints: number;
+            failedFieldIds: string[];
+            criticalFieldIds: string[];
+            isNonconforming: boolean;
+        };
+        InspectionSignature: {
+            role: string;
+            declaration: string;
+            /** Format: int32 */
+            answersVersion: number;
+            /** Format: date-time */
+            signedAt: string;
+            isCurrent: boolean;
+        };
+        /** @enum {unknown} */
+        InspectionState: "Open" | "Late" | "HandedIn" | "Cancelled" | null;
+        /** @enum {unknown} */
+        InspectionStatus: "Open" | "HandedIn" | "Cancelled";
         InvitationAnswer: {
             code: string;
             displayName: null | string;
@@ -5099,6 +5386,21 @@ export interface components {
             facilityId: null | string;
             levels: components["schemas"]["EscalationLevel"][];
         };
+        NewInspection: {
+            /** Format: uuid */
+            workOrderId?: null | string;
+            /** Format: uuid */
+            facilityId?: null | string;
+            /** Format: uuid */
+            locationId?: null | string;
+            /** Format: uuid */
+            assetId?: null | string;
+            procedure?: null | components["schemas"]["ProcedureChoice"];
+            /** Format: uuid */
+            assigneeId?: null | string;
+            /** Format: date-time */
+            dueAt?: null | string;
+        };
         NewInvitation: {
             email: string;
             grants: components["schemas"]["Grant"][];
@@ -5396,6 +5698,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfInspectionItem: {
+            items: components["schemas"]["InspectionItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfInvitationItem: {
             items: components["schemas"]["InvitationItem"][];
             /** Format: int32 */
@@ -5662,7 +5969,7 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
-        ProcedureAnswer: components["schemas"]["ProcedureAnswerTextAnswer"] | components["schemas"]["ProcedureAnswerNumberAnswer"] | components["schemas"]["ProcedureAnswerBooleanAnswer"] | components["schemas"]["ProcedureAnswerChoiceAnswer"] | components["schemas"]["ProcedureAnswerDateAnswer"] | components["schemas"]["ProcedureAnswerPlaceAnswer"] | components["schemas"]["ProcedureAnswerFileAnswer"];
+        ProcedureAnswer: components["schemas"]["ProcedureAnswerTextAnswer"] | components["schemas"]["ProcedureAnswerNumberAnswer"] | components["schemas"]["ProcedureAnswerBooleanAnswer"] | components["schemas"]["ProcedureAnswerChoiceAnswer"] | components["schemas"]["ProcedureAnswerDateAnswer"] | components["schemas"]["ProcedureAnswerPlaceAnswer"] | components["schemas"]["ProcedureAnswerFileAnswer"] | components["schemas"]["ProcedureAnswerNotApplicableAnswer"];
         ProcedureAnswerBooleanAnswer: {
             /** @enum {string} */
             type?: "boolean";
@@ -5696,6 +6003,13 @@ export interface components {
             /** Format: uuid */
             fieldId: string;
         };
+        ProcedureAnswerNotApplicableAnswer: {
+            /** @enum {string} */
+            type?: "notApplicable";
+            reason: string;
+            /** Format: uuid */
+            fieldId: string;
+        };
         ProcedureAnswerNumberAnswer: {
             /** @enum {string} */
             type?: "number";
@@ -5711,6 +6025,8 @@ export interface components {
             latitude: number;
             /** Format: double */
             longitude: number;
+            /** Format: double */
+            accuracyMeters?: null | number;
             /** Format: uuid */
             fieldId: string;
         };
@@ -5830,7 +6146,7 @@ export interface components {
             sectionId?: null | string;
         };
         /** @enum {unknown} */
-        ProcedureFaultKind: "NoFields" | "TooManySections" | "TooManyFields" | "TooManyOptions" | "TooLarge" | "NoValue" | "NoId" | "RepeatedId" | "NoText" | "TextTooLong" | "ForbiddenCharacter" | "UnknownPhase" | "TwoResponsible" | "UnknownRole" | "WrongAddress" | "NoOptions" | "WrongPrecision" | "WrongLimits" | "WrongExpectedRange" | "NoContentTypes" | "WrongContentTypes" | "ContentTypeNotStored" | "FileNotStored" | "WrongFileKind" | "FileNotClean" | "UnknownPerson" | "UnknownAsset" | "WrongFileSize" | "RequiredInstruction" | "ConditionTooDeep" | "ConditionTooLarge" | "EmptyCondition" | "ConditionOnUnknownField" | "ConditionOnLaterField" | "ConditionOnLaterPhase" | "ConditionLoop" | "ConditionOnUnknownOption" | "ConditionDoesNotFit" | "UnknownComparison" | "ConditionNeverHolds";
+        ProcedureFaultKind: "NoFields" | "TooManySections" | "TooManyFields" | "TooManyOptions" | "TooLarge" | "NoValue" | "NoId" | "RepeatedId" | "NoText" | "TextTooLong" | "ForbiddenCharacter" | "UnknownPhase" | "TwoResponsible" | "UnknownRole" | "WrongAddress" | "NoOptions" | "WrongPrecision" | "WrongLimits" | "WrongExpectedRange" | "NoContentTypes" | "WrongContentTypes" | "ContentTypeNotStored" | "FileNotStored" | "WrongFileKind" | "FileNotClean" | "UnknownPerson" | "UnknownAsset" | "WrongFileSize" | "RequiredInstruction" | "ConditionTooDeep" | "ConditionTooLarge" | "EmptyCondition" | "ConditionOnUnknownField" | "ConditionOnLaterField" | "ConditionOnLaterPhase" | "ConditionLoop" | "ConditionOnUnknownOption" | "ConditionDoesNotFit" | "UnknownComparison" | "ConditionNeverHolds" | "MisplacedMark" | "WrongWeight";
         ProcedureField: components["schemas"]["ProcedureFieldTextField"] | components["schemas"]["ProcedureFieldNumberField"] | components["schemas"]["ProcedureFieldCheckboxField"] | components["schemas"]["ProcedureFieldSingleChoiceField"] | components["schemas"]["ProcedureFieldMultipleChoiceField"] | components["schemas"]["ProcedureFieldDateField"] | components["schemas"]["ProcedureFieldPhotoField"] | components["schemas"]["ProcedureFieldSignatureField"] | components["schemas"]["ProcedureFieldYesNoField"] | components["schemas"]["ProcedureFieldPictureField"] | components["schemas"]["ProcedureFieldSoundField"] | components["schemas"]["ProcedureFieldPlaceField"] | components["schemas"]["ProcedureFieldFileField"] | components["schemas"]["ProcedureFieldScoreField"] | components["schemas"]["ProcedureFieldBarcodeField"];
         ProcedureFieldBarcodeField: {
             /** @enum {string} */
@@ -5855,6 +6171,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldCheckboxField: {
             /** @enum {string} */
@@ -5879,6 +6200,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldDateField: {
             /** @enum {string} */
@@ -5903,6 +6229,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldFileField: {
             /** @enum {string} */
@@ -5930,6 +6261,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldMultipleChoiceField: {
             /** @enum {string} */
@@ -5955,6 +6291,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldNumberField: {
             /** @enum {string} */
@@ -5987,6 +6328,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldPhotoField: {
             /** @enum {string} */
@@ -6014,6 +6360,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldPictureField: {
             /** @enum {string} */
@@ -6040,6 +6391,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldPlaceField: {
             /** @enum {string} */
@@ -6064,6 +6420,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldScoreField: {
             /** @enum {string} */
@@ -6093,6 +6454,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldSignatureField: {
             /** @enum {string} */
@@ -6120,6 +6486,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldSingleChoiceField: {
             /** @enum {string} */
@@ -6145,6 +6516,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldSoundField: {
             /** @enum {string} */
@@ -6172,6 +6548,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldTextField: {
             /** @enum {string} */
@@ -6196,6 +6577,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureFieldYesNoField: {
             /** @enum {string} */
@@ -6220,6 +6606,11 @@ export interface components {
             videoId?: null | string;
             /** Format: uuid */
             assetId?: null | string;
+            mayBeNotApplicable?: null | boolean;
+            /** Format: int32 */
+            weight?: null | number;
+            isCritical?: null | boolean;
+            needsPhotoOnFailure?: null | boolean;
         };
         ProcedureItem: {
             /** Format: uuid */
@@ -13290,6 +13681,327 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResult"][];
+                };
+            };
+        };
+    };
+    ListInspections: {
+        parameters: {
+            query?: {
+                mine?: boolean;
+                state?: components["schemas"]["InspectionState"];
+                facilityId?: string;
+                workOrderId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfInspectionItem"];
+                };
+            };
+        };
+    };
+    CreateInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewInspection"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    GetInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    GetInspectionProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedProcedureDetail"];
+                };
+            };
+        };
+    };
+    StartInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    AnswerInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionAnswerChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    AddInspectionEvidence: {
+        parameters: {
+            query: {
+                field: string;
+                name: string;
+                originalId?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    NoteInspectionEvidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                piece: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionEvidenceNote"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    RemoveInspectionEvidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                piece: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    SignInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                piece: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionDeclaration"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    HandInInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    CancelInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionCancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetails"];
                 };
             };
         };

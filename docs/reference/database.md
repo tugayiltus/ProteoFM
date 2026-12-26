@@ -77,6 +77,19 @@ erDiagram
   platform_tenants ||--o{ org_import_batches : ""
   org_import_batches ||--o{ org_import_rows : ""
   platform_tenants ||--o{ org_import_rows : ""
+  org_inspections ||--o{ org_inspection_answers : ""
+  platform_tenants ||--o{ org_inspection_answers : ""
+  org_files ||--o{ org_inspection_evidence : ""
+  org_inspection_evidence ||--o{ org_inspection_evidence : ""
+  org_inspections ||--o{ org_inspection_evidence : ""
+  platform_tenants ||--o{ org_inspection_evidence : ""
+  org_assets ||--o{ org_inspections : ""
+  org_facilities ||--o{ org_inspections : ""
+  org_locations ||--o{ org_inspections : ""
+  identity_memberships ||--o{ org_inspections : ""
+  org_procedure_versions ||--o{ org_inspections : ""
+  platform_tenants ||--o{ org_inspections : ""
+  org_work_orders ||--o{ org_inspections : ""
   org_facilities ||--o{ org_location_labels : ""
   org_locations ||--o{ org_location_labels : ""
   org_facilities ||--o{ org_locations : ""
@@ -895,7 +908,7 @@ API: nothing. Worker: read, add, change, delete.
 
 ## org.files
 
-Photos and documents of assets and locations, photos of requests, evidence of work, files that explain a procedure, and the logo of the organization. The content is in the object store.
+Photos and documents of assets and locations, photos of requests, evidence of work and of inspections, files that explain a procedure, and the logo of the organization. The content is in the object store.
 
 API: read, add, delete. Worker: read, change, delete.
 
@@ -903,7 +916,7 @@ API: read, add, delete. Worker: read, change, delete.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure` or `Logo`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. |
+| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work`, `Procedure`, `Inspection` or `Logo`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. |
 | `asset_id` | uuid | yes | Set exactly when the purpose is `Asset`. |
 | `name` | character varying(205) | no |  |
 | `content_type` | character varying(50) | no |  |
@@ -980,6 +993,103 @@ API: read, add, change. Worker: read, delete.
 `tenant_id, batch_id` refers to `org.import_batches`.
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.inspection_answers
+
+Every answer that was given. A changed answer is a new row, so the table is the history.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `inspection_id` (key) | uuid | no |  |
+| `field_id` (key) | uuid | no | A field in the definition of the version. |
+| `version` (key) | integer | no |  |
+| `content` | jsonb | yes | The answer in the format of the procedures. Empty when the answer was taken back. |
+| `answered_by` | uuid | no |  |
+| `answered_at` | timestamp with time zone | no |  |
+
+`tenant_id, inspection_id` refers to `org.inspections`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.inspection_evidence
+
+Photos, files and signatures of an inspection. No role of the application can delete one.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `inspection_id` | uuid | no |  |
+| `field_id` | uuid | no | A field in the definition of the version. |
+| `file_id` | uuid | yes | A file of the purpose `Inspection`. Empty when the scan refused the file and its quarantine is over. |
+| `original_id` | uuid | yes | The photo of the same field that this one is an edited copy of. The original stays as it was. |
+| `note` | character varying(1000) | yes |  |
+| `signer_role` | character varying(200) | yes | In which role the person signed, in their own words. It is a drawn signature and no qualified electronic one. |
+| `declaration` | character varying(1000) | yes |  |
+| `signed_answers_version` | integer | yes | The state of the answers that the signature covers. It counts only while the inspection still has this state. |
+| `signed_at` | timestamp with time zone | yes |  |
+| `removed_at` | timestamp with time zone | yes | When it was taken away. It then counts for nothing and stays readable. |
+| `removed_by` | uuid | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id, inspection_id, field_id, original_id` refers to `org.inspection_evidence`.
+
+`tenant_id, inspection_id` refers to `org.inspections`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.inspections
+
+One filling of a published procedure, for work or on its own. After the hand-in or the cancellation no role of the application can change it.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `procedure_version_id` | uuid | no | The version that it asks. It never changes. |
+| `work_order_id` | uuid | yes | Empty when it stands alone. Work has at most one open inspection. Place, asset, person and due time are then those of the work. |
+| `location_id` | uuid | yes |  |
+| `asset_id` | uuid | yes |  |
+| `assignee_id` | uuid | yes | Who fills an inspection that stands alone. |
+| `due_at` | timestamp with time zone | yes |  |
+| `status` | character varying(50) | no | `Open`, `HandedIn` or `Cancelled`. Late is computed and never stored. |
+| `started_at` | timestamp with time zone | yes |  |
+| `handed_in_at` | timestamp with time zone | yes |  |
+| `handed_in_by` | uuid | yes |  |
+| `score` | numeric(5,2) | yes | In percent, as it was at the hand-in. Empty when no item counted. |
+| `is_nonconforming` | boolean | yes | Whether a critical item failed, whatever the score is. Empty until the hand-in. |
+| `cancelled_at` | timestamp with time zone | yes |  |
+| `cancel_reason` | character varying(1000) | yes |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `answers_version` | integer | no | Counts every change of an answer and of its evidence. A signature names it. |
+| `version` | integer | no | Counts every change of the inspection, of its answers and of its evidence. |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id, assignee_id` refers to `identity.memberships`.
+
+`tenant_id, procedure_version_id` refers to `org.procedure_versions`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
 
 ## org.location_labels
 
