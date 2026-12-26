@@ -86,12 +86,20 @@ http://{$PROTEOFM_DOMAIN} {
 			method POST
 			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|settings/logo)/*$
 		}
+		# An import has at most 2 MB, and the form around the file needs a little more.
+		@table {
+			method POST
+			path_regexp (?i)^/api/v1/orgs/[^/]+/imports/preview/*$
+		}
 		@other not {
 			method POST
-			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|settings/logo)/*$
+			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|settings/logo|imports/preview)/*$
 		}
 		request_body @upload {
 			max_size 21MB
+		}
+		request_body @table {
+			max_size 3MiB
 		}
 		request_body @other {
 			max_size 1MB
@@ -117,6 +125,8 @@ http://{$PROTEOFM_DOMAIN} {
 
 	handle_errors 413 {
 		header Content-Type application/problem+json
+		@table path_regexp (?i)^/api/v1/orgs/[^/]+/imports/preview/*$
+		respond @table `{"status":413,"title":"Content Too Large","code":"import.file_too_large"}`
 		respond `{"status":413,"title":"Content Too Large","code":"file.too_large"}`
 	}
 	handle_errors 429 {

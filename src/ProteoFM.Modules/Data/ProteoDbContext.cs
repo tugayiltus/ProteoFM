@@ -5,6 +5,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
@@ -77,6 +78,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<StoredFile> Files => Set<StoredFile>();
 
+    public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
+
+    public DbSet<ImportRow> ImportRows => Set<ImportRow>();
+
     public DbSet<Invitation> Invitations => Set<Invitation>();
 
     public DbSet<InvitationGrant> InvitationGrants => Set<InvitationGrant>();
@@ -143,6 +148,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<TeamMember>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Invitation>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InvitationGrant>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ImportBatch>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ImportRow>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinLink>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinProof>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinRequest>().HasQueryFilter(row => row.TenantId == TenantId);
