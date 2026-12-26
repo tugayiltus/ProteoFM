@@ -809,6 +809,7 @@
     "asset_code_taken": "This code is already in use.",
     "asset_has_children": "This asset has active parts. Take them out of use first.",
     "asset_inactive": "This asset is out of use. Its status cannot change.",
+    "compliance_document_hidden_findings": "This document names findings that you may not see. Somebody who plans the work can open it.",
     "compliance_document_not_ready": "The document is not ready yet. Try again in a few minutes.",
     "compliance_document_nothing_to_repeat": "The document is already there or still being made.",
     "department_code_taken": "This code is already in use.",

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
@@ -13,15 +14,19 @@ namespace ProteoFM.Modules.Compliance;
 /// <param name="PreviousId">The record of the approval before.</param>
 /// <param name="ApprovedByName">Null when the person is not a member any more.</param>
 /// <param name="Size">The bytes of the file, or null while it is made.</param>
+/// <param name="CanOpen">No when the record names a finding that the person may not see.</param>
 /// <param name="CanRetry">The worker gave up, and the person may ask again.</param>
 public sealed record ComplianceDocumentItem(
     Guid Id, ComplianceSource Source, Guid SourceId, int Number, Guid? PreviousId, DateTimeOffset ApprovedAt,
-    string? ApprovedByName, long? Size, DateTimeOffset? StoredAt, bool CanRetry);
+    string? ApprovedByName, long? Size, DateTimeOffset? StoredAt, bool CanOpen, bool CanRetry);
 
-/// <summary>Gives the records to whoever sees the work or the inspection, and asks for the rights each time.</summary>
+/// <summary>
+/// Lists the records for whoever sees the work or the inspection, and opens them for whoever sees their findings too. It
+/// asks for the rights each time.
+/// </summary>
 public sealed class ComplianceDocumentReader(
     ProteoDbContext context, OrganizationAccess access, InspectionReader inspections, WorkOrderReader works,
-    ComplianceRecorder recorder, EventRecorder events, IObjectStorage storage, TimeProvider clock)
+    FindingReader findings, ComplianceRecorder recorder, EventRecorder events, IObjectStorage storage, TimeProvider clock)
 {
     /// <summary>Longer than all attempts of the worker together.</summary>
     internal static readonly TimeSpan AttemptsEnd = TimeSpan.FromHours(1);
@@ -45,13 +50,15 @@ public sealed class ComplianceDocumentReader(
             var facilityId = await FindFacilityAsync(source, sourceId, grants, active.UserId, token);
             var mayRetry = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId);
             var rows = context.ComplianceDocuments.AsNoTracking().OfSource(source, sourceId);
+            var openable = Openable(grants, active.UserId, facilityId);
             var before = clock.GetUtcNow() - AttemptsEnd;
             var items = await rows.OrderByDescending(row => row.Number).Skip(page.Offset).Take(page.Size)
                 .Select(row => new ComplianceDocumentItem(
                     row.Id, source, sourceId, row.Number, row.PreviousId, row.ApprovedAt,
                     context.MemberProfiles.Where(profile => profile.UserId == row.ApprovedBy)
                         .Select(profile => profile.DisplayName).SingleOrDefault(),
-                    row.Size, row.StoredAt, mayRetry && row.StoredAt == null && row.RequestedAt < before))
+                    row.Size, row.StoredAt, openable.Any(open => open.Id == row.Id),
+                    mayRetry && row.StoredAt == null && row.RequestedAt < before))
                 .ToListAsync(token);
             return new Page<ComplianceDocumentItem>(items, await rows.CountAsync(token));
         }, cancellationToken);
@@ -63,7 +70,12 @@ public sealed class ComplianceDocumentReader(
         var (key, name) = await access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var row = await FindAsync(id, token);
-            await FindFacilityAsync(row.Source, row.SourceId, grants, active.UserId, token);
+            var facilityId = await FindFacilityAsync(row.Source, row.SourceId, grants, active.UserId, token);
+            if (!await Openable(grants, active.UserId, facilityId).AnyAsync(open => open.Id == id, token))
+            {
+                throw ComplianceRefusals.HiddenFindings();
+            }
+
             return row.StoredAt is null
                 ? throw ComplianceRefusals.NotReady()
                 : (row.StorageKey, $"compliance-{row.SourceId}-{row.Number}.pdf");
@@ -97,6 +109,23 @@ public sealed class ComplianceDocumentReader(
             await context.SaveChangesAsync(token);
             return true;
         }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Those that a person who sees the source may open. The record is evidence and stays whole, so nothing is left out of
+    /// it: whoever plans at the facility opens it, and others only when they see every finding that it names. A finding that
+    /// is not found counts as one that they do not see.
+    /// </summary>
+    private IQueryable<ComplianceDocument> Openable(IReadOnlyCollection<Grant> grants, Guid userId, Guid facilityId)
+    {
+        if (AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, facilityId))
+        {
+            return context.ComplianceDocuments;
+        }
+
+        var seen = findings.Visible(grants, userId);
+        return context.ComplianceDocuments.Where(
+            row => row.FindingIds.All(named => seen.Any(finding => finding.Id == named)));
     }
 
     private async Task<ComplianceDocument> FindAsync(Guid id, CancellationToken cancellationToken) =>

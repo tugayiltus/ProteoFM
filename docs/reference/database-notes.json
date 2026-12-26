@@ -301,6 +301,7 @@
   "org.compliance_documents.number": "Counts the approvals of the same work or inspection from 1.",
   "org.compliance_documents.previous_id": "The record of the approval before. That one and its file stay.",
   "org.compliance_documents.snapshot": "Everything that the file says, as it was at the approval. It holds names of persons as evidence and never changes.",
+  "org.compliance_documents.finding_ids": "The findings that the snapshot names. Who may not see all of them cannot open the file, unless they plan at the facility.",
   "org.compliance_documents.approved_by": "The person who closed the work or handed in the inspection.",
   "org.compliance_documents.requested_at": "When the file was last asked for. An hour later it can be asked for again.",
   "org.compliance_documents.size": "The bytes of the file. Empty until the file is in the store.",

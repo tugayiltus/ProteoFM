@@ -30,6 +30,9 @@ public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFix
     private static readonly (HttpStatusCode, string) NothingToRepeat =
         (HttpStatusCode.Conflict, "compliance_document.nothing_to_repeat");
 
+    private static readonly (HttpStatusCode, string) HiddenFindings =
+        (HttpStatusCode.Forbidden, "compliance_document.hidden_findings");
+
     protected override IReadOnlyDictionary<string, string?> Settings => storage.Settings;
 
     public override async ValueTask InitializeAsync()
@@ -220,6 +223,66 @@ public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFix
     }
 
     [Fact]
+    public async Task AFindingThatAPersonMayNotSeeKeepsTheDocumentClosed()
+    {
+        var work = await CreateWorkAsync(Technician.Member);
+        await ActAsync(Technician.Client, work, "start");
+        await WriteFindingAsync(Technician.Client, work, "It drips.");
+        await FinishAsync(work, "New seal.");
+        await DeliverAsync();
+        var first = Assert.Single(await OfWorkAsync(Technician.Client, work, _ => true));
+        Assert.True(CanOpen(first));
+        Assert.Contains("Itdrips.", await PrintAsync(Technician.Client, IdOf(first)), StringComparison.Ordinal);
+
+        await ActAsync(Admin, work, "reopen", version => new { version, reason = "It leaks again." });
+        await ActAsync(Technician.Client, work, "start");
+        var hidden = await WriteFindingAsync(Planner.Client, work, "Wrong part ordered.");
+        Assert.Equal(HttpStatusCode.NotFound, (await Technician.Client.GetAsync($"findings/{hidden}")).Status);
+        await FinishAsync(work, "Another ring.");
+        await DeliverAsync();
+
+        // The one before names only what the technician sees, so it stays open to them.
+        var documents = await OfWorkAsync(Technician.Client, work, _ => true);
+        Assert.Equal([false, true], documents.Select(CanOpen));
+        var address = $"{Documents}/{IdOf(documents[0])}";
+        var refusal = await Technician.Client.GetAsync(address);
+        Assert.Equal(HiddenFindings, refusal.Refusal);
+        Assert.DoesNotContain("Wrong part", refusal.Body.GetRawText(), StringComparison.Ordinal);
+        Assert.DoesNotContain(hidden.ToString(), refusal.Body.GetRawText(), StringComparison.Ordinal);
+        Assert.All(await OfWorkAsync(Planner.Client, work, _ => true), row => Assert.True(CanOpen(row)));
+        Assert.Contains(
+            "Wrongpartordered.", await PrintAsync(Planner.Client, IdOf(documents[0])), StringComparison.Ordinal);
+
+        // The rights of now count, and not those of the approval.
+        await AssignFindingAsync(hidden, Technician.Member);
+        Assert.All(await OfWorkAsync(Technician.Client, work, _ => true), row => Assert.True(CanOpen(row)));
+        Assert.NotEmpty(await Technician.Client.ReadBytesAsync(address));
+    }
+
+    /// <summary>
+    /// Whoever sees an inspection sees its findings, so only one that is not found can be hidden there.
+    /// </summary>
+    [Fact]
+    public async Task AFindingThatIsNotFoundKeepsTheDocumentOfAnInspectionClosed()
+    {
+        var (inspection, _) = await CriticalFindingAsync();
+        await DeliverAsync();
+        var document = Assert.Single(await OfInspectionAsync(Technician.Client, inspection));
+        var address = $"{Documents}/{IdOf(document)}";
+        Assert.True(CanOpen(document));
+        Assert.NotEmpty(await Technician.Client.ReadBytesAsync(address));
+
+        await Organization.ExecuteAsync(
+            "UPDATE org.compliance_documents SET finding_ids = finding_ids || gen_random_uuid() WHERE tenant_id = $1",
+            Organization.Id);
+
+        Assert.False(CanOpen(Assert.Single(await OfInspectionAsync(Technician.Client, inspection))));
+        Assert.Equal(HiddenFindings, (await Technician.Client.GetAsync(address)).Refusal);
+        Assert.True(CanOpen(Assert.Single(await OfInspectionAsync(Planner.Client, inspection))));
+        Assert.NotEmpty(await Planner.Client.ReadBytesAsync(address));
+    }
+
+    [Fact]
     public async Task AListIsAboutOneRecord()
     {
         var both = $"{Documents}?inspectionId={Guid.CreateVersion7()}&workOrderId={Guid.CreateVersion7()}";
@@ -229,6 +292,8 @@ public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFix
     }
 
     private static Guid IdOf(JsonElement row) => row.GetProperty("id").GetGuid();
+
+    private static bool CanOpen(JsonElement document) => document.GetProperty("canOpen").GetBoolean();
 
     private static bool IsStored(JsonElement document) =>
         document.GetProperty("storedAt").ValueKind != JsonValueKind.Null;
@@ -246,6 +311,13 @@ public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFix
         using var document = PdfDocument.Open(await person.ReadBytesAsync($"{Documents}/{id}"));
         var text = string.Concat(document.GetPages().Select(page => ContentOrderTextExtractor.GetText(page)));
         return string.Concat(text.Where(letter => !char.IsWhiteSpace(letter)));
+    }
+
+    private static async Task<Guid> WriteFindingAsync(OrganizationClient person, Guid work, string title)
+    {
+        var created = await person.PostAsync("findings", new { title, severity = "High", workOrderId = work });
+        Assert.True(created.Status == HttpStatusCode.Created, $"{created.Status} {created.Body}");
+        return created.Id;
     }
 
     /// <summary>Corrective work of the technician that the administrator closed.</summary>

@@ -24,6 +24,10 @@ internal static class ComplianceRefusals
 
     public static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
 
+    /// <summary>The record names a finding that the person may not see. It does not say which one, or how many.</summary>
+    public static RejectedException HiddenFindings() =>
+        new(RejectionKind.Forbidden, "compliance_document.hidden_findings");
+
     /// <summary>The worker has not made the file yet.</summary>
     public static RejectedException NotReady() => new(RejectionKind.Conflict, "compliance_document.not_ready");
 
