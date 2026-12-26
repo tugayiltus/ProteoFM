@@ -97,6 +97,29 @@ public sealed class ProcedureJsonTests
         Assert.Equal(written, ProcedureSamples.Write(ProcedureJson.Read(sorted)));
     }
 
+    /// <summary>They came later. A definition without them is written as before, and format 1 stays.</summary>
+    [Fact]
+    public void TheCodeAndTheNumberOfASectionAreKept()
+    {
+        var plain = Define(Text(1));
+        var printed = plain with { Sections = [plain.Sections[0] with { Code = "F-7", Number = "3.1" }] };
+
+        var read = ProcedureJson.Read(ProcedureSamples.Write(printed)).Sections[0];
+
+        Assert.Equal(("F-7", "3.1"), (read.Code, read.Number));
+        Assert.Null(ProcedureJson.Read(Stored).Sections[0].Code);
+        Assert.DoesNotContain("\"number\":", ProcedureSamples.Write(plain), StringComparison.Ordinal);
+    }
+
+    /// <summary>What publishing writes without a second check is what the check would have written.</summary>
+    [Fact]
+    public void ACheckedProcedureIsWrittenLikeItsDefinition()
+    {
+        var procedure = ProcedureSamples.Check(Text(1), Single(2));
+
+        Assert.Equal(ProcedureSamples.Write(procedure.Definition), ProcedureJson.Write(procedure));
+    }
+
     [Fact]
     public void ADraftWithFaultsCanBeStored()
     {
@@ -214,6 +237,9 @@ public sealed class ProcedureJsonTests
 
         AssertRefused(ProcedureFaultKind.ConditionTooLarge, Text(1), Text(2) with { VisibleWhen = All([.. tooMany]) });
         AssertRefused(ProcedureFaultKind.ConditionTooDeep, Text(1), Text(2) with { VisibleWhen = tooDeep });
+        AssertRefused(
+            ProcedureFaultKind.TooManyOptions,
+            Single(1) with { Options = [.. Enumerable.Repeat(new ChoiceOption(FirstOption, "Grey"), ProcedureLimits.MostOptions + 1)] });
         AssertRefused(ProcedureFaultKind.NoValue, Text(1), null!);
         AssertRefused(ProcedureFaultKind.NoValue, Single(1) with { Options = default });
         AssertRefused(ProcedureFaultKind.ForbiddenCharacter, Text(1) with { Label = "a\0b" });

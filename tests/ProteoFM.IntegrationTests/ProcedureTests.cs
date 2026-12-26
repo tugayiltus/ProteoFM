@@ -1,8 +1,12 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Http.Metadata;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Procedures;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -99,6 +103,62 @@ public sealed class ProcedureTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AMarkThatIsNotInUseCanStayButNotBeChosen()
+    {
+        var category = await CategoryAsync("OLD");
+        var type = await WorkTypeAsync();
+        var marked = (await admin.PostAsync(
+            Procedures, new { code = "P-1", title = "Pump", assetCategoryId = category, workTypeId = type })).Id;
+        var plain = (await admin.PostAsync(Procedures, New("P-2", "Pump"))).Id;
+        await PublishAsync(marked);
+        await StopUsingMarksAsync(category);
+
+        var made = await admin.PostAsync(Procedures, new { code = "P-3", title = "Pump", assetCategoryId = category });
+        var madeByType = await admin.PostAsync(Procedures, new { code = "P-3", title = "Pump", workTypeId = type });
+        var chosen = await admin.PutAsync(
+            $"{Procedures}/{plain}", new { version = 1, code = "P-2", title = "Pump", assetCategoryId = category });
+        var chosenType = await admin.PutAsync(
+            $"{Procedures}/{plain}", new { version = 1, code = "P-2", title = "Pump", workTypeId = type });
+        var kept = await admin.PutAsync($"{Procedures}/{marked}", new
+        {
+            version = 3,
+            code = "P-1",
+            title = "Pump and motor",
+            assetCategoryId = category,
+            workTypeId = type,
+        });
+        var copies = new[]
+        {
+            await admin.PostAsync($"{Procedures}/{marked}/copy", new { code = "P-4", title = "Pump" }),
+            await admin.PostAsync($"{Procedures}/{marked}/copy", new { code = "P-5", title = "Pump", number = 1 }),
+        };
+
+        Assert.Equal(["assetCategoryId"], made.Fields);
+        Assert.Equal(["workTypeId"], madeByType.Fields);
+        Assert.Equal(["assetCategoryId"], chosen.Fields);
+        Assert.Equal(["workTypeId"], chosenType.Fields);
+        Assert.Equal(HttpStatusCode.OK, kept.Status);
+        Assert.All(copies, copy =>
+        {
+            Assert.Equal(HttpStatusCode.Created, copy.Status);
+            Assert.Equal(JsonValueKind.Null, copy.Body.GetProperty("assetCategory").ValueKind);
+            Assert.Equal(JsonValueKind.Null, copy.Body.GetProperty("workType").ValueKind);
+        });
+    }
+
+    [Theory]
+    [InlineData("search=a%00b", "search")]
+    [InlineData("subSector=a%00b", "subSector")]
+    [InlineData("sector=99", "sector")]
+    public async Task AFilterThatCannotBeUsedIsRefused(string filter, string field)
+    {
+        var refused = await admin.GetAsync($"{Procedures}?{filter}");
+
+        Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), refused.Refusal);
+        Assert.Equal([field], refused.Fields);
+    }
+
+    [Fact]
     public async Task TheListIsSearchedFilteredAndGivenInPages()
     {
         var (category, type) = (await CategoryAsync("PUMP"), await WorkTypeAsync());
@@ -169,6 +229,100 @@ public sealed class ProcedureTests(DatabaseFixture database) : IAsyncLifetime
         var refused = Assert.Single(answers, answer => answer.Status != HttpStatusCode.OK);
         Assert.Equal((HttpStatusCode.Conflict, "version.conflict"), refused.Refusal);
         Assert.Equal([1], Numbers(await admin.ReadAsync($"{Procedures}/{id}/versions")));
+    }
+
+    [Fact]
+    public async Task ASaveAndAPublishAtTheSameMomentDoNotMix()
+    {
+        const string Changed = "Is the pump off?";
+        var id = (await admin.PostAsync(Procedures, New("P-1", "Pump"))).Id;
+        await admin.PutAsync($"{Procedures}/{id}/draft", Draft(1));
+
+        var answers = await Task.WhenAll(
+            admin.PutAsync($"{Procedures}/{id}/draft", Draft(2, Changed)),
+            admin.PostAsync($"{Procedures}/{id}/publish", new { version = 2 }));
+
+        var isSaved = answers[0].Status == HttpStatusCode.OK;
+        Assert.Equal(HttpStatusCode.OK, answers[isSaved ? 0 : 1].Status);
+        Assert.Equal((HttpStatusCode.Conflict, "version.conflict"), answers[isSaved ? 1 : 0].Refusal);
+        Assert.Equal(isSaved ? Changed : "Is the unit off?", await FirstLabelAsync(id));
+        Assert.Equal(isSaved ? [] : [1], Numbers(await admin.ReadAsync($"{Procedures}/{id}/versions")));
+        if (!isSaved)
+        {
+            var version = await admin.ReadAsync($"{Procedures}/{id}/versions/1");
+            Assert.Contains("Is the unit off?", version.GetRawText(), StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>Letters of three bytes. The gateway has the same limit, and `web/live/limits.spec.ts` tries it there.</summary>
+    [Fact]
+    public async Task ADraftOfTheLargestSizeIsTaken()
+    {
+        var id = (await admin.PostAsync(Procedures, New("P-1", "Pump"))).Id;
+        var fields = Enumerable.Range(1, 235).Select(number => new
+        {
+            type = "text",
+            id = new Guid(number, 0, 0, [0, 0, 0, 0, 0, 0, 0, 1]),
+            phase = "Work",
+            label = "Remarks",
+            instructions = new string('\uD55C', ProcedureLimits.LongestInstructions),
+        });
+        var section = new { id = Guid.NewGuid(), title = "Filter", code = "F-7", number = "3.1", fields };
+
+        var saved = await admin.PutAsync(
+            $"{Procedures}/{id}/draft", new { version = 1, definition = new { sections = new[] { section } } });
+
+        Assert.Equal(HttpStatusCode.OK, saved.Status);
+        Assert.Empty(Faults(saved.Body));
+        var stored = saved.Body.GetProperty("definition").GetProperty("sections")[0];
+        Assert.Equal("F-7", stored.GetProperty("code").GetString());
+        Assert.Equal("3.1", stored.GetProperty("number").GetString());
+    }
+
+    [Fact]
+    public async Task TheApiAndTheGatewayHaveTheSameLimitForADraft()
+    {
+        var endpoint = Assert.Single(
+            api.Services.GetRequiredService<EndpointDataSource>().Endpoints,
+            endpoint => endpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName == "SaveProcedureDraft");
+        var gateway = await File.ReadAllTextAsync(
+            RepositoryFile.Locate("deploy/Caddyfile"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            ProcedureLimits.LargestDraftRequest,
+            endpoint.Metadata.GetMetadata<IRequestSizeLimitMetadata>()?.MaxRequestBodySize);
+        Assert.Contains($"max_size {ProcedureLimits.LargestDraftRequest / 1000}KB", gateway, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ADraftWithTooManyOptionsIsRefused()
+    {
+        var id = (await admin.PostAsync(Procedures, New("P-1", "Pump"))).Id;
+        var options = Enumerable.Range(1, ProcedureLimits.MostOptions + 1)
+            .Select(_ => new { id = Guid.NewGuid(), label = "Grey" });
+        var field = new { type = "singleChoice", id = Question, phase = "Work", label = "Colour", options };
+        var section = new { id = Guid.NewGuid(), title = "Filter", fields = new[] { field } };
+
+        var refused = await admin.PutAsync(
+            $"{Procedures}/{id}/draft", new { version = 1, definition = new { sections = new[] { section } } });
+
+        Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), refused.Refusal);
+        Assert.Equal(["definition"], refused.Fields);
+    }
+
+    [Fact]
+    public async Task AProcedureWithAPictureIsKeptAsADraftButNotPublished()
+    {
+        var id = (await admin.PostAsync(Procedures, New("P-1", "Pump"))).Id;
+        var field = new { type = "picture", id = Question, phase = "Work", label = "Where it is", fileId = Guid.NewGuid() };
+        var section = new { id = Guid.NewGuid(), title = "Filter", fields = new[] { field } };
+
+        var saved = await admin.PutAsync(
+            $"{Procedures}/{id}/draft", new { version = 1, definition = new { sections = new[] { section } } });
+        var published = await admin.PostAsync($"{Procedures}/{id}/publish", new { version = 2 });
+
+        Assert.Equal(["PictureNotStored"], Faults(saved.Body));
+        Assert.Equal((HttpStatusCode.Conflict, "procedure.has_faults"), published.Refusal);
     }
 
     [Fact]
@@ -383,6 +537,45 @@ public sealed class ProcedureTests(DatabaseFixture database) : IAsyncLifetime
         Assert.All(forbidden, answer => Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), answer.Refusal));
     }
 
+    /// <summary>The library belongs to the organization, so it does not matter in which facility a person plans.</summary>
+    [Fact]
+    public async Task APlannerOfOneFacilityReadsTheLibraryAndDoesNotWriteIt()
+    {
+        var id = (await admin.PostAsync(Procedures, New("P-1", "Pump"))).Id;
+        await PublishAsync(id);
+        var person = await SignInAsync("person", Role.Requester);
+        var before = await person.GetAsync(Procedures);
+        await organization.GrantAsync(
+            await admin.MemberAsync($"person@{organization.Slug}.test"), await admin.AddFacilityAsync("SECOND"), Role.Planner);
+
+        Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), before.Refusal);
+        Assert.Equal(["P-1"], Codes(await person.ReadAsync(Procedures)));
+        Assert.Equal(HttpStatusCode.OK, (await person.GetAsync($"{Procedures}/{id}/versions/1")).Status);
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, "auth.forbidden"), (await person.PutAsync($"{Procedures}/{id}/draft", Draft(3))).Refusal);
+    }
+
+    /// <summary>A person without the right learns nothing about the body, because nobody reads it.</summary>
+    [Fact]
+    public async Task TheRightIsCheckedBeforeTheBody()
+    {
+        var id = (await admin.PostAsync(Procedures, New("P-1", "Pump"))).Id;
+        await PublishAsync(id);
+        var planner = await SignInAsync("planner", Role.Planner);
+        var requester = await SignInAsync("requester", Role.Requester);
+        var broken = new { version = "x", definition = 1, answers = 1 };
+
+        Answer[] forbidden =
+        [
+            await planner.PutAsync($"{Procedures}/{id}/draft", broken),
+            await planner.PostAsync($"{Procedures}/{id}/draft/preview", broken),
+            await requester.PostAsync($"{Procedures}/{id}/versions/1/preview", broken),
+        ];
+
+        Assert.All(forbidden, answer => Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), answer.Refusal));
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsync($"{Procedures}/{id}/draft", broken)).Status);
+    }
+
     [Theory]
     [InlineData(Role.Technician)]
     [InlineData(Role.Requester)]
@@ -482,6 +675,14 @@ public sealed class ProcedureTests(DatabaseFixture database) : IAsyncLifetime
 
     private async Task<Guid> WorkTypeAsync() => (Guid)(await organization.ExecuteAsync(
         "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'", organization.Id))!;
+
+    private async Task StopUsingMarksAsync(Guid category)
+    {
+        var closed = await admin.PostAsync($"asset-categories/{category}/deactivate", new { version = 1 });
+        Assert.Equal(HttpStatusCode.OK, closed.Status);
+        await organization.ExecuteAsync(
+            "UPDATE org.work_types SET is_active = false WHERE tenant_id = $1 AND key = 'inspection'", organization.Id);
+    }
 
     /// <summary>Everything that a preview could leave behind, as one text.</summary>
     private Task<object?> StateAsync() => organization.ExecuteAsync(

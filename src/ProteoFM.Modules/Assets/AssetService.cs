@@ -268,10 +268,7 @@ public sealed class AssetService(
             ("brand", input.Brand), ("model", input.Model), ("serialNumber", input.SerialNumber),
         })
         {
-            if (Clean(text)?.Length > Lengths.Name)
-            {
-                errors[field] = ["too_long"];
-            }
+            errors.CheckOptionalText(field, text, Lengths.Name);
         }
 
         if (input.WarrantyEndsOn < input.WarrantyStartsOn)

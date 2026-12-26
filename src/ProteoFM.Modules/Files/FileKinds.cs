@@ -7,11 +7,13 @@ namespace ProteoFM.Modules.Files;
 public static class FileKinds
 {
     internal const string Pdf = "application/pdf";
-    internal const string SoundPrefix = "audio/";
     internal const string Mp3 = "audio/mpeg";
     internal const string Mp4 = "audio/mp4";
     internal const string Ogg = "audio/ogg";
     internal const string Wav = "audio/wav";
+
+    private const string SoundPrefix = "audio/";
+    private const string OggContainer = "application/ogg";
 
     // The first ending is added to a name that has none of them. A file never gets the ending of another type.
     private static readonly Dictionary<string, string[]> Endings = new()
@@ -31,6 +33,13 @@ public static class FileKinds
     /// <summary>The kinds that the image service makes a preview of.</summary>
     internal static string[] Images { get; } =
         [.. Endings.Keys.Where(type => type.StartsWith("image/", StringComparison.Ordinal))];
+
+    /// <summary>
+    /// Whether the sender may mean a sound. Some name only the container of an Ogg file. The content decides about the kind.
+    /// </summary>
+    internal static bool MayBeSound(string claimed) =>
+        claimed.StartsWith(SoundPrefix, StringComparison.OrdinalIgnoreCase)
+        || claimed.Split(';')[0].Trim().Equals(OggContainer, StringComparison.OrdinalIgnoreCase);
 
     internal static bool IsImage(string contentType) => Images.Contains(contentType);
 

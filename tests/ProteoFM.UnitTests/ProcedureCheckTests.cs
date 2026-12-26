@@ -189,6 +189,44 @@ public sealed class ProcedureCheckTests
         Assert.Equal([ProcedureFaultKind.TooManyOptions], Kinds(Single(1) with { Options = [.. options] }));
     }
 
+    /// <summary>The single options of such a field are not looked at, so the work does not grow with their number.</summary>
+    [Fact]
+    public void TooManyOptionsAreOneFaultWhateverIsInThem()
+    {
+        var nameless = Enumerable.Repeat(new ChoiceOption(Guid.Empty, ""), ProcedureLimits.MostOptions + 1);
+
+        Assert.Equal([ProcedureFaultKind.TooManyOptions], Kinds(Single(1) with { Options = [.. nameless] }));
+    }
+
+    [Fact]
+    public void AConditionAsksOnlyForOptionsOfItsField() => Assert.Equal(
+        [new ProcedureFault(ProcedureFaultKind.ConditionOnUnknownOption, Id(3))],
+        Faults(Define(
+            Single(1),
+            Text(2) with { VisibleWhen = All(Has(1, FirstOption), Has(1, SecondOption)) },
+            Text(3) with { VisibleWhen = All(Has(1, FirstOption), Has(1, Id(7))) })));
+
+    [Theory]
+    [InlineData(null, null, null)]
+    [InlineData("4.2-b", "3.1", null)]
+    [InlineData("", "", null)]
+    [InlineData("a\0b", null, ProcedureFaultKind.ForbiddenCharacter)]
+    [InlineData(null, "a\0b", ProcedureFaultKind.ForbiddenCharacter)]
+    [InlineData("<long>", null, ProcedureFaultKind.TextTooLong)]
+    [InlineData(null, "<long>", ProcedureFaultKind.TextTooLong)]
+    public void ASectionCanHaveACodeAndANumber(string? code, string? number, ProcedureFaultKind? kind)
+    {
+        var plain = Define(Text(1));
+        var section = plain.Sections[0] with { Code = Lengthen(code), Number = Lengthen(number) };
+
+        Assert.Equal(
+            kind is { } found ? [new ProcedureFault(found, SectionId: section.Id)] : [],
+            Faults(plain with { Sections = [section] }));
+
+        static string? Lengthen(string? text) =>
+            text == "<long>" ? new string('a', ProcedureLimits.LongestItemCode + 1) : text;
+    }
+
     [Fact]
     public void AnUnknownPhaseOrComparisonIsNamed()
     {

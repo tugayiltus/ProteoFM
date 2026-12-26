@@ -275,7 +275,7 @@ public sealed class FileService(
     private static string CheckType(Upload upload, FilePurpose purpose)
     {
         var claimed = upload.ContentType ?? string.Empty;
-        var fits = claimed.StartsWith(FileKinds.SoundPrefix, StringComparison.OrdinalIgnoreCase)
+        var fits = FileKinds.MayBeSound(claimed)
             ? purpose == FilePurpose.Work
             : FileKinds.IsImage(claimed)
                 || (claimed == FileKinds.Pdf && purpose is FilePurpose.Asset or FilePurpose.Work);

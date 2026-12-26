@@ -44,6 +44,9 @@ public enum ProcedureFaultKind
 
     /// <summary>The storage does not take this kind of file, so nobody could answer. Counts for publishing only.</summary>
     ContentTypeNotStored,
+
+    /// <summary>A procedure has no files of its own yet, so nobody could see the picture. Counts for publishing only.</summary>
+    PictureNotStored,
     WrongFileSize,
 
     /// <summary>A picture that explains the work takes no answer, so it cannot be required.</summary>

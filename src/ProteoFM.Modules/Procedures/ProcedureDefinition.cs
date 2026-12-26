@@ -15,5 +15,11 @@ public sealed record ProcedureSection
 
     public required string Title { get; init; }
 
+    /// <summary>The code of the section on a printed form, as it stands there.</summary>
+    public string? Code { get; init; }
+
+    /// <summary>The number of the section on a printed form, as it stands there, for example "3.1". It does not set the order.</summary>
+    public string? Number { get; init; }
+
     public required ImmutableArray<ProcedureField> Fields { get; init; }
 }

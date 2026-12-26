@@ -13,6 +13,10 @@ internal static class FieldChecks
         {
             errors[field] = ["too_long"];
         }
+        else if (!CanBeStored(text))
+        {
+            errors[field] = ["not_supported"];
+        }
     }
 
     /// <summary>Notes an error when a text that may be left out is too long.</summary>
@@ -23,7 +27,14 @@ internal static class FieldChecks
         {
             errors[field] = ["too_long"];
         }
+        else if (!CanBeStored(text))
+        {
+            errors[field] = ["not_supported"];
+        }
     }
+
+    /// <summary>PostgreSQL takes no text with a zero character, neither to store it nor to compare with it.</summary>
+    public static bool CanBeStored(string? text) => text?.Contains('\0', StringComparison.Ordinal) != true;
 
     /// <summary>Notes an error when a language that may be left out is not one of the app.</summary>
     public static void CheckOptionalLanguage(this Dictionary<string, string[]> errors, string field, string? language)

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.Federation;
 
@@ -87,7 +88,7 @@ internal static partial class ProviderValidation
         {
             errors["name"] = [Required];
         }
-        else if (name.Length > MaxNameLength)
+        else if (name.Length > MaxNameLength || !FieldChecks.CanBeStored(name))
         {
             errors["name"] = [Invalid];
         }
@@ -153,12 +154,12 @@ internal static partial class ProviderValidation
             errors[$"{Prefix}subjectAttribute"] = [Invalid];
         }
 
-        if (string.IsNullOrWhiteSpace(settings.BindDn) || settings.BindDn.Length > MaxDnLength)
+        if (!IsText(settings.BindDn, MaxDnLength))
         {
             errors[$"{Prefix}bindDn"] = [Invalid];
         }
 
-        if (string.IsNullOrWhiteSpace(settings.BaseDn) || settings.BaseDn.Length > MaxDnLength)
+        if (!IsText(settings.BaseDn, MaxDnLength))
         {
             errors[$"{Prefix}baseDn"] = [Invalid];
         }
@@ -169,10 +170,13 @@ internal static partial class ProviderValidation
         }
     }
 
+    private static bool IsText(string? text, int longest) =>
+        !string.IsNullOrWhiteSpace(text) && text.Length <= longest && FieldChecks.CanBeStored(text);
+
     private static void CheckOidc(
         OidcSettings settings, ApprovedDestinations destinations, Dictionary<string, string[]> errors)
     {
-        if (string.IsNullOrWhiteSpace(settings.ClientId) || settings.ClientId.Length > MaxClientIdLength)
+        if (!IsText(settings.ClientId, MaxClientIdLength))
         {
             errors["settings.oidc.clientId"] = [Invalid];
         }

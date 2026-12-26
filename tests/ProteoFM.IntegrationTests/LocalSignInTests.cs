@@ -57,6 +57,8 @@ public sealed class LocalSignInTests(DatabaseFixture database) : IDisposable
             (organization.Slug, "nobody@example.test", TestOrganization.Password),
             ("no-such-organization", organization.AdminEmail, TestOrganization.Password),
             (organization.Slug, other.AdminEmail, TestOrganization.Password),
+            ($"{organization.Slug}\0", organization.AdminEmail, TestOrganization.Password),
+            (organization.Slug, $"{organization.AdminEmail}\0", TestOrganization.Password),
         ];
 
         foreach (var (slug, email, password) in attempts)

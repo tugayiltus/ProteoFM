@@ -115,14 +115,7 @@ public sealed class ProfileService(
     {
         var errors = new Dictionary<string, string[]>();
         var name = change.DisplayName?.Trim() ?? string.Empty;
-        if (name.Length == 0)
-        {
-            errors["displayName"] = ["required"];
-        }
-        else if (name.Length > LongestName)
-        {
-            errors["displayName"] = ["too_long"];
-        }
+        errors.CheckText("displayName", name, LongestName);
 
         errors.CheckOptionalLanguage("locale", change.Locale);
         if (change.TimeZone is not null && !TimeZoneNames.IsSupported(change.TimeZone))
