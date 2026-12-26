@@ -12,6 +12,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
@@ -124,6 +125,11 @@ public static class ModuleServices
             .AddScoped<LocationReader>()
             .AddScoped<LocationService>()
             .AddScoped<MemberService>()
+            .AddScoped<PersonalDataClearing>()
+            .AddScoped<MembershipEnd>()
+            .AddScoped<IdentityProof>()
+            .AddScoped<PersonalDataRequestService>()
+            .AddScoped<AccountExit>()
             .AddScoped<InvitationService>()
             .AddScoped<InvitationAcceptance>()
             .AddScoped<NewAccounts>()
@@ -200,6 +206,7 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, InvitationMail>()
             .AddScoped<IOutboxConsumer, JoinProofMail>()
             .AddScoped<IOutboxConsumer, JoinApprovedMail>()
+            .AddScoped<IOutboxConsumer, PersonalDataDecidedMail>()
             .AddScoped<IOutboxConsumer, NotificationDelivery>()
             .AddScoped<IOutboxConsumer, NotificationMail>()
             .AddScoped<OrganizationAccess>()

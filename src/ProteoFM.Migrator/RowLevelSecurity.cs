@@ -620,4 +620,82 @@ internal static class RowLevelSecurity
         ALTER POLICY worker_lease_update ON platform.outbox USING (true) WITH CHECK (true);
         ALTER POLICY worker_lease ON platform.outbox USING (true);
         """;
+
+    public const string PersonalData =
+        """
+        ALTER TABLE identity.personal_data_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.personal_data_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.personal_data_requests
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        -- The person still sees the result after leaving the organization.
+        CREATE POLICY own_requests ON identity.personal_data_requests FOR SELECT TO proteofm_api
+            USING (user_id = platform.current_user_id());
+        -- Nobody can ask in the name of somebody else, or store a request that is already decided.
+        CREATE POLICY own_new_request ON identity.personal_data_requests AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (user_id = platform.current_user_id() AND status = 'Open');
+        GRANT SELECT, INSERT, UPDATE (details, status, decided_at, decided_by, reason, cleared_at, version)
+            ON identity.personal_data_requests TO proteofm_api;
+        GRANT SELECT (tenant_id, id, user_id, kind, status) ON identity.personal_data_requests TO proteofm_worker;
+
+        GRANT UPDATE (personal_data_cleared_at) ON identity.memberships TO proteofm_api;
+        -- The copies of a person whose personal data is cleared.
+        GRANT UPDATE (email, display_name) ON identity.join_requests TO proteofm_api;
+
+        -- Everything that shows a name reads it here. After the clearing it is a neutral one.
+        CREATE OR REPLACE VIEW identity.member_profiles WITH (security_barrier) AS
+            SELECT m.tenant_id, u.id AS user_id,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.display_name
+                    ELSE '#' || right(m.id::text, 8) END::character varying(200) AS display_name,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.email END::character varying(200) AS email,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.normalized_user_name
+                    END::character varying(200) AS normalized_user_name,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.locale END::character varying(10) AS locale,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.time_zone END::character varying(64) AS time_zone,
+                u.closed_at IS NOT NULL AS is_closed, m.personal_data_cleared_at IS NOT NULL AS is_cleared,
+                u.cleared_at IS NOT NULL AS is_account_cleared
+            FROM identity.users u JOIN identity.memberships m ON m.user_id = u.id
+            WHERE m.tenant_id = platform.current_tenant_id();
+
+        -- Runs as the owner, because no role of the application may see the account or the other memberships of
+        -- somebody else. For that reason it decides alone, tells the caller nothing, and only for a person whom the
+        -- current organization has cleared. A closed account cannot be opened again, so nothing is lost by a call.
+        CREATE FUNCTION identity.clear_closed_account(target uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER
+            SET search_path = pg_catalog, pg_temp AS $$
+        DECLARE caller text := current_setting('app.user_id', true);
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM identity.memberships m WHERE m.tenant_id = platform.current_tenant_id()
+                AND m.user_id = target AND m.personal_data_cleared_at IS NOT NULL) THEN
+                RETURN;
+            END IF;
+
+            PERFORM set_config('app.user_id', target::text, true);
+            -- Two organizations can clear at the same time. The second one waits here, and then sees the first one.
+            PERFORM 1 FROM identity.users u WHERE u.id = target FOR UPDATE;
+            UPDATE identity.users u SET display_name = '#' || right(u.id::text, 8), email = NULL,
+                normalized_email = NULL, email_confirmed = false, phone_number = NULL, phone_number_confirmed = false,
+                locale = NULL, time_zone = NULL, cleared_at = now(), version = u.version + 1
+            WHERE u.id = target AND u.closed_at IS NOT NULL AND u.cleared_at IS NULL
+                AND NOT EXISTS (SELECT 1 FROM identity.memberships m
+                    WHERE m.user_id = target AND m.personal_data_cleared_at IS NULL);
+            PERFORM set_config('app.user_id', coalesce(caller, ''), true);
+        END $$;
+        REVOKE ALL ON FUNCTION identity.clear_closed_account(uuid) FROM PUBLIC;
+        GRANT EXECUTE ON FUNCTION identity.clear_closed_account(uuid) TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// Takes back <see cref="PersonalData"/>, before its table and columns go. Cleared names do not come back: the
+    /// organization would see the account again.
+    /// </summary>
+    public const string PersonalDataDown =
+        """
+        DROP FUNCTION identity.clear_closed_account(uuid);
+        DROP VIEW identity.member_profiles;
+        CREATE VIEW identity.member_profiles WITH (security_barrier) AS
+            SELECT m.tenant_id, u.id AS user_id, u.display_name, u.email, u.normalized_user_name, u.locale, u.time_zone
+            FROM identity.users u JOIN identity.memberships m ON m.user_id = u.id
+            WHERE m.tenant_id = platform.current_tenant_id();
+        GRANT SELECT ON identity.member_profiles TO proteofm_api, proteofm_worker;
+        REVOKE UPDATE (email, display_name) ON identity.join_requests FROM proteofm_api;
+        """;
 }

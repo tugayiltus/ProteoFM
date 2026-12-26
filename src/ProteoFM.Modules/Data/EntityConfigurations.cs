@@ -9,6 +9,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
@@ -55,6 +56,7 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.DefaultLocale).HasMaxLength(Lengths.Locale);
         builder.Property(row => row.TimeZone).HasMaxLength(Lengths.TimeZone);
+        builder.Property(row => row.PersonalDataNote).HasMaxLength(Lengths.Comment);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => row.Slug).IsUnique();
     }
@@ -493,6 +495,45 @@ internal sealed class JoiningConfiguration : IEntityTypeConfiguration<JoinLink>,
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class PersonalDataRequestConfiguration : IEntityTypeConfiguration<PersonalDataRequest>
+{
+    public void Configure(EntityTypeBuilder<PersonalDataRequest> builder)
+    {
+        builder.ToTable("personal_data_requests", Schemas.Identity, table =>
+        {
+            table.HasCheckConstraint("ck_personal_data_requests_kind", "kind IN ('Correction', 'Deletion')");
+            table.HasCheckConstraint(
+                "ck_personal_data_requests_status", "status IN ('Open', 'Approved', 'Rejected')");
+            table.HasCheckConstraint(
+                "ck_personal_data_requests_confirmation", "confirmation IN ('Password', 'ProviderSignIn')");
+            table.HasCheckConstraint(
+                "ck_personal_data_requests_decision",
+                "(status = 'Open') = (decided_at IS NULL) AND (status = 'Open') = (decided_by IS NULL) "
+                + "AND (status = 'Open') = (reason IS NULL)");
+            table.HasCheckConstraint(
+                "ck_personal_data_requests_cleared",
+                "cleared_at IS NULL OR (kind = 'Deletion' AND status = 'Approved')");
+        });
+        builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Confirmation).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.OrganizationName).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Details).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+
+        // One open request of a kind. An approved deletion stays the only one, also after it was carried out.
+        builder.HasIndex(row => new { row.TenantId, row.UserId, row.Kind }).IsUnique()
+            .HasFilter("status = 'Open' OR (kind = 'Deletion' AND status = 'Approved')");
+        builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
+        builder.HasIndex(row => row.UserId);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.UserId })
+            .HasPrincipalKey(row => new { row.TenantId, row.UserId }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.DecidedBy })
+            .HasPrincipalKey(row => new { row.TenantId, row.UserId }).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

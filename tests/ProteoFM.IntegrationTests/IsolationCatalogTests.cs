@@ -81,6 +81,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             CHECK (NOT is_emergency_admin AND (user_id = platform.current_user_id() OR EXISTS (SELECT 1 FROM
             identity.join_requests r WHERE r.tenant_id = memberships.tenant_id AND r.user_id = memberships.user_id
             AND r.status = 'Pending')));
+        CREATE POLICY own_new_request ON identity.personal_data_requests AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (user_id = platform.current_user_id() AND status = 'Open');
+        CREATE POLICY own_requests ON identity.personal_data_requests FOR SELECT TO proteofm_api USING (user_id =
+            platform.current_user_id());
         CREATE POLICY end_own_sessions ON identity.sessions FOR DELETE USING (user_id =
             platform.current_user_id());
         CREATE POLICY own_sessions ON identity.sessions FOR SELECT USING (user_id = platform.current_user_id());

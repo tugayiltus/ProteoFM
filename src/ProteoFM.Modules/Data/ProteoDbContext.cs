@@ -5,6 +5,7 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
@@ -87,6 +88,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<JoinRequest> JoinRequests => Set<JoinRequest>();
 
+    public DbSet<PersonalDataRequest> PersonalDataRequests => Set<PersonalDataRequest>();
+
     public DbSet<User> Users => Set<User>();
 
     public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
@@ -145,6 +148,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<InvitationGrant>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinLink>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinProof>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PersonalDataRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AuthProvider>().HasQueryFilter(row => row.TenantId == TenantId);

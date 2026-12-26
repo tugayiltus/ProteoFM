@@ -27,6 +27,10 @@
     "joinApproved": {
       "subject": "{organization} approved your request",
       "body": "{organization} approved your request to join on ProteoFM. Sign in here:\n\n{link}\n"
+    },
+    "personalDataDecided": {
+      "subject": "An organization answered your data request",
+      "body": "Your request about your personal data on ProteoFM has an answer. Sign in and open your profile to read it.\n"
     }
   },
   "tr": {
@@ -57,6 +61,10 @@
     "joinApproved": {
       "subject": "{organization} isteğinizi onayladı",
       "body": "{organization}, ProteoFM'deki katılma isteğinizi onayladı. Buradan oturum açın:\n\n{link}\n"
+    },
+    "personalDataDecided": {
+      "subject": "Bir kuruluş veri talebinizi yanıtladı",
+      "body": "ProteoFM'deki kişisel verilerinizle ilgili talebiniz yanıtlandı. Yanıtı okumak için oturum açın ve profilinizi açın.\n"
     }
   },
   "de": {
@@ -87,6 +95,10 @@
     "joinApproved": {
       "subject": "{organization} hat Ihre Anfrage genehmigt",
       "body": "{organization} hat Ihre Beitrittsanfrage auf ProteoFM genehmigt. Melden Sie sich hier an:\n\n{link}\n"
+    },
+    "personalDataDecided": {
+      "subject": "Eine Organisation hat Ihre Datenanfrage beantwortet",
+      "body": "Ihre Anfrage zu Ihren personenbezogenen Daten auf ProteoFM wurde beantwortet. Melden Sie sich an und öffnen Sie Ihr Profil, um die Antwort zu lesen.\n"
     }
   },
   "fr": {
@@ -117,6 +129,10 @@
     "joinApproved": {
       "subject": "{organization} a approuvé votre demande",
       "body": "{organization} a approuvé votre demande d'adhésion sur ProteoFM. Connectez-vous ici :\n\n{link}\n"
+    },
+    "personalDataDecided": {
+      "subject": "Une organisation a répondu à votre demande",
+      "body": "Votre demande concernant vos données personnelles sur ProteoFM a reçu une réponse. Connectez-vous et ouvrez votre profil pour la lire.\n"
     }
   },
   "es": {
@@ -147,6 +163,10 @@
     "joinApproved": {
       "subject": "{organization} ha aprobado su solicitud",
       "body": "{organization} ha aprobado su solicitud para unirse en ProteoFM. Inicie sesión aquí:\n\n{link}\n"
+    },
+    "personalDataDecided": {
+      "subject": "Una organización ha respondido a su solicitud",
+      "body": "Su solicitud sobre sus datos personales en ProteoFM tiene respuesta. Inicie sesión y abra su perfil para leerla.\n"
     }
   }
 }
