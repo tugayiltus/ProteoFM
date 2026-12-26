@@ -198,6 +198,13 @@ test('a signature is drawn or typed, and only one that counts is given back', as
   await page.getByRole('textbox', { name: 'Full name' }).focus();
   await page.keyboard.type('Ece Kaya');
   await expect(page.getByText('Signed by Ece Kaya')).toBeVisible();
+  const typed = await saved(page, 'Save the signature');
+  expect(typed.name).toBe('signature-typed.png');
+  const along = Array.from({ length: 200 }, (_, index): [number, number] => [0.3 + index * 0.002, 0.5]);
+  const { width, height, colors } = await look(page, typed.file, 'image/png', [[0.02, 0.02], ...along]);
+  expect([width, height]).toEqual([1000, 400]);
+  expect(colors[0]).toEqual([255, 255, 255]);
+  expect(colors).toContainEqual([0, 0, 0]);
   await expectFits(page);
   await expectFitsLargeAndMirrored(page);
 });
