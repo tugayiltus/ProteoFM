@@ -298,6 +298,8 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | A copy sends the version that was shown, keeps its key for a repeat and leads to the draft | `gallery.test.tsx`, `gallery.spec.ts` | Written |
 | A newer form is shown before a second try, and only whoever writes the library sees the button | `gallery.test.tsx` | Written |
 | The library leads to the ready forms, suggests them for a title and names the origin of a copy | `gallery.test.tsx` | Written |
+| The texts of a form carry its language for a screen reader, and those of the interface do not | `gallery.test.tsx` | Written |
+| A precaution that was not taken needs a reason, and nobody checks a pump in a pit without measured air | `ReadyFormAnswerTests.APrecautionThatWasNotTakenNeedsAReason`, `ReadyFormAnswerTests.NobodyChecksThePumpInAPitWithoutMeasuredAir`, `ReadyFormAnswerTests.ThePersonIsToldToCompareTheDate` | Written |
 
 ## Planned cards
 
