@@ -5308,6 +5308,8 @@ export interface components {
             facilityId: null | string;
             /** Format: int32 */
             records: number;
+            /** Format: int32 */
+            withRecordedTime: number;
         };
         SetDomainRequest: {
             isDefault: boolean;

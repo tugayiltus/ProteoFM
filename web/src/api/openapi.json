@@ -18808,7 +18808,8 @@
           "id",
           "createdAt",
           "facilityId",
-          "records"
+          "records",
+          "withRecordedTime"
         ],
         "type": "object",
         "properties": {
@@ -18828,6 +18829,10 @@
             "format": "uuid"
           },
           "records": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "withRecordedTime": {
             "type": "integer",
             "format": "int32"
           }

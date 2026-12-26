@@ -515,7 +515,7 @@ API: read, add, change, delete. Worker: nothing.
 
 The trial of an organization, at most one. The state is computed from the dates (ADR-0039).
 
-API: read, add. Worker: nothing.
+API: read, add. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
