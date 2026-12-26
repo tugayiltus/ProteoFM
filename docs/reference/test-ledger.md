@@ -264,7 +264,7 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 
 The state changes to Passed with the first green run.
 
-Lists and details do not show yet which records are samples, because no answer of the server carries the mark.
+The server says for every record whether it is a sample. The pages do not show the mark yet.
 
 | Requirement | Tests | State |
 | --- | --- | --- |
@@ -278,6 +278,8 @@ Lists and details do not show yet which records are samples, because no answer o
 | A sample gets no maintenance plan and no service level | `TrialMaintenanceTests.ASampleGetsNoMaintenancePlan`, `SampleServiceLevelTests` | Written |
 | An administrator sees how many samples carry recorded time | `SampleTests.TheAnswerCountsTheSamplesWithRecordedTime` | Written |
 | The removal and the worker do not wait for each other in a circle | `SampleServiceLevelTests.TheRemovalTakesTheWorkBeforeItsPeriod` | Written |
+| Lists and records say whether they are a sample, and never of which set | `SampleMarkTests`, `TrialMaintenanceTests.APlanSaysWhetherItsAssetIsASample` | Written |
+| An administrator learns before the start how long the data is kept | `TrialTests.ATrialHasItsDatesFromTheStart`, `TrialMaintenanceTests.WithoutALimitTheAnswerNamesNoDays` | Written |
 | Samples send nothing to anybody | `SampleSilenceTests`, `SampleTests.ASampleIsNotSentAndDoesNotRepeat` | Written |
 | The page names the state, the last day in the time zone of the organization and what the end means | `trialPage.test.tsx`, `trial.spec.ts` | Written |
 | Without the setting there is no page, no menu entry and no notice | `trialPage.test.tsx` | Written |

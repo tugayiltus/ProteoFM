@@ -32,10 +32,11 @@ public sealed record Entitlement(
 
 /// <summary>What an administrator can do about the trial and its samples.</summary>
 /// <param name="TrialDays">How long a trial lasts that starts now.</param>
+/// <param name="KeepDataDays">How long the data then stays after the end. Null without a limit.</param>
 /// <param name="ContactUrl">Where to ask how to go on, when the operator names an address.</param>
 /// <param name="Samples">Null while there are none.</param>
 public sealed record TrialAdministration(
-    bool CanStart, int TrialDays, string? ContactUrl, bool CanAddSamples, SampleSummary? Samples);
+    bool CanStart, int TrialDays, int? KeepDataDays, string? ContactUrl, bool CanAddSamples, SampleSummary? Samples);
 
 /// <summary>Starts the trial of an organization and tells what is possible.</summary>
 public sealed class TrialService(
@@ -107,7 +108,7 @@ public sealed class TrialService(
     {
         var present = await samples.FindAsync(cancellationToken);
         return new TrialAdministration(
-            state is TrialState.Available, options.Value.Days,
+            state is TrialState.Available, options.Value.Days, options.Value.KeepDataDays,
             state is TrialState.NotOffered ? null : options.Value.ContactUrl,
             state is TrialState.Running && present is null, present);
     }
