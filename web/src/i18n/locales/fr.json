@@ -1886,7 +1886,9 @@
       "mode": "Comment les conditions comptent",
       "all": "Toutes sont remplies",
       "any": "Au moins une est remplie",
-      "noFields": "Aucun champ précédent ne peut servir de condition."
+      "noFields": "Aucun champ précédent ne peut servir de condition.",
+      "name": "Condition {{number}}",
+      "groupName": "Groupe {{number}}"
     },
     "test": {
       "answered": "a une réponse",
@@ -1986,6 +1988,22 @@
       "WrongContentType": "Un fichier de ce type n’est pas autorisé.",
       "WrongFileSize": "Le fichier est vide ou trop volumineux."
     },
-    "printedHelp": "Comme sur le formulaire imprimé. Ne fixe pas l’ordre."
+    "printedHelp": "Comme sur le formulaire imprimé. Ne fixe pas l’ordre.",
+    "draftChanged": "Une autre personne a modifié le brouillon. Voici le nouveau. Vérifiez-le avant de le publier.",
+    "kept": {
+      "title": "Vous avez des modifications non enregistrées",
+      "text": "Elles ont été gardées dans cet onglet du navigateur lors de votre dernier passage dans l’éditeur.",
+      "restore": "Rétablir les modifications",
+      "discard": "Abandonner les modifications"
+    },
+    "removal": {
+      "title": "Supprimer {{name}} ?",
+      "fields_one": "Son {{count}} champ est supprimé aussi.",
+      "fields_many": "Ses {{count}} champs sont supprimés aussi.",
+      "fields_other": "Ses {{count}} champs sont supprimés aussi.",
+      "asked": "Une condition de ces champs en dépend : {{names}}. Vous devez modifier cette condition avant de publier le brouillon."
+    },
+    "removedField": "Champ supprimé",
+    "removedSection": "Section supprimée"
   }
 }

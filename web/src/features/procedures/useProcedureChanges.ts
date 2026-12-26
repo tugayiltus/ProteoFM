@@ -2,18 +2,23 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
 import { useOrgId } from '../assets/assets';
-import { useRefreshProcedures, type ProcedureItem } from './procedures';
+import { useRefreshProcedures, type ProcedureDraft, type ProcedureItem } from './procedures';
 
 type Schemas = components['schemas'];
 
-/** Sends a change that makes a procedure. A repeated one answers without the record, so its id can be missing. */
-async function sendNew(content: readonly unknown[], request: (headers: Record<string, string>) => Promise<ProcedureItem>): Promise<string | null> {
-  let made: ProcedureItem | null = null;
+/** Sends a change and hands out its answer. A repeated change answers without the record. */
+async function sendForAnswer<T>(content: readonly unknown[], request: (headers: Record<string, string>) => Promise<T>): Promise<T | null> {
+  const answers: T[] = [];
   await sendOnce(content, async (headers) => {
-    made = await request(headers);
+    answers.push(await request(headers));
   });
-  return (made as ProcedureItem | null)?.id ?? null;
+  return answers[0] ?? null;
 }
+
+/** Sends a change that makes a procedure. Its id can be missing, when the change had arrived already. */
+const sendNew = async (content: readonly unknown[], request: (headers: Record<string, string>) => Promise<ProcedureItem>) => (
+  (await sendForAnswer(content, request))?.id ?? null
+);
 
 export function useNewProcedure() {
   const orgId = useOrgId();
@@ -40,8 +45,8 @@ export function useProcedureChanges(id: string) {
     change: (body: Schemas['ProcedureChange']) => send('change', body, (headers) => (
       unwrap(api.PUT('/api/v1/orgs/{orgId}/procedures/{id}', { params, headers, body }))
     )),
-    /** The editor reads the draft again itself, because it needs the new version and the faults. */
-    saveDraft: (body: Schemas['ProcedureDraftChange']) => sendOnce(['procedure', orgId, id, 'draft', body], (headers) => (
+    /** Answers with the saved draft, its version and its faults. A repeated change answers without it. */
+    saveDraft: (body: Schemas['ProcedureDraftChange']) => sendForAnswer<ProcedureDraft>(['procedure', orgId, id, 'draft', body], (headers) => (
       unwrap(api.PUT('/api/v1/orgs/{orgId}/procedures/{id}/draft', { params, headers, body }))
     )),
     publish: (version: number) => send('publish', { version }, (headers) => (

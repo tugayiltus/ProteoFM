@@ -23,16 +23,13 @@ const PART_OF: Record<string, Part> = {
 };
 
 /** The same text for the same content. A property that is empty is the same as one that is missing. */
-const textOf = (value: unknown): string => JSON.stringify(value, (_key, one: unknown) => {
+export const textOf = (value: unknown): string => JSON.stringify(value, (_key, one: unknown) => {
   if (one === null || one === false || typeof one !== 'object' || Array.isArray(one)) {
     return one;
   }
 
   return Object.fromEntries(Object.entries(one).filter(([, part]) => part !== null && part !== undefined && part !== false).sort(([a], [b]) => (a < b ? -1 : 1)));
 });
-
-/** Whether two drafts say the same. */
-export const isSame = (one: Definition, other: Definition) => one === other || textOf(one) === textOf(other);
 
 const partsOf = (mine: object, theirs: object, ignored: string): Part[] => {
   const one = new Map(Object.entries(mine));

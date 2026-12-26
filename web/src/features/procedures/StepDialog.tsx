@@ -13,11 +13,13 @@ interface Props {
   step: Step;
   procedure: Pick<ProcedureItem, 'id' | 'title' | 'version'>;
   onDone?: () => void;
+  /** Somebody else was faster. */
+  onConflict?: () => void;
   onClose: () => void;
 }
 
 /** Asks once before a procedure is published, archived or brought back. After a refusal the reason stands where the dialog was asked for. */
-export function StepDialog({ step, procedure, onDone, onClose }: Props) {
+export function StepDialog({ step, procedure, onDone, onConflict, onClose }: Props) {
   const { t } = useTranslation();
   const changes = useProcedureChanges(procedure.id);
   const action = useMutation({
@@ -27,7 +29,14 @@ export function StepDialog({ step, procedure, onDone, onClose }: Props) {
       onClose();
     },
     // The page shows the newer state beside the refusal, so that the next try starts from there.
-    onError: (error) => (isConflict(error) ? changes.refresh() : undefined),
+    onError: (error) => {
+      if (!isConflict(error)) {
+        return undefined;
+      }
+
+      onConflict?.();
+      return changes.refresh();
+    },
   });
   return (
     <>

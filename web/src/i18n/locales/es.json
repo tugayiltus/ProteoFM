@@ -1886,7 +1886,9 @@
       "mode": "Cómo cuentan las condiciones",
       "all": "Se cumplen todas",
       "any": "Se cumple al menos una",
-      "noFields": "No hay ningún campo anterior por el que pueda preguntar una condición."
+      "noFields": "No hay ningún campo anterior por el que pueda preguntar una condición.",
+      "name": "Condición {{number}}",
+      "groupName": "Grupo {{number}}"
     },
     "test": {
       "answered": "tiene respuesta",
@@ -1986,6 +1988,22 @@
       "WrongContentType": "No se permite un archivo de este tipo.",
       "WrongFileSize": "El archivo está vacío o es demasiado grande."
     },
-    "printedHelp": "Como en el formulario impreso. No fija el orden."
+    "printedHelp": "Como en el formulario impreso. No fija el orden.",
+    "draftChanged": "Otra persona ha cambiado el borrador. Este es el nuevo. Revíselo antes de publicarlo.",
+    "kept": {
+      "title": "Tiene cambios que no se guardaron",
+      "text": "Se guardaron en esta pestaña del navegador la última vez que estuvo en el editor.",
+      "restore": "Recuperar los cambios",
+      "discard": "Descartar los cambios"
+    },
+    "removal": {
+      "title": "¿Quitar {{name}}?",
+      "fields_one": "Su {{count}} campo también se quita.",
+      "fields_many": "Sus {{count}} campos también se quitan.",
+      "fields_other": "Sus {{count}} campos también se quitan.",
+      "asked": "Una condición de estos campos depende de ello: {{names}}. Tiene que cambiar esa condición antes de publicar el borrador."
+    },
+    "removedField": "Campo quitado",
+    "removedSection": "Sección quitada"
   }
 }

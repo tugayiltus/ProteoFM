@@ -1862,7 +1862,9 @@
       "mode": "Koşullar nasıl sayılır",
       "all": "Hepsi sağlanır",
       "any": "En az biri sağlanır",
-      "noFields": "Koşulun sorabileceği daha önceki bir alan yok."
+      "noFields": "Koşulun sorabileceği daha önceki bir alan yok.",
+      "name": "Koşul {{number}}",
+      "groupName": "Grup {{number}}"
     },
     "test": {
       "answered": "cevaplandı",
@@ -1959,6 +1961,21 @@
       "WrongContentType": "Bu türde bir dosyaya izin verilmiyor.",
       "WrongFileSize": "Dosya boş veya çok büyük."
     },
-    "printedHelp": "Basılı formdaki gibi. Sırayı belirlemez."
+    "printedHelp": "Basılı formdaki gibi. Sırayı belirlemez.",
+    "draftChanged": "Başka biri taslağı değiştirdi. Şimdi yeni taslağı görüyorsunuz. Yayımlamadan önce kontrol edin.",
+    "kept": {
+      "title": "Kaydedilmemiş değişiklikleriniz var",
+      "text": "Düzenleyiciyi son kullandığınızda bu tarayıcı sekmesinde saklandılar.",
+      "restore": "Değişiklikleri geri yükle",
+      "discard": "Değişiklikleri at"
+    },
+    "removal": {
+      "title": "{{name}} kaldırılsın mı?",
+      "fields_one": "İçindeki {{count}} alan da kaldırılır.",
+      "fields_other": "İçindeki {{count}} alan da kaldırılır.",
+      "asked": "Şu alanların bir koşulu bunu kullanıyor: {{names}}. Taslağı yayımlamadan önce bu koşulu değiştirmeniz gerekir."
+    },
+    "removedField": "Kaldırılmış alan",
+    "removedSection": "Kaldırılmış bölüm"
   }
 }

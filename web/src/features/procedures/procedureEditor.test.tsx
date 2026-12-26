@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
-import { expect, test } from 'vitest';
-import { FakeApi } from '../../../test/fakeApi';
+import { expect, test, vi } from 'vitest';
+import { FakeApi, problem, type Handler } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, WHOLE_ORGANIZATION } from '../../../test/people';
 import { CAUSE, CHECKS, FORM, LEAKS, OLD_ROUND, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
@@ -11,6 +11,7 @@ import type { components } from '../../api/schema';
 
 type Change = components['schemas']['ProcedureDraftChange'];
 
+const READ = `GET ${PROCEDURES}/${PUMP_ROUND.id}/draft`;
 const DRAFT = `PUT ${PROCEDURES}/${PUMP_ROUND.id}/draft`;
 const PAGE = `/procedures/${PUMP_ROUND.id}`;
 const WRITER = account({ permissions: WHOLE_ORGANIZATION });
@@ -40,6 +41,20 @@ const write = async (user: UserEvent, name: RegExp, text: string) => {
   await user.clear(input);
   await user.type(input, text);
 };
+
+const CONFLICT = 'Somebody else has saved this draft';
+const newTitle = (user: UserEvent, title: string) => write(user, /^Title of the section/, title);
+
+/** Holds a save back until the test lets it go on. */
+function heldBack({ library, server }: Pick<Awaited<ReturnType<typeof openEditor>>, 'library' | 'server'>, answer = library.routes[DRAFT] as Handler) {
+  let letGo = () => {};
+  const gate = new Promise<void>((resolve) => { letGo = resolve; });
+  server.on({ [DRAFT]: async (body, path) => {
+    await gate;
+    return answer(body, path);
+  } });
+  return () => { letGo(); };
+}
 
 test('a field of every kind can be added, but no picture', async () => {
   const { user, saved } = await openEditor();
@@ -149,6 +164,41 @@ test('a new fault of the check appears after saving', async () => {
   expect(list.getByRole('button', { name: /^Section without a title/ })).toBeInTheDocument();
 });
 
+test('typing while a save is running keeps its state and its error', async () => {
+  const app = await openEditor();
+  const { user } = app;
+  const letGo = heldBack(app, () => problem(403, 'auth.forbidden'));
+  await newTitle(user, 'Other checks');
+  await save(user);
+  await user.type(screen.getByRole('textbox', { name: /^Title of the section/ }), ' today');
+  letGo();
+  expect(await screen.findByText('You are not allowed to do this.')).toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Other checks today');
+});
+
+test('leaving while a save is running warns first', async () => {
+  const app = await openEditor();
+  const { user, address } = app;
+  const letGo = heldBack(app);
+  await newTitle(user, 'Other checks');
+  await save(user);
+  await user.click(screen.getByRole('link', { name: 'Back to the procedure' }));
+  expect(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).toBeInTheDocument();
+  expect(address()).toBe(`${PAGE}/edit`);
+  letGo();
+});
+
+test('an editor with unsaved text stays open when the procedure is archived elsewhere', async () => {
+  const { user, library } = await openEditor();
+  await newTitle(user, 'Other checks');
+  library.state.item = { ...library.state.item, isActive: false };
+  window.dispatchEvent(new Event('visibilitychange'));
+  expect(await screen.findByText('This procedure is archived. Bring it back first.')).toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Other checks');
+  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+});
+
 const theirs = { ...FORM, sections: FORM.sections.map((section) => (section.id === CHECKS ? { ...section, title: 'Their checks' } : section)) };
 
 async function conflict() {
@@ -188,6 +238,92 @@ test('after a conflict the saved draft can be taken instead', async () => {
   expect(fields().getByRole('button', { name: /^Pressure/ })).toBeInTheDocument();
   expect(saved()).toHaveLength(1);
   expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+});
+
+test('the editor starts from a fresh draft, not from one that was read before', async () => {
+  const library = procedureServer();
+  const { router } = await openApp(PAGE, new FakeApi({ 'GET /me': WRITER, ...library.routes }));
+  await screen.findByRole('link', { name: 'Edit draft' });
+  library.saveElsewhere(theirs);
+  await router.navigate(`${PAGE}/edit`);
+  expect(await screen.findByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Their checks');
+});
+
+test('after a conflict at publishing the new draft is shown, and can be published', async () => {
+  const { user, address, library, server } = await openEditor();
+  const publish = async () => {
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Publish' }));
+  };
+  library.saveElsewhere(theirs);
+  await publish();
+  expect(await screen.findByText('Somebody else has changed the draft. This is the new one. Check it before you publish it.')).toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Their checks');
+  await publish();
+  await waitFor(() => expect(address()).toBe(PAGE));
+  expect(server.sent(`POST ${PROCEDURES}/${PUMP_ROUND.id}/publish`)).toEqual([{ version: 7 }, { version: 8 }]);
+});
+
+test('a change of the title alone is no conflict', async () => {
+  const { user, library, saved } = await openEditor();
+  library.saveElsewhere(library.state.definition);
+  await newTitle(user, 'Other checks');
+  await save(user);
+  expect(await screen.findByText('The draft is saved.')).toBeInTheDocument();
+  expect(screen.queryByRole('dialog', { name: CONFLICT })).not.toBeInTheDocument();
+  expect(saved().map(({ version }) => version)).toEqual([7, 8]);
+});
+
+test('a draft that comes back different from a save is shown as a conflict', async () => {
+  const { user, library, server } = await openEditor();
+  server.on({ [DRAFT]: () => {
+    library.saveElsewhere(theirs);
+    return { definition: theirs, faults: [], version: 8 };
+  } });
+  await newTitle(user, 'Other checks');
+  await save(user);
+  expect(await screen.findByRole('dialog', { name: CONFLICT })).toBeInTheDocument();
+  expect(library.state.definition).toEqual(theirs);
+});
+
+test('a save needs no second answer, and the next one uses its version', async () => {
+  const { user, server, saved } = await openEditor();
+  server.on({ [READ]: () => problem(403, 'auth.forbidden') });
+  await newTitle(user, 'Other checks');
+  await save(user);
+  expect(await screen.findByText('The draft is saved.')).toBeInTheDocument();
+  await newTitle(user, 'New checks');
+  await save(user);
+  await waitFor(() => expect(saved().map(({ version }) => version)).toEqual([7, 8]));
+});
+
+test('an own save whose answer was lost is no conflict', async () => {
+  const { user, library, server, saved } = await openEditor();
+  const put = library.routes[DRAFT] as Handler;
+  server.on({ [DRAFT]: async (body, path) => {
+    await put(body, path);
+    server.on({ [DRAFT]: put });
+    return problem(403, 'auth.forbidden');
+  } });
+  await newTitle(user, 'Other checks');
+  await save(user);
+  await screen.findByText('You are not allowed to do this.');
+  await newTitle(user, 'New checks');
+  await save(user);
+  expect(await screen.findByText('The draft is saved.')).toBeInTheDocument();
+  expect(saved().map(({ version }) => version)).toEqual([7, 7, 8]);
+  expect(library.state.definition.sections[0]?.title).toBe('New checks');
+});
+
+test('typing does not write the saved draft out again at each key', async () => {
+  const { user } = await openEditor();
+  const input = screen.getByRole('textbox', { name: /^Title of the section/ });
+  const stringify = vi.spyOn(JSON, 'stringify');
+  await user.type(input, 'abc');
+  const drafts = stringify.mock.calls.map(([value]) => value as unknown).filter((value) => value instanceof Object && 'sections' in value);
+  stringify.mockRestore();
+  expect(drafts.length).toBeGreaterThan(0);
+  expect(new Set(drafts).size).toBe(drafts.length);
 });
 
 test('leaving with unsaved changes warns first', async () => {

@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Grid } from '@astryxdesign/core/Grid';
@@ -12,6 +13,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { ClosedNote, type Closed } from './ClosedNote';
 import { ConflictDialog } from './ConflictDialog';
 import { FaultList } from './FaultList';
 import { FieldPanel } from './FieldPanel';
@@ -34,7 +36,9 @@ const placeOf = ({ sections }: Definition, { sectionId, fieldId }: Place) => {
   return { section, field: section?.fields.find(({ id }) => id === fieldId) };
 };
 
-export function DraftEditor({ procedure, draft }: { procedure: ProcedureItem; draft: ProcedureDraft }) {
+interface Props { procedure: ProcedureItem; draft: ProcedureDraft; closed: Closed | null }
+
+export function DraftEditor({ procedure, draft, closed }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const editor = useDraftEditor(procedure.id, draft);
@@ -44,34 +48,37 @@ export function DraftEditor({ procedure, draft }: { procedure: ProcedureItem; dr
   const [publishing, setPublishing] = useState(0);
   const { section, field } = placeOf(definition, place);
   const go = (sectionId: string | null, fieldId: string | null) => setPlace(({ visit }) => ({ sectionId, fieldId, visit: visit + 1 }));
-  const canPublish = !isUnsaved && !editor.isSaving && saved.faults.length === 0;
+  const canPublish = !closed && !isUnsaved && !editor.isSaving && saved.faults.length === 0;
   return (
     <Page
       title={t('procedures.editTitle', { name: procedure.title })}
       actions={(
         <>
-          <Button label={t('common.save')} variant="primary" isDisabled={!isUnsaved} isLoading={editor.isSaving} onClick={editor.save} />
+          <Button label={t('common.save')} variant="primary" isDisabled={!isUnsaved || closed !== null} isLoading={editor.isSaving} onClick={editor.save} />
           <Button label={t('procedures.step.publish.action')} isDisabled={!canPublish} onClick={() => setPublishing((last) => last + 1)} />
           <Link href={procedureAddress(procedure.id)}>{t('procedures.toProcedure')}</Link>
         </>
       )}
     >
-      <UnsavedChanges isUnsaved={isUnsaved && !editor.isSaving} />
+      <UnsavedChanges isUnsaved={isUnsaved || editor.isSaving} />
+      {closed && <ClosedNote closed={closed} procedureId={procedure.id} />}
       <ProblemBanner error={editor.error} />
       <Unconfirmed error={editor.error} />
       {editor.isSaved && <Done text={t('procedures.draftSaved')} />}
+      {editor.isReplaced && <Banner role="status" status="warning" container="card" title={t('procedures.draftChanged')} />}
       {publishing > 0 && (
         <StepDialog
           key={publishing}
           step="publish"
           procedure={{ id: procedure.id, title: procedure.title, version: saved.version }}
           onDone={() => void navigate(procedureAddress(procedure.id))}
+          onConflict={editor.readAgain}
           onClose={() => setPublishing(0)}
         />
       )}
-      {editor.conflict && (
+      {editor.differences && (
         <ConflictDialog
-          differences={editor.conflict.differences}
+          differences={editor.differences}
           isSaving={editor.isSaving}
           error={editor.error}
           onOverwrite={editor.overwrite}

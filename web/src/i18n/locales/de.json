@@ -1862,7 +1862,9 @@
       "mode": "Wie die Bedingungen zählen",
       "all": "Alle treffen zu",
       "any": "Mindestens eine trifft zu",
-      "noFields": "Es gibt kein früheres Feld, nach dem eine Bedingung fragen könnte."
+      "noFields": "Es gibt kein früheres Feld, nach dem eine Bedingung fragen könnte.",
+      "name": "Bedingung {{number}}",
+      "groupName": "Gruppe {{number}}"
     },
     "test": {
       "answered": "hat eine Antwort",
@@ -1959,6 +1961,21 @@
       "WrongContentType": "Eine Datei dieses Typs ist nicht erlaubt.",
       "WrongFileSize": "Die Datei ist leer oder zu groß."
     },
-    "printedHelp": "Wie auf dem gedruckten Formular. Bestimmt nicht die Reihenfolge."
+    "printedHelp": "Wie auf dem gedruckten Formular. Bestimmt nicht die Reihenfolge.",
+    "draftChanged": "Jemand anderes hat den Entwurf geändert. Das ist der neue. Prüfen Sie ihn, bevor Sie ihn veröffentlichen.",
+    "kept": {
+      "title": "Sie haben Änderungen, die nicht gespeichert wurden",
+      "text": "Sie wurden in diesem Browser-Tab aufbewahrt, als Sie zuletzt im Editor waren.",
+      "restore": "Änderungen wiederherstellen",
+      "discard": "Änderungen verwerfen"
+    },
+    "removal": {
+      "title": "{{name}} entfernen?",
+      "fields_one": "Das {{count}} Feld darin wird mit entfernt.",
+      "fields_other": "Die {{count}} Felder darin werden mit entfernt.",
+      "asked": "Eine Bedingung dieser Felder fragt danach: {{names}}. Sie müssen diese Bedingung ändern, bevor Sie den Entwurf veröffentlichen können."
+    },
+    "removedField": "Entferntes Feld",
+    "removedSection": "Entfernter Abschnitt"
   }
 }

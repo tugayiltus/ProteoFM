@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { CAUSE, CHECKS, CLOSING, FORM, HANDED_OVER, LEAKS, PRESSURE } from '../../../test/procedures';
 import { conditionOf, groupOf, testsFor } from './conditions';
 import { allFields, changeField, FIELD_TYPES, fieldsBefore, move, newField, type Definition, type Field } from './definition';
-import { differencesOf, isSame } from './differences';
+import { differencesOf, textOf } from './differences';
 
 const fieldOf = (id: string): Field => {
   const field = allFields(FORM).find((one) => one.id === id);
@@ -51,13 +51,13 @@ test('the expected range can be asked for only where there is one', () => {
 
 test('a missing property and an empty one are the same', () => {
   const other = changeField(FORM, { ...fieldOf(PRESSURE), instructions: null, isRequired: false }, CHECKS);
-  expect(isSame(FORM, other)).toBe(true);
+  expect(textOf(other)).toBe(textOf(FORM));
   expect(differencesOf(FORM, other)).toEqual([]);
 });
 
 test('an answer "no" in a condition is not the same as "yes"', () => {
   const other = changeField(FORM, { ...fieldOf(CAUSE), visibleWhen: { type: 'boolean', fieldId: LEAKS, value: false } }, CHECKS);
-  expect(isSame(FORM, other)).toBe(false);
+  expect(textOf(other)).not.toBe(textOf(FORM));
   expect(differencesOf(FORM, other)).toEqual([{ id: CAUSE, what: 'field', kind: 'changed', name: 'Where does it leak?', parts: ['visibleWhen'] }]);
 });
 
