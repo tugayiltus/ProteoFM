@@ -53,7 +53,12 @@ public sealed class WorkTypeGrantService(
                 context.MemberProfiles, member => member.UserId, profile => profile.UserId,
                 (member, profile) => new
                 {
-                    member.Id, member.UserId, profile.DisplayName, profile.Email, member.IsActive, member.Version,
+                    member.Id,
+                    member.UserId,
+                    profile.DisplayName,
+                    profile.Email,
+                    member.IsActive,
+                    member.Version,
                 });
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
