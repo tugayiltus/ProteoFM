@@ -2676,6 +2676,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/procedure-gallery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListReadyForms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedure-gallery/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetReadyForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedure-gallery/{code}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewReadyForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedure-gallery/{code}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopyReadyForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-types": {
         parameters: {
             query?: never;
@@ -4615,6 +4679,33 @@ export interface components {
             templateName: string;
             isActive: boolean;
         };
+        GalleryCopy: {
+            code: string;
+            /** Format: int32 */
+            version: number;
+            title: null | string;
+            language: null | string;
+        };
+        GalleryDetail: {
+            form: components["schemas"]["GalleryItem"];
+            language: string;
+            definition: components["schemas"]["ProcedureDefinition"];
+        };
+        GalleryItem: {
+            code: string;
+            /** Format: int32 */
+            version: number;
+            sector: components["schemas"]["BusinessSector"];
+            subSector: components["schemas"]["GalleryMark"];
+            equipmentKind: components["schemas"]["GalleryMark"];
+            workKind: string;
+            title: string;
+            description: string;
+        };
+        GalleryMark: {
+            key: string;
+            name: string;
+        };
         Grant: {
             role: components["schemas"]["Role"];
             /** Format: uuid */
@@ -5071,6 +5162,7 @@ export interface components {
             category: components["schemas"]["NamedReference"];
             workType: components["schemas"]["WorkTypeReference"];
             maintainer: components["schemas"]["MaintenanceMaintainer"];
+            procedure: null | components["schemas"]["ProcedureReference"];
             reason: null | string;
             /** Format: date-time */
             publishedAt: null | string;
@@ -5110,6 +5202,8 @@ export interface components {
             skippedDays: string[];
             /** Format: int32 */
             warningDays: number;
+            /** Format: uuid */
+            procedureId: null | string;
         };
         MemberIdentity: {
             /** Format: uuid */
@@ -5501,6 +5595,11 @@ export interface components {
         };
         PageOfFileItem: {
             items: components["schemas"]["FileItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfGalleryItem: {
+            items: components["schemas"]["GalleryItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -6348,6 +6447,12 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             publishedNumber: null | number;
+            origin: null | components["schemas"]["ProcedureOrigin"];
+            /** Format: int32 */
+            version: number;
+        };
+        ProcedureOrigin: {
+            code: string;
             /** Format: int32 */
             version: number;
         };
@@ -6355,6 +6460,12 @@ export interface components {
         ProcedurePhase: "Start" | "Work" | "HandOver";
         ProcedurePreview: {
             answers: components["schemas"]["ProcedureAnswer"][];
+        };
+        ProcedureReference: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
         };
         ProcedureSection: {
             /** Format: uuid */
@@ -12291,6 +12402,117 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProcedureEvaluation"];
+                };
+            };
+        };
+    };
+    ListReadyForms: {
+        parameters: {
+            query?: {
+                search?: string;
+                suggestFor?: string;
+                sector?: components["schemas"]["BusinessSector"];
+                subSector?: string;
+                equipmentKind?: string;
+                workKind?: string;
+                language?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfGalleryItem"];
+                };
+            };
+        };
+    };
+    GetReadyForm: {
+        parameters: {
+            query?: {
+                language?: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalleryDetail"];
+                };
+            };
+        };
+    };
+    PreviewReadyForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedurePreview"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureEvaluation"];
+                };
+            };
+        };
+    };
+    CopyReadyForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GalleryCopy"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureItem"];
                 };
             };
         };

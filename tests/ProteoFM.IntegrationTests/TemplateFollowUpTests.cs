@@ -59,7 +59,7 @@ public sealed class TemplateFollowUpTests(DatabaseFixture database) : ProcedureB
             "INSERT INTO org.procedure_versions (tenant_id, id, procedure_id, number, title, description, definition, "
             + "published_at) SELECT $1, gen_random_uuid(), $2, 2, 'P', 'D', format("
             + "'{\"format\":1,\"sections\":[{\"id\":\"%s\",\"title\":\"S\",\"fields\":[{\"type\":\"picture\","
-            + "\"id\":\"%s\",\"phase\":\"Work\",\"label\":\"L\",\"fileId\":\"%s\"}]}]}', $3, $3, $3)::jsonb, now()",
+            + "\"id\":\"%s\",\"phase\":\"work\",\"label\":\"L\",\"fileId\":\"%s\"}]}]}', $3, $3, $3)::jsonb, now()",
             Organization.Id, procedure, picture);
 
         var refused = await PostAsync(FollowUp(picture, await SaveAsync("Repair")));

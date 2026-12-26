@@ -1,0 +1,379 @@
+{
+  "code": "cold-room-temperature",
+  "version": 1,
+  "sector": "Retail",
+  "subSector": "food_store",
+  "equipmentKind": "cold_room",
+  "workKind": "inspection",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "aade256c-f2d9-57fb-bce5-5fbc9229d618",
+        "title": "sectionReading",
+        "number": "1",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "06831a40-501b-57d5-8648-f9d8bb4864cc",
+            "itemCode": "1.1",
+            "phase": "work",
+            "label": "displayWorks",
+            "isRequired": true
+          },
+          {
+            "type": "number",
+            "id": "5e6d04e9-c634-50b5-8687-5f3cb97a2b56",
+            "itemCode": "1.2",
+            "phase": "work",
+            "label": "display",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "06831a40-501b-57d5-8648-f9d8bb4864cc",
+              "value": true
+            },
+            "unit": "°C",
+            "precision": 1,
+            "minimum": -40,
+            "maximum": 40,
+            "expected": {
+              "minimum": 0,
+              "maximum": 5
+            }
+          },
+          {
+            "type": "number",
+            "id": "c26122d9-3d0f-52b1-8328-ebe628f7266b",
+            "itemCode": "1.3",
+            "phase": "work",
+            "label": "measured",
+            "instructions": "measuredHelp",
+            "isRequired": true,
+            "unit": "°C",
+            "precision": 1,
+            "minimum": -40,
+            "maximum": 40,
+            "expected": {
+              "minimum": 0,
+              "maximum": 5
+            }
+          }
+        ]
+      },
+      {
+        "id": "c71c7267-9650-5232-af80-3d74425279cf",
+        "title": "sectionRoom",
+        "number": "2",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "f886345c-9db5-5036-9c06-c3ca331f8b2d",
+            "itemCode": "2.1",
+            "phase": "work",
+            "label": "doorSeal",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "391f1316-be71-57e8-a640-332bbe23ca2a",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "ice",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "1d631353-7719-5c60-a8ad-9bc4fbca0765",
+            "itemCode": "2.3",
+            "phase": "work",
+            "label": "airWay",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "id": "aec512d8-99bd-5def-ad23-cbf6034c821a",
+            "itemCode": "2.4",
+            "phase": "work",
+            "label": "action",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "5e6d04e9-c634-50b5-8687-5f3cb97a2b56"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "c26122d9-3d0f-52b1-8328-ebe628f7266b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "a7c24df4-3c2b-5c3d-a61c-6b94e5ec8b1d",
+        "title": "sectionClose",
+        "number": "3",
+        "fields": [
+          {
+            "type": "text",
+            "id": "b076b729-13a1-55cd-8d61-64fe50c1b1dc",
+            "itemCode": "3.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "06831a40-501b-57d5-8648-f9d8bb4864cc",
+                  "value": false
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "5e6d04e9-c634-50b5-8687-5f3cb97a2b56"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "c26122d9-3d0f-52b1-8328-ebe628f7266b"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "f886345c-9db5-5036-9c06-c3ca331f8b2d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "391f1316-be71-57e8-a640-332bbe23ca2a",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "1d631353-7719-5c60-a8ad-9bc4fbca0765",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "5193e79b-bdad-5490-b2fd-6aa773715b98",
+            "itemCode": "3.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "06831a40-501b-57d5-8648-f9d8bb4864cc",
+                  "value": false
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "5e6d04e9-c634-50b5-8687-5f3cb97a2b56"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "c26122d9-3d0f-52b1-8328-ebe628f7266b"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "f886345c-9db5-5036-9c06-c3ca331f8b2d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "391f1316-be71-57e8-a640-332bbe23ca2a",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "1d631353-7719-5c60-a8ad-9bc4fbca0765",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "aa8fd54a-d4a1-55f1-81ef-db5f1f9da3c6",
+            "itemCode": "3.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "ae9692b5-405f-587e-b2a2-089e6ad6762f",
+            "itemCode": "3.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Cold room temperature",
+      "description": "A reading for a cold room above freezing point. Adapt the expected range to the goods that you store.",
+      "labels": {
+        "sectionReading": "Reading",
+        "displayWorks": "Does the display show a temperature?",
+        "display": "Temperature on the display",
+        "measured": "Temperature on your own thermometer",
+        "measuredHelp": "Place it between the goods, not in front of the fan, and wait until the value is steady.",
+        "sectionRoom": "Room",
+        "passed": "In order",
+        "failed": "Not in order",
+        "doorSeal": "Door closes tightly",
+        "ice": "Cooler free of ice",
+        "airWay": "Goods do not block the air",
+        "action": "What did you do about the temperature?",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Soğuk oda sıcaklığı",
+      "description": "Sıfırın üzerindeki bir soğuk oda için ölçüm. Beklenen aralığı sakladığınız ürünlere göre uyarlayın.",
+      "labels": {
+        "sectionReading": "Ölçüm",
+        "displayWorks": "Gösterge bir sıcaklık gösteriyor mu?",
+        "display": "Göstergedeki sıcaklık",
+        "measured": "Kendi termometrenizdeki sıcaklık",
+        "measuredHelp": "Fanın önüne değil, ürünlerin arasına koyun ve değer sabitlenene kadar bekleyin.",
+        "sectionRoom": "Oda",
+        "passed": "Uygun",
+        "failed": "Uygun değil",
+        "doorSeal": "Kapı sıkı kapanıyor",
+        "ice": "Soğutucuda buz yok",
+        "airWay": "Ürünler hava akışını kapatmıyor",
+        "action": "Sıcaklık için ne yaptınız?",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Temperatur im Kühlraum",
+      "description": "Eine Messung für einen Kühlraum über dem Gefrierpunkt. Passen Sie den erwarteten Bereich an Ihre Ware an.",
+      "labels": {
+        "sectionReading": "Messung",
+        "displayWorks": "Zeigt die Anzeige eine Temperatur?",
+        "display": "Temperatur auf der Anzeige",
+        "measured": "Temperatur auf dem eigenen Thermometer",
+        "measuredHelp": "Legen Sie es zwischen die Ware, nicht vor den Ventilator, und warten Sie, bis der Wert ruhig ist.",
+        "sectionRoom": "Raum",
+        "passed": "In Ordnung",
+        "failed": "Nicht in Ordnung",
+        "doorSeal": "Tür schließt dicht",
+        "ice": "Verdampfer eisfrei",
+        "airWay": "Ware blockiert die Luft nicht",
+        "action": "Was haben Sie wegen der Temperatur getan?",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Température de la chambre froide",
+      "description": "Un relevé pour une chambre froide positive. Adaptez la plage attendue à vos marchandises.",
+      "labels": {
+        "sectionReading": "Relevé",
+        "displayWorks": "L’afficheur indique-t-il une température ?",
+        "display": "Température affichée",
+        "measured": "Température sur votre thermomètre",
+        "measuredHelp": "Placez-le entre les marchandises, pas devant le ventilateur, et attendez que la valeur se stabilise.",
+        "sectionRoom": "Local",
+        "passed": "Conforme",
+        "failed": "Non conforme",
+        "doorSeal": "La porte ferme hermétiquement",
+        "ice": "Évaporateur sans givre",
+        "airWay": "Les marchandises ne bloquent pas l’air",
+        "action": "Qu’avez-vous fait pour la température ?",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Temperatura de la cámara frigorífica",
+      "description": "Una lectura para una cámara por encima de cero grados. Adapte el intervalo esperado a su mercancía.",
+      "labels": {
+        "sectionReading": "Lectura",
+        "displayWorks": "¿Muestra el indicador una temperatura?",
+        "display": "Temperatura en el indicador",
+        "measured": "Temperatura en su propio termómetro",
+        "measuredHelp": "Colóquelo entre la mercancía, no delante del ventilador, y espere a que el valor se estabilice.",
+        "sectionRoom": "Cámara",
+        "passed": "Correcto",
+        "failed": "Incorrecto",
+        "doorSeal": "La puerta cierra bien",
+        "ice": "Evaporador sin hielo",
+        "airWay": "La mercancía no bloquea el aire",
+        "action": "¿Qué ha hecho respecto a la temperatura?",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}

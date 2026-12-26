@@ -24,6 +24,7 @@ using ProteoFM.Api.Trials;
 using ProteoFM.Api.WorkOrders;
 using ProteoFM.Modules;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
 
 const string ReadyTag = "ready";
 
@@ -140,6 +141,7 @@ organization.MapPolicies();
 organization.MapEscalations();
 organization.MapWorkOrderTemplates();
 organization.MapProcedures();
+organization.MapProcedureGallery();
 organization.MapWorkTypes();
 organization.MapRequests();
 organization.MapApprovals();
@@ -154,4 +156,6 @@ organization.MapImports();
 organization.MapSettings();
 organization.MapTrials();
 
+// A faulty ready form stops the start and not the first request.
+app.Services.GetRequiredService<ProcedureGallery>();
 await app.RunAsync();

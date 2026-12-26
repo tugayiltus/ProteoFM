@@ -7,10 +7,12 @@ import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
 import {
-  ACTIVE_PLAN, CONFLICT, DRAFT_PLAN, MOVED_PERIOD, onMaintenance, PLANS, PREVIEW, REVISION, SUSPENDED_PLAN, TERMS,
+  ACTIVE_PLAN, CONFLICT, DRAFT_PLAN, KEPT_PLAN, MOVED_PERIOD, onMaintenance, PLANS, PREVIEW, REVISION, STALE_PLAN, SUSPENDED_PLAN,
+  TERMS,
 } from '../../../test/maintenance';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
+import { OLD_ROUND, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
 import { chooseEntry, listOf, rowOf } from '../../../test/queries';
 import { TEAMS } from '../../../test/teams';
 import { WATER, WORK_TYPES } from '../../../test/workCatalog';
@@ -36,6 +38,9 @@ const plans = (more: Record<string, Handler | Reply> = {}) => onMaintenance(new 
   [`GET ${ORG}/departments`]: () => ({ items: [], total: 0 }),
   [`GET ${ORG}/work-orders/assignees`]: () => ({ items: [CAN, ECE], total: 2 }),
 })).on(more);
+
+/** The answer of the server when a plan names a procedure that new work cannot get. */
+const GONE = () => problem(422, 'work_order.wrong_target', { errors: { procedureId: ['not_supported'] } });
 
 type App = Awaited<ReturnType<typeof openApp>>;
 const press = async ({ user }: App, name: string) => user.click(await screen.findByRole('button', { name }));
@@ -120,6 +125,106 @@ test('a new plan is saved as a draft with everything that was entered', async ()
     terms: { ...TERMS, priority: 'None', unit: 'Month', startsOn: '2027-01-31', months: [], warningDays: 0 },
   }]);
   expect(await screen.findByText('This plan is a draft. It makes no work before it is published.')).toBeInTheDocument();
+});
+
+test('a new plan gets a published procedure that is in use', async () => {
+  const server = plans({ ...procedureServer().routes, [CREATE]: () => DRAFT_PLAN });
+  const app = await openApp(`/maintenance/plans/new?asset=${BOOSTER.id}`, server);
+  await fillIn(app);
+  await chooseEntry(app.user, screen.getByRole('combobox', { name: /^Procedure/ }), 'PMP-1 Pump round');
+  expect(Object.fromEntries(new URLSearchParams(server.asked(`GET ${PROCEDURES}`).at(-1)))).toMatchObject({ active: 'true', published: 'true' });
+  await press(app, 'Save as draft');
+  await waitFor(() => expect(app.address()).toBe(pageOf(DRAFT_PLAN)));
+  expect(server.sent(CREATE)).toMatchObject([{ terms: { procedureId: PUMP_ROUND.id } }]);
+});
+
+test('the page of a plan leads to its procedure, and the form takes another one', async () => {
+  const change = `PUT ${PLANS}/${STALE_PLAN.id}`;
+  const server = plans({ ...procedureServer().routes, [`GET ${PLANS}/${STALE_PLAN.id}`]: () => STALE_PLAN, [change]: () => STALE_PLAN });
+  const app = await openApp(pageOf(STALE_PLAN), server);
+  expect(await screen.findByRole('link', { name: 'OLD-1 Old round' })).toHaveAttribute('href', `/procedures/${OLD_ROUND.id}`);
+
+  await app.user.click(screen.getByRole('link', { name: 'Edit' }));
+  (await screen.findByRole('button', { name: /OLD-1 Old round/ })).focus();
+  await app.user.keyboard('{Delete}');
+  await chooseEntry(app.user, await screen.findByRole('combobox', { name: /^Procedure/ }), 'PMP-1 Pump round');
+  await press(app, 'Save as draft');
+  await waitFor(() => expect(app.address()).toBe(pageOf(STALE_PLAN)));
+  expect(server.sent(change)).toEqual([{
+    version: STALE_PLAN.version, reason: null, terms: { ...TERMS, title: 'Clean the pump', procedureId: PUMP_ROUND.id },
+  }]);
+});
+
+test('a procedure that was archived after the draft is told at its field, and the plan is saved without it', async () => {
+  const change = `PUT ${PLANS}/${STALE_PLAN.id}`;
+  const server = plans({
+    [`GET ${PLANS}/${STALE_PLAN.id}`]: () => STALE_PLAN,
+    [`GET ${PROCEDURES}`]: () => ({ items: [], total: 0 }),
+    [change]: (body) => ((body as { terms: typeof TERMS }).terms.procedureId ? GONE() : DRAFT_PLAN),
+  });
+  const app = await openApp(`${pageOf(STALE_PLAN)}/edit`, server);
+  const chosen = await screen.findByRole('button', { name: /OLD-1 Old round/ });
+  expect(chosen).not.toHaveAccessibleDescription(/cannot be used any more/);
+  await press(app, 'Save as draft');
+  await waitFor(() => expect(chosen).toHaveAccessibleDescription(/This procedure cannot be used any more/));
+  expect(app.address()).toBe(`${pageOf(STALE_PLAN)}/edit`);
+
+  chosen.focus();
+  await app.user.keyboard('{Delete}');
+  await waitFor(() => expect(screen.queryByRole('button', { name: /OLD-1 Old round/ })).not.toBeInTheDocument());
+  expect(screen.getByRole('combobox', { name: /^Procedure/ })).not.toHaveAccessibleDescription(/cannot be used any more/);
+  await press(app, 'Save as draft');
+  await waitFor(() => expect(app.address()).toBe(pageOf(STALE_PLAN)));
+  expect(server.sent(change)).toMatchObject([{ terms: { procedureId: OLD_ROUND.id } }, { terms: { procedureId: null } }]);
+});
+
+test('a published plan keeps its archived procedure, and its page and its form say so', async () => {
+  const change = `PUT ${PLANS}/${KEPT_PLAN.id}`;
+  const server = plans({
+    [`GET ${PLANS}/${KEPT_PLAN.id}`]: () => KEPT_PLAN,
+    [`GET ${PROCEDURES}/${OLD_ROUND.id}`]: () => OLD_ROUND,
+    [LOOK]: () => PREVIEW,
+    [change]: () => KEPT_PLAN,
+  });
+  const app = await openApp(pageOf(KEPT_PLAN), server);
+  const note = /^This procedure is archived. Work of this plan goes on with its last version/;
+  expect(await screen.findByText(note)).toBeInTheDocument();
+
+  await app.user.click(screen.getByRole('link', { name: 'Edit' }));
+  const chosen = await screen.findByRole('button', { name: /OLD-1 Old round/ });
+  expect(await screen.findByText(note)).toBeInTheDocument();
+  // The server refuses an archived procedure in a preview, because a preview names no plan.
+  await press(app, 'Show the preview');
+  await waitFor(() => expect(server.sent(LOOK)).toMatchObject([{ terms: { procedureId: null } }]));
+  await press(app, 'Save as draft');
+  await waitFor(() => expect(app.address()).toBe(pageOf(KEPT_PLAN)));
+  expect(chosen).not.toBeInTheDocument();
+  expect(server.sent(change)).toMatchObject([{ terms: { procedureId: OLD_ROUND.id } }]);
+});
+
+test('a published plan whose procedure is in use has no note about the archive', async () => {
+  const { id, code, title } = PUMP_ROUND;
+  const current = { ...REVISION, terms: { ...TERMS, procedureId: id }, procedure: { id, code, title } };
+  const read = `GET ${PROCEDURES}/${id}`;
+  const server = plans({
+    ...procedureServer().routes, [`GET ${PLANS}/${ACTIVE_PLAN.id}`]: () => ({ ...ACTIVE_PLAN, current, revisions: [current] }),
+  });
+  const app = await openApp(pageOf(ACTIVE_PLAN), server);
+  expect(await screen.findByRole('link', { name: 'PMP-1 Pump round' })).toBeInTheDocument();
+  await waitFor(() => expect(server.asked(read)).not.toHaveLength(0));
+  // The form starts with the answer that the page has read.
+  await app.user.click(screen.getByRole('link', { name: 'Edit' }));
+  expect(await screen.findByRole('button', { name: /PMP-1 Pump round/ })).toBeInTheDocument();
+  expect(screen.queryByText(/^This procedure is archived/)).not.toBeInTheDocument();
+});
+
+test('a publication that an archived procedure stops names the procedure', async () => {
+  const server = plans({ [`GET ${PLANS}/${STALE_PLAN.id}`]: () => STALE_PLAN, [`POST ${PLANS}/${STALE_PLAN.id}/publish`]: GONE });
+  const app = await openApp(pageOf(STALE_PLAN), server);
+  await press(app, 'Publish');
+  expect(await screen.findByText(/^This procedure cannot be used any more/)).toBeInTheDocument();
+  // The sentence for a person, a team or a type would only repeat it.
+  expect(screen.queryByText(/^Something that this plan names/)).not.toBeInTheDocument();
 });
 
 test('a refused plan keeps its entries and marks the field', async () => {

@@ -1,12 +1,25 @@
 import { expect, test, type Page } from '@playwright/test';
+import { OTHER_SITE, SITE } from '../test/locations';
 import { NORTH } from '../test/people';
 import { DEVICE, NO_POWER, onCatalog, POS_DRAFT, POS_ITEM, POS_REQUEST, POS_ROUTE, POS_SERVICE } from '../test/requestCatalog';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 const CREATE = `POST /orgs/${NORTH.id}/requests`;
+const PLACES = `GET /orgs/${NORTH.id}/requests/locations`;
 const DRAFT = `/admin/request-catalog/${POS_ITEM.id}/draft`;
 const SAVE = `PUT ${POS_ROUTE}/draft`;
 const SMALLEST = { width: 320, height: 640 };
+
+/** The places as the picker asks for them: two at first, and only the main site for a typed text. */
+function offerTwoPlaces(api: ReturnType<typeof server>) {
+  const [other, main] = [OTHER_SITE, SITE].map(({ id, name }) => ({ id, facilityId: id, kind: 'Facility', path: [name] }));
+  return api.on({
+    [PLACES]: () => {
+      const items = api.asked(PLACES).at(-1)?.includes('search=') ? [main] : [other, main];
+      return { items, total: items.length };
+    },
+  });
+}
 
 async function press(page: Page, name: string | RegExp) {
   await page.getByRole('button', { name }).focus();
@@ -16,10 +29,12 @@ async function press(page: Page, name: string | RegExp) {
 test('a request is sent with the form of its service, with the keyboard only', async ({ page }) => {
   await page.setViewportSize(SMALLEST);
   const api = onCatalog(server()).on({ [CREATE]: () => Response.json(POS_REQUEST, { status: 201 }) });
+  offerTwoPlaces(api);
   await open(page, '/portal/requests/new', api);
   await page.getByRole('combobox', { name: /^Place/ }).focus();
   await page.keyboard.type('Main');
-  await expect(page.getByRole('option').first()).toBeVisible();
+  // The field first offers every place. It takes no key for a choice until the answer to the typed text is there.
+  await expect(page.getByRole('option')).toHaveText([new RegExp(SITE.name)]);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   const services = page.getByRole('list', { name: 'Services' });
@@ -47,7 +62,7 @@ test('a request is sent with the form of its service, with the keyboard only', a
   await press(page, 'Send the request');
   await expect(page).toHaveURL(new RegExp(`/portal/requests/${POS_REQUEST.id}$`));
   expect(api.sent(CREATE)).toHaveLength(1);
-  expect(api.sent(CREATE)).toMatchObject([{ answers: [{ fieldId: DEVICE.id, text: 'POS-17' }, { optionIds: [NO_POWER.id] }] }]);
+  expect(api.sent(CREATE)).toMatchObject([{ facilityId: SITE.id, answers: [{ fieldId: DEVICE.id, text: 'POS-17' }, { optionIds: [NO_POWER.id] }] }]);
 });
 
 test('a draft gets a field with the keyboard only', async ({ page }) => {

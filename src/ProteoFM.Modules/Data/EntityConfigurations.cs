@@ -975,7 +975,8 @@ internal sealed class ProcedureConfiguration : IEntityTypeConfiguration<Procedur
 {
     public void Configure(EntityTypeBuilder<Procedure> builder)
     {
-        builder.ToTable("procedures", Schemas.Organization);
+        builder.ToTable("procedures", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_procedures_gallery", "(gallery_code IS NULL) = (gallery_version IS NULL) AND gallery_version > 0"));
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Code).HasMaxLength(Lengths.Code);
         builder.Property(row => row.Title).HasMaxLength(Lengths.Name);
@@ -983,6 +984,7 @@ internal sealed class ProcedureConfiguration : IEntityTypeConfiguration<Procedur
         builder.Property(row => row.Sector).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.SubSector).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Draft).HasColumnType("jsonb");
+        builder.Property(row => row.GalleryCode).HasMaxLength(Lengths.Code);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Code }).IsUnique();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
@@ -1160,6 +1162,8 @@ internal sealed class MaintenancePlanRevisionConfiguration : IEntityTypeConfigur
         builder.HasOne<Team>().WithMany().HasForeignKey(row => new { row.TenantId, row.TeamId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Department>().WithMany().HasForeignKey(row => new { row.TenantId, row.DepartmentId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Procedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

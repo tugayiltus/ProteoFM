@@ -292,6 +292,7 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | Text that is typed while the draft loads again is kept | `requestCatalog.test.tsx` | Written |
 | A form asks for no more photos than a request takes | `RequestDefinitionTests.AFormAsksForNoMorePhotosThanARequestTakes` | Written |
 | A form that refers to a person, an asset or a file is not published | `RequestDefinitionTests.AFormThatRefersToAPersonAnAssetOrAFileIsNotPublished`, `requestCatalog.test.tsx` | Written |
+| Accepted limit: a published service can keep the id of a sample facility in its list of facilities after the sample data is removed. The id gives no access and names nothing; a service that had only this facility is offered nowhere until somebody changes its list | none | Accepted |
 | A photo that was never sent with a request goes after a day | `AnswerFileSweepTests.OnlyAPhotoThatWaitedForADayIsDeleted` | Written |
 | When a category becomes confidential or a team changes, others lose the work, and the last team stays while work waits | `SensitiveHandoverTests` | Written |
 | Work that is written while a category becomes confidential is refused | `SensitiveHandoverTests.WorkThatIsWrittenWhileTheCategoryClosesIsRefused`, `SensitiveHandoverTests.ACategoryThatClosesWaitsForTheWorkThatIsWritten` | Written |
@@ -323,6 +324,14 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | A technician reads the bound version through the own work and never the library | `ProcedureBindingTests.ATechnicianReadsTheVersionThroughOwnWorkAndNeverTheLibrary`, `ProcedureBindingTests.OnlyAPlannerBindsAndOnlyAnAdministratorWritesTemplates` | Written, not run yet |
 | Repeated work takes the newest version | `RecurrenceTests.RepeatedWorkTakesTheNewestVersionOfTheProcedureEvenWhenThatIsArchived` | Written, not run yet |
 | Isolation of the binding | `CrossingRequestTests.TheProcedureOfWorkOfAnotherOrganizationDoesNotExist`, `CrossingRequestTests.NoNewRecordNamesOneOfAnotherOrganization` | Written, not run yet |
+| The work of each period of a plan gets the newest published version and keeps it | `MaintenanceProcedureTests.TheWorkOfAPeriodTakesTheNewestVersionAndKeepsIt`, `MaintenanceProcedureTests.AnotherProcedureCountsOnlyAfterThePublicationAndThePublishedRevisionStays` | Written, not run yet |
+| A plan takes only a published procedure of its organization that is not archived, also when somebody archives it at the same time | `MaintenanceProcedureTests.OnlyAPublishedProcedureOfTheOrganizationThatIsNotArchivedCanBeChosen`, `MaintenanceProcedureTests.AProcedureThatWasArchivedAfterTheDraftStopsThePublicationUntilItIsTakenAway`, `MaintenanceProcedureTests.AChoiceWaitsForAnArchiveThatIsNotFinished` | Written, not run yet |
+| A published plan keeps its archived procedure through a change, and its work goes on with the last version. After it was replaced it does not come back | `MaintenanceProcedureTests.APublishedPlanGoesOnWithTheNewestVersionOfAnArchivedProcedure`, `MaintenanceProcedureTests.APublishedPlanKeepsItsProcedureThroughAChangeAfterItWasArchived`, `MaintenanceProcedureTests.AnArchivedProcedureCannotComeBackAfterItWasReplaced` | Written, not run yet |
+| A client that does not know the field cannot take the procedure of a plan away | `MaintenanceProcedureTests.TermsThatDoNotNameTheFieldAreRefused` | Written, not run yet |
+| A plan shows the code and the title of its procedure and nothing else of it | `MaintenanceProcedureTests.APlanNamesItsProcedureByCodeAndTitleAndShowsNothingElseOfIt` | Written, not run yet |
+| The database refuses a procedure of another organization in a plan, and present plans stay without one | `ProcedureIsolationTests.APlanNamesAProcedureOfItsOwnOrganizationAndOnlyTheServerWritesIt`, `UpgradeTests.APresentPlanStaysWithoutAProcedureAndTheWayBackKeepsIt` | Written, not run yet |
+| Pages: a plan gets a published procedure, its page leads to it, and an archived one is told and can be removed | `plans.test.tsx` | Written, not run yet |
+| Pages: an archived procedure of a draft is replaced with the keyboard only, also on a screen of 320 px | `maintenance.spec.ts` | Written, not run yet |
 
 ## D1, work by location
 
@@ -362,6 +371,30 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | The removal and the worker do not wait for each other in a circle | `SampleServiceLevelTests.TheRemovalTakesTheWorkBeforeItsPeriod` | Written |
 | Samples send nothing to anybody | `SampleSilenceTests`, `SampleTests.ASampleIsNotSentAndDoesNotRepeat` | Written |
 | Isolation and upgrade | `TrialIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheTrialMigrationLeavesNothingBehindAndRunsAgain` | Written |
+
+## M2, gallery of ready forms
+
+`Written` means that the tests are written and wait for their first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| A05-T: a ready form that changes in a later version of the application leaves the copy and its published version as they are | `ProcedureGalleryTests.ALaterVersionOfAReadyFormChangesNoCopy` | Written |
+| A15-T: two forms with the same title can be told apart | `ProcedureGalleryTests.TwoFormsWithTheSameTitleCanBeToldApart`, `ProcedureGalleryTests.FormsWithTheSameTitleDifferInCodeSubSectorAndDescription` | Written |
+| A15-T: a copy carries only the form, no file, signature or person | `ProcedureGalleryTests.ACopyCarriesOnlyTheForm` | Written |
+| Every ready form passes the check of the publishing in every language, with a code of its own and inside the limits | `ProcedureGalleryTests.EveryFormPassesTheCheckOfThePublishing`, `ProcedureGalleryTests.ThereAreFormsWithCodesOfTheirOwn`, `ProcedureGalleryTests.EveryLanguageHasTheSameFields`, `ProcedureGalleryTests.AFileNeedsExactlyTheTextsThatItUses` | Written |
+| An unsafe answer in a ready form has a consequence, and every form can be finished honestly when the machine does not run | `ReadyFormAnswerTests.AnUnsafeAnswerHasAConsequence`, `ReadyFormAnswerTests.AFaultAtStandstillEndsTheWayToTheChecksInMotion`, `ReadyFormAnswerTests.NobodyWorksOnAMachineThatIsNotSecured`, `ReadyFormAnswerTests.AFormCanBeFinishedHonestlyWhenTheMachineDoesNotRun` | Written |
+| Search, marks and suggestions | `ProcedureGalleryTests.TheListIsNarrowedByEveryMark`, `ProcedureGalleryTests.ATitleBringsSuggestions`, `ProcedureGalleryTests.TheSearchIgnoresCaseAndAccents`, `ProcedureGalleryTests.ATitleSuggestsTheBestMatchFirst` | Written |
+| A preview stores nothing | `ProcedureGalleryTests.APreviewFollowsTheRulesAndStoresNothing` | Written |
+| A copy is a draft that can be published and names its origin, and a repeated request makes one | `ProcedureGalleryTests.ACopyIsADraftOfTheOrganizationInTheChosenLanguage`, `ProcedureGalleryTests.ARepeatedRequestMakesOneCopy`, `ProcedureGalleryTests.OnlyADirectCopyNamesTheReadyForm` | Written |
+| Whoever reads the library reads the gallery, whoever writes it copies | `ProcedureGalleryTests.WhoeverReadsTheLibraryReadsTheGallery`, `ProcedureGalleryTests.OnlyWhoeverWritesTheLibraryCopies`, `ProcedureGalleryTests.TheRightIsCheckedBeforeTheFormAndTheAnswersOfAPreview`, `CrossingRequestTests.NobodyReachesTheGalleryThroughAnotherOrganization` | Written |
+| Search, marks, language and page stand in the address, and the way back shows the same list | `gallery.test.tsx`, `gallery.spec.ts` | Written |
+| The list tells two forms with the same title apart by code, sub sector and description | `gallery.test.tsx` | Written |
+| A form is shown with all its questions and its preview in the chosen language, and nothing is stored | `gallery.test.tsx`, `gallery.spec.ts` | Written |
+| A copy sends the version that was shown, keeps its key for a repeat and leads to the draft | `gallery.test.tsx`, `gallery.spec.ts` | Written |
+| A newer form is shown before a second try, and only whoever writes the library sees the button | `gallery.test.tsx` | Written |
+| The library leads to the ready forms, suggests them for a title and names the origin of a copy | `gallery.test.tsx` | Written |
+| The texts of a form carry its language for a screen reader, and those of the interface do not | `gallery.test.tsx` | Written |
+| A precaution that was not taken needs a reason, and nobody checks a pump in a pit without measured air | `ReadyFormAnswerTests.APrecautionThatWasNotTakenNeedsAReason`, `ReadyFormAnswerTests.NobodyChecksThePumpInAPitWithoutMeasuredAir`, `ReadyFormAnswerTests.ThePersonIsToldToCompareTheDate` | Written |
 
 ## Planned cards
 

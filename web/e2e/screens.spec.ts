@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { BOOSTER, SCRAPPED } from '../test/assets';
 import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
+import { HEATING_PUMP } from '../test/gallery';
 import { CODE } from '../test/invitations';
 import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
@@ -45,6 +46,7 @@ const PRIVATE = [
   '/admin/templates', '/admin/templates?state=inactive&page=2',
   '/procedures', '/procedures?state=Archived&page=2', `/procedures/${PUMP_ROUND.id}`, `/procedures/${PUMP_ROUND.id}/edit`,
   `/procedures/${PUMP_ROUND.id}/preview`, `/procedures/${PUMP_ROUND.id}/preview?version=1`, '/forms',
+  '/ready-forms', '/ready-forms?equipmentKind=pump&language=de', `/ready-forms/${HEATING_PUMP.code}?language=fr`,
   '/portal/requests', '/portal/requests/new', `/portal/requests/new?asset=${BOOSTER.id}`, `/portal/requests/new?location=${BUILDING.id}`, `/portal/requests/new?location=${ROOM.id}`,
   `/portal/requests/${LEAK.id}`,
   `/portal/requests/${REFUSED.id}`, '/operations/approvals', '/operations/approvals?age=3&page=2',

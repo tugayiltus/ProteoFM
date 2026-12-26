@@ -56,7 +56,7 @@ async function openDialog(user: UserEvent, name: string) {
 const expectClosed = () => waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
 test('whoever sees the work reads the bound version with all its questions, and nothing more', async () => {
-  const api = server(BOUND, { 'GET /me': READER });
+  const api = server({ ...BOUND, canBindProcedure: false }, { 'GET /me': READER });
   const { user } = await openApp(PAGE, api);
   expect(await screen.findByText('First pump round')).toBeInTheDocument();
   expect(api.asked(`GET ${ONE}/procedure`)).toEqual([]);
@@ -246,8 +246,15 @@ test('a comparison that failed is read again, and the focus stays in the dialog'
   const dialog = await openDialog(user, 'Apply a template');
   await chooseEntry(user, dialog.getByRole('combobox', { name: /^Template/ }), 'Pump template');
   const again = await dialog.findByRole('button', { name: 'Compare again' });
-  api.on({ [COMPARE]: { ...DIFFERENCE, current: { ...DIFFERENCE.current, description: 'First line\nSecond line' } } });
+  let letGo = () => {};
+  const gate = new Promise<void>((resolve) => { letGo = resolve; });
+  api.on({ [COMPARE]: async () => {
+    await gate;
+    return { ...DIFFERENCE, current: { ...DIFFERENCE.current, description: 'First line\nSecond line' } };
+  } });
   await user.click(again);
+  await waitFor(() => expect(again).not.toBeInTheDocument());
+  letGo();
   const text = await dialog.findByText(/First line/);
   // A line break of the description stays visible.
   expect(text).toHaveStyle({ whiteSpace: 'pre-wrap' });

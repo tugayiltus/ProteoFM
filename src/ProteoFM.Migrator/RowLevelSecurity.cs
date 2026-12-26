@@ -454,6 +454,15 @@ internal static class RowLevelSecurity
         REVOKE SELECT (tenant_id, id, procedure_id, number) ON org.procedure_versions FROM proteofm_worker;
         """;
 
+    /// <summary>
+    /// The right to name a procedure in the draft of a plan. The policy of the revisions keeps the published ones, and the
+    /// right goes with its column.
+    /// </summary>
+    public const string MaintenanceProcedures =
+        """
+        GRANT UPDATE (procedure_id) ON org.maintenance_plan_revisions TO proteofm_api;
+        """;
+
     /// <summary>Rights and policy of the worked time, and rights on the reason of a pause.</summary>
     public const string TimeEntries =
         """

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { problem } from '../test/fakeApi';
 import { NORTH } from '../test/people';
-import { LEAKS, PUMP_ROUND } from '../test/procedures';
+import { LEAKS, offerTwoProcedures, PUMP_ROUND } from '../test/procedures';
 import { FILTER_CHANGE, WINDOWS } from '../test/templates';
 import { PUMP_CHECK } from '../test/workOrders';
 import { BOUND, DIFFERENCE, PUMP_TEMPLATE, READING } from '../test/workProcedure';
@@ -18,6 +18,7 @@ test.beforeEach(({ page }) => page.setViewportSize(NARROW));
 
 test('on a narrow screen the bound version is read and changed with the keyboard only', async ({ page }) => {
   const api = server().on({ [`GET ${ONE}`]: BOUND, [`GET ${ONE}/procedure`]: READING, [`PUT ${ONE}/procedure`]: SAVED });
+  offerTwoProcedures(api);
   await open(page, PAGE, api);
   await page.getByRole('button', { name: 'Questions of this version' }).focus();
   await page.keyboard.press('Enter');
@@ -30,7 +31,8 @@ test('on a narrow screen the bound version is read and changed with the keyboard
   const dialog = page.getByRole('dialog', { name: 'Change procedure' });
   await dialog.getByRole('combobox', { name: /^Procedure/ }).focus();
   await page.keyboard.type('PMP');
-  await expect(page.getByRole('option', { name: 'PMP-1 Pump round' })).toBeVisible();
+  // The field first offers every procedure. It takes no key for a choice until the answer to the typed text is there.
+  await expect(page.getByRole('option')).toHaveText([/PMP-1 Pump round/]);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(dialog.getByRole('combobox', { name: /^Version/ })).toContainText('Version 2 (newest)');
@@ -90,7 +92,7 @@ test('on a narrow screen a template gets a follow-up, and a circle keeps every e
   const dialog = page.getByRole('dialog', { name: 'Edit Pump template' });
   await dialog.getByRole('button', { name: 'Add follow-up' }).click();
   const second = dialog.getByRole('group', { name: 'Follow-up 2' });
-  await second.getByRole('combobox', { name: /^Question/ }).click();
+  await second.getByRole('button', { name: /^Question/ }).click();
   await expect(page.getByRole('option', { name: 'Pressure' })).toBeVisible();
   // A question can open one template only.
   await expect(page.getByRole('option', { name: 'Does the pump leak?' })).toHaveCount(0);
@@ -101,7 +103,7 @@ test('on a narrow screen a template gets a follow-up, and a circle keeps every e
   await expectNoSidewaysScroll(page);
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(second.getByText(/^This template would lead back/).first()).toBeVisible();
-  await expect(second.getByRole('combobox', { name: /^Question/ })).toContainText('Pressure');
+  await expect(second.getByRole('button', { name: /^Question/ })).toContainText('Pressure');
   await expectAccessible(page);
   await expectNoSidewaysScroll(page);
   expect(api.sent(change)).toEqual([expect.objectContaining({

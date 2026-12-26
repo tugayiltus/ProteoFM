@@ -15,6 +15,7 @@ import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { oneOf, useOrgId, type Entry } from '../assets/assets';
 import { WorkTypePicker } from '../workCatalog/CatalogPickers';
 import { typeName } from '../workCatalog/workCatalog';
+import { Suggestions } from './Suggestions';
 import { editProcedureAddress, PROCEDURES_ADDRESS, SECTORS, type ProcedureItem } from './procedures';
 import { limited, LONGEST } from './textLimits';
 import { useNewProcedure, useProcedureChanges } from './useProcedureChanges';
@@ -88,6 +89,7 @@ export function ProcedureDialog({ procedure, onClose }: { procedure: ProcedureIt
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
           <TextInput {...limited(form.field('title'), LONGEST.title)} label={t('procedures.name')} />
+          {!start && <Suggestions title={form.values.title} />}
           <TextInput {...limited(form.field('code'), LONGEST.code)} label={t('locations.code')} description={t('procedures.codeHelp')} hasAutoCorrect={false} />
           <TextArea {...limited(form.field('description'), LONGEST.description)} label={t('requests.description')} maxLength={LONGEST.description} />
           <Selector

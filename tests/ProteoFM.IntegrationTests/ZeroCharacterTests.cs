@@ -31,7 +31,7 @@ public sealed class ZeroCharacterTests(DatabaseFixture database) : IAsyncLifetim
         [
             "approvals", "locations", "members", "invitations", "join-requests", "departments", "teams", "asset-categories",
             "assets", "assets/lookup", "assets/critical", "request-categories", "closure-codes", "work-order-templates",
-            "procedures", "work-types", "requests/locations", "work-orders",
+            "procedures", "procedure-gallery", "work-types", "requests/locations", "work-orders",
         ];
 
         foreach (var list in lists)

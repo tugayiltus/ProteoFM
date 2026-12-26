@@ -74,6 +74,8 @@ export const routePaths = [
   '/procedures/:id',
   '/procedures/:id/edit',
   '/procedures/:id/preview',
+  '/ready-forms',
+  '/ready-forms/:code',
   '/forms',
   '/admin/templates',
   '/admin/work-types',

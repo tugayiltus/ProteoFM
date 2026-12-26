@@ -256,6 +256,8 @@ public static class ModuleServices
             .AddScoped<ProcedureVersions>()
             .AddScoped<ProcedureBinding>()
             .AddScoped<ProcedureService>()
+            .AddSingleton(_ => ProcedureGallery.Load())
+            .AddScoped<GalleryService>()
             .AddScoped<AssetReader>()
             .AddScoped<AssetService>()
             .AddScoped<LabelService>()

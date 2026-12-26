@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Procedures;
 
 namespace ProteoFM.IntegrationTests.Support;
 
@@ -22,6 +23,9 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
 
     /// <summary>Further settings of this instance.</summary>
     public IReadOnlyDictionary<string, string?> Settings { get; init; } = new Dictionary<string, string?>();
+
+    /// <summary>The ready forms of another version of the application. Without it this instance has its own ones.</summary>
+    public ProcedureGallery? Gallery { get; init; }
 
     /// <summary>The address of the direct network peer of every request.</summary>
     public string PeerAddress { get; set; } = GatewayAddress;
@@ -67,6 +71,10 @@ public sealed class ApiHost(DatabaseFixture database, string keysPath, int signI
             services.AddSingleton<TimeProvider>(Clock).AddSingleton<IStartupFilter>(new PeerAddressFilter(this));
             services.AddHttpClient(ApprovedDestinations.HttpClientName)
                 .ConfigurePrimaryHttpMessageHandler(() => new IssuerNetwork(Issuers));
+            if (Gallery is not null)
+            {
+                services.AddSingleton(Gallery);
+            }
         });
     }
 

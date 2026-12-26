@@ -8625,6 +8625,246 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/procedure-gallery": {
+      "get": {
+        "tags": [
+          "GalleryEndpoints"
+        ],
+        "operationId": "ListReadyForms",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "suggestFor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sector",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/BusinessSector"
+            }
+          },
+          {
+            "name": "subSector",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "equipmentKind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workKind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfGalleryItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedure-gallery/{code}": {
+      "get": {
+        "tags": [
+          "GalleryEndpoints"
+        ],
+        "operationId": "GetReadyForm",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GalleryDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedure-gallery/{code}/preview": {
+      "post": {
+        "tags": [
+          "GalleryEndpoints"
+        ],
+        "operationId": "PreviewReadyForm",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedurePreview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureEvaluation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedure-gallery/{code}/copy": {
+      "post": {
+        "tags": [
+          "GalleryEndpoints"
+        ],
+        "operationId": "CopyReadyForm",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GalleryCopy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-types": {
       "get": {
         "tags": [
@@ -16237,6 +16477,110 @@
           }
         }
       },
+      "GalleryCopy": {
+        "required": [
+          "code",
+          "version",
+          "title",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "GalleryDetail": {
+        "required": [
+          "form",
+          "language",
+          "definition"
+        ],
+        "type": "object",
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/GalleryItem"
+          },
+          "language": {
+            "type": "string"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/ProcedureDefinition"
+          }
+        }
+      },
+      "GalleryItem": {
+        "required": [
+          "code",
+          "version",
+          "sector",
+          "subSector",
+          "equipmentKind",
+          "workKind",
+          "title",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sector": {
+            "$ref": "#/components/schemas/BusinessSector"
+          },
+          "subSector": {
+            "$ref": "#/components/schemas/GalleryMark"
+          },
+          "equipmentKind": {
+            "$ref": "#/components/schemas/GalleryMark"
+          },
+          "workKind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "GalleryMark": {
+        "required": [
+          "key",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "Grant": {
         "required": [
           "role",
@@ -17885,6 +18229,7 @@
           "category",
           "workType",
           "maintainer",
+          "procedure",
           "reason",
           "publishedAt",
           "createdBy",
@@ -17907,6 +18252,16 @@
           },
           "maintainer": {
             "$ref": "#/components/schemas/MaintenanceMaintainer"
+          },
+          "procedure": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureReference"
+              }
+            ]
           },
           "reason": {
             "type": [
@@ -17962,7 +18317,8 @@
           "timeZone",
           "months",
           "skippedDays",
-          "warningDays"
+          "warningDays",
+          "procedureId"
         ],
         "type": "object",
         "properties": {
@@ -18050,6 +18406,13 @@
           "warningDays": {
             "type": "integer",
             "format": "int32"
+          },
+          "procedureId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -19606,6 +19969,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FileItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfGalleryItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GalleryItem"
             }
           },
           "total": {
@@ -23232,6 +23614,7 @@
           "workType",
           "isActive",
           "publishedNumber",
+          "origin",
           "version"
         ],
         "type": "object",
@@ -23295,6 +23678,32 @@
             ],
             "format": "int32"
           },
+          "origin": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureOrigin"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ProcedureOrigin": {
+        "required": [
+          "code",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
           "version": {
             "type": "integer",
             "format": "int32"
@@ -23319,6 +23728,26 @@
             "items": {
               "$ref": "#/components/schemas/ProcedureAnswer"
             }
+          }
+        }
+      },
+      "ProcedureReference": {
+        "required": [
+          "id",
+          "code",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
           }
         }
       },
@@ -27123,6 +27552,9 @@
     },
     {
       "name": "ProcedureEndpoints"
+    },
+    {
+      "name": "GalleryEndpoints"
     },
     {
       "name": "WorkTypeEndpoints"

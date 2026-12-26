@@ -239,6 +239,50 @@ public sealed class ProcedureService(
         }, ItemOfAsync, cancellationToken);
     }
 
+    /// <summary>
+    /// Starts a new procedure from a ready form. It notes where it came from, and nothing else ties it to the ready form: a
+    /// later version of that form changes nothing here.
+    /// </summary>
+    public Task<ProcedureItem> CopyReadyFormAsync(
+        ActiveSession active, ReadyForm form, GalleryCopy copy, WriteKey? key, string collection,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(form);
+        ArgumentNullException.ThrowIfNull(copy);
+        var language = active.LanguageFor(copy.Language);
+        var item = ProcedureGallery.Describe(form, language);
+        var title = Clean(copy.Title) ?? item.Title;
+        Check(copy.Code, title, description: null, sector: null, subSector: null);
+        return WriteAsync(active, key, collection, CodeTaken, async token =>
+        {
+            if (copy.Version != form.Version)
+            {
+                throw new RejectedException(RejectionKind.Conflict, VersionConflict);
+            }
+
+            var row = new Procedure
+            {
+                Id = Guid.CreateVersion7(),
+                TenantId = active.TenantId,
+                Code = copy.Code.Trim(),
+                Title = title,
+                Description = item.Description,
+                Sector = item.Sector,
+                SubSector = item.SubSector.Name,
+                WorkTypeId = await context.WorkTypes.Where(type => type.Key == item.WorkKind && type.IsActive)
+                    .Select(type => (Guid?)type.Id).SingleOrDefaultAsync(token),
+                Draft = ProcedureJson.Write(form.Texts[language].Procedure),
+                GalleryCode = form.Code,
+                GalleryVersion = form.Version,
+                CreatedAt = clock.GetUtcNow(),
+            };
+            context.Add(row);
+            events.Audit("procedure.copied", Subject, row.Id, active.UserId);
+            return row;
+        }, ItemOfAsync, cancellationToken);
+    }
+
     /// <summary>Archives a procedure or brings it back. Its versions stay readable either way.</summary>
     public Task<ProcedureItem> SetActiveAsync(
         ActiveSession active, Guid id, bool isActive, int version, WriteKey? key, string collection,
@@ -353,7 +397,7 @@ public sealed class ProcedureService(
         ],
     };
 
-    private static ImmutableArray<ProcedureAnswer> AnswersOf(ProcedurePreview preview)
+    internal static ImmutableArray<ProcedureAnswer> AnswersOf(ProcedurePreview preview)
     {
         ArgumentNullException.ThrowIfNull(preview);
         return preview.Answers.HasGap() ? throw FieldChecks.NotSupported("answers") : preview.Answers;
@@ -437,6 +481,7 @@ public sealed class ProcedureService(
             .Select(type => new WorkTypeItem(type.Id, type.Key, type.Name, type.IsActive, type.Version)).SingleOrDefault(),
         row.IsActive,
         context.PublishedProcedures.Where(one => one.ProcedureId == row.Id).Max(one => (int?)one.Number),
+        row.GalleryCode == null ? null : new ProcedureOrigin(row.GalleryCode, row.GalleryVersion!.Value),
         row.Version));
 
     private Task<ProcedureItem> ItemOfAsync(Procedure row, CancellationToken cancellationToken) =>

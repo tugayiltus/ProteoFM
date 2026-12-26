@@ -2309,6 +2309,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("priority");
 
+                    b.Property<Guid?>("ProcedureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_id");
+
                     b.Property<DateTimeOffset?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at");
@@ -2384,6 +2388,9 @@ namespace ProteoFM.Migrator.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_maintenance_plan_revisions_tenant_id_plan_id")
                         .HasFilter("published_at IS NULL");
+
+                    b.HasIndex("TenantId", "ProcedureId")
+                        .HasDatabaseName("ix_maintenance_plan_revisions_tenant_id_procedure_id");
 
                     b.HasIndex("TenantId", "TeamId")
                         .HasDatabaseName("ix_maintenance_plan_revisions_tenant_id_team_id");
@@ -3213,6 +3220,15 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("draft");
 
+                    b.Property<string>("GalleryCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("gallery_code");
+
+                    b.Property<int?>("GalleryVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("gallery_version");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
@@ -3262,7 +3278,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "WorkTypeId")
                         .HasDatabaseName("ix_procedures_tenant_id_work_type_id");
 
-                    b.ToTable("procedures", "org");
+                    b.ToTable("procedures", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_procedures_gallery", "(gallery_code IS NULL) = (gallery_version IS NULL) AND gallery_version > 0");
+                        });
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Procedures.ProcedureFile", b =>
@@ -5450,6 +5469,13 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_maintenance_plan_revisions_maintenance_plans_tenant_id_plan");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.Procedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_maintenance_plan_revisions_procedures_tenant_id_procedure_id");
 
                     b.HasOne("ProteoFM.Modules.Organizations.Team", null)
                         .WithMany()

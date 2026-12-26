@@ -32,6 +32,12 @@ public sealed class Procedure : ITenantOwned
     /// <summary>The form of <see cref="ProcedureJson"/>. It can have faults, which stand in the way of publishing only.</summary>
     public required string Draft { get; set; }
 
+    /// <summary>The ready form that it was copied from. Empty for every other procedure, and never changed.</summary>
+    public string? GalleryCode { get; init; }
+
+    /// <summary>The version of the ready form at the moment of the copy.</summary>
+    public int? GalleryVersion { get; init; }
+
     /// <summary>An archived procedure stays as it is until somebody brings it back.</summary>
     public bool IsActive { get; set; } = true;
 
