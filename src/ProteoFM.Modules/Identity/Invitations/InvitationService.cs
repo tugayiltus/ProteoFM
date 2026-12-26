@@ -232,7 +232,7 @@ public sealed class InvitationService(
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             var pattern = SearchPattern.Containing(filter.Search);
-            rows = rows.Where(row => EF.Functions.ILike(row.Email, pattern, SearchPattern.Escape));
+            rows = rows.Where(row => EF.Functions.ILike(row.Email.Replace("ı", "i"), pattern, SearchPattern.Escape));
         }
 
         var now = clock.GetUtcNow();

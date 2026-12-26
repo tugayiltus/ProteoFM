@@ -45,8 +45,8 @@ public sealed class DepartmentService(
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var pattern = SearchPattern.Containing(search);
-                rows = rows.Where(row => EF.Functions.ILike(row.Name, pattern, SearchPattern.Escape)
-                    || EF.Functions.ILike(row.Code, pattern, SearchPattern.Escape));
+                rows = rows.Where(row => EF.Functions.ILike(row.Name.Replace("ı", "i"), pattern, SearchPattern.Escape)
+                    || EF.Functions.ILike(row.Code.Replace("ı", "i"), pattern, SearchPattern.Escape));
             }
 
             // The tree stands in memory anyway, so the pages can follow it from the top down.
