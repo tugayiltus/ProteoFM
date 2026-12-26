@@ -268,7 +268,7 @@ public static class ModuleServices
         services.AddOptions<ScannerOptions>().BindConfiguration(ScannerOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         return services.AddSingleton<IFileScanner, ClamAvScanner>().AddSingleton<ScannerProof>().AddSingleton<FileScanSweep>()
-            .AddSingleton<FileCleanup>().AddSingleton<FileStatusReader>();
+            .AddSingleton<FileCleanup>().AddSingleton<AnswerFileSweep>().AddSingleton<FileStatusReader>();
     }
 
     /// <summary>Registers event delivery. Only the worker process calls this.</summary>

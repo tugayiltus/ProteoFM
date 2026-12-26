@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -56,17 +57,58 @@ public sealed class RequestAnswerFileTests(DatabaseFixture database, StorageFixt
     }
 
     [Fact]
-    public async Task APersonKeepsOnlyAFewUnusedPhotos()
+    public async Task TheOldestUnusedPhotoGivesWay()
     {
-        for (var number = 0; number < MostUnused; number++)
+        var sent = new List<Guid>();
+        for (var number = 0; number <= MostUnused; number++)
         {
-            Assert.Equal(HttpStatusCode.Created, (await UploadAsync(Requester.Client)).Status);
+            var file = await UploadAsync(Requester.Client);
+            Assert.Equal(HttpStatusCode.Created, file.Status);
+            sent.Add(file.Id);
         }
 
-        Assert.Equal(
-            (HttpStatusCode.Conflict, "request.too_many_photos"), (await UploadAsync(Requester.Client)).Refusal);
-        Assert.Equal(1L, await Organization.ExecuteAsync(
-            "SELECT count(*) / 10 FROM org.files WHERE tenant_id = $1 AND purpose = 'Answer'", Organization.Id));
+        Assert.Equal(10L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.files WHERE tenant_id = $1 AND purpose = 'Answer'", Organization.Id));
+        Assert.Equal((0L, 1L), (await CountAsync(sent[0]), await RemovalsAsync(sent[0])));
+        Assert.Equal((1L, 0L), (await CountAsync(sent[1]), await RemovalsAsync(sent[1])));
+        Assert.Equal(1L, await CountAsync(sent[^1]));
+    }
+
+    [Fact]
+    public async Task APhotoThatARequestTakesAtThisMomentStays()
+    {
+        var file = (await UploadAsync(Requester.Client)).Id;
+        var request = (await SendAsync(Requester.Client, (await UploadAsync(Requester.Client)).Id)).Id;
+        await using var held = await HeldOrganization.HoldRecordAsync(
+            Database, Organization, "UPDATE org.files SET purpose = 'Request', work_order_id = $2 WHERE id = $1", file, request);
+
+        var deleting = Requester.Client.DeleteAsync($"files/{file}");
+        await held.CommitWhenBlockedAsync();
+
+        Assert.Equal(NotFound, (await deleting).Refusal);
+        Assert.Equal((1L, 0L), (await CountAsync(file), await RemovalsAsync(file)));
+        Assert.Equal(0L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM platform.audit_events WHERE action = 'request.answer_file_deleted' AND subject_id = $1", file));
+    }
+
+    [Fact]
+    public async Task AnUploadTakesItsKeyBeforeTheLockOfThePerson()
+    {
+        await using var blocker = await DatabaseFixture.OpenAsync(Database.SuperuserConnection);
+        await using var transaction = await blocker.BeginTransactionAsync(Token);
+        await using var hold = new NpgsqlCommand(
+            "SELECT pg_advisory_xact_lock(hashtextextended('answer-files:' || $1 || ':' || u.id, 0)) "
+            + "FROM identity.users u WHERE u.email = $2", blocker);
+        hold.Parameters.AddWithValue(Organization.Id.ToString());
+        hold.Parameters.AddWithValue(Requester.Email);
+        await hold.ExecuteNonQueryAsync(Token);
+
+        var uploading = UploadAsync(Requester.Client, "one-photo");
+        Assert.Equal(1L, await LocksOfWaitingAsync(blocker));
+        await transaction.CommitAsync(Token);
+
+        Assert.Equal(HttpStatusCode.Created, (await uploading).Status);
+        Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), (await UploadAsync(Requester.Client, "one-photo")).Refusal);
     }
 
     [Fact]
@@ -104,9 +146,41 @@ public sealed class RequestAnswerFileTests(DatabaseFixture database, StorageFixt
         largestBytes = 5_000_000,
     });
 
-    private static Task<Answer> UploadAsync(OrganizationClient person) => person.PostAsync(
+    private static Task<Answer> UploadAsync(OrganizationClient person, string? key = null) => person.PostAsync(
         "request-catalog/files?name=photo",
-        new ByteArrayContent(TestImages.Photo()) { Headers = { ContentType = new MediaTypeHeaderValue("image/jpeg") } });
+        new ByteArrayContent(TestImages.Photo()) { Headers = { ContentType = new MediaTypeHeaderValue("image/jpeg") } }, key);
+
+    /// <summary>Waits until a request needs the lock of this connection.</summary>
+    /// <returns>The advisory locks that the request already has.</returns>
+    private static async Task<long> LocksOfWaitingAsync(NpgsqlConnection blocker)
+    {
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT count(own.pid) FROM pg_locks waiting
+            LEFT JOIN pg_locks own ON own.pid = waiting.pid AND own.locktype = 'advisory' AND own.granted
+            WHERE waiting.locktype = 'advisory' AND NOT waiting.granted
+                AND pg_backend_pid() = ANY(pg_blocking_pids(waiting.pid))
+            GROUP BY waiting.pid
+            """, blocker);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        limit.CancelAfter(TimeSpan.FromSeconds(20));
+        while (true)
+        {
+            if (await command.ExecuteScalarAsync(limit.Token) is long count)
+            {
+                return count;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(50), limit.Token);
+        }
+    }
+
+    private Task<object?> CountAsync(Guid file) =>
+        Organization.ExecuteAsync("SELECT count(*) FROM org.files WHERE id = $1", file);
+
+    /// <summary>How often the worker is told to delete the content.</summary>
+    private Task<object?> RemovalsAsync(Guid file) => Organization.ExecuteAsync(
+        "SELECT count(*) FROM platform.outbox WHERE type = 'file.deleted' AND deduplication_key = $1", $"{file}");
 
     private Task<Answer> SendAsync(OrganizationClient person, Guid file, Guid? form = null, Guid? category = null) =>
         AskAsync(person, form ?? version, [new { fieldId = photo, fileId = file }], category);
