@@ -7,7 +7,7 @@ import { PhotoMarks } from '../features/evidence/PhotoMarks';
 import { SignatureField, type Signature } from '../features/evidence/SignatureField';
 import type { Mark } from '../features/evidence/marks';
 import { pictureWithMarks } from '../features/evidence/pictures';
-import { pictureOfSignature } from '../features/evidence/signaturePicture';
+import { pictureOfName, pictureOfSignature } from '../features/evidence/signaturePicture';
 import { Page } from '../shell/Page';
 import { saveFile } from '../shell/saveFile';
 
@@ -38,8 +38,13 @@ export default function EvidencePage() {
         )}
         <SignatureField declaration="I have checked every point of this list." onChange={setSignature} />
         <Text>{signature === null ? 'Not signed' : signature.kind === 'typed' ? `Signed by ${signature.name}` : 'Signed with a drawing'}</Text>
-        {signature?.kind === 'drawn' && (
-          <HStack><Button label="Save the signature" clickAction={() => save(pictureOfSignature(signature.strokes))} /></HStack>
+        {signature && (
+          <HStack>
+            <Button
+              label="Save the signature"
+              clickAction={() => save(signature.kind === 'drawn' ? pictureOfSignature(signature.strokes) : pictureOfName(signature.name))}
+            />
+          </HStack>
         )}
       </VStack>
     </Page>
