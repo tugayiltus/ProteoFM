@@ -81,6 +81,13 @@ public sealed class CategoryTreeService(
                 throw new RejectedException(RejectionKind.Conflict, "request_category.has_maintenance_plan");
             }
 
+            // Everybody who sees the asset reads the rules of its meters.
+            if (change.IsSensitive && !category.IsSensitive
+                && await context.MeterRules.AnyAsync(row => row.CategoryId == id, token))
+            {
+                throw new RejectedException(RejectionKind.Conflict, "meter.category_in_use");
+            }
+
             await RequireParentAsync(id, change.ParentId, token);
             var handlersChange = await SetTeamsAsync(category, change.TeamIds.ToHashSet(), token);
             handlersChange |= change.IsSensitive != category.IsSensitive;

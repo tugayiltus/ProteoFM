@@ -10,6 +10,7 @@ using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
@@ -91,6 +92,16 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<MaintenanceOccurrence> MaintenanceOccurrences => Set<MaintenanceOccurrence>();
 
     public DbSet<MaintenanceMove> MaintenanceMoves => Set<MaintenanceMove>();
+
+    public DbSet<Meter> Meters => Set<Meter>();
+
+    public DbSet<MeterReading> MeterReadings => Set<MeterReading>();
+
+    public DbSet<MeterRule> MeterRules => Set<MeterRule>();
+
+    public DbSet<MeterCrossing> MeterCrossings => Set<MeterCrossing>();
+
+    public DbSet<MeterReadingTask> MeterReadingTasks => Set<MeterReadingTask>();
 
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
 
@@ -258,6 +269,11 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<MaintenancePlanRevision>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MaintenanceOccurrence>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<MaintenanceMove>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Meter>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeterReading>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeterRule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeterCrossing>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MeterReadingTask>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TemplateFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
