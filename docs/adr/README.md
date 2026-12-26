@@ -39,3 +39,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0033](0033-encrypted-signed-backups-and-an-isolated-restore.md) | Encrypted, signed backups and an isolated restore | accepted | 2026-12-26 |
 | [0034](0034-phone-numbers-and-text-messages.md) | A phone number is confirmed by a code, and an invitation by phone still ends at an email address | accepted | 2026-12-26 |
 | [0036](0036-versioned-procedures-with-rules-of-their-own.md) | Versioned procedures with rules of their own | accepted | 2026-12-26 |
+| [0038](0038-work-keeps-the-procedure-version-it-was-bound-to.md) | Work keeps the procedure version it was bound to | accepted | 2026-12-26 |
