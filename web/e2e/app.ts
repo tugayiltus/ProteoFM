@@ -12,6 +12,7 @@ import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
+import { onMaintenance } from '../test/maintenance';
 import { MEMBERS } from '../test/members';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
@@ -167,7 +168,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return api;
+  return onMaintenance(api);
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

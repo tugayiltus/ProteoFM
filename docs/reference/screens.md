@@ -260,7 +260,9 @@ connection shows.
 
 ## `/assets/:id` One asset
 
-- **Sections:** technical data, service and warranty, parts, files, history. The open one stands in the address.
+- **Sections:** technical data, service and warranty, parts, maintenance, files, history. The open one stands in the address.
+- **Maintenance:** the last and the next maintenance, and the plans of the asset. People with `ManageWorkOrders` in the site
+  start a new plan here, and suspend and resume one.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
 - **Files:** JPEG, PNG, WebP and PDF up to 20 MB. Photos have a preview. A file is always downloaded, never opened as a
   page. A file that was refused stays chosen, so that it can be sent again. Deleting asks first.
@@ -268,7 +270,8 @@ connection shows.
   `ManageAssets` in the site.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
   an asset out of use cannot change.
-- **Tests:** `assets.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`, `screens.spec.ts`.
+- **Tests:** `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+  `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/locations/:id/label` Label of a location
 
@@ -633,6 +636,56 @@ connection shows.
 - **Filters:** period, site and person stand in the address. The filter for people shows only with `ViewMembers`.
 - **Rows:** the record as a link, what happened, who did it, and when in the time zone of the site.
 - **Tests:** `activity.test.tsx`, `reports.spec.ts`, `screens.spec.ts`.
+
+## `/maintenance/plans` Maintenance plans
+
+- **Shows:** title, asset, state, how often, who maintains and the next time, in the time zone of each plan. Search finds
+  the title and the asset. The filters are the site and the state. All stand in the address.
+- **Who:** `ManageWorkOrders`, each person for their sites.
+- **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
+
+## `/maintenance/plans/new` New maintenance plan, `/maintenance/plans/:id/edit` Change
+
+- **Fields:** asset, subject, description, work type, category, priority, estimated time, person, team or department,
+  first and last day, time at the site, length of the interval, months of the season, days that are left out, days before.
+- **Preview:** the coming periods with the site, the place, start, end and the time when the work is made. It saves nothing.
+  After a change the page says that the preview is old.
+- **Saving:** makes a draft. A published plan goes on unchanged until the draft is published. Other dates of a published plan
+  need a reason.
+- **Refused:** the entries stay, and the message stands beside its field.
+- **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
+
+## `/maintenance/plans/:id` One maintenance plan
+
+- **Shows:** the state, the terms, the waiting draft, the periods and all versions.
+- **Publish:** a plan that needs the same asset, person or team as another plan at the same time is not published. The page
+  lists the conflicts and offers another date, with a reason. A plan of a site that the person does not plan for has no name
+  in this list.
+- **Suspend, resume:** suspending needs a reason and leaves open work open. Resuming checks the conflicts again.
+- **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
+
+## `/maintenance/plans/:id/periods/:day` One period
+
+- **Shows:** the state, the first target and the present one, the work order, and each change of the date with person and
+  reason. The day in the address is the day by the plan, so it stays the same after a move.
+- **Move:** needs a reason. The first target stays in the record, and the later periods do not move. A missed period
+  can get a new date too. Work that is done or cancelled cannot move, and a suspended plan must go on first: the dialog says
+  so and links to the plan.
+- **Changed by somebody else:** the dialog starts from the present date. A move in the meantime is not overwritten.
+- **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
+
+## `/maintenance/calendar` Maintenance calendar
+
+- **Views:** week with a row for each asset, month, and list. All show the same periods, and the address keeps the view,
+  the day and the filters.
+- **States:** coming, late, suspended, missed, done, cancelled and moved are words, so nobody needs the color.
+- **Numbers:** the periods by category and state. Each number opens the list of what it counts, such as the late ones.
+- **Days:** in the list, a first day after the last one takes the last one along, and the reverse. Earlier, later and another
+  view start from the days that the list shows. A chosen category stays in the choice, also when the days have none of it.
+- **Move:** from the menu of a row in the list, or from the page of the period, also with the keyboard.
+- **Limits:** a board shows at most 500 periods and asks for a filter above that. The list covers at most 366 days.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `calendar.test.tsx`, `days.test.ts`, `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/field/my-jobs` My jobs
 

@@ -6,6 +6,7 @@ import { BOOSTER } from '../../test/assets';
 import { FakeApi, problem } from '../../test/fakeApi';
 import { LABEL_CODE } from '../../test/labels';
 import { ROOM } from '../../test/locations';
+import { ACTIVE_PLAN } from '../../test/maintenance';
 import { openApp } from '../../test/openApp';
 import { administrator, WHOLE_ORGANIZATION } from '../../test/people';
 import { LEAK } from '../../test/requests';
@@ -17,6 +18,8 @@ const PAGES = [
   '/admin/join-requests', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/request-categories', '/admin/closure-codes', '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/work-types', '/admin/templates', '/admin/organization',
   '/dashboard', '/reports/work-orders', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
   '/notifications', '/profile/notifications',
+  '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
+  `/maintenance/plans/${ACTIVE_PLAN.id}/periods/2027-01-18`, '/maintenance/calendar', '/maintenance/calendar?view=list',
 ];
 
 /** The person is signed in, and every other question gets the same answer. */

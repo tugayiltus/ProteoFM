@@ -23,6 +23,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { AssetMaintenance } from '../maintenance/AssetMaintenance';
 import { newRequestAddress } from '../requests/requests';
 import { newWorkOrderAddress } from '../workOrders/workOrders';
 import { AssetFiles } from './AssetFiles';
@@ -36,7 +37,7 @@ import { useWriteValue } from './useWriteValue';
 
 type Value = components['schemas']['AssetAttributeItem'];
 
-const TABS = ['technical', 'service', 'parts', 'files', 'history'] as const;
+const TABS = ['technical', 'service', 'parts', 'maintenance', 'files', 'history'] as const;
 
 function Values({ values }: { values: Value[] }) {
   const write = useWriteValue();
@@ -206,6 +207,9 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
         {tab === 'technical' && <Technical asset={asset} canManage={canManage} />}
         {tab === 'service' && <Service asset={asset} />}
         {tab === 'parts' && <Parts asset={asset} canManage={canManage} />}
+        {tab === 'maintenance' && (
+          <AssetMaintenance id={id} isActive={isActive} canPlan={isAllowedIn(account, 'ManageWorkOrders', asset.facilityId)} />
+        )}
         {tab === 'files' && <AssetFiles id={id} canManage={canManage} />}
         {tab === 'history' && <History id={id} />}
       </VStack>
