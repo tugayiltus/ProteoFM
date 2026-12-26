@@ -239,6 +239,7 @@
   "org.maintenance_plan_revisions.months": "The months of the season. Empty means the whole year.",
   "org.maintenance_plan_revisions.skipped_days": "Days on which there is no period.",
   "org.maintenance_plan_revisions.warning_days": "The work is made this many days before its target.",
+  "org.maintenance_plan_revisions.procedure_id": "The procedure, without a version. The work of each period gets the newest one.",
   "org.maintenance_plan_revisions.reason": "Why the plan was changed.",
   "org.maintenance_plan_revisions.published_by": "The work of this revision names this person. Set exactly together with the time.",
   "org.maintenance_occurrences": "One period of a plan that was made, moved or passed over. The coming ones have no row.",
