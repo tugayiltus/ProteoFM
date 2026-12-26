@@ -19,6 +19,7 @@ internal static class LocationEndpoints
         locations.MapGet("/tree", GetTreeAsync).WithName("GetLocationTree");
         locations.MapGet("/{id:guid}", GetAsync).WithName("GetLocation");
         locations.MapPut("/{id:guid}", UpdateAsync).WithName("UpdateLocation");
+        locations.MapPost("/{id:guid}/copy", CopyAsync).WithName("CopyLocation");
         locations.MapPost("/{id:guid}/deactivate", DeactivateAsync).WithName("DeactivateLocation");
         locations.MapPost("/{id:guid}/activate", ActivateAsync).WithName("ActivateLocation");
         locations.MapGet("/{id:guid}/deactivation-impact", GetImpactAsync).WithName("GetLocationDeactivationImpact");
@@ -68,6 +69,16 @@ internal static class LocationEndpoints
             http.GetSession(), request, WriteKeys.Read(http.Request, "CreateLocation", request), collection,
             cancellationToken);
         return TypedResults.Created($"{collection}/{created.Id}", created);
+    }
+
+    private static async Task<Created<LocationDetails>> CopyAsync(
+        Guid id, LocationCopy request, HttpContext http, LocationService locations, CancellationToken cancellationToken)
+    {
+        var collection = Collection(http);
+        var copy = await locations.CopyAsync(
+            http.GetSession(), id, request, WriteKeys.Read(http.Request, $"CopyLocation:{id}", request), collection,
+            cancellationToken);
+        return TypedResults.Created($"{collection}/{copy.Id}", copy);
     }
 
     private static async Task<Ok<LocationDetails>> UpdateAsync(
