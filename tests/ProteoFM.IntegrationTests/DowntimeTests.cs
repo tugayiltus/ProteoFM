@@ -130,8 +130,8 @@ public sealed class DowntimeTests(DatabaseFixture database) : DowntimeTestBase(d
     [Fact]
     public async Task TheMomentsHaveToHavePassedInTheirOrder()
     {
-        var future = (HttpStatusCode.UnprocessableEntity, "downtime.in_future");
-        var order = (HttpStatusCode.UnprocessableEntity, "downtime.end_before_start");
+        var future = (HttpStatusCode.BadRequest, "downtime.in_future");
+        var order = (HttpStatusCode.BadRequest, "downtime.end_before_start");
         var recorded = await RecordAsync(Stop(Now.AddHours(-2)));
 
         foreach (var (stop, refusal) in new[]
