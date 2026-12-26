@@ -215,14 +215,22 @@ echo "# Files"
 organization="$url/api/v1/orgs/$(database "select id from platform.tenants where slug = 'south'")"
 south() { call --cookie "$work/south" "$@"; }
 token="$(south --cookie-jar "$work/south" "$url/api/v1/antiforgery" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')"
-send() { south --header "X-CSRF-TOKEN: $token" "$@" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])'; }
+send() { # Prints the id of what was made, or ends with the answer of the API.
+  south --header "X-CSRF-TOKEN: $token" "$@" | python3 -c '
+import json, sys
+answer = sys.stdin.read()
+try:
+    print(json.loads(answer)["id"])
+except (ValueError, KeyError):
+    sys.exit(f"The API answered: {answer}")'
+}
 upload() { # <name>
   send --header "Content-Type: application/pdf" --data-binary "@$work/$1.pdf" "$organization/assets/$asset/files?name=$1.pdf"
 }
 opens() { south --output /dev/null --write-out '%{http_code}' "$organization/files/$1/content"; } # <file>
 held() { south "$organization/files/$1/content" | grep -ao '"code":"file[^"]*"'; } # <file>
-facility="$(database "select l.id from org.locations l join platform.tenants t on t.id = l.tenant_id
-  where t.slug = 'south' and l.kind = 'Facility' order by l.created_at limit 1")"
+facility="$(send --json '{"kind":"Facility","parentId":null,"code":"DOCK","name":"Dock","timeZone":"Europe/Istanbul"}' \
+  "$organization/locations")"
 category="$(send --json '{"code":"PUMP","name":"Pumps"}' "$organization/asset-categories")"
 asset="$(send --json "{\"facilityId\":\"$facility\",\"code\":\"P1\",\"name\":\"Pump\",\"categoryId\":\"$category\",\"criticality\":\"Low\"}" \
   "$organization/assets")"

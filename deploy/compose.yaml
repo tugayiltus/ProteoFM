@@ -140,7 +140,12 @@ services:
     networks: [updates]
     # The scanner fills the empty volume from the image first.
     depends_on: [scanner]
-    healthcheck: { disable: true }
+    # It ends when the updates end. Whether they are old is the worker's to say.
+    healthcheck:
+      test: ["CMD-SHELL", "ls /var/lib/clamav/daily.c[lv]d"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
 
   # Runs before the API and the worker, and for the commands of tools/server.sh migrator.
   migrate:
