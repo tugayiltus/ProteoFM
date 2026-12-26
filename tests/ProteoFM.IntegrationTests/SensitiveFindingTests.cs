@@ -138,8 +138,10 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
             ("categoryId", category), ("assignment", new { assigneeId = Technician.Member }));
         var id = await WriteAtWorkAsync(Admin, work, Title);
         await AssignFindingAsync(id, mate.Member);
-        Done(await CreateOrderAsync(Admin, id));
+        var made = OrderOf(Done(await CreateOrderAsync(Admin, id)))!.Value;
         await AssignFindingAsync(id, Technician.Member);
+        // Somebody has moved the corrective work out of the category, so the change does not take it from the mate.
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = NULL WHERE id = $1", made);
 
         await HideAsync(category, handler);
 
@@ -169,6 +171,44 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
         {
             Assert.Equal(HttpStatusCode.OK, (await handler.Client.GetAsync($"work-orders/{made}{part}")).Status);
             Assert.Equal(NotFound, (await Admin.GetAsync($"work-orders/{made}{part}")).Refusal);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WorkMadeEarlierIsHiddenWhenTheCategoryBecomesSensitive(bool isOutOfUse)
+    {
+        var category = await CategoryAsync();
+        var origin = await SaveWorkAsync(
+            ("categoryId", category), ("assignment", new { assigneeId = Technician.Member }));
+        await ActAsync(Technician.Client, origin, "start");
+        if (isOutOfUse)
+        {
+            await Organization.ExecuteAsync("UPDATE org.request_categories SET is_active = false WHERE id = $1", category);
+        }
+
+        var finding = await WriteAtWorkAsync(Admin, origin, Title);
+        await AssignFindingAsync(finding, Technician.Member);
+        var corrective = OrderOf(Done(await CreateOrderAsync(Admin, finding)))!.Value;
+        var opened = await OpenDependentAsync(
+            origin, new { teamId = (Guid?)null, assigneeId = Technician.Member }, "The lock of the safe is broken.");
+        Assert.True(opened.Status == HttpStatusCode.Created, $"dependent: {opened.Status} {opened.Body}");
+        var dependent = Assert.Single(opened.Body.GetProperty("dependents").EnumerateArray()).GetProperty("details")
+            .GetProperty("workOrderId").GetGuid();
+        string[] all = [$"work-orders/{origin}", $"work-orders/{corrective}", $"work-orders/{dependent}", $"{Findings}/{finding}"];
+        foreach (var address in all)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await Planner.Client.GetAsync(address)).Status);
+        }
+
+        await HideAsync(category, handler);
+
+        foreach (var address in all)
+        {
+            Assert.Equal(NotFound, (await Planner.Client.GetAsync(address)).Refusal);
+            Assert.Equal(NotFound, (await Admin.GetAsync(address)).Refusal);
+            Assert.Equal(HttpStatusCode.OK, (await handler.Client.GetAsync(address)).Status);
         }
     }
 

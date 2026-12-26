@@ -274,6 +274,8 @@ public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFix
         await FinishAsync(work, "New lock.");
         await DeliverAsync();
         var address = $"{Documents}/{IdOf(Assert.Single(await OfWorkAsync(Admin, work, CanOpen)))}";
+        // The corrective work itself is moved out of the category. What its record says about the finding is not.
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = NULL WHERE id = $1", work);
 
         await HideAsync(category, handler);
 

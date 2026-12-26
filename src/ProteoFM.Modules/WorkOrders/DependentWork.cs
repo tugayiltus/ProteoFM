@@ -133,13 +133,13 @@ public sealed class DependentWork(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
-            var categoryId = await context.SensitiveCategoryOfAsync(main, token);
-            await assignments.RequireAsync(assignment, main.FacilityId, categoryId, token);
+            await context.ShareCategoryAsync(main.CategoryId, token);
+            await assignments.RequireAsync(assignment, main.FacilityId, main.CategoryId, token);
             var made = await works.MakeAsync(
                 new WorkTemplate(
-                    main.TenantId, main.AssetId, categoryId, request.WorkTypeId, request.Priority, request.Title.Trim(),
+                    main.TenantId, main.AssetId, main.CategoryId, request.WorkTypeId, request.Priority, request.Title.Trim(),
                     request.Diagnosis.Trim(), EstimateMinutes: null, request.DueAt?.ToUniversalTime(), assignment.AssigneeId,
-                    assignment.TeamId, assignment.DepartmentId, RecursFromId: null, active.UserId),
+                    assignment.TeamId, assignment.DepartmentId, RecursFromId: null, active.UserId, KeepsCategory: true),
                 new WorkPlace(main.FacilityId, place), token);
             events.Audit("work_order.created", WorkOrder.Subject, made.Id, active.UserId, assignment);
             Link(main, made.Id, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);

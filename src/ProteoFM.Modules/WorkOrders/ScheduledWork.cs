@@ -13,11 +13,15 @@ internal sealed record WorkPlace(Guid FacilityId, Guid? LocationId);
 /// <param name="CreatedBy">Who set the rule or published the plan.</param>
 /// <param name="ProcedureVersionId">Any version of the procedure. The work gets the newest one.</param>
 /// <param name="ProcedureId">The procedure of a plan, which names no version. The work gets the newest one.</param>
+/// <param name="KeepsCategory">
+/// For work that is made from other work. Its text says something about that work, so it has the same category, also one out
+/// of use. When the category becomes sensitive later, both are hidden together.
+/// </param>
 internal sealed record WorkTemplate(
     Guid TenantId, Guid? AssetId, Guid? CategoryId, Guid WorkTypeId, WorkPriority Priority, string Title,
     string Description, int? EstimateMinutes, DateTimeOffset? DueAt, Guid? AssigneeId, Guid? TeamId, Guid? DepartmentId,
     Guid? RecursFromId, Guid CreatedBy, Guid? TemplateId = null, Guid? ProcedureVersionId = null,
-    Guid? ProcedureId = null);
+    Guid? ProcedureId = null, bool KeepsCategory = false);
 
 /// <summary>Makes the work whose time has come, for repeated work and for maintenance.</summary>
 public sealed class ScheduledWork(
@@ -59,7 +63,7 @@ public sealed class ScheduledWork(
             .Where(department => department.Id == template.DepartmentId && department.IsActive && !isSensitive)
             .Select(department => (Guid?)department.Id).SingleOrDefaultAsync(cancellationToken);
         var categoryId = await context.RequestCategories
-            .Where(category => category.Id == template.CategoryId && (category.IsActive || isSensitive))
+            .Where(category => category.Id == template.CategoryId && (category.IsActive || isSensitive || template.KeepsCategory))
             .Select(category => (Guid?)category.Id).SingleOrDefaultAsync(cancellationToken);
 
         // Work that is new asks the newest questions. The worker reads no other column of the versions.

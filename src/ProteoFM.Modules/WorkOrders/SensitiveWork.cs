@@ -32,10 +32,7 @@ internal static class SensitiveWork
         this ProteoDbContext context, Guid? categoryId, CancellationToken cancellationToken) =>
         context.RequestCategories.AnyAsync(row => row.Id == categoryId && row.IsSensitive, cancellationToken);
 
-    /// <summary>
-    /// The category that work made from this work needs. Its text says something about this work, so it stays with the
-    /// same teams. Null when the category is not sensitive.
-    /// </summary>
+    /// <summary>The category of the work when it is sensitive, and null when it is not.</summary>
     public static async Task<Guid?> SensitiveCategoryOfAsync(
         this ProteoDbContext context, WorkOrder work, CancellationToken cancellationToken) =>
         await context.IsSensitiveAsync(work.CategoryId, cancellationToken) ? work.CategoryId : null;
