@@ -73,6 +73,8 @@
     "maintenance_months_range": "Wählen Sie jeden Monat höchstens einmal.",
     "maintenance_skipped_days_range": "Geben Sie jeden Tag nur einmal ein und höchstens 100 Tage.",
     "maintenance_no_period": "Mit diesen Daten bleibt kein Termin übrig. Wählen Sie ein späteres Ende.",
+    "maintenance_moved_after_end": "Ein verschobener Termin liegt nach diesem Ende. Wählen Sie ein späteres Ende oder ein früheres Datum für den Termin.",
+    "maintenance_too_many_periods": "Das ist zu viel für eine Ansicht. Wählen Sie einen kürzeren Zeitraum oder einen Standort.",
     "maintenance_due_range": "Wählen Sie eine Zeit in den nächsten 366 Tagen und nicht nach dem Ende des Plans.",
     "maintenance_range": "Wählen Sie höchstens 366 Tage und keinen Tag, der mehr als fünf Jahre in der Zukunft liegt.",
     "calendar_no_hours": "Geben Sie für mindestens einen Tag Zeiten ein.",

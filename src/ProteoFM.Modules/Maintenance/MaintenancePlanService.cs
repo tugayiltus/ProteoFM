@@ -83,7 +83,7 @@ public sealed class MaintenancePlanService(
             var rows = await context.OpenOccurrences().AsNoTracking().Where(row => row.PlanId == id).ToListAsync(token);
             var periods = new MaintenancePeriods(plan, rows);
             periods.PassOver(clock.GetUtcNow(), revision.ToSchedule());
-            periods.Follow(revision.ToSchedule());
+            periods.Follow(revision, revision.ToSchedule());
             var found = await conflicts.FindAsync(plan, revision, periods, token);
             var others = found.Select(row => row.PlanId).OfType<Guid>().Distinct().ToList();
             var seen = await reader.Within(scope).Where(row => others.Contains(row.Id)).Select(row => row.Id)
@@ -189,13 +189,19 @@ public sealed class MaintenancePlanService(
 
             var schedule = draft.ToSchedule();
             periods.PassOver(now, schedule);
-            periods.Follow(schedule);
+            periods.Follow(draft, schedule);
             if (periods.NextTarget(schedule) is null)
             {
                 RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["endsOn"] = ["maintenance.no_period"] });
             }
 
-            draft.PublishedAt = now;
+            if (periods.Moved.Any(row => schedule.DayOf(row.DueAt) > schedule.EndsOn))
+            {
+                RejectedException.ThrowIfAny(
+                    new Dictionary<string, string[]> { ["endsOn"] = ["maintenance.moved_after_end"] });
+            }
+
+            (draft.PublishedAt, draft.PublishedBy) = (now, active.UserId);
             if (plan.SuspendedAt is null)
             {
                 MaintenanceConflicts.Refuse(await conflicts.FindAsync(plan, draft, periods, token));

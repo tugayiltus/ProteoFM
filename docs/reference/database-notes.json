@@ -208,6 +208,7 @@
   "org.maintenance_plan_revisions.skipped_days": "Days on which there is no period.",
   "org.maintenance_plan_revisions.warning_days": "The work is made this many days before its target.",
   "org.maintenance_plan_revisions.reason": "Why the plan was changed.",
+  "org.maintenance_plan_revisions.published_by": "The work of this revision names this person. Set exactly together with the time.",
   "org.maintenance_occurrences": "One period of a plan that was made, moved or passed over. The coming ones have no row.",
   "org.maintenance_occurrences.period_on": "The day of the schedule. It names the period, also after a move, and stands once for each plan.",
   "org.maintenance_occurrences.first_due_at": "The target of the schedule. Nobody has the right to change it.",

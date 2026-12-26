@@ -54,6 +54,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
         "org.maintenance_moves.moved_by", // History.
         "org.maintenance_plan_revisions.created_by", // History.
+        "org.maintenance_plan_revisions.published_by", // History.
         "org.maintenance_plans.created_by", // History.
         "org.maintenance_plans.suspended_by", // History. Only the name is shown.
         "org.notification_preferences.user_id", // The person. The rows open only for that person.

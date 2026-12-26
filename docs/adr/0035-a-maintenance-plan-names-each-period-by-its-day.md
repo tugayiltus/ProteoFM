@@ -32,8 +32,14 @@ period, but it already counts days well. Commit 5b2274e adds the plans, commit c
   each move with both dates, the person and the reason. When the work exists already, its target moves too, and the
   technician gets a message.
 - A plan is published, resumed or moved only without a conflict: no other published plan needs the same asset, person or
-  team between the target and the end of the duration, in the next 366 days. There is no way around it except another
-  date. These actions lock the organization, so two of them cannot pass the check together.
+  team between the target and the end of the duration. There is no way around it except another date. These actions lock
+  the organization, so two of them cannot pass the check together.
+- Open work counts with the asset, person, team and estimate of its work order, because people can change them by hand.
+  It counts also while its plan is suspended, and a plan comes back only when its open work fits too.
+- The check covers 366 days, from now or from the first coming period when that is later.
+- A published revision names who published it, and the work names the same person. A moved period follows the next
+  revision. A plan is not published with an end before the target of a moved period.
+- The work of a period belongs to the site where it was made. Only a planner of that site can move it.
 
 ## Alternatives Considered
 
@@ -61,9 +67,13 @@ period, but it already counts days well. Commit 5b2274e adds the plans, commit c
 
 ### Negative
 - Coming periods are counted for each request, so a list covers at most 366 days, and no day more than five years ahead.
+  With more than 10,000 periods it is refused, and the person chooses a shorter time or one site.
 - Publishing waits while another planner of the organization publishes.
 
 ### Risks
+- The conflict check does not see what lies more than 366 days after the first coming period. Two plans that meet only
+  later are both published, for example a plan for each week and one for every third year. Their next publication or move
+  shows it, and otherwise nobody is told.
 - The conflict check sees plans only. Ordinary work orders, departments and the shifts of people are not part of it.
 - A plan follows its asset to another site. A team of the old site is then left out of new work, and somebody has to
   assign it.

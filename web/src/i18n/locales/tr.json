@@ -73,6 +73,8 @@
     "maintenance_months_range": "Her ayı en fazla bir kez seçin.",
     "maintenance_skipped_days_range": "Her günü bir kez ve en fazla 100 gün girin.",
     "maintenance_no_period": "Bu tarihlerle hiç dönem kalmıyor. Daha geç bir bitiş seçin.",
+    "maintenance_moved_after_end": "Taşınan bir dönem bu bitişten sonra. Daha geç bir bitiş seçin ya da döneme daha erken bir tarih verin.",
+    "maintenance_too_many_periods": "Bu, tek görünüm için çok fazla. Daha kısa bir süre ya da tek bir tesis seçin.",
     "maintenance_due_range": "Önümüzdeki 366 gün içinde ve planın bitişinden sonra olmayan bir zaman seçin.",
     "maintenance_range": "En fazla 366 gün seçin; hiçbir gün beş yıldan ileride olmasın.",
     "calendar_no_hours": "En az bir gün için saat girin.",

@@ -15,28 +15,38 @@ public sealed partial class MaintenanceSweep(
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         var count = 0;
-        foreach (var due in await FindAsync(cancellationToken))
+        var seen = new List<Guid>();
+        List<DuePlan> batch;
+        do
         {
-            try
+            batch = await FindAsync(seen, cancellationToken);
+            foreach (var due in batch)
             {
-                count += await SettleAsync(due, cancellationToken) ? 1 : 0;
+                try
+                {
+                    count += await SettleAsync(due, cancellationToken) ? 1 : 0;
+                }
+                catch (Exception error) when (!cancellationToken.IsCancellationRequested)
+                {
+                    // The others do not wait for it. The next run tries it again. The message can hold personal data.
+                    LogFailure(logger, due.Id, error.GetType().Name, error.StackTrace);
+                }
             }
-            catch (Exception error) when (!cancellationToken.IsCancellationRequested)
-            {
-                // The others do not wait for it. The next run tries it again. The message can hold personal data.
-                LogFailure(logger, due.Id, error.GetType().Name, error.StackTrace);
-            }
+
+            // What failed stays due. Without the next batch it would keep the others out in every run.
+            seen.AddRange(batch.Select(due => due.Id));
         }
+        while (batch.Count == BatchSize);
 
         return count;
     }
 
-    private async Task<List<DuePlan>> FindAsync(CancellationToken cancellationToken)
+    private async Task<List<DuePlan>> FindAsync(List<Guid> seen, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
         var now = clock.GetUtcNow();
-        return await context.MaintenancePlans.IgnoreQueryFilters().Where(row => row.NextAt <= now)
+        return await context.MaintenancePlans.IgnoreQueryFilters().Where(row => row.NextAt <= now && !seen.Contains(row.Id))
             .OrderBy(row => row.NextAt).ThenBy(row => row.Id).Take(BatchSize)
             .Select(row => new DuePlan(row.TenantId, row.Id)).ToListAsync(cancellationToken);
     }

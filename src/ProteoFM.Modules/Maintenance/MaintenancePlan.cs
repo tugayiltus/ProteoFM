@@ -103,6 +103,9 @@ public sealed class MaintenancePlanRevision : ITenantOwned
 
     public DateTimeOffset? PublishedAt { get; set; }
 
+    /// <summary>The work of this revision names this person.</summary>
+    public Guid? PublishedBy { get; set; }
+
     public required Guid CreatedBy { get; init; }
 
     public required DateTimeOffset CreatedAt { get; init; }

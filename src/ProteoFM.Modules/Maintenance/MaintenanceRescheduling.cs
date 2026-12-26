@@ -35,7 +35,7 @@ public sealed class MaintenanceRescheduling(
         }
 
         RejectedException.ThrowIfAny(errors);
-        return plans.WriteAsync(active, id, change.Version, key, location, async (plan, _, token) =>
+        return plans.WriteAsync(active, id, change.Version, key, location, async (plan, scope, token) =>
         {
             if (plan.SuspendedAt is not null || await settlement.FindCurrentAsync(id, token) is not { } revision)
             {
@@ -46,9 +46,15 @@ public sealed class MaintenanceRescheduling(
             var schedule = revision.ToSchedule();
             var target = TargetOf(change, revision, schedule, now);
             var (row, periods) = await FindAsync(plan, revision, periodOn, token);
-            MaintenanceConflicts.Refuse(await conflicts.FindAsync(
-                plan, revision, periods, MaintenanceConflicts.WindowOf(periodOn, target, revision), token));
-            var from = await FollowWorkAsync(row, target, active.UserId, token);
+            var work = await FindWorkAsync(scope, row, token);
+            MaintenanceConflicts.Refuse(
+                await conflicts.FindAsync(plan, revision, periods, periodOn, target, work, token));
+            var from = work?.DueAt ?? row.DueAt;
+            if (work is not null)
+            {
+                await FollowAsync(work, target, active.UserId, token);
+            }
+
             context.Add(new MaintenanceMove
             {
                 Id = Guid.CreateVersion7(),
@@ -114,28 +120,33 @@ public sealed class MaintenanceRescheduling(
         return (row, new MaintenancePeriods(plan, rows.Union([row])));
     }
 
-    /// <summary>Moves the target of the work too, and tells the technician.</summary>
-    /// <returns>The target until now.</returns>
-    private async Task<DateTimeOffset> FollowWorkAsync(
-        MaintenanceOccurrence row, DateTimeOffset target, Guid userId, CancellationToken cancellationToken)
+    /// <summary>Holds the work of a period. It stays at its site when the asset, and the plan with it, goes to another one.</summary>
+    /// <returns>Null when there is none yet.</returns>
+    private async Task<WorkOrder?> FindWorkAsync(
+        AccessScope scope, MaintenanceOccurrence row, CancellationToken cancellationToken)
     {
         if (row.WorkOrderId is not { } workId)
         {
-            return row.DueAt;
+            return null;
         }
 
         await context.LockWorkOrderAsync(workId, cancellationToken);
         var work = await context.WorkOrders.SingleAsync(found => found.Id == workId, cancellationToken);
-        if (work.Status is WorkOrderStatus.Closed or WorkOrderStatus.Cancelled or WorkOrderStatus.Rejected)
+        if (!scope.Includes(work.FacilityId))
         {
-            throw MaintenancePlanService.WrongState();
+            throw new RejectedException(RejectionKind.NotFound, "not_found");
         }
 
-        var from = work.DueAt ?? row.DueAt;
+        return work.Status is WorkOrderStatus.Closed or WorkOrderStatus.Cancelled or WorkOrderStatus.Rejected
+            ? throw MaintenancePlanService.WrongState() : work;
+    }
+
+    /// <summary>Moves the target of the work too, and tells the technician.</summary>
+    private async Task FollowAsync(WorkOrder work, DateTimeOffset target, Guid userId, CancellationToken cancellationToken)
+    {
         work.DueAt = target;
         await notifier.NotifyAssigneeAsync(work, NotificationKind.Rescheduled, userId, cancellationToken);
-        events.Audit("work_order.rescheduled", WorkOrder.Subject, workId, userId);
+        events.Audit("work_order.rescheduled", WorkOrder.Subject, work.Id, userId);
         work.Version++;
-        return from;
     }
 }

@@ -73,6 +73,8 @@
     "maintenance_months_range": "Elija cada mes una sola vez.",
     "maintenance_skipped_days_range": "Introduzca cada día una sola vez y 100 días como máximo.",
     "maintenance_no_period": "Con estas fechas no queda ningún mantenimiento. Elija un final posterior.",
+    "maintenance_moved_after_end": "Un mantenimiento aplazado queda después de este final. Elija un final posterior o una fecha anterior para él.",
+    "maintenance_too_many_periods": "Es demasiado para una sola vista. Elija un periodo más corto o un solo centro.",
     "maintenance_due_range": "Elija un momento en los próximos 366 días y no después del final del plan.",
     "maintenance_range": "Elija 366 días como máximo y ningún día a más de cinco años.",
     "calendar_no_hours": "Introduzca horas para al menos un día.",

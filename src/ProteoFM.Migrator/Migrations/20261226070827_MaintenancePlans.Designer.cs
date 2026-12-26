@@ -13,7 +13,7 @@ using ProteoFM.Modules.Data;
 namespace ProteoFM.Migrator.Migrations
 {
     [DbContext(typeof(ProteoDbContext))]
-    [Migration("20261226065257_MaintenancePlans")]
+    [Migration("20261226070827_MaintenancePlans")]
     partial class MaintenancePlans
     {
         /// <inheritdoc />
@@ -2110,6 +2110,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at");
 
+                    b.Property<Guid?>("PublishedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_by");
+
                     b.Property<string>("Reason")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
@@ -2197,6 +2201,8 @@ namespace ProteoFM.Migrator.Migrations
                             t.HasCheckConstraint("ck_maintenance_plan_revisions_maintainer", "COALESCE(assignee_id, team_id, department_id) IS NOT NULL");
 
                             t.HasCheckConstraint("ck_maintenance_plan_revisions_minute", "local_minute BETWEEN 0 AND 1439");
+
+                            t.HasCheckConstraint("ck_maintenance_plan_revisions_published", "(published_at IS NULL) = (published_by IS NULL)");
 
                             t.HasCheckConstraint("ck_maintenance_plan_revisions_queue", "team_id IS NULL OR department_id IS NULL");
 

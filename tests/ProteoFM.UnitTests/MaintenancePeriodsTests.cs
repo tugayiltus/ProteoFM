@@ -60,11 +60,12 @@ public sealed class MaintenancePeriodsTests
         moved.DueAt = At("2027-03-10T10:00Z");
         var periods = new MaintenancePeriods(Plan(), [moved]);
 
-        periods.Follow(Revision(new DateOnly(2027, 3, 2), 7).ToSchedule());
+        var other = Revision(new DateOnly(2027, 3, 2), 7);
+        periods.Follow(other, other.ToSchedule());
         Assert.Equal(MaintenanceOccurrenceState.Withdrawn, moved.State);
         Assert.Empty(periods.Moved);
 
-        periods.Follow(Weekly.ToSchedule());
+        periods.Follow(Weekly, Weekly.ToSchedule());
         Assert.Equal((MaintenanceOccurrenceState.Planned, At("2027-03-08T08:00Z")), (moved.State, moved.DueAt));
     }
 
@@ -74,9 +75,23 @@ public sealed class MaintenancePeriodsTests
         var moved = Record("2027-03-08");
         moved.DueAt = At("2027-03-10T10:00Z");
 
-        new MaintenancePeriods(Plan(), [moved]).Follow(Weekly.ToSchedule());
+        var next = Revision(Weekly.StartsOn, 7);
+
+        new MaintenancePeriods(Plan(), [moved]).Follow(next, next.ToSchedule());
 
         Assert.Equal((MaintenanceOccurrenceState.Planned, At("2027-03-10T10:00Z")), (moved.State, moved.DueAt));
+        Assert.Equal(next.Id, moved.RevisionId);
+    }
+
+    [Fact]
+    public void ComingPeriodsCanStartAtALaterDayButNeverBeforeTheLastOneDealtWith()
+    {
+        var plan = Plan();
+        var periods = new MaintenancePeriods(plan, []);
+        Assert.Equal(new DateOnly(2027, 3, 15), periods.Coming(Weekly.ToSchedule(), new(2027, 3, 9)).First().On);
+
+        plan.LastOn = new DateOnly(2027, 3, 22);
+        Assert.Equal(new DateOnly(2027, 3, 29), periods.Coming(Weekly.ToSchedule(), new(2027, 3, 9)).First().On);
     }
 
     [Theory]

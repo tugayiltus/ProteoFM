@@ -19,6 +19,9 @@ public sealed class MaintenanceCalendar(
     private const int YearsAhead = 5;
     private const int EarliestYear = 1900;
 
+    /// <summary>What one request counts at most. A year of 27 daily plans still fits.</summary>
+    private const int MostPeriods = 10_000;
+
     public Task<Page<MaintenanceOccurrenceItem>> ListAsync(
         ActiveSession active, MaintenanceOccurrenceFilter filter, PageRequest page, CancellationToken cancellationToken)
     {
@@ -58,8 +61,8 @@ public sealed class MaintenanceCalendar(
         {
             var plan = await plans.FindAsync(scope, planId, token);
             var stored = await Recorded([planId]).Where(row => row.Occurrence.PeriodOn == periodOn).ToListAsync(token);
-            var latest = clock.GetUtcNow().AddYears(YearsAhead);
-            var found = (await JoinAsync([plan], stored, latest, token))
+            var last = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddYears(YearsAhead);
+            var found = (await JoinAsync([plan], stored, periodOn, periodOn < last ? periodOn : last, token))
                 .FirstOrDefault(row => row.PeriodOn == periodOn)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             var moves = await context.MaintenanceMoves.AsNoTracking()
@@ -136,14 +139,16 @@ public sealed class MaintenanceCalendar(
         var end = new DateTimeOffset(filter.To.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero).AddDays(2);
         var found = await plans.Within(scope, filter.FacilityId, filter.AssetId)
             .Where(row => filter.PlanId == null || row.Id == filter.PlanId).ToListAsync(cancellationToken);
+        // Also the periods that were moved out of the range: the schedule must not show them at their first target again.
         var stored = await Recorded(found.ConvertAll(row => row.Id))
-            .Where(row => row.Work != null && row.Work.DueAt != null
-                ? row.Work.DueAt >= start && row.Work.DueAt < end
-                : row.Occurrence.DueAt >= start && row.Occurrence.DueAt < end)
-            .ToListAsync(cancellationToken);
+            .Where(row => (row.Occurrence.PeriodOn >= filter.From && row.Occurrence.PeriodOn <= filter.To)
+                || (row.Work != null && row.Work.DueAt != null
+                    ? row.Work.DueAt >= start && row.Work.DueAt < end
+                    : row.Occurrence.DueAt >= start && row.Occurrence.DueAt < end))
+            .OrderBy(row => row.Occurrence.Id).Take(MostPeriods + 1).ToListAsync(cancellationToken);
         return
         [
-            .. (await JoinAsync(found, stored, end, cancellationToken))
+            .. (await JoinAsync(found, stored, filter.From, filter.To, cancellationToken))
                 .Where(row => row.DueOn >= filter.From && row.DueOn <= filter.To
                     && (filter.CategoryId is null || row.Revision.CategoryId == filter.CategoryId)
                     && (filter.Status is null || row.Status == filter.Status))
@@ -158,9 +163,13 @@ public sealed class MaintenanceCalendar(
         where planIds.Contains(row.PlanId) && row.State != MaintenanceOccurrenceState.Withdrawn
         select new Stored { Occurrence = row, Work = work };
 
-    /// <summary>Joins the records with the periods that the schedules still promise.</summary>
+    /// <summary>
+    /// Joins the records with the periods that the schedules still promise. The worker can record a period between both
+    /// reads, so what has a record is never promised too.
+    /// </summary>
+    /// <param name="stored">Read after the plans. Holds at least every record of a period from the first to the last day.</param>
     private async Task<List<Row>> JoinAsync(
-        List<MaintenancePlan> found, List<Stored> stored, DateTimeOffset end, CancellationToken cancellationToken)
+        List<MaintenancePlan> found, List<Stored> stored, DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var ids = found.ConvertAll(row => row.Id);
@@ -169,8 +178,7 @@ public sealed class MaintenanceCalendar(
             .ToDictionaryAsync(row => row.Id, cancellationToken);
         var current = await context.CurrentRevisions().AsNoTracking().Where(row => ids.Contains(row.PlanId))
             .ToDictionaryAsync(row => row.PlanId, cancellationToken);
-        var open = (await context.OpenOccurrences().AsNoTracking().Where(row => ids.Contains(row.PlanId))
-            .ToListAsync(cancellationToken)).ToLookup(row => row.PlanId);
+        var known = stored.Select(row => row.Occurrence).ToLookup(row => row.PlanId);
         var byId = found.ToDictionary(row => row.Id);
         var rows = stored.ConvertAll(row => Row.Of(
             byId[row.Occurrence.PlanId], revisions[row.Occurrence.RevisionId], row.Occurrence, row.Work, now));
@@ -178,9 +186,14 @@ public sealed class MaintenanceCalendar(
         {
             if (current.TryGetValue(plan.Id, out var revision))
             {
-                rows.AddRange(new MaintenancePeriods(plan, open[plan.Id]).Coming(revision.ToSchedule())
-                    .TakeWhile(period => period.At < end)
+                rows.AddRange(new MaintenancePeriods(plan, known[plan.Id]).Coming(revision.ToSchedule(), from)
+                    .TakeWhile(period => period.On <= to).Take(MostPeriods + 1 - rows.Count)
                     .Select(period => Row.Of(plan, revision, MaintenancePeriods.Record(period, revision), null, now)));
+            }
+
+            if (rows.Count > MostPeriods)
+            {
+                RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["to"] = ["maintenance.too_many_periods"] });
             }
         }
 

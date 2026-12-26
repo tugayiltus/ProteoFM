@@ -73,6 +73,8 @@
     "maintenance_months_range": "Choose each month at most once.",
     "maintenance_skipped_days_range": "Enter each day once, and at most 100 days.",
     "maintenance_no_period": "No period is left with these dates. Choose a later end.",
+    "maintenance_moved_after_end": "A moved period is due after this end. Choose a later end, or give the period an earlier date.",
+    "maintenance_too_many_periods": "This is too much for one view. Choose a shorter time or one site.",
     "maintenance_due_range": "Choose a time in the coming 366 days, and not after the end of the plan.",
     "maintenance_range": "Choose at most 366 days, and no day more than five years ahead.",
     "calendar_no_hours": "Enter hours for at least one day.",

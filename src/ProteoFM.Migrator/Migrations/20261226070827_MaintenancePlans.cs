@@ -80,6 +80,7 @@ namespace ProteoFM.Migrator.Migrations
                     warning_days = table.Column<int>(type: "integer", nullable: false),
                     reason = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
                     published_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    published_by = table.Column<Guid>(type: "uuid", nullable: true),
                     created_by = table.Column<Guid>(type: "uuid", nullable: false),
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
                 },
@@ -91,6 +92,7 @@ namespace ProteoFM.Migrator.Migrations
                     table.CheckConstraint("ck_maintenance_plan_revisions_every", "every BETWEEN 1 AND 365");
                     table.CheckConstraint("ck_maintenance_plan_revisions_maintainer", "COALESCE(assignee_id, team_id, department_id) IS NOT NULL");
                     table.CheckConstraint("ck_maintenance_plan_revisions_minute", "local_minute BETWEEN 0 AND 1439");
+                    table.CheckConstraint("ck_maintenance_plan_revisions_published", "(published_at IS NULL) = (published_by IS NULL)");
                     table.CheckConstraint("ck_maintenance_plan_revisions_queue", "team_id IS NULL OR department_id IS NULL");
                     table.CheckConstraint("ck_maintenance_plan_revisions_warning", "warning_days BETWEEN 0 AND 90");
                     table.ForeignKey(

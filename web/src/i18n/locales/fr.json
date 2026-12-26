@@ -73,6 +73,8 @@
     "maintenance_months_range": "Choisissez chaque mois une seule fois.",
     "maintenance_skipped_days_range": "Saisissez chaque jour une seule fois, et 100 jours au plus.",
     "maintenance_no_period": "Aucune échéance ne reste avec ces dates. Choisissez une fin plus tardive.",
+    "maintenance_moved_after_end": "Une échéance déplacée tombe après cette fin. Choisissez une fin plus tardive ou une date antérieure pour cette échéance.",
+    "maintenance_too_many_periods": "C’est trop pour une seule vue. Choisissez une période plus courte ou un seul site.",
     "maintenance_due_range": "Choisissez un moment dans les 366 prochains jours, et pas après la fin du plan.",
     "maintenance_range": "Choisissez 366 jours au plus, et aucun jour à plus de cinq ans.",
     "calendar_no_hours": "Saisissez des heures pour au moins un jour.",

@@ -906,7 +906,7 @@ internal static class RowLevelSecurity
             USING (published_at IS NULL) WITH CHECK (true);
         GRANT SELECT, INSERT, UPDATE (title, description, work_type_id, category_id, priority, estimate_minutes,
             assignee_id, team_id, department_id, unit, every, starts_on, ends_on, local_minute, time_zone, months,
-            skipped_days, warning_days, reason, published_at)
+            skipped_days, warning_days, reason, published_at, published_by)
             ON org.maintenance_plan_revisions TO proteofm_api;
         GRANT SELECT ON org.maintenance_plan_revisions TO proteofm_worker;
 

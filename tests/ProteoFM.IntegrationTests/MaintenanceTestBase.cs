@@ -14,6 +14,7 @@ namespace ProteoFM.IntegrationTests;
 public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderTestBase(database)
 {
     protected const int Morning = 360;
+    protected const int Noon = 720;
     protected const int Estimate = 45;
     private const string TechnicianName = "tech";
 
@@ -89,6 +90,12 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
         return id;
     }
 
+    protected static string? CodeOf(Answer answer, string field)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        return answer.Body.GetProperty("errors").GetProperty(field)[0].GetString();
+    }
+
     protected Task<JsonElement> ReadPlanAsync(Guid id) => Planner.ReadAsync($"maintenance-plans/{id}");
 
     protected async Task<Answer> StepAsync(Guid id, string step, string? reason = null)
@@ -129,7 +136,8 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
             await Api.SignInAsync(Organization, EmailOf(TechnicianName)), Organization);
     }
 
-    protected async Task SweepAsync()
+    /// <param name="failures">How many plans the worker cannot handle.</param>
+    protected async Task SweepAsync(int failures = 0)
     {
         await using var worker = new ServiceCollection()
             .AddSingleton<IConfiguration>(
@@ -143,8 +151,60 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
         using var logs = new LogRecorder();
         logs.Listen(worker);
         await worker.GetRequiredService<MaintenanceSweep>().RunAsync(Token);
-        var failures = logs.Lines.Where(line => line.Contains("could not be made", StringComparison.Ordinal)).ToList();
-        Assert.True(failures.Count == 0, string.Join('\n', failures));
+        var failed = logs.Lines.Where(line => line.Contains("could not be made", StringComparison.Ordinal)).ToList();
+        Assert.True(failed.Count == failures, string.Join('\n', failed));
+    }
+
+    /// <summary>Copies a published plan without its records, an hour earlier for the worker.</summary>
+    protected Task CopyPlanAsync(Guid plan, int count, string timeZone) => Organization.ExecuteAsync(
+        """
+        WITH copies AS MATERIALIZED (SELECT gen_random_uuid() AS id FROM generate_series(1, $2)),
+        plans AS (
+            INSERT INTO org.maintenance_plans
+            SELECT (jsonb_populate_record(plan, jsonb_build_object(
+                'id', copies.id, 'next_at', plan.next_at - interval '1 hour'))).*
+            FROM org.maintenance_plans AS plan, copies WHERE plan.id = $1)
+        INSERT INTO org.maintenance_plan_revisions
+        SELECT (jsonb_populate_record(revision, jsonb_build_object(
+            'id', gen_random_uuid(), 'plan_id', copies.id, 'time_zone', $3::text))).*
+        FROM org.maintenance_plan_revisions AS revision, copies WHERE revision.plan_id = $1
+        """, plan, count, timeZone);
+
+    /// <summary>Whoever needs a number of this organization has to wait, also in a test around New Year.</summary>
+    protected async Task HoldNumbersAsync(Npgsql.NpgsqlConnection blocker)
+    {
+        ArgumentNullException.ThrowIfNull(blocker);
+        await using var hold = new Npgsql.NpgsqlCommand(
+            "INSERT INTO org.work_order_counters AS counter (tenant_id, year, last) "
+            + "SELECT $1, year, 1 FROM generate_series($2, $2 + 2) AS year "
+            + "ON CONFLICT (tenant_id, year) DO UPDATE SET last = counter.last", blocker);
+        hold.Parameters.AddWithValue(Organization.Id);
+        hold.Parameters.AddWithValue(Today.Year - 1);
+        await hold.ExecuteNonQueryAsync(Token);
+    }
+
+    /// <summary>Waits until so many connections wait for this one, also behind each other.</summary>
+    protected static async Task WaitForAsync(Npgsql.NpgsqlConnection blocker, int count = 1)
+    {
+        await using var search = new Npgsql.NpgsqlCommand(
+            """
+            WITH RECURSIVE waiting AS (
+                SELECT pg_backend_pid() AS pid
+                UNION
+                SELECT other.pid FROM waiting
+                JOIN pg_stat_activity AS other ON waiting.pid = ANY(pg_blocking_pids(other.pid)))
+            SELECT count(*) > $1 FROM waiting
+            """, blocker);
+        search.Parameters.AddWithValue(count);
+        // Inside a transaction the list of connections stays as it was first read, so a later connection would be missing.
+        await using var forget = new Npgsql.NpgsqlCommand("SELECT pg_stat_clear_snapshot()", blocker);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        limit.CancelAfter(TimeSpan.FromSeconds(20));
+        while (!(bool)(await search.ExecuteScalarAsync(limit.Token))!)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(20), limit.Token);
+            await forget.ExecuteNonQueryAsync(limit.Token);
+        }
     }
 
     protected sealed record Terms(

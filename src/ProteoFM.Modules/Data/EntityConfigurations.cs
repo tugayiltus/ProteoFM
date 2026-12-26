@@ -961,6 +961,8 @@ internal sealed class MaintenancePlanRevisionConfiguration : IEntityTypeConfigur
             table.HasCheckConstraint("ck_maintenance_plan_revisions_queue", "team_id IS NULL OR department_id IS NULL");
             table.HasCheckConstraint("ck_maintenance_plan_revisions_maintainer",
                 "COALESCE(assignee_id, team_id, department_id) IS NOT NULL");
+            table.HasCheckConstraint("ck_maintenance_plan_revisions_published",
+                "(published_at IS NULL) = (published_by IS NULL)");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.PlanId, row.Id });
         builder.Property(row => row.Title).HasMaxLength(Lengths.Name);

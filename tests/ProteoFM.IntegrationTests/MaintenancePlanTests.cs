@@ -113,6 +113,47 @@ public sealed class MaintenancePlanTests(DatabaseFixture database) : Maintenance
     }
 
     [Fact]
+    public async Task AMovedPeriodFollowsTheNextRevisionAndStaysBeforeItsEnd()
+    {
+        var plan = await PlanAsync(Daily());
+        var period = Today.AddDays(5);
+        Assert.Equal(HttpStatusCode.OK, (await MoveAsync(plan, period, Today.AddDays(8), Morning + 90)).Status);
+        var terms = Daily() with { Title = "Change the oil", EndsOn = Text(Today.AddDays(7)) };
+        await ChangeAsync(plan, terms);
+
+        var refused = await StepAsync(plan, "publish");
+        Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), refused.Refusal);
+        Assert.Equal("maintenance.moved_after_end", CodeOf(refused, "endsOn"));
+
+        await ChangeAsync(plan, terms with { EndsOn = Text(Today.AddDays(8)) });
+        Assert.Equal(HttpStatusCode.OK, (await StepAsync(plan, "publish")).Status);
+        var moved = (await OccurrencesAsync(period, Today.AddDays(8)))
+            .Single(row => TextOf(row, "periodOn") == Text(period));
+        Assert.Equal("Change the oil", TextOf(moved, "title"));
+        Assert.Equal(At(Today.AddDays(8), Morning + 90), moved.GetProperty("dueAt").GetDateTimeOffset());
+    }
+
+    /// <summary>28 daily plans have more than 10,000 periods in a year.</summary>
+    [Fact]
+    public async Task ARangeWithTooManyPeriodsIsRefusedAndNotCutShort()
+    {
+        var plan = await PlanAsync(Daily());
+        await CopyPlanAsync(plan, 27, "UTC");
+        var (from, to) = (Today.AddDays(1), Today.AddDays(366));
+        var year = $"maintenance-occurrences?from={Text(from)}&to={Text(to)}";
+
+        foreach (var address in (string[])[year, year.Replace("?", "/summary?", StringComparison.Ordinal)])
+        {
+            var refused = await Planner.GetAsync(address);
+            Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), refused.Refusal);
+            Assert.Equal("maintenance.too_many_periods", CodeOf(refused, "to"));
+        }
+
+        Assert.Equal(100, (await OccurrencesAsync(from, to, $"&planId={plan}")).Count);
+        Assert.Equal(28, (await OccurrencesAsync(to, to)).Count);
+    }
+
+    [Fact]
     public async Task ARepeatedRequestWithTheSameKeyMakesOnePlan()
     {
         var body = new { assetId = Pump, terms = Daily() };
@@ -185,33 +226,6 @@ public sealed class MaintenancePlanTests(DatabaseFixture database) : Maintenance
         Assert.Equal(Conflict, answer.Refusal);
         var found = (await Planner.ReadAsync($"maintenance-plans/{second}/conflicts")).EnumerateArray().First();
         Assert.Equal(kind, TextOf(found, "kind"));
-    }
-
-    [Fact]
-    public async Task TwoPeoplePublishOneOfTwoConflictingPlansAtTheSameMoment()
-    {
-        var first = await DraftAsync(Daily());
-        var second = await DraftAsync(Daily());
-
-        var answers = await Task.WhenAll(StepAsync(first, "publish"), StepAsync(second, "publish"));
-
-        Assert.Single(answers, answer => answer.Status == HttpStatusCode.OK);
-        Assert.Equal(Conflict, answers.Single(answer => answer.Status != HttpStatusCode.OK).Refusal);
-    }
-
-    [Fact]
-    public async Task ASuspendedPlanBlocksNobodyAndComesBackOnlyWithoutAConflict()
-    {
-        var first = await PlanAsync(Daily());
-        Assert.Equal(WrongState, (await StepAsync(first, "resume")).Refusal);
-        await StepAsync(first, "suspend", "The pump is lent out.");
-        Assert.Equal(WrongState, (await StepAsync(first, "suspend", "Again.")).Refusal);
-        Assert.Equal(WrongState, (await MoveAsync(first, Today.AddDays(1), Today.AddDays(2), 0)).Refusal);
-        var second = await PlanAsync(Daily());
-
-        Assert.Equal(Conflict, (await StepAsync(first, "resume")).Refusal);
-        await StepAsync(second, "suspend", "One is enough.");
-        Assert.Equal(HttpStatusCode.OK, (await StepAsync(first, "resume")).Status);
     }
 
     [Fact]

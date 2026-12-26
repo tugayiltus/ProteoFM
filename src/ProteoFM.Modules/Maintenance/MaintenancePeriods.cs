@@ -14,10 +14,12 @@ public sealed class MaintenancePeriods(MaintenancePlan plan, IEnumerable<Mainten
         known.Values.Where(row => row.State is MaintenanceOccurrenceState.Planned);
 
     /// <summary>The periods without a record, in order. A season without an end goes on for ever.</summary>
-    public IEnumerable<Occurrence> Coming(MaintenanceSchedule schedule)
+    /// <param name="from">Leaves out what lies before this day, without counting through it.</param>
+    public IEnumerable<Occurrence> Coming(MaintenanceSchedule schedule, DateOnly? from = null)
     {
         ArgumentNullException.ThrowIfNull(schedule);
-        return schedule.After(plan.LastOn).Where(period => !known.ContainsKey(period.On));
+        var last = from is null || from <= plan.LastOn ? plan.LastOn : from.Value.AddDays(-1);
+        return schedule.After(last).Where(period => !known.ContainsKey(period.On));
     }
 
     public MaintenanceOccurrence? Find(DateOnly periodOn) => known.GetValueOrDefault(periodOn);
@@ -67,8 +69,9 @@ public sealed class MaintenancePeriods(MaintenancePlan plan, IEnumerable<Mainten
     /// Fits the moved periods to a new revision. One that the new schedule does not have is withdrawn. One that came back
     /// starts again at its target.
     /// </summary>
-    public void Follow(MaintenanceSchedule schedule)
+    public void Follow(MaintenancePlanRevision revision, MaintenanceSchedule schedule)
     {
+        ArgumentNullException.ThrowIfNull(revision);
         ArgumentNullException.ThrowIfNull(schedule);
         var open = known.Values.Where(row => row.State is MaintenanceOccurrenceState.Planned
             || (row.State is MaintenanceOccurrenceState.Withdrawn && !(row.PeriodOn <= plan.LastOn))).ToList();
@@ -85,8 +88,11 @@ public sealed class MaintenancePeriods(MaintenancePlan plan, IEnumerable<Mainten
             if (!days.TryGetValue(row.PeriodOn, out var target))
             {
                 row.State = MaintenanceOccurrenceState.Withdrawn;
+                continue;
             }
-            else if (row.State is MaintenanceOccurrenceState.Withdrawn)
+
+            row.RevisionId = revision.Id;
+            if (row.State is MaintenanceOccurrenceState.Withdrawn)
             {
                 (row.State, row.DueAt) = (MaintenanceOccurrenceState.Planned, target);
             }

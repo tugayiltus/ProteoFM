@@ -8,7 +8,6 @@ namespace ProteoFM.IntegrationTests;
 [Collection(nameof(RunsAlone))]
 public sealed class MaintenanceSweepTests(DatabaseFixture database) : MaintenanceTestBase(database)
 {
-    private const int Noon = 720;
 
     [Fact]
     public async Task EachPeriodMakesOnePieceOfWorkWithTheTermsOfThePlan()
@@ -82,13 +81,32 @@ public sealed class MaintenanceSweepTests(DatabaseFixture database) : Maintenanc
         await HoldNumbersAsync(blocker);
 
         var first = SweepAsync();
-        await WaitForWorkerAsync(blocker);
+        await WaitForAsync(blocker);
         await SweepAsync();
         Assert.False(first.IsCompleted);
         Assert.Empty(await WorkOfAsync(plan));
         await transaction.CommitAsync(Token);
         await first;
         await SweepAsync();
+
+        Assert.Single(await WorkOfAsync(plan));
+    }
+
+    [Fact]
+    public async Task AHundredBrokenPlansDoNotKeepTheOthersOut()
+    {
+        var plan = await PlanAsync(Daily());
+        await CopyPlanAsync(plan, 100, "Nowhere/Nowhere");
+        await GoToAsync(At(Today.AddDays(1)));
+        try
+        {
+            await SweepAsync(failures: 100);
+        }
+        finally
+        {
+            await Organization.ExecuteAsync(
+                "UPDATE org.maintenance_plans SET next_at = NULL WHERE tenant_id = $1 AND id <> $2", Organization.Id, plan);
+        }
 
         Assert.Single(await WorkOfAsync(plan));
     }
@@ -332,33 +350,5 @@ public sealed class MaintenanceSweepTests(DatabaseFixture database) : Maintenanc
         await ActAsync(Technician, work, "start");
         await ActAsync(Technician, work, "submit", version => new { version, solution = "Greased." });
         return await ActAsync(Planner, work, "close");
-    }
-
-    /// <summary>Whoever needs a number of this organization has to wait, also in a test around New Year.</summary>
-    private async Task HoldNumbersAsync(Npgsql.NpgsqlConnection blocker)
-    {
-        await using var hold = new Npgsql.NpgsqlCommand(
-            "INSERT INTO org.work_order_counters AS counter (tenant_id, year, last) "
-            + "SELECT $1, year, 1 FROM generate_series($2, $2 + 2) AS year "
-            + "ON CONFLICT (tenant_id, year) DO UPDATE SET last = counter.last", blocker);
-        hold.Parameters.AddWithValue(Organization.Id);
-        hold.Parameters.AddWithValue(Today.Year - 1);
-        await hold.ExecuteNonQueryAsync(Token);
-    }
-
-    private static async Task WaitForWorkerAsync(Npgsql.NpgsqlConnection blocker)
-    {
-        await using var search = new Npgsql.NpgsqlCommand(
-            "SELECT EXISTS (SELECT 1 FROM pg_stat_activity AS waiting "
-            + "WHERE pg_backend_pid() = ANY(pg_blocking_pids(waiting.pid)))", blocker);
-        // Inside a transaction the list of connections stays as it was first read, so a later connection would be missing.
-        await using var forget = new Npgsql.NpgsqlCommand("SELECT pg_stat_clear_snapshot()", blocker);
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
-        limit.CancelAfter(TimeSpan.FromSeconds(20));
-        while (!(bool)(await search.ExecuteScalarAsync(limit.Token))!)
-        {
-            await Task.Delay(TimeSpan.FromMilliseconds(20), limit.Token);
-            await forget.ExecuteNonQueryAsync(limit.Token);
-        }
     }
 }
