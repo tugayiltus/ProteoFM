@@ -46,6 +46,12 @@ request and stored nowhere. A round that ended without a place stays incomplete,
 and the planners are told. A place that is left out there too stays with the planners, so that rounds do not follow each other
 without an end. "Does not apply" does not exist in cleaning.
 
+**A round that nobody began.** It is missed when its window ends. The worker that tells of the delay makes one new round with all
+of its places in the same transaction, with the reason `NotStarted`, which belongs to the system. It locks the row, and an
+index allows one round for each reason, so two workers cannot make two. The missed round cannot begin any more after that. A
+missed make-up round makes no further one. There is also none for a round that was made after its own window, for a facility
+that is not in use, and after a trial. The planners are told of the delay in each case.
+
 **A delay.** `notice_at` is the end of the window. The worker finds the rounds that passed it, takes the row, clears the
 time and tells the planners and the people whose places are open, through the outbox and in one transaction. The end of the
 round clears it too.
@@ -55,14 +61,21 @@ again, with a reason. Whoever confirmed a place of the round or handed one in ca
 again makes one round of the named places.
 
 **One follow-up.** A nonconformity makes a finding each time, because each is a fact of its own visit. The work is another
-matter: a place of a program has one open follow-up. A report locks the program, then adds to the open one or makes new work,
-whatever the rule for findings says. An index allows one row without an end for each program and place, so two reports at the
-same moment cannot make two. The next report after the work ended closes the row and begins a new one. A planner who asks
-for corrective work of such a finding is refused while the follow-up is open.
+matter: a place of a program has one open follow-up. Whether it is open is decided at the time of the hand-in, and without
+asking what the reader may see. A report locks the program, then adds to the open one or makes new work, whatever the rule
+for findings says. An index allows one row without an end for each program and place, so two reports at the same moment
+cannot make two. The next report after the work ended closes the row and begins a new one. A planner who asks for corrective
+work of such a finding is refused while the follow-up is open.
+
+One work belongs to one finding, by an index of the findings. So the later findings do not name the follow-up. A person
+corrects and verifies them by hand, and their page says that open work for the place exists.
+
+New work after an ended one takes the category of the earlier work. When that category is sensitive, it goes to the same team.
+The round shows the follow-up only to people who may open it. Others see neither its number nor its address.
 
 **The report** counts by facility, zone and shift, and by the day on which a round begins: the rounds, the complete ones, the
-planned places, the done ones, those that a later round made up for, and those that were cleaned again. A round that repeats
-places adds nothing to what was planned.
+planned places, the done ones, those that a later round made up for, also after a round that nobody began, and those that
+were cleaned again. A round that repeats places adds nothing to what was planned.
 
 **Data.** The migration does not go back while a program of cleaning exists, because the version before cannot keep it.
 
@@ -79,6 +92,10 @@ places adds nothing to what was planned.
 | The label of another place is refused | `CleaningRoundTests.TheLabelOfAnotherPlaceIsRefused`, `CleaningRoundTests.ALabelThatWasReplacedIsRefused` |
 | A repeated nonconformity makes one follow-up, also at the same moment | `CleaningFollowUpTests.ANonconformityThatIsReportedAgainMakesOneFollowUp`, `CleaningFollowUpTests.TwoReportsAtTheSameMomentMakeOneFollowUp`, `CleaningIsolationTests.APlaceHasOneOpenFollowUp` |
 | After the work ended a new report makes new work | `CleaningFollowUpTests.AfterTheWorkEndedANewReportMakesNewWork` |
+| Sensitive work stays the only follow-up and is hidden from others | `CleaningFollowUpTests.ASensitiveFollowUpStaysTheOnlyOneAndIsHidden` |
+| A later finding is closed by hand | `CleaningFollowUpTests.ALaterFindingIsClosedByHandWhileTheWorkGoesOn`, `findings.test.tsx` |
+| A round that nobody began is made up for once, also with two workers | `CleaningNoticeTests.ARoundThatNobodyBeganGetsOneMakeUpRoundAlsoWithTwoWorkers`, `CleaningNoticeTests.AMissedMakeUpRoundMakesNoFurtherOne` |
+| Other late rounds get no make-up round | `CleaningNoticeTests.ALateRoundThatSomebodyBeganGetsNoMakeUpRound`, `CleaningNoticeTests.ARoundThatAStandstillMadeTooLateGetsNoMakeUpRound`, `CleaningNoticeTests.ARoundThatIsMadeUpForCannotBeginAnyMore` |
 | A program has a zone, ordered places, a shift, a frequency, persons, products and equipment | `CleaningProgramTests.AProgramHasAZonePlacesInTheirOrderAShiftAFrequencyPeopleAndLists` |
 | The places come in their order | `CleaningRoundTests.ThePlacesComeInTheirOrder` |
 | The code can be scanned or typed | `CleaningRoundTests.TheCodeCanBeScannedOrTyped` |

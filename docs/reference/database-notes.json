@@ -322,7 +322,7 @@
   "org.cleaning_programs.zone_id": "The place that holds every checkpoint of the program.",
   "org.cleaning_programs.shift": "The name of the time of day at which the round is done. It does not point to a shift of persons.",
   "org.cleaning_rounds": "What stands beside a round of cleaning, as it was when the round was made.",
-  "org.cleaning_rounds.repeats": "Why the round repeats places of an earlier one: they were left out, or the check sent them back. One round for each reason.",
+  "org.cleaning_rounds.repeats": "Why the round repeats places of an earlier one: they were left out, the check sent them back, or nobody began the round. One round for each reason.",
   "org.cleaning_rounds.notice_at": "When the worker tells that the round is late. Empty after that, and after the round has ended.",
   "org.cleaning_confirmations": "Who read the label of a checkpoint, and when. The first one stays.",
   "org.cleaning_checks": "What the supervisor decided about a round that ended. It is made once and never changed.",
