@@ -35,6 +35,7 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/yonetim/kurulus', to: '/admin/organization' },
   { from: '/yonetim/sablonlar', to: '/admin/templates' },
   { from: '/yonetim/sla', to: '/admin/sla' },
+  { from: '/yonetim/talep-katalogu', to: '/admin/request-catalog' },
   { from: '/davet/kabul', to: '/invitations/accept' },
   { from: '/davet', to: '/invitations' },
   { from: '/giris', to: '/sign-in' },
@@ -87,7 +88,6 @@ export const plannedPages: readonly OldAddress[] = [
   { from: '/tedarikciler', to: '/vendors' },
   { from: '/varliklar/:id/durus', to: '/assets/:id/downtime' },
   { from: '/yonetim/akislar', to: '/admin/workflows' },
-  { from: '/yonetim/talep-katalogu', to: '/admin/request-catalog' },
   { from: '/yonetim/yetkiler', to: '/admin/permissions' },
 ];
 

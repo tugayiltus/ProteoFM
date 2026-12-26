@@ -5,6 +5,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Maintenance;
@@ -85,7 +86,7 @@ public sealed class MaintenancePlanService(
             var periods = new MaintenancePeriods(plan, rows);
             periods.PassOver(clock.GetUtcNow(), revision.ToSchedule());
             periods.Follow(revision, revision.ToSchedule());
-            var found = await conflicts.FindAsync(plan, revision, periods, token);
+            var found = await conflicts.FindAsync(plan, revision, periods, active.UserId, isShown: true, token);
             var others = found.Select(row => row.PlanId).OfType<Guid>().Distinct().ToList();
             var seen = await reader.Within(scope).Where(row => others.Contains(row.Id)).Select(row => row.Id)
                 .ToListAsync(token);
@@ -107,6 +108,9 @@ public sealed class MaintenancePlanService(
         return access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
             await idempotency.EnterAsync(key, token);
+
+            // A category that becomes sensitive at the same moment waits, or is seen here.
+            scope = await access.LockAsync(active, Permission.ManageWorkOrders, token);
             var facilityId = await RequireAssetAsync(scope, request.AssetId, token);
             await RequireTargetsAsync(request.Terms, facilityId, token);
             var plan = new MaintenancePlan
@@ -148,7 +152,7 @@ public sealed class MaintenancePlanService(
                 RejectedException.ThrowIfAny(new Dictionary<string, string[]> { ["reason"] = ["required"] });
             }
 
-            await RequireTargetsAsync(change.Terms, await RequireAssetAsync(scope, plan.AssetId, token), token);
+            await RequireTargetsAsync(change.Terms, await RequireAssetAsync(scope, plan.AssetId, token), token, id);
             if (latest.PublishedAt is null)
             {
                 change.Terms.WriteTo(latest);
@@ -180,7 +184,7 @@ public sealed class MaintenancePlanService(
             var draft = await context.MaintenancePlanRevisions
                 .SingleOrDefaultAsync(row => row.PlanId == id && row.PublishedAt == null, token) ?? throw WrongState();
             await RequireTargetsAsync(
-                MaintenanceTerms.Of(draft), await RequireAssetAsync(scope, plan.AssetId, token), token);
+                MaintenanceTerms.Of(draft), await RequireAssetAsync(scope, plan.AssetId, token), token, id);
             var now = clock.GetUtcNow();
             var periods = await context.ReadPeriodsAsync(plan, token);
             if (await settlement.FindCurrentAsync(id, token) is { } current)
@@ -205,7 +209,8 @@ public sealed class MaintenancePlanService(
             (draft.PublishedAt, draft.PublishedBy) = (now, active.UserId);
             if (plan.SuspendedAt is null)
             {
-                MaintenanceConflicts.Refuse(await conflicts.FindAsync(plan, draft, periods, token));
+                MaintenanceConflicts.Refuse(
+                    await conflicts.FindAsync(plan, draft, periods, active.UserId, isShown: false, token));
                 MaintenanceSettlement.Await(plan, draft, periods);
             }
 
@@ -252,9 +257,15 @@ public sealed class MaintenancePlanService(
             }
 
             await RequireAssetAsync(scope, plan.AssetId, token);
+            if (await context.IsSensitiveAsync(current.CategoryId, token))
+            {
+                throw WorkOrderRefusals.WrongTarget("categoryId");
+            }
+
             var periods = await context.ReadPeriodsAsync(plan, token);
             settlement.Close(plan, current, periods, clock.GetUtcNow());
-            MaintenanceConflicts.Refuse(await conflicts.FindAsync(plan, current, periods, token));
+            MaintenanceConflicts.Refuse(
+                await conflicts.FindAsync(plan, current, periods, active.UserId, isShown: false, token));
             plan.Resume();
             MaintenanceSettlement.Await(plan, current, periods);
             events.Audit("maintenance_plan.resumed", MaintenanceSettlement.Subject, id, active.UserId);
@@ -341,9 +352,13 @@ public sealed class MaintenancePlanService(
         return asset.IsSample ? throw WorkOrderRefusals.SampleNotAllowed() : asset.FacilityId;
     }
 
-    private async Task RequireTargetsAsync(MaintenanceTerms terms, Guid facilityId, CancellationToken cancellationToken)
+    /// <param name="planId">The plan that changes. Null for a new one and for a preview.</param>
+    private async Task RequireTargetsAsync(
+        MaintenanceTerms terms, Guid facilityId, CancellationToken cancellationToken, Guid? planId = null)
     {
-        if (!await context.RequestCategories.AnyAsync(row => row.Id == terms.CategoryId && row.IsActive, cancellationToken))
+        // Everybody with the maintenance rights reads a plan, so it never carries a sensitive category.
+        if (!await context.RequestCategories.AnyAsync(
+            row => row.Id == terms.CategoryId && row.IsActive && !row.IsSensitive, cancellationToken))
         {
             throw WorkOrderRefusals.WrongTarget("categoryId");
         }
@@ -353,6 +368,30 @@ public sealed class MaintenancePlanService(
             throw WorkOrderRefusals.WrongTarget("workTypeId");
         }
 
-        await assignments.RequireAsync(terms.Maintainer, facilityId, cancellationToken);
+        if (terms.ProcedureId is { } procedureId)
+        {
+            await RequireProcedureAsync(procedureId, planId, cancellationToken);
+        }
+
+        await assignments.RequireAsync(terms.Maintainer, facilityId, terms.CategoryId, cancellationToken);
+    }
+
+    /// <summary>
+    /// An archived procedure cannot be chosen. A plan that is published with it may keep it, because its work goes on with it
+    /// anyway and the planner must be able to change something else.
+    /// </summary>
+    private async Task RequireProcedureAsync(Guid procedureId, Guid? planId, CancellationToken cancellationToken)
+    {
+        // Otherwise somebody could archive it between this check and the end of the transaction.
+        await context.KeepProcedureAsync(procedureId, cancellationToken);
+        var isUsable = await context.Procedures.AnyAsync(
+            row => row.Id == procedureId
+                && (row.IsActive
+                    || context.CurrentRevisions().Any(now => now.PlanId == planId && now.ProcedureId == procedureId))
+                && context.PublishedProcedures.Any(version => version.ProcedureId == row.Id), cancellationToken);
+        if (!isUsable)
+        {
+            throw WorkOrderRefusals.WrongTarget("procedureId");
+        }
     }
 }

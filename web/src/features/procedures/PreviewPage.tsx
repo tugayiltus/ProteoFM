@@ -56,8 +56,7 @@ export default function PreviewPage() {
       {definition && files && title !== undefined && faults === 0 && (
         <PhoneForm
           key={`${number} ${round}`}
-          id={id}
-          number={number}
+          tried={{ id, number }}
           title={title}
           definition={definition}
           files={files}

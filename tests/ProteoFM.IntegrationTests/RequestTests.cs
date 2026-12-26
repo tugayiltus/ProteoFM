@@ -54,7 +54,7 @@ public sealed class RequestTests(DatabaseFixture database, StorageFixture storag
         Assert.Equal(
             [
                 "id", "number", "status", "title", "description", "categoryName", "place", "asset", "message", "createdAt",
-                "decidedAt", "files", "canChange", "version",
+                "decidedAt", "files", "form", "canChange", "version",
             ],
             body.EnumerateObject().Select(field => field.Name));
         Assert.Matches("^20[0-9]{2}-00001$", body.GetProperty("number").GetString());

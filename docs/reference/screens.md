@@ -355,6 +355,28 @@ connection shows.
   list can be read again.
 - **Tests:** `categories.test.tsx`, `categories.spec.ts`, `screens.spec.ts`.
 
+## `/admin/request-catalog` Request catalog
+
+- **Who:** `ManageCategories`. The navigation shows it in the administration.
+- **Services:** filters for search, state and category stand in the address. Each row says whether the service is published,
+  only a draft or archived.
+- **Categories:** the tree with parent, order and picture. A category can be made confidential, with at least one team. The
+  dialog says that this cannot be undone and that administrators and planners are shut out too, and asks once more.
+- **Refused:** a parent below the category itself, more than five levels, and a confidential category without a team.
+- **Tests:** `requestCatalog.test.tsx`, `catalog.spec.ts`, `screens.spec.ts`, `RequestCatalogTests`.
+
+## `/admin/request-catalog/:id` One service, `/admin/request-catalog/:id/draft` Its draft, `/admin/request-catalog/:id/preview` Preview
+
+- **Service:** category, sites, departments, order and picture count at once. The form is published as a new version, and a
+  published version is only read. Archiving takes the service out of the portal.
+- **Draft:** sections, fields and conditions. The faults of the last save stand at their place and in a list that leads there.
+  A kind of field that a request cannot keep is not offered.
+- **Preview:** the saved draft for a site, a role and a department, as the server answers it. Nothing is stored.
+- **Conflict:** when somebody else has saved, the page shows the differences. The person goes on editing, takes the other
+  draft or overwrites it. Nothing that was typed is lost before that.
+- **Unsaved:** leaving a changed draft asks first.
+- **Tests:** `requestCatalog.test.tsx`, `catalog.spec.ts`, `screens.spec.ts`, `RequestDefinitionTests`.
+
 ## `/admin/request-categories`
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody who can ask for something reads the list.
@@ -430,14 +452,19 @@ connection shows.
 - **Use:** the procedures of the organization by title, code, sector, sub sector, kind of equipment, kind of work and state
   (draft, published, archived). The code tells two procedures with the same title apart. The menu of a row edits, copies,
   archives and brings back.
+- **Ready forms:** a link leads to `/ready-forms`, also from the empty list for
+  whoever writes the library. A copy of a ready form names its origin. While the
+  title of a new procedure is typed, up to three ready forms that fit are shown below it, with the
+  number of all that fit. They open in a tab of their own, and
+  neither the focus nor the text changes.
 - **Copy:** a copy is a draft of its own. It takes the steps and questions, never answers, files or people of earlier work.
 - **Refused:** a code in use, and a change of an archived procedure.
-- **Tests:** `procedures.test.tsx`, `procedures.spec.ts`, `screens.spec.ts`.
+- **Tests:** `procedures.test.tsx`, `gallery.test.tsx`, `procedures.spec.ts`, `screens.spec.ts`.
 
 ## `/procedures/:id`
 
 - **Who:** as in the list. Whoever only reads sees the details and the versions, without the draft.
-- **Use:** the details, the faults of the draft, and every published version with its number and time. Each version can be tried
+- **Use:** the details with the ready form that it was copied from, the faults of the draft, and every published version with its number and time. Each version can be tried
   out and copied.
 - **Publishing:** asks once and says that a version can no longer be changed. A draft with faults cannot be published.
 - **Tests:** `procedures.test.tsx`, `procedures.spec.ts`.
@@ -479,6 +506,24 @@ connection shows.
   video never starts by itself, and it starts without sound. The memory is released when the page is left.
 - **Refused:** a draft with faults. The page leads to the editor.
 - **Tests:** `procedurePreview.test.tsx`, `stepContents.test.tsx`, `procedures.spec.ts`.
+
+## `/ready-forms`
+
+- **Who:** as `/procedures`.
+- **Use:** the forms that ship with the application, by words, sector, sub sector, kind of equipment, kind of work and language.
+  The filters and the page stand in the address. Title, code, description and sub sector tell two forms with the same title apart.
+  With more than 100 forms a sentence says that the choices of the filters are not complete.
+- **Tests:** `gallery.test.tsx`, `gallery.spec.ts`, `screens.spec.ts`.
+
+## `/ready-forms/:code`
+
+- **Who:** as `/procedures`. Only `ManageCategories` for the whole organization sees the button that copies.
+- **Use:** the details, all steps and questions, and the phone preview of one form, in the language of the address. The preview
+  stores nothing. The way back to the list keeps its filters and its page.
+- **Copy:** asks for language, title and code, and leads to the new draft. Without a title the copy takes the one of the form.
+- **Conflict:** when the form is newer than the one on the page, nothing is copied. The page shows the newer form first.
+- **Repeat:** after a lost connection the same request is sent again and makes no second copy.
+- **Tests:** `gallery.test.tsx`, `gallery.spec.ts`, `screens.spec.ts`.
 
 ## `/forms`
 
@@ -604,8 +649,13 @@ connection shows.
   `/portal/requests/new?location=<id>` takes the place the same way, and the request then has no asset. An inactive place, or
   one the person may not use, is named as closed, and the form stays open for another place.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
-- **Unsaved:** leaving a filled form asks first.
-- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`.
+- **Catalog:** as soon as a service is open to the person, the page asks for the place, then for a service by category or
+  search, then for its form, and shows a summary before sending. "None of these fits" leads to the simple form.
+- **Form:** hidden fields are not sent. A photo of the form is sent once, and the request once, however often it is tried.
+- **Changed form:** a new version is explained. The entries that still fit are kept, and the lost ones are named.
+- **Unsaved:** leaving a filled form asks first, and so does choosing another service. Another organization starts again.
+- **Tests:** `requests.test.tsx`, `catalogRequest.test.tsx`, `answers.test.ts`, `requests.spec.ts`, `catalog.spec.ts`,
+  `screens.spec.ts`, `RequestTests`, `RequestCatalogTests`.
 
 ## `/operations/approvals` Approvals
 
@@ -725,9 +775,14 @@ connection shows.
 ## `/maintenance/plans/new` New maintenance plan, `/maintenance/plans/:id/edit` Change
 
 - **Fields:** asset, subject, description, work type, category, priority, estimated time, person, team or department,
-  first and last day, time at the site, length of the interval, months of the season, days that are left out, days before.
+  first and last day, time at the site, length of the interval, months of the season, days that are left out, days before,
+  procedure.
+- **Procedure:** the picker offers the published procedures that are not archived. No procedure is possible too. The work of
+  each period gets the newest published version. When the procedure was archived after somebody wrote the draft, saving is
+  refused, and the message stands at the field until another one is chosen or the field is empty. A published plan may keep
+  its archived procedure, and the form says so.
 - **Preview:** the coming periods with the site, the place, start, end and the time when the work is made. It saves nothing.
-  After a change the page says that the preview is old.
+  After a change the page says that the preview is old. It does not check the procedure.
 - **Saving:** makes a draft. A published plan goes on unchanged until the draft is published. Other dates of a published plan
   need a reason.
 - **Refused:** the entries stay, and the message stands beside its field.
@@ -735,10 +790,13 @@ connection shows.
 
 ## `/maintenance/plans/:id` One maintenance plan
 
-- **Shows:** the state, the terms, the waiting draft, the periods and all versions.
+- **Shows:** the state, the terms, the waiting draft, the periods and all versions. The terms name the procedure with a link
+  into the library. When the procedure of the published terms is archived, the page says that the work goes on with its last
+  version.
 - **Publish:** a plan that needs the same asset, person or team as another plan at the same time is not published. The page
   lists the conflicts and offers another date, with a reason. A plan of a site that the person does not plan for has no name
-  in this list.
+  in this list. When the draft names a procedure that was archived in the meantime, the page says that another one has to be
+  chosen or none.
 - **Suspend, resume:** suspending needs a reason and leaves open work open. Resuming checks the conflicts again.
 - **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
 

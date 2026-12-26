@@ -12,6 +12,14 @@ internal static class MaintenanceQueries
             .Any(later => later.PlanId == row.PlanId && later.PublishedAt != null && later.Number > row.Number));
 
     /// <summary>
+    /// Whether any revision of a plan names the category. The older ones count too, because the history of the plan and
+    /// its calendar still show them. Holds only while the organization is held, as it is when a plan is written.
+    /// </summary>
+    public static Task<bool> IsPlannedAsync(
+        this ProteoDbContext context, Guid categoryId, CancellationToken cancellationToken) =>
+        context.MaintenancePlanRevisions.AnyAsync(row => row.CategoryId == categoryId, cancellationToken);
+
+    /// <summary>
     /// The records that decide which periods are open. Whoever changes them holds the plan, so they stay as they are read.
     /// </summary>
     public static IQueryable<MaintenanceOccurrence> OpenOccurrences(this ProteoDbContext context) =>

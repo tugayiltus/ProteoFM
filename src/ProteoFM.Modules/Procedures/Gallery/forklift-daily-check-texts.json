@@ -1,0 +1,628 @@
+{
+  "code": "forklift-daily-check",
+  "version": 1,
+  "sector": "Industry",
+  "subSector": "warehouse",
+  "equipmentKind": "forklift",
+  "workKind": "inspection",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "b6a23514-1594-5ccb-851d-2c0b432d5972",
+        "title": "sectionStanding",
+        "number": "1",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "e9339fc9-3ff9-5af1-81cc-59dfc32e3369",
+            "itemCode": "1.1",
+            "phase": "start",
+            "label": "forks",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "b8755857-441b-59b7-ae60-170edc074596",
+            "itemCode": "1.2",
+            "phase": "start",
+            "label": "tyres",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "ccaa8fe2-3a26-5f96-8dd5-bf49e68fcdb7",
+            "itemCode": "1.3",
+            "phase": "start",
+            "label": "fluids",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "bcb9f70e-0100-5d5e-9852-9cc09ece603d",
+            "itemCode": "1.4",
+            "phase": "start",
+            "label": "seat",
+            "isRequired": true,
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "yesNo",
+            "id": "59ff93bc-0833-5b03-94f8-1f23b4bc8a65",
+            "itemCode": "1.5",
+            "phase": "start",
+            "label": "isLocked",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "e9339fc9-3ff9-5af1-81cc-59dfc32e3369",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "b8755857-441b-59b7-ae60-170edc074596",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "ccaa8fe2-3a26-5f96-8dd5-bf49e68fcdb7",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "bcb9f70e-0100-5d5e-9852-9cc09ece603d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            }
+          },
+          {
+            "type": "text",
+            "id": "6c333d22-b028-49d8-894c-59e4a0921759",
+            "itemCode": "1.6",
+            "phase": "start",
+            "label": "lockReason",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "59ff93bc-0833-5b03-94f8-1f23b4bc8a65",
+              "value": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "4b3d0d1b-68f8-5028-8508-1e530fe5b95c",
+        "title": "sectionMoving",
+        "number": "2",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+            "itemCode": "2.1",
+            "phase": "start",
+            "label": "starts",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "e9339fc9-3ff9-5af1-81cc-59dfc32e3369",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "b8755857-441b-59b7-ae60-170edc074596",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "ccaa8fe2-3a26-5f96-8dd5-bf49e68fcdb7",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "bcb9f70e-0100-5d5e-9852-9cc09ece603d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01"
+                }
+              ]
+            }
+          },
+          {
+            "type": "singleChoice",
+            "id": "9f8ca7c3-429e-53f5-89ce-3bd27ca94a14",
+            "itemCode": "2.2",
+            "phase": "start",
+            "label": "brakes",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "b105ca3c-ebc9-5bbe-a6bc-91412b8438e2",
+            "itemCode": "2.3",
+            "phase": "start",
+            "label": "steering",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "4f17ef33-8959-511d-8dea-0cfa59d86035",
+            "itemCode": "2.4",
+            "phase": "start",
+            "label": "mast",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "55330d23-1528-5323-baa2-8d02b939dbf2",
+            "itemCode": "2.5",
+            "phase": "start",
+            "label": "warnings",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "yesNo",
+            "id": "561c90b9-a9c8-5ce0-b080-c678fe5a7db7",
+            "itemCode": "2.6",
+            "phase": "start",
+            "label": "isLockedAfterDrive",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "9f8ca7c3-429e-53f5-89ce-3bd27ca94a14",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "b105ca3c-ebc9-5bbe-a6bc-91412b8438e2",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "4f17ef33-8959-511d-8dea-0cfa59d86035",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "55330d23-1528-5323-baa2-8d02b939dbf2",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            }
+          },
+          {
+            "type": "text",
+            "id": "3723d3b9-6190-4220-843d-a8495ea36c1a",
+            "itemCode": "2.7",
+            "phase": "start",
+            "label": "lockReasonAfterDrive",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "561c90b9-a9c8-5ce0-b080-c678fe5a7db7",
+              "value": false
+            }
+          },
+          {
+            "type": "number",
+            "id": "3fe46511-b6f7-503f-a0e4-1e4d9b12492b",
+            "itemCode": "2.8",
+            "phase": "work",
+            "label": "hours",
+            "isRequired": false,
+            "unit": "h",
+            "precision": 1,
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        ]
+      },
+      {
+        "id": "d1cbd835-e013-5448-9355-c0386d1f65f9",
+        "title": "sectionClose",
+        "number": "3",
+        "fields": [
+          {
+            "type": "text",
+            "id": "380ee421-7233-525e-8c15-71d442d2c64d",
+            "itemCode": "3.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "e9339fc9-3ff9-5af1-81cc-59dfc32e3369",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "b8755857-441b-59b7-ae60-170edc074596",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "ccaa8fe2-3a26-5f96-8dd5-bf49e68fcdb7",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "bcb9f70e-0100-5d5e-9852-9cc09ece603d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "9f8ca7c3-429e-53f5-89ce-3bd27ca94a14",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "b105ca3c-ebc9-5bbe-a6bc-91412b8438e2",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "4f17ef33-8959-511d-8dea-0cfa59d86035",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "55330d23-1528-5323-baa2-8d02b939dbf2",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "4b928b19-c070-5acd-abeb-67769bce7b9d",
+            "itemCode": "3.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "e9339fc9-3ff9-5af1-81cc-59dfc32e3369",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "b8755857-441b-59b7-ae60-170edc074596",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "ccaa8fe2-3a26-5f96-8dd5-bf49e68fcdb7",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "bcb9f70e-0100-5d5e-9852-9cc09ece603d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "9f8ca7c3-429e-53f5-89ce-3bd27ca94a14",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "b105ca3c-ebc9-5bbe-a6bc-91412b8438e2",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "4f17ef33-8959-511d-8dea-0cfa59d86035",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "55330d23-1528-5323-baa2-8d02b939dbf2",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "d9fb0b66-faa6-5a13-a6ad-59d276f70de3",
+            "itemCode": "3.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "83abaa49-966f-561a-b2c7-27e2ee37621d",
+            "itemCode": "3.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Forklift daily check",
+      "description": "Before the first drive of the day. It does not replace the regular inspection by a qualified person.",
+      "labels": {
+        "sectionStanding": "Standing",
+        "passed": "In order",
+        "failed": "Not in order",
+        "forks": "Forks and chains without damage",
+        "tyres": "Tyres and wheels",
+        "fluids": "No leaks under the truck",
+        "seat": "Seat belt and protective roof",
+        "isLocked": "Is the truck out of use and the key removed?",
+        "lockReason": "Why not?",
+        "sectionMoving": "Moving",
+        "starts": "Does the truck start?",
+        "brakes": "Brake and parking brake",
+        "steering": "Steering",
+        "mast": "Mast lifts, lowers and tilts evenly",
+        "warnings": "Horn, lights and warning signals",
+        "isLockedAfterDrive": "Is the truck out of use and the key removed?",
+        "lockReasonAfterDrive": "Why not?",
+        "hours": "Reading of the hour meter",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Forklift günlük kontrolü",
+      "description": "Günün ilk sürüşünden önce. Yetkili kişinin yaptığı düzenli muayenenin yerine geçmez.",
+      "labels": {
+        "sectionStanding": "Dururken",
+        "passed": "Uygun",
+        "failed": "Uygun değil",
+        "forks": "Çatallar ve zincirler hasarsız",
+        "tyres": "Lastikler ve tekerlekler",
+        "fluids": "Aracın altında sızıntı yok",
+        "seat": "Emniyet kemeri ve koruyucu çatı",
+        "isLocked": "Araç kullanım dışı bırakıldı ve anahtarı alındı mı?",
+        "lockReason": "Neden değil?",
+        "sectionMoving": "Hareket hâlinde",
+        "starts": "Araç çalışıyor mu?",
+        "brakes": "Fren ve el freni",
+        "steering": "Direksiyon",
+        "mast": "Direk düzgün kalkıyor, iniyor ve eğiliyor",
+        "warnings": "Korna, ışıklar ve uyarı sinyalleri",
+        "isLockedAfterDrive": "Araç kullanım dışı bırakıldı ve anahtarı alındı mı?",
+        "lockReasonAfterDrive": "Neden değil?",
+        "hours": "Çalışma saati sayacının değeri",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Tägliche Kontrolle Gabelstapler",
+      "description": "Vor der ersten Fahrt des Tages. Ersetzt nicht die regelmäßige Prüfung durch eine befähigte Person.",
+      "labels": {
+        "sectionStanding": "Im Stand",
+        "passed": "In Ordnung",
+        "failed": "Nicht in Ordnung",
+        "forks": "Gabeln und Ketten unbeschädigt",
+        "tyres": "Reifen und Räder",
+        "fluids": "Keine Lecks unter dem Stapler",
+        "seat": "Sicherheitsgurt und Schutzdach",
+        "isLocked": "Ist der Stapler gesperrt und der Schlüssel abgezogen?",
+        "lockReason": "Warum nicht?",
+        "sectionMoving": "In Bewegung",
+        "starts": "Springt der Stapler an?",
+        "brakes": "Bremse und Feststellbremse",
+        "steering": "Lenkung",
+        "mast": "Mast hebt, senkt und neigt gleichmäßig",
+        "warnings": "Hupe, Licht und Warnsignale",
+        "isLockedAfterDrive": "Ist der Stapler gesperrt und der Schlüssel abgezogen?",
+        "lockReasonAfterDrive": "Warum nicht?",
+        "hours": "Stand des Betriebsstundenzählers",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Contrôle quotidien d’un chariot élévateur",
+      "description": "Avant le premier trajet de la journée. Ne remplace pas l’inspection périodique par une personne qualifiée.",
+      "labels": {
+        "sectionStanding": "À l’arrêt",
+        "passed": "Conforme",
+        "failed": "Non conforme",
+        "forks": "Fourches et chaînes sans dommage",
+        "tyres": "Pneus et roues",
+        "fluids": "Pas de fuite sous le chariot",
+        "seat": "Ceinture et toit de protection",
+        "isLocked": "Le chariot est-il hors service et la clé retirée ?",
+        "lockReason": "Pourquoi pas ?",
+        "sectionMoving": "En mouvement",
+        "starts": "Le chariot démarre-t-il ?",
+        "brakes": "Frein et frein de stationnement",
+        "steering": "Direction",
+        "mast": "Le mât monte, descend et s’incline régulièrement",
+        "warnings": "Klaxon, feux et signaux d’avertissement",
+        "isLockedAfterDrive": "Le chariot est-il hors service et la clé retirée ?",
+        "lockReasonAfterDrive": "Pourquoi pas ?",
+        "hours": "Relevé du compteur horaire",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Revisión diaria de la carretilla elevadora",
+      "description": "Antes del primer viaje del día. No sustituye la inspección periódica por una persona cualificada.",
+      "labels": {
+        "sectionStanding": "Parada",
+        "passed": "Correcto",
+        "failed": "Incorrecto",
+        "forks": "Horquillas y cadenas sin daños",
+        "tyres": "Neumáticos y ruedas",
+        "fluids": "Sin fugas debajo de la carretilla",
+        "seat": "Cinturón y techo protector",
+        "isLocked": "¿Está la carretilla fuera de servicio y la llave retirada?",
+        "lockReason": "¿Por qué no?",
+        "sectionMoving": "En movimiento",
+        "starts": "¿Arranca la carretilla?",
+        "brakes": "Freno y freno de estacionamiento",
+        "steering": "Dirección",
+        "mast": "El mástil sube, baja y se inclina de forma uniforme",
+        "warnings": "Bocina, luces y señales de aviso",
+        "isLockedAfterDrive": "¿Está la carretilla fuera de servicio y la llave retirada?",
+        "lockReasonAfterDrive": "¿Por qué no?",
+        "hours": "Lectura del contador de horas",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}

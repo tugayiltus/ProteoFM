@@ -6,16 +6,18 @@ namespace ProteoFM.Worker;
 
 /// <summary>Checks new files and empties the object store. A slow scan holds up neither mails nor the clean-up.</summary>
 internal sealed partial class FileWorker(
-    FileScanSweep scans, FileCleanup cleanup, TimeProvider clock, ILogger<FileWorker> logger) : BackgroundService
+    FileScanSweep scans, FileCleanup cleanup, AnswerFileSweep answers, TimeProvider clock, ILogger<FileWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan LeftoverInterval = TimeSpan.FromDays(1);
+    private static readonly TimeSpan AnswerInterval = TimeSpan.FromDays(1);
     private static readonly TimeSpan PauseAfterError = TimeSpan.FromMinutes(5);
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken) => Task.WhenAll(
         RepeatAsync(scans.RunAsync, Interval, stoppingToken),
         RepeatAsync(cleanup.RunAsync, Interval, stoppingToken),
-        RepeatAsync(FindLeftoversAsync, LeftoverInterval, stoppingToken));
+        RepeatAsync(FindLeftoversAsync, LeftoverInterval, stoppingToken),
+        RepeatAsync(answers.RunAsync, AnswerInterval, stoppingToken));
 
     private async Task<int> FindLeftoversAsync(CancellationToken cancellationToken)
     {

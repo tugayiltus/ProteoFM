@@ -46,6 +46,14 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<RequestCategory> RequestCategories => Set<RequestCategory>();
 
+    public DbSet<RequestCategoryTeam> RequestCategoryTeams => Set<RequestCategoryTeam>();
+
+    public DbSet<RequestDefinition> RequestDefinitions => Set<RequestDefinition>();
+
+    public DbSet<RequestDefinitionVersion> RequestDefinitionVersions => Set<RequestDefinitionVersion>();
+
+    public DbSet<RequestAnswerSet> RequestAnswerSets => Set<RequestAnswerSet>();
+
     public DbSet<WorkCalendar> WorkCalendars => Set<WorkCalendar>();
 
     public DbSet<SlaPolicy> SlaPolicies => Set<SlaPolicy>();
@@ -239,6 +247,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<AssetLabel>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<LocationLabel>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestCategory>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestCategoryTeam>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestDefinition>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestDefinitionVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestAnswerSet>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Recurrence>().HasQueryFilter(row => row.TenantId == TenantId);

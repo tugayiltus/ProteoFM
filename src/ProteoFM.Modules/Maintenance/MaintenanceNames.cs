@@ -17,6 +17,7 @@ public sealed class MaintenanceNames(ProteoDbContext context, PersonDirectory pe
         var departments = revisions.Select(row => row.DepartmentId).OfType<Guid>().Distinct().ToList();
         var categories = revisions.Select(row => row.CategoryId).Distinct().ToList();
         var types = revisions.Select(row => row.WorkTypeId).Distinct().ToList();
+        var procedures = revisions.Select(row => row.ProcedureId).OfType<Guid>().Distinct().ToList();
         return new Names(
             (await people.ReadAsync(assignees, cancellationToken)).ToDictionary(row => row.Id),
             await context.Teams.AsNoTracking().Where(row => teams.Contains(row.Id))
@@ -27,7 +28,10 @@ public sealed class MaintenanceNames(ProteoDbContext context, PersonDirectory pe
                 .ToDictionaryAsync(row => row.Id, row => new NamedReference(row.Id, row.Name), cancellationToken),
             await context.WorkTypes.AsNoTracking().Where(row => types.Contains(row.Id))
                 .ToDictionaryAsync(
-                    row => row.Id, row => new WorkTypeReference(row.Id, row.Key, row.Name), cancellationToken));
+                    row => row.Id, row => new WorkTypeReference(row.Id, row.Key, row.Name), cancellationToken),
+            await context.Procedures.AsNoTracking().Where(row => procedures.Contains(row.Id))
+                .Select(row => new ProcedureReference(row.Id, row.Code, row.Title))
+                .ToDictionaryAsync(row => row.Id, cancellationToken));
     }
 
     /// <summary>The assets of plans with their present site.</summary>
@@ -52,8 +56,11 @@ public sealed class MaintenanceNames(ProteoDbContext context, PersonDirectory pe
     internal sealed record Names(
         IReadOnlyDictionary<Guid, PersonItem> People, IReadOnlyDictionary<Guid, NamedReference> Teams,
         IReadOnlyDictionary<Guid, NamedReference> Departments, IReadOnlyDictionary<Guid, NamedReference> Categories,
-        IReadOnlyDictionary<Guid, WorkTypeReference> WorkTypes)
+        IReadOnlyDictionary<Guid, WorkTypeReference> WorkTypes, IReadOnlyDictionary<Guid, ProcedureReference> Procedures)
     {
+        public ProcedureReference? ProcedureOf(MaintenancePlanRevision row) =>
+            row.ProcedureId is { } procedure ? Procedures.GetValueOrDefault(procedure) : null;
+
         public MaintenanceMaintainer MaintainerOf(MaintenancePlanRevision row) => new(
             row.AssigneeId is { } person ? People.GetValueOrDefault(person) : null,
             row.TeamId is { } team ? Teams.GetValueOrDefault(team) : null,

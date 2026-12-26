@@ -16,8 +16,10 @@ import { sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { assetAddress } from '../assets/assets';
+import { procedureAddress, procedureLabel } from '../procedures/procedures';
 import { typeName } from '../workCatalog/workCatalog';
 import { timeOf } from '../workOrders/repetition';
+import { ArchivedProcedure } from './ArchivedProcedure';
 import { PeriodTable } from './PeriodTable';
 import { PlanSteps } from './PlanSteps';
 import { addDays } from './days';
@@ -35,7 +37,7 @@ const DAYS_AHEAD = 270;
 function Terms({ title, revision }: { title: string; revision: PlanRevision }) {
   const { t, i18n } = useTranslation();
   const { day } = useDates();
-  const { terms, category, workType, maintainer } = revision;
+  const { terms, category, workType, maintainer, procedure } = revision;
   const month = new Intl.DateTimeFormat(i18n.language, { month: 'long', timeZone: 'UTC' });
   return (
     <VStack gap={3}>
@@ -46,6 +48,9 @@ function Terms({ title, revision }: { title: string; revision: PlanRevision }) {
         <MetadataListItem label={t('approvals.workType')}>{typeName(t, workType)}</MetadataListItem>
         <MetadataListItem label={t('categories.category')}>{category.name}</MetadataListItem>
         <MetadataListItem label={t('requestCategories.priority')}>{t(`priority.${terms.priority}`)}</MetadataListItem>
+        <MetadataListItem label={t('workProcedure.title')}>
+          {procedure ? <Link href={procedureAddress(procedure.id)}>{procedureLabel(procedure)}</Link> : '–'}
+        </MetadataListItem>
         <MetadataListItem label={t('maintenance.maintainer')}><Maintainer of={maintainer} /></MetadataListItem>
         <MetadataListItem label={t('workOrders.estimate')}>{t('maintenance.duration', { count: terms.estimateMinutes })}</MetadataListItem>
         <MetadataListItem label={t('workPage.interval')}><Interval unit={terms.unit} every={terms.every} /></MetadataListItem>
@@ -131,6 +136,7 @@ function Details({ plan }: { plan: PlanDetails }) {
         {suspendedAt && <MetadataListItem label={t('approvals.reason')}>{suspensionReason ?? '–'}</MetadataListItem>}
       </MetadataList>
       {current && <Terms title={t('maintenance.current')} revision={current} />}
+      {current?.procedure && <ArchivedProcedure id={current.procedure.id} />}
       {draft && <Terms title={t('maintenance.draft')} revision={draft} />}
       {current && <Periods id={id} timeZone={current.terms.timeZone} />}
       <Versions revisions={revisions} />

@@ -3,18 +3,19 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import type { Form } from '../../shell/useForm';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
-import { useOrgId } from '../assets/assets';
+import { useOrgId, type Entry } from '../assets/assets';
 import { procedureEntry, type ProcedureEntry } from './procedures';
 
-interface Props {
-  value: ProcedureEntry | null;
-  onChange: (entry: ProcedureEntry | null) => void;
+/** `T` is what the page knows about the procedure that it starts with. A plan, for example, names no version. */
+interface Props<T extends Entry> {
+  value: T | null;
+  onChange: (entry: T | ProcedureEntry | null) => void;
   status: ReturnType<Form<string>['field']>['status'];
   isRequired?: boolean;
 }
 
 /** Finds a procedure that new work can get: published and in use. */
-export function ProcedurePicker(props: Props) {
+export function ProcedurePicker<T extends Entry = ProcedureEntry>(props: Props<T>) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const find = useCallback(async (search: string): Promise<ProcedureEntry[]> => {
@@ -23,7 +24,7 @@ export function ProcedurePicker(props: Props) {
     return items.flatMap((item) => (item.publishedNumber === null ? [] : [procedureEntry(item, item.publishedNumber)]));
   }, [orgId]);
   return (
-    <RecordPicker
+    <RecordPicker<T | ProcedureEntry>
       {...props}
       label={t('workProcedure.title')}
       placeholder={t('workProcedure.find')}
