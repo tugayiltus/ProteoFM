@@ -121,7 +121,7 @@ test('publishing asks once, says that the version stays, and shows it in the his
   const server = library();
   const { user } = await openApp(PAGE, server);
   const publish = await screen.findByRole('button', { name: 'Publish' });
-  await waitFor(() => expect(publish).toBeEnabled());
+  await waitFor(() => expect(publish).not.toHaveAttribute('aria-disabled'));
   await user.click(publish);
   const question = within(await screen.findByRole('alertdialog', { name: 'Publish Pump round?' }));
   expect(question.getByText(/can no longer be changed/)).toBeInTheDocument();
@@ -135,7 +135,7 @@ test('publishing asks once, says that the version stays, and shows it in the his
 test('a draft with faults cannot be published, and the page leads to them', async () => {
   await openApp(PAGE, library({ [`GET ${ONE}/draft`]: () => ({ definition: FORM, faults: [{ kind: 'NoText', sectionId: CHECKS }], version: 7 }) }));
   expect(await screen.findByText('The draft has 1 fault and cannot be published yet.')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Publish' })).toHaveAttribute('aria-disabled', 'true');
   expect(screen.getByRole('link', { name: 'Show the faults' })).toHaveAttribute('href', `${PAGE}/edit`);
 });
 

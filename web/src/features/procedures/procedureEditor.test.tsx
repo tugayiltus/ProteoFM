@@ -149,7 +149,7 @@ test('a field gets into another section', async () => {
 test('a fault stands at its field and in the list, and the list leads there', async () => {
   const { user } = await openEditor({ check: () => [{ kind: 'ConditionOnLaterField', fieldId: CAUSE }] });
   expect(screen.getByRole('heading', { name: '1 fault in the draft' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Publish' })).toHaveAttribute('aria-disabled', 'true');
   await user.click(within(screen.getByRole('list', { name: 'Faults' })).getByRole('button', { name: /^Where does it leak\?/ }));
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Field: Where does it leak?' })).toHaveFocus());
   expect(screen.getAllByText('A condition asks for a field that comes later.')).toHaveLength(2);
@@ -197,8 +197,8 @@ test('an editor with unsaved text stays open when the procedure is archived else
   window.dispatchEvent(new Event('visibilitychange'));
   expect(await screen.findByText('This procedure is archived. Bring it back first.')).toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Other checks');
-  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-disabled', 'true');
+  expect(screen.getByRole('button', { name: 'Publish' })).toHaveAttribute('aria-disabled', 'true');
 });
 
 const theirs = { ...FORM, sections: FORM.sections.map((section) => (section.id === CHECKS ? { ...section, title: 'Their checks' } : section)) };
@@ -239,7 +239,7 @@ test('after a conflict the saved draft can be taken instead', async () => {
   expect(await screen.findByRole('textbox', { name: /^Title of the section/ })).toHaveValue('Their checks');
   expect(fields().getByRole('button', { name: /^Pressure/ })).toBeInTheDocument();
   expect(saved()).toHaveLength(1);
-  expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('the editor starts from a fresh draft, not from one that was read before', async () => {
@@ -342,9 +342,9 @@ test('an unsaved draft is not published, and a saved one leads to its new versio
   const { user, address, server } = await openEditor();
   const publish = screen.getByRole('button', { name: 'Publish' });
   await write(user, /^Title of the section/, 'Other checks');
-  expect(publish).toBeDisabled();
+  expect(publish).toHaveAttribute('aria-disabled', 'true');
   await save(user);
-  await waitFor(() => expect(publish).toBeEnabled());
+  await waitFor(() => expect(publish).not.toHaveAttribute('aria-disabled'));
   await user.click(publish);
   await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Publish' }));
   await waitFor(() => expect(address()).toBe(PAGE));
@@ -560,7 +560,7 @@ test('a fault of a field that is gone says so', async () => {
   await openField(user, /^Pressure/);
   await user.click(screen.getByRole('button', { name: 'Remove field' }));
   expect(await faults.findByText('Removed field')).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: /^Closing/ }));
+  await user.click(within(screen.getByRole('list', { name: 'Sections' })).getByRole('button', { name: /^Closing/ }));
   await user.click(screen.getByRole('button', { name: 'Remove section' }));
   await user.click((await question('Remove “Closing”?')).getByRole('button', { name: 'Remove' }));
   expect(await faults.findByText('Removed section')).toBeInTheDocument();
