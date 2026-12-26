@@ -1,0 +1,16 @@
+import { placeName, type Entry } from '../assets/assets';
+import type { RequestAsset } from './requests';
+
+export type Place = Entry & { facilityId: string };
+
+/** The place that a scanned label names. */
+export const placeOf = ({ locationId, facilityId, path }: RequestAsset): Place => (
+  { id: locationId ?? facilityId, facilityId, label: placeName(path) }
+);
+
+/** The part of the body that says where it is. The place of an asset is known to the server. */
+export const whereOf = (asset: RequestAsset | null, place: Place | null) => ({
+  facilityId: place?.facilityId ?? '',
+  locationId: asset || place?.id === place?.facilityId ? null : place?.id ?? null,
+  assetId: asset?.id ?? null,
+});
