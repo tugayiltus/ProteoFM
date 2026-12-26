@@ -325,6 +325,9 @@ internal sealed class TeamConfiguration : IEntityTypeConfiguration<Team>
     public void Configure(EntityTypeBuilder<Team> builder)
     {
         builder.ToTable("teams", Schemas.Organization);
+
+        // With the facility, so that work never waits in the queue of another facility.
+        builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Version).IsConcurrencyToken();
@@ -445,6 +448,9 @@ internal sealed class JoiningConfiguration : IEntityTypeConfiguration<JoinLink>,
             table.HasCheckConstraint("ck_join_links_role", RoleCheck);
             table.HasCheckConstraint("ck_join_links_uses", "uses BETWEEN 0 AND max_uses");
         });
+
+        // With the facility, so that a request never asks for another one than its link offers.
+        builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Role).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.CodeHash).HasMaxLength(Lengths.Hash);
@@ -483,8 +489,8 @@ internal sealed class JoiningConfiguration : IEntityTypeConfiguration<JoinLink>,
         builder.HasIndex(row => new { row.TenantId, row.UserId }).IsUnique().HasFilter("status = 'Pending'");
         builder.HasIndex(row => new { row.TenantId, row.CreatedAt });
         builder.HasOne<User>().WithMany().HasForeignKey(row => row.UserId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<JoinLink>().WithMany().HasForeignKey(row => new { row.TenantId, row.JoinLinkId })
-            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<JoinLink>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.JoinLinkId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
@@ -875,10 +881,12 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Year, row.Sequence }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.Status });
+        builder.HasIndex(row => new { row.TenantId, row.TeamId });
         builder.HasIndex(row => row.PostponedUntil).HasFilter("postponed_until IS NOT NULL");
         builder.HasIndex(row => row.RemindAt).HasFilter("remind_at IS NOT NULL AND reminded_at IS NULL");
-        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.RecursFromId })
-            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.FacilityId, row.RecursFromId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(row => new { row.TenantId, row.CreatedBy });
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
@@ -886,7 +894,8 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
 
-        // Without the facility in the key, so that the work stays where it was when the asset moves.
+        // Without the facility in the key, so that the work stays where it was when the asset moves. A trigger refuses
+        // an asset that stands in another facility when the work is written.
         builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<RequestCategory>().WithMany().HasForeignKey(row => new { row.TenantId, row.CategoryId })
@@ -897,8 +906,9 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssigneeId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Team>().WithMany().HasForeignKey(row => new { row.TenantId, row.TeamId })
-            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Team>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.TeamId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Department>().WithMany().HasForeignKey(row => new { row.TenantId, row.DepartmentId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
