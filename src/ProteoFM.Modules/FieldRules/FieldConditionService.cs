@@ -365,7 +365,8 @@ public sealed class FieldConditionService(
             .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(cancellationToken);
         var showsDetails = assigneeId == readerId
             || AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId);
-        var facts = await gate.FactsAsync(work, assigneeId ?? readerId, work.Solution, cancellationToken);
+        var facts = await gate.FactsAsync(
+            work, assigneeId ?? readerId, work.Solution, cancellationToken, isOnlyShown: assigneeId is null);
         return
         [
             .. from condition in conditions

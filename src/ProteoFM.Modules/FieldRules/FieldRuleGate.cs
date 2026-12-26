@@ -168,8 +168,12 @@ public sealed class FieldRuleGate(
         return [.. FieldRuleJson.Read(definition).Where(condition => stage is null || condition.Stage == stage)];
     }
 
+    /// <param name="isOnlyShown">
+    /// Nobody has the work yet, and the facts are only for a page. Then an exception is also shown to the planner who gave it.
+    /// For the work itself the own exception never counts.
+    /// </param>
     internal async Task<FieldFacts> FactsAsync(
-        WorkOrder work, Guid userId, string? solution, CancellationToken cancellationToken)
+        WorkOrder work, Guid userId, string? solution, CancellationToken cancellationToken, bool isOnlyShown = false)
     {
         var usable = UsableFilesOf(work, userId);
         var signatures = context.SignaturesOf(work.Id);
@@ -187,7 +191,7 @@ public sealed class FieldRuleGate(
             .ToListAsync(cancellationToken);
         var releases = await context.FieldRuleReleases.AsNoTracking()
             .Where(row => row.WorkOrderId == work.Id && row.FieldRuleVersionId == work.FieldRuleVersionId
-                && row.GrantedBy != userId)
+                && (isOnlyShown || row.GrantedBy != userId))
             .OrderBy(row => row.GrantedAt).ToListAsync(cancellationToken);
         return await PersonAsync(userId, cancellationToken) with
         {
