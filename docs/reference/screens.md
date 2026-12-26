@@ -691,6 +691,23 @@ connection shows.
   again forgets it. Without a connection the pages say so and offer another try.
 - **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
 
+## `/trial` Free trial
+
+- **Off:** without `Trial__Enabled` the page answers like an address that does not exist. No menu entry and no notice show.
+  Samples that are still there can be removed at this address also after the operator has turned trials off.
+- **Who:** every member sees the state and what the end means. The server gives the start, the samples and the contact address only to an
+  administrator of the whole organization, who also has the page in the menu.
+- **State:** not started, running, ended and open, ended and read-only, or continued by the operator. The last day and the
+  exact end are in the time zone of the organization. There is no countdown and no price.
+- **End:** nothing is deleted. While the trial runs, the server does not say what the operator chose for the time after it, so the
+  page says that the operator decides. The last day of keeping data is shown when the operator set one.
+- **Samples:** the page shows how many records there are and when they were added. The question before the removal names how many of
+  them have recorded time, which is deleted too. Afterwards the page lists what stayed, by kind, and why. A new set can be added
+  only when all samples are gone.
+- **Notice:** one line above every page while the trial runs and after a read-only end. A refused change shows the text of
+  `trial.ended` at its form, which keeps what was typed.
+- **Tests:** `trialPage.test.tsx`, `trial.spec.ts`, `screens.spec.ts`, `TrialTests`, `SampleTests`.
+
 ## Not found, not allowed, broken
 
 - **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each

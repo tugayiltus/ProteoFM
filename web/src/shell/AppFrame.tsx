@@ -9,10 +9,12 @@ import { useMutation } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
+import { hasTrialNotice, useEntitlement } from '../api/entitlement';
 import { useSession, type Account } from '../api/session';
 import { LanguageMenu } from './LanguageMenu';
 import { OrganizationLogo } from './OrganizationLogo';
 import { ProblemBanner } from './ProblemBanner';
+import { TrialNotice } from './TrialNotice';
 import { navigationFor } from './navigation';
 
 const LOGO_SIZE = 32;
@@ -22,10 +24,13 @@ export function AppFrame({ account, languageError, children }: { account: Accoun
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { signOut } = useSession();
+  // A failure here hides only the notice. The page of the trial names it, and a refused change gives its own reason.
+  const { data: entitlement } = useEntitlement(account.organization.id);
   const leaving = useMutation({ mutationFn: () => signOut(account) });
   return (
     <AppShell
       contentPadding={0}
+      banner={hasTrialNotice(entitlement) && <TrialNotice entitlement={entitlement} timeZone={account.organization.timeZone} />}
       sideNav={
         <SideNav
           aria-label={t('nav.main')}
@@ -52,7 +57,7 @@ export function AppFrame({ account, languageError, children }: { account: Accoun
             </VStack>
           }
         >
-          {navigationFor(account).map((group) => (
+          {navigationFor(account, entitlement).map((group) => (
             <SideNavSection key={group.title} title={t(`nav.${group.title}`)} isHeaderHidden={group.title === 'main'}>
               {group.items.map((item) => (
                 <SideNavItem

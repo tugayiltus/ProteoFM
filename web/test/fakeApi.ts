@@ -1,4 +1,5 @@
-import { NORTH } from './people';
+import { NORTH, SOUTH } from './people';
+import { NOT_OFFERED } from './trial';
 
 /** What a request gets back: a body for status 200, or a complete response. Undefined means "no content". */
 export type Reply = object | undefined;
@@ -27,6 +28,9 @@ export class FakeApi {
       // An installation sends no text messages until its operator turns them on.
       'GET /profile/phone': () => ({ isAvailable: false, number: null, isConfirmed: false }),
       [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: false }),
+      // An installation offers no trial until its operator turns it on.
+      [`GET /orgs/${NORTH.id}/entitlement`]: NOT_OFFERED,
+      [`GET /orgs/${SOUTH.id}/entitlement`]: NOT_OFFERED,
       ...routes,
     });
   }
