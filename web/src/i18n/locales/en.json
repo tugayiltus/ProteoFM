@@ -143,7 +143,9 @@
     "maintenancePlans": "Maintenance plans",
     "maintenanceCalendar": "Maintenance calendar",
     "procedures": "Procedures",
-    "forms": "Forms"
+    "forms": "Forms",
+    "findings": "Findings",
+    "findingRule": "Rule for findings"
   },
   "home": {
     "title": "Overview",
@@ -1512,7 +1514,8 @@
     "remindHelp": "Whoever does the work is told at this time.",
     "commented": "Comment written",
     "escalated": "Escalated",
-    "countedBy": "Also filtered by"
+    "countedBy": "Also filtered by",
+    "dependentAdded": "Work for another team was added"
   },
   "fieldWork": {
     "title": "My jobs",
@@ -2326,5 +2329,107 @@
       "title": "These changes are not kept in this browser tab",
       "text": "The storage of the browser is full or closed. If your session ends now, the changes are lost. Save the draft soon."
     }
+  },
+  "findings": {
+    "title": "Findings",
+    "finding": "Finding",
+    "all": "All findings",
+    "queue": "Queue",
+    "queues": {
+      "Open": "Open findings",
+      "Overdue": "Correction overdue",
+      "AwaitingVerification": "Waiting for verification",
+      "ClosedInTime": "Closed in time",
+      "Closed": "Closed",
+      "WaitingSignature": "Signature missing",
+      "MissingEvidence": "Evidence missing"
+    },
+    "state": {
+      "Open": "Open",
+      "InCorrection": "In correction",
+      "AwaitingVerification": "Waits for verification",
+      "Closed": "Closed",
+      "Reopened": "Needed again"
+    },
+    "overdue": "Overdue",
+    "severity": "Severity",
+    "anySeverity": "Any severity",
+    "program": "Inspection program",
+    "anyProgram": "Any program",
+    "mine": "Only my corrections",
+    "none": "No finding matches this selection.",
+    "noForms": "No form waits here.",
+    "noneHere": "Nothing was found during this work.",
+    "form": "Form",
+    "pages": "Pages of findings",
+    "report": "Report a finding",
+    "what": "What is wrong",
+    "assign": "Assign the correction",
+    "criticalQuestion": "The procedure calls this question critical, so the severity stays.",
+    "correct": "Record the correction",
+    "correctHelp": "A second person reads this and decides whether it is enough.",
+    "handOver": "Hand over for verification",
+    "rootCause": "Cause",
+    "correction": "What was done",
+    "prevention": "What keeps it from happening again",
+    "corrections": "Corrections",
+    "noCorrections": "Nobody has recorded a correction yet.",
+    "createOrder": "Create corrective work",
+    "verify": "Verify the correction",
+    "verdict": "Is the correction enough?",
+    "saveVerdict": "Save the decision",
+    "outcome": {
+      "Passed": "Enough",
+      "Failed": "Not enough",
+      "Reopened": "Opened again"
+    },
+    "reasonHelp": "The reason stays with the finding.",
+    "reopen": "Open again",
+    "waitsForSecond": "Another person has to verify this correction.",
+    "foundDuring": "Found during",
+    "correctiveWork": "Corrective work",
+    "closedAt": "Closed on",
+    "actions": {
+      "created": "Finding recorded",
+      "assigned": "Correction assigned",
+      "orderCreated": "Corrective work created",
+      "corrected": "Correction recorded",
+      "verified": "Correction was enough",
+      "verificationFailed": "Correction was not enough",
+      "reopened": "Opened again",
+      "changed": "Changed"
+    },
+    "automaticWork": "Create corrective work automatically",
+    "ruleHelp": "The rule counts for every inspection that is handed in from now on.",
+    "automatic": {
+      "Never": "Never",
+      "CriticalOnly": "Only for critical findings",
+      "EveryFailure": "For every finding"
+    }
+  },
+  "compliance": {
+    "title": "Maintenance records",
+    "help": "An internal record of what was done and approved. It is not an official certificate.",
+    "approved": "Approved by {{name}}, {{when}}",
+    "follows": "Follows version {{number}}",
+    "waiting": "The record is being made. This can take a few minutes.",
+    "failed": "The record could not be made.",
+    "download": "Download version {{number}}",
+    "retry": "Make version {{number}} again",
+    "pages": "Pages of records"
+  },
+  "dependents": {
+    "title": "Work of other teams",
+    "help": "Work that another team does so that this work can be finished.",
+    "main": "Needed by",
+    "none": "No other team is needed.",
+    "required": "Has to be finished first",
+    "optional": "Can be finished later",
+    "add": "Open work for another team",
+    "link": "Link existing work",
+    "diagnosis": "Diagnosis",
+    "diagnosisHelp": "What you found, so that the other team can begin.",
+    "reasonHelp": "Why this work cannot go on without it.",
+    "mustBeDone": "This work has to be finished first"
   }
 }

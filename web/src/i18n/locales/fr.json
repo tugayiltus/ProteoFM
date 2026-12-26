@@ -143,7 +143,9 @@
     "maintenancePlans": "Plans de maintenance",
     "maintenanceCalendar": "Calendrier de maintenance",
     "procedures": "Procédures",
-    "forms": "Formulaires"
+    "forms": "Formulaires",
+    "findings": "Constats",
+    "findingRule": "Règle des constats"
   },
   "home": {
     "title": "Vue d’ensemble",
@@ -1528,7 +1530,8 @@
     "remindHelp": "La personne qui fait le travail est informée à ce moment.",
     "commented": "Commentaire écrit",
     "escalated": "Escaladé",
-    "countedBy": "Autres filtres"
+    "countedBy": "Autres filtres",
+    "dependentAdded": "Un travail pour une autre équipe a été ajouté"
   },
   "fieldWork": {
     "title": "Mes travaux",
@@ -2357,5 +2360,107 @@
       "title": "Ces modifications ne sont pas gardées dans cet onglet du navigateur",
       "text": "Le stockage du navigateur est plein ou bloqué. Si votre session se termine maintenant, les modifications sont perdues. Enregistrez bientôt le brouillon."
     }
+  },
+  "findings": {
+    "title": "Constats",
+    "finding": "Constat",
+    "all": "Tous les constats",
+    "queue": "File",
+    "queues": {
+      "Open": "Constats ouverts",
+      "Overdue": "Correction en retard",
+      "AwaitingVerification": "En attente de vérification",
+      "ClosedInTime": "Clos à temps",
+      "Closed": "Clos",
+      "WaitingSignature": "Signature manquante",
+      "MissingEvidence": "Preuve manquante"
+    },
+    "state": {
+      "Open": "Ouvert",
+      "InCorrection": "En correction",
+      "AwaitingVerification": "Attend la vérification",
+      "Closed": "Clos",
+      "Reopened": "À refaire"
+    },
+    "overdue": "En retard",
+    "severity": "Gravité",
+    "anySeverity": "Toutes les gravités",
+    "program": "Programme d’inspection",
+    "anyProgram": "Tous les programmes",
+    "mine": "Seulement mes corrections",
+    "none": "Aucun constat ne correspond à cette sélection.",
+    "noForms": "Aucun formulaire n’attend ici.",
+    "noneHere": "Rien n’a été constaté pendant ce travail.",
+    "form": "Formulaire",
+    "pages": "Pages des constats",
+    "report": "Signaler un constat",
+    "what": "Qu’est-ce qui ne va pas",
+    "assign": "Attribuer la correction",
+    "criticalQuestion": "La procédure qualifie cette question de critique, la gravité ne change donc pas.",
+    "correct": "Enregistrer la correction",
+    "correctHelp": "Une deuxième personne lit ce texte et décide si cela suffit.",
+    "handOver": "Transmettre pour vérification",
+    "rootCause": "Cause",
+    "correction": "Ce qui a été fait",
+    "prevention": "Ce qui évite une répétition",
+    "corrections": "Corrections",
+    "noCorrections": "Personne n’a encore enregistré de correction.",
+    "createOrder": "Créer un travail correctif",
+    "verify": "Vérifier la correction",
+    "verdict": "La correction suffit-elle ?",
+    "saveVerdict": "Enregistrer la décision",
+    "outcome": {
+      "Passed": "Suffisante",
+      "Failed": "Insuffisante",
+      "Reopened": "Rouvert"
+    },
+    "reasonHelp": "Le motif reste avec le constat.",
+    "reopen": "Rouvrir",
+    "waitsForSecond": "Une autre personne doit vérifier cette correction.",
+    "foundDuring": "Constaté pendant",
+    "correctiveWork": "Travail correctif",
+    "closedAt": "Clos le",
+    "actions": {
+      "created": "Constat enregistré",
+      "assigned": "Correction attribuée",
+      "orderCreated": "Travail correctif créé",
+      "corrected": "Correction enregistrée",
+      "verified": "Correction jugée suffisante",
+      "verificationFailed": "Correction jugée insuffisante",
+      "reopened": "Rouvert",
+      "changed": "Modifié"
+    },
+    "automaticWork": "Créer le travail correctif automatiquement",
+    "ruleHelp": "La règle vaut pour chaque inspection remise à partir de maintenant.",
+    "automatic": {
+      "Never": "Jamais",
+      "CriticalOnly": "Seulement pour les constats critiques",
+      "EveryFailure": "Pour chaque constat"
+    }
+  },
+  "compliance": {
+    "title": "Documents de maintenance",
+    "help": "Un document interne sur ce qui a été fait et approuvé. Ce n’est pas un certificat officiel.",
+    "approved": "Approuvé par {{name}}, {{when}}",
+    "follows": "Suit la version {{number}}",
+    "waiting": "Le document est en préparation. Cela peut prendre quelques minutes.",
+    "failed": "Le document n’a pas pu être préparé.",
+    "download": "Télécharger la version {{number}}",
+    "retry": "Préparer à nouveau la version {{number}}",
+    "pages": "Pages des documents"
+  },
+  "dependents": {
+    "title": "Travaux d’autres équipes",
+    "help": "Le travail qu’une autre équipe effectue pour que celui-ci puisse être terminé.",
+    "main": "Nécessaire pour",
+    "none": "Aucune autre équipe n’est nécessaire.",
+    "required": "Doit être terminé d’abord",
+    "optional": "Peut être terminé plus tard",
+    "add": "Ouvrir un travail pour une autre équipe",
+    "link": "Lier un travail existant",
+    "diagnosis": "Diagnostic",
+    "diagnosisHelp": "Ce que vous avez trouvé, pour que l’autre équipe puisse commencer.",
+    "reasonHelp": "Pourquoi ce travail ne peut pas continuer sans lui.",
+    "mustBeDone": "Ce travail doit être terminé d’abord"
   }
 }

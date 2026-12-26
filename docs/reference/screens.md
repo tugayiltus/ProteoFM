@@ -314,6 +314,13 @@ connection shows.
   and the current version can be loaded.
 - **Tests:** `assets.test.tsx`, `assets.spec.ts`, `screens.spec.ts`.
 
+## `/admin/finding-rule` Rule for findings
+
+- **Who:** `ManageOrgSettings` for the whole organization.
+- **Choice:** whether corrective work is created never, only for critical findings or for every finding. It counts for
+  inspections that are handed in from now on. A change by somebody else in the meantime is not overwritten.
+- **Tests:** `findings.test.tsx`, `screens.spec.ts`, `CorrectiveWorkTests`.
+
 ## `/admin/organization` Organization
 
 - **Who:** `ManageOrgSettings`. Every member sees the name and the logo in the navigation.
@@ -641,6 +648,23 @@ connection shows.
   list then loads again.
 - **Tests:** `approvals.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
 
+## `/findings` Findings, `/findings/:id` One finding
+
+- **Who:** the navigation shows it with `ViewWorkOrders`. The server decides which findings a person sees, also an auditor.
+- **Queues:** one at a time, in the address (`queue`): open findings, corrections that are overdue, corrections that wait for
+  verification, findings closed in time, closed findings, forms without a signature, forms without a proof.
+- **Filters:** site and program for every queue. Severity and "only my corrections" for findings, because a form has neither.
+- **One finding:** state, severity, responsible person, due time in the time zone of the site, the work in which it was found
+  and the corrective work.
+- **Buttons:** each one shows only when the server allows it. Assigning asks for a person, a due time and a severity; the
+  severity of a critical question stays. Corrective work is created once, also after a lost answer.
+- **Second person:** whoever had a part in the correction cannot verify it, and the page says so. A decision is chosen by
+  hand and always needs a reason.
+- **Corrections:** all of them stay on the page, each with the decisions about it.
+- **Limit:** an inspection has no page of its own yet, so forms stand here without a link.
+- **Tests:** `findings.test.tsx`, `findings.spec.ts`, `screens.spec.ts`, `FindingVerificationTests`, `FindingQueueTests`,
+  `FindingProgramTests`.
+
 ## `/work-orders` Work orders, `/work-orders/:id` One work order
 
 - **Who:** the navigation shows it with `ViewWorkOrders`. Planners see the work of their sites, others the work they are part of.
@@ -681,7 +705,14 @@ connection shows.
   arrived, and then offers no second one.
 - **Follow-up work:** a planner sees the work that the template suggests after some answers, each with a link to the form. The
   link brings the template and the asset or the place. The new work has no link back.
-- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+- **Work of other teams:** the work that has to be finished first or can wait, with its state, team, due time, diagnosis and
+  reason, and the work that needs this one. A technician of the work chooses a team, a planner also a person. A planner can
+  link existing work. A circle is refused.
+- **Findings:** what was found during the work. Whoever does the work or plans it reports a finding.
+- **Maintenance records:** one PDF for each approved closing of maintenance work, the newest first. Earlier ones stay. The
+  page calls it an internal record. When a record holds forms or findings that the person may not see, the page gives this
+  reason instead of the download. A planner asks again for a record that could not be made.
+- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change

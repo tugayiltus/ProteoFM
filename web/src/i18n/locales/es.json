@@ -143,7 +143,9 @@
     "maintenancePlans": "Planes de mantenimiento",
     "maintenanceCalendar": "Calendario de mantenimiento",
     "procedures": "Procedimientos",
-    "forms": "Formularios"
+    "forms": "Formularios",
+    "findings": "Hallazgos",
+    "findingRule": "Regla de los hallazgos"
   },
   "home": {
     "title": "Resumen",
@@ -1528,7 +1530,8 @@
     "remindHelp": "Quien hace el trabajo recibe un aviso a esta hora.",
     "commented": "Comentario escrito",
     "escalated": "Escalado",
-    "countedBy": "Otros filtros"
+    "countedBy": "Otros filtros",
+    "dependentAdded": "Se añadió un trabajo para otro equipo"
   },
   "fieldWork": {
     "title": "Mis trabajos",
@@ -2357,5 +2360,107 @@
       "title": "Estos cambios no se guardan en esta pestaña del navegador",
       "text": "El almacenamiento del navegador está lleno o bloqueado. Si su sesión termina ahora, los cambios se pierden. Guarde pronto el borrador."
     }
+  },
+  "findings": {
+    "title": "Hallazgos",
+    "finding": "Hallazgo",
+    "all": "Todos los hallazgos",
+    "queue": "Lista",
+    "queues": {
+      "Open": "Hallazgos abiertos",
+      "Overdue": "Corrección atrasada",
+      "AwaitingVerification": "A la espera de verificación",
+      "ClosedInTime": "Cerrados a tiempo",
+      "Closed": "Cerrados",
+      "WaitingSignature": "Falta la firma",
+      "MissingEvidence": "Falta la prueba"
+    },
+    "state": {
+      "Open": "Abierto",
+      "InCorrection": "En corrección",
+      "AwaitingVerification": "Espera la verificación",
+      "Closed": "Cerrado",
+      "Reopened": "Necesario de nuevo"
+    },
+    "overdue": "Atrasado",
+    "severity": "Gravedad",
+    "anySeverity": "Cualquier gravedad",
+    "program": "Programa de inspección",
+    "anyProgram": "Cualquier programa",
+    "mine": "Solo mis correcciones",
+    "none": "Ningún hallazgo coincide con esta selección.",
+    "noForms": "Aquí no espera ningún formulario.",
+    "noneHere": "No se encontró nada durante este trabajo.",
+    "form": "Formulario",
+    "pages": "Páginas de hallazgos",
+    "report": "Comunicar un hallazgo",
+    "what": "Qué está mal",
+    "assign": "Asignar la corrección",
+    "criticalQuestion": "El procedimiento califica esta pregunta de crítica, por eso la gravedad no cambia.",
+    "correct": "Registrar la corrección",
+    "correctHelp": "Una segunda persona lo lee y decide si es suficiente.",
+    "handOver": "Entregar para verificación",
+    "rootCause": "Causa",
+    "correction": "Qué se hizo",
+    "prevention": "Qué evita que se repita",
+    "corrections": "Correcciones",
+    "noCorrections": "Nadie ha registrado todavía una corrección.",
+    "createOrder": "Crear trabajo correctivo",
+    "verify": "Verificar la corrección",
+    "verdict": "¿Es suficiente la corrección?",
+    "saveVerdict": "Guardar la decisión",
+    "outcome": {
+      "Passed": "Suficiente",
+      "Failed": "Insuficiente",
+      "Reopened": "Abierto de nuevo"
+    },
+    "reasonHelp": "El motivo queda con el hallazgo.",
+    "reopen": "Abrir de nuevo",
+    "waitsForSecond": "Otra persona tiene que verificar esta corrección.",
+    "foundDuring": "Encontrado durante",
+    "correctiveWork": "Trabajo correctivo",
+    "closedAt": "Cerrado el",
+    "actions": {
+      "created": "Hallazgo registrado",
+      "assigned": "Corrección asignada",
+      "orderCreated": "Trabajo correctivo creado",
+      "corrected": "Corrección registrada",
+      "verified": "La corrección fue suficiente",
+      "verificationFailed": "La corrección no fue suficiente",
+      "reopened": "Abierto de nuevo",
+      "changed": "Modificado"
+    },
+    "automaticWork": "Crear el trabajo correctivo automáticamente",
+    "ruleHelp": "La regla vale para cada inspección que se entregue a partir de ahora.",
+    "automatic": {
+      "Never": "Nunca",
+      "CriticalOnly": "Solo para hallazgos críticos",
+      "EveryFailure": "Para cada hallazgo"
+    }
+  },
+  "compliance": {
+    "title": "Registros de mantenimiento",
+    "help": "Un registro interno de lo que se hizo y se aprobó. No es un certificado oficial.",
+    "approved": "Aprobado por {{name}}, {{when}}",
+    "follows": "Sigue a la versión {{number}}",
+    "waiting": "El registro se está preparando. Puede tardar unos minutos.",
+    "failed": "No se pudo preparar el registro.",
+    "download": "Descargar la versión {{number}}",
+    "retry": "Preparar de nuevo la versión {{number}}",
+    "pages": "Páginas de registros"
+  },
+  "dependents": {
+    "title": "Trabajos de otros equipos",
+    "help": "Trabajo que hace otro equipo para que este se pueda terminar.",
+    "main": "Necesario para",
+    "none": "No se necesita otro equipo.",
+    "required": "Tiene que terminarse antes",
+    "optional": "Puede terminarse después",
+    "add": "Abrir trabajo para otro equipo",
+    "link": "Vincular un trabajo existente",
+    "diagnosis": "Diagnóstico",
+    "diagnosisHelp": "Lo que usted encontró, para que el otro equipo pueda empezar.",
+    "reasonHelp": "Por qué este trabajo no puede seguir sin él.",
+    "mustBeDone": "Este trabajo tiene que terminarse antes"
   }
 }

@@ -143,7 +143,9 @@
     "maintenancePlans": "Wartungspläne",
     "maintenanceCalendar": "Wartungskalender",
     "procedures": "Verfahren",
-    "forms": "Formulare"
+    "forms": "Formulare",
+    "findings": "Feststellungen",
+    "findingRule": "Regel für Feststellungen"
   },
   "home": {
     "title": "Übersicht",
@@ -1512,7 +1514,8 @@
     "remindHelp": "Wer die Arbeit macht, wird zu dieser Zeit informiert.",
     "commented": "Kommentar geschrieben",
     "escalated": "Eskaliert",
-    "countedBy": "Weitere Filter"
+    "countedBy": "Weitere Filter",
+    "dependentAdded": "Arbeit für ein anderes Team wurde hinzugefügt"
   },
   "fieldWork": {
     "title": "Meine Arbeiten",
@@ -2326,5 +2329,107 @@
       "title": "Diese Änderungen werden in diesem Browser-Tab nicht aufbewahrt",
       "text": "Der Speicher des Browsers ist voll oder gesperrt. Endet Ihre Sitzung jetzt, gehen die Änderungen verloren. Speichern Sie den Entwurf bald."
     }
+  },
+  "findings": {
+    "title": "Feststellungen",
+    "finding": "Feststellung",
+    "all": "Alle Feststellungen",
+    "queue": "Liste",
+    "queues": {
+      "Open": "Offene Feststellungen",
+      "Overdue": "Korrektur überfällig",
+      "AwaitingVerification": "Warten auf Prüfung",
+      "ClosedInTime": "Rechtzeitig geschlossen",
+      "Closed": "Geschlossen",
+      "WaitingSignature": "Unterschrift fehlt",
+      "MissingEvidence": "Nachweis fehlt"
+    },
+    "state": {
+      "Open": "Offen",
+      "InCorrection": "In Korrektur",
+      "AwaitingVerification": "Wartet auf Prüfung",
+      "Closed": "Geschlossen",
+      "Reopened": "Erneut nötig"
+    },
+    "overdue": "Überfällig",
+    "severity": "Schwere",
+    "anySeverity": "Jede Schwere",
+    "program": "Prüfprogramm",
+    "anyProgram": "Jedes Programm",
+    "mine": "Nur meine Korrekturen",
+    "none": "Keine Feststellung passt zu dieser Auswahl.",
+    "noForms": "Hier wartet kein Formular.",
+    "noneHere": "Bei dieser Arbeit wurde nichts festgestellt.",
+    "form": "Formular",
+    "pages": "Seiten der Feststellungen",
+    "report": "Feststellung melden",
+    "what": "Was stimmt nicht",
+    "assign": "Korrektur zuweisen",
+    "criticalQuestion": "Die Anleitung nennt diese Frage kritisch, deshalb bleibt die Schwere.",
+    "correct": "Korrektur eintragen",
+    "correctHelp": "Eine zweite Person liest das und entscheidet, ob es genügt.",
+    "handOver": "Zur Prüfung übergeben",
+    "rootCause": "Ursache",
+    "correction": "Was getan wurde",
+    "prevention": "Was eine Wiederholung verhindert",
+    "corrections": "Korrekturen",
+    "noCorrections": "Noch niemand hat eine Korrektur eingetragen.",
+    "createOrder": "Korrekturarbeit anlegen",
+    "verify": "Korrektur prüfen",
+    "verdict": "Genügt die Korrektur?",
+    "saveVerdict": "Entscheidung speichern",
+    "outcome": {
+      "Passed": "Genügt",
+      "Failed": "Genügt nicht",
+      "Reopened": "Wieder geöffnet"
+    },
+    "reasonHelp": "Der Grund bleibt bei der Feststellung.",
+    "reopen": "Wieder öffnen",
+    "waitsForSecond": "Eine andere Person muss diese Korrektur prüfen.",
+    "foundDuring": "Festgestellt bei",
+    "correctiveWork": "Korrekturarbeit",
+    "closedAt": "Geschlossen am",
+    "actions": {
+      "created": "Feststellung eingetragen",
+      "assigned": "Korrektur zugewiesen",
+      "orderCreated": "Korrekturarbeit angelegt",
+      "corrected": "Korrektur eingetragen",
+      "verified": "Korrektur genügte",
+      "verificationFailed": "Korrektur genügte nicht",
+      "reopened": "Wieder geöffnet",
+      "changed": "Geändert"
+    },
+    "automaticWork": "Korrekturarbeit automatisch anlegen",
+    "ruleHelp": "Die Regel gilt für jede Prüfung, die ab jetzt abgegeben wird.",
+    "automatic": {
+      "Never": "Nie",
+      "CriticalOnly": "Nur bei kritischen Feststellungen",
+      "EveryFailure": "Bei jeder Feststellung"
+    }
+  },
+  "compliance": {
+    "title": "Wartungsnachweise",
+    "help": "Ein interner Nachweis darüber, was getan und genehmigt wurde. Er ist keine amtliche Bescheinigung.",
+    "approved": "Genehmigt von {{name}}, {{when}}",
+    "follows": "Folgt auf Version {{number}}",
+    "waiting": "Der Nachweis wird erstellt. Das kann einige Minuten dauern.",
+    "failed": "Der Nachweis konnte nicht erstellt werden.",
+    "download": "Version {{number}} herunterladen",
+    "retry": "Version {{number}} erneut erstellen",
+    "pages": "Seiten der Nachweise"
+  },
+  "dependents": {
+    "title": "Arbeiten anderer Teams",
+    "help": "Arbeit, die ein anderes Team erledigt, damit diese Arbeit fertig werden kann.",
+    "main": "Benötigt von",
+    "none": "Kein anderes Team wird benötigt.",
+    "required": "Muss zuerst fertig sein",
+    "optional": "Kann später fertig werden",
+    "add": "Arbeit für ein anderes Team anlegen",
+    "link": "Vorhandene Arbeit verknüpfen",
+    "diagnosis": "Diagnose",
+    "diagnosisHelp": "Was Sie gefunden haben, damit das andere Team beginnen kann.",
+    "reasonHelp": "Warum diese Arbeit ohne sie nicht weitergeht.",
+    "mustBeDone": "Diese Arbeit muss zuerst fertig sein"
   }
 }
