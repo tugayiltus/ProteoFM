@@ -64,6 +64,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<PublishedProcedure> PublishedProcedures => Set<PublishedProcedure>();
 
+    public DbSet<ProcedureFile> ProcedureFiles => Set<ProcedureFile>();
+
+    public DbSet<PublishedProcedureFile> PublishedProcedureFiles => Set<PublishedProcedureFile>();
+
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
 
     public DbSet<Recurrence> Recurrences => Set<Recurrence>();
@@ -206,6 +210,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Procedure>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PublishedProcedure>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ProcedureFile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PublishedProcedureFile>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TimeEntry>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);

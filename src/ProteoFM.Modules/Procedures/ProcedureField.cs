@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.Modules.Procedures;
 
@@ -54,6 +55,27 @@ public abstract record ProcedureField
 
     /// <summary>The field is also required while this holds.</summary>
     public ProcedureCondition? RequiredWhen { get; init; }
+
+    /// <summary>The member who is responsible for the step. Never together with <see cref="ResponsibleRole"/>.</summary>
+    public Guid? ResponsibleId { get; init; }
+
+    /// <summary>The role that is responsible for the step, whoever has it.</summary>
+    public Role? ResponsibleRole { get; init; }
+
+    /// <summary>A remark for the person who does the work.</summary>
+    public string? Note { get; init; }
+
+    /// <summary>A page that explains the step. Only https. The server never opens it.</summary>
+    public string? WebAddress { get; init; }
+
+    /// <summary>A PDF of the procedure that belongs to the step.</summary>
+    public Guid? DocumentId { get; init; }
+
+    /// <summary>A video of the procedure that shows the step.</summary>
+    public Guid? VideoId { get; init; }
+
+    /// <summary>The asset that the step is about.</summary>
+    public Guid? AssetId { get; init; }
 }
 
 /// <summary>The normal values of a number or a score, both ends included. They lie inside the limits of the field.</summary>
@@ -128,6 +150,7 @@ public sealed record YesNoField : ProcedureField;
 /// <summary>A picture that explains the work. It takes no answer, so it is never evidence.</summary>
 public sealed record PictureField : ProcedureField
 {
+    /// <summary>An image of the procedure.</summary>
     public required Guid FileId { get; init; }
 }
 

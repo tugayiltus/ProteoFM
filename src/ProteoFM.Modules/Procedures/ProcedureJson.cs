@@ -4,6 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Unicode;
+using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.Modules.Procedures;
 
@@ -25,7 +26,9 @@ public static class ProcedureJson
     private const string FormatProperty = "format";
 
     private static readonly JsonSerializerOptions Options =
-        Create(DeepestJson, new ExactEnumConverter<ProcedurePhase>(), new ExactEnumConverter<NumberComparison>());
+        Create(
+            DeepestJson, new ExactEnumConverter<ProcedurePhase>(), new ExactEnumConverter<NumberComparison>(),
+            new ExactEnumConverter<Role>());
 
     /// <summary>
     /// Reads the body of a request that holds a definition or answers. It refuses what the stored form refuses, also unknown
@@ -46,6 +49,7 @@ public static class ProcedureJson
         ProcedureFaultKind.NoValue,
         ProcedureFaultKind.ForbiddenCharacter,
         ProcedureFaultKind.UnknownPhase,
+        ProcedureFaultKind.UnknownRole,
         ProcedureFaultKind.UnknownComparison,
         ProcedureFaultKind.ConditionTooDeep,
 

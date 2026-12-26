@@ -17,7 +17,7 @@ public sealed class ProcedureService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
     TimeProvider clock)
 {
-    private const string Subject = "procedure";
+    internal const string Subject = "procedure";
     private const string CodeTaken = "procedure.code_taken";
     private const string VersionConflict = "version.conflict";
 
@@ -61,7 +61,7 @@ public sealed class ProcedureService(
                 SubSector = Clean(procedure.SubSector),
                 AssetCategoryId = procedure.AssetCategoryId,
                 WorkTypeId = procedure.WorkTypeId,
-                Draft = WriteDraft(Empty, out _),
+                Draft = WriteDraft(Empty, KnownReferences.None, out _),
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(row);
@@ -114,7 +114,14 @@ public sealed class ProcedureService(
     public Task<ProcedureDraft> GetDraftAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
         access.ExecuteAsync(
             active, Permission.ManageCategories,
-            async token => DraftOf(await FindAsync(context.Procedures.AsNoTracking(), id, token)), cancellationToken);
+            async token =>
+            {
+                var row = await FindAsync(context.Procedures.AsNoTracking(), id, token);
+                var definition = ProcedureJson.Read(row.Draft);
+                var known = await context.FindReferencesAsync(id, definition, token);
+                return new ProcedureDraft(
+                    definition, ProcedurePublishing.FindFaults(definition, FileKinds.Storable, known, out _), row.Version);
+            }, cancellationToken);
 
     /// <summary>Takes a draft with faults too. Only what cannot be stored at all is refused.</summary>
     public Task<ProcedureDraft> SaveDraftAsync(
@@ -126,8 +133,10 @@ public sealed class ProcedureService(
         ImmutableArray<ProcedureFault> faults = [];
         return WriteAsync(active, key, collection, VersionConflict, async token =>
         {
+            await context.LockProcedureAsync(id, token);
             var row = await FindOpenAsync(id, change.Version, token);
-            row.Draft = WriteDraft(change.Definition, out faults);
+            var known = await context.FindReferencesAsync(id, change.Definition, token);
+            row.Draft = WriteDraft(change.Definition, known, out faults);
             row.Version++;
             events.Audit("procedure.draft_saved", Subject, id, active.UserId);
             return row;
@@ -141,18 +150,22 @@ public sealed class ProcedureService(
         ArgumentNullException.ThrowIfNull(active);
         return WriteAsync(active, key, collection, VersionConflict, async token =>
         {
+            await context.LockProcedureAsync(id, token);
             var row = await FindOpenAsync(id, version, token);
+            var draft = ProcedureJson.Read(row.Draft);
+            var known = await context.FindReferencesAsync(id, draft, token);
             var last = await context.PublishedProcedures.Where(one => one.ProcedureId == id)
                 .MaxAsync(one => (int?)one.Number, token) ?? 0;
             if (!ProcedurePublishing.TryPublish(
-                id, last + 1, ProcedureJson.Read(row.Draft), FileKinds.Storable, out var published, out _))
+                id, last + 1, draft, FileKinds.Storable, known, out var published, out _))
             {
                 throw HasFaults();
             }
 
+            var versionId = Guid.CreateVersion7();
             context.Add(new PublishedProcedure
             {
-                Id = Guid.CreateVersion7(),
+                Id = versionId,
                 TenantId = active.TenantId,
                 ProcedureId = id,
                 Number = published.Number,
@@ -161,6 +174,13 @@ public sealed class ProcedureService(
                 Definition = ProcedureJson.Write(published.Procedure),
                 PublishedAt = clock.GetUtcNow(),
             });
+            context.AddRange(ProcedureReferences.FileIds(draft).Select(fileId => new PublishedProcedureFile
+            {
+                TenantId = active.TenantId,
+                VersionId = versionId,
+                ProcedureId = id,
+                FileId = fileId,
+            }));
 
             // Ends the wait of a second person who publishes or changes the same draft.
             row.Version++;
@@ -171,7 +191,8 @@ public sealed class ProcedureService(
 
     /// <summary>
     /// Starts a new procedure. It takes the fields and the marks over, except a mark that is not in use any more. It has no
-    /// link to its source.
+    /// link to its source: it gets a right of its own to the files, and nobody is responsible in it, because a person was
+    /// chosen for the source only. A role stays.
     /// </summary>
     public Task<ProcedureItem> CopyAsync(
         ActiveSession active, Guid id, ProcedureCopy copy, WriteKey? key, string collection,
@@ -182,10 +203,16 @@ public sealed class ProcedureService(
         Check(copy.Code, copy.Title, description: null, sector: null, subSector: null);
         return WriteAsync(active, key, collection, CodeTaken, async token =>
         {
+            // Otherwise somebody could delete a file of the draft before the copy has it.
+            await context.LockProcedureAsync(id, token);
             var source = await FindAsync(context.Procedures.AsNoTracking(), id, token);
-            var definition = copy.Number is { } number
+            var definition = WithoutPersons(ProcedureJson.Read(copy.Number is { } number
                 ? (await FindVersionAsync(id, number, token)).Definition
-                : source.Draft;
+                : source.Draft));
+            var fileIds = ProcedureReferences.FileIds(definition);
+            var files = await context.FilesOfProcedure(id)
+                .Where(file => fileIds.Contains(file.Id) && file.ScanState != FileScanState.Refused)
+                .Select(file => file.Id).ToListAsync(token);
             var row = new Procedure
             {
                 Id = Guid.CreateVersion7(),
@@ -201,10 +228,12 @@ public sealed class ProcedureService(
                 WorkTypeId = await context.WorkTypes
                     .Where(type => type.Id == source.WorkTypeId && type.IsActive)
                     .Select(type => (Guid?)type.Id).SingleOrDefaultAsync(token),
-                Draft = definition,
+                Draft = WriteDraft(definition, KnownReferences.None, out _),
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(row);
+            context.AddRange(files.Select(
+                fileId => new ProcedureFile { TenantId = active.TenantId, ProcedureId = row.Id, FileId = fileId }));
             events.Audit("procedure.copied", Subject, row.Id, active.UserId);
             return row;
         }, ItemOfAsync, cancellationToken);
@@ -251,12 +280,9 @@ public sealed class ProcedureService(
 
     public Task<PublishedProcedureDetail> GetVersionAsync(
         ActiveSession active, Guid id, int number, CancellationToken cancellationToken) =>
-        ReadAsync(active, async (_, token) =>
-        {
-            var row = await FindVersionAsync(id, number, token);
-            return new PublishedProcedureDetail(
-                row.Number, row.Title, row.Description, row.PublishedAt, ProcedureJson.Read(row.Definition));
-        }, cancellationToken);
+        ReadAsync(
+            active, async (_, token) => await context.DescribeAsync(await FindVersionAsync(id, number, token), token),
+            cancellationToken);
 
     /// <summary>Says what the draft asks for after these answers. Stores nothing.</summary>
     public Task<ProcedureEvaluation> PreviewDraftAsync(
@@ -298,10 +324,12 @@ public sealed class ProcedureService(
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     /// <param name="definition">The draft.</param>
+    /// <param name="known">What is there of everything that it refers to.</param>
     /// <param name="faults">What keeps it from being published.</param>
-    private static string WriteDraft(ProcedureDefinition definition, out ImmutableArray<ProcedureFault> faults)
+    private static string WriteDraft(
+        ProcedureDefinition definition, KnownReferences known, out ImmutableArray<ProcedureFault> faults)
     {
-        faults = ProcedurePublishing.FindFaults(definition, FileKinds.Storable, out var json);
+        faults = ProcedurePublishing.FindFaults(definition, FileKinds.Storable, known, out var json);
         if (json is not null)
         {
             return json;
@@ -314,12 +342,16 @@ public sealed class ProcedureService(
         };
     }
 
-    private static ProcedureDraft DraftOf(Procedure row)
+    private static ProcedureDefinition WithoutPersons(ProcedureDefinition definition) => definition with
     {
-        var definition = ProcedureJson.Read(row.Draft);
-        return new ProcedureDraft(
-            definition, ProcedurePublishing.FindFaults(definition, FileKinds.Storable, out _), row.Version);
-    }
+        Sections =
+        [
+            .. definition.Sections.Select(section => section with
+            {
+                Fields = [.. section.Fields.Select(field => field with { ResponsibleId = null })],
+            }),
+        ],
+    };
 
     private static ImmutableArray<ProcedureAnswer> AnswersOf(ProcedurePreview preview)
     {

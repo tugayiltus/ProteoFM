@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.WorkOrders;
 
@@ -56,5 +57,7 @@ public sealed record PublishedProcedureItem(int Number, string Title, string Des
 
 /// <param name="Title">The title at the moment of publishing.</param>
 /// <param name="Description">The description at the moment of publishing.</param>
+/// <param name="Files">The files that the fields refer to. Whoever reads the version can open them.</param>
 public sealed record PublishedProcedureDetail(
-    int Number, string Title, string Description, DateTimeOffset PublishedAt, ProcedureDefinition Definition);
+    int Number, string Title, string Description, DateTimeOffset PublishedAt, ProcedureDefinition Definition,
+    IReadOnlyList<FileItem> Files);
