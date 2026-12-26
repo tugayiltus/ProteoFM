@@ -38,3 +38,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0032](0032-one-language-for-each-person.md) | One language for each person, chosen in one order everywhere | accepted | 2026-12-26 |
 | [0033](0033-encrypted-signed-backups-and-an-isolated-restore.md) | Encrypted, signed backups and an isolated restore | accepted | 2026-12-26 |
 | [0034](0034-phone-numbers-and-text-messages.md) | A phone number is confirmed by a code, and an invitation by phone still ends at an email address | accepted | 2026-12-26 |
+| [0039](0039-a-trial-is-a-period-and-samples-carry-a-mark.md) | A trial is a period of an organization, and sample records carry a mark | accepted | 2026-12-26 |
