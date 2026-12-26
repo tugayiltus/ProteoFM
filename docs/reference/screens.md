@@ -826,7 +826,8 @@ connection shows.
 - **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each
   have a page with a way back.
 
-## `/trial/form` and `/trial/table`
+## `/trial/evidence`, `/trial/form` and `/trial/table`
 
 Only in development and test builds. They try components before features need them. `tools/build.sh` refuses a
-production build that contains them. **Tests:** `trial.test.tsx`, `flows.spec.ts`.
+production build that contains them. The first one shows `PhotoMarks` and `SignatureField`, which inspections take evidence
+with. **Tests:** `trial.test.tsx`, `flows.spec.ts`, `evidence.spec.ts`.

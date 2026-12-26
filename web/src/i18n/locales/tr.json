@@ -2314,5 +2314,91 @@
       "photo": "Kalırsa fotoğraf ister",
       "photoHelp": "“Hayır”, boş onay kutusu, “kaldı” veya beklenen aralığın dışındaki değer kaldı sayılır."
     }
+  },
+  "evidence": {
+    "photo": "{{name}} fotoğrafı",
+    "unreadable": "Bu tarayıcı fotoğrafı gösteremiyor. Özgün dosya değişmedi.",
+    "original": "Özgün fotoğraf değişmez. İşaretler ayrı saklanır.",
+    "tool": "Araç",
+    "tools": {
+      "look": "Seç",
+      "arrow": "Ok",
+      "line": "Çizgi",
+      "text": "Yazı"
+    },
+    "help": {
+      "look": "Taşımak için işareti sürükleyin veya listeden seçin.",
+      "arrow": "Fotoğrafın üzerinde sürükleyin veya oku ortaya yerleştirin.",
+      "line": "Fotoğrafın üzerinde sürükleyin veya çizgiyi ortaya yerleştirin.",
+      "text": "Yazıyı girin. Sonra fotoğrafa dokunun veya yazıyı ortaya yerleştirin."
+    },
+    "color": "Renk",
+    "colors": {
+      "red": "Kırmızı",
+      "yellow": "Sarı",
+      "blue": "Mavi",
+      "white": "Beyaz"
+    },
+    "words": "Fotoğraftaki yazı",
+    "wordsHelp": "En fazla {{most}} karakter.",
+    "wordsMissing": "Önce yazıyı girin.",
+    "place": "Ortaya yerleştir",
+    "undo": "Geri al",
+    "redo": "Yinele",
+    "undone": "Son adım geri alındı.",
+    "redone": "Adım yinelendi.",
+    "marks": "Fotoğraftaki işaretler",
+    "none": "Henüz işaret yok.",
+    "names": {
+      "arrow": "Ok {{number}}",
+      "line": "Çizgi {{number}}",
+      "text": "Yazı {{number}}"
+    },
+    "atLine": "{{color}}, başlangıç: {{from}}, bitiş: {{to}}",
+    "atText": "{{color}}, {{at}}: {{words}}",
+    "spots": {
+      "topLeft": "sol üst",
+      "top": "üst",
+      "topRight": "sağ üst",
+      "left": "sol",
+      "middle": "orta",
+      "right": "sağ",
+      "bottomLeft": "sol alt",
+      "bottom": "alt",
+      "bottomRight": "sağ alt"
+    },
+    "move": "Taşı",
+    "delete": "Sil",
+    "actionOn": "{{action}}: {{name}}",
+    "part": "Taşınacak kısım",
+    "parts": {
+      "whole": "Tüm işaret",
+      "from": "Başlangıç",
+      "to": "Bitiş"
+    },
+    "directions": {
+      "left": "Sola",
+      "right": "Sağa",
+      "up": "Yukarı",
+      "down": "Aşağı"
+    },
+    "directionsHelp": "Ok tuşlarını veya bu düğmeleri kullanın.",
+    "added": "Eklendi: {{name}}",
+    "removed": "Silindi: {{name}}",
+    "movedTo": "Soldan {{across}}, üstten {{down}}",
+    "signature": {
+      "title": "İmza",
+      "notQualified": "Bu, nitelikli elektronik imza değildir.",
+      "way": "İmzalama yolu",
+      "draw": "Çiz",
+      "type": "Adı yaz",
+      "fieldEmpty": "İmza alanı, boş",
+      "fieldDrawn": "İmza alanı, çizim var",
+      "drawHelp": "Parmak, kalem veya fare ile imzalayın. Çizemiyorsanız adınızı yazın.",
+      "tooShort": "Bu, imza için çok kısa.",
+      "clear": "Temizle",
+      "name": "Ad ve soyad",
+      "nameHelp": "Yazdığınız ad, bu beyanın altında imzanızın yerine geçer."
+    }
   }
 }

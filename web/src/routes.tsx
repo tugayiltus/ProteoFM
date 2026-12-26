@@ -12,6 +12,7 @@ const moved = (addresses: readonly OldAddress[]): RouteObject[] =>
 /** Pages to try components with. The production build leaves them out. `npm run e2e` builds with the mode `trial`. */
 const trialRoutes: RouteObject[] = import.meta.env.DEV || import.meta.env.MODE === 'trial'
   ? [
+    { path: '/trial/evidence', lazy: page(() => import('./trial/EvidencePage')) },
     { path: '/trial/form', lazy: page(() => import('./trial/FormPage')) },
     { path: '/trial/table', lazy: page(() => import('./trial/TablePage')) },
     ...moved(movedTrialPages),
