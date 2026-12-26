@@ -20,13 +20,14 @@ export function withAnswer(answers: Answers, fieldId: string, answer: Answer | n
 
 export interface Step { phase: Phase; sections: { section: Section; fields: Field[] }[] }
 
-/** The form as it is filled in: first by stage of the work, then by section. Only what the server calls visible is in it. */
-export function stepsOf(sections: readonly Section[], states: ReadonlyMap<string, FieldState>): Step[] {
+/** The form as it is filled in: first by stage of the work, then by section. With states, only what the server calls visible is in it. */
+export function stepsOf(sections: readonly Section[], states?: ReadonlyMap<string, FieldState>): Step[] {
+  const isShown = ({ id }: Field) => !states || states.get(id)?.isVisible === true;
   return PHASES
     .map((phase) => ({
       phase,
       sections: sections
-        .map((section) => ({ section, fields: section.fields.filter((field) => field.phase === phase && states.get(field.id)?.isVisible) }))
+        .map((section) => ({ section, fields: section.fields.filter((field) => field.phase === phase && isShown(field)) }))
         .filter(({ fields }) => fields.length > 0),
     }))
     .filter((step) => step.sections.length > 0);
