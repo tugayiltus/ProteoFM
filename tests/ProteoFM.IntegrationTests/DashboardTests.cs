@@ -71,11 +71,14 @@ public sealed class DashboardTests(DatabaseFixture database) : ReportTestBase(da
         await PublishAsync(resolution: 60);
         var submitted = await CreateAsync(Member);
         await DeliverAsync(submitted);
-        var working = await CreateAsync(Member);
-        await MoveAsync(Technician, working, "start", version => new { version });
         var planned = await CreateAsync(Member);
         await SetDueAsync(planned, Now.AddDays(1));
         await DeliverAsync(planned);
+
+        // Last, because the timer of started work keeps the same person from starting other work.
+        var working = await CreateAsync(Member);
+        var started = await MoveAsync(Technician, working, "start", version => new { version });
+        Assert.Equal(HttpStatusCode.OK, started.Status);
 
         Api.Clock.Advance(TimeSpan.FromMinutes(61));
 
