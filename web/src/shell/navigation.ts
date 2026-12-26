@@ -27,6 +27,7 @@ import {
   ListBulletIcon,
   LockClosedIcon,
   MapPinIcon,
+  PresentationChartLineIcon,
   QrCodeIcon,
   RectangleGroupIcon,
   ShieldCheckIcon,
@@ -99,6 +100,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
     groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewAssets')) {
+    groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {

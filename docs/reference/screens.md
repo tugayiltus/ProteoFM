@@ -823,6 +823,33 @@ connection shows.
 - **Who:** `ManageWorkOrders`.
 - **Tests:** `calendar.test.tsx`, `days.test.ts`, `maintenance.spec.ts`, `screens.spec.ts`.
 
+## `/meters` Meters
+
+- **Shows:** name, asset, present value with its unit and the next reading, the late ones first. A late reading, a meter
+  without a reading and one out of use are words.
+- **Filters:** a text, the site, only late readings, and one asset. The tab "Maintenance" of an asset leads to its meters.
+- **Who:** `ViewAssets`. The button for a new meter needs `ManageWorkOrders`.
+- **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
+
+## `/meters/new`, `/meters/:id/edit` Meter form
+
+- **Asks for:** asset, name, kind and unit, the time between readings, the next reading, and the subject, type and team of the
+  work that asks for a late reading. Asset, kind and unit stay as they are after the first save.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `meters.test.tsx`, `screens.spec.ts`.
+
+## `/meters/:id` Meter
+
+- **Shows:** the present value, the next reading, the open work that asks for one, the rules and the history.
+- **Rules:** above, below, equal, or every amount of use. A rule by use shows the reading at the last maintenance, the next
+  target and what is left until then, or by how much it is passed.
+- **History:** a chart and a table of the same lines. A corrected value stays in the table with its correction, and is not in
+  the chart. A reset begins a new line in the chart.
+- **Reading:** fits a phone. The present time is filled in, and a late reading gets its own time. Read during a maintenance, it
+  begins the next period of use. Sent again after a lost connection, it counts once.
+- **Who:** `ViewAssets` reads and enters readings. Correction, reset and rules need `ManageWorkOrders`.
+- **Tests:** `meters.test.tsx`, `meters.spec.ts`, `screens.spec.ts`.
+
 ## `/field/my-jobs` My jobs
 
 - **Who:** the navigation shows it with `ViewWorkOrders`. It lists only the unfinished work assigned to the person.

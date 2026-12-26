@@ -10,7 +10,7 @@ People read hours, kilometres, cycles and temperatures. A limit, or an amount of
 make work exactly once, also when the same value is read again, when two people write at the same moment and when a
 request is repeated. Readings can come late, can be wrong, and a counter can be replaced. The next period of use has to
 begin with the value at which the maintenance was really finished, and only a maintenance may begin it. The plans of
-ADR-0035 know days only.
+ADR-0035 know days only. Commit 0441c15 adds the meters, commit f459ed0 their tables.
 
 ## Decision
 
