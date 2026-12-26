@@ -722,6 +722,7 @@
     "file_scan_waiting": "Ce fichier est encore en cours de vérification. Réessayez dans un instant.",
     "file_too_large": "Ce fichier est trop volumineux. Le maximum est de 20 Mo.",
     "file_type": "Ce fichier ne peut pas être utilisé. Choisissez une image JPEG, PNG ou WebP ou un document PDF.",
+    "images_unavailable": "Les images ne peuvent pas être préparées pour le moment. Réessayez plus tard.",
     "storage_unavailable": "Les fichiers ne sont pas disponibles pour le moment. Réessayez plus tard.",
     "label_revoked": "Cette étiquette n'est plus valable. Demandez-en une nouvelle.",
     "comment_too_many_mentions": "Mentionnez 20 personnes au plus.",

@@ -716,6 +716,7 @@
     "file_scan_waiting": "This file is still being checked. Try again shortly.",
     "file_too_large": "This file is too large. At most 20 MB are possible.",
     "file_type": "This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document.",
+    "images_unavailable": "Images cannot be prepared at the moment. Try again later.",
     "storage_unavailable": "Files are not available at the moment. Try again later.",
     "label_revoked": "This label is no longer valid. Ask for a new one.",
     "comment_too_many_mentions": "Mention at most 20 people.",
