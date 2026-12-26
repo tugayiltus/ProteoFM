@@ -106,6 +106,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<FieldRuleRelease> FieldRuleReleases => Set<FieldRuleRelease>();
 
+    public DbSet<ThresholdFollowUp> ThresholdFollowUps => Set<ThresholdFollowUp>();
+
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
     public DbSet<Notification> Notifications => Set<Notification>();
@@ -283,6 +285,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<PlaceCenter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PlaceCheck>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FieldRuleRelease>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ThresholdFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SlaPolicy>().HasQueryFilter(row => row.TenantId == TenantId);

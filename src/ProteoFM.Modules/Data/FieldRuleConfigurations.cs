@@ -128,3 +128,17 @@ internal sealed class FieldRuleReleaseConfiguration : IEntityTypeConfiguration<F
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class ThresholdFollowUpConfiguration : IEntityTypeConfiguration<ThresholdFollowUp>
+{
+    public void Configure(EntityTypeBuilder<ThresholdFollowUp> builder)
+    {
+        builder.ToTable("threshold_follow_ups", Schemas.Organization);
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId, row.ConditionId }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<FieldProof>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.WorkOrderId, row.ConditionId, row.ProofId })
+            .HasPrincipalKey(row => new { row.TenantId, row.WorkOrderId, row.ConditionId, row.Id })
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}

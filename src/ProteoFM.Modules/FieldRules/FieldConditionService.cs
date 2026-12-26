@@ -101,7 +101,7 @@ public sealed class FieldConditionService(
             var (work, condition) = await FindOwnAsync(active, grants, id, conditionId, token);
             await RequireFittingAsync(work, condition, proof, active.UserId, token);
             var isMeasured = condition.Kind == FieldConditionKind.FinalMeasurement;
-            context.Add(new FieldProof
+            var row = new FieldProof
             {
                 Id = Guid.CreateVersion7(),
                 TenantId = work.TenantId,
@@ -115,10 +115,16 @@ public sealed class FieldConditionService(
                 Value = isMeasured ? proof.Value : null,
                 Unit = isMeasured ? proof.Unit : null,
                 Source = condition.Kind == FieldConditionKind.LivePicture ? PictureSource.NotProven : null,
-            });
+            };
+            context.Add(row);
             events.Audit(
                 "work_order.condition_recorded", WorkOrder.Subject, id, active.UserId,
                 new { conditionId, condition.Kind });
+            if (row.Value is { } value && MeasuredUnits.IsExceeded(condition, value))
+            {
+                await FollowUpAsync(row, token);
+            }
+
             idempotency.Complete(key, location);
             await context.SaveChangesAsync(token);
             return await DescribeAsync(work, grants, active.UserId, token);
@@ -237,6 +243,32 @@ public sealed class FieldConditionService(
                 events.Audit(
                     "work_order.condition_released", WorkOrder.Subject, id, active.UserId, new { conditionId });
             }, cancellationToken);
+    }
+
+    /// <summary>
+    /// The one place that answers an exceeded limit. The row waits here for the module that plans dependent work; it opens
+    /// the follow-up in this transaction then. The lock of the work order keeps the second measurement from a second row.
+    /// </summary>
+    private async Task FollowUpAsync(FieldProof proof, CancellationToken cancellationToken)
+    {
+        if (await context.ThresholdFollowUps.AnyAsync(
+            row => row.WorkOrderId == proof.WorkOrderId && row.ConditionId == proof.ConditionId, cancellationToken))
+        {
+            return;
+        }
+
+        context.Add(new ThresholdFollowUp
+        {
+            Id = Guid.CreateVersion7(),
+            TenantId = proof.TenantId,
+            WorkOrderId = proof.WorkOrderId,
+            ConditionId = proof.ConditionId,
+            ProofId = proof.Id,
+            CreatedAt = proof.RecordedAt,
+        });
+        events.Audit(
+            "work_order.threshold_exceeded", WorkOrder.Subject, proof.WorkOrderId, proof.RecordedBy,
+            new { proof.ConditionId });
     }
 
     private static void RequireReason(string? reason)
