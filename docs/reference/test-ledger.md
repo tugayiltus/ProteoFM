@@ -112,6 +112,11 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | G1-T: a Turkish technical name, a wrong style or a link to an old address fails the check | `tools/naming-scan.test.mjs`, `tools/lint.sh` | Written |
 | G1-T: a text that is fixed in a component fails the check | `lintRules.test.ts`, `tools/lint.sh` | Written |
 | G1-T: older clients of the API keep working | `ContractCompatibilityTests`, `ApiContractTests` | Written |
+| G2-T: the same person changes the language; address, form, fields and codes stay | `language.test.tsx`, `profile.test.tsx`, `LanguageTests.ANewChoiceIsKeptWithoutAVersionAndChangesNothingElse` | Written |
+| G2-T: the order of the choice, each step, in the client and on the server | `i18n.test.ts`, `language.test.tsx`, `LanguagesTests`, `LanguageTests.TheServerFollowsTheOrderOfTheChoice` | Written |
+| G2-T: two people at the same time get mail, notification, PDF, file and error in their own language | `LanguageTests` | Written |
+| G2-T: names are sorted by the rules of the language | `LanguageTests.NamesAreSortedTheWayTheLanguageDoesIt` | Written |
+| G2-T: a missing key, picture or plural form, another placeholder and a text of another language fail the check | `i18n.test.ts` | Written |
 
 ## Planned cards
 
@@ -119,7 +124,6 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | --- | --- | --- | --- |
 | K3 (F1) | Field work, closing and SLA | K3-T, U03, U04 | Planned |
 | K4 (F1) | Dashboard and reports | K4-T | Planned |
-| G2 (F1) | Interface languages and images | G2-T | Planned |
 | B1 (F1) | CSV import | B1-T | Planned |
 | B2 (F1) | Registration of people and organizations | B2-T | Planned |
 | WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Planned |

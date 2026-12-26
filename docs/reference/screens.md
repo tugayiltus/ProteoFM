@@ -12,6 +12,10 @@ scrolling at 360 px and at 200% text, in Chromium and WebKit.
 - After a move inside the app the focus is on the heading of the new page.
 - Paths below stand under `/api/v1`. Screens for signed-in people send others to `/sign-in?next=…` and back.
 - Lists have no filter or sorting yet, because none of them is long.
+- Every page has a choice of the language: at the head of the side navigation, or below the form before the sign-in. The
+  order is the open choice, the saved choice, the browser, the organization, Turkish (ADR-0032). A change keeps the
+  address and what is typed. For signed-in people it is saved with `PUT /profile/language`; if that fails, the choice stays
+  in this tab and the reason stands below it. **Tests:** `language.test.tsx`, `LanguageTests`.
 
 ## `/sign-in` Sign in
 
@@ -21,7 +25,7 @@ scrolling at 360 px and at 200% text, in Chromium and WebKit.
 
 | Field | Type | Required | Default | Validation | Shown when |
 | --- | --- | --- | --- | --- | --- |
-| Language | Choice of five | Yes | Browser, then the last choice | – | Always |
+| Language | Choice of five | Yes | The last choice on this device, then the browser, then Turkish | One of the list | Always |
 | Organization | Text | Yes | Empty | – | First step |
 | Email address | Email | Yes | Empty | – | First step |
 | User name | Text | Yes | Empty | – | A directory was chosen |
@@ -73,7 +77,7 @@ answer never says whether the account, the password or the organization was wron
 | --- | --- | --- | --- | --- |
 | Name | Text | Yes | Saved value | 1 to 200 characters |
 | Email address | Text, read only | – | Saved value | – |
-| Language | Choice of five, or that of the organization | Yes | Saved value | One of the list |
+| Language | Choice of five, or as in the browser and else that of the organization | Yes | Saved value | One of the list |
 | Time zone | Choice, or that of the organization | Yes | Saved value | A known time zone |
 
 Side effects: the language changes at once, the audit event `profile.updated` and an outbox event. If somebody else
