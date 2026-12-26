@@ -32,6 +32,12 @@ public enum AnswerFault
 
     /// <summary>The item failed and asks for a photo then. Only an inspection says so, because it has the photos.</summary>
     PhotoMissing,
+
+    /// <summary>The scan of a file is not finished. Only an inspection says so.</summary>
+    FileWaiting,
+
+    /// <summary>The scan refused a file, and somebody has to remove it. Only an inspection says so.</summary>
+    FileRefused,
 }
 
 /// <param name="FieldId">The field.</param>

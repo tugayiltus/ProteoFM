@@ -19,12 +19,13 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
         await AnswerAsync(id, YesNo(Seal, false), Seal);
         var refused = await StepAsync(Technician.Client, id, "submit");
         var piece = await AddAsync(id, Seal);
+        await Organization.PassFilesAsync();
         var handedIn = await StepAsync(Technician.Client, id, "submit");
 
         Assert.Equal(Incomplete, empty.Refusal);
-        Assert.Equal("Missing", FaultOf(empty));
+        Assert.Equal("Missing", FaultOf(empty, Seal));
         Assert.Equal(Incomplete, refused.Refusal);
-        Assert.Equal("PhotoMissing", FaultOf(refused));
+        Assert.Equal("PhotoMissing", FaultOf(refused, Seal));
         Assert.Equal(HttpStatusCode.OK, handedIn.Status);
         var item = handedIn.Body.GetProperty("item");
         Assert.Equal("HandedIn", TextOf(item, "status"));
@@ -45,6 +46,7 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
         var undeclared = await StepAsync(Technician.Client, id, "submit");
         var stillOpen = TextOf((await ReadInspectionAsync(id)).GetProperty("item"), "status");
         await SignAsync(Technician.Client, id, piece, 1);
+        await Organization.PassFilesAsync();
 
         Assert.Equal(Incomplete, missing.Refusal);
         Assert.Equal(Incomplete, undeclared.Refusal);
@@ -58,6 +60,7 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
         var id = await OwnAsync(await PublishedWithAsync(FilterField()));
         await AnswerAsync(id, YesNo(Seal, true), Seal);
         var piece = IdOf(await AddAsync(id, Seal));
+        await Organization.PassFilesAsync();
         Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, id, "submit")).Status);
         var before = (await ReadInspectionAsync(id)).GetRawText();
 
@@ -75,6 +78,7 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
         var id = await OwnAsync(await PublishedWithAsync(FilterField()));
         await AnswerAsync(id, YesNo(Seal, true), Seal);
         await AddAsync(id, Seal);
+        await Organization.PassFilesAsync();
         await StepAsync(Technician.Client, id, "submit");
 
         await using var connection = await DatabaseFixture.OpenAsync(Database.ApiConnection);
@@ -112,7 +116,32 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
         Assert.Equal(100m, handedIn.Body.GetProperty("item").GetProperty("score").GetDecimal());
     }
 
-    /// <summary>What the refusal says about the filter.</summary>
-    private static string? FaultOf(Answer refused) =>
-        refused.Body.GetProperty("errors").GetProperty(Seal.ToString()).EnumerateArray().Single().GetString();
+    [Fact]
+    public async Task ItWaitsForTheScan()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(FilterField(), MediaField("photo", Photo)));
+        await AnswerAsync(id, YesNo(Seal, false), Seal);
+        var needed = await AddAsync(id, Seal);
+        await AddAsync(id, Photo);
+
+        var early = await StepAsync(Technician.Client, id, "submit");
+        await Organization.PassFilesAsync();
+        await RefuseFileAsync(needed);
+        var refused = await StepAsync(Technician.Client, id, "submit");
+        await AddAsync(id, Seal);
+        await Organization.ExecuteAsync(
+            "UPDATE org.files SET scan_state = 'Failed' WHERE tenant_id = $1 AND scan_state = 'Waiting'", Organization.Id);
+        var unfinished = await StepAsync(Technician.Client, id, "submit");
+        await Organization.ExecuteAsync(
+            "UPDATE org.files SET scan_state = 'Clean', action_due_at = NULL WHERE tenant_id = $1 AND scan_state = 'Failed'",
+            Organization.Id);
+
+        Assert.Equal(NotClean, early.Refusal);
+        Assert.Equal("FileWaiting", FaultOf(early, Seal));
+        Assert.Equal("FileWaiting", FaultOf(early, Photo));
+        Assert.Equal(Incomplete, refused.Refusal);
+        Assert.Equal("PhotoMissing", FaultOf(refused, Seal));
+        Assert.Equal(NotClean, unfinished.Refusal);
+        Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, id, "submit")).Status);
+    }
 }

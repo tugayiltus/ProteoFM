@@ -879,11 +879,13 @@
     "member_handover_not_possible": "Erişimi açık olan başka bir üye seçin.",
     "member_already_administrator": "Bu kişi zaten yönetici.",
     "member_handover_needs_password": "Bu kişinin kendi parolası yok. Giriş sağlayıcısı çalışmadığında kullanmak için acil durum yöneticisinin parolası olmalı.",
+    "inspection_already_handed_in": "Bu iş bu turda zaten denetlendi.",
     "inspection_already_open": "Bu işin zaten açık bir denetimi var.",
+    "inspection_evidence_not_clean": "İşaretli dosyaların kontrolü bitmedi ya da bir dosya reddedildi. Biraz bekleyin veya reddedilen dosyayı kaldırın.",
     "inspection_hidden_field": "Bu soru şimdiki cevaplarla sorulmuyor. Denetimi yeniden yükleyin.",
     "inspection_incomplete": "Eksikler var. Önce işaretli soruları tamamlayın.",
     "inspection_no_procedure": "Bu işin doldurulacak bir prosedürü yok.",
-    "inspection_too_many_files": "Bu denetimde zaten 200 dosya var.",
+    "inspection_too_many_files": "Bu denetim daha fazla dosya almıyor.",
     "inspection_wrong_answer": "Bu cevap soruya uymuyor.",
     "inspection_wrong_status": "Bu denetim şu an değiştirilemez. Yeniden yükleyin."
   },
@@ -2245,7 +2247,9 @@
       "TooManyOptions": "Çok fazla seçenek seçildi.",
       "WrongContentType": "Bu türde bir dosyaya izin verilmiyor.",
       "WrongFileSize": "Dosya boş veya çok büyük.",
-      "PhotoMissing": "Bu madde kaldı, bu yüzden fotoğraf gerekli."
+      "PhotoMissing": "Bu madde kaldı, bu yüzden fotoğraf gerekli.",
+      "FileWaiting": "Bu dosyanın kontrolü henüz bitmedi.",
+      "FileRefused": "Bu dosya reddedildi. Kaldırın."
     },
     "printedHelp": "Basılı formdaki gibi. Sırayı belirlemez.",
     "draftChanged": "Başka biri taslağı değiştirdi. Şimdi yeni taslağı görüyorsunuz. Yayımlamadan önce kontrol edin.",

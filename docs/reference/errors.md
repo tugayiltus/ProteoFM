@@ -144,11 +144,13 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
 | `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
-| `inspection.already_open` | 409 | This work already has an open inspection. | Work has at most one open inspection. Another one can begin after the hand-in or the cancellation. |
+| `inspection.already_handed_in` | 409 | This work was already inspected in this round. | An inspection was handed in since the work was begun, returned or opened again. Another one can begin after the work is returned or opened again. |
+| `inspection.already_open` | 409 | This work already has an open inspection. | Work has at most one open inspection. Another one can begin after the cancellation, or when the work is returned or opened again. |
+| `inspection.evidence_not_clean` | 409 | The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file. | `errors` names each field by its id. `FileWaiting`: the hand-in waits until the scan of the evidence and of the present signature is finished. `FileRefused`: nobody can sign while refused evidence stands there. |
 | `inspection.hidden_field` | 422 | This question does not apply with the present answers. Load the inspection again. | An answer or evidence was sent for a field that the present answers hide. |
 | `inspection.incomplete` | 422 | Something is still missing. Complete the marked questions first. | The hand-in was refused. `errors` names each field by its id, with names of `AnswerFault`: a missing or wrong answer, a missing signature, or a failed item without its photo. |
 | `inspection.no_procedure` | 422 | This work has no procedure to fill in. | An inspection of work needs work that is bound to a version of a procedure. |
-| `inspection.too_many_files` | 409 | This inspection already has 200 files. | An inspection has at most 200 pieces of evidence, those that were taken away included. |
+| `inspection.too_many_files` | 409 | This inspection takes no more files. | An inspection has at most 200 pieces of evidence, without those that were taken away and signatures that no longer count, and at most 1,000 with them. |
 | `inspection.wrong_answer` | 400 | This answer does not fit the question. | `errors.answer` holds the name of the `AnswerFault`. |
 | `inspection.wrong_status` | 409 | This inspection does not take changes now. Load it again. | It is handed in or cancelled, was not begun, its work is not in progress, or the piece of evidence is already signed. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |

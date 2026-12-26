@@ -60,8 +60,45 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
 
         var second = IdOf(await AddAsync(id, Signature));
         await SignAsync(Technician.Client, id, second, 2);
+        await Organization.PassFilesAsync();
         Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, id, "submit")).Status);
         Assert.Equal(2, EvidenceOf(await ReadInspectionAsync(id)).Count);
+    }
+
+    [Fact]
+    public async Task ASignatureEndsWhenTheScanRefusesWhatItCovered()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(
+            FilterField(), MediaField("photo", Photo), MediaField("signature", Signature, isRequired: true)));
+        await AnswerAsync(id, YesNo(Seal, true), Seal);
+        var photo = await AddAsync(id, Photo);
+        Assert.Equal(HttpStatusCode.OK, (await SignAsync(
+            Technician.Client, id, IdOf(await AddAsync(id, Signature)), 2)).Status);
+        await Organization.PassFilesAsync();
+        Assert.True(await IsSignedAsync());
+
+        await RefuseFileAsync(photo);
+
+        Assert.False(await IsSignedAsync());
+        var refused = await StepAsync(Technician.Client, id, "submit");
+        Assert.Equal(Incomplete, refused.Refusal);
+        Assert.Equal("Missing", FaultOf(refused, Signature));
+        var second = IdOf(await AddAsync(id, Signature));
+        var tooEarly = await SignAsync(Technician.Client, id, second, 2);
+        Assert.Equal(NotClean, tooEarly.Refusal);
+        Assert.Equal("FileRefused", FaultOf(tooEarly, Photo));
+
+        await Technician.Client.DeleteAsync($"{Inspections}/{id}/evidence/{IdOf(photo)}");
+        Assert.False(await IsSignedAsync());
+        Assert.Equal(HttpStatusCode.OK, (await SignAsync(Technician.Client, id, second, 3)).Status);
+        await Organization.ExecuteAsync(
+            "UPDATE org.files SET scan_state = 'Clean', action_due_at = NULL WHERE tenant_id = $1 AND scan_state = 'Waiting'",
+            Organization.Id);
+        Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, id, "submit")).Status);
+
+        async Task<bool> IsSignedAsync() => EvidenceOf(await ReadInspectionAsync(id))
+            .Select(piece => piece.GetProperty("signature")).Any(
+                signature => signature.ValueKind == JsonValueKind.Object && signature.GetProperty("isCurrent").GetBoolean());
     }
 
     [Fact]

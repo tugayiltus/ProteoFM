@@ -11,23 +11,51 @@ internal sealed record PresentAnswer(InspectionAnswer Row, ProcedureAnswer? Cont
 /// <summary>A piece of evidence with its file, as long as there is one.</summary>
 internal sealed record PresentEvidence(InspectionEvidence Row, StoredFile? File)
 {
-    /// <summary>A file that nobody has looked at yet counts, as with other work. One that is refused does not.</summary>
+    /// <summary>A file that nobody has looked at yet counts until the hand-in. One that is refused does not.</summary>
     public bool IsUsable => Row.RemovedAt is null
         && File is { ScanState: not (FileScanState.Refused or FileScanState.Uncheckable) };
+
+    /// <summary>The scan can still refuse it.</summary>
+    public bool IsWaiting => IsUsable && File is { ScanState: not FileScanState.Clean };
+
+    /// <summary>It stands there without a file that anybody can open.</summary>
+    public bool IsRefused => Row.RemovedAt is null && !IsUsable;
+
+    /// <summary>Only a file that the scan let through was a reason to take the form.</summary>
+    public bool CountsIn(Inspection inspection) =>
+        IsUsable && (inspection.Status != InspectionStatus.HandedIn || !IsWaiting);
 }
 
 /// <summary>An inspection as it is filled now, held against the rules of its procedure.</summary>
 /// <param name="Given">Everything that counts as an answer, also that of hidden fields.</param>
+/// <param name="SignaturesCount">False while refused evidence stands at a visible question that a signature would cover.</param>
 internal sealed record InspectionForm(
     CheckedProcedure Procedure, IReadOnlyList<PresentAnswer> Answers, IReadOnlyList<PresentEvidence> Evidence,
-    IReadOnlyList<ProcedureAnswer> Given, ProcedureEvaluation Evaluation)
+    IReadOnlyList<ProcedureAnswer> Given, ProcedureEvaluation Evaluation, bool SignaturesCount)
 {
-    public InspectionResult Result { get; } = InspectionResult.Of(Procedure, Given, Evaluation);
+    public InspectionResult Result => InspectionResult.Of(Procedure, Given, Evaluation);
 
     public ProcedureField? Find(Guid fieldId) =>
         Procedure.Definition.Sections.SelectMany(section => section.Fields).SingleOrDefault(field => field.Id == fieldId);
 
     public bool IsVisible(Guid fieldId) => Evaluation.Fields.Any(field => field.FieldId == fieldId && field.IsVisible);
+
+    /// <summary>The visible questions with refused evidence that nobody has taken away. A signature is no evidence here.</summary>
+    public IReadOnlyCollection<Guid> FieldsWithRefusedEvidence =>
+        FieldsOf(piece => piece.IsRefused && Find(piece.Row.FieldId) is not SignatureField);
+
+    /// <summary>The visible questions whose evidence or present signature the scan can still refuse.</summary>
+    public IReadOnlyCollection<Guid> FieldsWithWaitingEvidence(Inspection inspection) => FieldsOf(
+        piece => piece.IsWaiting && (Find(piece.Row.FieldId) is not SignatureField || piece.Row.Covers(inspection)));
+
+    /// <summary>
+    /// A signature ends with the next change of the answers, and also when the scan refuses evidence that it covered.
+    /// </summary>
+    public bool IsSigned(PresentEvidence piece, Inspection inspection) =>
+        SignaturesCount && piece.CountsIn(inspection) && piece.Row.Covers(inspection);
+
+    private Guid[] FieldsOf(Func<PresentEvidence, bool> isMeant) =>
+        [.. Evidence.Where(isMeant).Select(piece => piece.Row.FieldId).Distinct().Where(IsVisible)];
 }
 
 /// <summary>Reads the answers of an inspection.</summary>
@@ -61,20 +89,31 @@ public sealed class InspectionForms(ProteoDbContext context)
         ProcedureAnswer[] given =
         [
             .. answers.Select(answer => answer.Content).OfType<ProcedureAnswer>(),
-            .. FilesOf(row, procedure, evidence),
+            .. FilesOf<MediaField>(procedure, evidence, (field, piece) => field is not SignatureField && piece.CountsIn(row)),
         ];
-        return new InspectionForm(procedure, answers, evidence, given, ProcedureEvaluator.Evaluate(procedure, given));
+        var form = new InspectionForm(procedure, answers, evidence, given, ProcedureEvaluator.Evaluate(procedure, given), false);
+
+        // A signature can show further questions, so whether it counts is known only with its answer in place.
+        given =
+        [
+            .. given,
+            .. FilesOf<SignatureField>(procedure, evidence, (_, piece) => piece.CountsIn(row) && piece.Row.Covers(row)),
+        ];
+        var signed = form with
+        {
+            Given = given,
+            Evaluation = ProcedureEvaluator.Evaluate(procedure, given),
+            SignaturesCount = true,
+        };
+        return signed.FieldsWithRefusedEvidence.Count == 0 ? signed : form;
     }
 
-    /// <summary>
-    /// The newest file answers a question for a file. A signature answers one only while nothing has changed since it was
-    /// given.
-    /// </summary>
-    private static IEnumerable<FileAnswer> FilesOf(
-        Inspection row, CheckedProcedure procedure, List<PresentEvidence> evidence) =>
-        from field in procedure.Definition.Sections.SelectMany(section => section.Fields).OfType<MediaField>()
-        let newest = evidence.LastOrDefault(piece => piece.Row.FieldId == field.Id && piece.IsUsable
-            && (field is not SignatureField || piece.Row.Covers(row)))
+    /// <summary>The newest file that counts answers the question.</summary>
+    private static IEnumerable<FileAnswer> FilesOf<TField>(
+        CheckedProcedure procedure, List<PresentEvidence> evidence, Func<TField, PresentEvidence, bool> counts)
+        where TField : MediaField =>
+        from field in procedure.Definition.Sections.SelectMany(section => section.Fields).OfType<TField>()
+        let newest = evidence.LastOrDefault(piece => piece.Row.FieldId == field.Id && counts(field, piece))
         where newest is not null
         select new FileAnswer(field.Id, newest.File!.Id, newest.File.ContentType, newest.File.Size);
 }

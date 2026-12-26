@@ -28,11 +28,19 @@ public sealed class InspectionHandIn(
                 throw InspectionRefusals.Incomplete(faults);
             }
 
+            // What the scan refuses later would change a form that nobody can change any more.
+            if (form.FieldsWithWaitingEvidence(row) is { Count: > 0 } waiting)
+            {
+                throw InspectionRefusals.EvidenceNotClean(waiting, AnswerFault.FileWaiting);
+            }
+
+            var result = form.Result;
+
             row.Status = InspectionStatus.HandedIn;
             row.HandedInAt = clock.GetUtcNow();
             row.HandedInBy = active.UserId;
-            row.Score = form.Result.Score;
-            row.IsNonconforming = form.Result.IsNonconforming;
+            row.Score = result.Score;
+            row.IsNonconforming = result.IsNonconforming;
             events.Audit("inspection.handed_in", Inspection.Subject, id, active.UserId);
         }, cancellationToken);
     }

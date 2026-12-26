@@ -20,7 +20,8 @@ time, place or person of its own: those of the work count. A work order has at m
 
 **When work needs one.** Work without a procedure goes on as before, and so does work whose procedure nobody has begun to
 fill. Once an inspection was begun, the work can be delivered only when that inspection is handed in or cancelled. Cancelling
-the work cancels its open inspection. Work that was returned or opened again gets a new inspection, and the old one stays.
+the work cancels its open inspection. After a hand-in the same round takes no other inspection. Work that was returned or
+opened again gets a new inspection, and the old one stays.
 
 **Who.** The assigned person writes: for work the person of the work, otherwise the person whom the inspection names, as long
 as they are a technician of the facility. A planner reads everything in the facility, creates inspections that stand alone
@@ -43,15 +44,20 @@ accuracy when the device tells one. The server never asks for a position elsewhe
 **Evidence.** A photo or file belongs to a field, goes through the present file store and its scan, and can carry a note. For a
 photo, sound or file question it is the answer. For every other question it stands beside the answer. An edited photo is a
 new piece that names its original, and the original stays as it was. Evidence that is taken away before the hand-in keeps its
-row and its file, and no longer counts. All of it has the access rule of its inspection. A file that the scan refuses does not
-count, and after its quarantine the row stays without the file.
+row and its file, and no longer counts. All of it has the access rule of its inspection. A file that waits for its scan counts
+only until the hand-in. A file that the scan refuses does not count, and after its quarantine the row stays without the file.
+An inspection has at most 200 pieces that count, and at most 1,000 with those that were taken away and old signatures.
 
 **Signature.** It is a picture with a role, a declaration, a time and the number of the state that it covers. This number goes
 up with every answer and every other piece of evidence. When it has moved on, the signature stays and no longer counts, and a
-new one is needed. It is a drawn signature and never called a qualified electronic one.
+new one is needed. The same happens when the scan refuses evidence that was there at its time: a person has to look again
+at what is left. Refused evidence has to be taken away before anybody can sign. It is a drawn signature and never called a qualified electronic one.
 
 **Handing in.** One transaction checks everything: the required visible answers, their form, the photo that a failed item asks
-for, and the signatures. It then stores the result. Afterwards neither the application nor a policy of the database lets
+for, and the signatures. It is refused while the scan of evidence at a visible question, or of the present signature, is not
+finished, because a later refusal would change a form that nobody can change any more. Only evidence that the scan let through
+counts then. It stores the result, and for work also the place and the asset of that moment, so a later change of the work
+does not move what was inspected. Afterwards neither the application nor a policy of the database lets
 anything change.
 
 **Judged items.** Passed/failed, yes/no, a checkbox, a score, and a number with an expected range can fail. "No" and a
@@ -83,6 +89,10 @@ stays in the divisor. Without any weight there is no score. A failed critical it
 | A repeated send makes no second evidence | `InspectionEvidenceTests.ARepeatMakesNoSecondPiece` |
 | An answer after the signature needs a new declaration | `InspectionEvidenceTests.ALaterAnswerEndsTheSignature` |
 | Taking the markings away leaves the original | `InspectionEvidenceTests.AnEditedPhotoLeavesItsOriginal` |
+| Refused evidence ends the signature that covered it | `InspectionEvidenceTests.ASignatureEndsWhenTheScanRefusesWhatItCovered` |
+| The hand-in waits for the scan | `InspectionHandInTests.ItWaitsForTheScan` |
+| Work is inspected once in a round | `InspectionHandInTests.ARoundHasOneHandIn` |
+| A later change of the work leaves the place and the asset | `InspectionHandInTests.ItsPlaceStaysWhenTheWorkMoves` |
 | A failed item without its photo is refused | `InspectionHandInTests.AFailedItemNeedsItsPhoto` |
 | A missing signature keeps the form open | `InspectionHandInTests.AMissingSignatureKeepsItOpen` |
 | Nothing changes afterwards | `InspectionHandInTests.NothingChangesAfterwards` |

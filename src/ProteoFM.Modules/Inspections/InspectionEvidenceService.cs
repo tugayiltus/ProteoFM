@@ -123,6 +123,12 @@ public sealed class InspectionEvidenceService(
                 throw InspectionRefusals.Outdated();
             }
 
+            // The signature would not count, so the person first takes that evidence away.
+            if (form.FieldsWithRefusedEvidence is { Count: > 0 } refused)
+            {
+                throw InspectionRefusals.EvidenceNotClean(refused, AnswerFault.FileRefused);
+            }
+
             piece.SignerRole = declaration.Role.Trim();
             piece.Declaration = declaration.Declaration.Trim();
             piece.SignedAnswersVersion = declaration.AnswersVersion;

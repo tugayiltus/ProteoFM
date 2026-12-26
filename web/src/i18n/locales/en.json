@@ -879,11 +879,13 @@
     "member_handover_not_possible": "Choose another member whose access is open.",
     "member_already_administrator": "This person is already an administrator.",
     "member_handover_needs_password": "This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down.",
+    "inspection_already_handed_in": "This work was already inspected in this round.",
     "inspection_already_open": "This work already has an open inspection.",
+    "inspection_evidence_not_clean": "The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file.",
     "inspection_hidden_field": "This question does not apply with the present answers. Load the inspection again.",
     "inspection_incomplete": "Something is still missing. Complete the marked questions first.",
     "inspection_no_procedure": "This work has no procedure to fill in.",
-    "inspection_too_many_files": "This inspection already has 200 files.",
+    "inspection_too_many_files": "This inspection takes no more files.",
     "inspection_wrong_answer": "This answer does not fit the question.",
     "inspection_wrong_status": "This inspection does not take changes now. Load it again."
   },
@@ -2245,7 +2247,9 @@
       "TooManyOptions": "Too many options are chosen.",
       "WrongContentType": "A file of this type is not allowed.",
       "WrongFileSize": "The file is empty or too large.",
-      "PhotoMissing": "This item failed, so it needs a photo."
+      "PhotoMissing": "This item failed, so it needs a photo.",
+      "FileWaiting": "The check of this file is not finished yet.",
+      "FileRefused": "This file was refused. Remove it."
     },
     "printedHelp": "As on the printed form. It does not set the order.",
     "draftChanged": "Somebody else has changed the draft. This is the new one. Check it before you publish it.",

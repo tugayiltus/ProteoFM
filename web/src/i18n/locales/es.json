@@ -885,11 +885,13 @@
     "member_handover_not_possible": "Elija a otro miembro cuyo acceso esté abierto.",
     "member_already_administrator": "Esta persona ya es administrador.",
     "member_handover_needs_password": "Esta persona no tiene contraseña propia. Un administrador de emergencia necesita una por si falla el proveedor de inicio de sesión.",
+    "inspection_already_handed_in": "Este trabajo ya se inspeccionó en esta ronda.",
     "inspection_already_open": "Este trabajo ya tiene una inspección abierta.",
+    "inspection_evidence_not_clean": "La comprobación de los archivos marcados no ha terminado o se rechazó un archivo. Espere un momento o quite el archivo rechazado.",
     "inspection_hidden_field": "Esta pregunta no se aplica con las respuestas actuales. Vuelva a cargar la inspección.",
     "inspection_incomplete": "Todavía falta algo. Complete primero las preguntas marcadas.",
     "inspection_no_procedure": "Este trabajo no tiene un procedimiento que rellenar.",
-    "inspection_too_many_files": "Esta inspección ya tiene 200 archivos.",
+    "inspection_too_many_files": "Esta inspección no admite más archivos.",
     "inspection_wrong_answer": "Esta respuesta no encaja con la pregunta.",
     "inspection_wrong_status": "Esta inspección no admite cambios ahora. Vuelva a cargarla."
   },
@@ -2275,7 +2277,9 @@
       "TooManyOptions": "Se han elegido demasiadas opciones.",
       "WrongContentType": "No se permite un archivo de este tipo.",
       "WrongFileSize": "El archivo está vacío o es demasiado grande.",
-      "PhotoMissing": "Este punto ha fallado y por eso necesita una foto."
+      "PhotoMissing": "Este punto ha fallado y por eso necesita una foto.",
+      "FileWaiting": "La comprobación de este archivo aún no ha terminado.",
+      "FileRefused": "Este archivo se rechazó. Quítelo."
     },
     "printedHelp": "Como en el formulario impreso. No fija el orden.",
     "draftChanged": "Otra persona ha cambiado el borrador. Este es el nuevo. Revíselo antes de publicarlo.",

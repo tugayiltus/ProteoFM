@@ -18,6 +18,9 @@ public abstract class InspectionFileTestBase(DatabaseFixture database, StorageFi
     protected static readonly (HttpStatusCode, string) Incomplete =
         (HttpStatusCode.UnprocessableEntity, "inspection.incomplete");
 
+    protected static readonly (HttpStatusCode, string) NotClean =
+        (HttpStatusCode.Conflict, "inspection.evidence_not_clean");
+
     protected override IReadOnlyDictionary<string, string?> Settings => storage.Settings;
 
     /// <summary>A question that is critical, counts, and wants a photo when it fails.</summary>
@@ -70,6 +73,19 @@ public abstract class InspectionFileTestBase(DatabaseFixture database, StorageFi
         return person.PostAsync(
             $"{Inspections}/{inspection}/evidence/{piece}/sign",
             new { answersVersion, role = "Caretaker", declaration = "I have seen the pump." });
+    }
+
+    /// <summary>What the scan does when it finds something harmful.</summary>
+    protected async Task RefuseFileAsync(JsonElement piece) => await Organization.ExecuteAsync(
+        "UPDATE org.files SET scan_state = 'Refused', action_due_at = now() + interval '1 day', scanned_at = now() "
+        + "WHERE tenant_id = $1 AND id = $2",
+        Organization.Id, IdOf(piece.GetProperty("file")));
+
+    /// <summary>What a refusal says about a field.</summary>
+    protected static string? FaultOf(Answer refused, Guid field)
+    {
+        ArgumentNullException.ThrowIfNull(refused);
+        return refused.Body.GetProperty("errors").GetProperty(field.ToString()).EnumerateArray().Single().GetString();
     }
 
     protected static IReadOnlyList<JsonElement> EvidenceOf(JsonElement inspection) =>

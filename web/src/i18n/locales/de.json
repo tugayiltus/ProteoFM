@@ -879,11 +879,13 @@
     "member_handover_not_possible": "Wählen Sie ein anderes Mitglied, dessen Zugang offen ist.",
     "member_already_administrator": "Diese Person ist bereits Administrator.",
     "member_handover_needs_password": "Diese Person hat kein eigenes Passwort. Ein Notfall-Administrator braucht eines, falls der Anmeldeanbieter ausfällt.",
+    "inspection_already_handed_in": "Diese Arbeit wurde in diesem Durchgang bereits geprüft.",
     "inspection_already_open": "Diese Arbeit hat bereits eine offene Prüfung.",
+    "inspection_evidence_not_clean": "Die Kontrolle der markierten Dateien ist nicht abgeschlossen, oder eine Datei wurde abgelehnt. Warten Sie einen Moment, oder entfernen Sie die abgelehnte Datei.",
     "inspection_hidden_field": "Diese Frage gilt mit den jetzigen Antworten nicht. Laden Sie die Prüfung neu.",
     "inspection_incomplete": "Es fehlt noch etwas. Ergänzen Sie zuerst die markierten Fragen.",
     "inspection_no_procedure": "Diese Arbeit hat kein Verfahren zum Ausfüllen.",
-    "inspection_too_many_files": "Diese Prüfung hat bereits 200 Dateien.",
+    "inspection_too_many_files": "Diese Prüfung nimmt keine weiteren Dateien an.",
     "inspection_wrong_answer": "Diese Antwort passt nicht zur Frage.",
     "inspection_wrong_status": "Diese Prüfung nimmt jetzt keine Änderungen an. Laden Sie sie neu."
   },
@@ -2245,7 +2247,9 @@
       "TooManyOptions": "Es sind zu viele Optionen gewählt.",
       "WrongContentType": "Eine Datei dieses Typs ist nicht erlaubt.",
       "WrongFileSize": "Die Datei ist leer oder zu groß.",
-      "PhotoMissing": "Dieser Punkt ist nicht bestanden und braucht deshalb ein Foto."
+      "PhotoMissing": "Dieser Punkt ist nicht bestanden und braucht deshalb ein Foto.",
+      "FileWaiting": "Die Kontrolle dieser Datei ist noch nicht abgeschlossen.",
+      "FileRefused": "Diese Datei wurde abgelehnt. Entfernen Sie sie."
     },
     "printedHelp": "Wie auf dem gedruckten Formular. Bestimmt nicht die Reihenfolge.",
     "draftChanged": "Jemand anderes hat den Entwurf geändert. Das ist der neue. Prüfen Sie ihn, bevor Sie ihn veröffentlichen.",

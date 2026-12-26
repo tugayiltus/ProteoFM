@@ -885,11 +885,13 @@
     "member_handover_not_possible": "Choisissez un autre membre dont l’accès est ouvert.",
     "member_already_administrator": "Cette personne est déjà administrateur.",
     "member_handover_needs_password": "Cette personne n’a pas de mot de passe. Un administrateur d’urgence en a besoin si le fournisseur de connexion est en panne.",
+    "inspection_already_handed_in": "Ce travail a déjà été inspecté pendant ce passage.",
     "inspection_already_open": "Ce travail a déjà une inspection ouverte.",
+    "inspection_evidence_not_clean": "Le contrôle des fichiers marqués n’est pas terminé, ou un fichier a été refusé. Attendez un instant ou supprimez le fichier refusé.",
     "inspection_hidden_field": "Cette question ne s’applique pas avec les réponses actuelles. Rechargez l’inspection.",
     "inspection_incomplete": "Il manque encore quelque chose. Complétez d’abord les questions signalées.",
     "inspection_no_procedure": "Ce travail n’a pas de procédure à remplir.",
-    "inspection_too_many_files": "Cette inspection a déjà 200 fichiers.",
+    "inspection_too_many_files": "Cette inspection n’accepte plus de fichiers.",
     "inspection_wrong_answer": "Cette réponse ne correspond pas à la question.",
     "inspection_wrong_status": "Cette inspection n’accepte pas de modification pour le moment. Rechargez-la."
   },
@@ -2275,7 +2277,9 @@
       "TooManyOptions": "Trop d’options sont choisies.",
       "WrongContentType": "Un fichier de ce type n’est pas autorisé.",
       "WrongFileSize": "Le fichier est vide ou trop volumineux.",
-      "PhotoMissing": "Ce point a échoué, il faut donc une photo."
+      "PhotoMissing": "Ce point a échoué, il faut donc une photo.",
+      "FileWaiting": "Le contrôle de ce fichier n’est pas encore terminé.",
+      "FileRefused": "Ce fichier a été refusé. Supprimez-le."
     },
     "printedHelp": "Comme sur le formulaire imprimé. Ne fixe pas l’ordre.",
     "draftChanged": "Une autre personne a modifié le brouillon. Voici le nouveau. Vérifiez-le avant de le publier.",

@@ -214,21 +214,26 @@ public sealed class InspectionReader(
     private async Task<IReadOnlyList<InspectionEvidenceItem>> DescribeEvidenceAsync(
         Inspection row, InspectionForm form, CancellationToken cancellationToken)
     {
-        var shown = form.Evidence.Where(piece => form.IsVisible(piece.Row.FieldId)).Select(piece => piece.Row).ToList();
-        var names = await NamesOfAsync([.. shown.Select(piece => piece.CreatedBy)], cancellationToken);
-        var fileIds = shown.Select(piece => piece.FileId).OfType<Guid>().ToList();
+        var shown = form.Evidence.Where(piece => form.IsVisible(piece.Row.FieldId)).ToList();
+        var names = await NamesOfAsync([.. shown.Select(piece => piece.Row.CreatedBy)], cancellationToken);
+        var fileIds = shown.Select(piece => piece.Row.FileId).OfType<Guid>().ToList();
         var files = await context.DescribeFiles(context.Files.Where(file => fileIds.Contains(file.Id)))
             .ToDictionaryAsync(file => file.Id, cancellationToken);
         return
         [
-            .. shown.Select(piece => new InspectionEvidenceItem(
-                piece.Id, piece.FieldId, piece.Version, piece.OriginalId,
-                piece.FileId is { } fileId ? files[fileId] : null, piece.Note, names.GetValueOrDefault(piece.CreatedBy),
-                piece.CreatedAt, piece.RemovedAt,
-                piece.SignedAt is { } signedAt
-                    ? new InspectionSignature(
-                        piece.SignerRole!, piece.Declaration!, piece.SignedAnswersVersion!.Value, signedAt, piece.Covers(row))
-                    : null)),
+            .. shown.Select(present =>
+            {
+                var piece = present.Row;
+                return new InspectionEvidenceItem(
+                    piece.Id, piece.FieldId, piece.Version, piece.OriginalId,
+                    piece.FileId is { } fileId ? files[fileId] : null, piece.Note, names.GetValueOrDefault(piece.CreatedBy),
+                    piece.CreatedAt, piece.RemovedAt,
+                    piece.SignedAt is { } signedAt
+                        ? new InspectionSignature(
+                            piece.SignerRole!, piece.Declaration!, piece.SignedAnswersVersion!.Value, signedAt,
+                            form.IsSigned(present, row))
+                        : null);
+            }),
         ];
     }
 

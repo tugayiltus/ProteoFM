@@ -31,6 +31,15 @@ internal static class InspectionRefusals
             Errors = faults.ToDictionary(field => field.Key.ToString(), field => field.Select(fault => fault.ToString()).ToArray()),
         };
 
+    /// <summary>The scan has not let the evidence of these fields through, or not yet.</summary>
+    /// <param name="fieldIds">The fields with that evidence.</param>
+    /// <param name="fault">What each of them has.</param>
+    public static RejectedException EvidenceNotClean(IEnumerable<Guid> fieldIds, AnswerFault fault) =>
+        new(RejectionKind.Conflict, "inspection.evidence_not_clean")
+        {
+            Errors = fieldIds.ToDictionary(fieldId => fieldId.ToString(), _ => new[] { fault.ToString() }),
+        };
+
     public static RejectedException TooManyFiles() => new(RejectionKind.Conflict, "inspection.too_many_files");
 
     public static RejectedException Outdated() => new(RejectionKind.Conflict, "version.conflict");
