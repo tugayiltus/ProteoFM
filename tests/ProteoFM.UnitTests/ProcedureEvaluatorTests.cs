@@ -156,6 +156,40 @@ public sealed class ProcedureEvaluatorTests
         var place = new PlaceField { Id = Id(1), Phase = ProcedurePhase.Work, Label = "Position" };
         AssertFault(null, place, new PlaceAnswer(Id(1), -90, 180));
         AssertFault(AnswerFault.OutsideLimits, place, new PlaceAnswer(Id(1), 90.1m, 0));
+        AssertFault(null, place, new PlaceAnswer(Id(1), 41, 29, 12.5m));
+        AssertFault(AnswerFault.OutsideLimits, place, new PlaceAnswer(Id(1), 41, 29, -1));
+    }
+
+    [Fact]
+    public void NotApplicableFulfilsOnlyAFieldThatAllowsIt()
+    {
+        var reason = new NotApplicableAnswer(Id(1), "There is no filter here.");
+        var allowed = Text(1) with { IsRequired = true, MayBeNotApplicable = true };
+
+        AssertFault(null, allowed, reason);
+        AssertFault(AnswerFault.Missing, allowed, new NotApplicableAnswer(Id(1), " "));
+        AssertFault(
+            AnswerFault.TooLong, allowed,
+            new NotApplicableAnswer(Id(1), new string('a', ProcedureLimits.LongestNote + 1)));
+        AssertFault(AnswerFault.WrongType, Text(1) with { IsRequired = true }, reason);
+    }
+
+    [Fact]
+    public void NobodyHasToTellWhereTheyAre()
+    {
+        var place = new PlaceField { Id = Id(1), Phase = ProcedurePhase.Work, Label = "Position", IsRequired = true };
+
+        AssertFault(null, place, new NotApplicableAnswer(Id(1), "The device has no position."));
+    }
+
+    [Fact]
+    public void NotApplicableFulfilsNoCondition()
+    {
+        var procedure = Check(YesNo(1) with { MayBeNotApplicable = true }, Text(2) with { VisibleWhen = Answered(1) });
+
+        var evaluation = Evaluate(procedure, new NotApplicableAnswer(Id(1), "There is no unit."));
+
+        Assert.Equal(Hidden(2), evaluation.Fields[1]);
     }
 
     [Theory]

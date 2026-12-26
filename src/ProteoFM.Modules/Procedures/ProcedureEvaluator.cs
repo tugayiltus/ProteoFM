@@ -36,7 +36,7 @@ public static class ProcedureEvaluator
                 _ => AnswerFault.Repeated,
             };
             var isOutsideExpected = false;
-            if (given.Length == 1 && fault is null)
+            if (given is [not NotApplicableAnswer] && fault is null)
             {
                 isOutsideExpected = given[0] is NumberAnswer number && NumberScale.Of(field)!.IsOutsideExpected(number.Value);
                 counted.Add(field.Id, new CountedAnswer(given[0], isOutsideExpected));
@@ -76,18 +76,21 @@ public static class ProcedureEvaluator
         _ => throw new UnreachableException(),
     };
 
-    private static bool HasContent(ProcedureAnswer answer) => answer switch
+    internal static bool HasContent(ProcedureAnswer answer) => answer switch
     {
         TextAnswer text => !string.IsNullOrWhiteSpace(text.Value),
         ChoiceAnswer choice => !choice.OptionIds.IsDefaultOrEmpty,
         FileAnswer file => file.FileId != Guid.Empty,
+        NotApplicableAnswer without => !string.IsNullOrWhiteSpace(without.Reason),
         _ => true,
     };
 
     private static AnswerFault? Check(ProcedureField field, ProcedureAnswer answer) => (field, answer) switch
     {
-        (TextField, TextAnswer text) => CheckText(text, ProcedureLimits.LongestTextAnswer),
-        (BarcodeField, TextAnswer text) => CheckText(text, ProcedureLimits.LongestBarcode),
+        ({ MayBeNotApplicable: true } or PlaceField, NotApplicableAnswer without) =>
+            CheckText(without.Reason, ProcedureLimits.LongestNote),
+        (TextField, TextAnswer text) => CheckText(text.Value, ProcedureLimits.LongestTextAnswer),
+        (BarcodeField, TextAnswer text) => CheckText(text.Value, ProcedureLimits.LongestBarcode),
         (NumberField or ScoreField, NumberAnswer given) => CheckNumber(NumberScale.Of(field)!, given.Value),
         (CheckboxField or YesNoField, BooleanAnswer) => null,
         (ChoiceField choice, ChoiceAnswer given) => CheckOptions(choice, given),
@@ -97,14 +100,14 @@ public static class ProcedureEvaluator
         _ => AnswerFault.WrongType,
     };
 
-    private static AnswerFault? CheckText(TextAnswer answer, int longest)
+    private static AnswerFault? CheckText(string text, int longest)
     {
-        if (answer.Value.Length > longest)
+        if (text.Length > longest)
         {
             return AnswerFault.TooLong;
         }
 
-        return answer.Value.Contains(ProcedureLimits.ForbiddenCharacter, StringComparison.Ordinal)
+        return text.Contains(ProcedureLimits.ForbiddenCharacter, StringComparison.Ordinal)
             ? AnswerFault.ForbiddenCharacter
             : null;
     }
@@ -133,6 +136,7 @@ public static class ProcedureEvaluator
 
     private static AnswerFault? CheckPlace(PlaceAnswer answer) =>
         Math.Abs(answer.Latitude) > LargestLatitude || Math.Abs(answer.Longitude) > LargestLongitude
+            || answer.AccuracyMeters < 0
             ? AnswerFault.OutsideLimits
             : null;
 

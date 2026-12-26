@@ -121,6 +121,13 @@ public sealed partial class ProcedureCheck
             Add(field, !IsWebAddress(address), ProcedureFaultKind.WrongAddress);
         }
 
+        Add(
+            field,
+            (field is PictureField && field.MayBeNotApplicable is not null)
+                || (field.Weight is not null && !ItemJudge.CanWeigh(field))
+                || ((field.IsCritical ?? field.NeedsPhotoOnFailure) is not null && !ItemJudge.CanFail(field)),
+            ProcedureFaultKind.MisplacedMark);
+        Add(field, field.Weight is < 1 or > ProcedureLimits.LargestWeight, ProcedureFaultKind.WrongWeight);
         Guid?[] ids = [field.ResponsibleId, field.DocumentId, field.VideoId, field.AssetId];
         Add(field, ids.Contains(Guid.Empty), ProcedureFaultKind.NoId);
     }

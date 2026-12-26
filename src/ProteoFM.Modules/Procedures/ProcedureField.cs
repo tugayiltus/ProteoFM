@@ -76,6 +76,24 @@ public abstract record ProcedureField
 
     /// <summary>The asset that the step is about.</summary>
     public Guid? AssetId { get; init; }
+
+    /// <summary>
+    /// `true` lets a person say with a reason that the question does not fit here. A position allows it without this mark, so
+    /// that nobody has to tell where they are.
+    /// </summary>
+    public bool? MayBeNotApplicable { get; init; }
+
+    /// <summary>
+    /// How much the item counts for the score of an inspection. Only for items that <see cref="ItemJudge"/> can judge. Empty: it
+    /// does not count.
+    /// </summary>
+    public int? Weight { get; init; }
+
+    /// <summary>`true` makes a failure of the item a nonconformity, whatever the score is.</summary>
+    public bool? IsCritical { get; init; }
+
+    /// <summary>`true` asks for a photo as evidence when the item fails.</summary>
+    public bool? NeedsPhotoOnFailure { get; init; }
 }
 
 /// <summary>The normal values of a number or a score, both ends included. They lie inside the limits of the field.</summary>

@@ -29,6 +29,9 @@ public enum AnswerFault
     TooManyOptions,
     WrongContentType,
     WrongFileSize,
+
+    /// <summary>The item failed and asks for a photo then. Only an inspection says so, because it has the photos.</summary>
+    PhotoMissing,
 }
 
 /// <param name="FieldId">The field.</param>
