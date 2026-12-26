@@ -1,0 +1,111 @@
+using System.Net;
+using System.Text.Json;
+
+using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
+
+namespace ProteoFM.IntegrationTests;
+
+/// <summary>Adds helpers to fail an inspection and to take its findings through their life.</summary>
+public abstract class FindingTestBase(DatabaseFixture database) : InspectionTestBase(database)
+{
+    protected const string Findings = "findings";
+
+    protected static readonly (HttpStatusCode, string) WrongState = (HttpStatusCode.Conflict, "finding.wrong_state");
+
+    /// <summary>The second person who can verify.</summary>
+    protected Person Planner { get; private set; } = null!;
+
+    protected DateTimeOffset InThreeDays => Api.Clock.GetUtcNow().AddDays(3);
+
+    public override async ValueTask InitializeAsync()
+    {
+        await base.InitializeAsync();
+        Planner = await SignInAsync("plan", Role.Planner);
+    }
+
+    /// <summary>A question that is critical and one that is not.</summary>
+    protected Task<Guid> TwoQuestionsAsync() => PublishedWithAsync(
+        new { type = "yesNo", id = Seal, phase = "Work", label = "Is the seal dry?", isRequired = true, isCritical = true },
+        new { type = "yesNo", id = Noise, phase = "Work", label = "Is it quiet?", isRequired = true });
+
+    /// <summary>Answers both questions and hands the inspection in.</summary>
+    protected async Task HandInAsync(Guid inspection, bool isDry = false, bool isQuiet = true)
+    {
+        await AnswerAsync(inspection, YesNo(Seal, isDry), Seal);
+        await AnswerAsync(inspection, YesNo(Noise, isQuiet), Noise);
+        var handedIn = await StepAsync(Technician.Client, inspection, "submit");
+        Assert.True(handedIn.Status == HttpStatusCode.OK, $"submit: {handedIn.Status} {handedIn.Body}");
+    }
+
+    /// <summary>An inspection of its own whose critical question failed, and the finding of it.</summary>
+    protected async Task<(Guid Inspection, Guid Finding)> CriticalFindingAsync()
+    {
+        var inspection = await OwnAsync(await TwoQuestionsAsync());
+        await HandInAsync(inspection);
+        return (inspection, Assert.Single(await FindingsOfAsync(inspection)).GetProperty("id").GetGuid());
+    }
+
+    protected async Task<IReadOnlyList<JsonElement>> FindingsOfAsync(Guid inspection) =>
+        ItemsOf(await Admin.ReadAsync($"{Findings}?inspectionId={inspection}"));
+
+    /// <summary>A finding that the administrator wrote down at the facility.</summary>
+    protected async Task<Guid> WrittenAsync(string title = "The door sticks.")
+    {
+        var created = await Admin.PostAsync(
+            Findings, new { title, severity = "Medium", locationId = Organization.FacilityId });
+        Assert.True(created.Status == HttpStatusCode.Created, $"finding: {created.Status} {created.Body}");
+        return created.Id;
+    }
+
+    protected async Task<Answer> TryAssignFindingAsync(
+        OrganizationClient person, Guid id, Guid responsible, DateTimeOffset? dueAt = null, string severity = "Critical")
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return await person.PostAsync($"{Findings}/{id}/assign", new
+        {
+            version = await FindingVersionAsync(id),
+            severity,
+            responsibleId = responsible,
+            dueAt = dueAt ?? InThreeDays,
+        });
+    }
+
+    protected async Task AssignFindingAsync(Guid id, Guid responsible, DateTimeOffset? dueAt = null) =>
+        Done(await TryAssignFindingAsync(Admin, id, responsible, dueAt));
+
+    protected async Task<Answer> TryCorrectAsync(OrganizationClient person, Guid id, string correction = "New seal.")
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return await person.PostAsync($"{Findings}/{id}/correct", new
+        {
+            version = await FindingVersionAsync(id),
+            rootCause = "The seal was old.",
+            correction,
+            prevention = "Change it every year.",
+        });
+    }
+
+    protected async Task<Answer> CorrectAsync(OrganizationClient person, Guid id, string correction = "New seal.") =>
+        Done(await TryCorrectAsync(person, id, correction));
+
+    protected static Answer Done(Answer answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        Assert.True(answer.Status == HttpStatusCode.OK, $"finding: {answer.Status} {answer.Body}");
+        return answer;
+    }
+
+    protected static string? StateOf(Answer answer)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        return StateOf(answer.Body);
+    }
+
+    protected static string? StateOf(JsonElement finding) => TextOf(finding.GetProperty("item"), "state");
+
+    protected Task<JsonElement> ReadFindingAsync(Guid id) => Admin.ReadAsync($"{Findings}/{id}");
+
+    protected async Task<int> FindingVersionAsync(Guid id) =>
+        (int)(await Organization.ExecuteAsync("SELECT version FROM org.findings WHERE id = $1", id))!;
+}

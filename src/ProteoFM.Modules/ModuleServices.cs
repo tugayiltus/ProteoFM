@@ -12,6 +12,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -259,6 +260,10 @@ public static class ModuleServices
             .AddScoped<InspectionAnswerService>()
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
+            .AddScoped<InspectionFindings>()
+            .AddScoped<FindingReader>()
+            .AddScoped<FindingWriter>()
+            .AddScoped<FindingService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()

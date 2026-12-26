@@ -1,0 +1,189 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Inspections;
+using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Modules.Findings;
+
+/// <summary>Reads findings. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
+public sealed class FindingReader(
+    ProteoDbContext context, OrganizationAccess access, InspectionReader inspections, LocationReader locations,
+    PersonDirectory people, TimeProvider clock)
+{
+    public Task<FindingDetails> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        return access.ExecuteForMemberAsync(
+            active,
+            async (grants, token) =>
+                await DescribeAsync(await FindAsync(grants, active.UserId, id, token), grants, active.UserId, token),
+            cancellationToken);
+    }
+
+    /// <summary>The newest first.</summary>
+    public Task<Page<FindingItem>> ListAsync(
+        ActiveSession active, FindingFilter filter, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(filter);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var rows = Matching(Visible(grants, active.UserId), filter, active.UserId).AsNoTracking();
+            var total = await rows.CountAsync(token);
+            var found = await rows.OrderByDescending(row => row.Id).Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            return new Page<FindingItem>(await ToItemsAsync(found, token), total);
+        }, cancellationToken);
+    }
+
+    /// <summary>What happened to a finding, the latest first.</summary>
+    public Task<Page<FindingHistoryItem>> ReadHistoryAsync(
+        ActiveSession active, Guid id, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var finding = await FindAsync(grants, active.UserId, id, token);
+            var rows = context.AuditEvents.AsNoTracking()
+                .Where(row => row.SubjectType == Finding.Subject && row.SubjectId == finding.Id);
+            var found = await rows.OrderByDescending(row => row.OccurredAt).ThenByDescending(row => row.Id)
+                .Skip(page.Offset).Take(page.Size)
+                .Select(row => new
+                {
+                    row.Id,
+                    row.Action,
+                    ActorName = context.MemberProfiles.Where(profile => profile.UserId == row.ActorUserId)
+                        .Select(profile => profile.DisplayName).FirstOrDefault(),
+                    row.OccurredAt,
+                    row.Details,
+                })
+                .ToListAsync(token);
+            var moves = found.ToDictionary(row => row.Id, row => AssignmentRecord.Read(row.Details));
+            var names = await MemberNamesAsync(moves.Values.SelectMany(move => new[] { move.FromId, move.ToId }), token);
+            return new Page<FindingHistoryItem>(
+                [.. found.Select(row => new FindingHistoryItem(
+                    row.Id, row.Action, row.ActorName, row.OccurredAt, NameOf(names, moves[row.Id].FromId),
+                    NameOf(names, moves[row.Id].ToId)))],
+                await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// All findings of the facilities that a person plans for. Elsewhere those that name them, those that they wrote down or
+    /// handed in, and those of the inspections that they see. A rule for a sensitive category belongs here.
+    /// </summary>
+    internal IQueryable<Finding> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
+    {
+        var seen = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) ?? throw FindingRefusals.Forbidden();
+        var planned = AccessRules.ScopeOf(grants, Permission.ManageWorkOrders);
+        var plansAll = planned is { IsWholeOrganization: true };
+        var plannedIds = planned?.FacilityIds ?? [];
+        var seesAll = seen.IsWholeOrganization;
+        var seenIds = seen.FacilityIds ?? [];
+        var mine = MembershipsOf(userId);
+        var inspected = inspections.Visible(grants, userId);
+        return context.Findings.Where(row => plansAll || plannedIds.Contains(row.FacilityId)
+            || ((seesAll || seenIds.Contains(row.FacilityId))
+                && (mine.Any(id => id == row.ResponsibleId) || row.CreatedBy == userId
+                    || inspected.Any(inspection => inspection.Id == row.InspectionId))));
+    }
+
+    internal async Task<Finding> FindAsync(
+        IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
+        await Visible(grants, userId).SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
+        ?? throw FindingRefusals.NotFound();
+
+    internal Task<bool> IsResponsibleAsync(Finding row, Guid userId, CancellationToken cancellationToken) =>
+        MembershipsOf(userId).AnyAsync(id => id == row.ResponsibleId, cancellationToken);
+
+    internal async Task<FindingDetails> DescribeAsync(
+        Finding row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
+    {
+        var item = (await ToItemsAsync([row], cancellationToken)).Single();
+        var corrections = await context.FindingCorrections.AsNoTracking().Where(entry => entry.FindingId == row.Id)
+            .OrderByDescending(entry => entry.CorrectedAt).ThenByDescending(entry => entry.Id).ToListAsync(cancellationToken);
+        Guid[] userIds = [row.CreatedBy, .. corrections.Select(entry => entry.CorrectedBy)];
+        var names = await context.MemberProfiles.Where(profile => userIds.Contains(profile.UserId))
+            .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
+        var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
+        var isOwed = FindingRules.Owed.Contains(row.State);
+        return new FindingDetails(
+            row.Id, row.Version, item, row.Description, names.GetValueOrDefault(row.CreatedBy),
+            [.. corrections.Select(entry => new FindingCorrectionItem(
+                entry.Id, entry.RootCause, entry.Correction, entry.Prevention, names.GetValueOrDefault(entry.CorrectedBy),
+                entry.CorrectedAt))],
+            plans && isOwed, isOwed && (plans || await IsResponsibleAsync(row, userId, cancellationToken)));
+    }
+
+    private static string? NameOf(Dictionary<Guid, string> names, Guid? member) =>
+        member is { } known ? names.GetValueOrDefault(known) : null;
+
+    private async Task<Dictionary<Guid, string>> MemberNamesAsync(
+        IEnumerable<Guid?> members, CancellationToken cancellationToken) =>
+        (await people.ReadAsync([.. members.OfType<Guid>().Distinct()], cancellationToken))
+            .ToDictionary(person => person.Id, person => person.Name);
+
+    private IQueryable<Finding> Matching(IQueryable<Finding> rows, FindingFilter filter, Guid userId)
+    {
+        if (filter.Mine)
+        {
+            var mine = MembershipsOf(userId);
+            rows = rows.Where(row => mine.Any(id => id == row.ResponsibleId));
+        }
+
+        if (filter.FacilityId is { } facilityId)
+        {
+            rows = rows.Where(row => row.FacilityId == facilityId);
+        }
+
+        if (filter.InspectionId is { } inspectionId)
+        {
+            rows = rows.Where(row => row.InspectionId == inspectionId);
+        }
+
+        if (filter.WorkOrderId is { } workOrderId)
+        {
+            rows = rows.Where(row => row.WorkOrderId == workOrderId);
+        }
+
+        return filter.Severity is { } severity ? rows.Where(row => row.Severity == severity) : rows;
+    }
+
+    private async Task<IReadOnlyList<FindingItem>> ToItemsAsync(
+        IReadOnlyCollection<Finding> rows, CancellationToken cancellationToken)
+    {
+        var workIds = rows.Select(row => row.WorkOrderId).OfType<Guid>().ToList();
+        var works = (await context.WorkOrders.AsNoTracking().Where(work => workIds.Contains(work.Id))
+            .ToListAsync(cancellationToken))
+            .ToDictionary(work => work.Id, work => new InspectedWork(work.Id, work.Number, work.Title));
+        var facilityIds = rows.Select(row => row.FacilityId).ToList();
+        var zones = await context.Facilities.Where(facility => facilityIds.Contains(facility.Id))
+            .ToDictionaryAsync(facility => facility.Id, facility => facility.TimeZone, cancellationToken);
+        var assetIds = rows.Select(row => row.AssetId).ToList();
+        var assets = await context.Assets.Where(asset => assetIds.Contains(asset.Id))
+            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name))
+            .ToDictionaryAsync(asset => asset.Id, cancellationToken);
+        var names = await MemberNamesAsync(rows.Select(row => row.ResponsibleId), cancellationToken);
+        var paths = await locations.PathAsync(
+            [.. rows.Select(row => row.LocationId ?? row.FacilityId).Distinct()], cancellationToken);
+        var now = clock.GetUtcNow();
+        return
+        [
+            .. rows.Select(row => new FindingItem(
+                row.Id, row.State, row.Severity, row.IsCriticalQuestion, FindingRules.IsOverdue(row, now), row.Title,
+                row.FacilityId, [.. paths[row.LocationId ?? row.FacilityId].Select(step => step.Name)],
+                row.AssetId is { } assetId ? assets[assetId] : null, row.InspectionId,
+                row.WorkOrderId is { } workId ? works[workId] : null, row.ResponsibleId, NameOf(names, row.ResponsibleId),
+                row.DueAt, zones[row.FacilityId], row.CreatedAt, row.CorrectedAt, row.ClosedAt, row.Version)),
+        ];
+    }
+
+    private IQueryable<Guid> MembershipsOf(Guid userId) =>
+        context.Memberships.Where(member => member.UserId == userId).Select(member => member.Id);
+}

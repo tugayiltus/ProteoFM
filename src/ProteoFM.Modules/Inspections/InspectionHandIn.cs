@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
@@ -9,7 +10,8 @@ namespace ProteoFM.Modules.Inspections;
 
 /// <summary>Takes a filled inspection. The server alone decides whether it is complete.</summary>
 public sealed class InspectionHandIn(
-    ProteoDbContext context, InspectionWriter writer, InspectionForms forms, EventRecorder events, TimeProvider clock)
+    ProteoDbContext context, InspectionWriter writer, InspectionForms forms, InspectionFindings findings,
+    EventRecorder events, TimeProvider clock)
 {
     /// <param name="version">The inspection as the person has seen it.</param>
     public Task<InspectionDetails> HandInAsync(
@@ -51,6 +53,7 @@ public sealed class InspectionHandIn(
             row.Score = result.Score;
             row.IsNonconforming = result.IsNonconforming;
             events.Audit("inspection.handed_in", Inspection.Subject, id, active.UserId);
+            findings.Record(row, form, active.UserId);
         }, cancellationToken);
     }
 

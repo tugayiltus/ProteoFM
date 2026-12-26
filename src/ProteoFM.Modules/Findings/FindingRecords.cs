@@ -1,0 +1,47 @@
+using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Inspections;
+
+namespace ProteoFM.Modules.Findings;
+
+/// <summary>A finding that a person writes down. Exactly one of the work, the asset and the place is given.</summary>
+/// <param name="LocationId">A facility is a place too.</param>
+public sealed record NewFinding(
+    string Title, string? Description, FindingSeverity Severity, Guid? WorkOrderId = null, Guid? AssetId = null,
+    Guid? LocationId = null);
+
+/// <param name="Version">The version that the person saw.</param>
+/// <param name="ResponsibleId">The membership of somebody who sees work in the facility.</param>
+public sealed record FindingAssignment(int Version, FindingSeverity Severity, Guid ResponsibleId, DateTimeOffset DueAt);
+
+/// <param name="Version">The version that the person saw.</param>
+public sealed record NewCorrection(int Version, string RootCause, string Correction, string? Prevention);
+
+/// <param name="Mine">Only those that name the person as responsible.</param>
+public sealed record FindingFilter(
+    bool Mine = false, Guid? FacilityId = null, Guid? InspectionId = null, Guid? WorkOrderId = null,
+    FindingSeverity? Severity = null);
+
+/// <param name="IsOverdue">The due time has passed and the correction is still owed.</param>
+/// <param name="Path">The names from the facility down to the place.</param>
+/// <param name="ResponsibleName">Null when nobody is responsible, or the person is not a member any more.</param>
+/// <param name="TimeZone">The one of the facility.</param>
+/// <param name="CorrectedAt">When the last correction was handed over.</param>
+public sealed record FindingItem(
+    Guid Id, FindingState State, FindingSeverity Severity, bool IsCriticalQuestion, bool IsOverdue, string Title,
+    Guid FacilityId, IReadOnlyList<string> Path, AssetReference? Asset, Guid? InspectionId, InspectedWork? Work,
+    Guid? ResponsibleId, string? ResponsibleName, DateTimeOffset? DueAt, string TimeZone, DateTimeOffset CreatedAt,
+    DateTimeOffset? CorrectedAt, DateTimeOffset? ClosedAt, int Version);
+
+/// <param name="CorrectedByName">Null when the person is not a member any more.</param>
+public sealed record FindingCorrectionItem(
+    Guid Id, string RootCause, string Correction, string? Prevention, string? CorrectedByName, DateTimeOffset CorrectedAt);
+
+/// <param name="Corrections">Every hand-over, the latest first.</param>
+public sealed record FindingDetails(
+    Guid Id, int Version, FindingItem Item, string? Description, string? CreatedByName,
+    IReadOnlyList<FindingCorrectionItem> Corrections, bool CanAssign, bool CanCorrect);
+
+/// <summary>One event in the life of a finding. A name is null when the person is not a member any more.</summary>
+/// <param name="ToName">Who became responsible.</param>
+public sealed record FindingHistoryItem(
+    Guid Id, string Action, string? ActorName, DateTimeOffset OccurredAt, string? FromName, string? ToName);

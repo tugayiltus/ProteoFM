@@ -1,0 +1,71 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Findings;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Inspections;
+using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Organizations;
+using ProteoFM.Modules.Procedures;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Modules.Data;
+
+internal sealed class FindingConfiguration : IEntityTypeConfiguration<Finding>
+{
+    public void Configure(EntityTypeBuilder<Finding> builder)
+    {
+        builder.ToTable("findings", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_findings_question",
+                "(inspection_id IS NULL) = (field_id IS NULL) AND (inspection_id IS NOT NULL OR NOT is_critical_question) "
+                + "AND (NOT is_critical_question OR severity = 'Critical')");
+            table.HasCheckConstraint("ck_findings_owner", "state <> 'InCorrection' OR responsible_id IS NOT NULL");
+            table.HasCheckConstraint("ck_findings_due", "(responsible_id IS NULL) = (due_at IS NULL)");
+            table.HasCheckConstraint("ck_findings_closed",
+                "(state = 'Closed') = (closed_at IS NOT NULL) "
+                + "AND (state NOT IN ('AwaitingVerification', 'Closed', 'Reopened') OR corrected_at IS NOT NULL)");
+        });
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Title).HasMaxLength(ProcedureLimits.LongestLabel);
+        builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.Severity).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.State });
+        builder.HasIndex(row => new { row.TenantId, row.ResponsibleId });
+        builder.HasIndex(row => new { row.TenantId, row.InspectionId, row.FieldId }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Inspection>().WithMany().HasForeignKey(row => new { row.TenantId, row.InspectionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.LocationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+
+        // Without the facility in the key, so that the finding stays where it was when the asset moves.
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.ResponsibleId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class FindingCorrectionConfiguration : IEntityTypeConfiguration<FindingCorrection>
+{
+    public void Configure(EntityTypeBuilder<FindingCorrection> builder)
+    {
+        builder.ToTable("finding_corrections", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.FindingId, row.Id });
+        builder.Property(row => row.RootCause).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.Correction).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.Prevention).HasMaxLength(Lengths.Description);
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FindingId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
