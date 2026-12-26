@@ -3,12 +3,12 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sms;
-using ProteoFM.Worker;
 
 namespace ProteoFM.IntegrationTests;
 
@@ -35,7 +35,7 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     private TestOrganization organization = null!;
     private BrowserClient admin = null!;
     private OrganizationClient client = null!;
-    private IHost? worker;
+    private ServiceProvider worker = null!;
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -46,11 +46,13 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
         admin = await api.SignInAsync(organization);
         client = new OrganizationClient(admin, organization);
         logs.Listen(api.Services);
+        worker = CreateWorker();
+        logs.Listen(worker);
     }
 
     public async ValueTask DisposeAsync()
     {
-        worker?.Dispose();
+        await worker.DisposeAsync();
         admin.Dispose();
         await api.DisposeAsync();
         logs.Dispose();
@@ -60,7 +62,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task AnOldOrUsedCodeIsRefused()
     {
-        await StartWorkerAsync();
         var phone = CreatePhone();
 
         var stored = await ChangeAsync(phone);
@@ -94,7 +95,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task ACodeEndsAfterFiveWrongTries()
     {
-        await StartWorkerAsync();
         var phone = CreatePhone();
         await ChangeAsync(phone);
         var code = await ReadCodeAsync(phone, 1);
@@ -114,7 +114,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task OneCodeCountsOnceAtTheSameTime()
     {
-        await StartWorkerAsync();
         var phone = CreatePhone();
 
         var asked = await Task.WhenAll(ChangeAsync(phone), ChangeAsync(phone));
@@ -128,7 +127,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task WrongTriesAtTheSameTimeAllCount()
     {
-        await StartWorkerAsync();
         var phone = CreatePhone();
         await ChangeAsync(phone);
         var code = await ReadCodeAsync(phone, 1);
@@ -143,7 +141,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task TheCodeOfAGuestCountsOnceAtTheSameTime()
     {
-        await StartWorkerAsync();
         var phone = CreatePhone();
         using var guest = api.CreateBrowser();
         var (_, proof) = await ProveAsync(guest, $"guest@{organization.Slug}.test");
@@ -170,7 +167,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [InlineData(FullOrganization)]
     public async Task AGuestDoesNotLearnAboutALimitOfOthers(string full)
     {
-        await StartWorkerAsync();
         var (free, held) = (CreatePhone(), CreatePhone());
         var (one, two) = ($"one@{organization.Slug}.test", $"two@{organization.Slug}.test");
         using var guest = api.CreateBrowser();
@@ -218,7 +214,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task ANewProofGivesNoNewMessages()
     {
-        await StartWorkerAsync();
         var email = $"guest@{organization.Slug}.test";
         var phone = CreatePhone();
         using var guest = api.CreateBrowser();
@@ -271,7 +266,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task ALinkGivesAHundredMessagesADay()
     {
-        await StartWorkerAsync();
         using var guest = api.CreateBrowser();
         var (created, code) = await CreateLinkAsync();
         var link = created.GetProperty("id").GetGuid();
@@ -347,7 +341,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task APersonInvitedByPhoneNamesAnAddressAndAcceptsThere()
     {
-        await StartWorkerAsync();
         var phone = CreatePhone();
         var email = $"new@{organization.Slug}.test";
         await InviteAsync(phone);
@@ -357,7 +350,7 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
         var direct = await AcceptAsync(guest, code);
         var given = await GiveAddressAsync(guest, code, email);
         var early = await GiveAddressAsync(guest, code, email);
-        var mailed = (await mail.WaitAsync(email, 1))[0].ReadLink("/invitations/accept")["code"];
+        var mailed = (await ReceiveAsync(email, 1))[0].ReadLink("/invitations/accept")["code"];
         var before = await organization.ExecuteAsync(Members, organization.Id);
         var accepted = await AcceptAsync(guest, mailed);
         api.Clock.Advance(TimeSpan.FromMinutes(1));
@@ -374,7 +367,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task AnAddressThatGetsNoMailCountsAsATry()
     {
-        await StartWorkerAsync();
         var phone = CreatePhone();
         var taken = $"taken@{organization.Slug}.test";
         await client.PostAsync("invitations", new
@@ -408,7 +400,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task TheAnswerDoesNotTellWhetherAnAddressIsInvited()
     {
-        await StartWorkerAsync();
         var (one, two) = (CreatePhone(), CreatePhone());
         var taken = $"taken@{organization.Slug}.test";
         await client.PostAsync("invitations", new
@@ -448,7 +439,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task AWithdrawnInvitationOrLinkGivesNoMembership()
     {
-        await StartWorkerAsync();
         var (phone, unanswered) = (CreatePhone(), CreatePhone());
         var email = $"new@{organization.Slug}.test";
         var invitation = await InviteAsync(phone);
@@ -457,7 +447,7 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
         var otherCode = await ReadInvitationAsync(unanswered, 1);
         using var guest = api.CreateBrowser();
         await GiveAddressAsync(guest, code, email);
-        var mailed = (await mail.WaitAsync(email, 1))[0].ReadLink("/invitations/accept")["code"];
+        var mailed = (await ReceiveAsync(email, 1))[0].ReadLink("/invitations/accept")["code"];
         var current = (await ListAsync("invitations")).Single(row => row.GetProperty("id").GetGuid() == invitation.Id);
         await client.PostAsync($"invitations/{invitation.Id}/revoke", new { version = VersionOf(current) });
         await client.PostAsync($"invitations/{other.Id}/revoke", new { version = other.Version });
@@ -479,7 +469,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task AGuestConfirmsANumberAndStillWaitsForApproval()
     {
-        await StartWorkerAsync();
         var phone = CreatePhone();
         var email = $"guest@{organization.Slug}.test";
         using var guest = api.CreateBrowser();
@@ -515,7 +504,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task ANewMessageEndsTheInvitationBefore()
     {
-        await StartWorkerAsync();
         var phone = CreatePhone();
         var invitation = await InviteAsync(phone);
         var old = await ReadInvitationAsync(phone, 1);
@@ -544,12 +532,9 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
         var invited = CreatePhone();
         await ChangeAsync(own);
         Assert.Equal(HttpStatusCode.Created, (await InviteAsync(invited)).Status);
-        using var paused = BuildWorker(new KeyValuePair<string, string?>("Outbound:Paused", "true"));
-        var processor = paused.Services.GetRequiredService<OutboxProcessor>();
+        await using var paused = CreateWorker(new KeyValuePair<string, string?>("Outbound:Paused", "true"));
 
-        while (await processor.ProcessBatchAsync(Token) > 0)
-        {
-        }
+        await DrainAsync(paused);
 
         Assert.Equal(2L, await organization.ExecuteAsync(
             "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND processed_at IS NULL AND attempts = 0 "
@@ -560,7 +545,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
             organization.Id));
 
         // Both were due: without the pause, each of them goes out once.
-        await StartWorkerAsync();
         await ReadCodeAsync(own, 1);
         await ReadInvitationAsync(invited, 1);
     }
@@ -576,7 +560,7 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
         var state = await browser.GetJsonAsync(Phone);
         var options = await quietClient.ReadAsync("invitations/options");
         var change = await OrganizationClient.AnswerAsync(browser.PutAsync(Phone, new { phone = CreatePhone() }));
-        var byPhone = await quietClient.PostAsync("invitations", new { phone = CreatePhone(), grants });
+        var byPhone = await quietClient.PostAsync("invitations", new { email = string.Empty, phone = CreatePhone(), grants });
         var byMail = await quietClient.PostAsync("invitations", new { email = $"new@{organization.Slug}.test", grants });
 
         Assert.False(state.GetProperty("isAvailable").GetBoolean());
@@ -610,7 +594,6 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     [Fact]
     public async Task ARemovedNumberNeedsANewCode()
     {
-        await StartWorkerAsync();
         var phone = CreatePhone();
         await ChangeAsync(phone);
         await ConfirmAsync(await ReadCodeAsync(phone, 1));
@@ -658,7 +641,7 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
 
     private Task<Answer> InviteAsync(string phone) => client.PostAsync(
         "invitations",
-        new { phone, grants = new[] { new { role = "Requester", facilityId = organization.FacilityId } } });
+        new { email = string.Empty, phone, grants = new[] { new { role = "Requester", facilityId = organization.FacilityId } } });
 
     private async Task<List<JsonElement>> ListAsync(string path) =>
         [.. (await client.ReadAsync(path)).GetProperty("items").EnumerateArray()];
@@ -674,7 +657,7 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     private async Task<string> ProveAsync(BrowserClient guest, string code, string email, int count)
     {
         await SendAsync(guest, "join/account", new { code, email });
-        return (await mail.WaitAsync(email, count))[0].ReadLink("/join/request")["code"];
+        return (await ReceiveAsync(email, count))[0].ReadLink("/join/request")["code"];
     }
 
     private async Task<(JsonElement Link, string Code)> CreateLinkAsync()
@@ -707,14 +690,15 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
         + "now() - interval '1 hour' FROM generate_series(1, $2)", organization.Id, count);
 
     private async Task<string> ReadCodeAsync(string phone, int count) =>
-        Code.Match((await mail.WaitAsync(TestSmsSender.AddressOf(phone), count))[0].Text).Value;
+        Code.Match((await ReceiveAsync(TestSmsSender.AddressOf(phone), count))[0].Text).Value;
 
     private async Task<string> ReadInvitationAsync(string phone, int count) =>
-        (await mail.WaitAsync(TestSmsSender.AddressOf(phone), count))[0].ReadLink("/invitations/phone")["code"];
+        (await ReceiveAsync(TestSmsSender.AddressOf(phone), count))[0].ReadLink("/invitations/phone")["code"];
 
     /// <summary>Neither the log nor a row that stays may hold the number or a code.</summary>
     private async Task AssertNothingLeakedAsync(string phone, params string[] codes)
     {
+        await DrainAsync(worker);
         Assert.NotEmpty(logs.Lines);
         foreach (var secret in codes.Append(phone[1..]))
         {
@@ -731,17 +715,36 @@ public sealed partial class PhoneTests(DatabaseFixture database, MailFixture mai
     private static bool Holds(string line, string secret) =>
         Regex.IsMatch(line, $"(?<![0-9a-zA-Z.]){secret}(?![0-9a-zA-Z])", RegexOptions.IgnoreCase);
 
-    private IHost BuildWorker(params KeyValuePair<string, string?>[] more)
+    /// <summary>Lets the worker do what is due, and returns the messages to an address, newest first.</summary>
+    private async Task<IReadOnlyList<Mail>> ReceiveAsync(string address, int count)
     {
-        var settings = database.WorkerSettings.Concat(mail.Settings).Concat(TestAdapter)
-            .Append(new("DataProtection:KeysPath", keys)).Concat(more);
-        return WorkerHost.Build([.. settings.Select(setting => $"--{setting.Key}={setting.Value}")]);
+        await DrainAsync(worker);
+        return await mail.WaitAsync(address, count);
     }
 
-    private async Task StartWorkerAsync()
+    private static async Task DrainAsync(ServiceProvider worker)
     {
-        worker = BuildWorker();
-        logs.Listen(worker.Services);
-        await worker.StartAsync(Token);
+        while (await worker.GetRequiredService<OutboxProcessor>().ProcessBatchAsync(Token) > 0)
+        {
+        }
+    }
+
+    /// <summary>
+    /// A worker with the clock of the API. With a clock of its own it would hold back every message that the API writes
+    /// after a test has moved the time, because an event is due only from the time at which it was written.
+    /// </summary>
+    private ServiceProvider CreateWorker(params KeyValuePair<string, string?>[] more)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(
+            [.. database.WorkerSettings, .. mail.Settings, .. TestAdapter, new("DataProtection:KeysPath", keys), .. more]).Build();
+        return new ServiceCollection()
+            .AddSingleton<IConfiguration>(configuration)
+            .AddLogging()
+            .AddSingleton<TimeProvider>(api.Clock)
+            .AddProteoModules()
+            .AddSharedKeys(configuration)
+            .AddFileStorage()
+            .AddOutboxProcessing()
+            .BuildServiceProvider(validateScopes: true);
     }
 }
