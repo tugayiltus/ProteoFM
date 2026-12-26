@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
