@@ -16,7 +16,9 @@ export function ResponsibleChoice({ field, onChange }: { field: Field; onChange:
   const { t } = useTranslation();
   const canSeePeople = isAllowed(useSignedIn(), 'ViewMembers');
   const id = field.responsibleId ?? null;
-  const [isPerson, setIsPerson] = useState(id !== null);
+  /** Somebody wants to name a person and has not chosen one yet. The draft cannot say that. */
+  const [wantsPerson, setWantsPerson] = useState(false);
+  const isPerson = id !== null || (wantsPerson && !field.responsibleRole);
   /** The person as it was chosen here. The draft holds only the id. */
   const [chosen, setChosen] = useState<PersonItem | null>(null);
   const name = useMemberName(chosen?.id === id ? null : id);
@@ -37,12 +39,20 @@ export function ResponsibleChoice({ field, onChange }: { field: Field; onChange:
         ]}
         hasClear
         onChange={(value) => {
-          setIsPerson(value === PERSON);
+          setWantsPerson(value === PERSON);
           put(oneOf(ROLES, value), null);
         }}
       />
       {isPerson && canSeePeople && (
-        <PeoplePicker label={t('procedures.contents.person')} chosen={person ? [person] : []} onChange={([next]) => put(null, next ?? null)} isSingle />
+        <PeoplePicker
+          label={t('procedures.contents.person')}
+          chosen={person ? [person] : []}
+          onChange={([next]) => {
+            setWantsPerson(!next);
+            put(null, next ?? null);
+          }}
+          isSingle
+        />
       )}
     </VStack>
   );
