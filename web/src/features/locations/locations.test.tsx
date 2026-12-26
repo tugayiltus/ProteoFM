@@ -336,7 +336,12 @@ test('a click on the open section asks nothing about unsaved text', async () => 
 });
 
 test('the history of a location speaks of it in Spanish with the right gender', async () => {
-  const server = locations({ [`GET ${BUILDING_ROUTE}/history`]: () => ({ items: LOCATION_HISTORY, total: 3 }) });
+  const who = person(null);
+  const server = locations(
+    { [`GET ${BUILDING_ROUTE}/history`]: () => ({ items: LOCATION_HISTORY, total: 3 }) },
+    // The language of the person counts as soon as the account is known.
+    { ...who, user: { ...who.user, locale: 'es' } },
+  );
   await openApp(`${at(BUILDING)}?tab=history`, server, 'es');
   expect(await screen.findByRole('cell', { name: 'Creada' })).toBeInTheDocument();
 });
