@@ -424,7 +424,8 @@
     "deactivated": "Pasif yapıldı",
     "activated": "Etkinleştirildi",
     "closed": "Bu konum pasif. Geçmişi durur, ama burası için yeni talep veya iş emri açılamaz.",
-    "notHere": "Bu yere yeni kayıt açılamaz. Yer pasif, ya da kullanma izniniz yok. Başka bir yer seçin."
+    "notHere": "Bu yere yeni kayıt açılamaz. Yer pasif, ya da kullanma izniniz yok. Başka bir yer seçin.",
+    "created": "Oluşturuldu"
   },
   "members": {
     "title": "Üyeler",
@@ -1086,7 +1087,7 @@
     "open": "Sayfayı aç",
     "resolveTitle": "Etiket",
     "again": "Başka etiket tara",
-    "locationHelp": "Etiket konuma götürür. Konumları göremeyen kişilere bunun yerine bu yer için yeni bir talep açılır.",
+    "locationHelp": "Etiket konuma götürür. Konumları göremeyen kişilere bunun yerine, bu yer seçili olarak yeni talep formu açılır.",
     "locationNone": "Bu konumun etiketi yok.",
     "locationRenewQuestion": "Şimdiki etiket, konumda asılı olan da dahil, hemen geçersiz olur. Yenisini yazdırıp asmak gerekir.",
     "locationClosed": "Bu konum pasif. Şimdiki etiketi onu hâlâ açar, ama yeni etiket oluşturulamaz.",

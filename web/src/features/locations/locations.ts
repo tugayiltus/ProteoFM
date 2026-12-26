@@ -22,7 +22,7 @@ export const locationAddress = (id: string) => `/locations/${id}`;
 export const newLocationAddress = (parentId: string) => `/locations/${NEW}?parent=${parentId}`;
 
 const ACTIONS = {
-  'location.created': 'assets.created', 'location.updated': 'locations.changed',
+  'location.created': 'locations.created', 'location.updated': 'locations.changed',
   'location.deactivated': 'locations.deactivated', 'location.activated': 'locations.activated',
   'location.file_added': 'assets.fileAdded', 'location.file_deleted': 'assets.fileDeleted',
   'location.label_created': 'assets.labelCreated', 'location.label_revoked': 'assets.labelRevoked',

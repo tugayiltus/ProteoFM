@@ -2,7 +2,6 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import { BreadcrumbItem, Breadcrumbs } from '@astryxdesign/core/Breadcrumbs';
 import { Button } from '@astryxdesign/core/Button';
-import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -25,6 +24,7 @@ import { newRequestAtAddress } from '../requests/requests';
 import { newWorkOrderAtAddress } from '../workOrders/workOrders';
 import { LocationForm, type LocationValues } from './LocationForm';
 import { AssetsHere, Below, History, LocationFiles, WorkHere } from './LocationSections';
+import { ListLink, WaitingForLocation } from './WaitingForLocation';
 import {
   KINDS_BELOW, locationAddress, locationLabelAddress, NEW, newLocationAddress, useDeactivationImpact, useLocationDetails, useLocationTree, useOrgId,
   useRefresh, wayTo,
@@ -32,17 +32,6 @@ import {
 } from './locations';
 
 const TABS = ['details', 'below', 'assets', 'openWork', 'pastWork', 'files', 'history'] as const;
-
-const ListLink = () => <Link href="/locations">{useTranslation().t('locations.all')}</Link>;
-
-function Loading({ error }: { error: Error | null }) {
-  const { t } = useTranslation();
-  return (
-    <Page title={t('locations.title')} actions={<ListLink />}>
-      {error ? <ProblemBanner error={error} /> : <Spinner label={t('common.loading')} />}
-    </Page>
-  );
-}
 
 function Path({ steps }: { steps: { id: string; name: string }[] }) {
   const { t } = useTranslation();
@@ -82,7 +71,7 @@ function NewLocation({ parent }: { parent?: LocationDetails }) {
 
 function NewLocationBelow({ parentId }: { parentId: string }) {
   const { data: parent, error } = useLocationDetails(parentId);
-  return parent ? <NewLocation parent={parent} /> : <Loading error={error} />;
+  return parent ? <NewLocation parent={parent} /> : <WaitingForLocation error={error} />;
 }
 
 /** The active places of the same site that can hold the location. Its present place is always one of them. */
@@ -204,6 +193,12 @@ function OneLocation({ location }: { location: LocationDetails }) {
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
   const tabs = TABS.filter((value) => value !== 'assets' || isAllowedIn(account, 'ViewAssets', facilityId));
   const tab = oneOf(tabs, address.text('tab')) ?? 'details';
+  // The address of the first section is shorter, so a click on it would count as leaving the page.
+  const open = (value: string) => {
+    if (value !== tab) {
+      address.change('tab', value);
+    }
+  };
   return (
     <Page
       title={name}
@@ -219,7 +214,7 @@ function OneLocation({ location }: { location: LocationDetails }) {
     >
       {location.path.length > 1 && <Path steps={location.path.slice(0, -1)} />}
       {!isActive && <Banner status="warning" container="card" title={t('locations.closed')} />}
-      <TabList role="tablist" aria-label={t('locations.sections')} value={tab} onChange={(value) => address.change('tab', value)} hasDivider>
+      <TabList role="tablist" aria-label={t('locations.sections')} value={tab} onChange={open} hasDivider>
         {tabs.map((value) => <Tab key={value} value={value} label={t(`locations.${value}`)} panelId={panelId} />)}
       </TabList>
       <VStack id={panelId} role="tabpanel" aria-label={t(`locations.${tab}`)}>
@@ -236,7 +231,7 @@ function OneLocation({ location }: { location: LocationDetails }) {
 
 function ExistingLocation({ id }: { id: string }) {
   const { data: location, error } = useLocationDetails(id);
-  return location ? <OneLocation location={location} /> : <Loading error={error} />;
+  return location ? <OneLocation location={location} /> : <WaitingForLocation error={error} />;
 }
 
 /** One location: `/locations/:id` with the open section in the address, or `/locations/new` with the location above it as `parent`. */

@@ -324,3 +324,19 @@ test('an active location leads to new work and its label, an inactive one only t
   expect(screen.queryByRole('link', { name: 'New work order' })).toBeNull();
   expect(screen.getByRole('link', { name: 'Label' })).toBeInTheDocument();
 });
+
+test('a click on the open section asks nothing about unsaved text', async () => {
+  const { user, address } = await openApp(at(BUILDING), locations());
+  await user.type(await nameField(), ' 2');
+  await user.click(screen.getByRole('tab', { name: 'Details' }));
+  // A question would come a moment later.
+  await expect(screen.findByRole('alertdialog')).rejects.toThrow();
+  expect(address()).toBe(at(BUILDING));
+  expect(await nameField()).toHaveValue('Laboratory 2');
+});
+
+test('the history of a location speaks of it in Spanish with the right gender', async () => {
+  const server = locations({ [`GET ${BUILDING_ROUTE}/history`]: () => ({ items: LOCATION_HISTORY, total: 3 }) });
+  await openApp(`${at(BUILDING)}?tab=history`, server, 'es');
+  expect(await screen.findByRole('cell', { name: 'Creada' })).toBeInTheDocument();
+});

@@ -1,5 +1,5 @@
 import { useParams } from 'react-router';
-import { Waiting } from '../assets/Waiting';
+import { WaitingForLocation } from '../locations/WaitingForLocation';
 import { locationAddress, useLocationDetails, useRefresh } from '../locations/locations';
 import { OneLabel } from './OneLabel';
 
@@ -9,7 +9,7 @@ export default function LocationLabelPage() {
   const { data, error } = useLocationDetails(id);
   const refresh = useRefresh();
   if (!data) {
-    return <Waiting error={error} />;
+    return <WaitingForLocation error={error} />;
   }
   const { name, facilityId, isActive } = data;
   return <OneLabel key={id} record={{ kind: 'location', id, name, facilityId, address: locationAddress(id), takesNewLabel: isActive }} refresh={refresh} />;

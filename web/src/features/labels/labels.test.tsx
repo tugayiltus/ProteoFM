@@ -217,3 +217,12 @@ test('the address of a label leads to its location, and the typed code to the sa
   await user.type(await screen.findByLabelText(/^Code of the label/), 'k7m2p 9xq4t{Enter}');
   await waitFor(() => expect(address()).toBe(`/locations/${BUILDING.id}`));
 });
+
+test('the label of a location that cannot be read leads back to the locations', async () => {
+  const api = locationServer(BUILDING).on({ [`GET ${ORG}/locations/${BUILDING.id}`]: () => problem(404, 'not_found') });
+  await openApp(`/locations/${BUILDING.id}/label`, api);
+
+  expect(await screen.findByText('This item does not exist any more.')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Locations' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'All locations' })).toHaveAttribute('href', '/locations');
+});
