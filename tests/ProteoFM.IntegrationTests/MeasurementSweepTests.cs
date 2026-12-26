@@ -76,6 +76,70 @@ public sealed class MeasurementSweepTests(DatabaseFixture database) : Measuremen
         Assert.False(MeasurementOf(accepted.Body).GetProperty("isOverdue").GetBoolean());
     }
 
+    /// <summary>The task is finished and another one without a category asks, before the planner decides.</summary>
+    [Fact]
+    public async Task AnAcceptedReadingKeepsTheSensitiveCategoryOfTheTaskThatItAnswered()
+    {
+        var device = await AddAssetAsync("VM-1");
+        var measurement = await AddLimitedAsync(VoltageTerms(Now, device));
+        await AskForReadingsAsync();
+        var task = Assert.Single(await ReadingWorkAsync(measurement));
+        await SpoilAsync(device);
+        var waiting = ReadingOf(await MeasureAsync(measurement, 251));
+
+        await ReplaceBySensitiveAsync(measurement, task);
+        await AcceptAsync(measurement, waiting);
+
+        Assert.Equal(Category, await FindCategoryOfAlarmWorkAsync(measurement));
+    }
+
+    /// <summary>The reading names the work of an older alarm, which everybody may see.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheSensitiveTaskIsTheOriginWhenTheReadingNamesOtherWork(bool waits)
+    {
+        var device = await AddAssetAsync("VM-1");
+        var measurement = await AddLimitedAsync(VoltageTerms(device: device));
+        await MeasureAsync(measurement, 251);
+        var older = WorkOf(Assert.Single(await AlarmsAsync(measurement)));
+        await MeasureAsync(measurement, 230);
+        await GoToAsync(Now.AddDays(Interval + 1));
+        await AskForReadingsAsync();
+        var task = Assert.Single(await ReadingWorkAsync(measurement));
+
+        if (waits)
+        {
+            await SpoilAsync(device);
+            var waiting = ReadingOf(await MeasureAsync(measurement, 251, work: older));
+            await ReplaceBySensitiveAsync(measurement, task);
+            await AcceptAsync(measurement, waiting);
+        }
+        else
+        {
+            await MakeSensitiveAsync(task);
+            await MeasureAsync(measurement, 251, work: older);
+        }
+
+        Assert.Equal(2, (await AlarmsAsync(measurement)).Count);
+        Assert.Equal(Category, await FindCategoryOfAlarmWorkAsync(measurement));
+    }
+
+    [Fact]
+    public async Task ACancelledTaskIsNotTheOriginOfCorrectiveWork()
+    {
+        var measurement = await AddLimitedAsync(VoltageTerms(nextAt: Now));
+        await AskForReadingsAsync();
+        var task = Assert.Single(await ReadingWorkAsync(measurement));
+        await ActAsync(Planner, task, "cancel", version => new { version, reason = "Nobody was there." });
+
+        await MeasureAsync(measurement, 251);
+
+        var corrective = WorkOf(Assert.Single(await AlarmsAsync(measurement)));
+        Assert.True(IsEmpty(await Planner.ReadAsync($"work-orders/{corrective}/dependents"), "main"));
+        Assert.True(IsEmpty(Assert.Single(await ReadingsAsync(measurement)), "work"));
+    }
+
     [Fact]
     public async Task ASampleGetsNoMeasurement()
     {
@@ -90,4 +154,35 @@ public sealed class MeasurementSweepTests(DatabaseFixture database) : Measuremen
 
         Assert.Equal((HttpStatusCode.Conflict, "sample.not_allowed"), refused.Refusal);
     }
+
+    private async Task SpoilAsync(Guid device) =>
+        await Organization.ExecuteAsync("UPDATE org.assets SET operating_status = 'Faulty' WHERE id = $1", device);
+
+    private async Task MakeSensitiveAsync(Guid work)
+    {
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = $2 WHERE id = $1", work, Category);
+        await Organization.ExecuteAsync("UPDATE org.request_categories SET is_sensitive = true WHERE id = $1", Category);
+    }
+
+    /// <summary>The task ends as work of a sensitive category, and the worker asks again.</summary>
+    private async Task ReplaceBySensitiveAsync(Guid measurement, Guid task)
+    {
+        await FinishAsync(task);
+        await MakeSensitiveAsync(task);
+        await GoToAsync(Now.AddHours(2));
+        await AskForReadingsAsync();
+        Assert.Equal(2, (await ReadingWorkAsync(measurement)).Count);
+    }
+
+    private async Task AcceptAsync(Guid measurement, Guid reading)
+    {
+        var accepted = await Planner.PostAsync(
+            $"measurements/{measurement}/readings/{reading}/review", new { isAccepted = true, reason = "Checked again." });
+        Assert.True(accepted.Status == HttpStatusCode.OK, $"{accepted.Status} {accepted.Body}");
+    }
+
+    /// <summary>Asks the database, because not everybody may see the work.</summary>
+    private async Task<Guid?> FindCategoryOfAlarmWorkAsync(Guid measurement) => (await Organization.ExecuteAsync(
+        "SELECT work.category_id FROM org.measurement_alarms alarm JOIN org.work_orders work ON work.id = alarm.work_order_id "
+        + "WHERE alarm.meter_id = $1 ORDER BY alarm.started_at DESC LIMIT 1", measurement)) as Guid?;
 }

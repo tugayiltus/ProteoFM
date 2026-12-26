@@ -114,11 +114,12 @@ public sealed class MeasurementService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
-        var now = clock.GetUtcNow();
-        RejectedException.ThrowIfAny(request.Check(now));
         return writer.ChangeAsync(
             active, Permission.ManageWorkOrders, id, version: null, key, location, async (held, token) =>
             {
+                // A reading can have been in the way for a while, and a version never starts before now.
+                var now = clock.GetUtcNow();
+                RejectedException.ThrowIfAny(request.Check(now));
                 if (!held.Meter.IsActive)
                 {
                     throw MeasurementRefusals.OutOfUse();

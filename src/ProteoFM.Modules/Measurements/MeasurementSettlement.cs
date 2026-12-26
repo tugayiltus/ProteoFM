@@ -13,7 +13,8 @@ public sealed class MeasurementSettlement(
 {
     /// <summary>
     /// Only the present reading says something about now. A late one, one that waits for a planner and an old sample of an
-    /// import, after which the next one is late already, open and end nothing. The reading has to be saved.
+    /// import, after which the next one was late already when it came, open and end nothing. The time that a planner takes for
+    /// a decision does not make a reading old. The reading has to be saved.
     /// </summary>
     /// <param name="meter">The measurement.</param>
     /// <param name="reading">The new reading, or the one that a planner has just accepted.</param>
@@ -21,7 +22,7 @@ public sealed class MeasurementSettlement(
     /// <param name="cancellationToken">Stops the comparison.</param>
     internal async Task JudgeAsync(Meter meter, MeterReading reading, Guid? askedBy, CancellationToken cancellationToken)
     {
-        if (reading.ObservedAt.AddDays(meter.IntervalDays) <= clock.GetUtcNow()
+        if (reading.ObservedAt.AddDays(meter.IntervalDays) <= reading.RecordedAt
             || (await context.FindPresentAsync(meter, cancellationToken))?.Id != reading.Id
             || await FindLimitAsync(meter.Id, reading.ObservedAt, cancellationToken) is not { } limit)
         {
@@ -52,6 +53,40 @@ public sealed class MeasurementSettlement(
             .OrderByDescending(row => row.ValidFrom).ThenByDescending(row => row.Number)
             .FirstOrDefaultAsync(cancellationToken);
 
+    /// <summary>
+    /// The work that the reading names, or else the one that asked for it. When one of them has a sensitive category, that one
+    /// comes first, so the corrective work never loses the category. After a decision the work that asked can have been
+    /// answered by something else, so the one that was open when the reading came counts too.
+    /// </summary>
+    private async Task<Guid?> FindOriginAsync(
+        MeterReading reading, Guid? askedBy, CancellationToken cancellationToken)
+    {
+        if (reading.WorkOrderId is not { } named)
+        {
+            return askedBy;
+        }
+
+        List<Guid> works = [named];
+        if (askedBy is { } answered)
+        {
+            works.Add(answered);
+        }
+
+        if (reading.ReviewReason is not null)
+        {
+            works.AddRange(await context.MeterReadingTasks
+                .Where(row => row.MeterId == reading.MeterId && row.AskedAt <= reading.RecordedAt
+                    && (row.AnsweredAt == null || row.AnsweredAt > reading.RecordedAt))
+                .Select(row => row.WorkOrderId).ToListAsync(cancellationToken));
+        }
+
+        var sensitive = await context.WorkOrders
+            .Where(row => works.Contains(row.Id)
+                && context.RequestCategories.Any(category => category.Id == row.CategoryId && category.IsSensitive))
+            .Select(row => row.Id).ToListAsync(cancellationToken);
+        return sensitive.Count == 0 || sensitive.Contains(named) ? named : sensitive[0];
+    }
+
     private async Task OpenAsync(
         Meter meter, MeasurementLimit limit, MeterReading reading, Guid? askedBy, CancellationToken cancellationToken)
     {
@@ -62,7 +97,7 @@ public sealed class MeasurementSettlement(
             workOrderId = await corrective.MakeForAlarmAsync(
                 new AlarmOrder(
                     meter, limit.Title!, limit.Priority!.Value, $"{meter.Name}: {value} {meter.Unit}", limit.CreatedBy,
-                    reading.WorkOrderId ?? askedBy),
+                    await FindOriginAsync(reading, askedBy, cancellationToken)),
                 place, cancellationToken);
         }
 

@@ -195,6 +195,57 @@ public sealed class MeasurementAlarmTests(DatabaseFixture database) : Measuremen
     }
 
     [Fact]
+    public async Task ThePlannersHearOfAnAlarmWhoseWorkHasNoTeam()
+    {
+        const string ToldPlanners =
+            "SELECT count(*) FROM platform.outbox event WHERE event.tenant_id = $1 AND event.type = 'notification.requested' "
+            + "AND position('alarm:' in event.payload::text) > 0 AND EXISTS (SELECT 1 FROM org.measurement_limits version "
+            + "WHERE version.tenant_id = $1 AND position(version.created_by::text in event.payload::text) > 0)";
+        var measurement = await AddLimitedAsync();
+        await MeasureAsync(measurement, 251);
+        await MeasureAsync(measurement, 230);
+        Assert.Equal(0, await CountAsync(ToldPlanners));
+
+        await MoveAssetAsync(Pump, await Admin.AddFacilityAsync("NORTH"));
+        Api.Clock.Advance(TimeSpan.FromMinutes(1));
+        var recorded = await SendAsync(measurement, 251, person: Planner);
+
+        Assert.True(recorded.Status == HttpStatusCode.OK, $"{recorded.Status} {recorded.Body}");
+        var work = WorkOf((await AlarmsAsync(measurement))[0]);
+        Assert.True(IsEmpty(await Planner.ReadAsync($"work-orders/{work}"), "team"));
+        Assert.Equal(1, await CountAsync(ToldPlanners));
+    }
+
+    [Fact]
+    public async Task AReadingThatHadToWaitForAnotherOneGetsTheTimeAtWhichItIsHandled()
+    {
+        var measurement = await AddMeasurementAsync();
+        await using var other = await HoldAsync(measurement);
+        var sent = SendAsync(measurement, 230);
+        await other.CommitWhenBlockedAsync(() => Api.Clock.Advance(TimeSpan.FromMinutes(5)));
+
+        Assert.Equal(HttpStatusCode.OK, (await sent).Status);
+
+        var reading = Assert.Single(await ReadingsAsync(measurement));
+        Assert.Equal(Now, reading.GetProperty("recordedAt").GetDateTimeOffset());
+        Assert.Equal(Now, reading.GetProperty("observedAt").GetDateTimeOffset());
+    }
+
+    [Fact]
+    public async Task ALimitThatHadToWaitForAReadingDoesNotStartBeforeIt()
+    {
+        var measurement = await AddMeasurementAsync();
+        await using var other = await HoldAsync(measurement);
+        var sent = Planner.PostAsync($"measurements/{measurement}/limits", Above(Highest));
+        await other.CommitWhenBlockedAsync(() => Api.Clock.Advance(TimeSpan.FromMinutes(5)));
+
+        Assert.Equal(HttpStatusCode.OK, (await sent).Status);
+
+        var limit = Assert.Single(ItemsOf(await Planner.ReadAsync($"measurements/{measurement}/limits")));
+        Assert.True(limit.GetProperty("validFrom").GetDateTimeOffset() >= Now);
+    }
+
+    [Fact]
     public async Task WorkOfASensitiveCategoryIsNotShownWithItsAlarm()
     {
         var measurement = await AddLimitedAsync();
@@ -208,4 +259,6 @@ public sealed class MeasurementAlarmTests(DatabaseFixture database) : Measuremen
         Assert.True(IsEmpty((await Technician.ReadAsync($"measurements/{measurement}")).GetProperty("alarm"), "work"));
         Assert.Empty(ItemsOf(await Technician.ReadAsync($"measurements?workOrderId={work}")));
     }
+    private Task<HeldOrganization> HoldAsync(Guid measurement) => HeldOrganization.HoldRecordAsync(
+        Database, Organization, "SELECT 1 FROM org.meters WHERE id = $1 FOR UPDATE", measurement);
 }

@@ -28,7 +28,8 @@ handled already may be handled again.
   another. A partial unique index allows one open alarm for each measurement, and all readings of one measurement wait for each
   other. The end of an alarm never touches its work: somebody still has to finish and accept it.
 - **Only a present reading opens or ends an alarm.** A reading that is older than the present one goes into the history. So does
-  one that is older than the reading interval, also when it is the first: samples that arrive after a gap make no live alarm.
+  one that was older than the reading interval when it came, also when it is the first: samples that arrive after a gap make no
+  live alarm. The time that a planner takes for a decision does not count.
 - **An invalid device leads to a review.** `IDeviceCheck` answers why a device was not valid at a time. The check that exists looks
   at the state of the device as an asset. The calibrations of measuring devices register a second one. Unless the measurement says
   otherwise, such a reading waits: it is no present value, answers no task and opens no alarm until a planner accepts it. The
@@ -39,6 +40,9 @@ handled already may be handled again.
   integration (card I2).
 - **Corrective work uses what exists.** `CorrectiveWork` makes it, and its link to the reading task is a dependency between work
   orders, as for a finding (ADR-0045). So both pages show the other one, and everybody sees only the work that they may see.
+  When the work that the reading names and the task that asked for it differ, the one with a sensitive category is the origin.
+- **Nobody's alarm goes to the planners.** When the asset moved to another site, the team of the measurement cannot get the
+  work. Then the work has no team, and the planners of the present site get a notification about it.
 
 ## Test plan
 

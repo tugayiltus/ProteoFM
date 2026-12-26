@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Meters;
+using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -21,7 +22,7 @@ internal sealed record AlarmOrder(
 /// made it.
 /// </summary>
 public sealed class CorrectiveWork(
-    ProteoDbContext context, ScheduledWork works, DependentWork dependents, EventRecorder events)
+    ProteoDbContext context, ScheduledWork works, DependentWork dependents, Notifier notifier, EventRecorder events)
 {
     private const string PreferredType = "corrective";
 
@@ -91,6 +92,15 @@ public sealed class CorrectiveWork(
                 order.AuthorId, KeepsCategory: true),
             place, cancellationToken);
         events.Audit("work_order.created", WorkOrder.Subject, made.Id, null, new { meterId = order.Meter.Id });
+        if (made.TeamId is null)
+        {
+            // The team of the measurement does not work in this site any more, so a planner has to find another one.
+            notifier.Notify(
+                made, $"alarm:{made.Id}", actorUserId: null,
+                (await notifier.PlannersOfAsync(made.FacilityId, cancellationToken))
+                    .Select(user => new NotificationTarget(user, NotificationKind.Submitted)));
+        }
+
 
         // Work of two sites cannot be linked. The measurement still names both.
         if (origin?.FacilityId == place.FacilityId)

@@ -90,6 +90,50 @@ public sealed class MeasurementReviewTests(DatabaseFixture database) : Measureme
     }
 
     [Fact]
+    public async Task ABadReadingThatWaitedLongerThanTheIntervalStillOpensTheAlarm()
+    {
+        var (measurement, device) = await AddWithDeviceAsync(intervalDays: 1);
+        await SpoilAsync(device);
+        var reading = ReadingOf(await MeasureAsync(measurement, 251));
+        await GoToAsync(Now.AddHours(25));
+
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(measurement, reading, isAccepted: true)).Status);
+
+        Assert.True(IsOpen(Assert.Single(await AlarmsAsync(measurement))));
+        Assert.Equal(1, await CountWorkAsync());
+    }
+
+    [Fact]
+    public async Task AGoodReadingThatWaitedLongerThanTheIntervalStillEndsTheAlarm()
+    {
+        var (measurement, device) = await AddWithDeviceAsync(intervalDays: 1);
+        await MeasureAsync(measurement, 251);
+        await SpoilAsync(device);
+        var reading = ReadingOf(await MeasureAsync(measurement, 230));
+        await GoToAsync(Now.AddHours(25));
+        Assert.True(IsOpen(Assert.Single(await AlarmsAsync(measurement))));
+
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(measurement, reading, isAccepted: true)).Status);
+
+        Assert.False(IsOpen(Assert.Single(await AlarmsAsync(measurement))));
+    }
+
+    [Fact]
+    public async Task AnOldSampleThatIsAcceptedOpensNoAlarm()
+    {
+        var (measurement, device) = await AddWithDeviceAsync(intervalDays: 1);
+        var start = Now;
+        await SpoilAsync(device);
+        await GoToAsync(start.AddDays(3));
+        var reading = ReadingOf(await MeasureAsync(measurement, 251, start.AddDays(1)));
+
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(measurement, reading, isAccepted: true)).Status);
+
+        Assert.Empty(await AlarmsAsync(measurement));
+        Assert.Equal(0, await CountWorkAsync());
+    }
+
+    [Fact]
     public async Task ThePolicyOfAMeasurementCanTrustEveryDevice()
     {
         var device = await AddAssetAsync("VM-1");
@@ -119,10 +163,11 @@ public sealed class MeasurementReviewTests(DatabaseFixture database) : Measureme
         Assert.Equal(NotFound, (await DecideAsync(measurement, Guid.NewGuid(), isAccepted: true)).Refusal);
     }
 
-    private async Task<(Guid Measurement, Guid Device)> AddWithDeviceAsync()
+    private async Task<(Guid Measurement, Guid Device)> AddWithDeviceAsync(int intervalDays = Interval)
     {
         var device = await AddAssetAsync("VM-1");
-        return (await AddLimitedAsync(VoltageTerms(device: device)), device);
+        var terms = VoltageTerms(device: device);
+        return (await AddLimitedAsync(terms with { Reading = terms.Reading with { IntervalDays = intervalDays } }), device);
     }
 
     private async Task SpoilAsync(Guid device, string change = "operating_status = 'Faulty'") =>

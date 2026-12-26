@@ -145,7 +145,7 @@ public sealed class MeterSettlement(ProteoDbContext context, ScheduledWork work,
     /// Only a reading that is the present one moves the next one and answers the work that asked for it. It is not saved yet,
     /// or does not count yet.
     /// </summary>
-    /// <returns>The work that asked for it.</returns>
+    /// <returns>The work that asked for it, unless it is finished.</returns>
     internal async Task<Guid?> AnswerAsync(Meter meter, MeterReading reading, CancellationToken cancellationToken)
     {
         var present = await context.FindPresentAsync(meter, cancellationToken);
@@ -167,8 +167,18 @@ public sealed class MeterSettlement(ProteoDbContext context, ScheduledWork work,
         }
 
         asked.AnsweredAt = now;
-        return asked.WorkOrderId;
+        return await FindUnfinishedAsync(asked, cancellationToken);
     }
+
+    /// <returns>The work that asks for a reading now, or null.</returns>
+    internal async Task<Guid?> FindAskingAsync(Guid meterId, CancellationToken cancellationToken) =>
+        await context.MeterReadingTasks.AsNoTracking().SingleOrDefaultAsync(
+            row => row.MeterId == meterId && row.AnsweredAt == null, cancellationToken) is { } asked
+            ? await FindUnfinishedAsync(asked, cancellationToken) : null;
+
+    private Task<Guid?> FindUnfinishedAsync(MeterReadingTask asked, CancellationToken cancellationToken) =>
+        context.WorkOrders.Unfinished().Where(row => row.Id == asked.WorkOrderId).Select(row => (Guid?)row.Id)
+            .SingleOrDefaultAsync(cancellationToken);
 
     /// <returns>Null when the asset or the location, or the site, is out of use.</returns>
     internal Task<WorkPlace?> FindPlaceAsync(Meter meter, CancellationToken cancellationToken) =>

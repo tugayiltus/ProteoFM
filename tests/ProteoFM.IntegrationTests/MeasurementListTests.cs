@@ -71,6 +71,41 @@ public sealed class MeasurementListTests(DatabaseFixture database) : Measurement
     }
 
     [Fact]
+    public async Task ASeriesWithTooManyLimitsKeepsTheNewestPartWithTheLimitOfEveryPoint()
+    {
+        const int Copies = 201;
+        const int Most = 200;
+        var measurement = await AddLimitedAsync();
+        var start = Now;
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.measurement_limits SELECT copy.* FROM org.measurement_limits source "
+            + "CROSS JOIN generate_series(1, $2) number CROSS JOIN LATERAL jsonb_populate_record(source, jsonb_build_object("
+            + "'id', gen_random_uuid(), 'number', source.number + number, "
+            + "'valid_from', source.valid_from + number * interval '1 minute')) copy WHERE source.meter_id = $1",
+            measurement, Copies);
+        await GoToAsync(start.AddMinutes(Copies + 60));
+        await MeasureAsync(measurement, 230, start.AddSeconds(90));
+        await MeasureAsync(measurement, 251);
+
+        var series = await Planner.ReadAsync($"measurements/{measurement}/series");
+
+        Assert.True(series.GetProperty("isCut").GetBoolean());
+        var limits = series.GetProperty("limits").EnumerateArray().ToList();
+        Assert.Equal(Most, limits.Count);
+        var point = Assert.Single(series.GetProperty("points").EnumerateArray());
+        Assert.Equal(251, point.GetProperty("value").GetDecimal());
+        Assert.True(point.GetProperty("isOutside").GetBoolean());
+
+        // A shorter period keeps the version that counted at its beginning.
+        var from = start.AddMinutes(Copies + 30).UtcDateTime.ToString("O");
+        var late = await Planner.ReadAsync($"measurements/{measurement}/series?from={from}");
+        Assert.False(late.GetProperty("isCut").GetBoolean());
+        Assert.Equal(
+            limits[^1].GetProperty("id").GetGuid(),
+            Assert.Single(late.GetProperty("limits").EnumerateArray()).GetProperty("id").GetGuid());
+    }
+
+    [Fact]
     public async Task ATimeWithoutReadingsIsEmptyAndNotZero()
     {
         var measurement = await AddLimitedAsync();

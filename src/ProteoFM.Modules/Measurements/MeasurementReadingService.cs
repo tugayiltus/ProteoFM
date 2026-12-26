@@ -25,15 +25,16 @@ public sealed class MeasurementReadingService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
-        var now = clock.GetUtcNow();
-        var errors = new Dictionary<string, string[]>();
-        var source = ReadingSource.Of(request.Origin, request.ExternalId, request.ObservedAt, errors);
-        var observedAt = MeterReadingService.TimeOf(request.ObservedAt, now, errors);
         MeterReading? stored = null;
         var isRepeated = false;
         var details = await writer.ChangeAsync(
             active, Permission.ViewAssets, id, version: null, key, location, async (held, token) =>
             {
+                // Another reading can have been in the way for a while, so the time counts from here.
+                var now = clock.GetUtcNow();
+                var errors = new Dictionary<string, string[]>();
+                var source = ReadingSource.Of(request.Origin, request.ExternalId, request.ObservedAt, errors);
+                var observedAt = MeterReadingService.TimeOf(request.ObservedAt, now, errors);
                 MeterReadingService.RequireUnit(held.Meter, request.Unit);
                 stored = await context.FindSentAsync(source, id, request.Value, observedAt, token);
                 if (stored is not null)
@@ -56,7 +57,9 @@ public sealed class MeasurementReadingService(
                     ObservedAt = observedAt,
                     RecordedAt = now,
                     RecordedBy = active.UserId,
-                    WorkOrderId = request.WorkOrderId,
+
+                    // A decision can come after this work is finished. Its category still has to reach the corrective work.
+                    WorkOrderId = request.WorkOrderId ?? await meters.FindAskingAsync(id, token),
                     Origin = source?.Origin,
                     ExternalId = source?.ExternalId,
                     DeviceId = held.Definition.DeviceId,

@@ -11,11 +11,13 @@ public sealed class MeasurementChart(
     ProteoDbContext context, OrganizationAccess access, MeasurementReader reader, TimeProvider clock)
 {
     private const int MostPoints = 2000;
+    private const int MostLimits = 200;
     private const int UsualDays = 90;
 
     /// <summary>
     /// Only the readings that count. Each one is compared with the version of the limits that counted when it was taken, also
-    /// a late one that opened no alarm.
+    /// a late one that opened no alarm. When there is too much, the newest part comes back, so that the limits of every point
+    /// are in the answer.
     /// </summary>
     /// <param name="active">The person.</param>
     /// <param name="id">The measurement.</param>
@@ -43,13 +45,31 @@ public sealed class MeasurementChart(
                 .Where(row => row.ObservedAt >= start && row.ObservedAt < end).LatestFirst(meter.Kind).Take(MostPoints + 1)
                 .Select(row => new { row.Id, row.ObservedAt, row.Value }).ToListAsync(token);
             var isCut = readings.Count > MostPoints;
-            var versions = await context.MeasurementLimits.AsNoTracking()
-                .Where(row => row.MeterId == id && row.ValidFrom < end).OrderBy(row => row.ValidFrom)
-                .ThenBy(row => row.Number).ToListAsync(token);
+            var begin = isCut ? readings[MostPoints - 1].ObservedAt : start;
+            var limits = context.MeasurementLimits.AsNoTracking().Where(row => row.MeterId == id)
+                .OrderByDescending(row => row.ValidFrom).ThenByDescending(row => row.Number);
+            var versions = await limits.Where(row => row.ValidFrom > begin && row.ValidFrom < end)
+                .Take(MostLimits + 1).ToListAsync(token);
+            if (versions.Count > MostLimits)
+            {
+                isCut = true;
+                versions.RemoveAt(MostLimits);
+                begin = versions[^1].ValidFrom;
+            }
+            else if (await limits.FirstOrDefaultAsync(row => row.ValidFrom <= begin, token) is { } first)
+            {
+                versions.Add(first);
+            }
+
+            versions.Reverse();
+
+            // Each alarm begins with a reading of its own, so there are not more of them than points, and one that goes on.
             var alarms = await context.MeasurementAlarms.AsNoTracking()
-                .Where(row => row.MeterId == id && row.StartedAt < end && (row.EndedAt == null || row.EndedAt >= start))
-                .OrderBy(row => row.StartedAt).ThenBy(row => row.Id).ToListAsync(token);
-            var points = readings.Take(MostPoints).Reverse().Select(row =>
+                .Where(row => row.MeterId == id && row.StartedAt < end && (row.EndedAt == null || row.EndedAt >= begin))
+                .OrderByDescending(row => row.StartedAt).ThenByDescending(row => row.Id).Take(MostPoints + 1)
+                .ToListAsync(token);
+            alarms.Reverse();
+            var points = readings.Take(MostPoints).Where(row => row.ObservedAt >= begin).Reverse().Select(row =>
             {
                 var isOutside = versions.FindLast(limit => limit.ValidFrom <= row.ObservedAt)?.IsBrokenBy(row.Value);
                 var alarm = isOutside == true ? alarms.Find(episode =>
@@ -57,11 +77,9 @@ public sealed class MeasurementChart(
                 return new MeasurementPoint(row.Id, row.ObservedAt, row.Value, isOutside, alarm?.Id);
             }).ToList();
 
-            // The version that counted at the beginning, and those after it.
-            var first = Math.Max(0, versions.FindLastIndex(limit => limit.ValidFrom <= start));
             return new MeasurementSeries(
                 meter.Unit, start, end, isCut, points,
-                await reader.DescribeLimitsAsync(versions.GetRange(first, versions.Count - first), token),
+                await reader.DescribeLimitsAsync(versions, token),
                 await reader.DescribeAlarmsAsync(alarms, grants, active.UserId, token));
         }, cancellationToken);
     }
