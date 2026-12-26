@@ -72,7 +72,7 @@ send messages to strangers, and a number is personal data. Accounts, sign-in and
 ### Negative
 - A person who is invited by phone needs a mailbox.
 - There is no provider yet, so a real installation cannot send text messages.
-- Opening an organization (ADR-0029) takes no number. That registration belongs to no organization, so there is neither
+- Opening an organization at `/register` (ADR-0029) takes no number. That registration belongs to no organization, so there is neither
   an outbox nor a limit for it. The founder adds the number in the profile.
 
 ### Risks

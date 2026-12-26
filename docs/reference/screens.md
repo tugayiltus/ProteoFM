@@ -87,6 +87,11 @@ answer never says whether the account, the password or the organization was wron
 Side effects: the language changes at once, the audit event `profile.updated` and an outbox event. If somebody else
 has saved in the meantime, nothing is overwritten and the page offers the current version.
 
+- **Phone number:** a part of its own below the form, only when the installation sends text messages (ADR-0034). A number
+  with its country gets a code of 6 digits. The code confirms it, and another number needs another code. Change and remove
+  are always possible; without text messages only remove. **API:** `GET`, `PUT` and `DELETE /profile/phone`,
+  `POST /profile/phone/confirm`. **Tests:** `phone.test.tsx`, `PhoneTests`.
+
 ## `/profile/security` Security
 
 - **Actor:** every member. **API:** `GET /profile/security`, `PUT /profile/password`,
@@ -411,14 +416,18 @@ connection shows.
 
 - **Who:** `AssignRoles`. A site administrator sees and gives only roles of the own sites and never the role
   `OrgAdmin`. **API:** `GET` and `POST /orgs/{orgId}/invitations`, `POST .../{id}/resend`, `POST .../{id}/revoke`.
-- **List:** address with state, roles, end of validity, who invited. Search by address, filter for the state, 25 rows on
+- **List:** address or phone number with state, roles, end of validity, who invited. Search by both, filter for the state, 25 rows on
   each page. Search, filter and page stand in the address of the page.
 - **Fields:** email address (required) and at least one role.
+- **By text message:** only when the installation sends them (`GET .../invitations/options`). A phone number with its
+  country then takes the place of the address. A browser that has the Contact Picker offers the contacts: the person
+  chooses one, and the page gets only the numbers of this one. After a refusal, and in every other browser, the number is
+  typed.
 - **Actions:** only for an open or expired invitation. Send again gives a new link for 7 days and ends the old one.
   Withdraw asks first.
-- Side effect: a mail in the language of the organization. The page names the address after the mail is on its way.
+- Side effect: a mail or a text message in the language of the organization. The page then names the address or number.
 - **Refused:** a member of the organization, an address with an open invitation, an inactive site.
-- **Tests:** `invitations.test.tsx`, `invitations.spec.ts`, `screens.spec.ts`, `InvitationTests`.
+- **Tests:** `invitations.test.tsx`, `invitations.spec.ts`, `screens.spec.ts`, `InvitationTests`, `PhoneTests`.
 
 ## `/invitations` and `/invitations/accept` Accept an invitation
 
@@ -433,13 +442,24 @@ connection shows.
 - A used, expired, withdrawn, replaced or unknown code gives one and the same answer.
 - **Tests:** `invitations.test.tsx`, `invitations.spec.ts`, `screens.spec.ts`, `InvitationTests`.
 
+## `/invitations/phone` Name an address after a text message
+
+- **Who:** everybody who holds the link of a text message. **API:** `POST /invitations/address`.
+- **Field:** email address (required), because an account needs one. The invitation goes there and is accepted at
+  `/invitations/accept`. This page opens no account and gives no membership.
+- **The code** stands behind the `#`, like the code of every invitation.
+- The answer is the same for every address. It does not tell whether the address can be used.
+- **Refused:** a withdrawn, accepted, replaced or unknown link with one and the same answer; a second try within a minute;
+  more tries than the limit of a day.
+- **Tests:** `invitations.test.tsx`, `screens.spec.ts`, `PhoneTests`.
+
 ## `/admin/join-requests` Requests to join
 
 - **Who:** `AssignRoles`. A site administrator sees and decides only requests and links of the own sites.
   **API:** `GET /orgs/{orgId}/join-requests`, `POST .../{id}/approve`, `POST .../{id}/reject`,
   `GET` and `POST /orgs/{orgId}/join-links`, `POST .../{id}/revoke`.
 - **Withdrawn:** the person has closed the account. The request keeps neither name nor address.
-- **Requests:** name, address and state, the role and site asked for, time. Search by name or address, filter for the
+- **Requests:** name, address, confirmed phone number and state, the role and site asked for, time. Search by name or address, filter for the
   state, 25 rows on each page. All three stand in the address of the page.
 - **Actions:** approve or reject an open request, each after a question.
 - **Links:** role and site, state, end of validity, how often used. Their page does not stand in the address.
@@ -476,6 +496,8 @@ connection shows.
 - **`/join`** is what the link and the QR code open. It names the organization and the site, nothing else. A guest gives
   an address and gets a mail. The answer is the same for every address. A signed-in person asks at once.
 - **`/join/request`** is what the mail opens. A new person gives name and password, a known one only confirms.
+- **Phone number** on `/join/request`: may stay empty, and is there only when the installation sends text messages. It
+  counts only with the code that was sent to it. **API:** `POST /join/phone-code`.
 - The code gives no access. An administrator has to approve first.
 - Both codes stand behind the `#`, like the code of an invitation.
 - **Refused:** a used, expired, withdrawn or unknown code with one and the same answer; a second open request; a member.
