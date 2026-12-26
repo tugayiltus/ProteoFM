@@ -339,6 +339,28 @@ connection shows.
   list can be read again.
 - **Tests:** `categories.test.tsx`, `categories.spec.ts`, `screens.spec.ts`.
 
+## `/admin/request-catalog` Request catalog
+
+- **Who:** `ManageCategories`. The navigation shows it in the administration.
+- **Services:** filters for search, state and category stand in the address. Each row says whether the service is published,
+  only a draft or archived.
+- **Categories:** the tree with parent, order and picture. A category can be made confidential, with at least one team. The
+  dialog says that this cannot be undone and that administrators and planners are shut out too, and asks once more.
+- **Refused:** a parent below the category itself, more than five levels, and a confidential category without a team.
+- **Tests:** `requestCatalog.test.tsx`, `catalog.spec.ts`, `screens.spec.ts`, `RequestCatalogTests`.
+
+## `/admin/request-catalog/:id` One service, `/admin/request-catalog/:id/draft` Its draft, `/admin/request-catalog/:id/preview` Preview
+
+- **Service:** category, sites, departments, order and picture count at once. The form is published as a new version, and a
+  published version is only read. Archiving takes the service out of the portal.
+- **Draft:** sections, fields and conditions. The faults of the last save stand at their place and in a list that leads there.
+  A kind of field that a request cannot keep is not offered.
+- **Preview:** the saved draft for a site, a role and a department, as the server answers it. Nothing is stored.
+- **Conflict:** when somebody else has saved, the page shows the differences. The person goes on editing, takes the other
+  draft or overwrites it. Nothing that was typed is lost before that.
+- **Unsaved:** leaving a changed draft asks first.
+- **Tests:** `requestCatalog.test.tsx`, `catalog.spec.ts`, `screens.spec.ts`, `RequestDefinitionTests`.
+
 ## `/admin/request-categories`
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody who can ask for something reads the list.
@@ -519,8 +541,13 @@ connection shows.
 
 - **Addresses:** `/portal/requests/new?asset=<id>` takes the asset and its place from a label or from the asset page.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
-- **Unsaved:** leaving a filled form asks first.
-- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`.
+- **Catalog:** as soon as a service is open to the person, the page asks for the place, then for a service by category or
+  search, then for its form, and shows a summary before sending. "None of these fits" leads to the simple form.
+- **Form:** hidden fields are not sent. A photo of the form is sent once, and the request once, however often it is tried.
+- **Changed form:** a new version is explained. The entries that still fit are kept, and the lost ones are named.
+- **Unsaved:** leaving a filled form asks first, and so does choosing another service. Another organization starts again.
+- **Tests:** `requests.test.tsx`, `catalogRequest.test.tsx`, `answers.test.ts`, `requests.spec.ts`, `catalog.spec.ts`,
+  `screens.spec.ts`, `RequestTests`, `RequestCatalogTests`.
 
 ## `/operations/approvals` Approvals
 

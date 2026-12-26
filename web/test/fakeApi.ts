@@ -27,6 +27,8 @@ export class FakeApi {
       // An installation sends no text messages until its operator turns them on.
       'GET /profile/phone': () => ({ isAvailable: false, number: null, isConfirmed: false }),
       [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: false }),
+      // Without a published service the portal keeps its simple form.
+      [`GET /orgs/${NORTH.id}/request-catalog`]: () => ({ categories: [], services: { items: [], total: 0 } }),
       ...routes,
     });
   }
