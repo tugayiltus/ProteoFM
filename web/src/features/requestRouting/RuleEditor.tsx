@@ -18,10 +18,9 @@ import { MAX_ANSWERS, type Rule, type RuleFaults } from './routing';
 import type { RoutingNames } from './useRoutingNames';
 import { useServiceForm } from './useServiceForm';
 
-const FAULTS = [
-  'name', 'order', 'facilityId', 'categoryId', 'definitionId', 'assetId', 'departmentId', 'answers', 'target', 'estimateMinutes', 'approvers',
-] as const;
-type FaultName = (typeof FAULTS)[number];
+type FaultName =
+  | 'name' | 'order' | 'facilityId' | 'categoryId' | 'definitionId' | 'assetId' | 'departmentId' | 'answers' | 'target' | 'estimateMinutes'
+  | 'approvers';
 
 interface Props {
   rule: Rule;
