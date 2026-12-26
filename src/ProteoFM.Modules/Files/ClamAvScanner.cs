@@ -25,7 +25,10 @@ public sealed class ClamAvScanner(IOptions<ScannerOptions> options) : IFileScann
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan VersionTimeout = TimeSpan.FromSeconds(10);
 
-    public Task<string?> FindThreatAsync(Stream content, CancellationToken cancellationToken)
+    // The scanner did not see everything: the content has a password, or it unfolds to more than the limits allow.
+    private static readonly string[] UnseenContent = ["Heuristics.Limits.Exceeded", "Heuristics.Encrypted"];
+
+    public Task<ScanResult> ScanAsync(Stream content, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(content);
         return AskAsync("zINSTREAM\0", async (connection, token) =>
@@ -47,17 +50,22 @@ public sealed class ClamAvScanner(IOptions<ScannerOptions> options) : IFileScann
         AskAsync("zVERSION\0", (_, _) => Task.CompletedTask, ReadDate, VersionTimeout, cancellationToken);
 
     /// <summary>Only the exact answer of a complete scan counts. A cut or unknown one is no result.</summary>
-    private static string? ReadResult(string answer)
+    private static ScanResult ReadResult(string answer)
     {
         if (answer == CleanAnswer)
         {
-            return null;
+            return new ScanResult(FileScanState.Clean, Finding: null);
         }
 
-        return answer.StartsWith(FoundStart, StringComparison.Ordinal) && answer.EndsWith(FoundEnd, StringComparison.Ordinal)
+        var finding = answer.StartsWith(FoundStart, StringComparison.Ordinal) && answer.EndsWith(FoundEnd, StringComparison.Ordinal)
             && answer.Length > FoundStart.Length + FoundEnd.Length
             ? answer[FoundStart.Length..^FoundEnd.Length]
             : throw new ScanFailedException("The scanner reported an error instead of a result.");
+        return new ScanResult(
+            UnseenContent.Any(start => finding.StartsWith(start, StringComparison.Ordinal))
+                ? FileScanState.Uncheckable
+                : FileScanState.Refused,
+            finding);
     }
 
     /// <summary>Reads, for example, <c>ClamAV 1.5.1/27800/Thu Oct  9 08:00:00 2026</c>.</summary>

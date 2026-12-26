@@ -27,6 +27,9 @@ public enum NotificationKind
 
     /// <summary>For the person who added a file in which something harmful was found.</summary>
     FileRefused,
+
+    /// <summary>For the person who added a file that the scanner cannot look into.</summary>
+    FileUncheckable,
 }
 
 /// <summary>

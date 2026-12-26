@@ -13,7 +13,7 @@ using ProteoFM.Modules.Data;
 namespace ProteoFM.Migrator.Migrations
 {
     [DbContext(typeof(ProteoDbContext))]
-    [Migration("20261226002717_FileScanning")]
+    [Migration("20261226004508_FileScanning")]
     partial class FileScanning
     {
         /// <inheritdoc />
@@ -587,7 +587,7 @@ namespace ProteoFM.Migrator.Migrations
                         {
                             t.HasCheckConstraint("ck_files_owner", "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL)");
 
-                            t.HasCheckConstraint("ck_files_scan", "(scan_state = 'Clean') = (action_due_at IS NULL)");
+                            t.HasCheckConstraint("ck_files_scan", "(scan_state IN ('Clean', 'Uncheckable')) = (action_due_at IS NULL)");
                         });
                 });
 
@@ -1631,7 +1631,7 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.ToTable("notifications", "org", t =>
                         {
-                            t.HasCheckConstraint("ck_notifications_subject", "(kind = 'FileRefused') = (file_id IS NOT NULL) AND (work_order_id IS NULL) = (file_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_notifications_subject", "(kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (work_order_id IS NULL) = (file_id IS NOT NULL)");
                         });
                 });
 

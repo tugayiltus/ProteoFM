@@ -633,9 +633,9 @@ internal static class RowLevelSecurity
         DROP POLICY worker_files ON org.files;
         DROP POLICY new_files_wait ON org.files;
 
-        -- The version before does not know this kind. The owner sees rows only while the rules do not bind it.
+        -- The version before does not know these kinds. The owner sees rows only while the rules do not bind it.
         ALTER TABLE org.notifications NO FORCE ROW LEVEL SECURITY;
-        DELETE FROM org.notifications WHERE kind = 'FileRefused';
+        DELETE FROM org.notifications WHERE kind IN ('FileRefused', 'FileUncheckable');
         ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
         """;
 

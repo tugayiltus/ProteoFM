@@ -14,6 +14,7 @@ public sealed class FileScanTests(DatabaseFixture database, StorageFixture stora
     private static readonly TimeSpan AfterTheLease = TimeSpan.FromMinutes(6);
     private static readonly (HttpStatusCode, string?) Waiting = (HttpStatusCode.Conflict, "file.scan_waiting");
     private static readonly (HttpStatusCode, string?) Refused = (HttpStatusCode.Conflict, "file.scan_refused");
+    private static readonly (HttpStatusCode, string?) Uncheckable = (HttpStatusCode.Conflict, "file.scan_uncheckable");
     private static readonly (HttpStatusCode, string?) Failed = (HttpStatusCode.ServiceUnavailable, "file.scan_failed");
 
     [Fact]
@@ -53,7 +54,7 @@ public sealed class FileScanTests(DatabaseFixture database, StorageFixture stora
         Assert.Equal(1L, await CountAsync("file.refused", file));
         Assert.Equal(
             FakeScanner.ThreatName,
-            await ReadAsync("SELECT details->>'threat' FROM platform.audit_events WHERE subject_id = $1 "
+            await ReadAsync("SELECT details->>'finding' FROM platform.audit_events WHERE subject_id = $1 "
                 + "AND action = 'file.refused'", file));
         var told = Assert.Single((await Admin.ReadAsync("notifications")).GetProperty("items").EnumerateArray());
         Assert.Equal("FileRefused", told.GetProperty("kind").GetString());
@@ -107,6 +108,80 @@ public sealed class FileScanTests(DatabaseFixture database, StorageFixture stora
         await ScanAsync();
 
         Assert.Equal(Failed, (await Admin.GetAsync($"files/{file}/content")).Refusal);
+    }
+
+    [Theory]
+    [InlineData(FakeScanner.BeyondALimit)]
+    [InlineData(FakeScanner.Encrypted)]
+    [InlineData("stream: Heuristics.Encrypted.PDF FOUND")]
+    [InlineData("stream: Heuristics.Limits.Exceeded.MaxScanTime FOUND")]
+    public async Task AFileTheScannerCannotSeeIntoStaysClosedWithoutMoreTries(string answer)
+    {
+        var file = await UploadAsync();
+        Scanner.Answer = _ => Task.FromResult<string?>(answer);
+
+        await ScanAsync();
+        await DeliverAsync();
+
+        Assert.Equal(Uncheckable, (await Admin.GetAsync($"files/{file}/content")).Refusal);
+        Assert.Equal(0L, await CountAsync("file.refused", file));
+        Assert.Equal(1L, await CountAsync("file.uncheckable", file));
+        var told = Assert.Single((await Admin.ReadAsync("notifications")).GetProperty("items").EnumerateArray());
+        Assert.Equal("FileUncheckable", told.GetProperty("kind").GetString());
+
+        // Nothing harmful is known about it, so it is neither tried again nor deleted.
+        Api.Clock.Advance(TimeSpan.FromDays(100));
+        Scanner.Answer = _ => Task.FromResult<string?>(FakeScanner.Clean);
+        await ScanAsync();
+        await CleanUpAsync();
+        Assert.Equal(("Uncheckable", 1), await StateAsync(file));
+        Assert.Contains(KeyOf(file), await Storage.ListAsync(Organization.Id));
+    }
+
+    [Theory]
+    [InlineData(FakeScanner.BeyondALimit)]
+    [InlineData(FakeScanner.Encrypted)]
+    [InlineData("stream: Eicar-Signature FOUND")]
+    public async Task AScannerThatPassesASampleOpensNothingUntilItIsRepaired(string silenced)
+    {
+        var file = await UploadAsync();
+        Scanner.AnswerToSample = sample =>
+            FakeScanner.AnswerLikeClamd(sample) is var answer && answer == silenced ? FakeScanner.Clean : answer;
+
+        await ScanAsync();
+
+        Assert.Equal(Failed, (await Admin.GetAsync($"files/{file}/content")).Refusal);
+        Assert.Empty(Scanner.Received);
+        await using var worker = CreateWorker();
+        var reader = worker.GetRequiredService<FileStatusReader>();
+        Assert.False((await reader.ReadAsync(Token)).IsScannerTrusted);
+
+        Scanner.AnswerToSample = FakeScanner.AnswerLikeClamd;
+        Assert.True((await reader.ReadAsync(Token)).IsScannerTrusted);
+        Api.Clock.Advance(AfterTheLease);
+        await ScanAsync();
+        Assert.Equal(HttpStatusCode.OK, await OpenAsync(file));
+    }
+
+    [Fact]
+    public async Task TheScannerIsProvenAgainAfterAFailure()
+    {
+        // The newest file comes first.
+        var later = await UploadAsync(Harmless + " later");
+        Api.Clock.Advance(TimeSpan.FromSeconds(1));
+        await UploadAsync(Harmless + " broken");
+        Scanner.Answer = _ =>
+        {
+            // It comes back with other settings.
+            Scanner.AnswerToSample = _ => FakeScanner.Clean;
+            Scanner.Answer = _ => Task.FromResult<string?>(FakeScanner.Clean);
+            return Task.FromResult<string?>(null);
+        };
+
+        await ScanAsync();
+
+        Assert.Single(Scanner.Received);
+        Assert.Equal(("Failed", 1), await StateAsync(later));
     }
 
     [Fact]

@@ -26,6 +26,11 @@ internal sealed partial class FileMonitor(
                 var level = status.Failed > 0 || status.OldestAge > LongestWait ? LogLevel.Warning : LogLevel.Information;
                 LogStatus(logger, level, status.Waiting, (long)status.OldestAge.TotalSeconds, status.Failed,
                     status.Refused, status.Deletions);
+                if (!status.IsScannerTrusted)
+                {
+                    LogUntrusted(logger);
+                }
+
                 if (status.SignatureAge is not { } age)
                 {
                     LogAway(logger);
@@ -49,6 +54,10 @@ internal sealed partial class FileMonitor(
 
     [LoggerMessage(LogLevel.Warning, "The file scanner does not answer. New files stay closed.")]
     private static partial void LogAway(ILogger logger);
+
+    [LoggerMessage(LogLevel.Error, "The file scanner passes samples that it has to stop. All new files stay closed. "
+        + "Check its settings.")]
+    private static partial void LogUntrusted(ILogger logger);
 
     [LoggerMessage(LogLevel.Warning, "The signatures of the file scanner are {Days} days old. Check its updates.")]
     private static partial void LogOldSignatures(ILogger logger, int days);

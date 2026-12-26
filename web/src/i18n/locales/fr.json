@@ -693,6 +693,7 @@
     "file_dimensions": "Cette image est trop grande. Le maximum est de 50 mégapixels.",
     "file_scan_failed": "Ce fichier ne peut pas être vérifié pour le moment et reste donc fermé. Réessayez plus tard.",
     "file_scan_refused": "La vérification a trouvé un contenu dangereux dans ce fichier. Il ne peut pas être ouvert.",
+    "file_scan_uncheckable": "Ce fichier ne peut pas être vérifié, par exemple à cause d'un mot de passe, et reste donc fermé. Retirez le mot de passe et envoyez-le de nouveau.",
     "file_scan_waiting": "Ce fichier est encore en cours de vérification. Réessayez dans un instant.",
     "file_too_large": "Ce fichier est trop volumineux. Le maximum est de 20 Mo.",
     "file_type": "Ce fichier ne peut pas être utilisé. Choisissez une image JPEG, PNG ou WebP ou un document PDF.",

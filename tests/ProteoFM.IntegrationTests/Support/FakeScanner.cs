@@ -16,6 +16,8 @@ public sealed class FakeScanner : IAsyncDisposable
     public const string Threat = "harmful-content";
     public const string ThreatName = "Test.Threat-1";
     public const string Clean = "stream: OK";
+    public const string BeyondALimit = "stream: Heuristics.Limits.Exceeded.MaxRecursion FOUND";
+    public const string Encrypted = "stream: Heuristics.Encrypted.Zip FOUND";
 
     /// <summary>For processes that need no scanner. Nothing listens there.</summary>
     public static IReadOnlyDictionary<string, string?> Unreachable { get; } = new Dictionary<string, string?>
@@ -49,9 +51,14 @@ public sealed class FakeScanner : IAsyncDisposable
             ? $"stream: {ThreatName} FOUND"
             : Clean);
 
+    /// <summary>
+    /// What is sent back for the samples of <c>ScannerProof</c>. They are ZIP files and the EICAR text, which no upload is.
+    /// </summary>
+    public Func<byte[], string?> AnswerToSample { get; set; } = AnswerLikeClamd;
+
     public string? Version { get; set; } = "ClamAV 1.5.1/27800/Thu Oct  1 08:00:00 2026";
 
-    /// <summary>Everything that was sent for a scan, in the order of its end.</summary>
+    /// <summary>Everything but the samples that was sent for a scan, in the order of its end.</summary>
     public ConcurrentQueue<byte[]> Received { get; } = new();
 
     public async ValueTask DisposeAsync()
@@ -62,6 +69,20 @@ public sealed class FakeScanner : IAsyncDisposable
         listener.Dispose();
         stop.Dispose();
     }
+
+    /// <summary>The nested sample is the only large one.</summary>
+    public static string? AnswerLikeClamd(byte[] sample)
+    {
+        ArgumentNullException.ThrowIfNull(sample);
+        const int SmallSample = 1000;
+        return !IsArchive(sample) ? "stream: Eicar-Signature FOUND"
+            : sample.Length > SmallSample ? BeyondALimit
+            : Encrypted;
+    }
+
+    private static bool IsArchive(byte[] content) => content.AsSpan().StartsWith("PK"u8);
+
+    private static bool IsSample(byte[] content) => IsArchive(content) || content.AsSpan().IndexOf("EICAR"u8) >= 0;
 
     private static async Task<string> ReadCommandAsync(NetworkStream connection, CancellationToken token)
     {
@@ -122,8 +143,15 @@ public sealed class FakeScanner : IAsyncDisposable
                 if (await ReadCommandAsync(connection, stop.Token) == "zINSTREAM")
                 {
                     var content = await ReadContentAsync(connection, stop.Token);
-                    answer = await Answer(content).WaitAsync(stop.Token);
-                    Received.Enqueue(content);
+                    if (IsSample(content))
+                    {
+                        answer = AnswerToSample(content);
+                    }
+                    else
+                    {
+                        answer = await Answer(content).WaitAsync(stop.Token);
+                        Received.Enqueue(content);
+                    }
                 }
                 else
                 {

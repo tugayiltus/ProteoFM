@@ -58,10 +58,13 @@ public sealed class FileAccessTests(DatabaseFixture database, StorageFixture sto
     [Theory]
     [InlineData("Waiting", HttpStatusCode.Conflict, "file.scan_waiting")]
     [InlineData("Refused", HttpStatusCode.Conflict, "file.scan_refused")]
+    [InlineData("Uncheckable", HttpStatusCode.Conflict, "file.scan_uncheckable")]
     [InlineData("Failed", HttpStatusCode.ServiceUnavailable, "file.scan_failed")]
     public async Task NothingIsGivenOutBeforeTheScannerHasPassedIt(string state, HttpStatusCode status, string code)
     {
-        await organization.ExecuteAsync("UPDATE org.files SET scan_state = $2 WHERE tenant_id = $1", organization.Id, state);
+        await organization.ExecuteAsync(
+            "UPDATE org.files SET scan_state = $2, action_due_at = CASE WHEN $2 <> 'Uncheckable' THEN now() END "
+            + "WHERE tenant_id = $1", organization.Id, state);
 
         foreach (var address in addresses)
         {

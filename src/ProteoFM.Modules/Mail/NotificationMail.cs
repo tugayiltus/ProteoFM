@@ -33,7 +33,7 @@ public sealed class NotificationMail(
 
         if (row.FileId is { } fileId)
         {
-            await SendAboutFileAsync(message, address, person.Locale, fileId, cancellationToken);
+            await SendAboutFileAsync(message, address, person.Locale, row.Kind, fileId, cancellationToken);
             return;
         }
 
@@ -52,7 +52,8 @@ public sealed class NotificationMail(
     }
 
     private async Task SendAboutFileAsync(
-        OutboxMessage message, string address, string? locale, Guid fileId, CancellationToken cancellationToken)
+        OutboxMessage message, string address, string? locale, NotificationKind kind, Guid fileId,
+        CancellationToken cancellationToken)
     {
         // Without the record nobody can do anything about the file any more.
         if (await context.Files.Where(file => file.Id == fileId).Select(file => file.Name)
@@ -66,7 +67,7 @@ public sealed class NotificationMail(
         await sender.SendAsync(
             message.Id, address,
             NotificationMailTexts.In(locale ?? tenant.DefaultLocale)
-                .WriteAboutFile(name, options.Value.CreateNotificationsLink(), tenant.Name),
+                .WriteAboutFile(kind, name, options.Value.CreateNotificationsLink(), tenant.Name),
             cancellationToken);
     }
 }

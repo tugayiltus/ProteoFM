@@ -10,11 +10,13 @@ namespace ProteoFM.Modules.Files;
 /// <param name="Deletions">Files whose content still has to leave the object store.</param>
 /// <param name="OldestAge">The time since the oldest waiting file was added.</param>
 /// <param name="SignatureAge">The age of what the scanner knows, or null when it does not answer.</param>
+/// <param name="IsScannerTrusted">False when the scanner passes samples that it has to stop.</param>
 public sealed record FileStatus(
-    int Waiting, int Failed, int Refused, int Deletions, TimeSpan OldestAge, TimeSpan? SignatureAge);
+    int Waiting, int Failed, int Refused, int Deletions, TimeSpan OldestAge, TimeSpan? SignatureAge,
+    bool IsScannerTrusted);
 
 /// <summary>Counts over all organizations, for the operator.</summary>
-public sealed class FileStatusReader(IServiceScopeFactory scopes, IFileScanner scanner, TimeProvider clock)
+public sealed class FileStatusReader(IServiceScopeFactory scopes, IFileScanner scanner, ScannerProof proof, TimeProvider clock)
 {
     public async Task<FileStatus> ReadAsync(CancellationToken cancellationToken)
     {
@@ -29,24 +31,33 @@ public sealed class FileStatusReader(IServiceScopeFactory scopes, IFileScanner s
         var deletions = await context.FileDeletions.IgnoreQueryFilters().CountAsync(cancellationToken);
         var now = clock.GetUtcNow();
         var open = states.Where(row => row.Key != FileScanState.Refused).ToList();
+        var (age, isTrusted) = await ReadScannerAsync(now, cancellationToken);
         return new FileStatus(
             open.Sum(row => row.Count), CountOf(FileScanState.Failed), CountOf(FileScanState.Refused), deletions,
             open.Count == 0 ? TimeSpan.Zero : now - open.Min(row => row.Oldest),
-            await ReadSignatureAgeAsync(now, cancellationToken));
+            age, isTrusted);
 
         int CountOf(FileScanState state) => states.SingleOrDefault(row => row.Key == state)?.Count ?? 0;
     }
 
-    private async Task<TimeSpan?> ReadSignatureAgeAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task<(TimeSpan? Age, bool IsTrusted)> ReadScannerAsync(
+        DateTimeOffset now, CancellationToken cancellationToken)
     {
+        TimeSpan? age = null;
         try
         {
-            return now - await scanner.GetSignatureDateAsync(cancellationToken);
+            age = now - await scanner.GetSignatureDateAsync(cancellationToken);
+            await proof.ProveAsync(cancellationToken);
+            return (age, true);
+        }
+        catch (ScannerUntrustedException)
+        {
+            return (age, false);
         }
         catch (ScanFailedException)
         {
-            // Null is the answer: the monitor reports it as a warning.
-            return null;
+            // No age is the answer: the monitor reports it as a warning.
+            return (null, true);
         }
     }
 }

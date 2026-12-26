@@ -35,6 +35,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `file.dimensions` | 400 | This image is too large. At most 50 megapixels are possible. | Width times height counts, not the size in bytes. |
 | `file.scan_failed` | 503 | This file cannot be checked at the moment, so it stays closed. Try again later. | The scanner does not answer or has broken off. The worker repeats the check on its own. |
 | `file.scan_refused` | 409 | The check found harmful content in this file. It cannot be opened. | The scanner has refused the content. It is deleted at the end of the quarantine. |
+| `file.scan_uncheckable` | 409 | This file cannot be checked, for example because it has a password, so it stays closed. Remove the password and upload it again. | The scanner cannot see all of the content: it is encrypted or goes beyond a limit. It is not tried again, and the file stays until somebody deletes it. |
 | `file.scan_waiting` | 409 | This file is still being checked. Try again shortly. | Nobody can open a file before the scanner has passed it. |
 | `file.too_large` | 413 | This file is too large. At most 20 MB are possible. | The gateway answers with it too, for every request that is too large. |
 | `file.type` | 400 | This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document. | The type is unknown, or the content does not match it. A logo has to be an image. |

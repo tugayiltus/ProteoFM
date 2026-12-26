@@ -687,6 +687,7 @@
     "file_dimensions": "This image is too large. At most 50 megapixels are possible.",
     "file_scan_failed": "This file cannot be checked at the moment, so it stays closed. Try again later.",
     "file_scan_refused": "The check found harmful content in this file. It cannot be opened.",
+    "file_scan_uncheckable": "This file cannot be checked, for example because it has a password, so it stays closed. Remove the password and upload it again.",
     "file_scan_waiting": "This file is still being checked. Try again shortly.",
     "file_too_large": "This file is too large. At most 20 MB are possible.",
     "file_type": "This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document.",

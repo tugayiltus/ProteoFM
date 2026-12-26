@@ -79,7 +79,9 @@ public sealed class SettingsService(
         ActiveSession active, CancellationToken cancellationToken) =>
         access.ExecuteAsync<IReadOnlyList<SetupStepItem>>(active, Permission.ManageOrgSettings, async token =>
         [
-            new(SetupStep.Logo, await context.Files.AnyAsync(row => row.Purpose == FilePurpose.Logo && row.ScanState != FileScanState.Refused, token)),
+            new(SetupStep.Logo, await context.Files.AnyAsync(
+                row => row.Purpose == FilePurpose.Logo && row.ScanState != FileScanState.Refused
+                    && row.ScanState != FileScanState.Uncheckable, token)),
             new(SetupStep.Locations, await context.Locations.AnyAsync(row => row.IsActive, token)),
             new(SetupStep.Members, await context.Memberships.CountAsync(row => row.IsActive, token) > 1),
             new(SetupStep.Categories, await context.AssetCategories.AnyAsync(row => row.IsActive, token)),

@@ -687,6 +687,7 @@
     "file_dimensions": "Bu görsel çok büyük. En fazla 50 megapiksel olabilir.",
     "file_scan_failed": "Bu dosya şu anda denetlenemiyor, bu yüzden kapalı kalıyor. Daha sonra yeniden deneyin.",
     "file_scan_refused": "Denetim bu dosyada zararlı içerik buldu. Dosya açılamaz.",
+    "file_scan_uncheckable": "Bu dosya denetlenemiyor, örneğin parolası olduğu için; bu yüzden kapalı kalıyor. Parolayı kaldırın ve dosyayı yeniden yükleyin.",
     "file_scan_waiting": "Bu dosya henüz denetleniyor. Az sonra yeniden deneyin.",
     "file_too_large": "Bu dosya çok büyük. En fazla 20 MB olabilir.",
     "file_type": "Bu dosya kullanılamaz. JPEG, PNG veya WebP görsel ya da PDF belge seçin.",

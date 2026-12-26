@@ -469,6 +469,7 @@ public sealed class FileService(
     private static RejectedException NotOpen(FileScanState state) => state switch
     {
         FileScanState.Refused => new RejectedException(RejectionKind.Conflict, "file.scan_refused"),
+        FileScanState.Uncheckable => new RejectedException(RejectionKind.Conflict, "file.scan_uncheckable"),
         FileScanState.Failed => new RejectedException(RejectionKind.Unavailable, "file.scan_failed"),
         _ => new RejectedException(RejectionKind.Conflict, "file.scan_waiting"),
     };

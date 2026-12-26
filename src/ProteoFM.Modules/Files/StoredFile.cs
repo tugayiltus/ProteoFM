@@ -24,6 +24,12 @@ public enum FileScanState
 
     /// <summary>The last look could not be finished. It is tried again.</summary>
     Failed,
+
+    /// <summary>
+    /// The scanner cannot see all of the content, for example behind a password. Nobody can open it, and it is not tried
+    /// again. It stays until somebody deletes it, because nothing harmful is known about it.
+    /// </summary>
+    Uncheckable,
 }
 
 /// <summary>Describes a file. Its content is in the object store.</summary>

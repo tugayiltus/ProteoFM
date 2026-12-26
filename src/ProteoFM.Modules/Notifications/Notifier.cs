@@ -46,13 +46,13 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
         }
     }
 
-    /// <summary>Tells the person who added a file that something harmful was found in it.</summary>
-    internal void NotifyFileRefused(Guid fileId, Guid addedBy)
+    /// <summary>Tells the person who added a file that it stays closed for good.</summary>
+    internal void NotifyFileClosed(Guid fileId, Guid addedBy, NotificationKind kind)
     {
-        var eventKey = $"file_refused:{fileId}";
+        var eventKey = $"file_closed:{fileId}";
         events.Publish(RequestedEvent, eventKey, new NotificationRequest(
             Schema, WorkOrderId: null, eventKey, ActorId: null,
-            [new NotificationTarget(addedBy, NotificationKind.FileRefused)], fileId));
+            [new NotificationTarget(addedBy, kind)], fileId));
     }
 
     /// <summary>Tells the assigned person about a step of the work. The version makes the event unique.</summary>

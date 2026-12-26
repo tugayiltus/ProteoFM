@@ -276,7 +276,7 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
             table.HasCheckConstraint(
                 "ck_files_owner",
                 "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL)");
-            table.HasCheckConstraint("ck_files_scan", "(scan_state = 'Clean') = (action_due_at IS NULL)");
+            table.HasCheckConstraint("ck_files_scan", "(scan_state IN ('Clean', 'Uncheckable')) = (action_due_at IS NULL)");
         });
 
         // The defaults close every file from before the scan, and one that an older version adds during an upgrade.
@@ -852,7 +852,8 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
     {
         builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
             "ck_notifications_subject",
-            "(kind = 'FileRefused') = (file_id IS NOT NULL) AND (work_order_id IS NULL) = (file_id IS NOT NULL)"));
+            "(kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
+            + "AND (work_order_id IS NULL) = (file_id IS NOT NULL)"));
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.EventKey).HasMaxLength(Lengths.Key);
         builder.HasIndex(row => new { row.TenantId, row.EventKey, row.UserId }).IsUnique();

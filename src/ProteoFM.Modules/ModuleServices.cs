@@ -190,7 +190,7 @@ public static class ModuleServices
     {
         services.AddOptions<ScannerOptions>().BindConfiguration(ScannerOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
-        return services.AddSingleton<IFileScanner, ClamAvScanner>().AddSingleton<FileScanSweep>()
+        return services.AddSingleton<IFileScanner, ClamAvScanner>().AddSingleton<ScannerProof>().AddSingleton<FileScanSweep>()
             .AddSingleton<FileCleanup>().AddSingleton<FileStatusReader>();
     }
 

@@ -54,7 +54,8 @@ public sealed class EvidenceCheck(ProteoDbContext context)
         context.Files.AnyAsync(
             file => file.WorkOrderId == work.Id && file.Purpose == FilePurpose.Work && file.CreatedBy == userId
                 && file.CreatedAt >= work.RoundStartedAt && file.ContentType != FileService.Pdf
-                && file.ScanState != FileScanState.Refused, cancellationToken);
+                && file.ScanState != FileScanState.Refused && file.ScanState != FileScanState.Uncheckable,
+            cancellationToken);
 
     private static RejectedException Missing(string code) => new(RejectionKind.Mismatch, code);
 }

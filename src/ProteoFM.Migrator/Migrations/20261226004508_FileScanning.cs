@@ -87,7 +87,7 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_notifications_subject",
                 schema: "org",
                 table: "notifications",
-                sql: "(kind = 'FileRefused') = (file_id IS NOT NULL) AND (work_order_id IS NULL) = (file_id IS NOT NULL)");
+                sql: "(kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) AND (work_order_id IS NULL) = (file_id IS NOT NULL)");
 
             migrationBuilder.CreateIndex(
                 name: "ix_files_action_due_at",
@@ -100,7 +100,7 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_files_scan",
                 schema: "org",
                 table: "files",
-                sql: "(scan_state = 'Clean') = (action_due_at IS NULL)");
+                sql: "(scan_state IN ('Clean', 'Uncheckable')) = (action_due_at IS NULL)");
 
             migrationBuilder.CreateIndex(
                 name: "ix_file_deletions_due_at",

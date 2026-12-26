@@ -14,12 +14,12 @@ namespace ProteoFM.Modules.Files;
 /// closed, and the next one takes it after that time.
 /// </summary>
 public sealed partial class FileScanSweep(
-    IServiceScopeFactory scopes, IFileScanner scanner, IObjectStorage storage, IOptions<ScannerOptions> options,
-    TimeProvider clock, ILogger<FileScanSweep> logger)
+    IServiceScopeFactory scopes, IFileScanner scanner, ScannerProof proof, IObjectStorage storage,
+    IOptions<ScannerOptions> options, TimeProvider clock, ILogger<FileScanSweep> logger)
 {
     public const string Subject = "file";
     private const int BatchSize = 20;
-    private const int LongestThreatName = 200;
+    private const int LongestFinding = 200;
 
     // Longer than one download and one scan can take, so that nobody else starts while this try is still running.
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(5);
@@ -30,6 +30,7 @@ public sealed partial class FileScanSweep(
     public async Task<int> RunAsync(CancellationToken cancellationToken)
     {
         var count = 0;
+        var isProven = false;
         foreach (var file in await FindAsync(cancellationToken))
         {
             if (!await TakeAsync(file, cancellationToken))
@@ -37,26 +38,34 @@ public sealed partial class FileScanSweep(
                 continue;
             }
 
-            string? threat;
+            ScanResult result;
             try
             {
-                threat = await ScanAsync(file, cancellationToken);
+                // Before the first file of each run, and again after every failure: the scanner may be another one now.
+                if (!isProven)
+                {
+                    await proof.ProveAsync(cancellationToken);
+                    isProven = true;
+                }
+
+                result = await ScanAsync(file, cancellationToken);
             }
             catch (Exception error) when (!cancellationToken.IsCancellationRequested
                 && error is ScanFailedException or RejectedException)
             {
                 LogFailure(logger, file.Id, file.Attempts + 1, error.Message);
                 await PostponeAsync(file, cancellationToken);
-                if (error is RejectedException || !await IsScannerThereAsync(cancellationToken))
+                if (error is RejectedException || !isProven)
                 {
-                    // The other files would only collect longer pauses.
+                    // The store or the scanner is away. The other files would only collect longer pauses.
                     return count;
                 }
 
+                isProven = false;
                 continue;
             }
 
-            await SaveResultAsync(file, threat, cancellationToken);
+            await SaveResultAsync(file, result, cancellationToken);
             count++;
         }
 
@@ -90,7 +99,7 @@ public sealed partial class FileScanSweep(
                     token) == 1, cancellationToken);
     }
 
-    private async Task<string?> ScanAsync(DueFile file, CancellationToken cancellationToken)
+    private async Task<ScanResult> ScanAsync(DueFile file, CancellationToken cancellationToken)
     {
         using var content = new MemoryStream();
         await using (var stored = await storage.OpenAsync(FileService.KeyOf(file.TenantId, file.Id), cancellationToken)
@@ -113,21 +122,7 @@ public sealed partial class FileScanSweep(
         }
 
         content.Position = 0;
-        return await scanner.FindThreatAsync(content, cancellationToken);
-    }
-
-    private async Task<bool> IsScannerThereAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await scanner.GetSignatureDateAsync(cancellationToken);
-            return true;
-        }
-        catch (ScanFailedException)
-        {
-            // The failure of the file is already in the log, and the monitor reports the scanner every minute.
-            return false;
-        }
+        return await scanner.ScanAsync(content, cancellationToken);
     }
 
     private Task<int> PostponeAsync(DueFile file, CancellationToken cancellationToken)
@@ -139,24 +134,25 @@ public sealed partial class FileScanSweep(
             token), cancellationToken);
     }
 
-    private Task<bool> SaveResultAsync(DueFile file, string? threat, CancellationToken cancellationToken)
+    private Task<bool> SaveResultAsync(DueFile file, ScanResult result, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
-        var state = threat is null ? FileScanState.Clean : FileScanState.Refused;
-        DateTimeOffset? end = threat is null ? null : now.AddDays(options.Value.QuarantineDays);
+        DateTimeOffset? end = result.State == FileScanState.Refused ? now.AddDays(options.Value.QuarantineDays) : null;
         return InTenantAsync(file, async (services, token) =>
         {
             var isSaved = await TakenBy(services, file).ExecuteUpdateAsync(
-                row => row.SetProperty(item => item.ScanState, state)
+                row => row.SetProperty(item => item.ScanState, result.State)
                     .SetProperty(item => item.ActionDueAt, end)
                     .SetProperty(item => item.ScannedAt, now),
                 token) == 1;
-            if (isSaved && threat is not null)
+            if (isSaved && result.Finding is { } finding)
             {
+                var isRefused = result.State == FileScanState.Refused;
                 services.GetRequiredService<EventRecorder>().Audit(
-                    "file.refused", Subject, file.Id, actorUserId: null,
-                    new { threat = threat.Length > LongestThreatName ? threat[..LongestThreatName] : threat });
-                services.GetRequiredService<Notifier>().NotifyFileRefused(file.Id, file.CreatedBy);
+                    isRefused ? "file.refused" : "file.uncheckable", Subject, file.Id, actorUserId: null,
+                    new { finding = finding.Length > LongestFinding ? finding[..LongestFinding] : finding });
+                services.GetRequiredService<Notifier>().NotifyFileClosed(
+                    file.Id, file.CreatedBy, isRefused ? NotificationKind.FileRefused : NotificationKind.FileUncheckable);
                 await services.GetRequiredService<ProteoDbContext>().SaveChangesAsync(token);
             }
 
