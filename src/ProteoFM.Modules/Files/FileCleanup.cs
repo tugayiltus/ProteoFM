@@ -147,9 +147,12 @@ public sealed partial class FileCleanup(
         {
             var context = services.GetRequiredService<ProteoDbContext>();
             var now = clock.GetUtcNow();
-            if (await context.Files
-                .Where(row => row.Id == file.Id && row.ScanState == FileScanState.Refused && row.ActionDueAt <= now)
-                .ExecuteDeleteAsync(token) == 0)
+            var due = context.Files.Where(
+                row => row.Id == file.Id && row.ScanState == FileScanState.Refused && row.ActionDueAt <= now);
+
+            // Only drafts can name a refused file, and they are told that it is gone. A version never has one.
+            await context.ProcedureFiles.Where(row => row.FileId == file.Id && due.Any()).ExecuteDeleteAsync(token);
+            if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;
             }

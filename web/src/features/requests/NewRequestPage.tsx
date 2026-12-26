@@ -1,126 +1,64 @@
-import { Button } from '@astryxdesign/core/Button';
+import { Banner } from '@astryxdesign/core/Banner';
 import { Link } from '@astryxdesign/core/Link';
-import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { HStack, VStack } from '@astryxdesign/core/Stack';
-import { Text } from '@astryxdesign/core/Text';
-import { TextArea } from '@astryxdesign/core/TextArea';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router';
-import { api, unwrap } from '../../api/client';
+import { useSearchParams } from 'react-router';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
-import { SettingsGroup } from '../../shell/SettingsGroup';
-import { UnsavedChanges } from '../../shell/UnsavedChanges';
-import { useForm } from '../../shell/useForm';
-import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
-import { assetEntry, placeName, useOrgId, type Entry } from '../assets/assets';
-import { RequestCategoryPicker } from '../workCatalog/CatalogPickers';
-import { requestAddress, REQUESTS_ADDRESS, useRefreshRequests, useRequestAsset, type RequestAsset } from './requests';
+import { useOrgId } from '../assets/assets';
+import { CatalogRequest } from './CatalogRequest';
+import { SimpleRequest } from './SimpleRequest';
+import { useIsCatalogOn } from './catalog';
+import { placeEntry, placeOf, type Draft } from './place';
+import { REQUESTS_ADDRESS, useRequestAsset, useRequestLocation, type RequestAsset, type RequestLocation } from './requests';
 
-type Place = Entry & { facilityId: string };
-
-function RequestForm({ scanned }: { scanned: RequestAsset | null }) {
+/** Both forms start with the asset or the place of a scanned label. */
+function Request({ scanned, startPlace }: { scanned: RequestAsset | null; startPlace: RequestLocation | null }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const orgId = useOrgId();
-  const refresh = useRefreshRequests();
-  const [asset, setAsset] = useState(scanned);
-  const [place, setPlace] = useState<Place | null>(scanned && {
-    id: scanned.locationId ?? scanned.facilityId, facilityId: scanned.facilityId, label: placeName(scanned.path),
+  const catalog = useIsCatalogOn();
+  // Not every subject has a service. What was already said goes along to the simple form and back.
+  const [draft, setDraft] = useState<Draft>({
+    asset: scanned, place: scanned ? placeOf(scanned) : startPlace && placeEntry(startPlace), title: '', description: '',
   });
-  const [category, setCategory] = useState<Entry | null>(null);
-  const form = useForm({
-    initial: { place: place?.id ?? '', categoryId: '', title: '', description: '' },
-    required: ['place', 'categoryId', 'title', 'description'],
-    serverNames: { place: 'locationId' },
-    submit: async (values) => {
-      const { id } = await unwrap(api.POST('/api/v1/orgs/{orgId}/requests', {
-        params: { path: { orgId } },
-        body: {
-          facilityId: place?.facilityId ?? '',
-          // The place of an asset is known to the server.
-          locationId: asset || values.place === place?.facilityId ? null : values.place,
-          assetId: asset?.id ?? null,
-          categoryId: values.categoryId,
-          title: values.title.trim(),
-          description: values.description.trim(),
-        },
-      }));
-      await refresh();
-      await navigate(requestAddress(id), { replace: true });
-    },
-  });
-  const findPlaces = useMemo(() => async (search: string): Promise<Place[]> => {
-    const query = { ...(search.trim() && { search: search.trim() }), pageSize: LARGEST_ANSWER };
-    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/requests/locations', { params: { path: { orgId }, query } }));
-    return items.map(({ id, facilityId, path }) => ({ id, facilityId, label: placeName(path) }));
-  }, [orgId]);
-  return (
-    <>
-      <UnsavedChanges isUnsaved={form.isUnsaved} />
-      <ProblemBanner error={form.error} />
-      <form {...form.formProps}>
-        <VStack gap={6}>
-          <SettingsGroup title={t('requests.where')} help={t(asset ? 'requests.assetHelp' : 'requests.whereHelp')}>
-            {asset ? (
-              <>
-                <MetadataList>
-                  <MetadataListItem label={t('requests.asset')}>{assetEntry(asset).label}</MetadataListItem>
-                  <MetadataListItem label={t('requests.place')}>{placeName(asset.path)}</MetadataListItem>
-                </MetadataList>
-                <HStack><Button label={t('requests.otherPlace')} onClick={() => setAsset(null)} /></HStack>
-              </>
-            ) : (
-              <RecordPicker
-                label={t('requests.place')}
-                placeholder={t('requests.findPlace')}
-                none={t('requests.noPlace')}
-                find={findPlaces}
-                value={place}
-                onChange={(next) => {
-                  setPlace(next);
-                  form.set('place', next?.id ?? '');
-                }}
-                status={form.field('place').status}
-                isRequired
-              />
-            )}
-          </SettingsGroup>
-          <SettingsGroup title={t('requests.what')} help={t('requests.whatHelp')}>
-            <RequestCategoryPicker
-              value={category}
-              onChange={(next) => {
-                setCategory(next);
-                form.set('categoryId', next?.id ?? '');
-              }}
-              status={form.field('categoryId').status}
-              isRequired
-            />
-            <TextInput {...form.field('title')} label={t('requests.subject')} />
-            <TextArea {...form.field('description')} label={t('requests.description')} />
-            <Text type="supporting" color="secondary">{t('requests.photosLater')}</Text>
-          </SettingsGroup>
-          <HStack><Button type="submit" variant="primary" label={t('requests.send')} isLoading={form.isPending} /></HStack>
-        </VStack>
-      </form>
-    </>
-  );
+  const [chosen, setChosen] = useState<'simple' | 'services' | null>(null);
+  if (!catalog.isSuccess) {
+    return catalog.error ? <ProblemBanner error={catalog.error} /> : <Spinner label={t('common.loading')} />;
+  }
+
+  const go = (to: 'simple' | 'services', said: Partial<Draft>) => {
+    setDraft((current) => ({ ...current, ...said }));
+    setChosen(to);
+  };
+  return chosen === 'services' || (chosen === null && catalog.data)
+    ? <CatalogRequest draft={draft} isReturn={chosen !== null} onWithoutService={(said) => go('simple', said)} />
+    : <SimpleRequest draft={draft} isCatalogOn={catalog.data || chosen !== null} onServices={(said) => go('services', said)} />;
 }
 
-/** A new request. The address of a scanned label fills in the asset and its place. */
+/**
+ * A new request. The address of a scanned label fills in the asset and its place, or only a place.
+ * Another organization starts it again, so nothing that was entered for the first one stays.
+ */
 export default function NewRequestPage() {
   const { t } = useTranslation();
+  const orgId = useOrgId();
   const [address] = useSearchParams();
   const assetId = address.get('asset');
-  const { data, error } = useRequestAsset(assetId);
+  const locationId = assetId ? null : address.get('location');
+  const asset = useRequestAsset(assetId);
+  const location = useRequestLocation(locationId);
+  // The form stays open for another place.
+  const isClosed = location.data === null;
+  const error = asset.error ?? location.error;
+  const isReady = (!assetId || asset.data) && (!locationId || location.data !== undefined);
   return (
     <Page title={t('requests.new')} actions={<Link href={REQUESTS_ADDRESS}>{t('requests.all')}</Link>}>
       <ProblemBanner error={error} />
-      {assetId && !data && !error && <Spinner label={t('common.loading')} />}
-      {(!assetId || data) && <RequestForm key={assetId ?? ''} scanned={data ?? null} />}
+      {isClosed && <Banner status="warning" container="card" title={t('locations.notHere')} />}
+      {!isReady && !error && <Spinner label={t('common.loading')} />}
+      {isReady && (
+        <Request key={`${orgId}/${assetId ?? locationId ?? ''}`} scanned={asset.data ?? null} startPlace={location.data ?? null} />
+      )}
     </Page>
   );
 }

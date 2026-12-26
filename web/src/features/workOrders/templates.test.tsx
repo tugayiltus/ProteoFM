@@ -6,9 +6,12 @@ import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeAp
 import { TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
-import { chooseAction, chooseEntry, rowOf } from '../../../test/queries';
+import { FORM, LEAKS, procedureServer, PROCEDURES, PUMP_ROUND, VERSIONS } from '../../../test/procedures';
+import { chooseAction, chooseEntry, listOf, rowOf } from '../../../test/queries';
+import { DEPARTMENTS, ELECTRIC } from '../../../test/teams';
 import { FILTER_CHANGE, TEMPLATES, WINDOWS } from '../../../test/templates';
 import { INSPECTION, WORK_TYPES } from '../../../test/workCatalog';
+import { PUMP_TEMPLATE } from '../../../test/workProcedure';
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `${ORG}/work-order-templates`;
@@ -44,6 +47,7 @@ test('a template is added, and a name in use is told', async () => {
   await expectAlert('This name is already in use.');
   expect(server.sent(`POST ${LIST}`)).toEqual([{
     name: 'Filter', title: 'Change the filter', description: 'All of them.', workTypeId: INSPECTION.id, priority: 'None', estimateMinutes: null,
+    departmentId: null, procedureId: null, followUps: [],
   }]);
 });
 
@@ -58,11 +62,94 @@ test('a template is changed with the version that the person saw, and an inactiv
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(server.sent(change)).toEqual([{
     version: 1, name: 'Filter change 2', title: FILTER_CHANGE.title, description: FILTER_CHANGE.description, workTypeId: INSPECTION.id,
-    priority: 'High', estimateMinutes: 45,
+    priority: 'High', estimateMinutes: 45, departmentId: null, procedureId: null, followUps: [],
   }]));
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Filter change' })).not.toBeInTheDocument());
   await chooseAction(user, 'Windows', 'Activate');
   await waitFor(() => expect(server.sent(activate)).toEqual([{ version: 2 }]));
+});
+
+test('a change of the name keeps the department, the procedure and a follow-up whose question left the newest version', async () => {
+  const id = (last: string) => `0199b3a0-0000-7000-8000-0000000000${last}`;
+  const followUp = { fieldId: id('f3'), templateId: WINDOWS.id };
+  const bound = {
+    ...FILTER_CHANGE,
+    department: { id: id('f1'), name: 'Electrical' },
+    procedure: { id: id('f2'), code: 'P-1', title: 'Check the filter', publishedNumber: 2, isActive: true },
+    followUps: [{ ...followUp, templateName: WINDOWS.name }],
+  };
+  const change = `PUT ${LIST}/${bound.id}`;
+  const server = templates({ [`GET ${LIST}`]: () => ({ items: [bound], total: 1 }), [change]: () => bound,
+    [`GET ${PROCEDURES}/${id('f2')}/versions/2`]: { ...VERSIONS[0], definition: FORM },
+  });
+  const { user } = await openApp('/admin/templates', server);
+  await chooseAction(user, 'Filter change', 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Edit Filter change' }));
+  await waitFor(() => expect(dialog.getByRole('button', { name: /^Question/ })).toHaveTextContent('A question of an earlier version'));
+  await user.type(dialog.getByRole('textbox', { name: /^Name/ }), ' 2');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(change)).toEqual([expect.objectContaining({
+    name: 'Filter change 2', departmentId: id('f1'), procedureId: id('f2'), followUps: [followUp],
+  })]));
+});
+
+test('a template gets a department, a procedure and follow-ups, and a circle is explained without losing them', async () => {
+  const change = `PUT ${LIST}/${FILTER_CHANGE.id}`;
+  const server = templates({
+    ...procedureServer().routes,
+    [`GET ${LIST}`]: () => ({ items: [FILTER_CHANGE, PUMP_TEMPLATE], total: 2 }),
+    [`GET ${ORG}/departments`]: () => ({ items: DEPARTMENTS, total: DEPARTMENTS.length }),
+    [change]: () => problem(409, 'work_order_template.circle', { errors: { followUps: ['work_order_template.circle'] } }),
+  });
+  const { user } = await openApp('/admin/templates', server);
+  await chooseAction(user, 'Filter change', 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Edit Filter change' }));
+  expect(dialog.queryByRole('button', { name: 'Add follow-up' })).not.toBeInTheDocument();
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Department/ }), 'Operations › Electric');
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Procedure/ }), 'PMP-1 Pump round');
+  const add = dialog.getByRole('button', { name: 'Add follow-up' });
+  await waitFor(() => expect(add).not.toHaveAttribute('aria-disabled'));
+  await user.click(add);
+
+  // An empty follow-up does not leave the browser.
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect(await dialog.findAllByText('Fill in this field.')).not.toHaveLength(0);
+  expect(server.sent(change)).toEqual([]);
+
+  const question = dialog.getByRole('button', { name: /^Question/ });
+  await user.click(question);
+  await user.click(await listOf(question).findByRole('option', { name: 'Does the pump leak?', hidden: true }));
+  await user.click(dialog.getByRole('combobox', { name: /^Template for the follow-up/ }));
+  // The template that is being edited is not offered.
+  await screen.findByRole('option', { name: 'Pump template', hidden: true });
+  expect(screen.queryByRole('option', { name: 'Filter change', hidden: true })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('option', { name: 'Pump template', hidden: true }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+
+  expect(await dialog.findAllByText(/^This template would lead back/)).not.toHaveLength(0);
+  expect(question).toHaveTextContent('Does the pump leak?');
+  expect(dialog.getByRole('button', { name: /Pump template/ })).toBeInTheDocument();
+  expect(server.sent(change)).toEqual([expect.objectContaining({
+    departmentId: ELECTRIC.id, procedureId: PUMP_ROUND.id, followUps: [{ fieldId: LEAKS, templateId: PUMP_TEMPLATE.id }],
+  })]);
+});
+
+test('follow-ups go with their procedure and come back with it', async () => {
+  const change = `PUT ${LIST}/${PUMP_TEMPLATE.id}`;
+  const server = templates({
+    ...procedureServer().routes, [`GET ${LIST}`]: () => ({ items: [PUMP_TEMPLATE], total: 1 }), [change]: () => PUMP_TEMPLATE,
+  });
+  const { user } = await openApp('/admin/templates', server);
+  await chooseAction(user, 'Pump template', 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Edit Pump template' }));
+  dialog.getByRole('button', { name: /PMP-1 Pump round/ }).focus();
+  await user.keyboard('{Backspace}');
+  await waitFor(() => expect(dialog.queryByRole('group', { name: 'Follow-up 1' })).not.toBeInTheDocument());
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Procedure/ }), 'PMP-1 Pump round');
+  expect(dialog.getByRole('group', { name: 'Follow-up 1' })).toBeInTheDocument();
+  await user.click(dialog.getByRole('button', { name: 'Remove follow-up 1' }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(server.sent(change)).toEqual([expect.objectContaining({ procedureId: PUMP_ROUND.id, followUps: [] })]));
 });
 
 test('a template fills the form of new work, and only active ones are offered', async () => {

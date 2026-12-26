@@ -153,6 +153,25 @@ public sealed class RequestDefinitionTests(DatabaseFixture database) : CatalogTe
     }
 
     [Fact]
+    public async Task AFormThatRefersToAPersonAnAssetOrAFileIsNotPublished()
+    {
+        var service = await AddDraftAsync("Terminal fault", Terminal().Definition);
+        foreach (var (field, fault) in new (object Field, string Fault)[]
+        {
+            (new { type = "text", id = Guid.NewGuid(), phase = "Start", label = "A", responsibleId = Requester.Member }, "UnknownPerson"),
+            (new { type = "text", id = Guid.NewGuid(), phase = "Start", label = "A", assetId = Guid.NewGuid() }, "UnknownAsset"),
+            (new { type = "text", id = Guid.NewGuid(), phase = "Start", label = "A", documentId = Guid.NewGuid() }, "FileNotStored"),
+        })
+        {
+            Assert.Equal(HttpStatusCode.OK, (await SaveDraftAsync(service, FormOf(field))).Status);
+
+            var draft = await Admin.ReadAsync($"request-definitions/{service}/draft");
+            Assert.Equal(fault, TextOf(Assert.Single(draft.GetProperty("faults").EnumerateArray()), "kind"));
+            Assert.Equal(Faulty, (await StepAsync(service, "publish")).Refusal);
+        }
+    }
+
+    [Fact]
     public async Task AFormWithAnUnknownMemberIsRefused()
     {
         var service = await AddDraftAsync("Terminal fault", Terminal().Definition);

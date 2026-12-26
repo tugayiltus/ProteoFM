@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Platform;
 
@@ -19,6 +20,10 @@ internal static class FileEndpoints
         assetFiles.MapGet("", ListAsync).WithName("ListAssetFiles");
         assetFiles.MapPost("", UploadAsync).WithName("UploadAssetFile")
             .Accepts<Stream>(EveryType);
+        var locationFiles = organization.MapGroup("/locations/{id:guid}/files");
+        locationFiles.MapGet("", ListLocationFilesAsync).WithName("ListLocationFiles");
+        locationFiles.MapPost("", UploadLocationFileAsync).WithName("UploadLocationFile")
+            .Accepts<Stream>(EveryType);
         organization.MapPost("/requests/mine/{id:guid}/files", UploadPhotoAsync).WithName("UploadRequestPhoto")
             .Accepts<Stream>(EveryType);
         organization.MapPost("/request-catalog/files", UploadAnswerFileAsync).WithName("UploadRequestAnswerFile")
@@ -27,12 +32,17 @@ internal static class FileEndpoints
         workFiles.MapGet("", ListWorkFilesAsync).WithName("ListWorkOrderFiles");
         workFiles.MapPost("", UploadWorkFileAsync).WithName("UploadWorkOrderFile")
             .Accepts<Stream>(EveryType);
+        var procedureFiles = organization.MapGroup("/procedures/{id:guid}/files");
+        procedureFiles.MapGet("", ListProcedureFilesAsync).WithName("ListProcedureFiles");
+        procedureFiles.MapPost("", UploadProcedureFileAsync).WithName("UploadProcedureFile")
+            .Accepts<Stream>(EveryType);
+        procedureFiles.MapDelete("/{fileId:guid}", DeleteProcedureFileAsync).WithName("DeleteProcedureFile");
         var files = organization.MapGroup("/files/{id:guid}");
         files.MapGet("/content", ReadContentAsync).WithName("GetFileContent")
             .Produces<Stream>(StatusCodes.Status200OK, AnyType);
         files.MapGet("/thumbnail", ReadThumbnailAsync).WithName("GetFileThumbnail")
             .Produces<Stream>(StatusCodes.Status200OK, AnyType);
-        files.MapDelete("", DeleteAsync).WithName("DeleteFile");
+        files.MapDelete("", DeleteAsync).WithName("DeleteFile").AllowAfterTrial();
         organization.MapPost("/settings/logo", UploadLogoAsync).WithName("UploadOrganizationLogo")
             .Accepts<Stream>(EveryType);
         organization.MapGet("/settings/logo", ReadLogoAsync).WithName("GetOrganizationLogo")
@@ -53,6 +63,23 @@ internal static class FileEndpoints
         var created = await files.AddToAssetAsync(
             session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadAssetFile:{id}", name),
             $"{root}/assets/{id}/files", cancellationToken);
+        return TypedResults.Created($"{root}/files/{created.Id}/content", created);
+    }
+
+    private static async Task<Ok<Page<FileItem>>> ListLocationFilesAsync(
+        Guid id, HttpContext http, FileService files, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await files.ListForLocationAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<FileItem>> UploadLocationFileAsync(
+        Guid id, string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var root = $"/api/v1/orgs/{session.TenantId}";
+        var created = await files.AddToLocationAsync(
+            session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadLocationFile:{id}", name),
+            $"{root}/locations/{id}/files", cancellationToken);
         return TypedResults.Created($"{root}/files/{created.Id}/content", created);
     }
 
@@ -93,6 +120,30 @@ internal static class FileEndpoints
             session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadWorkOrderFile:{id}", name),
             $"{root}/work-orders/{id}/files", cancellationToken);
         return TypedResults.Created($"{root}/files/{created.Id}/content", created);
+    }
+
+    private static async Task<Ok<Page<FileItem>>> ListProcedureFilesAsync(
+        Guid id, HttpContext http, FileService files, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await files.ListForProcedureAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Created<FileItem>> UploadProcedureFileAsync(
+        Guid id, string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var root = $"/api/v1/orgs/{session.TenantId}";
+        var created = await files.AddToProcedureAsync(
+            session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadProcedureFile:{id}", name),
+            $"{root}/procedures/{id}/files", cancellationToken);
+        return TypedResults.Created($"{root}/files/{created.Id}/content", created);
+    }
+
+    private static async Task<NoContent> DeleteProcedureFileAsync(
+        Guid id, Guid fileId, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        await files.DeleteFromProcedureAsync(http.GetSession(), id, fileId, cancellationToken);
+        return TypedResults.NoContent();
     }
 
     private static async Task<Created<FileItem>> UploadLogoAsync(

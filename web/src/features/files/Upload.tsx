@@ -13,6 +13,8 @@ interface Props {
   label: string;
   help: string;
   accept: string;
+  /** What to say about a file of a wrong type, where other types are possible than usual. */
+  wrongType?: string;
   send: (file: File) => Promise<unknown>;
   /** The server knows a file that is sent again, so a lost connection never leads to a second copy. */
   isRepeatable?: boolean;
@@ -21,7 +23,7 @@ interface Props {
 }
 
 /** Chooses one file and sends it. A file that was refused stays chosen, so that it can be sent again. */
-export function Upload({ label, help, accept, send, isRepeatable = false, isOffered = true }: Props) {
+export function Upload({ label, help, accept, wrongType, send, isRepeatable = false, isOffered = true }: Props) {
   const { t } = useTranslation();
   const [file, setFile] = useState<File | null>(null);
   const upload = useMutation({ mutationFn: send, onSuccess: () => setFile(null) });
@@ -31,7 +33,7 @@ export function Upload({ label, help, accept, send, isRepeatable = false, isOffe
   };
   return (
     <VStack gap={3}>
-      <ProblemBanner error={upload.error} />
+      <ProblemBanner error={upload.error} {...(wrongType && { texts: { 'file.type': wrongType } })} />
       {isRepeatable && <Unconfirmed error={upload.error} canRepeat={isOffered} />}
       {upload.isSuccess && <Done text={t('files.saved')} />}
       {isOffered && (

@@ -40,7 +40,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `file.scan_uncheckable` | 409 | This file cannot be checked, for example because it has a password, so it stays closed. Remove the password and upload it again. | The scanner cannot see all of the content: it is encrypted or goes beyond a limit. It is not tried again, and the file stays until somebody deletes it. |
 | `file.scan_waiting` | 409 | This file is still being checked. Try again shortly. | Nobody can open a file before the scanner has passed it. |
 | `file.too_large` | 413 | This file is too large. At most 20 MB are possible. | The gateway answers with it too, for every request that is too large. |
-| `file.type` | 400 | This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document. | The type is unknown, or the content does not match it. A logo has to be an image. |
+| `file.type` | 400 | This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document. | The type is unknown, or the content does not match it. A logo has to be an image. Only work takes a sound: MP3, MP4, Ogg or WAV, recognized by its content. Only a procedure takes a video: MP4 with a picture track, sent as `video/mp4`. |
 | `idempotency.in_progress` | 409 | The same request is still running. Wait a moment. | Send it again a little later. |
 | `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
 | `idempotency.key_required` | 400 | The request cannot be repeated safely. Load the page again. | Opening an organization needs the header `Idempotency-Key`. |
@@ -78,6 +78,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `join.invalid` | 400 | This link is not valid any more. Ask for a new one. | The answer is the same for an unknown, used, expired, withdrawn or full code, and for an inactive site. |
 | `join.not_found` | 404 | This does not exist, or you may not see it. | Also the answer for a link or a request outside of the own sites. |
 | `join.pending` | 409 | You have already asked to join. An administrator will decide. | One person has one open request in an organization. |
+| `label.location_inactive` | 409 | This location is inactive. Activate it first. | An inactive location gets no new label. Its present one stays valid and still opens its history. |
 | `label.revoked` | 409 | This label is no longer valid. Ask for a new one. | Only people who see the asset learn it. Others get `not_found`. |
 | `location.code_taken` | 409 | This code is already in use. | A code is unique in its site, the code of a site in the organization. |
 | `location.cycle` | 409 | A location cannot be below itself. | The new parent is the location or something below it. |
@@ -124,6 +125,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `request_definition.required` | 409 | Choose a service of this category for your request. | The category offers this person at least one service, so a request without a form is refused. |
 | `request_definition.too_many_files` | 409 | A form can have at most ten file fields. Remove some before you publish. | Every such field takes one photo, and a request takes at most ten. |
 | `request_routing.contradiction` | 409 | Two rules of the same rank fit the same requests but give different results. Change their order or their conditions. | Raised at the publication. `errors` names both rules as `rules.<id>`. |
+| `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
@@ -132,9 +134,19 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `team.leader_not_member` | 409 | The leader has to be a member of the team. |  |
 | `team.name_taken` | 409 | A team of this site already has this name. | A name is unique in its site. |
 | `team.site_inactive` | 409 | The site is inactive. Activate it first. | An inactive site takes no new or activated team. |
+| `trial.ended` | 403 | The trial is over. You can still read everything, but not change it. | `Trial__AtEnd` is `ReadOnly`. Reading, signing in, taking away access, deleting a file, suspending a maintenance plan, stopping a repetition, requests about personal data and removing the samples stay possible. A change of roles is refused only when it adds one. Teams and departments do not change, not even to remove somebody. |
+| `trial.not_running` | 409 | Samples can be added only while the trial is running. | The trial has not begun, is over, or the operator ended its limits. |
+| `trial.unavailable` | 503 | This server offers no trial. | The setting `Trial__Enabled` is off, which is the default. |
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
-| `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
+| `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`, or a copy names another version of a ready form than the application has. Load it again. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
+| `work_order_template.circle` | 409 | These templates would open each other in a circle. Choose another one. | A template would open itself, directly or over others. Inactive templates count too. |
+| `work_order.template_overwrites` | 409 | The template would replace values of this work. Check them and confirm. | A template fills work that has other values, and nobody confirmed it. `errors` names the fields. Nothing is changed. |
+| `procedure.archived` | 409 | This procedure is archived. Bring it back first. | An archived procedure is changed, published or bound to work. It can still be read and copied. |
+| `procedure.code_taken` | 409 | This code is already in use. | A code is unique among the procedures, also the archived ones. |
+| `procedure.file_in_use` | 409 | This file is in use in the draft or in a published version. | Only a file that neither the draft nor a version names can be deleted from a procedure. |
+| `procedure.has_faults` | 409 | This draft cannot be used yet. Correct the marked faults first. | A draft with faults is published or previewed. The draft names each fault in `faults`. |
+| `procedure.too_many_files` | 409 | This procedure already has 100 files. | A procedure has at most 100 files, those of its earlier versions included. |
 | `work_order.photo_required` | 422 | Add a photo of the finished work first. | The category asks for a photo that the assigned person added in the present round. |
 | `work_order.closure_code_required` | 422 | Choose a closure code first. | The category asks for a closure code. |
 | `work_order.time_required` | 422 | Less time is recorded than this category needs. Add the missing time. | The recorded time is below the least time of the category. |

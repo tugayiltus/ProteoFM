@@ -80,6 +80,17 @@ export function useAssets({ search, category, site, status, criticality, state, 
   });
 }
 
+/** One page of the assets at a location and at everything below it. */
+export function useAssetsAt(locationId: string, page: number) {
+  const orgId = useOrgId();
+  const query = { locationId, page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...assetRoot(orgId), 'at', query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/assets', { params: { path: { orgId }, query }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
 /** One asset. Without an id nothing is read. */
 export function useAsset(id: string | null) {
   const orgId = useOrgId();

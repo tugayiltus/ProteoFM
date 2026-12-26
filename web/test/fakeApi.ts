@@ -2,7 +2,7 @@ import { NORTH } from './people';
 
 /** What a request gets back: a body for status 200, or a complete response. Undefined means "no content". */
 export type Reply = object | undefined;
-export type Handler = (body: unknown, path: string) => Reply | Promise<Reply>;
+export type Handler = (body: unknown, path: string, query?: URLSearchParams) => Reply | Promise<Reply>;
 export interface Call { route: string; query: string; body: unknown; headers: Headers }
 
 const API = '/api/v1';
@@ -27,6 +27,8 @@ export class FakeApi {
       // An installation sends no text messages until its operator turns them on.
       'GET /profile/phone': () => ({ isAvailable: false, number: null, isConfirmed: false }),
       [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: false }),
+      // Without a published service the portal keeps its simple form.
+      [`GET /orgs/${NORTH.id}/request-catalog`]: () => ({ categories: [], services: { items: [], total: 0 } }),
       ...routes,
     });
   }
@@ -63,7 +65,7 @@ export class FakeApi {
       throw new Error(`The test has no answer for ${route}`);
     }
 
-    const answer = await handler(body, path);
+    const answer = await handler(body, path, url.searchParams);
     if (answer instanceof Response) {
       return answer.clone();
     }

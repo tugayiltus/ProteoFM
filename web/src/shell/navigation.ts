@@ -4,6 +4,7 @@ import {
   Bars3Icon,
   BellAlertIcon,
   BellIcon,
+  BookOpenIcon,
   BuildingOffice2Icon,
   CalendarDaysIcon,
   ChartBarIcon,
@@ -16,6 +17,7 @@ import {
   CubeIcon,
   DocumentChartBarIcon,
   DocumentDuplicateIcon,
+  DocumentTextIcon,
   EnvelopeIcon,
   HomeIcon,
   IdentificationIcon,
@@ -34,6 +36,7 @@ import {
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
+import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import type en from '../i18n/locales/en.json';
 
 export interface NavigationItem { href: string; text: keyof typeof en.nav; icon: typeof HomeIcon }
@@ -70,6 +73,11 @@ export function navigationFor(account: Account): NavigationGroup[] {
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
+  }
+
+  if (canReadProcedures(account)) {
+    groups[0]?.items.push({ href: PROCEDURES_ADDRESS, text: 'procedures', icon: BookOpenIcon });
+    groups[0]?.items.push({ href: FORMS_ADDRESS, text: 'forms', icon: DocumentTextIcon });
   }
 
   // The label of an asset leads to the asset, or to a request about it.
@@ -122,6 +130,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
   if (isAllowed(account, 'ManageCategories')) {
     administration.push({ href: '/admin/categories', text: 'categories', icon: TagIcon });
     administration.push({ href: '/admin/request-categories', text: 'requestCategories', icon: InboxStackIcon });
+    administration.push({ href: '/admin/request-catalog', text: 'requestCatalog', icon: ListBulletIcon });
     administration.push({ href: '/admin/closure-codes', text: 'closureCodes', icon: CheckBadgeIcon });
     administration.push({ href: '/admin/work-types', text: 'workTypes', icon: WrenchScrewdriverIcon });
     administration.push({ href: '/admin/templates', text: 'templates', icon: DocumentDuplicateIcon });

@@ -78,6 +78,9 @@ public sealed class MaintenancePlanRevision : ITenantOwned
 
     public Guid? DepartmentId { get; set; }
 
+    /// <summary>The procedure and not a version, because the work of each period gets the newest one.</summary>
+    public Guid? ProcedureId { get; set; }
+
     public required RecurrenceUnit Unit { get; set; }
 
     public required int Every { get; set; }

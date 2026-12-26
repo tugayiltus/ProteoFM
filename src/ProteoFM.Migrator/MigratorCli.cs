@@ -10,6 +10,7 @@ using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Trials;
 
 namespace ProteoFM.Migrator;
 
@@ -30,6 +31,7 @@ public static class MigratorCli
           end-sessions --slug <slug> | --all
           invalidate-links --slug <slug> | --all
           verify-domain --slug <slug> --domain <domain>
+          continue-trial --slug <slug>
           dead-letters --slug <slug> | --all
           retry-dead-letters --slug <slug> | --all
           set-aside-mail --slug <slug> | --all
@@ -81,6 +83,8 @@ public static class MigratorCli
                     args[0], scope.ServiceProvider, args.ElementAtOrDefault(2), output, cancellationToken);
             case "verify-domain" when args is [_, "--slug", var slug, "--domain", var domain]:
                 return await VerifyDomainAsync(scope.ServiceProvider, slug, domain, output, cancellationToken);
+            case "continue-trial" when args is [_, "--slug", var slug]:
+                return await ContinueTrialAsync(scope.ServiceProvider, slug, output, cancellationToken);
             default:
                 await output.WriteLineAsync(Usage);
                 return UsageError;
@@ -98,6 +102,18 @@ public static class MigratorCli
             ? $"Verified '{domain}' for organization '{slug}'."
             : $"Organization '{slug}' has no provider for '{domain}'.");
         return routes > 0 ? Success : Failure;
+    }
+
+    private static async Task<int> ContinueTrialAsync(
+        IServiceProvider services, string slug, TextWriter output, CancellationToken cancellationToken)
+    {
+        var tenantId = await services.GetRequiredService<MemberLookup>().FindOrganizationAsync(slug, cancellationToken);
+        var continues = tenantId is { } id
+            && await services.GetRequiredService<TrialContinuation>().ContinueAsync(id, cancellationToken);
+        await output.WriteLineAsync(continues
+            ? $"Organization '{slug}' goes on without the limits of a trial."
+            : $"Organization '{slug}' has no trial.");
+        return continues ? Success : Failure;
     }
 
     private static async Task<int> CreateTenantAsync(

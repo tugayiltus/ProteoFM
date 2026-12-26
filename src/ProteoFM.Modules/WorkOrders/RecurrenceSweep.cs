@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Trials;
 
 namespace ProteoFM.Modules.WorkOrders;
 
@@ -53,7 +54,7 @@ public sealed partial class RecurrenceSweep(
     }
 
     /// <summary>Makes one piece of work, however many days were missed, and looks for the next day.</summary>
-    /// <returns>False when another worker or a person was faster.</returns>
+    /// <returns>False when another worker or a person was faster, or when the trial is over and nothing changes.</returns>
     private async Task<bool> RepeatAsync(DueRule due, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
@@ -61,11 +62,17 @@ public sealed partial class RecurrenceSweep(
         var context = services.GetRequiredService<ProteoDbContext>();
         var events = services.GetRequiredService<EventRecorder>();
         var work = services.GetRequiredService<ScheduledWork>();
+        var gate = services.GetRequiredService<TrialGate>();
         var now = clock.GetUtcNow();
         return await services.GetRequiredService<ITenantSession>().ExecuteAsync(
             new TenantScope(due.TenantId, null),
             async token =>
             {
+                if (!await gate.MayWriteAsync(token))
+                {
+                    return false;
+                }
+
                 // The source first, as people do. New work names it, and that waits for whoever holds it.
                 var sources = await context.WorkOrders.FromSql(
                     $"SELECT * FROM org.work_orders WHERE id = {due.SourceId} FOR KEY SHARE SKIP LOCKED")
@@ -123,7 +130,7 @@ public sealed partial class RecurrenceSweep(
     private static WorkTemplate Copy(WorkOrder source, Recurrence rule) => new(
         source.TenantId, source.AssetId, source.CategoryId, source.WorkTypeId, source.Priority, source.Title,
         source.Description, source.EstimateMinutes, null, source.AssigneeId, source.TeamId, source.DepartmentId, source.Id,
-        rule.CreatedBy);
+        rule.CreatedBy, source.TemplateId, source.ProcedureVersionId);
 
     [LoggerMessage(LogLevel.Error, "Work of rule {Id} could not be repeated: {Error}\n{StackTrace}")]
     private static partial void LogFailure(ILogger logger, Guid id, string error, string? stackTrace);

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { BOOSTER, SCRAPPED } from '../test/assets';
 import { LDAP, OIDC } from '../test/connections';
 import { problem } from '../test/fakeApi';
+import { HEATING_PUMP } from '../test/gallery';
 import { CODE } from '../test/invitations';
 import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
@@ -9,7 +10,10 @@ import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, SUSPENDED_PLAN } from '../test/maintenance';
 import { BORA } from '../test/members';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
+import { PUMP_ROUND } from '../test/procedures';
+import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
+import { FILTER_CHANGE } from '../test/templates';
 import { INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
@@ -26,6 +30,8 @@ const PRIVATE = [
   '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/profile/data', '/notifications', '/profile/notifications', '/admin/authentication',
   `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
+  ...['below', 'assets', 'openWork', 'pastWork', 'files', 'history'].map((tab) => `/locations/${BUILDING.id}?tab=${tab}`),
+  ...[SITE, BUILDING, ROOM].map(({ id }) => `/locations/${id}/label`),
   `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/admin/members', '/admin/members?role=Planner&page=2', '/admin/roles',
   '/admin/departments', '/admin/departments?search=el&state=active', '/admin/teams', '/admin/teams?page=2',
   '/assets', '/assets?search=pump&status=Running&criticality=High&state=active&page=2', '/assets/critical', '/assets/new',
@@ -33,13 +39,20 @@ const PRIVATE = [
   `/assets/${BOOSTER.id}?tab=files`, `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
   `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
+  '/admin/request-catalog', '/admin/request-catalog?search=pos&state=active&page=2', '/admin/request-catalog?tab=categories',
+  ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
   '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2',
   '/admin/templates', '/admin/templates?state=inactive&page=2',
-  '/portal/requests', '/portal/requests/new', `/portal/requests/new?asset=${BOOSTER.id}`, `/portal/requests/${LEAK.id}`,
+  '/procedures', '/procedures?state=Archived&page=2', `/procedures/${PUMP_ROUND.id}`, `/procedures/${PUMP_ROUND.id}/edit`,
+  `/procedures/${PUMP_ROUND.id}/preview`, `/procedures/${PUMP_ROUND.id}/preview?version=1`, '/forms',
+  '/ready-forms', '/ready-forms?equipmentKind=pump&language=de', `/ready-forms/${HEATING_PUMP.code}?language=fr`,
+  '/portal/requests', '/portal/requests/new', `/portal/requests/new?asset=${BOOSTER.id}`, `/portal/requests/new?location=${BUILDING.id}`, `/portal/requests/new?location=${ROOM.id}`,
+  `/portal/requests/${LEAK.id}`,
   `/portal/requests/${REFUSED.id}`, '/operations/approvals', '/operations/approvals?age=3&page=2',
   '/work-orders', '/work-orders?show=MyTeams&dueFrom=2027-01-04&page=2',
-  `/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`, '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`,
+  `/work-orders?measure=Overdue&type=${INSPECTION.id}&from=2027-01-04&to=2027-01-05`, '/work-orders/new', `/work-orders/new?asset=${BOOSTER.id}`, `/work-orders/new?location=${BUILDING.id}`,
+  `/work-orders/new?template=${FILTER_CHANGE.id}&location=${BUILDING.id}`,
   `/work-orders/${PUMP_CHECK.id}`, `/work-orders/${PUMP_CHECK.id}/edit`, `/work-orders/${DRIP.id}`,
   '/maintenance/plans', '/maintenance/plans?search=pump&state=Active&page=2', '/maintenance/plans/new', `/maintenance/plans/new?asset=${BOOSTER.id}`,
   ...[ACTIVE_PLAN, SUSPENDED_PLAN, DRAFT_PLAN].map(({ id }) => `/maintenance/plans/${id}`), `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,

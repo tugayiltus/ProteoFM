@@ -11,11 +11,11 @@ using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Phones;
-using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
@@ -24,9 +24,11 @@ using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Sms;
+using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules;
@@ -72,6 +74,8 @@ public static class ModuleServices
         services.AddScoped<AccountReader>();
         services.AddScoped<ProfileService>();
         services.AddScoped<DomainVerifier>();
+        services.AddScoped<TrialContinuation>();
+        services.AddScoped<TrialGate>();
         services.AddOptions<MailOptions>().BindConfiguration(MailOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<SmsOptions>().BindConfiguration(SmsOptions.Section)
@@ -82,6 +86,8 @@ public static class ModuleServices
         services.AddOptions<ImportOptions>().BindConfiguration(ImportOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<OnboardingOptions>().BindConfiguration(OnboardingOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<TrialOptions>().BindConfiguration(TrialOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
@@ -190,6 +196,8 @@ public static class ModuleServices
             .AddScoped<OnboardingAccess>()
             .AddScoped<RegistrationService>()
             .AddScoped<OnboardingService>()
+            .AddScoped<TrialService>()
+            .AddScoped<SampleSetService>()
             .AddScoped<AdministrationHandover>()
             .AddScoped<SetupTourService>()
             .AddScoped<JoinLinkService>()
@@ -246,6 +254,13 @@ public static class ModuleServices
             .AddScoped<CommentService>()
             .AddScoped<NotificationService>()
             .AddScoped<TemplateService>()
+            .AddScoped<TemplateRules>()
+            .AddScoped<TemplateFilling>()
+            .AddScoped<ProcedureVersions>()
+            .AddScoped<ProcedureBinding>()
+            .AddScoped<ProcedureService>()
+            .AddSingleton(_ => ProcedureGallery.Load())
+            .AddScoped<GalleryService>()
             .AddScoped<AssetReader>()
             .AddScoped<AssetService>()
             .AddScoped<LabelService>()
@@ -308,6 +323,7 @@ public static class ModuleServices
             .AddScoped<WorkMeasures>()
             .AddScoped<WorkOrderReader>()
             .AddScoped<RequestForms>()
+            .AddScoped<ProcedureVersions>()
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();

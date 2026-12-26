@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Trials;
 
 namespace ProteoFM.Modules.Identity;
 
@@ -25,7 +26,7 @@ public sealed record RoleChange(int Version, IReadOnlyList<Grant> Grants);
 /// <summary>Shows members, changes their roles, and closes or opens their access.</summary>
 public sealed class MemberService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    IMemberAccessObserver observer, MembershipEnd end, TimeProvider clock)
+    IMemberAccessObserver observer, MembershipEnd end, TrialGate gate, TimeProvider clock)
 {
     private const string VersionConflict = "version.conflict";
     private static readonly Grant OrganizationAdministrator = new(Role.OrgAdmin, null);
@@ -68,6 +69,12 @@ public sealed class MemberService(
             if (before.Contains(OrganizationAdministrator) && !wanted.Contains(OrganizationAdministrator))
             {
                 await context.RequireOtherAdministratorsAsync(member, token);
+            }
+
+            // After a trial people can still lose a role, but nobody gets one (ADR-0039).
+            if (wanted.Except(before).Any() && !await gate.MayWriteAsync(token))
+            {
+                throw new RejectedException(RejectionKind.Forbidden, "trial.ended");
             }
 
             await context.RequireActiveFacilitiesAsync(wanted.Except(before), token);

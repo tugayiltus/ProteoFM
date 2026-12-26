@@ -57,6 +57,53 @@ public sealed class FileTests(DatabaseFixture database, MailFixture mail, Storag
     }
 
     [Fact]
+    public async Task ALocationHasItsOwnFiles()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        using var browser = await api.SignInAsync(organization);
+        var client = new OrganizationClient(browser, organization);
+        var west = await client.AddFacilityAsync("WEST");
+        var room = (await client.PostAsync("locations", new { parentId = west, kind = "Area", code = "R", name = "Room" })).Id;
+        await client.AddMemberAsync("site", Role.FacilityAdmin);
+        await client.AddMemberAsync("planner", Role.Planner);
+        var planner = await client.MemberAsync($"planner@{organization.Slug}.test");
+        await organization.GrantAsync(planner, west, Role.Planner);
+        using var siteBrowser = await api.SignInAsync(organization, $"site@{organization.Slug}.test");
+        using var plannerBrowser = await api.SignInAsync(organization, $"planner@{organization.Slug}.test");
+        var site = new OrganizationClient(siteBrowser, organization);
+        var reader = new OrganizationClient(plannerBrowser, organization);
+        var notFound = (HttpStatusCode.NotFound, "not_found");
+        var forbidden = (HttpStatusCode.Forbidden, "auth.forbidden");
+
+        var ofRoom = await client.PostAsync($"locations/{room}/files?name=Rules", ContentOf(Pdf, TestImages.Pdf));
+        var ofSite = await client.PostAsync($"locations/{west}/files?name=Site", ContentOf(Jpeg, TestImages.Photo()));
+        await organization.PassFilesAsync();
+
+        Assert.Equal((HttpStatusCode.Created, HttpStatusCode.Created), (ofRoom.Status, ofSite.Status));
+        foreach (var (place, file) in new[] { (room, ofRoom.Id), (west, ofSite.Id) })
+        {
+            var listed = await reader.ReadAsync($"locations/{place}/files");
+            Assert.Equal(file, Assert.Single(listed.GetProperty("items").EnumerateArray()).GetProperty("id").GetGuid());
+            Assert.Equal(notFound, (await site.GetAsync($"locations/{place}/files")).Refusal);
+            Assert.Equal(
+                notFound, (await site.PostAsync($"locations/{place}/files?name=a", ContentOf(Pdf, TestImages.Pdf))).Refusal);
+            Assert.Equal(
+                forbidden, (await reader.PostAsync($"locations/{place}/files?name=a", ContentOf(Pdf, TestImages.Pdf))).Refusal);
+            Assert.Equal(notFound, (await site.GetAsync($"files/{file}/content")).Refusal);
+            Assert.Equal(notFound, (await site.DeleteAsync($"files/{file}")).Refusal);
+            Assert.Equal(forbidden, (await reader.DeleteAsync($"files/{file}")).Refusal);
+        }
+
+        Assert.Equal(TestImages.Pdf, await ReadBytesAsync(plannerBrowser, organization, $"files/{ofRoom.Id}/content"));
+        using var removed = await browser.DeleteAsync($"/api/v1/orgs/{organization.Id}/files/{ofRoom.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
+        var actions = (await client.ReadAsync($"locations/{room}/history")).GetProperty("items").EnumerateArray()
+            .Select(row => row.GetProperty("action").GetString());
+        Assert.Equal(["location.file_deleted", "location.file_added", "location.created"], actions);
+    }
+
+    [Fact]
     public async Task APhotoLosesThePlaceWhereItWasTaken()
     {
         await using var api = CreateApi();
@@ -95,6 +142,7 @@ public sealed class FileTests(DatabaseFixture database, MailFixture mail, Storag
         Assert.Equal(wrongType, (await SendAsync(client, asset, "a.png", Png, png[..^30])).Refusal);
         Assert.Equal(wrongType, (await SendAsync(client, asset, "a.png", Png, [])).Refusal);
         Assert.Equal(wrongType, (await SendAsync(client, asset, "a.pdf", Pdf, "<html>"u8.ToArray())).Refusal);
+        Assert.Equal(wrongType, (await SendAsync(client, asset, "a.ogg", "audio/ogg", TestImages.Sound)).Refusal);
         Assert.Equal(wrongType, (await SendAsync(client, asset, "a.svg", "image/svg+xml", "<svg/>"u8.ToArray())).Refusal);
         Assert.Equal(
             (HttpStatusCode.BadRequest, "file.dimensions"),

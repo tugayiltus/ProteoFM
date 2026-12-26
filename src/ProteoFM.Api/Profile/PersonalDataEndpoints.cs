@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Platform;
@@ -31,8 +32,8 @@ internal static class PersonalDataEndpoints
         own.MapPost("/close", CloseAsync).WithName("CloseAccount");
         var requests = organization.MapGroup("/personal-data-requests");
         requests.MapGet("", ListAsync).WithName("ListPersonalDataRequests");
-        requests.MapPost("/{id:guid}/approve", ApproveAsync).WithName("ApprovePersonalDataRequest");
-        requests.MapPost("/{id:guid}/reject", RejectAsync).WithName("RejectPersonalDataRequest");
+        requests.MapPost("/{id:guid}/approve", ApproveAsync).WithName("ApprovePersonalDataRequest").AllowAfterTrial();
+        requests.MapPost("/{id:guid}/reject", RejectAsync).WithName("RejectPersonalDataRequest").AllowAfterTrial();
     }
 
     private static string Collection(HttpContext http) =>

@@ -46,10 +46,12 @@ public sealed class SetupTourService(ProteoDbContext context, OrganizationAccess
         await context.Tenants.Where(row => row.Id == active.TenantId).Select(row => row.IsTourOpen)
             .SingleAsync(cancellationToken),
         [
-            new(TourStep.Locations, await context.Locations.AnyAsync(row => row.IsActive, cancellationToken)),
+            new(TourStep.Locations, await context.Locations.AnyAsync(
+                row => row.IsActive && row.SampleSetId == null, cancellationToken)),
             new(TourStep.People, await context.Memberships.CountAsync(row => row.IsActive, cancellationToken) > 1),
             new(TourStep.Import, await context.ImportBatches.AnyAsync(
                 row => row.Status == ImportStatus.Applied, cancellationToken)),
-            new(TourStep.Labels, await context.AssetLabels.AnyAsync(cancellationToken)),
+            new(TourStep.Labels, await context.AssetLabels.AnyAsync(cancellationToken)
+                || await context.LocationLabels.AnyAsync(cancellationToken)),
         ]);
 }

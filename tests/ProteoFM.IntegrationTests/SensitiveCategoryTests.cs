@@ -112,6 +112,29 @@ public sealed class SensitiveCategoryTests(DatabaseFixture database) : CatalogTe
     }
 
     [Fact]
+    public async Task ATemplateGivesTheWorkToNoDepartment()
+    {
+        var work = (await CreateAsync(handler.Client)).Id;
+        var department = (await Admin.PostAsync("departments", new { code = "D", name = "D" })).Id;
+        var template = (await Admin.PostAsync("work-order-templates", new
+        {
+            name = "Terminal",
+            title = Title,
+            description = "Look at the cable.",
+            workTypeId = WorkType,
+            priority = "Medium",
+            departmentId = department,
+        })).Id;
+
+        var compared = await handler.Client.GetAsync($"work-orders/{work}/template-difference?templateId={template}");
+        var applied = await handler.Client.PostAsync(
+            $"work-orders/{work}/template", new { version = 1, templateId = template, templateVersion = 1, isConfirmed = true });
+
+        Assert.Equal(WrongTarget, compared.Refusal);
+        Assert.Equal(WrongTarget, applied.Refusal);
+    }
+
+    [Fact]
     public async Task ACategoryWithoutATeamInTheFacilityTakesNoRequest()
     {
         await Organization.ExecuteAsync("UPDATE org.teams SET is_active = false WHERE id = $1", team);

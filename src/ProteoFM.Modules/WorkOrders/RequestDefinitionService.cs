@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
@@ -262,8 +263,7 @@ public sealed class RequestDefinitionService(
             var draft = ProcedureJson.Read(row.Draft);
             var last = await context.RequestDefinitionVersions.Where(one => one.DefinitionId == id)
                 .MaxAsync(one => (int?)one.Number, token) ?? 0;
-            if (UnsupportedOf(draft).Count > 0 || !ProcedurePublishing.TryPublish(
-                id, last + 1, draft, FileService.RequestContentTypes, out var published, out _))
+            if (UnsupportedOf(draft).Count > 0 || !TryPublish(id, last + 1, draft, out var published, out _))
             {
                 throw Faulty();
             }
@@ -366,9 +366,18 @@ public sealed class RequestDefinitionService(
 
     private static RequestDefinitionDraft DescribeDraft(ProcedureDefinition draft, int version)
     {
-        ProcedurePublishing.TryPublish(Guid.Empty, 1, draft, FileService.RequestContentTypes, out _, out var faults);
+        TryPublish(Guid.Empty, 1, draft, out _, out var faults);
         return new RequestDefinitionDraft(draft, faults, UnsupportedOf(draft), version);
     }
+
+    /// <summary>
+    /// A form has no files of its own, and whoever fills it in may see neither the members nor every asset. So a form that
+    /// refers to a file, a member or an asset is not published.
+    /// </summary>
+    private static bool TryPublish(
+        Guid id, int number, ProcedureDefinition draft, [NotNullWhen(true)] out ProcedureVersion? version,
+        out ImmutableArray<ProcedureFault> faults) =>
+        ProcedurePublishing.TryPublish(id, number, draft, FileKinds.Images, KnownReferences.None, out version, out faults);
 
     private static IReadOnlyList<Guid> UnsupportedOf(ProcedureDefinition draft) =>
     [

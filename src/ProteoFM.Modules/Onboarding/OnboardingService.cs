@@ -43,6 +43,11 @@ public sealed class OnboardingService(
         OnboardingPerson person, string? attemptKey, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(person);
+        if (!FieldChecks.CanBeStored(attemptKey))
+        {
+            throw FieldChecks.NotSupported("attempt");
+        }
+
         return session.ExecuteAsync(OnboardingAccess.WithoutOrganization(person.UserId), async token =>
         {
             var user = await context.Users.AsNoTracking().SingleAsync(row => row.Id == person.UserId, token);

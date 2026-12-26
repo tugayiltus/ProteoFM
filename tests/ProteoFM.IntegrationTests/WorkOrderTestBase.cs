@@ -20,7 +20,7 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
 
     protected TestOrganization Organization { get; private set; } = null!;
 
-    protected OrganizationClient Admin { get; private set; } = null!;
+    protected OrganizationClient Admin { get; set; } = null!;
 
     protected Guid WorkType { get; private set; }
 

@@ -84,7 +84,7 @@ public sealed partial class FileScanSweep(
                 && (row.ScanState == FileScanState.Waiting || row.ScanState == FileScanState.Failed))
             .OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id).Take(BatchSize)
             .Select(row => new DueFile(row.TenantId, row.Id, row.ScanAttempts, row.Size, row.CreatedBy,
-                row.ContentType != FileService.Pdf, row.PreviewSize))
+                FileKinds.Images.Contains(row.ContentType), row.PreviewSize))
             .ToListAsync(cancellationToken);
     }
 

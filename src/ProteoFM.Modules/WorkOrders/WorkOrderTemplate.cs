@@ -21,6 +21,12 @@ public sealed class WorkOrderTemplate : ITenantOwned
 
     public int? EstimateMinutes { get; set; }
 
+    /// <summary>The department whose queue gets the work.</summary>
+    public Guid? DepartmentId { get; set; }
+
+    /// <summary>The procedure that new work follows, in the version that is the newest at that moment.</summary>
+    public Guid? ProcedureId { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     public required DateTimeOffset CreatedAt { get; init; }

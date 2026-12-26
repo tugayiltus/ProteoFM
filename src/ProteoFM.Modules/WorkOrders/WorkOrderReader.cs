@@ -63,6 +63,11 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="Files">The photos of the request. The files of the work have a list of their own.</param>
 /// <param name="Form">What the person entered in the form of the service. Empty without one.</param>
 /// <param name="Sla">Empty for work that began without a policy.</param>
+/// <param name="Template">The template that filled the work.</param>
+/// <param name="Procedure">The version whose questions the work asks. Empty for simple work.</param>
+/// <param name="CanBindProcedure">
+/// True when this person may choose another procedure or template. After the first start nobody may.
+/// </param>
 /// <param name="CanEdit">True when this person may change it in its present state.</param>
 /// <param name="CanCancel">True when this person may cancel it in its present state.</param>
 /// <param name="CanAssign">True when this person may give it to somebody else in its present state.</param>
@@ -82,7 +87,8 @@ public sealed record WorkOrderDetails(
     string? CancelReason, HoldReason? HoldReason, string? HoldNote, string? Solution, NamedReference? ClosureCode,
     DateTimeOffset? SubmittedAt, string? ReviewNote, DateTimeOffset? PostponedUntil, DateTimeOffset? ClosedAt,
     EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, RequestForm? Form, SlaSummary? Sla,
-    IReadOnlyList<EscalationItem> Escalations, bool CanEdit, bool CanCancel, bool CanAssign, bool CanEscalate,
+    IReadOnlyList<EscalationItem> Escalations, NamedReference? Template, BoundProcedure? Procedure, bool CanBindProcedure,
+    bool CanEdit, bool CanCancel, bool CanAssign, bool CanEscalate,
     bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version);
 
 /// <param name="Level">1 to 3 when its time ran out, empty when a person escalated.</param>
@@ -110,7 +116,7 @@ public sealed record WorkOrderHistoryItem(
 /// <summary>Reads work orders. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
 public sealed class WorkOrderReader(
     ProteoDbContext context, OrganizationAccess access, LocationReader locations, PersonDirectory people,
-    AssignmentRules rules, WorkMeasures measures, RequestForms forms, TimeProvider clock)
+    AssignmentRules rules, WorkMeasures measures, RequestForms forms, ProcedureVersions versions, TimeProvider clock)
 {
     public Task<Page<WorkOrderItem>> ListAsync(
         ActiveSession active, WorkOrderFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -121,6 +127,41 @@ public sealed class WorkOrderReader(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var rows = await QueryAsync(grants, active.UserId, filter, token);
+            var found = await rows.OrderByDescending(row => row.Year).ThenByDescending(row => row.Sequence)
+                .Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            return new Page<WorkOrderItem>(await ToItemsAsync(found, token), await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// The work at a location and at everything below it, never that of a neighbor. A person who may see the location
+    /// still sees there only the work that <see cref="Visible"/> gives. The items carry no description.
+    /// </summary>
+    /// <param name="active">The signed-in person.</param>
+    /// <param name="locationId">The location. For a facility it is all work there.</param>
+    /// <param name="isOpen">True for what is still to do, with the requests that wait. False for what has ended.</param>
+    /// <param name="page">The part of the list.</param>
+    /// <param name="cancellationToken">Ends the work early.</param>
+    public Task<Page<WorkOrderItem>> ListAtAsync(
+        ActiveSession active, Guid locationId, bool isOpen, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var scope = AccessRules.ScopeOf(grants, Permission.ViewLocations)
+                ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+            var node = await locations.FindAsync(scope, locationId, token);
+            var rows = Visible(grants, active.UserId).AsNoTracking().Where(row => row.FacilityId == node.FacilityId);
+            if (node.Kind != LocationKind.Facility)
+            {
+                var below = await locations.Below(node, token);
+                rows = rows.Where(row => row.LocationId == node.Id || below.Any(place => place.Id == row.LocationId));
+            }
+
+            rows = rows.Where(row => isOpen
+                != (row.Status == WorkOrderStatus.Closed || row.Status == WorkOrderStatus.Cancelled
+                    || row.Status == WorkOrderStatus.Rejected));
             var found = await rows.OrderByDescending(row => row.Year).ThenByDescending(row => row.Sequence)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<WorkOrderItem>(await ToItemsAsync(found, token), await rows.CountAsync(token));
@@ -277,6 +318,8 @@ public sealed class WorkOrderReader(
                     .Select(profile => profile.DisplayName).FirstOrDefault(),
                 item.CreatedAt))
             .ToListAsync(cancellationToken);
+        var template = await context.WorkOrderTemplates.Where(template => template.Id == row.TemplateId)
+            .Select(template => new NamedReference(template.Id, template.Name)).SingleOrDefaultAsync(cancellationToken);
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
         var claims = WorkOrderRules.Allows(row.Status, WorkOrderAction.Claim)
             && AssignmentRules.IsTechnician(grants, row.FacilityId)
@@ -293,7 +336,9 @@ public sealed class WorkOrderReader(
             row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote,
             row.Solution, closureCode, row.SubmittedAt, row.ReviewNote, row.PostponedUntil, row.ClosedAt, evidence, files,
             await forms.ReadAsync(row.Id, files, cancellationToken),
-            await ReadSlaAsync(row.Id, cancellationToken), escalations,
+            await ReadSlaAsync(row.Id, cancellationToken), escalations, template,
+            await versions.DescribeAsync(row.ProcedureVersionId, cancellationToken),
+            plans && WorkOrderRules.MayBindProcedure(row),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Assign),

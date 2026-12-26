@@ -23,6 +23,7 @@ public enum WorkOrderAction
     AddTime,
     AddFile,
     Escalate,
+    BindProcedure,
 }
 
 /// <summary>The only authority about which action is possible in which state.</summary>
@@ -46,10 +47,26 @@ public static class WorkOrderRules
         WorkOrderAction.Resume => status is WorkOrderStatus.OnHold or WorkOrderStatus.InProgress,
         WorkOrderAction.Close or WorkOrderAction.Return => status is WorkOrderStatus.PendingReview,
         WorkOrderAction.Reopen => status is WorkOrderStatus.Closed,
+        WorkOrderAction.BindProcedure => status is WorkOrderStatus.Open or WorkOrderStatus.Assigned
+            or WorkOrderStatus.Viewed or WorkOrderStatus.Postponed,
         WorkOrderAction.Postpone =>
             status is WorkOrderStatus.Open or WorkOrderStatus.Assigned or WorkOrderStatus.Viewed,
         _ => false,
     };
+
+    /// <summary>
+    /// A procedure is chosen or changed only before the first start. Afterwards there can be answers to its questions.
+    /// </summary>
+    internal static bool MayBindProcedure(WorkOrder work) =>
+        work.RoundStartedAt is null && Allows(work.Status, WorkOrderAction.BindProcedure);
+
+    internal static void RequireNotBegun(this WorkOrder work)
+    {
+        if (!MayBindProcedure(work))
+        {
+            throw WorkOrderRefusals.WrongStatus();
+        }
+    }
 
     /// <summary>The state of work that was just assigned. A queue alone leaves it open.</summary>
     public static WorkOrderStatus StatusFor(Guid? assigneeId) =>
