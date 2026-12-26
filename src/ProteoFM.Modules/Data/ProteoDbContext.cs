@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
@@ -110,6 +111,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<AssignmentPolicy> AssignmentPolicies => Set<AssignmentPolicy>();
 
     public DbSet<AssignmentCheck> AssignmentChecks => Set<AssignmentCheck>();
+
+    public DbSet<ServiceCall> ServiceCalls => Set<ServiceCall>();
+
+    public DbSet<Visit> Visits => Set<Visit>();
+
+    public DbSet<VisitPosition> VisitPositions => Set<VisitPosition>();
 
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
 
@@ -286,6 +293,9 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<ShiftHandover>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssignmentPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssignmentCheck>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ServiceCall>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Visit>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<VisitPosition>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TemplateFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);

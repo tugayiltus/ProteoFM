@@ -47,7 +47,14 @@ public sealed class WorkOrderService(
     private const int LongestEstimate = 7 * 24 * 60;
 
     public Task<WorkOrderDetails> CreateAsync(
-        ActiveSession active, NewWorkOrder work, WriteKey? key, string collection, CancellationToken cancellationToken)
+        ActiveSession active, NewWorkOrder work, WriteKey? key, string collection,
+        CancellationToken cancellationToken) =>
+        CreateAsync(active, work, key, collection, (_, _) => Task.CompletedTask, cancellationToken);
+
+    /// <param name="complete">Adds what belongs to the new work. It is stored together with the work.</param>
+    internal Task<WorkOrderDetails> CreateAsync(
+        ActiveSession active, NewWorkOrder work, WriteKey? key, string collection,
+        Func<WorkOrder, CancellationToken, Task> complete, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(work);
@@ -99,6 +106,7 @@ public sealed class WorkOrderService(
             await slaClock.StartAsync(created, isReopened: false, token);
             events.Audit("work_order.created", WorkOrder.Subject, created.Id, active.UserId, assignment);
             await notifier.NotifyFirstAssigneeAsync(created, active.UserId, token);
+            await complete(created, token);
             idempotency.Complete(key, $"{collection}/{created.Id}");
             await context.SaveChangesAsync(token);
             return await reader.DescribeAsync(created, grants, active.UserId, token);

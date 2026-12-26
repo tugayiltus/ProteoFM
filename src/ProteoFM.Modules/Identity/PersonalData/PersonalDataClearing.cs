@@ -106,6 +106,7 @@ public sealed class PersonalDataClearing(
         await context.Absences.Where(row => row.MembershipId == member.Id).ExecuteDeleteAsync(cancellationToken);
         await context.WorkforceProfiles.Where(row => row.MembershipId == member.Id)
             .ExecuteDeleteAsync(cancellationToken);
+        await ClearFieldServiceAsync(member, phones, neutral, cancellationToken);
         foreach (var own in await context.PersonalDataRequests
             .Where(row => row.UserId == member.UserId && row.Details != null).ToListAsync(cancellationToken))
         {
@@ -117,6 +118,23 @@ public sealed class PersonalDataClearing(
             events,
             await context.UnusedAnswerFilesOf(member.UserId).Select(row => row.Id).ToArrayAsync(cancellationToken),
             cancellationToken);
+    }
+
+    /// <summary>
+    /// Takes the person out of the calls with one of their numbers, and deletes where they were. A shared number goes
+    /// away for everybody, because nothing says which of them called.
+    /// </summary>
+    private async Task ClearFieldServiceAsync(
+        Membership member, List<string> phones, string neutral, CancellationToken cancellationToken)
+    {
+        await context.ServiceCalls.Where(row => phones.Contains(row.CallerPhone!)).ExecuteUpdateAsync(
+            row => row.SetProperty(item => item.CallerName, neutral)
+                .SetProperty(item => item.CallerPhone, (string?)null),
+            cancellationToken);
+        await context.VisitPositions
+            .Where(row => context.Visits.Any(visit => visit.Id == row.VisitId && context.Bookings.Any(
+                booking => booking.Id == visit.BookingId && booking.MembershipId == member.Id)))
+            .ExecuteDeleteAsync(cancellationToken);
     }
 
     /// <summary>

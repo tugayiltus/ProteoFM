@@ -10,6 +10,7 @@ using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Identity.Invitations;
@@ -87,6 +88,8 @@ public static class ModuleServices
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<OnboardingOptions>().BindConfiguration(OnboardingOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<FieldServiceOptions>().BindConfiguration(FieldServiceOptions.Section)
+            .ValidateOnStart();
         services.AddOptions<TrialOptions>().BindConfiguration(TrialOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
@@ -257,6 +260,13 @@ public static class ModuleServices
             .AddScoped<BookingService>()
             .AddScoped<AssignmentPolicyService>()
             .AddScoped<DispatchService>()
+            .AddScoped<ServiceCallService>()
+            .AddScoped<CallList>()
+            .AddScoped<CallExportService>()
+            .AddScoped<VisitReader>()
+            .AddScoped<VisitService>()
+            .AddScoped<FieldDayReader>()
+            .AddScoped<VisitCandidates>()
             .AddScoped<BulkService>()
             .AddScoped<CommentService>()
             .AddScoped<NotificationService>()

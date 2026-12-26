@@ -16,6 +16,10 @@ internal sealed record AssignmentProposal(
 /// <summary>Time that a proposal of the same request already takes.</summary>
 internal sealed record PlannedSlot(Guid MembershipId, TimeSlot Time);
 
+/// <summary>Everybody who may do the work by right, with what the choice needs.</summary>
+internal sealed record CandidateView(
+    DateTimeOffset Now, Dictionary<Guid, PersonTime> Times, IReadOnlyList<Candidate> People);
+
 /// <summary>Finds a person for work by the fixed rules of ADR-0052. It only reads.</summary>
 public sealed class AssignmentAssistant(
     ProteoDbContext context, AssignmentRules assignments, BookingRules rules, PersonTimeReader times,
@@ -31,6 +35,24 @@ public sealed class AssignmentAssistant(
             return new AssignmentProposal(ScheduleRefusals.EstimateMissing);
         }
 
+        var view = await ReadCandidatesAsync(work, minutes, planned, cancellationToken);
+        var choice = CandidateOrder.Choose(view.People);
+        if (choice.Candidate is not { EarliestStart: { } start } person)
+        {
+            return new AssignmentProposal(choice.Refusal);
+        }
+
+        var time = view.Times[person.MembershipId];
+        var chosen = new TimeSlot(start, start.AddMinutes(minutes));
+        var shift = time.Shifts.First(row => row.Time.Contains(chosen));
+        return new AssignmentProposal(
+            null, person.MembershipId, chosen, shift, person.BookedMinutes, time.LoadOf(shift, view.Now),
+            time.With(chosen).LoadOf(shift, view.Now));
+    }
+
+    internal async Task<CandidateView> ReadCandidatesAsync(
+        WorkOrder work, int minutes, IReadOnlyCollection<PlannedSlot> planned, CancellationToken cancellationToken)
+    {
         var people = await CandidatesFor(work).Select(member => member.Id).ToListAsync(cancellationToken);
         var profiles = await context.WorkforceProfiles.AsNoTracking()
             .Where(row => people.Contains(row.MembershipId))
@@ -49,23 +71,12 @@ public sealed class AssignmentAssistant(
             found[slot.MembershipId] = found[slot.MembershipId].With(slot.Time);
         }
 
-        var choice = CandidateOrder.Choose([.. people.Select(id => new Candidate(
+        return new CandidateView(now, found, [.. people.Select(id => new Candidate(
             id,
             BookingRules.DoesWorkType(profiles.GetValueOrDefault(id), work.WorkTypeId),
             BookingRules.HasSkills(profiles.GetValueOrDefault(id), skills),
             ShiftTimes.FirstStart(found[id].Shifts.SelectMany(found[id].FreeIn), minutes, now),
             found[id].Bookings.Sum(row => row.Time.MinutesIn(view))))]);
-        if (choice.Candidate is not { EarliestStart: { } start } person)
-        {
-            return new AssignmentProposal(choice.Refusal);
-        }
-
-        var time = found[person.MembershipId];
-        var chosen = new TimeSlot(start, start.AddMinutes(minutes));
-        var shift = time.Shifts.First(row => row.Time.Contains(chosen));
-        return new AssignmentProposal(
-            null, person.MembershipId, chosen, shift, person.BookedMinutes, time.LoadOf(shift, now),
-            time.With(chosen).LoadOf(shift, now));
     }
 
     /// <summary>Who may do the work by right. Work in a queue goes only to people of that queue.</summary>

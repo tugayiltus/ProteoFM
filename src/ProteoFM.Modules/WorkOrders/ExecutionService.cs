@@ -78,17 +78,7 @@ public sealed class ExecutionService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(hold);
-        var errors = new Dictionary<string, string[]>();
-        if (hold.Reason == HoldReason.Other)
-        {
-            errors.CheckText("note", hold.Note, Lengths.Reason);
-        }
-        else
-        {
-            errors.CheckOptionalText("note", hold.Note, Lengths.Reason);
-        }
-
-        RejectedException.ThrowIfAny(errors);
+        Check(hold);
         return MoveAsync(active, id, hold.Version, WorkOrderAction.Hold, key, location, async (row, token) =>
         {
             row.Status = WorkOrderStatus.OnHold;
@@ -201,6 +191,22 @@ public sealed class ExecutionService(
             await context.SaveChangesAsync(token);
             return await Describe(context.TimeEntries.Where(row => row.Id == entry.Id)).SingleAsync(token);
         }, cancellationToken);
+    }
+
+    /// <summary>Another reason needs words. The technician and the dispatcher follow the same rule.</summary>
+    internal static void Check(WorkOrderHold hold)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (hold.Reason == HoldReason.Other)
+        {
+            errors.CheckText("note", hold.Note, Lengths.Reason);
+        }
+        else
+        {
+            errors.CheckOptionalText("note", hold.Note, Lengths.Reason);
+        }
+
+        RejectedException.ThrowIfAny(errors);
     }
 
     private static string? Trimmed(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();

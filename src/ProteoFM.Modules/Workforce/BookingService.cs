@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
@@ -88,23 +89,43 @@ public sealed class BookingService(
             await idempotency.EnterAsync(key, token);
             await context.LockWorkOrderAsync(request.WorkOrderId, token);
             var work = await FindWorkAsync(active, grants, request.WorkOrderId, token);
-            RequireOpen(work);
-            RequireVersion(work.Version, request.WorkOrderVersion);
+            RequireChange(work, request.WorkOrderVersion);
             await check(work, token);
-            if (await context.Bookings.AnyAsync(row => row.WorkOrderId == work.Id && row.ReleasedAt == null, token))
-            {
-                throw ScheduleRefusals.Refuse(ScheduleRefusals.AlreadyBooked);
-            }
-
-            var slot = rules.SlotOf(work, request.StartsAt, request.Minutes);
-            var shift = await RequireSlotAsync(work, request.MembershipId, slot, null, token);
-            var booking = NewRow(work, request.MembershipId, slot, shift, active.UserId);
-            context.Add(booking);
-            var move = await GiveAsync(work, request.MembershipId, active.UserId, token);
-            await keeper.FollowAsync(work, token);
-            Record("work_order.scheduled", work, booking, move, active.UserId);
+            var booking = await PlaceAsync(work, request, active.UserId, token);
             return await SaveAsync(booking, work, key, collection, token);
         }, cancellationToken);
+    }
+
+    /// <summary>Refuses work that is not to be done any more, and work that the planner has not seen as it is now.</summary>
+    internal static void RequireChange(WorkOrder work, int seenVersion)
+    {
+        RequireOpen(work);
+        RequireVersion(work.Version, seenVersion);
+    }
+
+    internal TimeSlot SlotOf(WorkOrder work, NewBooking request) =>
+        rules.SlotOf(work, request.StartsAt, request.Minutes);
+
+    /// <summary>
+    /// Adds the booking and gives the work to its person. The caller has locked and checked the work, and saves.
+    /// </summary>
+    internal async Task<Booking> PlaceAsync(
+        WorkOrder work, NewBooking request, Guid actorUserId, CancellationToken cancellationToken)
+    {
+        if (await context.Bookings.AnyAsync(
+            row => row.WorkOrderId == work.Id && row.ReleasedAt == null, cancellationToken))
+        {
+            throw ScheduleRefusals.Refuse(ScheduleRefusals.AlreadyBooked);
+        }
+
+        var slot = SlotOf(work, request);
+        var shift = await RequireSlotAsync(work, request.MembershipId, slot, null, cancellationToken);
+        var booking = NewRow(work, request.MembershipId, slot, shift, actorUserId);
+        context.Add(booking);
+        var move = await GiveAsync(work, request.MembershipId, actorUserId, cancellationToken);
+        await keeper.FollowAsync(work, cancellationToken);
+        Record("work_order.scheduled", work, booking, move, actorUserId);
+        return booking;
     }
 
     /// <summary>Gives the work another time, another person or both. Of two moves at the same moment the first stays.</summary>
@@ -116,6 +137,7 @@ public sealed class BookingService(
         return ChangeAsync(active, id, change.Version, key, collection, async (booking, work, token) =>
         {
             RequireOpen(work);
+            await RequireNobodyThereAsync(booking, token);
             var slot = rules.SlotOf(work, change.StartsAt, change.Minutes ?? LengthOf(booking));
             var shift = await RequireSlotAsync(work, change.MembershipId, slot, booking.Id, token);
             booking.MembershipId = change.MembershipId;
@@ -157,6 +179,7 @@ public sealed class BookingService(
             await context.SaveOrRejectAsync("version.conflict", token);
             var next = NewRow(work, change.MembershipId, slot, shift, active.UserId);
             context.Add(next);
+            await TakeVisitAlongAsync(booking, next, token);
             context.Add(new ShiftHandover
             {
                 Id = Guid.CreateVersion7(),
@@ -190,11 +213,12 @@ public sealed class BookingService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(change);
-        return ChangeAsync(active, id, change.Version, key, collection, (booking, work, _) =>
+        return ChangeAsync(active, id, change.Version, key, collection, async (booking, work, token) =>
         {
+            await RequireNobodyThereAsync(booking, token);
             keeper.Release(booking);
             Record("work_order.unscheduled", work, booking, new AssignmentRecord(null, null), active.UserId);
-            return Task.FromResult(booking);
+            return booking;
         }, cancellationToken);
     }
 
@@ -308,7 +332,7 @@ public sealed class BookingService(
         ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
 
     /// <summary>The work, when the person sees it and plans the work of its site.</summary>
-    private async Task<WorkOrder> FindWorkAsync(
+    internal async Task<WorkOrder> FindWorkAsync(
         ActiveSession active, IReadOnlyCollection<Grant> grants, Guid id, CancellationToken cancellationToken)
     {
         var work = await reader.FindAsync(grants, active.UserId, id, cancellationToken);
@@ -340,6 +364,28 @@ public sealed class BookingService(
 
             return await SaveAsync(await change(booking, work, token), work, key, collection, token);
         }, cancellationToken);
+    }
+
+    /// <summary>Once somebody has arrived, the time and the person of the visit are a record.</summary>
+    private async Task RequireNobodyThereAsync(Booking booking, CancellationToken cancellationToken)
+    {
+        if (await context.Visits.AnyAsync(
+            row => row.BookingId == booking.Id && row.ArrivedAt != null, cancellationToken))
+        {
+            throw VisitRefusals.Refuse(VisitRefusals.HasArrived);
+        }
+    }
+
+    /// <summary>A visit that nobody has begun goes to the next shift. A begun one stays with its person.</summary>
+    private async Task TakeVisitAlongAsync(Booking from, Booking to, CancellationToken cancellationToken)
+    {
+        var visit = await context.Visits.SingleOrDefaultAsync(
+            row => row.BookingId == from.Id && row.ArrivedAt == null, cancellationToken);
+        if (visit is not null)
+        {
+            visit.BookingId = to.Id;
+            visit.Version++;
+        }
     }
 
     private async Task<BookingItem> SaveAsync(

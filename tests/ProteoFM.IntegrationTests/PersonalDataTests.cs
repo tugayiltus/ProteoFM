@@ -413,6 +413,53 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
     }
 
     [Fact]
+    public async Task ClearingTakesThePersonOutOfCallsAndForgetsWhereTheyWere()
+    {
+        const string Phone = "+12025550143";
+        const string Other = "+12025550144";
+        await left.ExecuteAsync(
+            "UPDATE identity.users SET phone_number = $1, phone_number_confirmed = true WHERE email = $2", Phone, email);
+        var member = await leftAdmin.MemberAsync(email);
+        var first = await CreateWorkAsync(member);
+        var second = await CreateWorkAsync(member);
+        await left.ExecuteAsync(
+            "INSERT INTO org.service_calls (id, tenant_id, work_order_id, channel, caller_name, caller_phone, created_by, "
+            + "created_at) SELECT gen_random_uuid(), tenant_id, id, 'Phone', 'Robin Reed', "
+            + "CASE WHEN id = $2 THEN $3 ELSE $4 END, created_by, now() FROM org.work_orders WHERE tenant_id = $1",
+            left.Id, first, Phone, Other);
+        await left.ExecuteAsync(
+            "WITH shift AS (INSERT INTO org.shifts (id, tenant_id, facility_id, name, start_minute, end_minute, weekdays, "
+            + "is_active, created_at, version) VALUES (gen_random_uuid(), $1, $2, 'Day', 480, 960, ARRAY[1], true, now(), 1) "
+            + "RETURNING tenant_id, id), "
+            + "booking AS (INSERT INTO org.bookings (id, tenant_id, work_order_id, membership_id, shift_id, shift_on, "
+            + "starts_at, ends_at, is_automatic, created_by, created_at, version) SELECT gen_random_uuid(), "
+            + "shift.tenant_id, $3, $4, shift.id, current_date, now(), now() + interval '1 hour', false, "
+            + "gen_random_uuid(), now(), 1 FROM shift RETURNING tenant_id, id), "
+            + "visit AS (INSERT INTO org.visits (id, tenant_id, booking_id, arrived_at, created_by, created_at, version) "
+            + "SELECT gen_random_uuid(), tenant_id, id, now(), gen_random_uuid(), now(), 1 FROM booking "
+            + "RETURNING tenant_id, id) "
+            + "INSERT INTO org.visit_positions (tenant_id, visit_id, step, latitude, longitude, measured_at) "
+            + "SELECT tenant_id, id, 'Arrive', 52.5, 13.4, now() FROM visit",
+            left.Id, left.FacilityId, first, member);
+        var person = await OpenAsync(left, email);
+        var request = await AskAsync(person);
+        await SendAsync(person, Leave, Proof);
+
+        var approved = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        Assert.Equal(0L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.visit_positions WHERE tenant_id = $1", left.Id));
+        Assert.Equal(1L, await left.ExecuteAsync("SELECT count(*) FROM org.visits WHERE tenant_id = $1", left.Id));
+        Assert.Equal(1L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.service_calls WHERE work_order_id = $1 AND caller_phone IS NULL "
+            + "AND caller_name <> 'Robin Reed'", first));
+        Assert.Equal(1L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.service_calls WHERE work_order_id = $1 AND caller_phone = $2 "
+            + "AND caller_name = 'Robin Reed'", second, Other));
+    }
+
+    [Fact]
     public async Task AFileOfPeopleThatWaitsForItsConfirmationForgetsThePerson()
     {
         const string Kept =
