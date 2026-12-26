@@ -17116,7 +17116,8 @@
           "timeZone",
           "months",
           "skippedDays",
-          "warningDays"
+          "warningDays",
+          "procedureId"
         ],
         "type": "object",
         "properties": {

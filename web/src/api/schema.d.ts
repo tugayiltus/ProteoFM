@@ -4903,7 +4903,7 @@ export interface components {
             /** Format: int32 */
             warningDays: number;
             /** Format: uuid */
-            procedureId?: null | string;
+            procedureId: null | string;
         };
         MemberIdentity: {
             /** Format: uuid */
