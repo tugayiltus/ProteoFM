@@ -45,7 +45,7 @@ namespace ProteoFM.Migrator.Migrations
                     table.UniqueConstraint("ak_inspections_tenant_id_id", x => new { x.tenant_id, x.id });
                     table.CheckConstraint("ck_inspections_cancelled", "(status = 'Cancelled') = (cancelled_at IS NOT NULL) AND (status = 'Cancelled') = (cancel_reason IS NOT NULL)");
                     table.CheckConstraint("ck_inspections_handed_in", "(status = 'HandedIn') = (handed_in_at IS NOT NULL) AND (status = 'HandedIn') = (handed_in_by IS NOT NULL) AND (status = 'HandedIn') = (is_nonconforming IS NOT NULL) AND (status = 'HandedIn' OR score IS NULL) AND (status <> 'HandedIn' OR (started_at IS NOT NULL AND handed_in_at >= started_at))");
-                    table.CheckConstraint("ck_inspections_owner", "CASE WHEN work_order_id IS NULL THEN assignee_id IS NOT NULL ELSE assignee_id IS NULL AND location_id IS NULL AND asset_id IS NULL AND due_at IS NULL AND started_at IS NOT NULL END");
+                    table.CheckConstraint("ck_inspections_owner", "CASE WHEN work_order_id IS NULL THEN assignee_id IS NOT NULL ELSE assignee_id IS NULL AND due_at IS NULL AND started_at IS NOT NULL AND (status = 'HandedIn' OR (location_id IS NULL AND asset_id IS NULL)) END");
                     table.ForeignKey(
                         name: "fk_inspections_assets_tenant_id_asset_id",
                         columns: x => new { x.tenant_id, x.asset_id },
@@ -257,6 +257,8 @@ namespace ProteoFM.Migrator.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql(RowLevelSecurity.InspectionsDown);
+
             migrationBuilder.DropTable(
                 name: "inspection_answers",
                 schema: "org");
@@ -268,8 +270,6 @@ namespace ProteoFM.Migrator.Migrations
             migrationBuilder.DropTable(
                 name: "inspections",
                 schema: "org");
-
-            migrationBuilder.Sql(RowLevelSecurity.InspectionsDown);
         }
     }
 }
