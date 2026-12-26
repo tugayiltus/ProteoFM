@@ -17662,6 +17662,7 @@
           "NoContentTypes",
           "WrongContentTypes",
           "ContentTypeNotStored",
+          "PictureNotStored",
           "WrongFileSize",
           "RequiredInstruction",
           "ConditionTooDeep",
@@ -18882,6 +18883,18 @@
           },
           "title": {
             "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "number": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "fields": {
             "type": "array",
