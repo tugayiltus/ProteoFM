@@ -194,6 +194,21 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | The limits of text messages hold and tell nothing about others | `PhoneTests.ANumberAndAPersonGetFiveMessagesADay`, `PhoneTests.ALinkGivesAHundredMessagesADay`, `PhoneTests.AnOrganizationCausesTwoHundredMessagesADay`, `PhoneTests.ANewProofGivesNoNewMessages`, `PhoneTests.AGuestDoesNotLearnAboutALimitOfOthers`, `PhoneTests.AMemberDoesNotLearnThatANumberIsFull` | Written |
 | The tries to name an address are limited and tell nothing | `PhoneTests.AnAddressThatGetsNoMailCountsAsATry`, `PhoneTests.TheAnswerDoesNotTellWhetherAnAddressIsInvited` | Written |
 
+## D1, work by location
+
+The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| D1-T: the code of one area does not show the work of its neighbor in the same building | `LocationLabelTests.TheCodeOfAnAreaDoesNotShowTheWorkOfItsNeighbor`, `locations.test.tsx` | Written |
+| D1-T: a leak is reported without an asset, and the history of the same location shows it | `LocationLabelTests.ALeakIsReportedWithoutAnAssetAndStandsInTheHistoryOfTheLocation`, `requests.test.tsx`, `labels.spec.ts` | Written |
+| D1-T: after a label was revoked, its old address is refused | `LocationLabelTests.ARevokedLabelIsRefusedLikeAnUnknownOne`, `labels.test.tsx` | Written |
+| D1-T: a person who is not signed in does not even get the name of the site | `LocationLabelTests.ACodeGivesNoRightAndTellsNothing`, `labels.spec.ts` | Written |
+| An inactive location still opens with its code and takes nothing new | `LocationLabelTests.AnInactiveLocationStillOpensButTakesNothingNew`, `labels.test.tsx`, `locations.test.tsx`, `requests.test.tsx`, `workOrders.test.tsx` | Written |
+| The codes of assets still lead to them | `LocationLabelTests.TheCodesOfAssetsStillLeadToThem`, `labels.test.tsx`, `labels.spec.ts` | Written |
+| One label is valid at a time, and it is created, printed, replaced and revoked on its page | `LocationLabelTests.LabelsAtTheSameTimeLeaveOneValid`, `LocationLabelTests.ThePrintedLabelHoldsTheAddressAndTheCodeOfTheLocation`, `labels.test.tsx`, `labels.spec.ts` | Written |
+| The page of a location shows only what the person may see | `LocationLabelTests.ATechnicianSeesAtALocationOnlyTheOwnWorkAndNoDescription`, `LocationLabelTests.ALocationListsItsAssetsAndThoseBelow`, `locations.test.tsx`, `screens.spec.ts` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -206,7 +221,7 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | G3 (F1) | Phone verification and invitations | G3-T | Written |
 | M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Planned |
 | M2 (F2) | Procedures and form studio | M2-T, M2-E, A05-T, A15-T, E06-T, U25, U29 | Planned |
-| D1 (F2) | Work by location and QR code without an asset | D1-T | Planned |
+| D1 (F2) | Work by location and QR code without an asset | D1-T | Written |
 | WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Planned |
 | WB2 (F2) | Request approval and conditional routing | WB2-T | Planned |
 | G4 (F2) | Guest requests without an account | G4-T | Planned |
