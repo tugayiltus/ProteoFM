@@ -116,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ChangeLanguage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile/identities/{providerId}": {
         parameters: {
             query?: never;
@@ -3407,11 +3423,13 @@ export interface components {
         JoinAccount: {
             code: string;
             email: string;
+            language?: null | string;
         };
         JoinApplication: {
             code: string;
             displayName: null | string;
             password: null | string;
+            language?: null | string;
         };
         JoinCode: {
             code: string;
@@ -3473,6 +3491,9 @@ export interface components {
         LabelTarget: {
             /** Format: uuid */
             assetId: string;
+        };
+        LanguageChange: {
+            locale: null | string;
         };
         /** @enum {unknown} */
         LdapSecurity: "Ldaps" | "StartTls";
@@ -4835,6 +4856,30 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ProfileChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    ChangeLanguage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LanguageChange"];
             };
         };
         responses: {
@@ -9474,7 +9519,9 @@ export interface operations {
     };
     DownloadWorkOrderPdf: {
         parameters: {
-            query?: never;
+            query?: {
+                language?: string;
+            };
             header?: never;
             path: {
                 orgId: string;

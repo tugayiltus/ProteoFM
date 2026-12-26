@@ -182,6 +182,36 @@
         }
       }
     },
+    "/api/v1/profile/language": {
+      "put": {
+        "tags": [
+          "ProfileEndpoints"
+        ],
+        "operationId": "ChangeLanguage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LanguageChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profile/identities/{providerId}": {
       "post": {
         "tags": [
@@ -8729,6 +8759,13 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9600,8 +9637,7 @@
             "name": "language",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": "en"
+              "type": "string"
             }
           }
         ],
@@ -12070,6 +12106,12 @@
           },
           "email": {
             "type": "string"
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -12091,6 +12133,12 @@
             ]
           },
           "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
             "type": [
               "null",
               "string"
@@ -12289,6 +12337,20 @@
           "assetId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "LanguageChange": {
+        "required": [
+          "locale"
+        ],
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
