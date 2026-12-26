@@ -77,6 +77,8 @@ or what the latest finding of the place names that is not closed. When the follo
 are closed, a report begins a new matter: it stores nothing, and its work takes no category. While a
 matter has no work yet, nothing is stored either. Its first work, made by a report or by a planner, then becomes the origin of
 all its open findings that have none, in the same transaction and while the program is held. Closed findings stay as they are.
+When a planner orders work for a finding that still has no origin, for example because it was opened again, the origin of the
+matter is looked up in the same way and stored first.
 Findings from before this column are not filled in, because no installation holds this table yet.
 
 The round shows the follow-up only to people who may open it. Others see neither its number nor its address.
@@ -101,7 +103,7 @@ were cleaned again. A round that repeats places adds nothing to what was planned
 | A repeated nonconformity makes one follow-up, also at the same moment | `CleaningFollowUpTests.ANonconformityThatIsReportedAgainMakesOneFollowUp`, `CleaningFollowUpTests.TwoReportsAtTheSameMomentMakeOneFollowUp`, `CleaningIsolationTests.APlaceHasOneOpenFollowUp` |
 | After the work ended a new report makes new work | `CleaningFollowUpTests.AfterTheWorkEndedANewReportMakesNewWork` |
 | Sensitive work stays the only follow-up and is hidden from others | `CleaningFollowUpTests.ASensitiveFollowUpStaysTheOnlyOneAndIsHidden` |
-| New work about a hidden matter is hidden too, and a new matter is not | `CleaningFollowUpTests.WorkAfterAClosedFollowUpStaysHidden`, `CleaningFollowUpTests.WorkThatAPlannerMakesAfterAHiddenFollowUpStaysHidden`, `CleaningFollowUpTests.WorkThatAPlannerMakesStaysHiddenAfterTheEarlierFindingsClosed`, `CleaningFollowUpTests.WorkForAnOldFindingTakesTheCategoryOfItsOwnMatter`, `CleaningFollowUpTests.WorkForAFindingFromBeforeTheFirstWorkStaysHidden`, `CleaningFollowUpTests.TheFirstWorkByHandCountsForTheOtherOpenFindings`, `CleaningFollowUpTests.ANewMatterTakesNoCategoryFromAFinishedOne` |
+| New work about a hidden matter is hidden too, and a new matter is not | `CleaningFollowUpTests.WorkAfterAClosedFollowUpStaysHidden`, `CleaningFollowUpTests.WorkThatAPlannerMakesAfterAHiddenFollowUpStaysHidden`, `CleaningFollowUpTests.WorkThatAPlannerMakesStaysHiddenAfterTheEarlierFindingsClosed`, `CleaningFollowUpTests.WorkForAnOldFindingTakesTheCategoryOfItsOwnMatter`, `CleaningFollowUpTests.WorkForAFindingFromBeforeTheFirstWorkStaysHidden`, `CleaningFollowUpTests.TheFirstWorkByHandCountsForTheOtherOpenFindings`, `CleaningFollowUpTests.WorkForAFindingThatIsOpenedAgainStaysHidden`, `CleaningFollowUpTests.ANewMatterTakesNoCategoryFromAFinishedOne` |
 | A later finding is closed by hand | `CleaningFollowUpTests.ALaterFindingIsClosedByHandWhileTheWorkGoesOn`, `findings.test.tsx` |
 | A round that nobody began is made up for once, also with two workers | `CleaningNoticeTests.ARoundThatNobodyBeganGetsOneMakeUpRoundAlsoWithTwoWorkers`, `CleaningNoticeTests.AMissedMakeUpRoundMakesNoFurtherOne` |
 | Other late rounds get no make-up round | `CleaningNoticeTests.ALateRoundThatSomebodyBeganGetsNoMakeUpRound`, `CleaningNoticeTests.ARoundThatAStandstillMadeTooLateGetsNoMakeUpRound`, `CleaningNoticeTests.ARoundThatIsMadeUpForCannotBeginAnyMore` |

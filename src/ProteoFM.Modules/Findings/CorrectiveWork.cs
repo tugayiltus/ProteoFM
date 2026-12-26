@@ -65,6 +65,13 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
 
         var type = await FindTypeAsync(cancellationToken) ?? throw FindingRefusals.NoWorkType();
         var place = await FindPlaceAsync(finding, cancellationToken) ?? throw FindingRefusals.WrongTarget("facilityId");
+        if (finding.OriginWorkOrderId is null && finding.LocationId is { } locationId
+            && await context.CleaningProgramOfAsync(finding.InspectionId, cancellationToken) is { } programId)
+        {
+            // The finding can have been closed while the first work of its matter was made, and be open again now.
+            finding.OriginWorkOrderId = await context.FindOriginAsync(programId, locationId, cancellationToken);
+        }
+
         await MakeAsync(finding, type, place, userId, userId, cancellationToken);
     }
 

@@ -228,6 +228,27 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
         await AssertHiddenAsync(await OrderAsync(second), category);
     }
 
+    /// <summary>The finding was closed while the first work was made, so it has no origin when it is opened again.</summary>
+    [Fact]
+    public async Task WorkForAFindingThatIsOpenedAgainStaysHidden()
+    {
+        var program = (await AddCleaningAsync(places: Places[0])).Id;
+        await UseWorkTypesAsync(false);
+        var again = await FindingOfAsync(await CleanAsync(await StartCleaningAsync(program), 0, isClean: false));
+        var first = await FindingOfAsync(await CleanAsync(await StartCleaningAsync(program), 0, isClean: false));
+        await CloseByHandAsync(again);
+        await UseWorkTypesAsync(true);
+        var work = await OrderAsync(first);
+        var category = await HideAsync(work);
+        await EndAsync(work);
+        await StepAsync(Planner, again, "reopen", version => new { version, reason = "It is dirty again." });
+        Assert.Equal(DBNull.Value, await OriginOfAsync(again));
+
+        await AssertHiddenAsync(await OrderAsync(again), category);
+
+        Assert.Equal(work, await OriginOfAsync(again));
+    }
+
     [Fact]
     public async Task WorkForAnOldFindingTakesTheCategoryOfItsOwnMatter()
     {
