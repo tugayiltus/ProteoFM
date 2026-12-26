@@ -760,7 +760,7 @@
     "sla_policy_draft_exists": "Für diesen Bereich gibt es schon einen Entwurf.",
     "sla_policy_published": "Diese Version ist veröffentlicht und bleibt, wie sie ist. Beginnen Sie eine neue Version.",
     "request_category_name_taken": "Dieser Name wird bereits verwendet.",
-    "request_category_has_maintenance_plan": "Ein Wartungsplan nutzt diese Kategorie. Geben Sie dem Plan zuerst eine andere Kategorie.",
+    "request_category_has_maintenance_plan": "Ein Wartungsplan nutzt diese Kategorie oder hat sie genutzt. Nehmen Sie für vertrauliche Anfragen eine andere Kategorie.",
     "request_category_stays_sensitive": "Eine vertrauliche Kategorie bleibt vertraulich.",
     "request_category_wrong_parent": "Die Kategorie kann dort nicht eingeordnet werden. Wählen Sie eine andere übergeordnete Kategorie.",
     "request_definition_archived": "Dieser Service ist archiviert. Aktivieren Sie ihn zuerst.",

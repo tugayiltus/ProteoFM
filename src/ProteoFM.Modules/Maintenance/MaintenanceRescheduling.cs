@@ -48,7 +48,7 @@ public sealed class MaintenanceRescheduling(
             var (row, periods) = await FindAsync(plan, revision, periodOn, token);
             var work = await FindWorkAsync(scope, active.UserId, row, token);
             MaintenanceConflicts.Refuse(
-                await conflicts.FindAsync(plan, revision, periods, periodOn, target, work, token));
+                await conflicts.FindAsync(plan, revision, periods, periodOn, target, work, active.UserId, token));
             var from = work?.DueAt ?? row.DueAt;
             if (work is not null)
             {

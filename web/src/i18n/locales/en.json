@@ -760,7 +760,7 @@
     "sla_policy_draft_exists": "There is already a draft for this scope.",
     "sla_policy_published": "This version is published and stays as it is. Begin a new version.",
     "request_category_name_taken": "This name is already in use.",
-    "request_category_has_maintenance_plan": "A maintenance plan uses this category. Give the plan another category first.",
+    "request_category_has_maintenance_plan": "A maintenance plan uses this category or used it before. Take another category for sensitive requests.",
     "request_category_stays_sensitive": "A sensitive category stays sensitive.",
     "request_category_wrong_parent": "The category cannot be placed there. Choose another parent category.",
     "request_definition_archived": "This service is archived. Activate it first.",

@@ -69,7 +69,7 @@ public sealed class CategoryTreeService(
                 throw new RejectedException(RejectionKind.Conflict, "request_category.stays_sensitive");
             }
 
-            // Everybody with the maintenance rights reads a plan, so the plan has to leave the category first.
+            // Everybody with the maintenance rights reads a plan, also its older revisions.
             if (change.IsSensitive && !category.IsSensitive && await context.IsPlannedAsync(id, token))
             {
                 throw new RejectedException(RejectionKind.Conflict, "request_category.has_maintenance_plan");

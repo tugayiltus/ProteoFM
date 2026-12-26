@@ -112,7 +112,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `calendar.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
 | `closure_code.name_taken` | 409 | This name is already in use. | A name is unique among the closure codes, also the inactive ones. |
 | `request_category.name_taken` | 409 | This name is already in use. | A name is unique among the categories, also the inactive ones. |
-| `request_category.has_maintenance_plan` | 409 | The category cannot become sensitive while a maintenance plan uses it. | Everybody with the maintenance rights reads a plan. Give its draft, and what is published, another category first. A suspended plan counts too. |
+| `request_category.has_maintenance_plan` | 409 | The category cannot become sensitive, because a maintenance plan names it. | Everybody with the maintenance rights reads a plan, also its older revisions, so each of them counts. Take another category for sensitive requests. |
 | `request_category.stays_sensitive` | 409 | A sensitive category stays sensitive. | Its requests were written for a small group, so nobody can open them to others later. |
 | `request_category.wrong_parent` | 409 | The category cannot be placed there. Choose another parent category. | The parent is the category itself or below it, or the tree would be deeper than five levels. |
 | `request_definition.archived` | 409 | This service is archived. Activate it first. | An archived service is not changed and not published. |

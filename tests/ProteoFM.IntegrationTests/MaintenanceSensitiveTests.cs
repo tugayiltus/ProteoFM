@@ -29,7 +29,7 @@ public sealed class MaintenanceSensitiveTests(DatabaseFixture database) : Mainte
     }
 
     [Fact]
-    public async Task ACategoryOfADraftOrOfAPublishedPlanStaysOpen()
+    public async Task ACategoryOfAnyRevisionOfAPlanStaysOpen()
     {
         var team = await CreateTeamAsync(Member);
         var drafted = await AddCategoryAsync("Drafted");
@@ -42,7 +42,11 @@ public sealed class MaintenanceSensitiveTests(DatabaseFixture database) : Mainte
         await StepAsync(plan, "publish");
         await StepAsync(plan, "suspend", "The pump is lent out.");
         Assert.Equal(HasPlan, (await MakeSensitiveAsync(drafted, team)).Refusal);
-        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(Category, team)).Status);
+
+        // The first revision is still in the history of the plan.
+        Assert.Equal(HasPlan, (await MakeSensitiveAsync(Category, team)).Refusal);
+        Assert.Equal(
+            HttpStatusCode.OK, (await MakeSensitiveAsync(await AddCategoryAsync("Never planned"), team)).Status);
     }
 
     [Fact]
@@ -122,6 +126,55 @@ public sealed class MaintenanceSensitiveTests(DatabaseFixture database) : Mainte
         Assert.NotEqual(
             JsonValueKind.Null,
             (await other.ReadAsync($"assets/{Pump}/maintenance")).GetProperty("lastDoneAt").ValueKind);
+    }
+
+    [Fact]
+    public async Task AMoveOfSensitiveWorkIsNotShownToOthers()
+    {
+        var category = await AddCategoryAsync("Private");
+        var handler = await SignInAsync("handler", Role.Planner);
+        Assert.Equal(
+            HttpStatusCode.OK,
+            (await MakeSensitiveAsync(category, await CreateTeamAsync(Member, handler.Member))).Status);
+        var plan = await PlanAsync(Daily());
+        var day = Today.AddDays(1);
+        await GoToAsync(At(day));
+        await SweepAsync();
+        Assert.Equal(HttpStatusCode.OK, (await MoveAsync(plan, day, day, Noon)).Status);
+        var work = Assert.Single(await WorkOfAsync(plan));
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = $2 WHERE id = $1", work, category);
+        var address = $"maintenance-plans/{plan}/occurrences/{Text(day)}";
+
+        var hidden = await Planner.ReadAsync(address);
+        Assert.Empty(hidden.GetProperty("moves").EnumerateArray());
+        Assert.Equal(At(day), hidden.GetProperty("occurrence").GetProperty("dueAt").GetDateTimeOffset());
+        Assert.Equal(
+            At(day), Assert.Single(await OccurrencesAsync(day, day)).GetProperty("dueAt").GetDateTimeOffset());
+
+        var other = new OrganizationClient(await Api.SignInAsync(Organization, handler.Email), Organization);
+        var seen = await other.ReadAsync(address);
+        Assert.Single(seen.GetProperty("moves").EnumerateArray());
+        Assert.Equal(At(day, Noon), seen.GetProperty("occurrence").GetProperty("dueAt").GetDateTimeOffset());
+    }
+
+    [Fact]
+    public async Task SensitiveWorkKeepsItsTimeWithoutTheNameOfItsPlan()
+    {
+        var category = await AddCategoryAsync("Private");
+        Assert.Equal(
+            HttpStatusCode.OK, (await MakeSensitiveAsync(category, await CreateTeamAsync(Member))).Status);
+        var plan = await PlanAsync(Daily() with { StartsOn = Text(Today.AddDays(2)), WarningDays = 1 });
+        await GoToAsync(At(Today.AddDays(1), Noon));
+        await SweepAsync();
+        var work = Assert.Single(await WorkOfAsync(plan));
+        await StepAsync(plan, "suspend", "The pump is lent out.");
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = $2 WHERE id = $1", work, category);
+        var second = await DraftAsync(Daily());
+
+        var found = Assert.Single((await Planner.ReadAsync($"maintenance-plans/{second}/conflicts")).EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, found.GetProperty("planId").ValueKind);
+        Assert.Equal(JsonValueKind.Null, found.GetProperty("title").ValueKind);
+        Assert.Equal(Conflict, (await StepAsync(second, "publish")).Refusal);
     }
 
     [Fact]
