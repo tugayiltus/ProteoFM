@@ -79,6 +79,11 @@
     "inspection_history_weeks_range": "Ein Verlauf umfasst höchstens 53 Wochen. Wählen Sie einen kürzeren Zeitraum.",
     "inspection_program_checkpoints_range": "Ein Rundgang braucht 1 bis 100 Kontrollpunkte.",
     "inspection_program_window_range": "Das Zeitfenster braucht mindestens eine Minute und darf nicht länger als ein Zeitraum sein.",
+    "cleaning_items_range": "Geben Sie höchstens 50 Zeilen ein, keine davon leer und jede höchstens 200 Zeichen lang.",
+    "cleaning_no_photos": "Wählen Sie eine Anleitung, die ein Foto vor der Arbeit und eines danach verlangt.",
+    "cleaning_outside_zone": "Wählen Sie einen Ort innerhalb der Zone.",
+    "cleaning_place_only": "Wählen Sie einen Ort ohne Anlage.",
+    "cleaning_place_twice": "Dieser Ort ist schon im Rundgang.",
     "maintenance_range": "Wählen Sie höchstens 366 Tage und keinen Tag, der mehr als fünf Jahre in der Zukunft liegt.",
     "calendar_no_hours": "Geben Sie für mindestens einen Tag Zeiten ein.",
     "calendar_wrong_hours": "Schreiben Sie Zeiträume wie 08:00-12:00, 13:00-17:00 ohne Überschneidungen.",
@@ -887,6 +892,13 @@
     "member_handover_not_possible": "Wählen Sie ein anderes Mitglied, dessen Zugang offen ist.",
     "member_already_administrator": "Diese Person ist bereits Administrator.",
     "member_handover_needs_password": "Diese Person hat kein eigenes Passwort. Ein Notfall-Administrator braucht eines, falls der Anmeldeanbieter ausfällt.",
+    "cleaning_no_photos": "Die Anleitung muss ein Foto vor der Arbeit und eines danach verlangen.",
+    "cleaning_not_confirmed": "Scannen Sie zuerst das Etikett dieses Orts.",
+    "cleaning_not_to_check": "Dieser Rundgang kann jetzt nicht geprüft werden. Laden Sie ihn neu.",
+    "cleaning_only_left_out": "Ein Ort eines Reinigungsrundgangs kann nur gereinigt oder ausgelassen werden.",
+    "cleaning_own_work": "Eine andere Person muss diesen Rundgang prüfen, weil Sie dabei gereinigt haben.",
+    "cleaning_work_exists": "Für diesen Ort gibt es bereits offene Arbeit.",
+    "cleaning_wrong_place": "Das ist nicht das Etikett dieses Orts. Gehen Sie zum Ort und scannen Sie sein Etikett.",
     "finding_critical_question": "Das Verfahren stuft diese Frage als kritisch ein, daher bleibt der Schweregrad kritisch.",
     "finding_no_work_type": "Es ist keine Auftragsart aktiv. Aktivieren Sie zuerst eine.",
     "finding_not_independent": "Das muss eine andere Person prüfen, weil Sie an der Korrektur beteiligt waren.",
@@ -1673,7 +1685,9 @@
       "FindingDue": "Eine Korrektur ist bald fällig",
       "FindingOverdue": "Eine Korrektur ist überfällig",
       "FindingEscalated": "Eine Korrektur braucht Aufmerksamkeit",
-      "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig"
+      "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig",
+      "CleaningRoundLate": "Ein Reinigungsrundgang ist verspätet",
+      "CleaningPlaceLeftOut": "Ein Reinigungsrundgang endete, ohne dass alle Orte gereinigt wurden"
     }
   },
   "preferences": {

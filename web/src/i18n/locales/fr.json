@@ -79,6 +79,11 @@
     "inspection_history_weeks_range": "Un historique couvre au plus 53 semaines. Choisissez une durée plus courte.",
     "inspection_program_checkpoints_range": "Une ronde demande de 1 à 100 points de contrôle.",
     "inspection_program_window_range": "La fenêtre demande au moins une minute et ne doit pas dépasser une période.",
+    "cleaning_items_range": "Saisissez au plus 50 lignes, aucune vide et chacune de 200 caractères au plus.",
+    "cleaning_no_photos": "Choisissez une procédure qui demande une photo avant le travail et une autre après.",
+    "cleaning_outside_zone": "Choisissez un lieu à l’intérieur de la zone.",
+    "cleaning_place_only": "Choisissez un lieu sans équipement.",
+    "cleaning_place_twice": "Ce lieu est déjà dans la ronde.",
     "maintenance_range": "Choisissez 366 jours au plus, et aucun jour à plus de cinq ans.",
     "calendar_no_hours": "Saisissez des heures pour au moins un jour.",
     "calendar_wrong_hours": "Écrivez des périodes comme 08:00-12:00, 13:00-17:00, sans chevauchement.",
@@ -893,6 +898,13 @@
     "member_handover_not_possible": "Choisissez un autre membre dont l’accès est ouvert.",
     "member_already_administrator": "Cette personne est déjà administrateur.",
     "member_handover_needs_password": "Cette personne n’a pas de mot de passe. Un administrateur d’urgence en a besoin si le fournisseur de connexion est en panne.",
+    "cleaning_no_photos": "La procédure doit demander une photo avant le travail et une autre après.",
+    "cleaning_not_confirmed": "Scannez d’abord l’étiquette de ce lieu.",
+    "cleaning_not_to_check": "Cette ronde ne peut pas être contrôlée maintenant. Rechargez-la.",
+    "cleaning_only_left_out": "Un lieu d’une ronde de nettoyage peut seulement être nettoyé ou omis.",
+    "cleaning_own_work": "Une autre personne doit contrôler cette ronde, car vous y avez nettoyé.",
+    "cleaning_work_exists": "Il y a déjà un travail ouvert pour ce lieu.",
+    "cleaning_wrong_place": "Ce n’est pas l’étiquette de ce lieu. Allez sur place et scannez son étiquette.",
     "finding_critical_question": "La procédure considère cette question comme critique, la gravité reste donc critique.",
     "finding_no_work_type": "Aucun type de travail n'est actif. Activez-en un d'abord.",
     "finding_not_independent": "Une autre personne doit vérifier, car vous avez participé à la correction.",
@@ -1694,7 +1706,9 @@
       "FindingDue": "Une correction arrive bientôt à échéance",
       "FindingOverdue": "Une correction est en retard",
       "FindingEscalated": "Une correction demande votre attention",
-      "FindingReopened": "Une correction n'a pas suffi et doit être refaite"
+      "FindingReopened": "Une correction n'a pas suffi et doit être refaite",
+      "CleaningRoundLate": "Une ronde de nettoyage est en retard",
+      "CleaningPlaceLeftOut": "Une ronde de nettoyage s’est terminée sans que tous les lieux soient nettoyés"
     }
   },
   "preferences": {

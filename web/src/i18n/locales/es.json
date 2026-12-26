@@ -79,6 +79,11 @@
     "inspection_history_weeks_range": "Un historial abarca como máximo 53 semanas. Elija un período más corto.",
     "inspection_program_checkpoints_range": "Una ronda necesita de 1 a 100 puntos de control.",
     "inspection_program_window_range": "La ventana necesita al menos un minuto y no debe superar un período.",
+    "cleaning_items_range": "Escriba como máximo 50 líneas, ninguna vacía y cada una de 200 caracteres como máximo.",
+    "cleaning_no_photos": "Elija un procedimiento que pida una foto antes del trabajo y otra después.",
+    "cleaning_outside_zone": "Elija un lugar dentro de la zona.",
+    "cleaning_place_only": "Elija un lugar sin activo.",
+    "cleaning_place_twice": "Este lugar ya está en la ronda.",
     "maintenance_range": "Elija 366 días como máximo y ningún día a más de cinco años.",
     "calendar_no_hours": "Introduzca horas para al menos un día.",
     "calendar_wrong_hours": "Escriba periodos como 08:00-12:00, 13:00-17:00, sin solapamientos.",
@@ -893,6 +898,13 @@
     "member_handover_not_possible": "Elija a otro miembro cuyo acceso esté abierto.",
     "member_already_administrator": "Esta persona ya es administrador.",
     "member_handover_needs_password": "Esta persona no tiene contraseña propia. Un administrador de emergencia necesita una por si falla el proveedor de inicio de sesión.",
+    "cleaning_no_photos": "El procedimiento debe pedir una foto antes del trabajo y otra después.",
+    "cleaning_not_confirmed": "Escanee primero la etiqueta de este lugar.",
+    "cleaning_not_to_check": "Esta ronda no se puede revisar ahora. Vuelva a cargarla.",
+    "cleaning_only_left_out": "Un lugar de una ronda de limpieza solo se puede limpiar u omitir.",
+    "cleaning_own_work": "Otra persona debe revisar esta ronda, porque usted limpió en ella.",
+    "cleaning_work_exists": "Ya hay un trabajo abierto para este lugar.",
+    "cleaning_wrong_place": "Esta no es la etiqueta de este lugar. Vaya al lugar y escanee su etiqueta.",
     "finding_critical_question": "El procedimiento considera crítica esta pregunta, así que su gravedad sigue siendo crítica.",
     "finding_no_work_type": "No hay ningún tipo de trabajo activo. Active uno primero.",
     "finding_not_independent": "Otra persona tiene que verificarlo, porque usted participó en la corrección.",
@@ -1694,7 +1706,9 @@
       "FindingDue": "Una corrección vence pronto",
       "FindingOverdue": "Una corrección está vencida",
       "FindingEscalated": "Una corrección necesita atención",
-      "FindingReopened": "Una corrección no fue suficiente y se necesita de nuevo"
+      "FindingReopened": "Una corrección no fue suficiente y se necesita de nuevo",
+      "CleaningRoundLate": "Una ronda de limpieza va con retraso",
+      "CleaningPlaceLeftOut": "Una ronda de limpieza terminó sin limpiar todos los lugares"
     }
   },
   "preferences": {

@@ -79,6 +79,11 @@
     "inspection_history_weeks_range": "A history covers at most 53 weeks. Choose a shorter time.",
     "inspection_program_checkpoints_range": "A round needs 1 to 100 checkpoints.",
     "inspection_program_window_range": "The window needs at least one minute and must not be longer than one period.",
+    "cleaning_items_range": "Enter at most 50 lines, none of them empty and each at most 200 characters.",
+    "cleaning_no_photos": "Choose a procedure that asks for a photo before the work and one after it.",
+    "cleaning_outside_zone": "Choose a place inside the zone.",
+    "cleaning_place_only": "Choose a place without an asset.",
+    "cleaning_place_twice": "This place is already in the round.",
     "maintenance_range": "Choose at most 366 days, and no day more than five years ahead.",
     "calendar_no_hours": "Enter hours for at least one day.",
     "calendar_wrong_hours": "Write periods such as 08:00-12:00, 13:00-17:00, without overlaps.",
@@ -887,6 +892,13 @@
     "member_handover_not_possible": "Choose another member whose access is open.",
     "member_already_administrator": "This person is already an administrator.",
     "member_handover_needs_password": "This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down.",
+    "cleaning_no_photos": "The procedure has to ask for a photo before the work and one after it.",
+    "cleaning_not_confirmed": "Scan the label of this place first.",
+    "cleaning_not_to_check": "This round cannot be checked now. Load it again.",
+    "cleaning_only_left_out": "A place of a cleaning round can only be cleaned or left out.",
+    "cleaning_own_work": "Another person has to check this round, because you cleaned in it.",
+    "cleaning_work_exists": "There is already open work for this place.",
+    "cleaning_wrong_place": "This is not the label of this place. Go to the place and scan its label.",
     "finding_critical_question": "The procedure calls this question critical, so its severity stays critical.",
     "finding_no_work_type": "No work type is in use. Activate one first.",
     "finding_not_independent": "Another person has to verify this, because you had a part in the correction.",
@@ -1673,7 +1685,9 @@
       "FindingDue": "A correction is due soon",
       "FindingOverdue": "A correction is overdue",
       "FindingEscalated": "A correction needs attention",
-      "FindingReopened": "A correction was not enough and is needed again"
+      "FindingReopened": "A correction was not enough and is needed again",
+      "CleaningRoundLate": "A cleaning round is late",
+      "CleaningPlaceLeftOut": "A cleaning round ended without all of its places"
     }
   },
   "preferences": {

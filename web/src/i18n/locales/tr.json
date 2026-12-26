@@ -79,6 +79,11 @@
     "inspection_history_weeks_range": "Geçmiş en çok 53 haftayı kapsar. Daha kısa bir süre seçin.",
     "inspection_program_checkpoints_range": "Bir tur 1 ile 100 arasında kontrol noktası gerektirir.",
     "inspection_program_window_range": "Süre en az bir dakika olmalı ve bir dönemden uzun olmamalıdır.",
+    "cleaning_items_range": "En fazla 50 satır girin; hiçbiri boş olmasın ve her biri en fazla 200 karakter olsun.",
+    "cleaning_no_photos": "İşten önce ve işten sonra birer fotoğraf isteyen bir prosedür seçin.",
+    "cleaning_outside_zone": "Bölgenin içinden bir yer seçin.",
+    "cleaning_place_only": "Varlık içermeyen bir yer seçin.",
+    "cleaning_place_twice": "Bu yer turda zaten var.",
     "maintenance_range": "En fazla 366 gün seçin; hiçbir gün beş yıldan ileride olmasın.",
     "calendar_no_hours": "En az bir gün için saat girin.",
     "calendar_wrong_hours": "08:00-12:00, 13:00-17:00 gibi, çakışmayan aralıklar yazın.",
@@ -887,6 +892,13 @@
     "member_handover_not_possible": "Erişimi açık olan başka bir üye seçin.",
     "member_already_administrator": "Bu kişi zaten yönetici.",
     "member_handover_needs_password": "Bu kişinin kendi parolası yok. Giriş sağlayıcısı çalışmadığında kullanmak için acil durum yöneticisinin parolası olmalı.",
+    "cleaning_no_photos": "Prosedür, işten önce ve işten sonra birer fotoğraf istemelidir.",
+    "cleaning_not_confirmed": "Önce bu yerin etiketini okutun.",
+    "cleaning_not_to_check": "Bu tur şu anda kontrol edilemez. Yeniden yükleyin.",
+    "cleaning_only_left_out": "Temizlik turundaki bir yer yalnızca temizlenebilir veya atlanabilir.",
+    "cleaning_own_work": "Bu turu başka biri kontrol etmelidir, çünkü turda siz de temizlik yaptınız.",
+    "cleaning_work_exists": "Bu yer için zaten açık bir iş var.",
+    "cleaning_wrong_place": "Bu, bu yerin etiketi değil. Yere gidip etiketini okutun.",
     "finding_critical_question": "Prosedür bu soruyu kritik sayıyor. Önem derecesi kritik kalır.",
     "finding_no_work_type": "Kullanımda iş türü yok. Önce bir iş türünü etkinleştirin.",
     "finding_not_independent": "Düzeltmede payınız olduğu için bunu başka biri doğrulamalı.",
@@ -1673,7 +1685,9 @@
       "FindingDue": "Bir düzeltmenin süresi yakında doluyor",
       "FindingOverdue": "Bir düzeltmenin süresi geçti",
       "FindingEscalated": "Bir düzeltme ilgi bekliyor",
-      "FindingReopened": "Bir düzeltme yeterli olmadı ve yeniden gerekiyor"
+      "FindingReopened": "Bir düzeltme yeterli olmadı ve yeniden gerekiyor",
+      "CleaningRoundLate": "Bir temizlik turu gecikti",
+      "CleaningPlaceLeftOut": "Bir temizlik turu bazı yerler temizlenmeden bitti"
     }
   },
   "preferences": {
