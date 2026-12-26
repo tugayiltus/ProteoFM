@@ -1,4 +1,5 @@
 import {
+  AdjustmentsHorizontalIcon,
   ArrowPathIcon,
   ArrowUpTrayIcon,
   Bars3Icon,
@@ -118,6 +119,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
     administration.push({ href: '/admin/roles', text: 'roles', icon: IdentificationIcon });
     administration.push({ href: '/admin/invitations', text: 'invitations', icon: EnvelopeIcon });
     administration.push({ href: '/admin/join-requests', text: 'joinRequests', icon: QrCodeIcon });
+  }
+
+  if (isAllowed(account, 'ManageMembers')) {
+    administration.push({ href: '/admin/permissions', text: 'workTypeLimits', icon: AdjustmentsHorizontalIcon });
   }
 
   if (isAllowed(account, 'ManagePersonalData')) {

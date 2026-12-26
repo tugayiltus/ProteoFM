@@ -59,6 +59,7 @@ export const routePaths = [
   '/admin/authentication',
   '/admin/members',
   '/admin/roles',
+  '/admin/permissions',
   '/admin/invitations',
   '/admin/imports',
   '/admin/join-requests',

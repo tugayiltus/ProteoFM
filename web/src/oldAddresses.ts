@@ -7,6 +7,7 @@ export type OldAddress<To extends string = string> = { from: string; to: To };
 export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/aktiviteler', to: '/activity' },
   { from: '/bildirimler', to: '/notifications' },
+  { from: '/bulgular', to: '/findings' },
   { from: '/formlar', to: '/forms' },
   { from: '/is-emirleri/yeni', to: '/work-orders/new' },
   { from: '/is-emirleri', to: '/work-orders' },
@@ -35,6 +36,7 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/yonetim/kurulus', to: '/admin/organization' },
   { from: '/yonetim/sablonlar', to: '/admin/templates' },
   { from: '/yonetim/sla', to: '/admin/sla' },
+  { from: '/yonetim/yetkiler', to: '/admin/permissions' },
   { from: '/davet/kabul', to: '/invitations/accept' },
   { from: '/davet', to: '/invitations' },
   { from: '/giris', to: '/sign-in' },
@@ -61,7 +63,6 @@ export const movedTrialPages: readonly OldAddress<TrialPath>[] = [
  * addresses gets a page, `routes.test.tsx` demands that its line moves up into `movedPages`.
  */
 export const plannedPages: readonly OldAddress[] = [
-  { from: '/bulgular', to: '/findings' },
   { from: '/butceler', to: '/budgets' },
   { from: '/deneme', to: '/trial' },
   { from: '/denetimler/:id/sonuc', to: '/inspections/:id/result' },
@@ -88,7 +89,6 @@ export const plannedPages: readonly OldAddress[] = [
   { from: '/varliklar/:id/durus', to: '/assets/:id/downtime' },
   { from: '/yonetim/akislar', to: '/admin/workflows' },
   { from: '/yonetim/talep-katalogu', to: '/admin/request-catalog' },
-  { from: '/yonetim/yetkiler', to: '/admin/permissions' },
 ];
 
 /** The address that took the place of an old one. Every other address comes back unchanged. */

@@ -82,6 +82,7 @@ export const routes: RouteObject[] = [
           { path: '/admin/authentication', lazy: page(() => import('./features/admin/AuthenticationPage')) },
           { path: '/admin/members', lazy: page(() => import('./features/members/MembersPage')) },
           { path: '/admin/roles', lazy: page(() => import('./features/members/RolesPage')) },
+          { path: '/admin/permissions', lazy: page(() => import('./features/members/WorkTypeLimitsPage')) },
           { path: '/admin/invitations', lazy: page(() => import('./features/invitations/InvitationsPage')) },
           { path: '/admin/imports', lazy: page(() => import('./features/imports/ImportsPage')) },
           { path: '/admin/join-requests', lazy: page(() => import('./features/joining/JoinRequestsPage')) },
