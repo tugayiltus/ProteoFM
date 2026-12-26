@@ -617,10 +617,12 @@ connection shows.
   waits for a decision, was rejected or cancelled gets no rule. After a lost connection the page finds out whether a change
   has arrived.
 - **Procedure:** whoever sees the work reads the bound version with all its questions, also without the right to the library.
-  A planner chooses, changes or removes it until the work starts. After that the page says why it is closed.
+  A planner chooses, changes or removes it until the work starts. Otherwise the page says why: the request waits for a
+  decision, the work has started, or it is over.
 - **Applying a template:** first the page compares the work with the template: what is filled, what is replaced, and which
   version of the procedure comes. Only then the planner confirms. When work, template or procedure changed since, nothing is
-  applied. The comparison is read again and marks what is new.
+  applied. The comparison is read again and marks what is new. After a lost answer the page says whether the first try has
+  arrived, and then offers no second one.
 - **Follow-up work:** a planner sees the work that the template suggests after some answers, each with a link to the form. The
   link brings the template and the asset or the place. The new work has no link back.
 - **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
