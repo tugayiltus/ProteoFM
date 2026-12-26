@@ -28,7 +28,7 @@ function StepFile({ place, id, label, files }: FileProps) {
     return <FileLink file={file} />;
   }
 
-  return place === 'video' ? <StepVideo file={file} /> : <img src={contentAddress(orgId, id)} alt={label} loading="lazy" style={PICTURE_STYLE} />;
+  return place === 'video' ? <StepVideo key={id} file={file} /> : <img src={contentAddress(orgId, id)} alt={label} loading="lazy" style={PICTURE_STYLE} />;
 }
 
 function Responsible({ field: { responsibleId, responsibleRole } }: { field: Field }) {

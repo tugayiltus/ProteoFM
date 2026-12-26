@@ -40,9 +40,10 @@ afterEach(() => {
 });
 
 async function openPreview(more = '', routes: ConstructorParameters<typeof FakeApi>[0] = {}, files = [PHOTO, MANUAL, CLIP]) {
+  const library = procedureServer({ definition: CONTENTS, files });
   const server = new FakeApi({
     'GET /me': account({ permissions: WHOLE_ORGANIZATION }),
-    ...procedureServer({ definition: CONTENTS, files }).routes,
+    ...library.routes,
     [`GET /orgs/${NORTH.id}/members`]: { items: [BORA], total: 1 },
     [`GET /orgs/${NORTH.id}/assets/${BOOSTER.id}`]: BOOSTER,
     [VIDEO]: () => new Response('moving images', { headers: { 'Content-Type': 'video/mp4' } }),
@@ -50,7 +51,7 @@ async function openPreview(more = '', routes: ConstructorParameters<typeof FakeA
   });
   const app = await openApp(`/procedures/${PUMP_ROUND.id}/preview${more}`, server);
   await screen.findByRole('group', { name: 'During the work' });
-  return { ...app, server };
+  return { ...app, library, server };
 }
 
 test('the preview shows the contents of the steps', async () => {
@@ -113,6 +114,20 @@ test('a video that the browser cannot play says so', async () => {
   await user.click(await screen.findByRole('button', { name: LOAD }));
   fireEvent.error(await screen.findByLabelText('bleeding.mp4'));
   expect(await screen.findByText('This browser cannot play the video.')).toHaveAttribute('role', 'alert');
+});
+
+test('another video of the same step does not keep the player of the one before', async () => {
+  const next = { ...CLIP, id: `${CLIP.id.slice(0, -1)}9`, name: 'filling.mp4' };
+  const { user, library } = await openPreview('', {}, [PHOTO, MANUAL, CLIP, next]);
+  await user.click(await screen.findByRole('button', { name: LOAD }));
+  await screen.findByLabelText('bleeding.mp4');
+  library.saveElsewhere({ sections: CONTENTS.sections.map((section) => ({
+    ...section, fields: section.fields.map((field) => (field.id === 'text' ? { ...field, videoId: next.id } : field)),
+  })) });
+  window.dispatchEvent(new Event('visibilitychange'));
+  expect(await screen.findByRole('button', { name: /^Load the video filling.mp4/ })).toBeInTheDocument();
+  expect(screen.queryByLabelText('filling.mp4')).not.toBeInTheDocument();
+  expect(revoke).toHaveBeenCalledWith(ADDRESS);
 });
 
 test('loading a video shows its progress and can be stopped', async () => {
