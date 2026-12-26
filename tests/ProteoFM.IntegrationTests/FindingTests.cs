@@ -27,7 +27,7 @@ public sealed class FindingTests(DatabaseFixture database) : FindingTestBase(dat
         {
             Assert.Equal("Open", TextOf(row, "state"));
             Assert.False(row.GetProperty("isOverdue").GetBoolean());
-            Assert.Equal(work, row.GetProperty("work").GetProperty("id").GetGuid());
+            Assert.Equal(work, row.GetProperty("work").GetProperty("details").GetProperty("workOrderId").GetGuid());
         });
         Assert.Equal("HandedIn", TextOf((await Admin.ReadAsync($"{Inspections}/{inspection}")).GetProperty("item"), "status"));
     }

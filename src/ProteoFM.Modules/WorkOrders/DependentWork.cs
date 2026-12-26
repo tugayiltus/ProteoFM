@@ -73,7 +73,10 @@ public sealed class DependentWork(
                 throw Forbidden();
             }
 
-            var rows = context.Teams.Where(team => team.FacilityId == main.FacilityId && team.IsActive);
+            var categoryId = await context.SensitiveCategoryOfAsync(main, token);
+            var rows = context.Teams.Where(team => team.FacilityId == main.FacilityId && team.IsActive
+                && (categoryId == null || context.RequestCategoryTeams.Any(
+                    link => link.CategoryId == categoryId && link.TeamId == team.Id)));
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var pattern = SearchPattern.Containing(search);
@@ -130,10 +133,11 @@ public sealed class DependentWork(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
-            await assignments.RequireAsync(assignment, main.FacilityId, categoryId: null, token);
+            var categoryId = await context.SensitiveCategoryOfAsync(main, token);
+            await assignments.RequireAsync(assignment, main.FacilityId, categoryId, token);
             var made = await works.MakeAsync(
                 new WorkTemplate(
-                    main.TenantId, main.AssetId, CategoryId: null, request.WorkTypeId, request.Priority, request.Title.Trim(),
+                    main.TenantId, main.AssetId, categoryId, request.WorkTypeId, request.Priority, request.Title.Trim(),
                     request.Diagnosis.Trim(), EstimateMinutes: null, request.DueAt?.ToUniversalTime(), assignment.AssigneeId,
                     assignment.TeamId, assignment.DepartmentId, RecursFromId: null, active.UserId),
                 new WorkPlace(main.FacilityId, place), token);
@@ -163,7 +167,7 @@ public sealed class DependentWork(
             }
 
             WorkOrderRefusals.RefuseSample(main);
-            var other = await context.WorkOrders.AsNoTracking().SingleOrDefaultAsync(
+            var other = await context.WorkOrders.AsNoTracking().WithoutForeignSensitive(context, active.UserId).SingleOrDefaultAsync(
                 work => work.Id == request.WorkOrderId && work.FacilityId == main.FacilityId, token);
             if (other is null || !WorkOrderRules.Allows(other.Status, WorkOrderAction.AddDependent))
             {

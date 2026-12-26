@@ -78,11 +78,16 @@ public sealed class CorrectiveWork(ProteoDbContext context, ScheduledWork works,
         var assetId = await context.Assets
             .Where(asset => asset.Id == finding.AssetId && asset.IsActive && asset.FacilityId == finding.FacilityId)
             .Select(asset => (Guid?)asset.Id).SingleOrDefaultAsync(cancellationToken);
+        var origin = await context.WorkOrders.AsNoTracking()
+            .SingleOrDefaultAsync(work => work.Id == finding.WorkOrderId, cancellationToken);
+        var categoryId = origin is null ? null : await context.SensitiveCategoryOfAsync(origin, cancellationToken);
+
+        // A responsible person outside the teams of a sensitive category does not get the work. Its team has it then.
         var made = await works.MakeAsync(
             new WorkTemplate(
-                finding.TenantId, assetId, CategoryId: null, typeId, PriorityOf(finding.Severity), TitleOf(finding.Title),
+                finding.TenantId, assetId, categoryId, typeId, PriorityOf(finding.Severity), TitleOf(finding.Title),
                 finding.Description ?? finding.Title, EstimateMinutes: null, finding.DueAt, finding.ResponsibleId,
-                TeamId: null, DepartmentId: null, RecursFromId: null, authorId),
+                categoryId is null ? null : origin!.TeamId, DepartmentId: null, RecursFromId: null, authorId),
             place, cancellationToken);
         finding.CorrectiveWorkOrderId = made.Id;
         events.Audit("work_order.created", WorkOrder.Subject, made.Id, actorUserId);

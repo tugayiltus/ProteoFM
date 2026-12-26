@@ -48,7 +48,7 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
     /// handed over or verified, also when the message has waited. It is for whoever is responsible or plans there.
     /// </summary>
     private async Task<bool> MayHearOfFindingAsync(Guid userId, Guid findingId, CancellationToken cancellationToken) =>
-        await context.Findings.AnyAsync(
+        await context.Findings.WithoutForeignSensitive(context, userId).AnyAsync(
             row => row.Id == findingId && FindingRules.Owed.Contains(row.State)
                 && context.Memberships.Any(member => member.UserId == userId && member.IsActive
                     && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id

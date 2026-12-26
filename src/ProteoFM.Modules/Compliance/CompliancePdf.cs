@@ -105,7 +105,8 @@ public static class CompliancePdf
             AddField(labels.Description, finding.Description);
             AddField(labels.Responsible, item.ResponsibleId is null ? null : NameOf(item.ResponsibleName));
             AddField(labels.Due, item.DueAt is { } due ? Time(due) : null);
-            AddField(labels.CorrectiveWork, item.CorrectiveWork is { } order ? $"{order.Number} {order.Title}" : null);
+            // Without its title, because whoever opens the record may not be allowed to open that work.
+            AddField(labels.CorrectiveWork, item.CorrectiveWork?.Number);
             foreach (var correction in finding.Corrections.OrderBy(row => row.CorrectedAt))
             {
                 AddField(labels.RootCause, correction.RootCause);

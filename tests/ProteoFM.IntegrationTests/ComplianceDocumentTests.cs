@@ -261,6 +261,33 @@ public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFix
 
     /// <summary>Work in the queue of a team is seen by its members, and the forms that somebody filled before are not.</summary>
     [Fact]
+    public async Task AFindingOfSensitiveWorkKeepsTheDocumentClosedForPlannersToo()
+    {
+        var handler = await SignInAsync("handler", Role.Planner);
+        var category = await CategoryAsync();
+        var origin = await SaveWorkAsync(
+            ("categoryId", category), ("assignment", new { assigneeId = Technician.Member }));
+        var finding = await WriteFindingAsync(Admin, origin, "The safe stands open.");
+        await AssignFindingAsync(finding, Technician.Member);
+        var work = OrderOf(await CreateOrderAsync(Admin, finding))!.Value;
+        await ActAsync(Technician.Client, work, "start");
+        await FinishAsync(work, "New lock.");
+        await DeliverAsync();
+        var address = $"{Documents}/{IdOf(Assert.Single(await OfWorkAsync(Admin, work, CanOpen)))}";
+
+        await HideAsync(category, handler);
+
+        foreach (var person in new[] { Admin, Planner.Client })
+        {
+            Assert.False(CanOpen(Assert.Single(await OfWorkAsync(person, work, _ => true))));
+            Assert.Equal(HiddenContent, (await person.GetAsync(address)).Refusal);
+        }
+
+        Assert.True(CanOpen(Assert.Single(await OfWorkAsync(handler.Client, work, _ => true))));
+        Assert.NotEmpty(await handler.Client.ReadBytesAsync(address));
+    }
+
+    [Fact]
     public async Task AFormThatAPersonMayNotSeeKeepsTheDocumentClosed()
     {
         var work = await StartedWorkAsync(await TwoQuestionsAsync());
