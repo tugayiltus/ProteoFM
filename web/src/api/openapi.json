@@ -12281,6 +12281,60 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/inspections/procedures": {
+      "get": {
+        "tags": [
+          "InspectionEndpoints"
+        ],
+        "operationId": "ListInspectionProcedures",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfInspectionProcedure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/inspections/{id}": {
       "get": {
         "tags": [
@@ -18572,7 +18626,8 @@
           "createdByName",
           "createdAt",
           "removedAt",
-          "signature"
+          "signature",
+          "marks"
         ],
         "type": "object",
         "properties": {
@@ -18643,6 +18698,12 @@
                 "$ref": "#/components/schemas/InspectionSignature"
               }
             ]
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhotoMark"
+            }
           }
         }
       },
@@ -18662,6 +18723,15 @@
               "null",
               "string"
             ]
+          },
+          "marks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PhotoMark"
+            }
           }
         }
       },
@@ -18917,6 +18987,31 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "InspectionProcedure": {
+        "required": [
+          "id",
+          "code",
+          "title",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -22793,6 +22888,25 @@
           }
         }
       },
+      "PageOfInspectionProcedure": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InspectionProcedure"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfInspectionProgramItem": {
         "required": [
           "items",
@@ -23648,6 +23762,66 @@
             "type": "boolean"
           }
         }
+      },
+      "PhotoMark": {
+        "required": [
+          "kind",
+          "color",
+          "x",
+          "y"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/PhotoMarkKind"
+          },
+          "color": {
+            "$ref": "#/components/schemas/PhotoMarkColor"
+          },
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "y": {
+            "type": "number",
+            "format": "double"
+          },
+          "toX": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "toY": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "words": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PhotoMarkColor": {
+        "enum": [
+          "Red",
+          "Yellow",
+          "Blue",
+          "White"
+        ]
+      },
+      "PhotoMarkKind": {
+        "enum": [
+          "Arrow",
+          "Line",
+          "Text"
+        ]
       },
       "PolicyDraftChange": {
         "required": [

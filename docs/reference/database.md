@@ -1056,6 +1056,7 @@ API: read, add, change. Worker: read, change.
 | `file_id` | uuid | yes | A file of the purpose `Inspection`. Empty when the scan refused the file and its quarantine is over. |
 | `original_id` | uuid | yes | The photo of the same field that this one is an edited copy of. The original stays as it was. |
 | `note` | character varying(1000) | yes |  |
+| `marks` | jsonb | no | What was drawn on an edited copy: arrows, lines and words with their color and their place as parts of the photo. It is written once. |
 | `signer_role` | character varying(200) | yes | In which role the person signed, in their own words. It is a drawn signature and no qualified electronic one. |
 | `declaration` | character varying(1000) | yes |  |
 | `signed_answers_version` | integer | yes | The state of the answers that the signature covers. It counts only while the inspection still has this state. |
@@ -1216,6 +1217,7 @@ API: read, add, change. Worker: nothing.
 | `facility_id` | uuid | no |  |
 | `procedure_version_id` | uuid | no | The version that it asks. It never changes. |
 | `work_order_id` | uuid | yes | Empty when it stands alone. Work has at most one open inspection. Place, asset, person and due time are then those of the work. |
+| `round_checkpoint_id` | uuid | yes | The checkpoint of the round that it belongs to. Place, person and due time are then those of the round. |
 | `location_id` | uuid | yes |  |
 | `asset_id` | uuid | yes |  |
 | `assignee_id` | uuid | yes | Who fills an inspection that stands alone. |
@@ -1226,14 +1228,13 @@ API: read, add, change. Worker: nothing.
 | `handed_in_by` | uuid | yes |  |
 | `score` | numeric(5,2) | yes | In percent, as it was at the hand-in. Empty when no item counted. |
 | `is_nonconforming` | boolean | yes | Whether a critical item failed, whatever the score is. Empty until the hand-in. |
+| `heading` | jsonb | yes | The names on the print, as they were at the hand-in. It holds no names of persons. Empty until then. |
 | `cancelled_at` | timestamp with time zone | yes |  |
 | `cancel_reason` | character varying(1000) | yes |  |
 | `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `answers_version` | integer | no | Counts every change of an answer and of its evidence. A signature names it. |
 | `version` | integer | no | Counts every change of the inspection, of its answers and of its evidence. |
-| `heading` | jsonb | yes | The names on the print, as they were at the hand-in. It holds no names of persons. Empty until then. |
-| `round_checkpoint_id` | uuid | yes | The checkpoint of the round that it belongs to. Place, person and due time are then those of the round. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 

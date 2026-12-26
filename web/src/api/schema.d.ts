@@ -3604,6 +3604,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/inspections/procedures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListInspectionProcedures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/inspections/{id}": {
         parameters: {
             query?: never;
@@ -5222,11 +5238,13 @@ export interface components {
             /** Format: date-time */
             removedAt: null | string;
             signature: null | components["schemas"]["InspectionSignature"];
+            marks: components["schemas"]["PhotoMark"][];
         };
         InspectionEvidenceNote: {
             /** Format: int32 */
             version: number;
             note: null | string;
+            marks?: null | components["schemas"]["PhotoMark"][];
         };
         InspectionHistory: {
             /** Format: date-time */
@@ -5294,6 +5312,14 @@ export interface components {
             version: number;
             /** Format: uuid */
             roundId: null | string;
+        };
+        InspectionProcedure: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            /** Format: int32 */
+            number: number;
         };
         InspectionProgramChange: {
             /** Format: int32 */
@@ -6316,6 +6342,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfInspectionProcedure: {
+            items: components["schemas"]["InspectionProcedure"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfInspectionProgramItem: {
             items: components["schemas"]["InspectionProgramItem"][];
             /** Format: int32 */
@@ -6530,6 +6561,23 @@ export interface components {
             number: null | string;
             isConfirmed: boolean;
         };
+        PhotoMark: {
+            kind: components["schemas"]["PhotoMarkKind"];
+            color: components["schemas"]["PhotoMarkColor"];
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+            /** Format: double */
+            toX?: null | number;
+            /** Format: double */
+            toY?: null | number;
+            words?: null | string;
+        };
+        /** @enum {unknown} */
+        PhotoMarkColor: "Red" | "Yellow" | "Blue" | "White";
+        /** @enum {unknown} */
+        PhotoMarkKind: "Arrow" | "Line" | "Text";
         PolicyDraftChange: {
             /** Format: int32 */
             version: number;
@@ -15001,6 +15049,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InspectionDetails"];
+                };
+            };
+        };
+    };
+    ListInspectionProcedures: {
+        parameters: {
+            query?: {
+                search?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfInspectionProcedure"];
                 };
             };
         };
