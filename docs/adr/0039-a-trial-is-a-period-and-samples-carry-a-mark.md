@@ -24,8 +24,15 @@ product makes no commercial promise. It is also installed by people who offer no
   the administrator also sees how to go on.
 - **The end deletes nothing.** `AtEnd` is `KeepOpen`, the default, which changes nothing, or `ReadOnly`, which refuses
   changes with `trial.ended`. Signing in and reading always work. Steps that protect people stay open as well: decisions
-  on personal data, taking away access, handing over the administration, and removing the samples. The time of keeping
+  on personal data, taking away access, handing over the administration, deleting a file, and removing the samples. The
+  roles of a member can become fewer, but a change that adds a role is refused. Teams and departments do not change at
+  all, not even to take somebody out: whoever must lose access loses the role or is deactivated. The time of keeping
   data is only shown. The product has no function that deletes an organization, and this one does not add it.
+- **After a read-only end the worker makes no work.** Repeated work and maintenance plans rest without any change of
+  their own. When the operator lets the organization go on, they follow their usual rule after a standstill. Stopping a
+  repetition and suspending a plan stay possible during the rest.
+- **An invitation that was sent before the end can still be accepted.** The administrator decided about it while the
+  trial ran, and can still revoke it after the end.
 - **Going on is a step of the operator.** The command `continue-trial` of the migrator ends the limits of the trial. An
   address for questions (`ContactUrl`) can be shown to the administrator. There is no price and no payment.
 - **Samples are ordinary records with a mark.** The services that people use create a site, places, a category, assets
@@ -35,9 +42,15 @@ product makes no commercial promise. It is also installed by people who offer no
 - **The database guards the removal.** The API may delete from these tables only rows with a mark. A restrictive policy
   checks it, as for the drafts of service levels. The removal takes each record in a savepoint of its own. A foreign key
   refuses a sample that something else refers to. That sample is kept and named in the answer. The removal can run again
-  later. The service level periods, escalations and recorded times of a sample work order go with it.
+  later. The times that people recorded on sample work go with it. The answers about the samples say how many of them
+  carry recorded time, so that a page can warn before the removal.
+- **A sample that was kept blocks a second set.** An organization has at most one set, and it ends with its last record.
+  Until then `POST samples` answers with the set that is there. The kept samples keep their mark and stay silent.
 - **Sample work is silent.** The delivery of notifications leaves out marked work, so there is neither a notification nor
-  a mail or text message. Sending such work as a PDF by mail, and repeating it, are refused.
+  a mail or text message. Sending such work as a PDF by mail, and repeating it, are refused. A maintenance plan for a
+  sample asset is refused too: its work would be real, tell people and keep the asset from being removed.
+- **Sample work has no service level.** No period starts for it and nothing escalates, because nobody promised anything
+  about it. The removal still deletes periods and escalations, in case a sample has some.
 - **Figures count real work only.** The dashboard, the reports and the measures leave samples out. Lists show them.
 
 ## Alternatives Considered

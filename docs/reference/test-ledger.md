@@ -271,6 +271,11 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | Off by default, and only an administrator starts it | `TrialOffTests.WithoutTheSettingNothingIsOffered`, `TrialTests.OnlyAnAdministratorStartsATrial` | Written |
 | A repeat and two starts at the same moment give one trial | `TrialTests.ARepeatAndTwoStartsAtOnceGiveOneTrial` | Written |
 | After the end people only read when the operator chose that, and the operator lets an organization go on | `TrialReadOnlyTests.WithReadOnlyNothingChangesUntilTheOperatorLetsItGoOn` | Written |
+| After a read-only end every step that takes something away stays open, and nobody gets a role | `TrialReadOnlyTests.EveryStepThatStaysOpenIsNamedHereAndIsNotRefused`, `TrialReadOnlyTests.AfterTheEndARoleCanGoButNotCome` | Written |
+| After a read-only end the worker makes no work, and later it goes on by its usual rule | `TrialMaintenanceTests.AfterAReadOnlyEndTheWorkerRestsUntilTheOperatorLetsItGoOn` | Written |
+| A sample gets no maintenance plan and no service level | `TrialMaintenanceTests.ASampleGetsNoMaintenancePlan`, `SampleServiceLevelTests` | Written |
+| An administrator sees how many samples carry recorded time | `SampleTests.TheAnswerCountsTheSamplesWithRecordedTime` | Written |
+| The removal and the worker do not wait for each other in a circle | `SampleServiceLevelTests.TheRemovalTakesTheWorkBeforeItsPeriod` | Written |
 | Samples send nothing to anybody | `SampleSilenceTests`, `SampleTests.ASampleIsNotSentAndDoesNotRepeat` | Written |
 | Isolation and upgrade | `TrialIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheTrialMigrationLeavesNothingBehindAndRunsAgain` | Written |
 
