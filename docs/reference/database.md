@@ -75,6 +75,12 @@ erDiagram
   platform_tenants ||--o{ org_notification_preferences : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
+  org_files ||--o{ org_procedure_files : ""
+  org_procedures ||--o{ org_procedure_files : ""
+  platform_tenants ||--o{ org_procedure_files : ""
+  org_procedure_files ||--o{ org_procedure_version_files : ""
+  org_procedure_versions ||--o{ org_procedure_version_files : ""
+  platform_tenants ||--o{ org_procedure_version_files : ""
   org_procedures ||--o{ org_procedure_versions : ""
   platform_tenants ||--o{ org_procedure_versions : ""
   org_asset_categories ||--o{ org_procedures : ""
@@ -815,7 +821,7 @@ API: nothing. Worker: read, add, change, delete.
 
 ## org.files
 
-Photos and documents of assets, photos of requests, and the logo of the organization. The content is in the object store.
+Photos and documents of assets, photos of requests, evidence of work, files that explain a procedure, and the logo of the organization. The content is in the object store.
 
 API: read, add, delete. Worker: read, change, delete.
 
@@ -823,7 +829,7 @@ API: read, add, delete. Worker: read, change, delete.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `purpose` | character varying(50) | no | `Asset` or `Logo`. An organization has at most one logo. |
+| `purpose` | character varying(50) | no | `Asset`, `Request`, `Work`, `Procedure` or `Logo`. An organization has at most one logo. `org.procedure_files` says which procedures have a file. |
 | `asset_id` | uuid | yes | Set exactly when the purpose is `Asset`. |
 | `name` | character varying(205) | no |  |
 | `content_type` | character varying(50) | no |  |
@@ -958,6 +964,43 @@ API: read, change. Worker: read, add.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.procedure_files
+
+Which files a procedure has for its draft and its versions. A copy of a procedure has rows of its own for the same files.
+
+API: read, add, delete. Worker: read, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `procedure_id` (key) | uuid | no |  |
+| `file_id` (key) | uuid | no | A file of the purpose `Procedure`. It goes with the last procedure that has it. |
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id, procedure_id` refers to `org.procedures`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.procedure_version_files
+
+Which files a published version uses. No role of the application has the right to change or delete a row, so the file stays.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `version_id` (key) | uuid | no |  |
+| `file_id` (key) | uuid | no | A file that the procedure of the version has. |
+| `procedure_id` | uuid | no |  |
+
+`tenant_id, procedure_id, file_id` refers to `org.procedure_files`.
+
+`tenant_id, procedure_id, version_id` refers to `org.procedure_versions`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.procedure_versions
 
