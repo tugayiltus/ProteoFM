@@ -61,15 +61,15 @@ public sealed class EscalationTests(DatabaseFixture database) : SlaTestBase(data
         Api.Clock.Advance(TimeSpan.FromDays(3));
 
         // Read from the database: the sessions of the people ended during these days.
-        const string readVersion = "SELECT version FROM org.work_orders WHERE id = $1";
-        var version = await Organization.ExecuteAsync(readVersion, id);
+        const string ReadVersion = "SELECT version FROM org.work_orders WHERE id = $1";
+        var version = await Organization.ExecuteAsync(ReadVersion, id);
         Assert.NotNull(version);
 
         await Task.WhenAll(SweepAsync(), SweepAsync());
         await SweepAsync();
 
         Assert.Equal([1, 2, 3], await LevelsAsync(id));
-        Assert.Equal(version, await Organization.ExecuteAsync(readVersion, id));
+        Assert.Equal(version, await Organization.ExecuteAsync(ReadVersion, id));
         Assert.Equal(3L, await Organization.ExecuteAsync(
             "SELECT count(*) FROM platform.audit_events WHERE subject_id = $1 AND action = 'work_order.escalated'", id));
     }

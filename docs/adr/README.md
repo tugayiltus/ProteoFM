@@ -30,3 +30,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0024](0024-export-files-written-without-a-package.md) | Export files written without a package | accepted | 2026-12-26 |
 | [0026](0026-csv-import-with-a-stored-preview.md) | CSV import with a stored preview, all rows or none, and only new records | accepted | 2026-12-26 |
 | [0027](0027-file-scanning-and-quarantine.md) | Files stay closed until a scanner has passed them | accepted | 2026-12-26 |
+| [0028](0028-english-contract-and-old-links.md) | English technical contract, and old links that keep working | accepted | 2026-12-26 |
