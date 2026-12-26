@@ -29,7 +29,13 @@ import { useDraftEditor } from './useDraftEditor';
 const COLUMN_WIDTH = 320;
 
 /** What is open in the editor. The number grows with every choice, so that the same place can take the focus again. */
-interface Place { sectionId: string | null; fieldId: string | null; visit: number }
+interface Place {
+  sectionId: string | null;
+  fieldId: string | null;
+  /** Set when the focus goes to the button that adds a section or a field, because no entry stands before a removed one. */
+  add: 'section' | 'field' | null;
+  visit: number;
+}
 
 const placeOf = ({ sections }: Definition, { sectionId, fieldId }: Place) => {
   const section = sections.find(({ id, fields }) => (fieldId ? fields.some((field) => field.id === fieldId) : id === sectionId))
@@ -53,11 +59,14 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
   const navigate = useNavigate();
   const editor = useDraftEditor(procedure.id, draft, restored, name);
   const { definition, saved, change, isUnsaved } = editor;
-  const [place, setPlace] = useState<Place>({ sectionId: null, fieldId: null, visit: 0 });
+  const [place, setPlace] = useState<Place>({ sectionId: null, fieldId: null, add: null, visit: 0 });
   // Counts the questions, so that publishing can be asked for again after a refusal. Zero means that nobody asks.
   const [publishing, setPublishing] = useState(0);
   const { section, field } = placeOf(definition, place);
-  const go = (sectionId: string | null, fieldId: string | null) => setPlace(({ visit }) => ({ sectionId, fieldId, visit: visit + 1 }));
+  const go = (sectionId: string | null, fieldId: string | null, add: Place['add'] = null) => (
+    setPlace(({ visit }) => ({ sectionId, fieldId, add, visit: visit + 1 }))
+  );
+  const visitOf = (add: Place['add']) => (place.add === add ? place.visit : 0);
   const canPublish = !closed && !isUnsaved && !editor.isSaving && saved.faults.length === 0;
   return (
     <Page
@@ -103,7 +112,14 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
       <FaultList definition={definition} faults={saved.faults} isUnsaved={isUnsaved} onChoose={go} />
       <Grid columns={{ minWidth: COLUMN_WIDTH, max: 2 }} gap={6} align="start">
         <VStack gap={6}>
-          <SectionList definition={definition} chosen={section?.id ?? null} faults={saved.faults} onChange={change} onChoose={(id) => go(id, null)} />
+          <SectionList
+            definition={definition}
+            chosen={section?.id ?? null}
+            faults={saved.faults}
+            addVisit={visitOf('section')}
+            onChange={change}
+            onChoose={(id) => go(id, null)}
+          />
           {section && (
             <SectionPanel
               key={section.id}
@@ -111,12 +127,14 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
               definition={definition}
               chosen={field?.id ?? null}
               faults={saved.faults}
-              visit={place.fieldId ? 0 : place.visit}
+              visit={place.fieldId ? 0 : visitOf(null)}
+              addVisit={visitOf('field')}
               onChange={(next) => change(changeSection(definition, next))}
               onChoose={(id) => go(section.id, id)}
               onRemove={() => {
+                const before = definition.sections[definition.sections.indexOf(section) - 1];
                 change({ ...definition, sections: definition.sections.filter(({ id }) => id !== section.id) });
-                go(null, null);
+                go(before?.id ?? null, null, before ? null : 'section');
               }}
             />
           )}
@@ -132,8 +150,9 @@ export function DraftEditor({ procedure, draft, restored, name, closed }: Props)
             onChange={(next) => change(changeField(definition, next, section.id))}
             onMove={(sectionId) => change(changeField(definition, field, sectionId))}
             onRemove={() => {
+              const before = section.fields[section.fields.indexOf(field) - 1];
               change(changeSection(definition, { ...section, fields: section.fields.filter(({ id }) => id !== field.id) }));
-              go(section.id, null);
+              go(section.id, before?.id ?? null, before ? null : 'field');
             }}
           />
         )}

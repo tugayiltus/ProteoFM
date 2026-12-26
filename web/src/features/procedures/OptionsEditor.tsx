@@ -7,6 +7,7 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { RemoveButton } from './RemoveButton';
 import { MAX_OPTIONS, move, newOption, replace, type ChoiceOption } from './definition';
+import { useFocusAfterRemoval } from './useFocusAfterRemoval';
 
 interface Props {
   options: ChoiceOption[];
@@ -18,12 +19,14 @@ interface Props {
 /** The options of a choice. The upper part writes them, the list below it sorts them. */
 export function OptionsEditor({ options, questionOf, onChange }: Props) {
   const { t } = useTranslation();
+  const { partOf, addButton, onRemoved } = useFocusAfterRemoval();
   const reorderable = createReorderable({ onReorder: ({ key, to }) => onChange(move(options, key, to)) });
   return (
     <VStack gap={3} role="group" aria-label={t('procedures.part.options')}>
       {options.map((option, index) => (
         <HStack key={option.id} gap={2} vAlign="end">
           <TextInput
+            ref={partOf(option.id)}
             label={t('procedures.option', { number: index + 1 })}
             value={option.label}
             onChange={(label) => onChange(replace(options, { ...option, label }))}
@@ -33,14 +36,17 @@ export function OptionsEditor({ options, questionOf, onChange }: Props) {
             label={t('procedures.removeOption', { name: option.label.trim() || index + 1 })}
             name={option.label.trim() || t('procedures.option', { number: index + 1 })}
             question={questionOf(option.id)}
-            onRemove={() => onChange(options.filter(({ id }) => id !== option.id))}
+            onRemove={() => {
+              onChange(options.filter(({ id }) => id !== option.id));
+              onRemoved(options.map(({ id }) => id), index);
+            }}
           >
             {t('common.remove')}
           </RemoveButton>
         </HStack>
       ))}
       <HStack>
-        <Button label={t('procedures.addOption')} isDisabled={options.length >= MAX_OPTIONS} onClick={() => onChange([...options, newOption()])} />
+        <Button ref={addButton} label={t('procedures.addOption')} isDisabled={options.length >= MAX_OPTIONS} onClick={() => onChange([...options, newOption()])} />
       </HStack>
       {options.length > 1 && (
         <>

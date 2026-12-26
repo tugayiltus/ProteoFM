@@ -4,10 +4,12 @@ import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
+import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { oneOf } from '../assets/assets';
-import { conditionOf, groupOf, isGroup, ruleFor, testOf, testsFor, TESTS, type Group, type GroupMode, type Rule } from './conditions';
+import { conditionOf, groupOf, isGroup, keyOf, replaceCondition, ruleFor, testOf, testsFor, TESTS, type Group, type GroupMode, type Rule } from './conditions';
 import { allFields, isOfType, MAX_DEPTH, type Condition, type Definition, type Field } from './definition';
+import { useFocusAfterRemoval } from './useFocusAfterRemoval';
 
 const MODES = ['all', 'any'] as const satisfies readonly GroupMode[];
 
@@ -18,7 +20,17 @@ interface Known {
 }
 
 /** One question about one earlier answer. */
-function RuleEditor({ rule, known: { fields, all }, onChange, onRemove }: { rule: Rule; known: Known; onChange: (rule: Rule) => void; onRemove: () => void }) {
+interface RuleProps {
+  rule: Rule;
+  /** The place among the conditions beside it, from 1. */
+  number: number;
+  known: Known;
+  ref: Ref<HTMLElement>;
+  onChange: (rule: Rule) => void;
+  onRemove: () => void;
+}
+
+function RuleEditor({ rule, number, known: { fields, all }, ref, onChange, onRemove }: RuleProps) {
   const { t } = useTranslation();
   const asked = allFields(all).find(({ id }) => id === rule.fieldId);
   // A field that no longer fits stays in sight, so that the fault can be understood and put right.
@@ -26,7 +38,7 @@ function RuleEditor({ rule, known: { fields, all }, onChange, onRemove }: { rule
   const test = testOf(rule);
   const tests = asked ? testsFor(asked) : [];
   return (
-    <VStack gap={2}>
+    <VStack gap={2} ref={ref} tabIndex={-1} role="group" aria-label={t('procedures.rule.name', { number })}>
       <HStack gap={2} wrap="wrap" vAlign="end">
         <Selector
           label={t('procedures.rule.field')}
@@ -73,8 +85,11 @@ function GroupEditor({ group, known, depth, onChange }: { group: Group; known: K
   const { t } = useTranslation();
   const { conditions } = group;
   const [first] = known.fields;
-  const put = (index: number, next: Condition | null) => {
-    onChange({ ...group, conditions: conditions.flatMap((one, at) => (at === index ? next ?? [] : one)) });
+  const { partOf, addButton, onRemoved } = useFocusAfterRemoval();
+  const put = (old: Condition, next: Condition) => onChange({ ...group, conditions: replaceCondition(conditions, old, next) });
+  const remove = (index: number) => {
+    onChange({ ...group, conditions: conditions.filter((_, at) => at !== index) });
+    onRemoved(conditions.map(keyOf), index);
   };
   return (
     <VStack gap={3}>
@@ -88,19 +103,32 @@ function GroupEditor({ group, known, depth, onChange }: { group: Group; known: K
       )}
       {conditions.map((condition, index) => (isGroup(condition)
         ? (
-          <Card key={index} variant="muted">
-            <GroupEditor
-              group={groupOf(condition)}
-              known={known}
-              depth={depth + 1}
-              onChange={(next) => put(index, next.conditions.length > 0 ? next : null)}
-            />
+          <Card key={keyOf(condition)} variant="muted">
+            <VStack ref={partOf(keyOf(condition))} tabIndex={-1} role="group" aria-label={t('procedures.rule.groupName', { number: index + 1 })}>
+              <GroupEditor
+                group={groupOf(condition)}
+                known={known}
+                depth={depth + 1}
+                onChange={(next) => (next.conditions.length > 0 ? put(condition, next) : remove(index))}
+              />
+            </VStack>
           </Card>
         )
-        : <RuleEditor key={index} rule={condition} known={known} onChange={(next) => put(index, next)} onRemove={() => put(index, null)} />))}
+        : (
+          <RuleEditor
+            key={keyOf(condition)}
+            rule={condition}
+            number={index + 1}
+            known={known}
+            ref={partOf(keyOf(condition))}
+            onChange={(next) => put(condition, next)}
+            onRemove={() => remove(index)}
+          />
+        )))}
       {first && (
         <HStack gap={2} wrap="wrap">
           <Button
+            ref={addButton}
             label={t('procedures.rule.add')}
             size="sm"
             onClick={() => onChange({ ...group, conditions: [...conditions, ruleFor(first, 'answered')] })}

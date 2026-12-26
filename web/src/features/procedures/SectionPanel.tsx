@@ -23,15 +23,18 @@ interface Props {
   chosen: string | null;
   faults: ProcedureFault[];
   visit: number;
+  /** Grows when the focus goes to the button that adds a field. */
+  addVisit: number;
   onChange: (section: Section) => void;
   onChoose: (fieldId: string) => void;
   onRemove: () => void;
 }
 
 /** The open section: its title and its fields in their order. */
-export function SectionPanel({ section, definition, chosen, faults, visit, onChange, onChoose, onRemove }: Props) {
+export function SectionPanel({ section, definition, chosen, faults, visit, addVisit, onChange, onChoose, onRemove }: Props) {
   const { t } = useTranslation();
   const heading = useFocusOnVisit(visit);
+  const addButton = useFocusOnVisit<HTMLButtonElement>(addVisit);
   const [type, setType] = useState<(typeof FIELD_TYPES)[number]>('text');
   const { fields } = section;
   const questionOf = useRemovalQuestion(definition);
@@ -85,7 +88,7 @@ export function SectionPanel({ section, definition, chosen, faults, visit, onCha
           options={FIELD_TYPES.map((value) => ({ value, label: t(`procedures.type.${value}`) }))}
           onChange={(value) => setType(oneOf(FIELD_TYPES, value) ?? type)}
         />
-        <Button label={t('procedures.addField')} isDisabled={isFull} onClick={add} />
+        <Button ref={addButton} label={t('procedures.addField')} isDisabled={isFull} onClick={add} />
         <RemoveButton
           label={t('procedures.removeSection')}
           name={section.title.trim() || t('procedures.unnamedSection')}

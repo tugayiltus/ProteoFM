@@ -455,3 +455,55 @@ test('a field that a condition asks for is removed only after a question', async
   await user.click(screen.getByRole('button', { name: 'Remove field' }));
   expect(fields().queryByRole('button', { name: /^Pressure/ })).not.toBeInTheDocument();
 });
+
+test('after a removal the focus goes to the entry before it, or to the button that adds one', async () => {
+  const { user } = await openEditor();
+  await openField(user, /^Pressure/);
+  await user.click(screen.getByRole('button', { name: 'Remove field' }));
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Field: Where does it leak?' })).toHaveFocus());
+  await openField(user, /^Does the pump leak/);
+  await user.click(screen.getByRole('button', { name: 'Remove field' }));
+  await user.click((await question('Remove “Does the pump leak?”?')).getByRole('button', { name: 'Remove' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Add field' })).toHaveFocus());
+  await user.click(screen.getByRole('button', { name: /^Closing/ }));
+  await user.click(screen.getByRole('button', { name: 'Remove section' }));
+  await user.click((await question('Remove “Closing”?')).getByRole('button', { name: 'Remove' }));
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Section: Checks' })).toHaveFocus());
+  await user.click(screen.getByRole('button', { name: 'Remove section' }));
+  await user.click((await question('Remove “Checks”?')).getByRole('button', { name: 'Remove' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Add section' })).toHaveFocus());
+});
+
+test('after an option is removed the focus stays among the options', async () => {
+  const { user } = await openEditor();
+  await choose(user, 'Kind of the new field', 'One option');
+  await user.click(screen.getByRole('button', { name: 'Add field' }));
+  await write(user, /^Option 1/, 'Good');
+  await write(user, /^Option 2/, 'Bad');
+  await user.click(screen.getByRole('button', { name: 'Remove option Bad' }));
+  expect(screen.getByRole('textbox', { name: /^Option 1/ })).toHaveFocus();
+  await user.click(screen.getByRole('button', { name: 'Remove option Good' }));
+  expect(screen.getByRole('button', { name: 'Add option' })).toHaveFocus();
+});
+
+test('each condition and each group has a name, and removing one leaves the others alone', async () => {
+  const { user } = await openEditor();
+  await openField(user, /^Pressure/);
+  const shown = within(screen.getByRole('group', { name: 'Shown when' }));
+  const add = shown.getByRole('button', { name: 'Add condition' });
+  await user.click(add);
+  await user.click(add);
+  await user.click(shown.getByRole('button', { name: 'Add group' }));
+  const group = within(shown.getByRole('group', { name: 'Group 3' }));
+  expect(group.getByRole('group', { name: 'Condition 1' })).toBeInTheDocument();
+  expect(group.getByRole('group', { name: 'Condition 2' })).toBeInTheDocument();
+
+  const second = shown.getAllByRole('group', { name: 'Condition 2' })[0] as HTMLElement;
+  await user.click(within(shown.getAllByRole('group', { name: 'Condition 1' })[0] as HTMLElement).getByRole('button', { name: 'Remove condition' }));
+  // The same element goes on as the first condition. With the place as its key it would have been the one that went.
+  expect(shown.getAllByRole('group', { name: 'Condition 1' })[0]).toBe(second);
+  expect(add).toHaveFocus();
+
+  await user.click(within(shown.getByRole('group', { name: 'Group 2' })).getAllByRole('button', { name: 'Remove condition' })[1] as HTMLElement);
+  expect(within(shown.getByRole('group', { name: 'Group 2' })).getByRole('group', { name: 'Condition 1' })).toHaveFocus();
+});

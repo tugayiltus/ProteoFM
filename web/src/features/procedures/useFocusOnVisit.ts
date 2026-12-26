@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 
-/** Moves the focus to the heading of a part of the page each time somebody opens it. Zero means that nobody has. */
-export function useFocusOnVisit(visit: number) {
-  const heading = useRef<HTMLHeadingElement>(null);
+/** Moves the focus to the heading or the button of a part of the page each time somebody is led there. Zero means that nobody is. */
+export function useFocusOnVisit<T extends HTMLElement = HTMLHeadingElement>(visit: number) {
+  const target = useRef<T>(null);
   useEffect(() => {
     if (visit > 0) {
-      heading.current?.focus();
+      target.current?.focus();
     }
   }, [visit]);
-  return heading;
+  return target;
 }

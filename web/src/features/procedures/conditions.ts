@@ -26,6 +26,26 @@ export function groupOf(condition: Condition | null | undefined): Group {
     : { type: 'all', conditions: [condition] };
 }
 
+const keys = new WeakMap<Condition, string>();
+
+/** A name for a condition while it is open in the editor. The contract gives conditions no id. */
+export function keyOf(condition: Condition): string {
+  const known = keys.get(condition);
+  if (known) {
+    return known;
+  }
+
+  const key = crypto.randomUUID();
+  keys.set(condition, key);
+  return key;
+}
+
+/** Puts a changed condition in the place of another one. It keeps the name, so that the focus stays in its inputs. */
+export function replaceCondition(conditions: readonly Condition[], old: Condition, next: Condition): Condition[] {
+  keys.set(next, keyOf(old));
+  return conditions.map((one) => (one === old ? next : one));
+}
+
 const rulesOf = (condition: Condition): Rule[] => (isGroup(condition) ? groupOf(condition).conditions.flatMap(rulesOf) : [condition]);
 
 /** The other fields with a condition that asks for one of these fields, or for one option of them. */
