@@ -98,6 +98,7 @@ internal sealed class LocationConfiguration : IEntityTypeConfiguration<Location>
 
         // The facility is part of the key, so a parent in another facility is impossible.
         builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Code).HasMaxLength(Lengths.Code);
         builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
@@ -288,7 +289,8 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
         {
             table.HasCheckConstraint(
                 "ck_files_owner",
-                "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL)");
+                "(purpose = 'Asset') = (asset_id IS NOT NULL) AND (purpose IN ('Request', 'Work')) = (work_order_id IS NOT NULL) "
+                + "AND num_nonnulls(location_id, owner_facility_id) = CASE purpose WHEN 'Location' THEN 1 ELSE 0 END");
             table.HasCheckConstraint("ck_files_scan", "(scan_state IN ('Clean', 'Uncheckable')) = (action_due_at IS NULL)");
             table.HasCheckConstraint(
                 "ck_files_preview",
@@ -305,12 +307,20 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
         builder.Property(row => row.Name).HasMaxLength(Lengths.FileName);
         builder.Property(row => row.ContentType).HasMaxLength(Lengths.Code);
         builder.HasIndex(row => new { row.TenantId, row.AssetId, row.CreatedAt });
+        builder.HasIndex(row => new { row.TenantId, row.LocationId, row.CreatedAt });
+        builder.HasIndex(row => new { row.TenantId, row.OwnerFacilityId, row.CreatedAt });
         builder.HasIndex(row => row.TenantId).IsUnique().HasFilter("purpose = 'Logo'");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.LocationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.OwnerFacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
@@ -339,6 +349,25 @@ internal sealed class AssetLabelConfiguration : IEntityTypeConfiguration<AssetLa
         builder.HasIndex(row => new { row.TenantId, row.AssetId }).IsUnique().HasFilter("revoked_at IS NULL");
         builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class LocationLabelConfiguration : IEntityTypeConfiguration<LocationLabel>
+{
+    public void Configure(EntityTypeBuilder<LocationLabel> builder)
+    {
+        builder.ToTable("location_labels", Schemas.Organization);
+        builder.Property(row => row.Code).HasMaxLength(LabelCode.Length);
+
+        // Over all organizations, like the codes of assets.
+        builder.HasIndex(row => row.Code).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId, row.LocationId }).IsUnique()
+            .AreNullsDistinct(false).HasFilter("revoked_at IS NULL");
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Location>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.LocationId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -734,6 +763,9 @@ internal sealed class PlatformConfiguration : IEntityTypeConfiguration<AuditEven
         builder.HasIndex(row => new { row.TenantId, row.OccurredAt, row.Id });
         builder.HasIndex(row => new { row.TenantId, row.SubjectId, row.OccurredAt })
             .HasFilter("action IN ('work_order.cancelled', 'request.cancelled')");
+
+        // For the history of one record, the latest first. The index above holds only what the reports count.
+        builder.HasIndex(row => new { row.TenantId, row.SubjectId, row.OccurredAt, row.Id });
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 

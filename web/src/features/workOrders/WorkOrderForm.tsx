@@ -40,12 +40,14 @@ interface Props {
   edited?: WorkOrderDetails;
   /** The asset that new work starts with. */
   asset?: { id: string; code: string; name: string; facilityId: string } | null;
+  /** The place that new work without an asset starts with. */
+  place?: Pick<LocationItem, 'id' | 'kind' | 'facilityId'> | null;
   onSave: (input: NewWorkOrder) => Promise<unknown>;
   onReload?: () => void;
 }
 
 /** A new or an existing work order. */
-export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, onReload }: Props) {
+export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = null, onSave, onReload }: Props) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const startAsset = edited ? edited.asset : firstAsset;
@@ -63,8 +65,9 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, onSave, 
   };
   const form = useForm({
     initial: {
-      facilityId: edited?.facilityId ?? firstAsset?.facilityId ?? '',
-      locationId: edited?.locationId ?? '',
+      facilityId: edited?.facilityId ?? firstAsset?.facilityId ?? place?.facilityId ?? '',
+      // A site has a field of its own.
+      locationId: edited?.locationId ?? (place && place.kind !== 'Facility' ? place.id : ''),
       assetId: startAsset?.id ?? '',
       title: edited?.title ?? '',
       description: edited?.description ?? '',

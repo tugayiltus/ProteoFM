@@ -69,9 +69,10 @@ public sealed record AssetDetails(
 /// <param name="OccurredAt">When it happened.</param>
 public sealed record AssetHistoryItem(Guid Id, string Action, string? ActorName, DateTimeOffset OccurredAt);
 
+/// <param name="LocationId">Keeps the assets of this location and of everything below it.</param>
 public sealed record AssetFilter(
     string? Search, Guid? CategoryId, Guid? FacilityId, OperatingStatus? OperatingStatus, Criticality? Criticality,
-    bool? Active);
+    bool? Active, Guid? LocationId = null);
 
 /// <summary>Finds assets. Everything here stays inside the facilities that the person may see.</summary>
 public sealed class AssetReader(
@@ -92,6 +93,18 @@ public sealed class AssetReader(
                 && (filter.OperatingStatus == null || row.OperatingStatus == filter.OperatingStatus)
                 && (filter.Criticality == null || row.Criticality == filter.Criticality)
                 && (filter.Active == null || row.IsActive == filter.Active));
+            if (filter.LocationId is { } locationId)
+            {
+                var node = await locations.FindAsync(scope, locationId, token);
+                rows = rows.Where(row => row.FacilityId == node.FacilityId);
+                if (node.Kind != LocationKind.Facility)
+                {
+                    var below = await locations.Below(node, token);
+                    rows = rows.Where(row =>
+                        row.LocationId == node.Id || below.Any(place => place.Id == row.LocationId));
+                }
+            }
+
             var found = await Sorted(rows, active.Language).Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<AssetItem>(await ToItemsAsync(found, token), await rows.CountAsync(token));
         }, cancellationToken);

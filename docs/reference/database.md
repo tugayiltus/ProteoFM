@@ -68,6 +68,8 @@ erDiagram
   platform_tenants ||--o{ org_facilities : ""
   platform_tenants ||--o{ org_file_deletions : ""
   org_assets ||--o{ org_files : ""
+  org_facilities ||--o{ org_files : ""
+  org_locations ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
   org_work_orders ||--o{ org_files : ""
   org_facilities ||--o{ org_import_batches : ""
@@ -75,6 +77,8 @@ erDiagram
   platform_tenants ||--o{ org_import_batches : ""
   org_import_batches ||--o{ org_import_rows : ""
   platform_tenants ||--o{ org_import_rows : ""
+  org_facilities ||--o{ org_location_labels : ""
+  org_locations ||--o{ org_location_labels : ""
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
   identity_sample_sets ||--o{ org_locations : ""
@@ -874,7 +878,7 @@ API: nothing. Worker: read, add, change, delete.
 
 ## org.files
 
-Photos and documents of assets, photos of requests, and the logo of the organization. The content is in the object store.
+Photos and documents of assets and locations, photos of requests, and the logo of the organization. The content is in the object store.
 
 API: read, add, delete. Worker: read, change, delete.
 
@@ -882,21 +886,27 @@ API: read, add, delete. Worker: read, change, delete.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `purpose` | character varying(50) | no | `Asset` or `Logo`. An organization has at most one logo. |
+| `purpose` | character varying(50) | no | `Asset`, `Location`, `Request`, `Work` or `Logo`. An organization has at most one logo. |
 | `asset_id` | uuid | yes | Set exactly when the purpose is `Asset`. |
 | `name` | character varying(205) | no |  |
 | `content_type` | character varying(50) | no |  |
 | `size` | bigint | no | The bytes that are stored. An image is encoded again, so it differs from the upload. |
 | `created_by` | uuid | no | The user who added the file. It has no foreign key, like in the audit log. |
 | `created_at` | timestamp with time zone | no |  |
-| `work_order_id` | uuid | yes | Set exactly when the purpose is `Request`. |
+| `work_order_id` | uuid | yes | Set exactly when the purpose is `Request` or `Work`. |
 | `action_due_at` | timestamp with time zone | yes | The next try of a waiting or failed file, or the end of the quarantine of a refused one. Empty exactly when the file is clean or cannot be checked. |
 | `scan_attempts` | integer | no | Counts the tries. A result counts only when it belongs to the last try. |
 | `scan_state` | character varying(50) | no | `Waiting`, `Clean`, `Refused`, `Failed` or `Uncheckable`. The content is given out only when it is `Clean`. A policy lets the API add only waiting files, and it has no right to change one. |
 | `scanned_at` | timestamp with time zone | yes | The time of the result `Clean`, `Refused` or `Uncheckable`. |
 | `preview_size` | bigint | yes | The bytes of the preview of an image. Empty for a document, and for an image from before this was written down. |
+| `location_id` | uuid | yes | The building, floor or area. For the purpose `Location` exactly this or `owner_facility_id` is set. |
+| `owner_facility_id` | uuid | yes | The facility that has the file itself. Empty for every other file, also for one of a location inside. |
 
 `tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, owner_facility_id` refers to `org.facilities`.
+
+`tenant_id, location_id` refers to `org.locations`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -953,6 +963,26 @@ API: read, add, change. Worker: read, delete.
 `tenant_id, batch_id` refers to `org.import_batches`.
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.location_labels
+
+Printed codes that lead to a location. A code gives no right.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no | The facility of the location. The code belongs to the facility itself when it has no location. |
+| `location_id` | uuid | yes | Empty for the label of the facility itself. |
+| `code` | character varying(10) | no | Ten letters and digits without look-alikes. Unique over all organizations. |
+| `created_at` | timestamp with time zone | no |  |
+| `revoked_at` | timestamp with time zone | yes | Empty while the label is valid. A location has at most one valid label. A revoked one stays, so that its code is refused. |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
 
 ## org.locations
 

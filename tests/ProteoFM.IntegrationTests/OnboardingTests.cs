@@ -552,6 +552,8 @@ public sealed class OnboardingTests(DatabaseFixture database) : IDisposable
         var before = await client.ReadAsync("settings/setup-tour");
         await organization.AddMemberAsync(member, Role.Planner);
         var after = await client.ReadAsync("settings/setup-tour");
+        await client.PostAsync($"locations/{organization.FacilityId}/labels", new { });
+        var labeled = await client.ReadAsync("settings/setup-tour");
         var closed = await client.PutAsync("settings/setup-tour", new { isOpen = false });
         var opened = await client.PutAsync("settings/setup-tour", new { isOpen = true });
         using var planner = await api.SignInAsync(organization, member);
@@ -559,8 +561,9 @@ public sealed class OnboardingTests(DatabaseFixture database) : IDisposable
 
         Assert.Equal((true, "Locations:False People:False Import:False Labels:False"), Describe(before));
         Assert.Equal((true, "Locations:False People:True Import:False Labels:False"), Describe(after));
+        Assert.Equal((true, "Locations:False People:True Import:False Labels:True"), Describe(labeled));
         Assert.False(closed.Body.GetProperty("isOpen").GetBoolean());
-        Assert.Equal(Describe(after), Describe(opened.Body));
+        Assert.Equal(Describe(labeled), Describe(opened.Body));
         Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), refused.Refusal);
     }
 
