@@ -6037,6 +6037,7 @@ export interface components {
             canCorrect: boolean;
             canVerify: boolean;
             canReopen: boolean;
+            measurement: null | components["schemas"]["FindingMeasurement"];
         };
         FindingHistoryItem: {
             /** Format: uuid */
@@ -6081,6 +6082,19 @@ export interface components {
         };
         /** @enum {unknown} */
         FindingListState: "Open" | "Overdue" | "AwaitingVerification" | "Closed" | "ClosedInTime" | null;
+        FindingMeasurement: {
+            quantity: components["schemas"]["MeasuredQuantity"];
+            unit: components["schemas"]["MeasuredUnit"];
+            /** Format: double */
+            least: null | number;
+            /** Format: double */
+            most: null | number;
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            measuredAt: string;
+            latest: null | components["schemas"]["LaterMeasurement"];
+        };
         FindingReopening: {
             /** Format: int32 */
             version: number;
@@ -6706,6 +6720,13 @@ export interface components {
         };
         LanguageChange: {
             locale: null | string;
+        };
+        LaterMeasurement: {
+            /** Format: double */
+            value: number;
+            /** Format: date-time */
+            measuredAt: string;
+            isOutside: boolean;
         };
         /** @enum {unknown} */
         LdapSecurity: "Ldaps" | "StartTls";

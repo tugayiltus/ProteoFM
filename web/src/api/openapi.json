@@ -21577,7 +21577,8 @@
           "canCreateOrder",
           "canCorrect",
           "canVerify",
-          "canReopen"
+          "canReopen",
+          "measurement"
         ],
         "type": "object",
         "properties": {
@@ -21633,6 +21634,16 @@
           },
           "canReopen": {
             "type": "boolean"
+          },
+          "measurement": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FindingMeasurement"
+              }
+            ]
           }
         }
       },
@@ -21825,6 +21836,58 @@
           "ClosedInTime",
           null
         ]
+      },
+      "FindingMeasurement": {
+        "required": [
+          "quantity",
+          "unit",
+          "least",
+          "most",
+          "value",
+          "measuredAt",
+          "latest"
+        ],
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "$ref": "#/components/schemas/MeasuredQuantity"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/MeasuredUnit"
+          },
+          "least": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "most": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "latest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LaterMeasurement"
+              }
+            ]
+          }
+        }
       },
       "FindingReopening": {
         "required": [
@@ -24137,6 +24200,27 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "LaterMeasurement": {
+        "required": [
+          "value",
+          "measuredAt",
+          "isOutside"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isOutside": {
+            "type": "boolean"
           }
         }
       },

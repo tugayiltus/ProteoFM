@@ -210,7 +210,9 @@ erDiagram
   org_facilities ||--o{ org_teams : ""
   identity_memberships ||--o{ org_teams : ""
   org_field_proofs ||--o{ org_threshold_follow_ups : ""
+  org_findings ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_threshold_follow_ups : ""
+  org_work_orders ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
   platform_tenants ||--o{ org_work_calendars : ""
@@ -1163,7 +1165,7 @@ API: read, add. Worker: nothing.
 
 ## org.finding_rules
 
-Which findings of an inspection get corrective work at once. Without a row there is none.
+Which findings of inspections and measurements get corrective work at once. Without a row there is none.
 
 API: read, add, change. Worker: nothing.
 
@@ -1200,7 +1202,7 @@ API: read, add. Worker: nothing.
 
 ## org.findings
 
-Something that is not as it should be, from a failed question of an inspection or written down by a person. It stays until a second person has verified its correction.
+Something that is not as it should be, from a failed question of an inspection, from a final measurement outside its limits or written down by a person. It stays until a second person has verified its correction.
 
 API: read, add, change. Worker: read, change.
 
@@ -2228,10 +2230,16 @@ API: read, add. Worker: nothing.
 | `condition_id` | uuid | no |  |
 | `proof_id` | uuid | no | The first measurement outside the limits. |
 | `created_at` | timestamp with time zone | no |  |
+| `facility_id` | uuid | yes | The facility of the work and of the finding. Set together with the finding. |
+| `finding_id` | uuid | yes | The finding that came of it, made in the same transaction. Empty only in rows from before there were such findings. |
 
 `tenant_id, work_order_id, condition_id, proof_id` refers to `org.field_proofs`.
 
+`tenant_id, facility_id, finding_id` refers to `org.findings`.
+
 `tenant_id` refers to `platform.tenants`.
+
+`tenant_id, facility_id, work_order_id` refers to `org.work_orders`.
 
 ## org.time_entries
 
