@@ -22,7 +22,7 @@ export const LEAKING: Schemas['FindingDetails'] = {
     work: { id: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title }, correctiveWork: null, responsibleId: null, responsibleName: null,
     dueAt: '2027-01-04T21:30:15Z', timeZone: 'Europe/Istanbul', createdAt: '2026-12-24T09:00:00Z', correctedAt: null, closedAt: null, version: 3,
   },
-  canAssign: true, canCreateOrder: true, canCorrect: false, canVerify: false, canReopen: false,
+  canSeeInspection: true, canAssign: true, canCreateOrder: true, canCorrect: false, canVerify: false, canReopen: false,
 };
 
 /** Corrected for the second time, after the first correction was not enough. */
@@ -73,9 +73,14 @@ export const RECORDS = [SECOND_RECORD, FIRST_RECORD];
 
 /** Work of another team that has to be ready first. */
 export const MECHANIC: Schemas['LinkedWork'] = {
-  workOrderId: JOB.id, number: JOB.number, title: JOB.title, status: 'Open', assigneeName: null, teamName: 'Night shift', dueAt: '2027-01-04T21:30:15Z',
-  isRequired: true, diagnosis: 'The shaft is bent.', reason: 'The motor cannot turn.', linkedAt: '2026-12-24T10:00:00Z',
+  number: JOB.number, status: 'Open', teamName: 'Night shift',
+  details: {
+    workOrderId: JOB.id, title: JOB.title, assigneeName: null, dueAt: '2027-01-04T21:30:15Z', isRequired: true, diagnosis: 'The shaft is bent.',
+    reason: 'The motor cannot turn.', linkedAt: '2026-12-24T10:00:00Z',
+  },
 };
+/** Work of another team that the person may not open. */
+export const CLOSED_OFF: Schemas['LinkedWork'] = { number: '2026-00031', status: 'InProgress', teamName: 'Night shift', details: null };
 
 /** Answers for the pages of findings and for what the page of a work order shows of them. */
 export function onFindings(api: FakeApi) {
@@ -87,7 +92,7 @@ export function onFindings(api: FakeApi) {
     [`GET /orgs/${NORTH.id}/finding-rule`]: () => ({ automaticWork: 'CriticalOnly', version: 2 }),
     [`GET ${DOCUMENTS}`]: () => ({ items: RECORDS, total: RECORDS.length }),
     [`GET /orgs/${NORTH.id}/work-orders/${PUMP_CHECK.id}/dependents`]: () => ({
-      workOrderId: PUMP_CHECK.id, version: PUMP_CHECK.version, main: null, dependents: [MECHANIC], canAdd: true, canLink: true,
+      workOrderId: PUMP_CHECK.id, version: PUMP_CHECK.version, main: null, dependents: [MECHANIC, CLOSED_OFF], canAdd: true, canLink: true,
     }),
   });
   for (const finding of FINDING_LIST) {

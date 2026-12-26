@@ -2,9 +2,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
-import { expectAlert } from '../../../test/alerts';
+import { alertText, expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { CORRECTED, DOCUMENTS, FINDING_HISTORY, FINDING_LIST, FINDINGS, LEAKING, PROGRAM, QUEUES, UNSIGNED } from '../../../test/findings';
+import { CORRECTED, DOCUMENTS, FINDING_HISTORY, FINDING_LIST, FINDINGS, LEAKING, PROGRAM, QUEUES, RECORDS, UNSIGNED } from '../../../test/findings';
 import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, administrator, NORTH } from '../../../test/people';
@@ -198,6 +198,21 @@ test('a closed finding is opened again with a reason', async () => {
   await user.click(dialog.getByRole('button', { name: 'Open again' }));
   await expectClosed();
   expect(api.sent(reopen)).toEqual([{ version: 8, reason: 'It is loose once more.' }]);
+});
+
+test('the records of an inspection are read only by whoever may see the inspection', async () => {
+  const api = serverOf(LEAKING, { [`GET ${DOCUMENTS}`]: () => items(RECORDS) });
+  await openApp(`/findings/${LEAKING.id}`, api);
+  expect(await screen.findByRole('list', { name: 'Maintenance records' })).toBeInTheDocument();
+  expect(api.asked(`GET ${DOCUMENTS}`)[0]).toContain(`inspectionId=${LEAKING.item.inspectionId}`);
+});
+
+test('whoever may not see the inspection gets the finding without an error', async () => {
+  const api = serverOf({ ...LEAKING, canSeeInspection: false }, { [`GET ${DOCUMENTS}`]: () => problem(404, 'not_found') });
+  await openApp(`/findings/${LEAKING.id}`, api);
+  await screen.findByRole('table', { name: 'History' });
+  expect(api.asked(`GET ${DOCUMENTS}`)).toEqual([]);
+  expect(alertText()).toBe('');
 });
 
 test('the history names every step and the new responsible person', async () => {

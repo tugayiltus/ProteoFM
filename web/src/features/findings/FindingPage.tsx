@@ -150,7 +150,7 @@ export default function FindingPage() {
           {data.item.state === 'AwaitingVerification' && !data.canVerify && <Text color="secondary">{t('findings.waitsForSecond')}</Text>}
           <Details finding={data} />
           <Corrections finding={data} />
-          {data.item.inspectionId && <ComplianceDocuments source={{ inspectionId: data.item.inspectionId }} />}
+          {data.canSeeInspection && data.item.inspectionId && <ComplianceDocuments source={{ inspectionId: data.item.inspectionId }} />}
           <FindingHistory id={id} />
         </>
       )}
