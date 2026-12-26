@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Procedures;
@@ -10,7 +12,8 @@ namespace ProteoFM.Modules.Inspections;
 /// <summary>Takes a filled inspection. The server alone decides whether it is complete.</summary>
 public sealed class InspectionHandIn(
     ProteoDbContext context, InspectionWriter writer, InspectionForms forms, InspectionReader reader,
-    InspectionRoundClosing closing, EventRecorder events, TimeProvider clock)
+    InspectionFindings findings, InspectionRoundClosing closing, ComplianceRecorder records, EventRecorder events,
+    TimeProvider clock)
 {
     /// <param name="version">The inspection as the person has seen it.</param>
     public Task<InspectionDetails> HandInAsync(
@@ -38,7 +41,6 @@ public sealed class InspectionHandIn(
             }
 
             var result = form.Result;
-
             if (row.WorkOrderId is { } workId)
             {
                 var work = await context.WorkOrders.SingleAsync(work => work.Id == workId, token);
@@ -53,6 +55,7 @@ public sealed class InspectionHandIn(
             row.IsNonconforming = result.IsNonconforming;
             row.Heading = await reader.ReadHeadingAsync(row, token);
             events.Audit("inspection.handed_in", Inspection.Subject, id, active.UserId);
+            await findings.RecordAsync(row, form, active.UserId, token);
             if (row.RoundCheckpointId is { } checkpointId)
             {
                 var round = await context.InspectionRounds.SingleAsync(
@@ -60,10 +63,12 @@ public sealed class InspectionHandIn(
                         stop => stop.Id == checkpointId && stop.RoundId == round.Id), token);
                 await closing.CloseWhenSettledAsync(round, active.UserId, row.HandedInAt.Value, token);
             }
-        }, cancellationToken);
+        }, cancellationToken, (row, details, grants, token) =>
+            records.RecordAsync(row, details, grants, active.UserId, token));
     }
 
-    private static IEnumerable<(Guid FieldId, AnswerFault Fault)> FaultsOf(InspectionForm form)
+    /// <summary>What still has to be answered, sent or signed.</summary>
+    internal static IEnumerable<(Guid FieldId, AnswerFault Fault)> FaultsOf(InspectionForm form)
     {
         foreach (var state in form.Evaluation.FaultsUpToAndIncluding(ProcedurePhase.HandOver))
         {

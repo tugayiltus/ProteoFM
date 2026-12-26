@@ -53,12 +53,15 @@ public sealed record InspectedWork(Guid Id, string Number, string Title);
 /// <param name="TimeZone">The one of the facility.</param>
 /// <param name="Score">In percent. Empty until the hand-in, and when no item counts.</param>
 /// <param name="IsNonconforming">Whether a critical item failed. Empty until the hand-in.</param>
+/// <param name="IsConforming">
+/// Whether it counts as conforming now. Empty until the hand-in. No while a critical finding of it is not verified.
+/// </param>
 /// <param name="RoundId">The round that it belongs to.</param>
 public sealed record InspectionItem(
     Guid Id, InspectionStatus Status, bool IsLate, BoundProcedure Procedure, InspectedWork? Work, Guid FacilityId,
     IReadOnlyList<string> Path, AssetReference? Asset, string? AssigneeName, DateTimeOffset? DueAt, string TimeZone,
-    DateTimeOffset? StartedAt, DateTimeOffset? HandedInAt, decimal? Score, bool? IsNonconforming, int Version,
-    Guid? RoundId);
+    DateTimeOffset? StartedAt, DateTimeOffset? HandedInAt, decimal? Score, bool? IsNonconforming,
+    bool? IsConforming, int Version, Guid? RoundId);
 
 /// <summary>The present answer of one field.</summary>
 /// <param name="Version">How often it was changed. The next change names it.</param>

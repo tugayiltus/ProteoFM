@@ -11,6 +11,7 @@ import { openApp } from '../../test/openApp';
 import { administrator, WHOLE_ORGANIZATION } from '../../test/people';
 import { LEAK } from '../../test/requests';
 import { MORNING, WAITING_ROUND } from '../../test/rounds';
+import { INSPECTION } from '../../test/workCatalog';
 
 /** Every page of the organization that reads something when it opens. */
 const PAGES = [
@@ -19,6 +20,7 @@ const PAGES = [
   '/admin/join-requests', '/admin/guest-links', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/request-categories', '/admin/request-routing', '/admin/request-routing/versions/2', '/admin/closure-codes', '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/work-types', '/admin/templates', '/admin/organization',
   '/inspection-rounds', `/inspection-rounds/${WAITING_ROUND.id}`, '/inspection-programs', '/inspection-programs/new', `/inspection-programs/${MORNING.id}`,
   `/inspection-programs/${MORNING.id}/edit`, '/reports/inspections',
+  `/admin/work-types/${INSPECTION.id}/rules`,
   '/dashboard', '/reports/work-orders', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
   '/notifications', '/profile/notifications',
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,

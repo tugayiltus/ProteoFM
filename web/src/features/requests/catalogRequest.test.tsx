@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { CREATE_READ } from '../../../test/fieldRules';
 import { chosenFile } from '../../../test/files';
 import { BUILDING, OTHER_SITE, SITE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
@@ -14,6 +15,9 @@ import {
 } from '../../../test/requestCatalog';
 import { SCANNED } from '../../../test/requests';
 import { WATER } from '../../../test/workCatalog';
+import type { components } from '../../api/schema';
+
+type CreationProof = components['schemas']['CreationProof'];
 
 const ORG = `/orgs/${NORTH.id}`;
 const NEW = '/portal/requests/new';
@@ -348,6 +352,34 @@ test('what the server finds at an answer stands at its field', async () => {
   await press(app, 'Send the request');
   await waitFor(async () => expect(await box(/^Device number/)).toHaveAccessibleDescription(/This text is too long\./));
   expect(await box(/^Device number/)).toHaveFocus();
+});
+
+test('a condition of the rules is asked in the form of a service, and a second try with a proof stays the same request', async () => {
+  let tries = 0;
+  const server = portal({
+    [`GET ${ORG}/field-rules/creation`]: () => [CREATE_READ],
+    [CREATE]: ({ proof }: { proof?: CreationProof }) => {
+      tries += 1;
+      return proof?.declared?.length && tries > 1
+        ? Response.json(POS_REQUEST, { status: 201 })
+        : problem(422, 'field_rule.document_required', { errors: { [CREATE_READ.id]: ['field_rule.document_required'] } });
+    },
+  });
+  const app = await openApp(NEW, server);
+  await fillPos(app);
+  expect(screen.getByRole('group', { name: 'Document read' })).toBeInTheDocument();
+  await check(app);
+  await press(app, 'Send the request');
+  const read = within(await screen.findByRole('group', { name: 'Document read' }));
+  expect(read.getByText('Read the document and confirm it first.')).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('heading', { name: POS_SERVICE.title })).toHaveFocus());
+  await app.user.click(read.getByRole('checkbox', { name: 'I have read it' }));
+  await check(app);
+  await press(app, 'Send the request');
+  await waitFor(() => expect(app.address()).toBe(SENT));
+  const [first, second] = server.sent(CREATE);
+  expect(first).not.toHaveProperty('proof');
+  expect(second).toEqual({ ...first as object, proof: { declared: [CREATE_READ.id], position: null } });
 });
 
 test('without a catalog the simple form stays', async () => {

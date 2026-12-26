@@ -85,6 +85,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
+    groups[0]?.items.push({ href: '/findings', text: 'findings', icon: ExclamationTriangleIcon });
     groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
     groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
   }
@@ -169,6 +170,7 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   }
 
   if (isAllowed(account, 'ManageOrgSettings')) {
+    administration.push({ href: '/admin/finding-rule', text: 'findingRule', icon: ExclamationTriangleIcon });
     administration.push({ href: '/admin/organization', text: 'organization', icon: Cog6ToothIcon });
     administration.push({ href: '/admin/authentication', text: 'authentication', icon: KeyIcon });
   }

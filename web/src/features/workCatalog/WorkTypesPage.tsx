@@ -7,6 +7,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import { isAllowed } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
@@ -16,6 +17,8 @@ import { RowMenu } from '../../shell/RowMenu';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { ConflictsBanner } from '../fieldRules/ConflictsBanner';
+import { rulesAddress } from '../fieldRules/fieldRules';
 import { WorkTypeDialog } from './WorkTypeDialog';
 import { typeName, useRefreshWorkTypes, useWorkTypes, type WorkTypeItem } from './workCatalog';
 
@@ -30,6 +33,7 @@ type Open = { what: 'add' } | { what: 'edit' | 'deactivate'; item: WorkTypeItem 
 export default function WorkTypesPage() {
   const { t } = useTranslation();
   const account = useSignedIn();
+  const navigate = useNavigate();
   const orgId = account.organization.id;
   const address = useAddressFilter();
   const { data, error } = useWorkTypes({ ...address, search: useDebounced(address.search) });
@@ -55,6 +59,7 @@ export default function WorkTypesPage() {
       title={t('workTypes.title')}
       actions={canManage && <Button label={t('workTypes.add')} variant="primary" onClick={() => setOpen({ what: 'add' })} />}
     >
+      {canManage && <ConflictsBanner />}
       <ProblemBanner error={state.error} />
       <ListFrame
         address={address}
@@ -91,7 +96,10 @@ export default function WorkTypesPage() {
                 <RowMenu
                   name={typeName(t, item)}
                   isActive={item.isActive}
-                  items={item.key ? [] : [{ label: t('departments.edit'), onClick: () => setOpen({ what: 'edit', item }) }]}
+                  items={[
+                    { label: t('fieldRules.title'), onClick: () => void navigate(rulesAddress(item.id)) },
+                    ...(item.key ? [] : [{ label: t('departments.edit'), onClick: () => setOpen({ what: 'edit', item }) }]),
+                  ]}
                   onActivate={() => state.mutate(item)}
                   onDeactivate={() => setOpen({ what: 'deactivate', item })}
                 />

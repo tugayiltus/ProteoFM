@@ -8,10 +8,13 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -59,6 +62,7 @@ public static class ModuleServices
         services.AddScoped<ITenantSession, TenantSession>();
         services.AddScoped<EventRecorder>();
         services.AddScoped<Notifier>();
+        services.AddScoped<FindingNotifier>();
         services.AddScoped<WorkOrderAccess>();
         services.AddScoped<ApprovalSteps>();
         services.AddScoped<NotificationAccess>();
@@ -265,6 +269,7 @@ public static class ModuleServices
             .AddScoped<MaintenancePlanService>()
             .AddScoped<MaintenanceRescheduling>()
             .AddScoped<WorkOrderService>()
+            .AddScoped<DependentWork>()
             .AddScoped<AssignmentService>()
             .AddScoped<BulkService>()
             .AddScoped<CommentService>()
@@ -281,6 +286,11 @@ public static class ModuleServices
             .AddScoped<InspectionAnswerService>()
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
+            .AddScoped<FieldRuleService>()
+            .AddScoped<PlaceChecker>()
+            .AddScoped<PlaceCenterService>()
+            .AddScoped<FieldRuleGate>()
+            .AddScoped<FieldConditionService>()
             .AddScoped<InspectionPdfService>()
             .AddScoped<PrintPictures>()
             .AddScoped<InspectionStops>()
@@ -290,6 +300,16 @@ public static class ModuleServices
             .AddScoped<InspectionRoundMaker>()
             .AddScoped<InspectionRoundClosing>()
             .AddScoped<InspectionRoundService>()
+            .AddScoped<InspectionQueues>()
+            .AddScoped<InspectionFindings>()
+            .AddScoped<FindingReader>()
+            .AddScoped<ComplianceRecorder>()
+            .AddScoped<ComplianceDocumentReader>()
+            .AddScoped<FindingWriter>()
+            .AddScoped<FindingService>()
+            .AddScoped<FindingVerifier>()
+            .AddScoped<FindingRuleService>()
+            .AddScoped<CorrectiveWork>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
@@ -308,7 +328,7 @@ public static class ModuleServices
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
         services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
-            .AddSingleton<ReminderSweep>().AddSingleton<RegistrationMailSweep>()
+            .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>();
@@ -360,6 +380,7 @@ public static class ModuleServices
             .AddScoped<ProcedureVersions>()
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
+            .AddScoped<IOutboxConsumer, ComplianceDocumentMaker>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();
     }
 

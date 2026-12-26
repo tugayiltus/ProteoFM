@@ -18,6 +18,8 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useDates } from '../../shell/useDates';
 import { useFocusAfter } from '../../shell/useFocusAfter';
 import { assetEntry, placeName } from '../assets/assets';
+import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
+import { InspectionFindings } from '../findings/InspectionFindings';
 import { allFields, labelOf } from '../procedures/definition';
 import { workOrderAddress } from '../workOrders/workOrders';
 import { CancelInspectionDialog } from './CancelInspectionDialog';
@@ -138,6 +140,12 @@ function Inspection({ id }: { id: string }) {
         <VStack gap={6}>
           <Facts inspection={data} />
           {form.data && <Contents inspection={data} form={form.data} />}
+          {data.item.status === 'HandedIn' && (
+            <>
+              <InspectionFindings inspectionId={id} />
+              <ComplianceDocuments source={{ inspectionId: id }} />
+            </>
+          )}
           <InspectionPrint id={id} />
         </VStack>
       )}

@@ -48,6 +48,9 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0042](0042-inspections-keep-their-answers-as-revisions.md) | Inspections keep every answer as a revision, and the server alone decides what is complete | accepted | 2026-12-26 |
 | [0043](0043-routing-rules-and-approval-steps-before-the-present-approval.md) | A published rule proposes the target, and named approvers decide before the present approval | accepted | 2026-12-26 |
 | [0044](0044-rounds-are-made-from-a-program-and-keep-their-own-history.md) | Rounds are made from a program, and what they produced is their history | accepted | 2026-12-26 |
+| [0045](0045-findings-are-owned-corrected-and-verified-by-a-second-person.md) | A finding has an owner, one corrective work and a second person who verifies it | accepted | 2026-12-26 |
+| [0046](0046-check-field-rules-on-the-server.md) | Check field rules on the server | accepted | 2026-12-26 |
 | [0047](0047-prints-show-pictures-as-pixels-from-the-image-service.md) | Prints show pictures as pixels from the image service | accepted | 2026-12-26 |
+| [0048](0048-each-approval-leaves-a-record-that-the-worker-prints.md) | Each approval leaves a record, and the worker prints it | accepted | 2026-12-26 |
 | [0049](0049-a-guest-follows-a-request-with-a-random-key.md) | A guest sends a request through an opened link and follows it with a random key | accepted | 2026-12-26 |
 | [0051](0051-a-downtime-counts-once-and-only-inside-its-range.md) | A downtime counts once, and only inside its range | accepted | 2026-12-26 |

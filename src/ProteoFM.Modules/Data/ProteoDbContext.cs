@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Compliance;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -121,6 +124,20 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<InspectionEvidence> InspectionEvidence => Set<InspectionEvidence>();
 
+    public DbSet<FieldRuleSet> FieldRuleSets => Set<FieldRuleSet>();
+
+    public DbSet<FieldRuleVersion> FieldRuleVersions => Set<FieldRuleVersion>();
+
+    public DbSet<FieldProof> FieldProofs => Set<FieldProof>();
+
+    public DbSet<PlaceCenter> PlaceCenters => Set<PlaceCenter>();
+
+    public DbSet<PlaceCheck> PlaceChecks => Set<PlaceCheck>();
+
+    public DbSet<FieldRuleRelease> FieldRuleReleases => Set<FieldRuleRelease>();
+
+    public DbSet<ThresholdFollowUp> ThresholdFollowUps => Set<ThresholdFollowUp>();
+
     public DbSet<InspectionProgram> InspectionPrograms => Set<InspectionProgram>();
 
     public DbSet<InspectionProgramCheckpoint> InspectionProgramCheckpoints => Set<InspectionProgramCheckpoint>();
@@ -128,6 +145,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<InspectionRound> InspectionRounds => Set<InspectionRound>();
 
     public DbSet<InspectionRoundCheckpoint> InspectionRoundCheckpoints => Set<InspectionRoundCheckpoint>();
+
+    public DbSet<Finding> Findings => Set<Finding>();
+
+    public DbSet<FindingCorrection> FindingCorrections => Set<FindingCorrection>();
+
+    public DbSet<FindingVerification> FindingVerifications => Set<FindingVerification>();
+
+    public DbSet<FindingRule> FindingRules => Set<FindingRule>();
+
+    public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
+
+    public DbSet<WorkOrderDependency> WorkOrderDependencies => Set<WorkOrderDependency>();
 
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
@@ -310,10 +339,23 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Inspection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionAnswer>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionEvidence>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FieldRuleSet>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FieldRuleVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FieldProof>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PlaceCenter>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PlaceCheck>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FieldRuleRelease>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ThresholdFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionProgram>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionProgramCheckpoint>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionRound>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionRoundCheckpoint>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Finding>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FindingCorrection>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FindingVerification>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FindingRule>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ComplianceDocument>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<WorkOrderDependency>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FailureMode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Downtime>().HasQueryFilter(row => row.TenantId == TenantId);

@@ -25,6 +25,11 @@ export const REFUSED_FILE: NotificationItem = {
   id: id('f104'), kind: 'FileRefused', actorName: null, workOrderId: null, number: null, title: 'invoice.pdf',
   createdAt: '2026-12-26T09:00:00Z', readAt: null,
 };
+/** About a correction. It leads to the finding, not to the work behind it. */
+export const LATE_CORRECTION: NotificationItem = {
+  id: id('f105'), kind: 'FindingOverdue', actorName: null, workOrderId: PUMP_CHECK.id, findingId: id('c101'), number: null, title: 'The seal leaks',
+  createdAt: '2026-12-26T09:00:00Z', readAt: null,
+};
 export const NOTIFICATIONS = [COMMENTED, APPROVED, HIDDEN];
 
 export const PREFERENCES: NotificationPreferences = { comments: true, mentions: true, overdue: true, status: true, email: false };

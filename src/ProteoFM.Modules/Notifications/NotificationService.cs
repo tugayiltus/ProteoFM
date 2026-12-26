@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
@@ -14,17 +15,18 @@ namespace ProteoFM.Modules.Notifications;
 /// Who caused it. Null for the system, for somebody who is not a member any more, and for a decision about a request.
 /// </param>
 /// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
-/// <param name="Title">The title of the work, or the name of a refused file as long as its record exists.</param>
+/// <param name="Title">The title of the work or the finding, or the name of a refused file as long as its record exists.</param>
+/// <param name="FindingId">The finding, when the notification is about one that the person may see.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
-    DateTimeOffset CreatedAt, DateTimeOffset? ReadAt);
+    DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null);
 
 public sealed record UnreadCount(int Count);
 
 /// <summary>Reads and marks the notifications of the signed-in person, and keeps their preferences.</summary>
 public sealed class NotificationService(
     ProteoDbContext context, OrganizationAccess organization, WorkOrderReader workOrders, NotificationAccess access,
-    TimeProvider clock)
+    FindingReader findings, TimeProvider clock)
 {
     /// <summary>The latest first.</summary>
     public Task<Page<NotificationItem>> ListAsync(
@@ -115,7 +117,8 @@ public sealed class NotificationService(
         List<Notification> rows, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
     {
         var ids = rows.Select(row => row.WorkOrderId).ToList();
-        var work = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is null
+        var seesWork = AccessRules.ScopeOf(grants, Permission.ViewWorkOrders) is not null;
+        var work = !seesWork
             ? []
             : await workOrders.Visible(grants, userId).AsNoTracking().Where(row => ids.Contains(row.Id))
                 .ToDictionaryAsync(row => row.Id, cancellationToken);
@@ -124,6 +127,11 @@ public sealed class NotificationService(
         var fileIds = rows.Select(row => row.FileId).ToList();
         var files = await context.Files.Where(file => file.CreatedBy == userId && fileIds.Contains(file.Id))
             .ToDictionaryAsync(file => file.Id, file => file.Name, cancellationToken);
+        var findingIds = rows.Select(row => row.FindingId).ToList();
+        var found = !seesWork
+            ? []
+            : await findings.Visible(grants, userId).Where(row => findingIds.Contains(row.Id))
+                .ToDictionaryAsync(row => row.Id, row => row.Title, cancellationToken);
         var actorIds = rows.Select(row => row.ActorId).ToList();
         var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
@@ -132,15 +140,19 @@ public sealed class NotificationService(
             .. rows.Select(row =>
             {
                 var isForRequester = NotificationAccess.IsForRequester(row.Kind);
-                var found = row.WorkOrderId is { } workId
+                var subject = row.WorkOrderId is { } workId
                     ? (isForRequester ? requests : work).GetValueOrDefault(workId)
                     : null;
-                var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId) : found?.Title;
+                var findingId = row.FindingId is { } id && found.ContainsKey(id) ? row.FindingId : null;
+                var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
+                    : findingId is { } known ? found[known] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
-                var actor = found is not null && !isForRequester && row.ActorId is { } id ? actors.GetValueOrDefault(id) : null;
+                var actor = (subject is not null || findingId is not null) && !isForRequester && row.ActorId is { } actorId
+                    ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
-                    row.Id, row.Kind, actor, found?.Id, found?.Number, title, row.CreatedAt, row.ReadAt);
+                    row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
+                    findingId);
             }),
         ];
     }

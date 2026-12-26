@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Sla;
 
@@ -11,12 +12,17 @@ internal sealed record WorkPlace(Guid FacilityId, Guid? LocationId);
 /// <summary>What a rule or a plan says about the work it makes.</summary>
 /// <param name="TeamId">Left out when the team is not active in the site of the work.</param>
 /// <param name="CreatedBy">Who set the rule or published the plan.</param>
+/// <param name="KeepsCategory">
+/// Whether a category out of use stays on the work. Work that is made because of other work says something about it, so it
+/// keeps the category, and both are hidden together when the category becomes sensitive later. A sensitive category always
+/// stays.
+/// </param>
 /// <param name="ProcedureVersionId">Any version of the procedure. The work gets the newest one.</param>
 /// <param name="ProcedureId">The procedure of a plan, which names no version. The work gets the newest one.</param>
 internal sealed record WorkTemplate(
     Guid TenantId, Guid? AssetId, Guid? CategoryId, Guid WorkTypeId, WorkPriority Priority, string Title,
     string Description, int? EstimateMinutes, DateTimeOffset? DueAt, Guid? AssigneeId, Guid? TeamId, Guid? DepartmentId,
-    Guid? RecursFromId, Guid CreatedBy, Guid? TemplateId = null, Guid? ProcedureVersionId = null,
+    Guid? RecursFromId, Guid CreatedBy, bool KeepsCategory, Guid? TemplateId = null, Guid? ProcedureVersionId = null,
     Guid? ProcedureId = null);
 
 /// <summary>Makes the work whose time has come, for repeated work and for maintenance.</summary>
@@ -59,7 +65,7 @@ public sealed class ScheduledWork(
             .Where(department => department.Id == template.DepartmentId && department.IsActive && !isSensitive)
             .Select(department => (Guid?)department.Id).SingleOrDefaultAsync(cancellationToken);
         var categoryId = await context.RequestCategories
-            .Where(category => category.Id == template.CategoryId && (category.IsActive || isSensitive))
+            .Where(category => category.Id == template.CategoryId && (category.IsActive || isSensitive || template.KeepsCategory))
             .Select(category => (Guid?)category.Id).SingleOrDefaultAsync(cancellationToken);
 
         // Work that is new asks the newest questions. The worker reads no other column of the versions.
@@ -68,6 +74,8 @@ public sealed class ScheduledWork(
                 bound => bound.Id == template.ProcedureVersionId && bound.ProcedureId == version.ProcedureId))
             .OrderByDescending(version => version.Number).Select(version => (Guid?)version.Id)
             .FirstOrDefaultAsync(cancellationToken);
+
+        var fieldRuleVersionId = await context.NewestFieldRulesAsync(template.WorkTypeId, cancellationToken);
 
         // Last, because everybody else who needs a number waits from here on.
         var (year, sequence) = await numbers.TakeAsync(template.TenantId, cancellationToken);
@@ -81,6 +89,7 @@ public sealed class ScheduledWork(
             RecursFromId = template.RecursFromId,
             TemplateId = template.TemplateId,
             ProcedureVersionId = procedureVersionId,
+            FieldRuleVersionId = fieldRuleVersionId,
             Status = WorkOrderRules.StatusFor(assigneeId),
             FacilityId = place.FacilityId,
             LocationId = place.LocationId,

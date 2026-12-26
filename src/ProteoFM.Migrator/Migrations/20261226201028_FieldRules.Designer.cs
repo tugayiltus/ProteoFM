@@ -13,8 +13,8 @@ using ProteoFM.Modules.Data;
 namespace ProteoFM.Migrator.Migrations
 {
     [DbContext(typeof(ProteoDbContext))]
-    [Migration("20261226210603_Downtimes")]
-    partial class Downtimes
+    [Migration("20261226201028_FieldRules")]
+    partial class FieldRules
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -183,20 +183,6 @@ namespace ProteoFM.Migrator.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasColumnName("operating_status");
-
-                    b.Property<string>("OperatingStatusReason")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)")
-                        .HasColumnName("operating_status_reason");
-
-                    b.Property<DateTimeOffset?>("OperatingStatusSince")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("operating_status_since");
-
-                    b.Property<string>("OperatingStatusSource")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("operating_status_source");
 
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid")
@@ -489,6 +475,403 @@ namespace ProteoFM.Migrator.Migrations
 
                             t.HasCheckConstraint("ck_asset_attribute_definitions_unit", "unit IS NULL OR type = 'Number'");
                         });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldProof", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ConditionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("condition_id");
+
+                    b.Property<Guid>("FieldRuleVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("field_rule_version_id");
+
+                    b.Property<Guid?>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RecordedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("source");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("unit");
+
+                    b.Property<decimal?>("Value")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("value");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_field_proofs");
+
+                    b.HasAlternateKey("TenantId", "WorkOrderId", "ConditionId", "Id")
+                        .HasName("ak_field_proofs_tenant_id_work_order_id_condition_id_id");
+
+                    b.HasIndex("TenantId", "FieldRuleVersionId")
+                        .HasDatabaseName("ix_field_proofs_tenant_id_field_rule_version_id");
+
+                    b.HasIndex("TenantId", "FileId")
+                        .HasDatabaseName("ix_field_proofs_tenant_id_file_id");
+
+                    b.ToTable("field_proofs", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_field_proofs_source", "(kind = 'LivePicture') = (source IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_field_proofs_value", "(value IS NULL) = (unit IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldRuleRelease", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ConditionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("condition_id");
+
+                    b.Property<Guid>("FieldRuleVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("field_rule_version_id");
+
+                    b.Property<DateTimeOffset>("GrantedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("granted_at");
+
+                    b.Property<Guid>("GrantedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("granted_by");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_field_rule_releases");
+
+                    b.HasIndex("TenantId", "FieldRuleVersionId")
+                        .HasDatabaseName("ix_field_rule_releases_tenant_id_field_rule_version_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "FieldRuleVersionId", "ConditionId", "GrantedBy")
+                        .IsUnique()
+                        .HasDatabaseName("ix_field_rule_releases_tenant_id_work_order_id_field_rule_vers");
+
+                    b.ToTable("field_rule_releases", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldRuleSet", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("WorkTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_type_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Draft")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("draft");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("TenantId", "WorkTypeId")
+                        .HasName("pk_field_rule_sets");
+
+                    b.ToTable("field_rule_sets", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldRuleVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Definition")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("definition");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<Guid>("PublishedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_by");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("WorkTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_type_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_field_rule_versions");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_field_rule_versions_tenant_id_id");
+
+                    b.HasIndex("TenantId", "WorkTypeId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_field_rule_versions_tenant_id_work_type_id_number");
+
+                    b.ToTable("field_rule_versions", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_field_rule_versions_number", "number >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.PlaceCenter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<Guid?>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_place_centers");
+
+                    b.HasIndex("TenantId", "AssetId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_place_centers_tenant_id_asset_id");
+
+                    b.HasIndex("TenantId", "FacilityId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_place_centers_tenant_id_facility_id");
+
+                    b.ToTable("place_centers", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_place_centers_position", "latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180");
+
+                            t.HasCheckConstraint("ck_place_centers_target", "(facility_id IS NULL) <> (asset_id IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.PlaceCheck", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<double?>("AccuracyMeters")
+                        .HasColumnType("double precision")
+                        .HasColumnName("accuracy_meters");
+
+                    b.Property<DateTimeOffset>("CheckedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("checked_at");
+
+                    b.Property<Guid>("CheckedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("checked_by");
+
+                    b.Property<Guid>("ConditionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("condition_id");
+
+                    b.Property<double?>("DistanceMeters")
+                        .HasColumnType("double precision")
+                        .HasColumnName("distance_meters");
+
+                    b.Property<Guid>("FieldRuleVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("field_rule_version_id");
+
+                    b.Property<bool?>("IsAccepted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_accepted");
+
+                    b.Property<DateTimeOffset>("KeepUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("keep_until");
+
+                    b.Property<DateTimeOffset?>("MeasuredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("measured_at");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("outcome");
+
+                    b.Property<int>("RadiusMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("radius_meters");
+
+                    b.Property<string>("ReviewReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("review_reason");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewed_by");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_place_checks");
+
+                    b.HasIndex("KeepUntil")
+                        .HasDatabaseName("ix_place_checks_keep_until")
+                        .HasFilter("measured_at IS NOT NULL");
+
+                    b.HasIndex("TenantId", "CheckedBy")
+                        .HasDatabaseName("ix_place_checks_tenant_id_checked_by");
+
+                    b.HasIndex("TenantId", "FieldRuleVersionId")
+                        .HasDatabaseName("ix_place_checks_tenant_id_field_rule_version_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "ConditionId", "CheckedAt")
+                        .HasDatabaseName("ix_place_checks_tenant_id_work_order_id_condition_id_checked_at");
+
+                    b.ToTable("place_checks", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_place_checks_measurement", "(measured_at IS NULL) = (accuracy_meters IS NULL) AND (measured_at IS NULL) = (distance_meters IS NULL)");
+
+                            t.HasCheckConstraint("ck_place_checks_review", "(reviewed_by IS NULL) = (is_accepted IS NULL) AND (reviewed_by IS NULL) = (reviewed_at IS NULL) AND (reviewed_by IS NULL) = (review_reason IS NULL) AND (reviewed_by IS NULL OR (outcome = 'Uncertain' AND reviewed_by <> checked_by))");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.ThresholdFollowUp", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ConditionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("condition_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("ProofId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("proof_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_threshold_follow_ups");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "ConditionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_threshold_follow_ups_tenant_id_work_order_id_condition_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "ConditionId", "ProofId")
+                        .HasDatabaseName("ix_threshold_follow_ups_tenant_id_work_order_id_condition_id_p");
+
+                    b.ToTable("threshold_follow_ups", "org");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Files.FileDeletion", b =>
@@ -4075,225 +4458,6 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("procedure_version_files", "org");
                 });
 
-            modelBuilder.Entity("ProteoFM.Modules.Reliability.Downtime", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<Guid>("AssetId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("asset_id");
-
-                    b.Property<string>("Effect")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)")
-                        .HasColumnName("effect");
-
-                    b.Property<DateTimeOffset?>("EndedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("ended_at");
-
-                    b.Property<Guid?>("EndedBy")
-                        .HasColumnType("uuid")
-                        .HasColumnName("ended_by");
-
-                    b.Property<Guid?>("FailureModeId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("failure_mode_id");
-
-                    b.Property<bool>("IsPlanned")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_planned");
-
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)")
-                        .HasColumnName("reason");
-
-                    b.Property<DateTimeOffset>("RecordedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("recorded_at");
-
-                    b.Property<Guid>("RecordedBy")
-                        .HasColumnType("uuid")
-                        .HasColumnName("recorded_by");
-
-                    b.Property<string>("RootCause")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)")
-                        .HasColumnName("root_cause");
-
-                    b.Property<DateTimeOffset>("StartedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("started_at");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("tenant_id");
-
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("integer")
-                        .HasColumnName("version");
-
-                    b.Property<Guid?>("WorkOrderId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("work_order_id");
-
-                    b.HasKey("Id")
-                        .HasName("pk_downtimes");
-
-                    b.HasAlternateKey("TenantId", "Id")
-                        .HasName("ak_downtimes_tenant_id_id");
-
-                    b.HasIndex("TenantId", "AssetId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_downtimes_tenant_id_asset_id")
-                        .HasFilter("ended_at IS NULL");
-
-                    b.HasIndex("TenantId", "FailureModeId")
-                        .HasDatabaseName("ix_downtimes_tenant_id_failure_mode_id");
-
-                    b.HasIndex("TenantId", "WorkOrderId")
-                        .HasDatabaseName("ix_downtimes_tenant_id_work_order_id");
-
-                    b.HasIndex("TenantId", "AssetId", "StartedAt")
-                        .HasDatabaseName("ix_downtimes_tenant_id_asset_id_started_at");
-
-                    b.ToTable("downtimes", "org", t =>
-                        {
-                            t.HasCheckConstraint("ck_downtimes_end", "ended_at > started_at");
-
-                            t.HasCheckConstraint("ck_downtimes_failure_mode", "failure_mode_id IS NULL OR NOT is_planned");
-                        });
-                });
-
-            modelBuilder.Entity("ProteoFM.Modules.Reliability.DowntimeCorrection", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTimeOffset>("CorrectedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("corrected_at");
-
-                    b.Property<Guid>("CorrectedBy")
-                        .HasColumnType("uuid")
-                        .HasColumnName("corrected_by");
-
-                    b.Property<string>("CorrectionReason")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)")
-                        .HasColumnName("correction_reason");
-
-                    b.Property<Guid>("DowntimeId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("downtime_id");
-
-                    b.Property<string>("Effect")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)")
-                        .HasColumnName("effect");
-
-                    b.Property<DateTimeOffset?>("EndedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("ended_at");
-
-                    b.Property<Guid?>("FailureModeId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("failure_mode_id");
-
-                    b.Property<bool>("IsPlanned")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_planned");
-
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)")
-                        .HasColumnName("reason");
-
-                    b.Property<string>("RootCause")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)")
-                        .HasColumnName("root_cause");
-
-                    b.Property<DateTimeOffset>("StartedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("started_at");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("tenant_id");
-
-                    b.Property<Guid?>("WorkOrderId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("work_order_id");
-
-                    b.HasKey("Id")
-                        .HasName("pk_downtime_corrections");
-
-                    b.HasIndex("TenantId", "FailureModeId")
-                        .HasDatabaseName("ix_downtime_corrections_tenant_id_failure_mode_id");
-
-                    b.HasIndex("TenantId", "WorkOrderId")
-                        .HasDatabaseName("ix_downtime_corrections_tenant_id_work_order_id");
-
-                    b.HasIndex("TenantId", "DowntimeId", "CorrectedAt")
-                        .HasDatabaseName("ix_downtime_corrections_tenant_id_downtime_id_corrected_at");
-
-                    b.ToTable("downtime_corrections", "org");
-                });
-
-            modelBuilder.Entity("ProteoFM.Modules.Reliability.FailureMode", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_active");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("name");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("tenant_id");
-
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("integer")
-                        .HasColumnName("version");
-
-                    b.HasKey("Id")
-                        .HasName("pk_failure_modes");
-
-                    b.HasAlternateKey("TenantId", "Id")
-                        .HasName("ak_failure_modes_tenant_id_id");
-
-                    b.HasIndex("TenantId", "Name")
-                        .IsUnique()
-                        .HasDatabaseName("ix_failure_modes_tenant_id_name");
-
-                    b.ToTable("failure_modes", "org");
-                });
-
             modelBuilder.Entity("ProteoFM.Modules.Sla.Escalation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5638,6 +5802,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("facility_id");
 
+                    b.Property<Guid?>("FieldRuleVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("field_rule_version_id");
+
                     b.Property<string>("HoldNote")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
@@ -5793,6 +5961,9 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.HasIndex("TenantId", "DepartmentId")
                         .HasDatabaseName("ix_work_orders_tenant_id_department_id");
+
+                    b.HasIndex("TenantId", "FieldRuleVersionId")
+                        .HasDatabaseName("ix_work_orders_tenant_id_field_rule_version_id");
 
                     b.HasIndex("TenantId", "ProcedureVersionId")
                         .HasDatabaseName("ix_work_orders_tenant_id_procedure_version_id");
@@ -6204,6 +6375,169 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_asset_attribute_definitions_asset_categories_tenant_id_cate");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldProof", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_proofs_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.FieldRules.FieldRuleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FieldRuleVersionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_proofs_field_rule_versions_tenant_id_field_rule_versi");
+
+                    b.HasOne("ProteoFM.Modules.Files.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FileId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_field_proofs_files_tenant_id_file_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_proofs_work_orders_tenant_id_work_order_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldRuleRelease", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_rule_releases_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.FieldRules.FieldRuleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FieldRuleVersionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_rule_releases_field_rule_versions_tenant_id_field_rul");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_rule_releases_work_orders_tenant_id_work_order_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldRuleSet", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_rule_sets_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkType", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkTypeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_rule_sets_work_types_tenant_id_work_type_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.FieldRuleVersion", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_rule_versions_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkType", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkTypeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_rule_versions_work_types_tenant_id_work_type_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.PlaceCenter", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_place_centers_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_place_centers_assets_tenant_id_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_place_centers_facilities_tenant_id_facility_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.PlaceCheck", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_place_checks_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.FieldRules.FieldRuleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FieldRuleVersionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_place_checks_field_rule_versions_tenant_id_field_rule_versi");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_place_checks_work_orders_tenant_id_work_order_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.FieldRules.ThresholdFollowUp", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_threshold_follow_ups_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.FieldRules.FieldProof", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId", "ConditionId", "ProofId")
+                        .HasPrincipalKey("TenantId", "WorkOrderId", "ConditionId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_threshold_follow_ups_field_proofs_tenant_id_work_order_id_c");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Files.FileDeletion", b =>
@@ -7243,80 +7577,6 @@ namespace ProteoFM.Migrator.Migrations
                         .HasConstraintName("fk_procedure_version_files_procedure_versions_tenant_id_proced");
                 });
 
-            modelBuilder.Entity("ProteoFM.Modules.Reliability.Downtime", b =>
-                {
-                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_downtimes_tenants_tenant_id");
-
-                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "AssetId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_downtimes_assets_tenant_id_asset_id");
-
-                    b.HasOne("ProteoFM.Modules.Reliability.FailureMode", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "FailureModeId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_downtimes_failure_modes_tenant_id_failure_mode_id");
-
-                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "WorkOrderId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_downtimes_work_orders_tenant_id_work_order_id");
-                });
-
-            modelBuilder.Entity("ProteoFM.Modules.Reliability.DowntimeCorrection", b =>
-                {
-                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_downtime_corrections_tenants_tenant_id");
-
-                    b.HasOne("ProteoFM.Modules.Reliability.Downtime", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "DowntimeId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_downtime_corrections_downtimes_tenant_id_downtime_id");
-
-                    b.HasOne("ProteoFM.Modules.Reliability.FailureMode", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "FailureModeId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_downtime_corrections_failure_modes_tenant_id_failure_mode_id");
-
-                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "WorkOrderId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_downtime_corrections_work_orders_tenant_id_work_order_id");
-                });
-
-            modelBuilder.Entity("ProteoFM.Modules.Reliability.FailureMode", b =>
-                {
-                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_failure_modes_tenants_tenant_id");
-                });
-
             modelBuilder.Entity("ProteoFM.Modules.Sla.Escalation", b =>
                 {
                     b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
@@ -7751,6 +8011,13 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_work_orders_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.FieldRules.FieldRuleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FieldRuleVersionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_orders_field_rule_versions_tenant_id_field_rule_versio");
 
                     b.HasOne("ProteoFM.Modules.Procedures.PublishedProcedure", null)
                         .WithMany()

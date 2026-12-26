@@ -394,6 +394,141 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.procedure_versions"));
     }
 
+    [Fact]
+    public async Task PresentWorkStaysWithoutFieldRulesAndTheWayBackStopsWhileSomeArePublished()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Inspections", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        // Only the work itself matters here, so the rows that it refers to are left out.
+        await ExecuteAsync(connection,
+            """
+            SET session_replication_role = replica;
+            INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, postponed_until, facility_id,
+                work_type_id, priority, title, description, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 2026, 1, false, 'Postponed', '2099-01-01Z', gen_random_uuid(),
+                gen_random_uuid(), 'Low', 'T', 'D', gen_random_uuid(), now(), 1)
+            """);
+        var before = await DescribeAsync(connection);
+        const string Present = "SELECT to_jsonb(w) - 'field_rule_version_id' FROM org.work_orders w";
+        var work = await ReadAsync(connection, Present);
+
+        await context.Database.MigrateAsync("FieldRules", Token);
+        var after = await DescribeAsync(connection);
+        Assert.Equal(1L, await ReadAsync(
+            connection, "SELECT count(*) FROM org.work_orders WHERE field_rule_version_id IS NULL"));
+        Assert.Contains("proteofm_api UPDATE org work_orders field_rule_version_id", after);
+        Assert.DoesNotContain("proteofm_worker UPDATE org work_orders field_rule_version_id", after);
+        await ExecuteAsync(connection,
+            """
+            INSERT INTO org.field_rule_versions (tenant_id, id, work_type_id, number, definition, published_at, published_by)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, '[]', now(), gen_random_uuid())
+            """);
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("Inspections", Token));
+
+        Assert.Contains("published field rules", refused.MessageText, StringComparison.Ordinal);
+        Assert.Equal(after, await DescribeAsync(connection));
+        await ExecuteAsync(connection, "DELETE FROM org.field_rule_versions");
+        await context.Database.MigrateAsync("Inspections", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(work, await ReadAsync(connection, Present));
+
+        await context.Database.MigrateAsync("FieldRules", Token);
+        Assert.Equal(after, await DescribeAsync(connection));
+    }
+
+    [Fact]
+    public async Task PresentNotificationsStayWhenFindingsComeAndGo()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Inspections", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        // Only the notification matters here, so the work that it names is left out.
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(
+            connection,
+            """
+            INSERT INTO org.notifications (tenant_id, id, user_id, work_order_id, kind, event_key, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Assigned', 'E', now())
+            """);
+        const string Present = "SELECT count(*) FROM org.notifications WHERE work_order_id IS NOT NULL";
+        var before = await DescribeAsync(connection);
+
+        await context.Database.MigrateAsync("Findings", Token);
+        var after = await DescribeAsync(connection);
+        Assert.Contains("proteofm_worker UPDATE org findings notices_sent", after);
+        Assert.DoesNotContain("proteofm_worker UPDATE org findings state", after);
+        Assert.Equal(1L, await ReadAsync(connection, Present));
+        await context.Database.MigrateAsync("Inspections", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(1L, await ReadAsync(connection, Present));
+
+        await context.Database.MigrateAsync("Findings", Token);
+        Assert.Equal(after, await DescribeAsync(connection));
+    }
+
+    [Fact]
+    public async Task TheWayBackStopsWhileSomethingNeedsFindings()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Findings", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddFinding =
+            """
+            INSERT INTO org.findings (tenant_id, id, facility_id, is_critical_question, title, severity, state,
+                notices_sent, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), false, 'F', 'Low', 'Open', 0,
+                gen_random_uuid(), now(), 1)
+            """;
+        const string AddRule =
+            """
+            INSERT INTO org.finding_rules (tenant_id, automatic_work, changed_by, changed_at, version)
+            VALUES (gen_random_uuid(), 'Never', gen_random_uuid(), now(), 1)
+            """;
+        const string AddDependency =
+            """
+            INSERT INTO org.work_order_dependencies (tenant_id, work_order_id, main_work_order_id, facility_id,
+                is_required, diagnosis, reason, created_by, created_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), true, 'D', 'R',
+                gen_random_uuid(), now())
+            """;
+        const string AddDocument =
+            """
+            INSERT INTO org.compliance_documents (tenant_id, id, inspection_id, number, snapshot, form_ids,
+                finding_ids, approved_by, approved_at, requested_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, '{}', '{}', '{}', gen_random_uuid(),
+                now(), now())
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.compliance_documents", AddDocument, "records of approvals"),
+            ("org.findings", AddFinding, "findings or a rule"),
+            ("org.finding_rules", AddRule, "findings or a rule"),
+            ("org.work_order_dependencies", AddDependency, "work that belongs to other work"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(
+                () => context.Database.MigrateAsync("Inspections", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            Assert.Equal(1L, await ReadAsync(connection, $"SELECT count(*) FROM {table}"));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Inspections", Token);
+    }
+
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {

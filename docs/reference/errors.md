@@ -29,6 +29,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `bulk.invalid_items` | 422 | Choose 1 to 50 different records. | The list of a bulk action is empty, too long, or names a record twice. |
 | `category.attribute_in_use` | 409 | Assets have a value for this field, so its type and unit cannot change. | Remove the field and add a new one instead. |
 | `category.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
+| `compliance_document.hidden_content` | 403 | This document holds forms or findings that you may not see. Somebody who plans the work can open it. | The person sees the work or the inspection, but not every form and finding in the record. The answer does not say what is hidden. |
+| `compliance_document.not_ready` | 409 | The document is not ready yet. Try again in a few minutes. | The worker has not put the file into the store. |
+| `compliance_document.nothing_to_repeat` | 409 | The document is already there or still being made. | It can be asked for again an hour after the last request, while there is no file. |
 | `department.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
 | `department.cycle` | 409 | A department cannot be below itself. | The new parent is the department or something below it. |
 | `department.inactive` | 409 | This department or the one above is inactive. Activate it first. | Nothing new can be linked to an inactive department. |
@@ -165,6 +168,12 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
 | `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
+| `finding.critical_question` | 422 | The procedure calls this question critical, so its severity stays critical. | The procedure calls the question critical, so nobody lowers the severity. |
+| `finding.no_work_type` | 409 | No work type is in use. Activate one first. | Corrective work needs a type. The type `corrective` comes first, then the oldest one in use. |
+| `finding.not_independent` | 403 | Another person has to verify this, because you had a part in the correction. | Whoever is responsible, handed over a correction or did the corrective work cannot verify it. |
+| `finding.order_open` | 409 | The corrective work is still open. Finish it first. | The corrective work has to be delivered, closed, rejected or cancelled before the correction is handed over. |
+| `finding.wrong_state` | 409 | This finding has already moved on. Load it again. | The state of the finding does not allow the action. |
+| `finding.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or person does not exist, is inactive or does not fit the facility. `errors` names the field. |
 | `inspection.already_handed_in` | 409 | This work was already inspected in this round. | An inspection was handed in since the work was begun, returned or opened again. Another one can begin after the work is returned or opened again. |
 | `inspection.already_open` | 409 | This work already has an open inspection. | Work has at most one open inspection. Another one can begin after the cancellation, or when the work is returned or opened again. |
 | `inspection.evidence_not_clean` | 409 | The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file. | `errors` names each field by its id. `FileWaiting`: the hand-in waits until the scan of the evidence and of the present signature is finished. `FileRefused`: nobody can sign while refused evidence stands there. |
@@ -175,6 +184,25 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `inspection.too_many_files` | 409 | This inspection takes no more files. | An inspection has at most 200 pieces of evidence, without those that were taken away and signatures that no longer count, and at most 1,000 with them. |
 | `inspection.wrong_answer` | 400 | This answer does not fit the question. | `errors.answer` holds the name of the `AnswerFault`. |
 | `inspection.wrong_status` | 409 | This inspection does not take changes now. Load it again. | It is handed in or cancelled, was not begun, its work is not in progress, or the piece of evidence is already signed. |
+| `field_rule.conflicts` | 409 | The rules contradict a category. Change the marked conditions or the category first. | A type that takes only live pictures at the hand-in meets a category that asks for any photo. `errors.conditions` holds the conditions, `errors.categories` the names of the categories. |
+| `field_rule.document_required` | 422 | Read the document and confirm it first. | The rules of the type of work ask for the confirmation. `errors` names the conditions. |
+| `field_rule.evidence_required` | 422 | Add a file as evidence first. | The rules of the type of work ask for a file of the assigned person. |
+| `field_rule.has_faults` | 409 | The rules still have mistakes. Correct the draft first. | A draft is published only without faults. The answer of the draft names them. |
+| `field_rule.live_picture_required` | 422 | Take a picture with the camera first. A file from the gallery does not count. | A picture from the gallery or a refused camera permission does not fulfil the condition. |
+| `field_rule.measurement_required` | 422 | Enter the final measurement first. | The rules of the type of work ask for a value with its unit. |
+| `field_rule.own_exception` | 409 | Somebody else has to decide this. It is about your own work. | Nobody releases a condition of the own work, reviews the own place or changes the type of the own work while its rules have conditions. |
+| `field_rule.place_no_center` | 422 | This place has no center yet. Ask a manager to set it. | The facility or the asset of the work has no coordinates to compare with. |
+| `field_rule.place_outside` | 422 | You are too far away for this work. | The last measurement and its whole circle of accuracy are outside the radius. |
+| `field_rule.place_required` | 422 | Confirm your place first. | There is no measurement for the condition, or it is older than 15 minutes. |
+| `field_rule.place_uncertain` | 422 | Your place is not certain. Measure again or ask for a review. | The circle of accuracy crosses the border. A planner can accept the measurement. |
+| `field_rule.position_time` | 422 | The measured place is too old or its time is wrong. Measure again. | A position is at most 5 minutes old and at most 1 minute ahead of the server. |
+| `field_rule.signature_required` | 422 | Get the signature of the reporting person first. | The signature is evidence in the field, not a qualified electronic signature. |
+| `field_rule.solution_too_short` | 422 | Describe the solution in more detail. | The solution has fewer characters than the rules of the type of work ask for. |
+| `field_rule.sound_required` | 422 | Add a sound recording first. | The rules of the type of work ask for a recording. |
+| `field_rule.unit_not_confirmed` | 422 | Confirm the unit that is asked for. | The unit of the measurement is not the unit of the rule. Units are not converted. |
+| `field_rule.video_required` | 422 | Watch the video and declare it first. | The rules of the type of work ask for the declaration. Nothing proves that the video was watched. |
+| `field_rule.wrong_group` | 422 | Your team or department may not do this work. | The rules of the type of work name the allowed groups. |
+| `field_rule.wrong_person` | 422 | Another person is authorized for this. | The rules of the type of work name one person. |
 | `inspection_round.missed` | 409 | Nobody began this round in time. Start a new one by hand. | The window of a round that was not begun is over. |
 | `inspection_round.not_next` | 409 | Settle the checkpoints in their order. Load the round again. | An earlier checkpoint is not settled, or this one is. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
@@ -185,6 +213,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `personal_data.already_requested` | 409 | You have already sent this request. Its state is in your profile. | One person has one open request of a kind in an organization, and one approved deletion. |
 | `personal_data.closed` | 409 | This request was already decided. | A decision is made once. |
 | `personal_data.own_request` | 403 | Another administrator has to decide your own request. | Nobody decides about the own data. |
+| `work_order.dependency_circle` | 409 | This work would depend on itself. Choose other work. | Work would depend on itself, directly or over other work. |
+| `work_order.dependent_open` | 422 | Work for another team is needed first and is not finished yet. | Required work for another team has to be closed, rejected or cancelled before the main work is delivered. |
+| `work_order.has_main` | 409 | This work already belongs to other work. | Work has at most one main work, so that its costs count once. |
 | `work_order.inspection_open` | 422 | The inspection of this work is still open. Hand it in first. | Work is delivered while an inspection of it is open. The inspection is handed in or cancelled first. |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |

@@ -17,6 +17,7 @@ import { RowMenu } from '../../shell/RowMenu';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { ConflictsBanner } from '../fieldRules/ConflictsBanner';
 import { RequestCategoryDialog } from './RequestCategoryDialog';
 import { useRefreshRequestCategories, useRequestCategories, type RequestCategoryItem } from './workCatalog';
 
@@ -68,6 +69,7 @@ export default function RequestCategoriesPage() {
       title={t('requestCategories.title')}
       actions={canManage && <Button label={t('requestCategories.add')} variant="primary" onClick={() => setOpen({ what: 'add' })} />}
     >
+      {canManage && <ConflictsBanner />}
       <ProblemBanner error={state.error} />
       <ListFrame
         address={address}
