@@ -49,3 +49,9 @@ gives each class to the part with the fewest tests of the same collection. No li
 class is not in exactly one part, when a part is empty, or when the workflow starts other parts. Each part also fails when it
 runs fewer tests than the assembly holds for it. Every machine has its own database, and how the tests share it stays the same.
 Without a part, `tools/verify.sh` still runs everything on one machine.
+
+## Amendment 2026-12-26: operation screens
+
+Limits by work type (ADR-0054) are tested against the real database, with one test that reads the same work through every
+reader before and after the limit. The board and the week strip have component tests for the keyboard and for texts next to
+colours, and one browser test for a move.
