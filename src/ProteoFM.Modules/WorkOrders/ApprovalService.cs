@@ -39,12 +39,14 @@ public sealed record SimilarWork(Guid Id, string Number, string Title, WorkOrder
 /// <param name="Form">The answers in the form.</param>
 /// <param name="Route">What the rules said, or null for a request that no rule fits.</param>
 /// <param name="Steps">The steps before the last approval, in their order. Decided ones stay in the list.</param>
+/// <param name="IsGuest">True when somebody without an account sent it. The name of the requester is empty then.</param>
 /// <param name="Similar">Unfinished records about the same asset, or without one, of the same place and category.</param>
 public sealed record ApprovalItem(
     Guid Id, string Number, string Title, string Description, Guid FacilityId, IReadOnlyList<string> Place,
     AssetReference? Asset, string CategoryName, WorkPriority Priority, Guid WorkTypeId, string RequesterName,
     DateTimeOffset CreatedAt, IReadOnlyList<PortalFile> Files, bool HasForm, IReadOnlyList<SimilarWork> Similar, int Version,
-    RequestForm? Form, ApprovalRoute? Route, IReadOnlyList<ApprovalStepItem> Steps);
+    RequestForm? Form, ApprovalRoute? Route, IReadOnlyList<ApprovalStepItem> Steps,
+    bool IsGuest);
 
 /// <param name="Version">The version the decision is based on.</param>
 /// <param name="Message">What the person who asked reads.</param>
@@ -390,6 +392,8 @@ public sealed class ApprovalService(
             .ToListAsync(cancellationToken)).ToLookup(row => row.WorkOrderId, row => row.File);
         var withForm = await context.RequestAnswerSets.Where(row => ids.Contains(row.WorkOrderId))
             .Select(row => row.WorkOrderId).ToListAsync(cancellationToken);
+        var guests = await context.GuestRequests.Where(row => ids.Contains(row.WorkOrderId))
+            .Select(row => row.WorkOrderId).ToListAsync(cancellationToken);
         var routes = await router.ReadAsync(ids, cancellationToken);
         var stepsOf = await stepReader.ReadAsync(rows, userId, cancellationToken);
         var paths = await locations.PathAsync(
@@ -409,7 +413,7 @@ public sealed class ApprovalService(
                     ? new ApprovalRoute(
                         route.Number, route.Rule.Id, route.Rule.Name, route.Rule.Result.Target, route.Rule.Result.EstimateMinutes)
                     : null,
-                [.. stepsOf[row.Id]]));
+                [.. stepsOf[row.Id]], guests.Contains(row.Id)));
         }
 
         return items;

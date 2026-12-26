@@ -10,7 +10,7 @@ import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { useWorkOrder } from '../workOrders/workOrders';
 import { ApprovalSteps } from './ApprovalSteps';
 import { Photos } from './Photos';
-import type { ApprovalItem } from './approvals';
+import { requesterOf, type ApprovalItem } from './approvals';
 
 /** The form of the request, read again, because the right to see it can be gone since the list was read. */
 function SentForm({ id }: { id: string }) {
@@ -35,7 +35,7 @@ export function RequestFacts({ item }: { item: ApprovalItem }) {
         <MetadataListItem label={t('requests.place')}>{placeName(item.place)}</MetadataListItem>
         {item.asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, item.asset).label}</MetadataListItem>}
         <MetadataListItem label={t('requests.category')}>{item.categoryName}</MetadataListItem>
-        <MetadataListItem label={t('approvals.requester')}>{item.requesterName}</MetadataListItem>
+        <MetadataListItem label={t('approvals.requester')}>{requesterOf(t, item)}</MetadataListItem>
         {item.route && (
           <MetadataListItem label={t('approvals.rule')}>
             {t('approvals.ruleOf', { name: item.route.ruleName, number: item.route.number })}

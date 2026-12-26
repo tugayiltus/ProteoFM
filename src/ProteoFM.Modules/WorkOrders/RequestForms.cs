@@ -137,10 +137,7 @@ public sealed class RequestForms(ProteoDbContext context, TimeProvider clock)
             return;
         }
 
-        var tied = await context.UnusedAnswerFilesOf(request.CreatedBy).Where(row => form.FileIds.Contains(row.Id)).ExecuteUpdateAsync(
-            row => row.SetProperty(file => file.Purpose, FilePurpose.Request)
-                .SetProperty(file => file.WorkOrderId, request.Id), cancellationToken);
-        if (tied != form.FileIds.Count)
+        if (!await context.TieAnswerFilesAsync(request, form.FileIds, cancellationToken))
         {
             throw FieldChecks.NotSupported("answers");
         }

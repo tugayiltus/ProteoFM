@@ -32,6 +32,13 @@ internal static class RequestQueries
     public static IQueryable<StoredFile> UnusedAnswerFilesOf(this ProteoDbContext context, Guid userId) =>
         context.Files.Where(row => row.Purpose == FilePurpose.Answer && row.CreatedBy == userId);
 
+    /// <summary>Makes them photos of the request. False when one of them is not there any more.</summary>
+    public static async Task<bool> TieAnswerFilesAsync(
+        this ProteoDbContext context, WorkOrder request, IReadOnlyList<Guid> ids, CancellationToken cancellationToken) =>
+        await context.UnusedAnswerFilesOf(request.CreatedBy).Where(row => ids.Contains(row.Id)).ExecuteUpdateAsync(
+            row => row.SetProperty(file => file.Purpose, FilePurpose.Request)
+                .SetProperty(file => file.WorkOrderId, request.Id), cancellationToken) == ids.Count;
+
     /// <summary>Holds a record until the transaction ends, so that its state and its photos stay as they are read.</summary>
     public static Task LockWorkOrderAsync(this ProteoDbContext context, Guid id, CancellationToken cancellationToken) =>
         context.Database.ExecuteSqlAsync(

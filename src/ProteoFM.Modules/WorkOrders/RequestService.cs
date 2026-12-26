@@ -74,8 +74,8 @@ public sealed record PortalRequest(
 /// <summary>Takes requests in the portal and shows people their own ones.</summary>
 public sealed class RequestService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
-    PlaceRules places, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock,
-    RequestForms forms, RequestRouter router, ApprovalSteps steps, TimeProvider clock)
+    IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock, RequestForms forms, RequestIntake intake,
+    ApprovalSteps steps)
 {
     public Task<Page<RequestLocation>> ListLocationsAsync(
         ActiveSession active, string? search, Guid? facilityId, PageRequest page, CancellationToken cancellationToken)
@@ -141,11 +141,7 @@ public sealed class RequestService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(request);
-        var errors = new Dictionary<string, string[]>();
-        errors.CheckText("title", request.Title, Lengths.Name);
-        errors.CheckText("description", request.Description, Lengths.Description);
-        RejectedException.ThrowIfAny(errors);
-        RequestAnswers.CheckCount(request.Answers);
+        RequestIntake.Check(request.Title, request.Description, request.Answers);
         return access.ExecuteAsync(active, Permission.CreateRequests, async (scope, token) =>
         {
             await idempotency.EnterAsync(key, token);
@@ -154,64 +150,9 @@ public sealed class RequestService(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
-            await context.ShareCategoryAsync(request.CategoryId, token);
-            var category = await context.RequestCategories.AsNoTracking()
-                .SingleOrDefaultAsync(row => row.Id == request.CategoryId && row.IsActive, token)
-                ?? throw WorkOrderRefusals.WrongTarget("categoryId");
-            if (category.IsSensitive && !await context.HandlingTeams().AnyAsync(
-                link => link.CategoryId == category.Id && link.FacilityId == request.FacilityId, token))
-            {
-                // Nobody in this facility could read it.
-                throw WorkOrderRefusals.WrongTarget("categoryId");
-            }
-
-            var form = await forms.CheckAsync(active.UserId, request, token);
-            var place = await places.FindAsync(request.FacilityId, request.LocationId, request.AssetId, token);
-            var route = await router.DecideAsync(active.UserId, request, form, token);
-            var type = await context.WorkTypes.Where(row => row.Key == WorkType.ServiceRequest)
-                .Select(row => row.Id).SingleAsync(token);
-
-            // Last, because everybody else who needs a number waits from here on.
-            var (year, sequence) = await numbers.TakeAsync(active.TenantId, token);
-            var created = new WorkOrder
-            {
-                Id = Guid.CreateVersion7(),
-                TenantId = active.TenantId,
-                Year = year,
-                Sequence = sequence,
-                IsRequest = true,
-                Status = WorkOrderStatus.PendingApproval,
-                FacilityId = request.FacilityId,
-                LocationId = place,
-                AssetId = request.AssetId,
-                CategoryId = category.Id,
-                WorkTypeId = type,
-                Priority = category.Priority,
-                Title = request.Title.Trim(),
-                Description = request.Description.Trim(),
-                CreatedBy = active.UserId,
-                CreatedAt = clock.GetUtcNow(),
-            };
-            context.Add(created);
-            if (form is not null)
-            {
-                forms.Add(created, form);
-            }
-
-            if (route is not null)
-            {
-                await router.AddAsync(created, route, token);
-            }
-
-            await slaClock.StartAsync(created, isReopened: false, token);
-            events.Audit("request.created", WorkOrder.Subject, created.Id, active.UserId);
-            idempotency.Complete(key, $"{collection}/{created.Id}");
-            await context.SaveChangesAsync(token);
-            if (form is not null)
-            {
-                await forms.TieFilesAsync(created, form, token);
-            }
-
+            var created = await intake.CreateAsync(
+                new RequestIntake.Sender(active.TenantId, active.UserId, active.UserId), request,
+                work => idempotency.Complete(key, $"{collection}/{work.Id}"), token);
             return await DescribeAsync(created, token);
         }, cancellationToken);
     }
@@ -279,7 +220,7 @@ public sealed class RequestService(
         }, cancellationToken);
     }
 
-    private static PortalStatus StatusOf(WorkOrderStatus status) => status switch
+    internal static PortalStatus StatusOf(WorkOrderStatus status) => status switch
     {
         WorkOrderStatus.PendingApproval => PortalStatus.Waiting,
         WorkOrderStatus.Open or WorkOrderStatus.Assigned or WorkOrderStatus.Viewed or WorkOrderStatus.Postponed =>

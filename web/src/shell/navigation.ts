@@ -25,6 +25,7 @@ import {
   IdentificationIcon,
   InboxStackIcon,
   KeyIcon,
+  LinkIcon,
   ListBulletIcon,
   LockClosedIcon,
   MapPinIcon,
@@ -119,6 +120,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     administration.push({ href: '/admin/roles', text: 'roles', icon: IdentificationIcon });
     administration.push({ href: '/admin/invitations', text: 'invitations', icon: EnvelopeIcon });
     administration.push({ href: '/admin/join-requests', text: 'joinRequests', icon: QrCodeIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ManageLocations')) {
+    administration.push({ href: '/admin/guest-links', text: 'guestLinks', icon: LinkIcon });
   }
 
   if (isAllowed(account, 'ManagePersonalData')) {

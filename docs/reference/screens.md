@@ -639,6 +639,42 @@ connection shows.
 - **Refused:** no confirmed address, a used or expired code, too many organizations of one person.
 - **Tests:** `onboarding.test.tsx`, `onboarding.spec.ts`, `screens.spec.ts`, `OnboardingTests`.
 
+## `/admin/guest-links` Links for guests
+
+- **Who:** `ManageLocations`. A site administrator sees and creates only links of the own sites.
+  **API:** `GET` and `POST /orgs/{orgId}/guest-links`, `GET .../services`, `POST .../{id}/revoke`, `GET .../locations/tree`.
+- **List:** place, state, services, end of validity, number of requests, 25 rows on each page. The page does not stand in
+  the address.
+- **Create a link:** site and at least one service (required), a place in the site, until it is withdrawn or 1 to 365 days.
+  Only published services that are open to everybody and in no sensitive category are offered. Another site clears place
+  and services.
+- The link and its QR code are shown once, because the server keeps only a hash of the code.
+- Withdrawing asks first. Requests that were already sent go on, and their guests still see the state.
+- **Refused:** a link that somebody else has withdrawn, a changed version, an inactive place.
+- **Tests:** `guestLinks.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestLinkTests`.
+
+## `/guest/requests/new` Request of a guest
+
+- **Who:** everybody who holds the link. No account, and no name, address or phone number is asked for.
+  **API:** `POST /guest/requests/preview`, `POST /guest/requests/photos`, `POST /guest/requests`.
+- **Steps:** choose a service of the link, fill in its form, check, send. Five photos at most beside the form.
+- The language is chosen on the page. What was typed stays.
+- **No answer:** the same request is sent again with the same key and makes one work order only. Until then nothing can be
+  changed, because the first try may have arrived.
+- **A newer form:** answers that still fit stay, the others are named. A service that is gone leads back to the choice.
+- **End:** the address of the state is shown once. Nobody can send it to the guest later.
+- The code stands behind the `#`. **Refused:** a withdrawn, expired or unknown link with one and the same answer; too many
+  requests of one link, organization or network address.
+- **Tests:** `guestRequest.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestRequestTests`, `GuestRequestPhotoTests`.
+
+## `/guest/requests/status` State of a guest request
+
+- **Who:** everybody who holds the address from the end of the request. **API:** `POST /guest/requests/status`.
+- Shows the state, the service, the own words and the time in the zone of the browser. No number, no person, no reason of a
+  refusal: approvers are told that a guest does not read their texts.
+- The key stands behind the `#`. The number of the work order opens nothing.
+- **Refused:** an unknown key. **Tests:** `guestRequest.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestRequestTests`.
+
 ## `/join` and `/join/request` Ask to join
 
 - **Who:** everybody who holds the link. **API:** `POST /join/preview`, `POST /join/account`, `POST /join/request`.

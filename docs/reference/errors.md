@@ -41,6 +41,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `file.scan_waiting` | 409 | This file is still being checked. Try again shortly. | Nobody can open a file before the scanner has passed it. |
 | `file.too_large` | 413 | This file is too large. At most 20 MB are possible. | The gateway answers with it too, for every request that is too large. |
 | `file.type` | 400 | This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document. | The type is unknown, or the content does not match it. A logo has to be an image. Only work takes a sound: MP3, MP4, Ogg or WAV, recognized by its content. Only a procedure takes a video: MP4 with a picture track, sent as `video/mp4`. |
+| `guest.closed` | 409 | This link was already withdrawn. | A link is withdrawn once. |
+| `guest.invalid` | 400 | This link is not valid any more. Ask the organization for a new one. | The answer is the same for an unknown, expired or withdrawn code, for an inactive place, and after the end of a trial. |
+| `guest.limit` | 409 | Too many requests came in here. Try again later. | It counts for one link in an hour and for the organization in a day, for requests and for photos. |
+| `guest.unknown` | 404 | There is no request with this key. Check the address that you kept. | The answer is the same for every unknown key. |
 | `idempotency.in_progress` | 409 | The same request is still running. Wait a moment. | Send it again a little later. |
 | `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
 | `idempotency.key_required` | 400 | The request cannot be repeated safely. Load the page again. | Opening an organization needs the header `Idempotency-Key`. |

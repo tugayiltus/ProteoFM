@@ -48,6 +48,13 @@ test('the own requests and those of a department are asked from the server', asy
   expect([asked.get('waitingForMe'), asked.get('departmentId')]).toEqual(['true', OPERATIONS.id]);
 });
 
+test('a refused step of a guest request says that no guest reads the reason', async () => {
+  const { app, dialog } = await open(queue({}, { ...IN_STEPS, isGuest: true, requesterName: '' }));
+  await app.user.click(dialog.getByRole('radio', { name: 'Reject' }));
+  expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveAccessibleDescription(/Guests do not see this text/);
+  expect(dialog.queryByText('The person who asked reads this.')).toBeNull();
+});
+
 test('the own step is approved without the last decision', async () => {
   const server = queue({ [`POST ${STEP}/approve`]: () => DONE });
   const { app, dialog } = await open(server);

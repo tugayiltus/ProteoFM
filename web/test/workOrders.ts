@@ -20,7 +20,7 @@ export const PUMP_CHECK: WorkOrderDetails = {
   cancelReason: null, holdReason: null, holdNote: null, solution: null, closureCode: null, submittedAt: null, reviewNote: null, postponedUntil: null, closedAt: null, sla: null,
   escalations: [], canEscalate: false, template: null, procedure: null, canBindProcedure: false,
   evidence: { requiresPhoto: false, requiresClosureCode: false, leastMinutes: null }, files: [], form: null, steps: [], canEdit: true, canCancel: true, canAssign: true,
-  canPostpone: false, canClaim: false, canWork: false, canReview: false, isSample: false, version: 4,
+  canPostpone: false, canClaim: false, canWork: false, canReview: false, isSample: false, isGuest: false, version: 4,
 };
 /** Work that came from a request and has ended. */
 export const DRIP: WorkOrderDetails = {

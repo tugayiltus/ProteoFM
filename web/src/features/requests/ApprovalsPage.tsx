@@ -22,7 +22,7 @@ import { useAllDepartments } from '../requestCatalog/catalog';
 import { useAllRequestCategories } from '../workCatalog/workCatalog';
 import { DecisionDialog } from './DecisionDialog';
 import { StepDialog } from './StepDialog';
-import { AGES, openStepOf, useApprovals, type ApprovalItem } from './approvals';
+import { AGES, openStepOf, requesterOf, useApprovals, type ApprovalItem } from './approvals';
 
 /** The narrowest columns, in pixels. On a phone the table scrolls inside its own frame. */
 const TITLE_WIDTH = 220;
@@ -173,10 +173,10 @@ export default function ApprovalsPage() {
             },
             {
               key: 'createdAt', header: t('requests.sentAt'), width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ createdAt, requesterName }) => (
+              renderCell: ({ createdAt, ...item }) => (
                 <VStack gap={0}>
                   <Text>{dateTime(createdAt)}</Text>
-                  <Text type="supporting" color="secondary">{requesterName}</Text>
+                  <Text type="supporting" color="secondary">{requesterOf(t, item)}</Text>
                 </VStack>
               ),
             },

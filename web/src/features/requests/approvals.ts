@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
@@ -51,3 +52,11 @@ export function useRefreshApprovals() {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: approvalRoot(orgId) });
 }
+
+/** Who sent the request. A guest has no name here. */
+export const requesterOf = (t: TFunction, { isGuest, requesterName }: Pick<ApprovalItem, 'isGuest' | 'requesterName'>) => (
+  isGuest ? t('approvals.guest') : requesterName
+);
+
+/** Who reads a text that is meant for the person who asked. A guest only sees the state. */
+export const requesterReads = ({ isGuest }: ApprovalItem) => (isGuest ? 'approvals.guestReads' : 'approvals.requesterReads');

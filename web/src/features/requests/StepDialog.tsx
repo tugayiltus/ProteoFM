@@ -11,7 +11,7 @@ import { useForm } from '../../shell/useForm';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { useOrgId, type Entry } from '../assets/assets';
 import { RequestFacts } from './RequestFacts';
-import { useRefreshApprovals, type ApprovalItem, type ApprovalStep } from './approvals';
+import { requesterReads, useRefreshApprovals, type ApprovalItem, type ApprovalStep } from './approvals';
 
 const STEP = '/api/v1/orgs/{orgId}/work-orders/{id}/approval-steps/{stepId}';
 const SAVE_LABELS = { approve: 'approvals.approve', reject: 'approvals.reject', passOn: 'approvals.passOn' } as const;
@@ -94,7 +94,7 @@ export function StepDialog({ item, step, readAt, onDone, onReload, onClose }: {
               <TextArea
                 {...form.field('reason')}
                 label={t('approvals.reason')}
-                description={t(decision === 'reject' ? 'approvals.requesterReads' : 'approvals.stepReads')}
+                description={t(decision === 'reject' ? requesterReads(item) : 'approvals.stepReads')}
               />
               {decision === 'reject' && (
                 <TextArea {...form.field('internalNote')} label={t('approvals.note')} description={t('approvals.noteHelp')} />

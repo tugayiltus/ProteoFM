@@ -8,6 +8,7 @@ import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
 import { galleryServer } from '../test/gallery';
+import { GUEST_LINKS, GUEST_PLACE, GUEST_STATUS } from '../test/guests';
 import { importAnswers } from '../test/imports';
 import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
@@ -75,6 +76,9 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/personal-data-requests`]: () => ({ items: DATA_REQUESTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-requests`]: () => ({ items: REQUESTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-links`]: () => ({ items: LINKS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/guest-links`]: () => ({ items: GUEST_LINKS, total: 60 }),
+    'POST /guest/requests/preview': () => GUEST_PLACE,
+    'POST /guest/requests/status': () => GUEST_STATUS,
     'GET /registration': () => ({ isOpen: true }),
     'POST /registration/preview': { email: 'gul@mail.test', hasAccount: false },
     'GET /onboarding': () => founder({ invitations: [INVITED] }),

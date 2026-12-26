@@ -12,7 +12,7 @@ internal static class FileEndpoints
     private const string AnyType = "application/octet-stream";
 
     // The service refuses the types it does not know, with a code that the pages can explain.
-    private const string EveryType = "*/*";
+    internal const string EveryType = "*/*";
 
     public static void MapFiles(this IEndpointRouteBuilder organization)
     {
@@ -175,7 +175,7 @@ internal static class FileEndpoints
         return TypedResults.NoContent();
     }
 
-    private static Upload ReadUpload(HttpRequest request, string name)
+    internal static Upload ReadUpload(HttpRequest request, string name)
     {
         // The service counts too, because a body can come without its length.
         return request.ContentLength > FileService.LargestSize

@@ -72,6 +72,11 @@ erDiagram
   org_locations ||--o{ org_files : ""
   platform_tenants ||--o{ org_files : ""
   org_work_orders ||--o{ org_files : ""
+  org_facilities ||--o{ org_guest_links : ""
+  org_locations ||--o{ org_guest_links : ""
+  platform_tenants ||--o{ org_guest_links : ""
+  org_guest_links ||--o{ org_guest_requests : ""
+  org_work_orders ||--o{ org_guest_requests : ""
   org_facilities ||--o{ org_import_batches : ""
   identity_memberships ||--o{ org_import_batches : ""
   platform_tenants ||--o{ org_import_batches : ""
@@ -940,6 +945,53 @@ API: read, add, change, delete. Worker: read, change, delete.
 `tenant_id, location_id` refers to `org.locations`.
 
 `tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.guest_links
+
+Places that an administrator opened for requests of people without an account.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `location_id` | uuid | yes |  |
+| `definition_ids` | uuid[] | no | The services that the administrator chose. Each one is checked again whenever a guest asks. |
+| `code_hash` | bytea | no | The hash of the code in the address. The code itself is shown once and not stored. |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | yes | Empty for a printed label, which works until somebody revokes it. |
+| `revoked_at` | timestamp with time zone | yes |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, facility_id, location_id` refers to `org.locations`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.guest_requests
+
+What makes a request one of a guest. The guest has no name and no address here.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no | Stands for the guest where a person with an account would be named. It cannot be turned into the key. |
+| `tenant_id` | uuid | no |  |
+| `guest_link_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `key_hash` | bytea | no | The hash of the key with which the guest reads the state. The key is not stored. |
+| `content_hash` | bytea | no | Shows whether a repeat has the same content. |
+| `title` | character varying(200) | no | What the guest wrote. The title of the work can be changed by the organization. |
+| `description` | character varying(4000) | no | What the guest wrote. The guest reads this one again. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, guest_link_id` refers to `org.guest_links`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 

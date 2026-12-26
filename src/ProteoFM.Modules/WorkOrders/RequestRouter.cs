@@ -33,7 +33,12 @@ public sealed class RequestRouter(ProteoDbContext context, RequestForms forms, A
     }
 
     /// <summary>Notes the decision about a new request and its approvers. They are saved together with it.</summary>
-    internal Task AddAsync(WorkOrder request, Decision decision, CancellationToken cancellationToken)
+    /// <param name="request">The request.</param>
+    /// <param name="decision">The rule.</param>
+    /// <param name="senderId">The account of the person who asks, or null for a guest.</param>
+    /// <param name="cancellationToken">Ends the reading.</param>
+    internal Task AddAsync(
+        WorkOrder request, Decision decision, Guid? senderId, CancellationToken cancellationToken)
     {
         context.Add(new RequestRoute
         {
@@ -42,7 +47,7 @@ public sealed class RequestRouter(ProteoDbContext context, RequestForms forms, A
             RuleVersionId = decision.VersionId,
             RuleId = decision.Rule.Id,
         });
-        return steps.AddAsync(request, decision.Rule.Result.Approvers ?? [], cancellationToken);
+        return steps.AddAsync(request, decision.Rule.Result.Approvers ?? [], senderId, cancellationToken);
     }
 
     /// <summary>What the rules said about these requests. A request without a rule is missing.</summary>
