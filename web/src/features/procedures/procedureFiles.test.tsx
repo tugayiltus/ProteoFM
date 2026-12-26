@@ -96,6 +96,13 @@ test('the limit of the server is explained too', async () => {
   expect(await screen.findByText('This procedure already has 100 files.')).toBeInTheDocument();
 });
 
+test('a file of a wrong type names the video among the possible ones', async () => {
+  const { user } = await openEditor({}, { [`POST ${ONE}/files`]: () => problem(400, 'file.type') });
+  await user.upload(screen.getByLabelText(/^Picture, document or video/, { selector: 'input[type=file]' }), chosenFile('manual.pdf', 'application/pdf'));
+  await user.click(screen.getByRole('button', { name: 'Upload' }));
+  expect(await screen.findByText('This file cannot be used. Choose a JPEG, PNG or WebP image, a PDF document or an MP4 video.')).toBeInTheDocument();
+});
+
 test('a file goes only after a question, and one that a step shows is not offered for it', async () => {
   const { user, library, server } = await openEditor({ definition: withPressure({ documentId: MANUAL.id }), files: [PHOTO, MANUAL] });
   server.on({ [`DELETE ${ONE}/files/${PHOTO.id}`]: () => {
@@ -167,6 +174,42 @@ test('a text that is no address stays as it was typed, with the fault of the ser
   expect(await within(screen.getByRole('list', { name: 'Faults' })).findByText('Pressure')).toBeInTheDocument();
 });
 
+test('a long web address is not cut, and its fault names the length', async () => {
+  const { user, sentFields } = await openEditor();
+  await openField(user, /^Pressure/);
+  const long = `https://north.test/${'a'.repeat(1982)}`;
+  await user.click(screen.getByRole('textbox', { name: /^Web address/ }));
+  await user.paste(long);
+  expect(screen.getByRole('textbox', { name: /^Web address/ })).toHaveValue(long);
+  expect(await screen.findByText('The web address has 2001 characters. At most 2000 are possible.')).toBeInTheDocument();
+  await save(user);
+  await waitFor(() => expect(sentFields().find(({ id }) => id === PRESSURE)?.webAddress).toBe(long));
+});
+
+test('a file that is gone can be taken out of a step', async () => {
+  const { user, sentFields } = await openEditor({ definition: withPressure({ documentId: MANUAL.id }), files: [PHOTO] });
+  await openField(user, /^Pressure/);
+  expect(screen.getByRole('combobox', { name: /^Document/ })).toHaveTextContent('The file is no longer there');
+  await user.click(screen.getByRole('button', { name: /^Clear Document/ }));
+  await save(user);
+  expect(await screen.findByText('The draft is saved.')).toBeInTheDocument();
+  expect(sentFields().find(({ id }) => id === PRESSURE)?.documentId ?? null).toBeNull();
+});
+
+test.each<[string, string, Partial<Schemas['ProcedureField']>, string]>([
+  ['the wish for a person ends with the role', 'A certain person', { responsibleRole: 'Technician' }, 'Technician'],
+  ['the role ends with the person', 'Technician', { responsibleId: BORA.id }, 'A certain person'],
+])('in a draft of a colleague that is taken over, %s', async (_, mine, theirs, shown) => {
+  const { user, library } = await openEditor({ definition: withPressure({ responsibleRole: 'Planner' }) });
+  await openField(user, /^Pressure/);
+  await choose(user, /^Responsible/, mine);
+  library.saveElsewhere(withPressure(theirs));
+  await save(user);
+  const dialog = within(await screen.findByRole('dialog', { name: 'Somebody else has saved this draft' }));
+  await user.click(dialog.getByRole('button', { name: 'Take the saved draft' }));
+  await waitFor(() => expect(screen.getByRole('combobox', { name: /^Responsible/ })).toHaveTextContent(shown));
+});
+
 test('a person and an asset can be chosen for a step, and the person replaces the role', async () => {
   const { user, sentFields } = await openEditor({ definition: withPressure({ responsibleRole: 'Planner' }) });
   await openField(user, /^Pressure/);
@@ -192,4 +235,22 @@ test('a fault of a file goes away by itself when its check has ended', async () 
   library.state.files = [PHOTO];
   // The page asks for the state of the files every five seconds.
   await waitFor(() => expect(screen.queryByRole('list', { name: 'Faults' })).not.toBeInTheDocument(), { timeout: 10_000 });
+}, 20_000);
+
+test('a fault of a file goes away too when its check has ended while something was unsaved', async () => {
+  let isClean = false;
+  const { user, library } = await openEditor({
+    definition: withPicture(PHOTO.id),
+    files: [{ ...PHOTO, scanState: 'Waiting' }],
+    check: () => (isClean ? [] : [{ kind: 'FileNotClean', fieldId: PICTURE }]),
+  });
+  await openField(user, /^Pressure/);
+  const label = screen.getByRole('textbox', { name: /^Question or label/ });
+  await user.type(label, '!');
+  isClean = true;
+  library.state.files = [PHOTO];
+  expect(await attachments().findByRole('link', { name: 'pump.jpg' }, { timeout: 10_000 })).toBeInTheDocument();
+  expect(screen.getByRole('list', { name: 'Faults' })).toBeInTheDocument();
+  await user.type(label, '{Backspace}');
+  await waitFor(() => expect(screen.queryByRole('list', { name: 'Faults' })).not.toBeInTheDocument());
 }, 20_000);
