@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Cleaning;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
@@ -139,6 +140,8 @@ public sealed class FindingReader(
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
         var isOwed = FindingRules.Owed.Contains(row.State);
+        var needsOrder = isOwed && row.CorrectiveWorkOrderId is null;
+        var isFollowed = needsOrder && await context.HasFollowUpAsync(row, cancellationToken);
         return new FindingDetails(
             row.Id, row.Version, item, row.Description, names.GetValueOrDefault(row.CreatedBy),
             [.. corrections.Select(entry => new FindingCorrectionItem(
@@ -149,11 +152,11 @@ public sealed class FindingReader(
                 entry.DecidedAt))],
             row.InspectionId is { } inspectionId
                 && await inspections.Visible(grants, userId).AnyAsync(seen => seen.Id == inspectionId, cancellationToken),
-            plans && isOwed, plans && isOwed && row.CorrectiveWorkOrderId is null,
+            plans && isOwed, plans && needsOrder && !isFollowed,
             isOwed && (plans || await IsResponsibleAsync(row, userId, cancellationToken)),
             plans && row.State == FindingState.AwaitingVerification
                 && await IsIndependentAsync(row, userId, cancellationToken),
-            plans && row.State == FindingState.Closed);
+            plans && row.State == FindingState.Closed, isFollowed);
     }
 
     private static string? NameOf(Dictionary<Guid, string> names, Guid? member) =>

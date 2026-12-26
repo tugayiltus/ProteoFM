@@ -7,15 +7,19 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.Cleaning;
 
 /// <summary>Makes one work out of everything that is reported about a place, however often and in whichever round.</summary>
-public sealed class CleaningFollowUps(
-    ProteoDbContext context, CorrectiveWork correctiveWork, EventRecorder events, TimeProvider clock)
+public sealed class CleaningFollowUps(ProteoDbContext context, CorrectiveWork correctiveWork, EventRecorder events)
 {
     /// <summary>
     /// Takes the findings of one hand-in. The program is held until the end of the transaction, so two reports at the same
     /// moment come one after the other. The unique index of the table keeps a second open row out in any case.
     /// </summary>
+    /// <param name="handedInAt">
+    /// The time that the inspection keeps. An ended follow-up closes at exactly this time, because the round tells by it
+    /// which work belongs to its own report.
+    /// </param>
     internal async Task ReportAsync(
-        Guid programId, IReadOnlyList<Finding> findings, Guid userId, CancellationToken cancellationToken)
+        Guid programId, IReadOnlyList<Finding> findings, Guid userId, DateTimeOffset handedInAt,
+        CancellationToken cancellationToken)
     {
         // The gravest one gives the work its name and its priority.
         if (findings.OrderByDescending(finding => finding.IsCriticalQuestion).FirstOrDefault() is not
@@ -28,8 +32,8 @@ public sealed class CleaningFollowUps(
         var present = await context.CleaningFollowUps.SingleOrDefaultAsync(
             row => row.ProgramId == programId && row.LocationId == locationId && row.ClosedAt == null, cancellationToken);
 
-        // Read under the lock, and never before the last report, so that the times of a row stay in order.
-        var now = clock.GetUtcNow();
+        // Never before the last report, so that the times of a row stay in order.
+        var now = handedInAt;
         if (present is not null)
         {
             now = now > present.ReportedAt ? now : present.ReportedAt;
@@ -48,7 +52,7 @@ public sealed class CleaningFollowUps(
 
         var authorId = await context.InspectionPrograms.Where(row => row.Id == programId).Select(row => row.CreatedBy)
             .SingleAsync(cancellationToken);
-        if (!await correctiveWork.TryMakeAsync(first, authorId, cancellationToken))
+        if (!await correctiveWork.TryMakeAsync(first, authorId, cancellationToken, present?.WorkOrderId))
         {
             return;
         }

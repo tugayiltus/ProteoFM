@@ -3,11 +3,13 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Cleaning;
 
 /// <summary>Shows the rounds of cleaning to everybody who sees the round underneath.</summary>
-public sealed class CleaningRoundReader(ProteoDbContext context, OrganizationAccess access, InspectionRoundReader rounds)
+public sealed class CleaningRoundReader(
+    ProteoDbContext context, OrganizationAccess access, InspectionRoundReader rounds, WorkOrderReader workOrders)
 {
     /// <summary>The latest first.</summary>
     public Task<Page<CleaningRoundItem>> ListAsync(
@@ -53,7 +55,7 @@ public sealed class CleaningRoundReader(ProteoDbContext context, OrganizationAcc
             .Distinct().ToList();
         var names = await context.MemberProfiles.Where(profile => userIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
-        var works = await FollowUpsAsync(round.Id, cancellationToken);
+        var works = await FollowUpsAsync(grants, userId, round.Id, cancellationToken);
         var repeats = await context.CleaningRounds.Where(row => row.RepeatsRoundId == round.Id)
             .Select(row => new { row.RoundId, row.Repeats }).ToListAsync(cancellationToken);
         return new CleaningRoundDetails(
@@ -72,7 +74,7 @@ public sealed class CleaningRoundReader(ProteoDbContext context, OrganizationAcc
             check is null
                 ? null
                 : new CleaningCheckItem(check.Verdict, check.Reason, names.GetValueOrDefault(check.CheckedBy), check.CheckedAt),
-            repeats.SingleOrDefault(row => row.Repeats == CleaningRepeat.MakeUp)?.RoundId,
+            repeats.SingleOrDefault(row => row.Repeats is CleaningRepeat.MakeUp or CleaningRepeat.NotStarted)?.RoundId,
             repeats.SingleOrDefault(row => row.Repeats == CleaningRepeat.CleanAgain)?.RoundId,
             check is null && round.Item.FinishedAt is not null
                 && AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, round.Item.FacilityId)
@@ -90,7 +92,9 @@ public sealed class CleaningRoundReader(ProteoDbContext context, OrganizationAcc
             cancellationToken);
 
     /// <summary>The first follow-up of the place that had not ended when it was handed in with something wrong.</summary>
-    private async Task<Dictionary<Guid, Guid>> FollowUpsAsync(Guid roundId, CancellationToken cancellationToken)
+    /// <remarks>Only work that the reader may open. Whether work follows at all is decided without the reader.</remarks>
+    private async Task<Dictionary<Guid, Guid>> FollowUpsAsync(
+        IReadOnlyCollection<Grant> grants, Guid userId, Guid roundId, CancellationToken cancellationToken)
     {
         var rows = await (
             from stop in context.InspectionRoundCheckpoints
@@ -104,7 +108,11 @@ public sealed class CleaningRoundReader(ProteoDbContext context, OrganizationAcc
                 && (followUp.ClosedAt == null || followUp.ClosedAt > inspection.HandedInAt)
             orderby followUp.OpenedAt
             select new { stop.Id, followUp.WorkOrderId }).ToListAsync(cancellationToken);
-        return rows.DistinctBy(row => row.Id).ToDictionary(row => row.Id, row => row.WorkOrderId);
+        var first = rows.DistinctBy(row => row.Id).ToList();
+        var workIds = first.ConvertAll(row => row.WorkOrderId);
+        var openable = await workOrders.Visible(grants, userId).Where(work => workIds.Contains(work.Id))
+            .Select(work => work.Id).ToListAsync(cancellationToken);
+        return first.Where(row => openable.Contains(row.WorkOrderId)).ToDictionary(row => row.Id, row => row.WorkOrderId);
     }
 
     private async Task<List<CleaningRoundItem>> ToItemsAsync(

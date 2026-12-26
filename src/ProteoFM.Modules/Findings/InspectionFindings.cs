@@ -49,7 +49,7 @@ public sealed class InspectionFindings(
 
         if (cleaningProgramId is { } programId)
         {
-            await followUps.ReportAsync(programId, made, userId, cancellationToken);
+            await followUps.ReportAsync(programId, made, userId, inspection.HandedInAt!.Value, cancellationToken);
         }
     }
 }

@@ -119,6 +119,17 @@ public sealed class CleaningRoundTests(DatabaseFixture database, StorageFixture 
         Assert.Equal(HttpStatusCode.Created, (await ConfirmAsync(Walker, round, 1, CodeOf("OFFICE"))).Status);
     }
 
+    /// <summary>The page of an inspection leads back to its round, and only a round of cleaning has the page of cleaning.</summary>
+    [Fact]
+    public async Task APlaceSaysThatItsRoundIsOneOfCleaning()
+    {
+        var place = await PrepareAsync(await StartedCleaningAsync(Places[0]), 0);
+        var checkpoint = (await OpenAsync(Walker, await StartedRoundAsync(await PublishedAsync()), 0)).Id;
+
+        Assert.True(ItemOf(await Walker.ReadAsync($"inspections/{place}")).GetProperty("isCleaningRound").GetBoolean());
+        Assert.False(ItemOf(await Walker.ReadAsync($"inspections/{checkpoint}")).GetProperty("isCleaningRound").GetBoolean());
+    }
+
     [Fact]
     public async Task TheRoutesOfInspectionsDoNotLeadAroundTheLabel()
     {

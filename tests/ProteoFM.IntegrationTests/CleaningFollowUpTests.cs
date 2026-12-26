@@ -88,9 +88,13 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
         var work = WorkOf(await CleaningAsync(first))!.Value;
         await EndAsync(work);
         Api.Clock.Advance(TimeSpan.FromMinutes(5));
-
         var second = await StartCleaningAsync(program);
-        await CleanAsync(second, 0, isClean: false);
+        var inspection = await PrepareAsync(second, 0, isClean: false);
+
+        // As in life, time passes inside the request. The end of the old follow-up must not come after the hand-in.
+        Api.Clock.Step = TimeSpan.FromMilliseconds(1);
+        await SubmitAsync(inspection);
+        Api.Clock.Step = TimeSpan.Zero;
 
         var next = WorkOf(await CleaningAsync(second));
         Assert.NotNull(next);
@@ -116,6 +120,80 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
         Assert.Null(WorkOf(after, 2));
     }
 
+    /// <summary>Whether work follows is decided without the reader, and who reads the round sees only work of their own teams.</summary>
+    [Fact]
+    public async Task ASensitiveFollowUpStaysTheOnlyOneAndIsHidden()
+    {
+        var program = (await AddCleaningAsync(places: Places[0])).Id;
+        var first = await StartCleaningAsync(program);
+        var visit = await CleanAsync(first, 0, isClean: false);
+        var work = WorkOf(await CleaningAsync(first))!.Value;
+        var number = TextOf(
+            Assert.Single(ItemsOf(await Planner.ReadAsync($"findings?inspectionId={visit}"))).GetProperty("correctiveWork"),
+            "number")!;
+        var category = await HideAsync(work);
+        var second = await StartCleaningAsync(program);
+        await CleanAsync(second, 0, isClean: false);
+
+        Assert.Equal(1L, await CountAsync("work_orders"));
+        foreach (var round in new[] { first, second })
+        {
+            var outside = await CleaningAsync(round);
+            Assert.Null(WorkOf(outside));
+            Assert.DoesNotContain(number, outside.GetRawText(), StringComparison.Ordinal);
+            Assert.DoesNotContain(work.ToString(), outside.GetRawText(), StringComparison.Ordinal);
+            Assert.Equal(work, WorkOf(await Walker.ReadAsync($"{CleaningRounds}/{IdOf(round)}")));
+        }
+
+        // The work that comes after it is about the same matter, so it is hidden too.
+        await EndAsync(work);
+        Api.Clock.Advance(TimeSpan.FromMinutes(5));
+        var third = await StartCleaningAsync(program);
+        await CleanAsync(third, 0, isClean: false);
+
+        Assert.Null(WorkOf(await CleaningAsync(third)));
+        var next = WorkOf(await Walker.ReadAsync($"{CleaningRounds}/{IdOf(third)}"));
+        Assert.NotNull(next);
+        Assert.NotEqual(work, next);
+        Assert.Equal(category, await Organization.ExecuteAsync(
+            "SELECT category_id FROM org.work_orders WHERE id = $1", next.Value));
+    }
+
+    /// <summary>One work belongs to one finding, so a later finding of the place is corrected and verified by hand.</summary>
+    [Fact]
+    public async Task ALaterFindingIsClosedByHandWhileTheWorkGoesOn()
+    {
+        var program = (await AddCleaningAsync(places: Places[0])).Id;
+        var origin = await CleanAsync(await StartCleaningAsync(program), 0, isClean: false);
+        var second = await CleanAsync(await StartCleaningAsync(program), 0, isClean: false);
+        Assert.False((await ReadFindingAsync(await FindingOfAsync(origin))).GetProperty("isFollowedElsewhere").GetBoolean());
+        var id = await FindingOfAsync(second);
+
+        var before = await ReadFindingAsync(id);
+        Assert.True(before.GetProperty("isFollowedElsewhere").GetBoolean());
+        Assert.False(before.GetProperty("canCreateOrder").GetBoolean());
+        await StepAsync(Planner, id, "assign", version => new
+        {
+            version,
+            severity = "High",
+            responsibleId = Technician.Member,
+            dueAt = Api.Clock.GetUtcNow().AddDays(3),
+        });
+        await StepAsync(Walker, id, "correct", version => new
+        {
+            version,
+            rootCause = "Nobody wiped it.",
+            correction = "Wiped.",
+            prevention = (string?)null,
+        });
+        await StepAsync(Planner, id, "verify", version => new { version, passed = true, reason = "Looked at it." });
+
+        var closed = await ReadFindingAsync(id);
+        Assert.Equal("Closed", TextOf(closed.GetProperty("item"), "state"));
+        Assert.False(closed.GetProperty("isFollowedElsewhere").GetBoolean());
+        Assert.Equal(1L, await CountAsync("work_orders"));
+    }
+
     /// <summary>The finding of the second report has no work of its own, and a planner cannot give it one beside the first.</summary>
     [Fact]
     public async Task APlannerCannotAddASecondWork()
@@ -129,5 +207,38 @@ public sealed class CleaningFollowUpTests(DatabaseFixture database, StorageFixtu
 
         Assert.Equal((HttpStatusCode.Conflict, "cleaning.work_exists"), refused.Refusal);
         Assert.Equal(1L, await CountAsync("work_orders"));
+    }
+
+    private async Task<Guid> FindingOfAsync(Guid inspection) =>
+        IdOf(Assert.Single(ItemsOf(await Planner.ReadAsync($"findings?inspectionId={inspection}"))));
+
+    private Task<JsonElement> ReadFindingAsync(Guid id) => Planner.ReadAsync($"findings/{id}");
+
+    private async Task StepAsync(OrganizationClient person, Guid id, string step, Func<int, object> createBody)
+    {
+        var version = (await ReadFindingAsync(id)).GetProperty("version").GetInt32();
+        var answer = await person.PostAsync($"findings/{id}/{step}", createBody(version));
+        Assert.True(answer.Status == HttpStatusCode.OK, $"{step}: {answer.Status} {answer.Body}");
+    }
+
+    /// <summary>Puts the work into a category that from now on only the team of the technician handles.</summary>
+    /// <returns>The category.</returns>
+    private async Task<Guid> HideAsync(Guid work)
+    {
+        var category = (await Admin.PostAsync("request-categories", new { name = "Private", priority = "High" })).Id;
+        var changed = await Admin.PutAsync($"work-orders/{work}", new
+        {
+            version = (await Admin.ReadAsync($"work-orders/{work}")).GetProperty("version").GetInt32(),
+            locationId = Places[0],
+            categoryId = category,
+            workTypeId = WorkType,
+            priority = "Medium",
+            title = "The place",
+            description = "Something is wrong there.",
+        });
+        Assert.True(changed.Status == HttpStatusCode.OK, $"work: {changed.Status} {changed.Body}");
+        var hidden = await MakeSensitiveAsync(category, await CreateTeamAsync(Technician.Member));
+        Assert.True(hidden.Status == HttpStatusCode.OK, $"category: {hidden.Status} {hidden.Body}");
+        return category;
     }
 }
