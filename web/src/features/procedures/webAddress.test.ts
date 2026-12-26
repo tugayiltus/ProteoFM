@@ -5,6 +5,7 @@ import { isWebAddress, plainAddress, withPlainAddresses } from './webAddress';
 test.each([
   ['https://münchen.test/größe?q=ı', 'https://xn--mnchen-3ya.test/gr%C3%B6%C3%9Fe?q=%C4%B1'],
   ['https://north.test', 'https://north.test/'],
+  ['https://north.test/a?folder=c:\\pumps\\new#part\\one', 'https://north.test/a?folder=c:%5Cpumps%5Cnew#part%5Cone'],
   ['  https://north.test/a b ', 'https://north.test/a%20b'],
 ])('%s is saved as %s', (typed, saved) => {
   expect(plainAddress(typed)).toBe(saved);

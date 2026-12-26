@@ -7,9 +7,10 @@ export const isWebAddress = (address: string): boolean => parse(address)?.protoc
 
 /**
  * The address as a browser writes it: names of other alphabets as `xn--`, and other letters in percent form. The server takes
- * nothing else. A text that is no such address stays as it was typed, and the server names the fault.
+ * nothing else. A browser leaves `\` in the query and in the fragment, and the server refuses it, so it is written out too.
+ * A text that is no such address stays as it was typed, and the server names the fault.
  */
-export const plainAddress = (text: string): string => (isWebAddress(text) ? new URL(text).href : text);
+export const plainAddress = (text: string): string => (isWebAddress(text) ? new URL(text).href.replaceAll('\\', '%5C') : text);
 
 const withPlainAddress = (field: Field): Field => (field.webAddress ? { ...field, webAddress: plainAddress(field.webAddress) } : field);
 
