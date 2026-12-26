@@ -61,6 +61,7 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="ClosedAt">Set while the work is closed.</param>
 /// <param name="Evidence">What the category asks for before the work is delivered.</param>
 /// <param name="Files">The photos of the request. The files of the work have a list of their own.</param>
+/// <param name="Form">What the person entered in the form of the service. Empty without one.</param>
 /// <param name="Sla">Empty for work that began without a policy.</param>
 /// <param name="CanEdit">True when this person may change it in its present state.</param>
 /// <param name="CanCancel">True when this person may cancel it in its present state.</param>
@@ -80,7 +81,7 @@ public sealed record WorkOrderDetails(
     DateTimeOffset CreatedAt, DateTimeOffset? DecidedAt, string? RequesterMessage, string? InternalNote,
     string? CancelReason, HoldReason? HoldReason, string? HoldNote, string? Solution, NamedReference? ClosureCode,
     DateTimeOffset? SubmittedAt, string? ReviewNote, DateTimeOffset? PostponedUntil, DateTimeOffset? ClosedAt,
-    EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, SlaSummary? Sla,
+    EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, RequestForm? Form, SlaSummary? Sla,
     IReadOnlyList<EscalationItem> Escalations, bool CanEdit, bool CanCancel, bool CanAssign, bool CanEscalate,
     bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version);
 
@@ -109,7 +110,7 @@ public sealed record WorkOrderHistoryItem(
 /// <summary>Reads work orders. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
 public sealed class WorkOrderReader(
     ProteoDbContext context, OrganizationAccess access, LocationReader locations, PersonDirectory people,
-    AssignmentRules rules, WorkMeasures measures, TimeProvider clock)
+    AssignmentRules rules, WorkMeasures measures, RequestForms forms, TimeProvider clock)
 {
     public Task<Page<WorkOrderItem>> ListAsync(
         ActiveSession active, WorkOrderFilter filter, PageRequest page, CancellationToken cancellationToken)
@@ -192,7 +193,7 @@ public sealed class WorkOrderReader(
 
     /// <summary>
     /// The work a person sees: all of the facilities they plan for, and elsewhere what is assigned to them and what
-    /// waits without a person in one of their queues.
+    /// waits without a person in one of their queues. Work of a sensitive category is left out for all but its teams.
     /// </summary>
     internal IQueryable<WorkOrder> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
@@ -211,14 +212,16 @@ public sealed class WorkOrderReader(
                         && (context.TeamMembers.Any(member =>
                                 member.TeamId == row.TeamId && mine.Contains(member.MembershipId))
                             || context.DepartmentMembers.Any(member =>
-                                member.DepartmentId == row.DepartmentId && mine.Contains(member.MembershipId)))))));
+                                member.DepartmentId == row.DepartmentId && mine.Contains(member.MembershipId)))))))
+            .WithoutForeignSensitive(context, userId);
     }
 
     /// <summary>The work that a member's teams and departments hold, whatever its state and whoever does it.</summary>
-    internal IQueryable<WorkOrder> InQueuesOf(Guid membershipId) => context.WorkOrders.Where(row =>
+    internal IQueryable<WorkOrder> InQueuesOf(Guid membershipId, Guid userId) => context.WorkOrders.Where(row =>
         context.TeamMembers.Any(member => member.TeamId == row.TeamId && member.MembershipId == membershipId)
         || context.DepartmentMembers.Any(member =>
-            member.DepartmentId == row.DepartmentId && member.MembershipId == membershipId));
+            member.DepartmentId == row.DepartmentId && member.MembershipId == membershipId))
+        .WithoutForeignSensitive(context, userId);
 
     internal async Task<WorkOrder> FindAsync(
         IReadOnlyCollection<Grant> grants, Guid userId, Guid id, CancellationToken cancellationToken) =>
@@ -249,7 +252,7 @@ public sealed class WorkOrderReader(
         if (assignee is not null)
         {
             // Somebody who is no longer a technician here cannot open the work any more. The planner has to see that.
-            var canWork = await rules.TechniciansOf(row.FacilityId).AnyAsync(
+            var canWork = await rules.TechniciansFor(row).AnyAsync(
                 member => member.Id == assignee.Id, cancellationToken);
             assignee = assignee with { IsActive = canWork };
         }
@@ -277,7 +280,7 @@ public sealed class WorkOrderReader(
         var plans = AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId);
         var claims = WorkOrderRules.Allows(row.Status, WorkOrderAction.Claim)
             && AssignmentRules.IsTechnician(grants, row.FacilityId)
-            && await InQueuesOf(await MembershipsOf(userId).SingleAsync(cancellationToken))
+            && await InQueuesOf(await MembershipsOf(userId).SingleAsync(cancellationToken), userId)
                 .AnyAsync(work => work.Id == row.Id, cancellationToken);
         var reviews = plans
             && (WorkOrderRules.Allows(row.Status, WorkOrderAction.Close)
@@ -289,6 +292,7 @@ public sealed class WorkOrderReader(
             row.DueAt, row.EstimateMinutes, row.RemindAt, assignee, team, department, creator, row.CreatedAt, row.DecidedAt,
             row.RequesterMessage, row.InternalNote, row.CancelReason, row.HoldReason, row.HoldNote,
             row.Solution, closureCode, row.SubmittedAt, row.ReviewNote, row.PostponedUntil, row.ClosedAt, evidence, files,
+            await forms.ReadAsync(row.Id, files, cancellationToken),
             await ReadSlaAsync(row.Id, cancellationToken), escalations,
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Edit),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Cancel),

@@ -57,7 +57,7 @@ public sealed class ClosureService(
         var reason = ReasonOf(request);
         return ReviewAsync(active, id, request.Version, WorkOrderAction.Reopen, key, location, async (row, token) =>
         {
-            if (!await rules.TechniciansOf(row.FacilityId).AnyAsync(member => member.Id == row.AssigneeId, token))
+            if (!await rules.TechniciansFor(row).AnyAsync(member => member.Id == row.AssigneeId, token))
             {
                 row.AssigneeId = null;
             }

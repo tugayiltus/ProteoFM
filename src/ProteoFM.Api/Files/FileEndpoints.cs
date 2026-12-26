@@ -21,6 +21,8 @@ internal static class FileEndpoints
             .Accepts<Stream>(EveryType);
         organization.MapPost("/requests/mine/{id:guid}/files", UploadPhotoAsync).WithName("UploadRequestPhoto")
             .Accepts<Stream>(EveryType);
+        organization.MapPost("/request-catalog/files", UploadAnswerFileAsync).WithName("UploadRequestAnswerFile")
+            .Accepts<Stream>(EveryType);
         var workFiles = organization.MapGroup("/work-orders/{id:guid}/files");
         workFiles.MapGet("", ListWorkFilesAsync).WithName("ListWorkOrderFiles");
         workFiles.MapPost("", UploadWorkFileAsync).WithName("UploadWorkOrderFile")
@@ -63,6 +65,17 @@ internal static class FileEndpoints
             session, id, ReadUpload(http.Request, name), ReadKey(http.Request, $"UploadRequestPhoto:{id}", name),
             $"{root}/requests/mine/{id}", cancellationToken);
         return TypedResults.Created($"{root}/files/{created.Id}/content", created);
+    }
+
+    private static async Task<Created<FileItem>> UploadAnswerFileAsync(
+        string name, HttpContext http, FileService files, CancellationToken cancellationToken)
+    {
+        var session = http.GetSession();
+        var collection = $"/api/v1/orgs/{session.TenantId}/files";
+        var created = await files.AddForAnswerAsync(
+            session, ReadUpload(http.Request, name), ReadKey(http.Request, "UploadRequestAnswerFile", name), collection,
+            cancellationToken);
+        return TypedResults.Created($"{collection}/{created.Id}/content", created);
     }
 
     private static async Task<Ok<Page<FileItem>>> ListWorkFilesAsync(

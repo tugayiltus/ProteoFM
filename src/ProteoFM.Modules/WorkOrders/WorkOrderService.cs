@@ -58,8 +58,8 @@ public sealed class WorkOrderService(
             }
 
             var place = await places.FindAsync(work.FacilityId, work.LocationId, work.AssetId, token);
-            await RequireCatalogAsync(work.CategoryId, work.WorkTypeId, current: null, token);
-            await assignments.RequireAsync(assignment, work.FacilityId, token);
+            await RequireCatalogAsync(active, work.FacilityId, work.CategoryId, work.WorkTypeId, current: null, token);
+            await assignments.RequireAsync(assignment, work.FacilityId, work.CategoryId, token);
 
             // Last, because everybody else who needs a number waits from here on.
             var (year, sequence) = await numbers.TakeAsync(active.TenantId, token);
@@ -111,7 +111,7 @@ public sealed class WorkOrderService(
             }
 
             var place = await places.FindAsync(row, change.LocationId, change.AssetId, token);
-            await RequireCatalogAsync(change.CategoryId, change.WorkTypeId, row, token);
+            await RequireCatalogAsync(active, row.FacilityId, change.CategoryId, change.WorkTypeId, row, token);
             row.LocationId = place;
             row.AssetId = change.AssetId;
             row.CategoryId = change.CategoryId;
@@ -201,14 +201,48 @@ public sealed class WorkOrderService(
         }, cancellationToken);
     }
 
+    /// <summary>
+    /// Work gets into a sensitive category only through somebody who handles it, and only with a person and a queue that do.
+    /// It never gets out, because everybody could read it then.
+    /// </summary>
+    private async Task RequireSensitiveAsync(
+        Guid userId, Guid facilityId, Guid? categoryId, WorkOrder? current, CancellationToken cancellationToken)
+    {
+        if (await context.IsSensitiveAsync(categoryId, cancellationToken))
+        {
+            if (!await context.Memberships.Where(member => member.UserId == userId)
+                .WhoMayHandle(context, categoryId, facilityId).AnyAsync(cancellationToken))
+            {
+                throw WorkOrderRefusals.WrongTarget("categoryId");
+            }
+
+            if (current is not null)
+            {
+                await assignments.RequireAsync(
+                    new Assignment(current.AssigneeId, current.TeamId, current.DepartmentId), facilityId, categoryId,
+                    cancellationToken);
+            }
+        }
+        else if (await context.IsSensitiveAsync(current?.CategoryId, cancellationToken))
+        {
+            throw WorkOrderRefusals.WrongTarget("categoryId");
+        }
+    }
+
     /// <summary>A category and a kind have to be active, unless the record already has them.</summary>
     private async Task RequireCatalogAsync(
-        Guid? categoryId, Guid typeId, WorkOrder? current, CancellationToken cancellationToken)
+        ActiveSession active, Guid facilityId, Guid? categoryId, Guid typeId, WorkOrder? current,
+        CancellationToken cancellationToken)
     {
         if (categoryId is not null && categoryId != current?.CategoryId && !await context.RequestCategories.AnyAsync(
             row => row.Id == categoryId && row.IsActive, cancellationToken))
         {
             throw WorkOrderRefusals.WrongTarget("categoryId");
+        }
+
+        if (current is null || categoryId != current.CategoryId)
+        {
+            await RequireSensitiveAsync(active.UserId, facilityId, categoryId, current, cancellationToken);
         }
 
         if (typeId != current?.WorkTypeId && !await context.WorkTypes.AnyAsync(

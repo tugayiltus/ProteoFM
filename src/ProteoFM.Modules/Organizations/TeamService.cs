@@ -97,7 +97,7 @@ public sealed class TeamService(
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(change);
         Validate(change.Name);
-        return ChangeAsync(active, id, change.Version, key, collection, (team, _) =>
+        return ChangeAsync(active, id, change.Version, key, collection, (team, _, _) =>
         {
             team.Name = change.Name.Trim();
             events.Audit("team.updated", Subject, id, active.UserId);
@@ -113,8 +113,14 @@ public sealed class TeamService(
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(selection);
         var wanted = selection.MemberIds?.ToHashSet() ?? throw FieldChecks.NotSupported("memberIds");
-        return ChangeAsync(active, id, selection.Version, key, collection, async (team, token) =>
+        return ChangeAsync(active, id, selection.Version, key, collection, async (team, scope, token) =>
         {
+            // The members of such a team read sensitive requests. Who that is, only the whole organization decides.
+            if (!scope.IsWholeOrganization && await context.RequestCategoryTeams.AnyAsync(row => row.TeamId == id, token))
+            {
+                throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+            }
+
             var present = await context.TeamMembers.Where(row => row.TeamId == id).ToListAsync(token);
             var added = wanted.Except(present.Select(row => row.MembershipId)).ToArray();
             var removed = present.Where(row => !wanted.Contains(row.MembershipId)).ToArray();
@@ -151,7 +157,7 @@ public sealed class TeamService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(change);
-        return ChangeAsync(active, id, change.Version, key, collection, async (team, token) =>
+        return ChangeAsync(active, id, change.Version, key, collection, async (team, _, token) =>
         {
             if (change.LeaderId is { } leader && leader != team.LeaderMembershipId)
             {
@@ -179,7 +185,7 @@ public sealed class TeamService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
-        return ChangeAsync(active, id, version, key, collection, async (team, token) =>
+        return ChangeAsync(active, id, version, key, collection, async (team, _, token) =>
         {
             if (isActive)
             {
@@ -204,7 +210,7 @@ public sealed class TeamService(
     /// </summary>
     private Task<TeamItem> ChangeAsync(
         ActiveSession active, Guid id, int version, WriteKey? key, string collection,
-        Func<Team, CancellationToken, Task> change, CancellationToken cancellationToken) =>
+        Func<Team, AccessScope, CancellationToken, Task> change, CancellationToken cancellationToken) =>
         access.ExecuteAsync(active, Permission.ManageTeams, async (scope, token) =>
         {
             await idempotency.EnterAsync(key, token);
@@ -215,7 +221,7 @@ public sealed class TeamService(
                 throw new RejectedException(RejectionKind.Conflict, "version.conflict");
             }
 
-            await change(team, token);
+            await change(team, scope, token);
             team.Version++;
             return await SaveAsync(team, key, collection, active.Language, token);
         }, cancellationToken);

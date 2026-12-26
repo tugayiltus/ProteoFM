@@ -44,6 +44,13 @@ public sealed class FileService(
         [Pdf] = [".pdf"],
     };
 
+    /// <summary>What a person can add to a request.</summary>
+    internal static readonly IReadOnlyCollection<string> RequestContentTypes =
+        [.. Endings.Keys.Where(contentType => contentType != Pdf)];
+
+    /// <summary>How long a file for an answer waits for its request.</summary>
+    private static readonly TimeSpan UnusedAnswerTime = TimeSpan.FromDays(1);
+
     public Task<Page<FileItem>> ListForAssetAsync(
         ActiveSession active, Guid assetId, PageRequest page, CancellationToken cancellationToken)
     {
@@ -104,6 +111,33 @@ public sealed class FileService(
                 events.Audit(
                     "request.photo_added", WorkOrder.Subject, requestId, active.UserId, new { fileId = file.Id });
                 idempotency.Complete(key, location);
+                await context.SaveChangesAsync(inner);
+                return await DescribeAsync(file, inner);
+            }, token), cancellationToken);
+    }
+
+    /// <summary>
+    /// Keeps a photo for the form of a request that is not sent yet. Files of the person that waited too long are deleted here.
+    /// </summary>
+    public async Task<FileItem> AddForAnswerAsync(
+        ActiveSession active, Upload upload, WriteKey? key, string collection, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(upload);
+        await access.ExecuteAsync(active, Permission.CreateRequests, async (_, token) =>
+        {
+            CheckType(upload, FilePurpose.Answer);
+            await RequireRoomForAnswerAsync(active, key, token);
+            return true;
+        }, cancellationToken);
+        return await StoreAsync(active, FilePurpose.Answer, null, upload, (file, token) => access.ExecuteAsync(
+            active, Permission.CreateRequests, async (_, inner) =>
+            {
+                await idempotency.EnterAsync(key, inner);
+                await RequireRoomForAnswerAsync(active, key, inner);
+                context.Add(file);
+                events.Audit("request.answer_file_added", "file", file.Id, active.UserId);
+                idempotency.Complete(key, $"{collection}/{file.Id}/content");
                 await context.SaveChangesAsync(inner);
                 return await DescribeAsync(file, inner);
             }, token), cancellationToken);
@@ -191,6 +225,11 @@ public sealed class FileService(
         var file = await access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var found = await context.Files.AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, token);
+            if (found is { Purpose: FilePurpose.Answer })
+            {
+                return found.CreatedBy == active.UserId ? found : throw NotFound();
+            }
+
             return found is { Purpose: FilePurpose.Request or FilePurpose.Work }
                 ? await CheckWorkAsync(found, grants, active.UserId, token)
                 : await FindOfAssetAsync(
@@ -233,6 +272,15 @@ public sealed class FileService(
                 // It belongs to what the planner decides about.
                 throw NotFound();
             }
+            else if (file.Purpose == FilePurpose.Answer)
+            {
+                if (file.CreatedBy != active.UserId)
+                {
+                    throw NotFound();
+                }
+
+                events.Audit("request.answer_file_deleted", "file", id, active.UserId);
+            }
             else
             {
                 if (!AccessRules.IsAllowed(grants, Permission.ManageOrgSettings, facilityId: null))
@@ -263,6 +311,31 @@ public sealed class FileService(
         if (await context.Files.CountAsync(row => row.WorkOrderId == requestId, cancellationToken) >= MostRequestPhotos)
         {
             // Whoever repeats the upload of the last photo hears that it is there, and not that there is no room.
+            await idempotency.EnterAsync(key, cancellationToken);
+            throw new RejectedException(RejectionKind.Conflict, "request.too_many_photos");
+        }
+    }
+
+    /// <summary>
+    /// Runs before the image is decoded, and again before it is saved. The lock is the one of the person, so that several
+    /// uploads at the same moment cannot pass the limit.
+    /// </summary>
+    private async Task RequireRoomForAnswerAsync(
+        ActiveSession active, WriteKey? key, CancellationToken cancellationToken)
+    {
+        await context.Database.ExecuteSqlAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({$"answer-files:{active.TenantId}:{active.UserId}"}, 0))",
+            cancellationToken);
+        var oldest = clock.GetUtcNow() - UnusedAnswerTime;
+        var waiting = await context.UnusedAnswerFilesOf(active.UserId).ToListAsync(cancellationToken);
+        foreach (var file in waiting.Where(file => file.CreatedAt < oldest))
+        {
+            Remove(file);
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+        if (waiting.Count(file => file.CreatedAt >= oldest) >= MostRequestPhotos)
+        {
             await idempotency.EnterAsync(key, cancellationToken);
             throw new RejectedException(RejectionKind.Conflict, "request.too_many_photos");
         }

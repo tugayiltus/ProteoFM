@@ -300,6 +300,7 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
         builder.Property(row => row.ContentType).HasMaxLength(Lengths.Code);
         builder.HasIndex(row => new { row.TenantId, row.AssetId, row.CreatedAt });
         builder.HasIndex(row => row.TenantId).IsUnique().HasFilter("purpose = 'Logo'");
+        builder.HasIndex(row => new { row.TenantId, row.CreatedBy }).HasFilter("purpose = 'Answer'");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
@@ -779,6 +780,12 @@ internal sealed class RequestCategoryConfiguration : IEntityTypeConfiguration<Re
         builder.Property(row => row.Priority).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.Icon).HasMaxLength(Lengths.Code);
+        builder.HasIndex(row => new { row.TenantId, row.ParentId });
+        builder.HasOne<RequestCategory>().WithMany().HasForeignKey(row => new { row.TenantId, row.ParentId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }

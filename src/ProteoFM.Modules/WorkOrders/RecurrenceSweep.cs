@@ -119,22 +119,26 @@ public sealed partial class RecurrenceSweep(
 
     /// <summary>
     /// Copies the fields, but no evidence, comments or times. Whoever can no longer do the work is left out, and so is a
-    /// category out of use. A work type stays, because work needs one.
+    /// category out of use. A work type stays, because work needs one. A sensitive category stays too: without it, the copy
+    /// would be open to everybody.
     /// </summary>
     private async Task<WorkOrder> CopyAsync(
         IServiceProvider services, WorkOrder source, Place place, Recurrence rule, CancellationToken cancellationToken)
     {
         var context = services.GetRequiredService<ProteoDbContext>();
-        var assigneeId = await services.GetRequiredService<AssignmentRules>().TechniciansOf(source.FacilityId)
+        var isSensitive = await context.IsSensitiveAsync(source.CategoryId, cancellationToken);
+        var assigneeId = await services.GetRequiredService<AssignmentRules>().TechniciansFor(source)
             .Where(member => member.Id == source.AssigneeId).Select(member => (Guid?)member.Id)
             .SingleOrDefaultAsync(cancellationToken);
-        var teamId = await context.Teams.Where(team => team.Id == source.TeamId && team.IsActive)
+        var teamId = await context.Teams.Where(team => team.Id == source.TeamId && team.IsActive
+                && (!isSensitive || context.RequestCategoryTeams.Any(
+                    link => link.CategoryId == source.CategoryId && link.TeamId == team.Id)))
             .Select(team => (Guid?)team.Id).SingleOrDefaultAsync(cancellationToken);
         var departmentId = await context.Departments
-            .Where(department => department.Id == source.DepartmentId && department.IsActive)
+            .Where(department => department.Id == source.DepartmentId && department.IsActive && !isSensitive)
             .Select(department => (Guid?)department.Id).SingleOrDefaultAsync(cancellationToken);
         var categoryId = await context.RequestCategories
-            .Where(category => category.Id == source.CategoryId && category.IsActive)
+            .Where(category => category.Id == source.CategoryId && (category.IsActive || isSensitive))
             .Select(category => (Guid?)category.Id).SingleOrDefaultAsync(cancellationToken);
 
         // Last, because everybody else who needs a number waits from here on.

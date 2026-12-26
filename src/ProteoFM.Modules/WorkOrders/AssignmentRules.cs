@@ -22,21 +22,30 @@ public sealed class AssignmentRules(ProteoDbContext context)
             grant.MembershipId == member.Id && grant.Role == Role.Technician
             && (grant.FacilityId == null || grant.FacilityId == facilityId)));
 
-    internal async Task RequireAsync(Assignment assignment, Guid facilityId, CancellationToken cancellationToken)
+    /// <summary>The members who can do this work. In a sensitive category these are only the ones of its teams.</summary>
+    internal IQueryable<Membership> TechniciansFor(WorkOrder work) =>
+        TechniciansOf(work.FacilityId).WhoMayHandle(context, work.CategoryId, work.FacilityId);
+
+    internal async Task RequireAsync(
+        Assignment assignment, Guid facilityId, Guid? categoryId, CancellationToken cancellationToken)
     {
+        var isSensitive = await context.IsSensitiveAsync(categoryId, cancellationToken);
         if (assignment.AssigneeId is { } assigneeId && !await TechniciansOf(facilityId)
+            .WhoMayHandle(context, categoryId, facilityId)
             .AnyAsync(member => member.Id == assigneeId, cancellationToken))
         {
             throw WorkOrderRefusals.WrongTarget("assigneeId");
         }
 
         if (assignment.TeamId is { } teamId && !await context.Teams.AnyAsync(
-            team => team.Id == teamId && team.FacilityId == facilityId && team.IsActive, cancellationToken))
+            team => team.Id == teamId && team.FacilityId == facilityId && team.IsActive
+                && (!isSensitive || context.RequestCategoryTeams.Any(
+                    link => link.CategoryId == categoryId && link.TeamId == teamId)), cancellationToken))
         {
             throw WorkOrderRefusals.WrongTarget("teamId");
         }
 
-        if (assignment.DepartmentId is { } departmentId && (assignment.TeamId is not null
+        if (assignment.DepartmentId is { } departmentId && (assignment.TeamId is not null || isSensitive
             || !await context.Departments.AnyAsync(
                 department => department.Id == departmentId && department.IsActive, cancellationToken)))
         {

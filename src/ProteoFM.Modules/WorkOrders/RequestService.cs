@@ -27,9 +27,15 @@ public enum PortalStatus
 /// <param name="CategoryId">An active category. It gives the priority.</param>
 /// <param name="Title">What is wrong, in a few words.</param>
 /// <param name="Description">What the planner has to know.</param>
+/// <param name="DefinitionVersionId">
+/// The version of a service of the catalog. Needed in a category that has an open service, and refused when it is not the
+/// newest one.
+/// </param>
+/// <param name="Answers">The answers to the fields of that version. One to a hidden field is refused.</param>
 public sealed record NewRequest(
     [property: JsonRequired] Guid FacilityId, Guid? LocationId, Guid? AssetId,
-    [property: JsonRequired] Guid CategoryId, string Title, string Description);
+    [property: JsonRequired] Guid CategoryId, string Title, string Description,
+    Guid? DefinitionVersionId = null, IReadOnlyList<RequestAnswer>? Answers = null);
 
 /// <summary>A place that a person can choose for a request.</summary>
 public sealed record RequestLocation(Guid Id, Guid FacilityId, LocationKind Kind, IReadOnlyList<string> Path);
@@ -57,18 +63,19 @@ public sealed record PortalFile(Guid Id, string Name, long Size, FileScanState S
 /// <param name="CreatedAt">When it was sent.</param>
 /// <param name="DecidedAt">When it was approved or rejected.</param>
 /// <param name="Files">The photos of the person.</param>
+/// <param name="Form">What the person entered in the form of the service. Empty without one.</param>
 /// <param name="CanChange">True while it waits: photos can be added and it can be cancelled.</param>
 /// <param name="Version">Has to come back with the cancellation.</param>
 public sealed record PortalRequest(
     Guid Id, string Number, PortalStatus Status, string Title, string Description, string CategoryName,
     IReadOnlyList<string> Place, AssetReference? Asset, string? Message, DateTimeOffset CreatedAt,
-    DateTimeOffset? DecidedAt, IReadOnlyList<PortalFile> Files, bool CanChange, int Version);
+    DateTimeOffset? DecidedAt, IReadOnlyList<PortalFile> Files, RequestForm? Form, bool CanChange, int Version);
 
 /// <summary>Takes requests in the portal and shows people their own ones.</summary>
 public sealed class RequestService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
     PlaceRules places, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock,
-    TimeProvider clock)
+    RequestForms forms, TimeProvider clock)
 {
     public Task<Page<RequestLocation>> ListLocationsAsync(
         ActiveSession active, string? search, Guid? facilityId, PageRequest page, CancellationToken cancellationToken)
@@ -123,6 +130,7 @@ public sealed class RequestService(
         errors.CheckText("title", request.Title, Lengths.Name);
         errors.CheckText("description", request.Description, Lengths.Description);
         RejectedException.ThrowIfAny(errors);
+        RequestAnswers.CheckCount(request.Answers);
         return access.ExecuteAsync(active, Permission.CreateRequests, async (scope, token) =>
         {
             await idempotency.EnterAsync(key, token);
@@ -134,6 +142,14 @@ public sealed class RequestService(
             var category = await context.RequestCategories.AsNoTracking()
                 .SingleOrDefaultAsync(row => row.Id == request.CategoryId && row.IsActive, token)
                 ?? throw WorkOrderRefusals.WrongTarget("categoryId");
+            if (category.IsSensitive && !await context.HandlingTeams().AnyAsync(
+                link => link.CategoryId == category.Id && link.FacilityId == request.FacilityId, token))
+            {
+                // Nobody in this facility could read it.
+                throw WorkOrderRefusals.WrongTarget("categoryId");
+            }
+
+            var form = await forms.CheckAsync(active.UserId, request, token);
             var place = await places.FindAsync(request.FacilityId, request.LocationId, request.AssetId, token);
             var type = await context.WorkTypes.Where(row => row.Key == WorkType.ServiceRequest)
                 .Select(row => row.Id).SingleAsync(token);
@@ -160,10 +176,20 @@ public sealed class RequestService(
                 CreatedAt = clock.GetUtcNow(),
             };
             context.Add(created);
+            if (form is not null)
+            {
+                forms.Add(created, form);
+            }
+
             await slaClock.StartAsync(created, isReopened: false, token);
             events.Audit("request.created", WorkOrder.Subject, created.Id, active.UserId);
             idempotency.Complete(key, $"{collection}/{created.Id}");
             await context.SaveChangesAsync(token);
+            if (form is not null)
+            {
+                await forms.TieFilesAsync(created, form, token);
+            }
+
             return await DescribeAsync(created, token);
         }, cancellationToken);
     }
@@ -253,6 +279,7 @@ public sealed class RequestService(
         return new PortalRequest(
             row.Id, row.Number, StatusOf(row.Status), row.Title, row.Description, category, paths[PlaceOf(row)], asset,
             row.RequesterMessage, row.CreatedAt, row.DecidedAt, files,
+            await forms.ReadAsync(row.Id, files, cancellationToken),
             WorkOrderRules.Allows(row.Status, WorkOrderAction.CancelRequest), row.Version);
     }
 

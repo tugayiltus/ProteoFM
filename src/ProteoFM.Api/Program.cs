@@ -128,6 +128,8 @@ organization.MapTeams();
 organization.MapAssetCategories();
 organization.MapAssets();
 organization.MapRequestCategories();
+organization.MapRequestDefinitions();
+organization.MapRequestCatalog();
 organization.MapClosureCodes();
 organization.MapCalendars();
 organization.MapPolicies();

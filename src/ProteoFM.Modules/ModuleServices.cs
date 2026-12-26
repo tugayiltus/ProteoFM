@@ -198,6 +198,10 @@ public static class ModuleServices
             .AddScoped<TeamService>()
             .AddScoped<CategoryService>()
             .AddScoped<RequestCategoryService>()
+            .AddScoped<CategoryTreeService>()
+            .AddScoped<RequestDefinitionService>()
+            .AddScoped<RequestCatalogService>()
+            .AddScoped<RequestForms>()
             .AddScoped<ClosureCodeService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
@@ -290,6 +294,7 @@ public static class ModuleServices
             .AddScoped<AssignmentRules>()
             .AddScoped<WorkMeasures>()
             .AddScoped<WorkOrderReader>()
+            .AddScoped<RequestForms>()
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();
