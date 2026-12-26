@@ -52,6 +52,38 @@ public sealed class DependentWork(
             cancellationToken);
     }
 
+    /// <summary>
+    /// The teams that can get work out of this one. Whoever may open such work sees their names here, also without the
+    /// right to the list of teams.
+    /// </summary>
+    public Task<Page<NamedReference>> ListTeamsAsync(
+        ActiveSession active, Guid mainId, string? search, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var main = await reader.FindAsync(grants, active.UserId, mainId, token);
+            if (!await MayAddAsync(main, grants, active.UserId, token))
+            {
+                throw Forbidden();
+            }
+
+            var rows = context.Teams.Where(team => team.FacilityId == main.FacilityId && team.IsActive);
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var pattern = SearchPattern.Containing(search);
+                rows = rows.Where(team => EF.Functions.ILike(
+                    team.Name.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
+            }
+
+            var found = await rows.OrderByText(team => team.Name, active.Language).ThenBy(team => team.Id)
+                .Skip(page.Offset).Take(page.Size).Select(team => new NamedReference(team.Id, team.Name))
+                .ToListAsync(token);
+            return new Page<NamedReference>(found, await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
     /// <summary>The technician of the main work does this, or a planner.</summary>
     /// <returns>The id of the new work, and the links of the main work.</returns>
     public Task<(Guid Id, WorkLinks Links)> OpenAsync(

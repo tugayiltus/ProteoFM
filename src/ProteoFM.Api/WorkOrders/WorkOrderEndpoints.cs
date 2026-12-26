@@ -25,6 +25,7 @@ internal static class WorkOrderEndpoints
         group.MapGet("/{id:guid}/procedure", ReadProcedureAsync).WithName("GetWorkOrderProcedure");
         group.MapPut("/{id:guid}/procedure", BindProcedureAsync).WithName("BindWorkOrderProcedure");
         group.MapGet("/{id:guid}/dependents", ReadLinksAsync).WithName("GetWorkOrderDependents");
+        group.MapGet("/{id:guid}/dependents/teams", ListDependentTeamsAsync).WithName("ListWorkOrderDependentTeams");
         group.MapPost("/{id:guid}/dependents", OpenDependentAsync).WithName("OpenDependentWorkOrder");
         group.MapPost("/{id:guid}/dependents/link", LinkDependentAsync).WithName("LinkDependentWorkOrder");
         group.MapGet("/{id:guid}/template-difference", CompareTemplateAsync).WithName("CompareWorkOrderTemplate");
@@ -69,6 +70,12 @@ internal static class WorkOrderEndpoints
     private static async Task<Ok<WorkLinks>> ReadLinksAsync(
         Guid id, HttpContext http, DependentWork dependents, CancellationToken cancellationToken) =>
         TypedResults.Ok(await dependents.ReadAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<Page<NamedReference>>> ListDependentTeamsAsync(
+        Guid id, HttpContext http, DependentWork dependents, CancellationToken cancellationToken, string? search = null,
+        int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await dependents.ListTeamsAsync(
+            http.GetSession(), id, search, new PageRequest(page, pageSize), cancellationToken));
 
     /// <summary>The address in the answer is the one of the new work. The body has the links of the main work.</summary>
     private static async Task<Created<WorkLinks>> OpenDependentAsync(

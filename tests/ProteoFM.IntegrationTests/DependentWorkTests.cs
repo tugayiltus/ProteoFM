@@ -50,6 +50,21 @@ public sealed class DependentWorkTests(DatabaseFixture database) : WorkOrderTest
     }
 
     [Fact]
+    public async Task ATechnicianSeesTheTeamsThatCanGetTheWork()
+    {
+        var main = await StartedAsync();
+        var team = await CreateTeamAsync(Mechanic.Member);
+        var path = $"work-orders/{main}/dependents/teams";
+
+        var teams = await Electrician.Client.ReadAsync(path);
+
+        Assert.Equal(team, Assert.Single(teams.GetProperty("items").EnumerateArray()).GetProperty("id").GetGuid());
+        Assert.Equal(0, (await Electrician.Client.ReadAsync($"{path}?search=nothing-like-it")).GetProperty("total").GetInt32());
+        Assert.Equal(HttpStatusCode.NotFound, (await Mechanic.Client.GetAsync(path)).Status);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Electrician.Client.GetAsync("teams")).Status);
+    }
+
+    [Fact]
     public async Task ADoubleClickMakesOne()
     {
         var main = await StartedAsync();
