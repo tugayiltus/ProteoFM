@@ -53,7 +53,8 @@ public sealed class EvidenceCheck(ProteoDbContext context)
     private Task<bool> HasPhotoAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken) =>
         context.Files.AnyAsync(
             file => file.WorkOrderId == work.Id && file.Purpose == FilePurpose.Work && file.CreatedBy == userId
-                && file.CreatedAt >= work.RoundStartedAt && file.ContentType != FileService.Pdf, cancellationToken);
+                && file.CreatedAt >= work.RoundStartedAt && file.ContentType != FileService.Pdf
+                && file.ScanState != FileScanState.Refused, cancellationToken);
 
     private static RejectedException Missing(string code) => new(RejectionKind.Mismatch, code);
 }

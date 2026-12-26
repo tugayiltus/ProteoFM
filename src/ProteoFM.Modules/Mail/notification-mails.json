@@ -12,7 +12,8 @@
       "Commented": "There is a new comment",
       "Mentioned": "Somebody mentioned you in a comment",
       "Reminder": "Reminder",
-      "Escalated": "A promised time needs attention"
+      "Escalated": "A promised time needs attention",
+      "FileRefused": "A file you added was refused, because something harmful was found in it"
     },
     "body": "Hello,\n\n{line}:\n\n{number} {title}\n\nOpen it here:\n{link}\n\nYou can choose which messages you get in your profile in ProteoFM.\n\n{organization}"
   },
@@ -29,7 +30,8 @@
       "Commented": "Es gibt einen neuen Kommentar",
       "Mentioned": "Sie wurden in einem Kommentar erwähnt",
       "Reminder": "Erinnerung",
-      "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit"
+      "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit",
+      "FileRefused": "Eine Datei von Ihnen wurde abgelehnt, weil etwas Schädliches darin gefunden wurde"
     },
     "body": "Guten Tag,\n\n{line}:\n\n{number} {title}\n\nHier öffnen:\n{link}\n\nWelche Nachrichten Sie erhalten, legen Sie in Ihrem Profil in ProteoFM fest.\n\n{organization}"
   },
@@ -46,7 +48,8 @@
       "Commented": "Il y a un nouveau commentaire",
       "Mentioned": "Vous avez été mentionné dans un commentaire",
       "Reminder": "Rappel",
-      "Escalated": "Un délai promis demande votre attention"
+      "Escalated": "Un délai promis demande votre attention",
+      "FileRefused": "Un fichier que vous avez ajouté a été refusé, car un contenu dangereux y a été trouvé"
     },
     "body": "Bonjour,\n\n{line} :\n\n{number} {title}\n\nOuvrir ici :\n{link}\n\nVous pouvez choisir les messages que vous recevez dans votre profil ProteoFM.\n\n{organization}"
   },
@@ -63,7 +66,8 @@
       "Commented": "Hay un comentario nuevo",
       "Mentioned": "Le han mencionado en un comentario",
       "Reminder": "Recordatorio",
-      "Escalated": "Un plazo prometido necesita atención"
+      "Escalated": "Un plazo prometido necesita atención",
+      "FileRefused": "Se rechazó un archivo que usted añadió, porque contiene algo dañino"
     },
     "body": "Hola:\n\n{line}:\n\n{number} {title}\n\nÁbralo aquí:\n{link}\n\nPuede elegir qué mensajes recibe en su perfil de ProteoFM.\n\n{organization}"
   },
@@ -80,7 +84,8 @@
       "Commented": "Yeni bir yorum var",
       "Mentioned": "Bir yorumda sizden bahsedildi",
       "Reminder": "Hatırlatma",
-      "Escalated": "Söz verilen bir süre ilgi bekliyor"
+      "Escalated": "Söz verilen bir süre ilgi bekliyor",
+      "FileRefused": "Eklediğiniz bir dosya, içinde zararlı bir şey bulunduğu için reddedildi"
     },
     "body": "Merhaba,\n\n{line}:\n\n{number} {title}\n\nBuradan açın:\n{link}\n\nHangi mesajları alacağınızı ProteoFM profilinizde seçebilirsiniz.\n\n{organization}"
   }

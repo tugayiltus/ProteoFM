@@ -2,7 +2,7 @@ using ProteoFM.Modules.Data;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Why somebody is told about a piece of work.</summary>
+/// <summary>Why somebody is told about a piece of work or a file.</summary>
 public enum NotificationKind
 {
     Assigned,
@@ -24,6 +24,9 @@ public enum NotificationKind
 
     /// <summary>A promised time comes near or is over.</summary>
     Escalated,
+
+    /// <summary>For the person who added a file in which something harmful was found.</summary>
+    FileRefused,
 }
 
 /// <summary>
@@ -38,7 +41,11 @@ public sealed class Notification : ITenantOwned
 
     public required Guid UserId { get; init; }
 
-    public required Guid WorkOrderId { get; init; }
+    /// <summary>Null exactly when the notification is about a file.</summary>
+    public required Guid? WorkOrderId { get; init; }
+
+    /// <summary>The refused file. Its record can be gone.</summary>
+    public Guid? FileId { get; init; }
 
     public required NotificationKind Kind { get; init; }
 

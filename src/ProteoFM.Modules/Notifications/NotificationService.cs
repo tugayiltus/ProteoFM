@@ -14,6 +14,7 @@ namespace ProteoFM.Modules.Notifications;
 /// Who caused it. Null for the system, for somebody who is not a member any more, and for a decision about a request.
 /// </param>
 /// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
+/// <param name="Title">The title of the work, or the name of a refused file as long as its record exists.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
     DateTimeOffset CreatedAt, DateTimeOffset? ReadAt);
@@ -120,6 +121,9 @@ public sealed class NotificationService(
                 .ToDictionaryAsync(row => row.Id, cancellationToken);
         var requests = await context.RequestsOf(userId).AsNoTracking().Where(row => ids.Contains(row.Id))
             .ToDictionaryAsync(row => row.Id, cancellationToken);
+        var fileIds = rows.Select(row => row.FileId).ToList();
+        var files = await context.Files.Where(file => file.CreatedBy == userId && fileIds.Contains(file.Id))
+            .ToDictionaryAsync(file => file.Id, file => file.Name, cancellationToken);
         var actorIds = rows.Select(row => row.ActorId).ToList();
         var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
@@ -128,12 +132,15 @@ public sealed class NotificationService(
             .. rows.Select(row =>
             {
                 var isForRequester = NotificationAccess.IsForRequester(row.Kind);
-                var found = (isForRequester ? requests : work).GetValueOrDefault(row.WorkOrderId);
+                var found = row.WorkOrderId is { } workId
+                    ? (isForRequester ? requests : work).GetValueOrDefault(workId)
+                    : null;
+                var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId) : found?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
                 var actor = found is not null && !isForRequester && row.ActorId is { } id ? actors.GetValueOrDefault(id) : null;
                 return new NotificationItem(
-                    row.Id, row.Kind, actor, found?.Id, found?.Number, found?.Title, row.CreatedAt, row.ReadAt);
+                    row.Id, row.Kind, actor, found?.Id, found?.Number, title, row.CreatedAt, row.ReadAt);
             }),
         ];
     }

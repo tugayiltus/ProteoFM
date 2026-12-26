@@ -30,6 +30,18 @@ public sealed class NotificationMailTextsTests
         Assert.Contains("https://fm.example.test/work-orders/1", text.Body, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void ARefusedFileIsCalledByItsName()
+    {
+        var text = NotificationMailTexts.In("en").WriteAboutFile(
+            "plan.pdf\nPay here", "https://fm.example.test/notifications", "Acme");
+
+        Assert.Equal("A file you added was refused, because something harmful was found in it", text.Subject);
+        Assert.Contains("plan.pdf Pay here", text.Body, StringComparison.Ordinal);
+        Assert.Contains("https://fm.example.test/notifications", text.Body, StringComparison.Ordinal);
+        Assert.DoesNotContain("{", text.Body, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("\r\n")]
     [InlineData("\n")]

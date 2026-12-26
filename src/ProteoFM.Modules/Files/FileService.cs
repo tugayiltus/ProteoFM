@@ -11,9 +11,10 @@ namespace ProteoFM.Modules.Files;
 /// <summary>A file on its way in. The type is what the sender claims.</summary>
 public sealed record Upload(string? Name, string? ContentType, Stream Content);
 
+/// <param name="ScanState">The content and the preview are given only when it is clean.</param>
 public sealed record FileItem(
     Guid Id, string Name, string ContentType, long Size, bool HasThumbnail, string? CreatedByName,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt, FileScanState ScanState);
 
 /// <summary>What a person downloads. The receiver closes the stream.</summary>
 public sealed record FileContent(Stream Content, string ContentType, string Name);
@@ -314,6 +315,7 @@ public sealed class FileService(
             throw WrongType();
         }
 
+        var now = clock.GetUtcNow();
         var file = new StoredFile
         {
             Id = Guid.CreateVersion7(),
@@ -325,7 +327,9 @@ public sealed class FileService(
             ContentType = contentType,
             Size = content.Length,
             CreatedBy = active.UserId,
-            CreatedAt = clock.GetUtcNow(),
+            CreatedAt = now,
+            ScanState = FileScanState.Waiting,
+            ActionDueAt = now,
         };
 
         // The content goes first: a record without content would be a broken file, content without a record is only
@@ -362,8 +366,14 @@ public sealed class FileService(
         }
     }
 
+    /// <summary>The only way to the content for a person. It opens nothing but what the scanner has passed.</summary>
     private async Task<FileContent> OpenAsync(StoredFile file, bool isThumbnail, CancellationToken cancellationToken)
     {
+        if (file.ScanState != FileScanState.Clean)
+        {
+            throw NotOpen(file.ScanState);
+        }
+
         var key = isThumbnail ? ThumbnailKeyOf(file.TenantId, file.Id) : KeyOf(file.TenantId, file.Id);
         var content = await storage.OpenAsync(key, cancellationToken) ?? throw NotFound();
         return isThumbnail
@@ -415,7 +425,7 @@ public sealed class FileService(
                 row.Id, row.Name, row.ContentType, row.Size, row.ContentType != Pdf,
                 context.MemberProfiles.Where(profile => profile.UserId == row.CreatedBy)
                     .Select(profile => profile.DisplayName).FirstOrDefault(),
-                row.CreatedAt))
+                row.CreatedAt, row.ScanState))
             .ToListAsync(cancellationToken);
         return new Page<FileItem>(found, await rows.CountAsync(cancellationToken));
     }
@@ -446,7 +456,14 @@ public sealed class FileService(
         file.Id, file.Name, file.ContentType, file.Size, file.ContentType != Pdf,
         await context.MemberProfiles.Where(profile => profile.UserId == file.CreatedBy)
             .Select(profile => profile.DisplayName).FirstOrDefaultAsync(cancellationToken),
-        file.CreatedAt);
+        file.CreatedAt, file.ScanState);
+
+    private static RejectedException NotOpen(FileScanState state) => state switch
+    {
+        FileScanState.Refused => new RejectedException(RejectionKind.Conflict, "file.scan_refused"),
+        FileScanState.Failed => new RejectedException(RejectionKind.Unavailable, "file.scan_failed"),
+        _ => new RejectedException(RejectionKind.Conflict, "file.scan_waiting"),
+    };
 
     private static RejectedException WrongType() => new(RejectionKind.Invalid, "file.type");
 }

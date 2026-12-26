@@ -34,6 +34,7 @@ public sealed class FileTests(DatabaseFixture database, MailFixture mail, Storag
 
         var photo = await SendAsync(client, asset, "Pump", Jpeg, TestImages.Photo());
         var manual = await SendAsync(client, asset, "Manual ğ.pdf", Pdf, TestImages.Pdf);
+        await organization.PassFilesAsync();
         var listed = await client.ReadAsync($"assets/{asset}/files");
         using var downloaded = await browser.GetAsync($"/api/v1/orgs/{organization.Id}/files/{manual.Id}/content");
         var noPreview = await client.GetAsync($"files/{manual.Id}/thumbnail");
@@ -65,6 +66,7 @@ public sealed class FileTests(DatabaseFixture database, MailFixture mail, Storag
         var asset = await CreateAssetAsync(client, organization.FacilityId);
         var original = TestImages.Photo();
         var photo = await SendAsync(client, asset, "p.jpg", Jpeg, original);
+        await organization.PassFilesAsync();
 
         var kept = await ReadBytesAsync(browser, organization, $"files/{photo.Id}/content");
         var small = await ReadBytesAsync(browser, organization, $"files/{photo.Id}/thumbnail");
@@ -118,6 +120,7 @@ public sealed class FileTests(DatabaseFixture database, MailFixture mail, Storag
         var west = await client.AddFacilityAsync("WEST");
         var hidden = await CreateAssetAsync(client, west);
         var file = await SendAsync(client, hidden, "a.jpg", Jpeg, TestImages.Photo());
+        await organization.PassFilesAsync();
         await client.AddMemberAsync("site", Role.FacilityAdmin);
         await client.AddMemberAsync("tech", Role.Technician);
         using var siteBrowser = await api.SignInAsync(organization, $"site@{organization.Slug}.test");
@@ -200,6 +203,7 @@ public sealed class FileTests(DatabaseFixture database, MailFixture mail, Storag
 
         var first = await SendLogoAsync(client, Png, TestImages.Create(600, 300, SKEncodedImageFormat.Png));
         var second = await SendLogoAsync(client, Png, TestImages.Create(1000, 100, SKEncodedImageFormat.Png));
+        await organization.PassFilesAsync();
         var settings = await requester.ReadAsync("settings");
         var account = await requesterBrowser.GetJsonAsync("/api/v1/me");
         var logo = await ReadBytesAsync(requesterBrowser, organization, "settings/logo");

@@ -12,10 +12,11 @@ public sealed record NotificationTarget(Guid UserId, NotificationKind Kind);
 
 /// <summary>What the outbox carries: identifiers only.</summary>
 internal sealed record NotificationRequest(
-    int Schema, Guid WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets);
+    int Schema, Guid? WorkOrderId, string EventKey, Guid? ActorId, IReadOnlyList<NotificationTarget> Targets,
+    Guid? FileId = null);
 
 /// <summary>
-/// The way to tell people about work, for the API and the worker. Rights and preferences are checked when the event is
+/// The way to tell people about work and their files, for the API and the worker. Rights and preferences are checked when the event is
 /// delivered, so a caller names everybody whom it concerns.
 /// </summary>
 public sealed class Notifier(ProteoDbContext context, EventRecorder events)
@@ -43,6 +44,15 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
             events.Publish(
                 RequestedEvent, eventKey, new NotificationRequest(Schema, work.Id, eventKey, actorUserId, others));
         }
+    }
+
+    /// <summary>Tells the person who added a file that something harmful was found in it.</summary>
+    internal void NotifyFileRefused(Guid fileId, Guid addedBy)
+    {
+        var eventKey = $"file_refused:{fileId}";
+        events.Publish(RequestedEvent, eventKey, new NotificationRequest(
+            Schema, WorkOrderId: null, eventKey, ActorId: null,
+            [new NotificationTarget(addedBy, NotificationKind.FileRefused)], fileId));
     }
 
     /// <summary>Tells the assigned person about a step of the work. The version makes the event unique.</summary>

@@ -13,9 +13,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     private const string Worker = "proteofm_worker";
     private const string OwnSchemas = "n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'";
 
-    /// <summary>What the worker looks over while no organization is chosen: waiting events, due work, periods and rules.</summary>
+    /// <summary>What the worker looks over while no organization is chosen: waiting events, due work, periods, rules and files.</summary>
     private static readonly string[] Discovery =
-        ["org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox"];
+    [
+        "org.file_deletions", "org.files", "org.sla_periods", "org.work_order_recurrences", "org.work_orders",
+        "platform.outbox",
+    ];
 
     /// <summary>The API reaches only the rows of the signed-in person there. The general rule holds for the worker.</summary>
     private static readonly string[] Personal = ["org.notification_preferences", "org.notifications"];
@@ -38,9 +41,11 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     private static readonly string[] Unchecked =
     [
         "org.escalations.actor_user_id", // History. It outlives the person.
-        "org.files.created_by", // The same.
+        "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
+        "org.files.created_by", // History. It outlives the person.
         "org.notification_preferences.user_id", // The person. The rows open only for that person.
         "org.notifications.actor_id", // History. Only the name is shown, and only of a member.
+        "org.notifications.file_id", // May outlive the file. Only the name is shown, and only of an own file.
         "org.notifications.user_id", // The person. The rows open only for that person.
         "org.time_entries.user_id", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
@@ -108,6 +113,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         CREATE POLICY worker_member_users ON identity.users FOR SELECT TO proteofm_worker USING (EXISTS (SELECT 1
             FROM identity.memberships m WHERE m.user_id = users.id AND m.tenant_id =
             platform.current_tenant_id()));
+        CREATE POLICY worker_deletions ON org.file_deletions FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL);
+        CREATE POLICY new_files_wait ON org.files AS RESTRICTIVE FOR INSERT TO proteofm_api WITH CHECK
+            (scan_state = 'Waiting');
+        CREATE POLICY worker_files ON org.files FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
         CREATE POLICY own_rows ON org.notification_preferences TO proteofm_api USING (tenant_id =
             platform.current_tenant_id() AND user_id = platform.current_user_id()) WITH CHECK (tenant_id =
             platform.current_tenant_id() AND user_id = platform.current_user_id());

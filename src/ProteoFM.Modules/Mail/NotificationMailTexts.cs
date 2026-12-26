@@ -21,14 +21,22 @@ public sealed record NotificationMailTexts(IReadOnlyDictionary<NotificationKind,
     public MailText Write(NotificationKind kind, string number, string title, string link, string organization)
     {
         var line = Lines[kind];
-        return new MailText(
-            $"{number}: {line}",
-            Body.Replace("{line}", line, StringComparison.Ordinal)
-                .Replace("{number}", number, StringComparison.Ordinal)
-                .Replace("{link}", link, StringComparison.Ordinal)
-                .Replace(AccountMailTexts.OrganizationPlaceholder, organization, StringComparison.Ordinal)
-                .Replace("{title}", OnOneLine(title), StringComparison.Ordinal));
+        return new MailText($"{number}: {line}", Fill(line, number, title, link, organization));
     }
+
+    /// <summary>Writes the message about a refused file. A file has a name and no number.</summary>
+    public MailText WriteAboutFile(string name, string link, string organization)
+    {
+        var line = Lines[NotificationKind.FileRefused];
+        return new MailText(line, Fill(line, "–", name, link, organization));
+    }
+
+    private string Fill(string line, string number, string title, string link, string organization) =>
+        Body.Replace("{line}", line, StringComparison.Ordinal)
+            .Replace("{number}", number, StringComparison.Ordinal)
+            .Replace("{link}", link, StringComparison.Ordinal)
+            .Replace(AccountMailTexts.OrganizationPlaceholder, organization, StringComparison.Ordinal)
+            .Replace("{title}", OnOneLine(title), StringComparison.Ordinal);
 
     /// <summary>A title with line breaks could look like a part of the message that the system wrote.</summary>
     private static string OnOneLine(string text) => string.Concat(text.Select(

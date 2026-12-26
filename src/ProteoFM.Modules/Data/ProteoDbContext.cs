@@ -77,6 +77,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<StoredFile> Files => Set<StoredFile>();
 
+    public DbSet<FileDeletion> FileDeletions => Set<FileDeletion>();
+
     public DbSet<Invitation> Invitations => Set<Invitation>();
 
     public DbSet<InvitationGrant> InvitationGrants => Set<InvitationGrant>();
@@ -162,6 +164,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Membership>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<UserSession>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<StoredFile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FileDeletion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetLabel>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestCategory>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
