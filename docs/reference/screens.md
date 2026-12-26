@@ -699,8 +699,9 @@ connection shows.
 - **Who:** every member sees the state and what the end means. The server gives the start, the samples and the contact address only to an
   administrator of the whole organization, who also has the page in the menu.
 - **State:** not started, running, ended and open, ended and read-only, or continued by the operator. The last day and the
-  exact end are in the time zone of the organization. There is no countdown and no price. While a trial
-  runs, a visible page reads the state again each minute and so notices the end.
+  exact end are in the time zone of the organization. There is no countdown and no price. An open
+  page reads the state again one time shortly after the end, and when somebody comes back to the window. It asks nothing by the
+  clock before that, because each request keeps an idle session alive.
 - **End:** nothing is deleted. While the trial runs, the server does not say what the operator chose for the time after it, so the
   page says that the operator decides. The last day of keeping data is shown when the operator set one.
   Before the start the page says for how many days data is kept after the end, or that there is no limit.

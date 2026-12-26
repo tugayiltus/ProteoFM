@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from '@testing-library/react';
+import { focusManager } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
@@ -23,9 +24,13 @@ const SECOND_SET = 'You can add a new set only when all of these samples are gon
 const KEPT_BLOCKS = 'Until they are gone, you cannot add a new set.';
 const NOT_RUNNING = 'Samples can be added only while the trial is running.';
 const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+const RUNNING_SINCE = '2026-12-31T11:37:00Z';
+const TRIAL_MS = 30 * 24 * HOUR_MS;
 
 afterEach(() => {
   vi.useRealTimers();
+  focusManager.setFocused(undefined);
 });
 
 const trial = (state: Handler | Reply, more: Record<string, Handler | Reply> = {}) =>
@@ -288,21 +293,59 @@ test('a removal whose answer got lost is named also when no sample is left, and 
   expect(server.sent(REMOVE)).toHaveLength(2);
 });
 
-test('a page that stays open notices within a minute that the trial has ended, and then asks no more', async () => {
-  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-  let state = RUNNING;
+/** An open page with a running trial. The clock starts when the trial starts and goes on by itself, so that a search can wait. */
+const openWhileRunning = async (state: () => Reply) => {
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'Date'], now: new Date(RUNNING_SINCE), shouldAdvanceTime: true,
+  });
   const server = new FakeApi({
-    'GET /me': account(), [STATE]: () => state,
+    'GET /me': account(), [STATE]: state,
     'GET /profile': { displayName: 'Ada Yılmaz', email: 'ada@north.test', locale: null, timeZone: null, version: 1 },
   });
   await openApp('/profile', server);
   expect(await screen.findByText(RUNS_TEXT)).toBeInTheDocument();
+  return { asked: () => server.asked(STATE).length };
+};
+
+test('a page that stays open asks nothing before the end of the trial, so that an idle session can end', async () => {
+  const { asked } = await openWhileRunning(() => RUNNING);
+  const atFirst = asked();
+  // The whole time is longer than one timer of a browser can be.
+  await act(() => vi.advanceTimersByTimeAsync(TRIAL_MS - HOUR_MS));
+  expect(asked()).toBe(atFirst);
+});
+
+test('a page that stays open notices that the trial has ended, and then asks no more', async () => {
+  let state = RUNNING;
+  const { asked } = await openWhileRunning(() => state);
+  await act(() => vi.advanceTimersByTimeAsync(TRIAL_MS - HOUR_MS));
+  const before = asked();
   state = READ_ONLY;
-  await vi.advanceTimersByTimeAsync(MINUTE_MS);
+  await act(() => vi.advanceTimersByTimeAsync(HOUR_MS + MINUTE_MS));
   expect(await screen.findByText(ENDED_TEXT)).toBeInTheDocument();
-  const asked = server.asked(STATE).length;
-  await vi.advanceTimersByTimeAsync(2 * MINUTE_MS);
-  expect(server.asked(STATE)).toHaveLength(asked);
+  expect(asked()).toBe(before + 1);
+  await act(() => vi.advanceTimersByTimeAsync(HOUR_MS));
+  expect(asked()).toBe(before + 1);
+});
+
+test('a server that still calls the trial running after its end is not asked again and again', async () => {
+  const { asked } = await openWhileRunning(() => RUNNING);
+  const before = asked();
+  await act(() => vi.advanceTimersByTimeAsync(TRIAL_MS + HOUR_MS));
+  expect(asked()).toBe(before + 1);
+});
+
+test('somebody who comes back to the window sees at once that the trial has ended', async () => {
+  let state = RUNNING;
+  const { asked } = await openWhileRunning(() => state);
+  const before = asked();
+  state = READ_ONLY;
+  act(() => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+  });
+  expect(await screen.findByText(ENDED_TEXT)).toBeInTheDocument();
+  expect(asked()).toBe(before + 1);
 });
 
 test('while the trial runs a quiet notice stands above every page and leads to the trial', async () => {
