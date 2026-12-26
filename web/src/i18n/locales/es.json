@@ -841,7 +841,7 @@
     "comment_too_many_mentions": "Mencione a 20 personas como máximo.",
     "comment_wrong_mention": "Solo se puede mencionar a personas que pueden ver este trabajo. Elija de nuevo.",
     "escalation_rule_set_exists": "Ya hay reglas para este ámbito.",
-    "sample_not_allowed": "Este es un trabajo de ejemplo. No envía nada y no se repite.",
+    "sample_not_allowed": "Este es un ejemplo. No envía nada, no se repite y no recibe un plan de mantenimiento.",
     "trial_ended": "La prueba ha terminado. Todavía puede leer todo, pero no cambiarlo.",
     "trial_not_running": "Los ejemplos solo se pueden añadir mientras dura la prueba.",
     "trial_unavailable": "Este servidor no ofrece ninguna prueba.",

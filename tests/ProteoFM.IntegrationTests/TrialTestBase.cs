@@ -42,9 +42,12 @@ public abstract class TrialTestBase(DatabaseFixture database) : WorkOrderTestBas
         return new OrganizationClient(await Api.SignInAsync(Organization), Organization);
     }
 
-    protected async Task<int> ContinueAsync(string slug)
+    protected Task<int> ContinueAsync(string slug) => ContinueAsync(Database, slug);
+
+    /// <summary>Does what the operator does to let an organization go on.</summary>
+    internal static async Task<int> ContinueAsync(DatabaseFixture database, string slug)
     {
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(Database.OwnerSettings).Build();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(database.OwnerSettings).Build();
         return await MigratorCli.RunAsync(
             ["continue-trial", "--slug", slug], configuration, TextReader.Null, TextWriter.Null, Token);
     }

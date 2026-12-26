@@ -43,7 +43,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
 
     [Fact]
     public Task TheTrialMigrationLeavesNothingBehindAndRunsAgain() =>
-        GoForthAndBackAsync("PhoneNumbers", "TrialPeriods");
+        GoForthAndBackAsync("MaintenancePlans", "TrialPeriods");
 
     private async Task GoForthAndBackAsync(string earlier, string migration)
     {

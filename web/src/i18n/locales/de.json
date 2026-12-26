@@ -835,7 +835,7 @@
     "comment_too_many_mentions": "Erwähnen Sie höchstens 20 Personen.",
     "comment_wrong_mention": "Nur Personen, die diese Arbeit sehen können, können erwähnt werden. Wählen Sie neu.",
     "escalation_rule_set_exists": "Für diesen Bereich gibt es schon Regeln.",
-    "sample_not_allowed": "Das ist eine Beispielarbeit. Sie sendet nichts und wiederholt sich nicht.",
+    "sample_not_allowed": "Das ist ein Beispiel. Es sendet nichts, wiederholt sich nicht und bekommt keinen Wartungsplan.",
     "trial_ended": "Der Testzeitraum ist beendet. Sie können weiterhin alles lesen, aber nichts ändern.",
     "trial_not_running": "Beispiele können nur während des Testzeitraums hinzugefügt werden.",
     "trial_unavailable": "Dieser Server bietet keinen Testzeitraum an.",

@@ -73,6 +73,7 @@ public static class ModuleServices
         services.AddScoped<ProfileService>();
         services.AddScoped<DomainVerifier>();
         services.AddScoped<TrialContinuation>();
+        services.AddScoped<TrialGate>();
         services.AddOptions<MailOptions>().BindConfiguration(MailOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<SmsOptions>().BindConfiguration(SmsOptions.Section)

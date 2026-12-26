@@ -39,7 +39,7 @@ public sealed record TrialAdministration(
 
 /// <summary>Starts the trial of an organization and tells what is possible.</summary>
 public sealed class TrialService(
-    ProteoDbContext context, OrganizationAccess access, SampleSetService samples, EventRecorder events,
+    ProteoDbContext context, OrganizationAccess access, SampleSetService samples, TrialGate gate, EventRecorder events,
     IOptions<TrialOptions> options, TimeProvider clock)
 {
     public const string AuditSubject = "trial_period";
@@ -88,7 +88,7 @@ public sealed class TrialService(
     public async Task<bool> MayWriteAsync(ActiveSession active, CancellationToken cancellationToken) =>
         options.Value is not { Enabled: true, AtEnd: TrialEnd.ReadOnly }
         || await access.ExecuteForMemberAsync(
-            active, async (_, token) => CanWrite(StateOf(await FindAsync(token))), cancellationToken);
+            active, (_, token) => gate.MayWriteAsync(token), cancellationToken);
 
     private async Task<Entitlement> DescribeAsync(
         IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)

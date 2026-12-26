@@ -835,7 +835,7 @@
     "comment_too_many_mentions": "Mention at most 20 people.",
     "comment_wrong_mention": "Only people who can see this work can be mentioned. Choose again.",
     "escalation_rule_set_exists": "There are already rules for this scope.",
-    "sample_not_allowed": "This is sample work. It sends nothing and does not repeat.",
+    "sample_not_allowed": "This is a sample. It sends nothing, does not repeat and gets no maintenance plan.",
     "trial_ended": "The trial is over. You can still read everything, but not change it.",
     "trial_not_running": "Samples can be added only while the trial is running.",
     "trial_unavailable": "This server offers no trial.",

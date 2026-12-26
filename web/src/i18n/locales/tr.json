@@ -835,7 +835,7 @@
     "comment_too_many_mentions": "En fazla 20 kişiden bahsedin.",
     "comment_wrong_mention": "Yalnızca bu işi görebilen kişilerden bahsedilebilir. Yeniden seçin.",
     "escalation_rule_set_exists": "Bu kapsam için zaten kural var.",
-    "sample_not_allowed": "Bu bir örnek iş. Hiçbir şey göndermez ve tekrarlanmaz.",
+    "sample_not_allowed": "Bu bir örnek. Hiçbir şey göndermez, tekrarlanmaz ve bakım planı almaz.",
     "trial_ended": "Deneme süresi bitti. Her şeyi okuyabilirsiniz ama değiştiremezsiniz.",
     "trial_not_running": "Örnekler yalnızca deneme sürerken eklenebilir.",
     "trial_unavailable": "Bu sunucuda deneme sunulmuyor.",

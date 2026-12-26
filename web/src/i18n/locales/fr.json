@@ -841,7 +841,7 @@
     "comment_too_many_mentions": "Mentionnez 20 personnes au plus.",
     "comment_wrong_mention": "Seules les personnes qui peuvent voir ce travail peuvent être mentionnées. Choisissez à nouveau.",
     "escalation_rule_set_exists": "Il existe déjà des règles pour ce périmètre.",
-    "sample_not_allowed": "Il s’agit d’un travail d’exemple. Il n’envoie rien et ne se répète pas.",
+    "sample_not_allowed": "C’est un exemple. Il n’envoie rien, ne se répète pas et ne reçoit pas de plan de maintenance.",
     "trial_ended": "L’essai est terminé. Vous pouvez encore tout lire, mais rien modifier.",
     "trial_not_running": "Les exemples ne peuvent être ajoutés que pendant l’essai.",
     "trial_unavailable": "Ce serveur ne propose pas d’essai.",

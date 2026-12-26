@@ -991,6 +991,8 @@ internal static class RowLevelSecurity
 
         -- The worker sends nothing about a sample.
         GRANT SELECT (sample_set_id) ON org.assets TO proteofm_worker;
+        -- After a trial that leaves only reading, the worker makes no new work.
+        GRANT SELECT (tenant_id, ends_at, continued_at) ON identity.trial_periods TO proteofm_worker;
         """;
 
     public const string TrialDown =
