@@ -15,6 +15,7 @@ import { isAllowedIn } from '../../api/session';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SampleMark } from '../../shell/SampleMark';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { Waiting } from '../assets/Waiting';
@@ -97,6 +98,7 @@ function OneLabel({ asset }: { asset: AssetDetails }) {
   const { data: label, error } = useLabel(asset.id);
   return (
     <Page title={t('labels.title', { name: asset.name })} actions={<Link href={assetAddress(asset.id)}>{t('assets.back')}</Link>}>
+      {asset.isSample && <HStack><SampleMark /></HStack>}
       <Text type="body">{t('labels.help')}</Text>
       <ProblemBanner error={error} />
       {label === undefined && !error && <Spinner label={t('common.loading')} />}

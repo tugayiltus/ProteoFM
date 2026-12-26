@@ -68,7 +68,7 @@ function RequestForm({ scanned }: { scanned: RequestAsset | null }) {
             {asset ? (
               <>
                 <MetadataList>
-                  <MetadataListItem label={t('requests.asset')}>{assetEntry(asset).label}</MetadataListItem>
+                  <MetadataListItem label={t('requests.asset')}>{assetEntry(t, asset).label}</MetadataListItem>
                   <MetadataListItem label={t('requests.place')}>{placeName(asset.path)}</MetadataListItem>
                 </MetadataList>
                 <HStack><Button label={t('requests.otherPlace')} onClick={() => setAsset(null)} /></HStack>

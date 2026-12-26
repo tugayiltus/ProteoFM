@@ -13,6 +13,7 @@ import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { RowMenu } from '../../shell/RowMenu';
+import { SampleMark } from '../../shell/SampleMark';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -76,11 +77,16 @@ export default function CategoriesPage() {
               key: 'name',
               header: t('categories.category'),
               width: proportional(1, { minWidth: NAME_WIDTH }),
-              renderCell: ({ name, code, isActive }) => (
+              renderCell: ({ name, code, isActive, isSample }) => (
                 <VStack gap={0}>
                   <Text weight="semibold">{name}</Text>
                   <Text color="secondary">{code}</Text>
-                  {!isActive && <HStack><Badge label={t('departments.inactive')} /></HStack>}
+                  {(isSample || !isActive) && (
+                    <HStack gap={1} wrap="wrap">
+                      {isSample && <SampleMark />}
+                      {!isActive && <Badge label={t('departments.inactive')} />}
+                    </HStack>
+                  )}
                 </VStack>
               ),
             },

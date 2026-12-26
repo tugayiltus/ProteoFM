@@ -6,6 +6,7 @@ import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList'
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack } from '@astryxdesign/core/Stack';
 import { useMutation } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -15,7 +16,9 @@ import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { namedOption } from '../../shell/samples';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { LocationForm, type LocationValues } from './LocationForm';
 import {
@@ -76,13 +79,13 @@ function NewLocationBelow({ parentId }: { parentId: string }) {
 }
 
 /** The active places of the same site that can hold the location. Its present place is always one of them. */
-function placesFor(items: LocationItem[], location: LocationDetails) {
+function placesFor(t: TFunction, items: LocationItem[], location: LocationDetails) {
   const byId = new Map(items.map((item) => [item.id, item]));
   return items.flatMap((item) => {
     const way = wayTo(byId, item);
     const fits = item.facilityId === location.facilityId && KINDS_BELOW[item.kind].includes(location.kind)
       && (item.isActive || item.id === location.parentId) && !way.some(({ id }) => id === location.id);
-    return fits ? [{ value: item.id, label: way.map(({ name }) => name).join(' / ') }] : [];
+    return fits ? [namedOption(t, { ...item, name: way.map(({ name }) => name).join(' / ') })] : [];
   });
 }
 
@@ -108,7 +111,7 @@ function Changes({ location, onSaved }: { location: LocationDetails; onSaved: ()
     <LocationForm
       key={start.version}
       initial={start}
-      {...(location.kind !== 'Facility' && { parents: placesFor(items, location) })}
+      {...(location.kind !== 'Facility' && { parents: placesFor(t, items, location) })}
       onSave={save}
     />
   );
@@ -161,7 +164,7 @@ function OneLocation({ location }: { location: LocationDetails }) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const [isSaved, setIsSaved] = useState(false);
-  const { id, kind, code, name, timeZone, isActive, facilityId } = location;
+  const { id, kind, code, name, timeZone, isActive, isSample, facilityId } = location;
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
   // A site as a whole belongs to the organization, not to the people who run it.
   const maySwitch = kind === 'Facility' ? isAllowed(account, 'ManageLocations') : mayChange;
@@ -184,7 +187,10 @@ function OneLocation({ location }: { location: LocationDetails }) {
           {!mayChange && <MetadataListItem label={t('locations.code')}>{code}</MetadataListItem>}
           {!mayChange && timeZone && <MetadataListItem label={t('locations.timeZone')}>{timeZone}</MetadataListItem>}
           <MetadataListItem label={t('locations.state')}>
-            <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'locations.active' : 'locations.inactive')} />
+            <HStack gap={1} wrap="wrap">
+              <Badge variant={isActive ? 'success' : 'neutral'} label={t(isActive ? 'locations.active' : 'locations.inactive')} />
+              {isSample && <SampleMark />}
+            </HStack>
           </MetadataListItem>
         </MetadataList>
         {maySwitch && (isActive ? <Deactivate location={location} /> : <Activate location={location} />)}

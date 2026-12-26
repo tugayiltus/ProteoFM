@@ -18,11 +18,11 @@ const AS_OF = '2027-01-04T09:30:00Z';
 export const ACTIVITIES: ActivityItem[] = [
   {
     id: id('f101'), action: 'work_order.assigned', subject: 'WorkOrder', subjectId: PUMP_CHECK.id, label: PUMP_CHECK.number, title: PUMP_CHECK.title,
-    facilityId: SITE.id, timeZone: 'Europe/Istanbul', actorName: BORA.displayName, occurredAt: '2027-01-03T21:30:00Z',
+    facilityId: SITE.id, timeZone: 'Europe/Istanbul', actorName: BORA.displayName, occurredAt: '2027-01-03T21:30:00Z', isSample: false,
   },
   {
     id: id('f102'), action: 'asset.status_changed', subject: 'Asset', subjectId: BOOSTER.id, label: BOOSTER.code, title: BOOSTER.name,
-    facilityId: SITE.id, timeZone: 'Europe/Istanbul', actorName: null, occurredAt: '2027-01-03T08:00:00Z',
+    facilityId: SITE.id, timeZone: 'Europe/Istanbul', actorName: null, occurredAt: '2027-01-03T08:00:00Z', isSample: false,
   },
 ];
 

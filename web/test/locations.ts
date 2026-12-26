@@ -6,7 +6,7 @@ type LocationDetails = components['schemas']['LocationDetails'];
 const id = (last: number) => `0199b3a0-0000-7000-8000-0000000000${last}`;
 
 export const SITE: LocationItem = {
-  id: id(71), facilityId: id(71), parentId: null, kind: 'Facility', code: 'MAIN', name: 'Main site', timeZone: 'Europe/Istanbul', isActive: true, version: 1,
+  id: id(71), facilityId: id(71), parentId: null, kind: 'Facility', code: 'MAIN', name: 'Main site', timeZone: 'Europe/Istanbul', isActive: true, isSample: false, version: 1,
 };
 export const BUILDING: LocationItem = { ...SITE, id: id(72), parentId: SITE.id, kind: 'Building', code: 'B1', name: 'Laboratory', timeZone: null };
 export const FLOOR: LocationItem = { ...BUILDING, id: id(73), parentId: BUILDING.id, kind: 'Floor', code: 'B1-2', name: 'Second floor' };

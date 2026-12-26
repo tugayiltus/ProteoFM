@@ -16,6 +16,7 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { namedOption } from '../../shell/samples';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { DayInput } from '../assets/DayInput';
@@ -49,7 +50,7 @@ interface Props {
   /** The plan that is being changed. It keeps its asset. */
   edited?: PlanDetails;
   /** The asset that a new plan starts with. */
-  asset?: { id: string; code: string; name: string; facilityId: string } | null;
+  asset?: { id: string; code: string; name: string; facilityId: string; isSample: boolean } | null;
   onSave: (assetId: string, terms: PlanTerms, reason: string | null) => Promise<unknown>;
   onReload?: () => void;
 }
@@ -64,7 +65,7 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
   const startAsset = edited?.asset ?? firstAsset;
   const startSite = edited?.facilityId ?? firstAsset?.facilityId ?? '';
   const zoneOf = (id: string) => tree.find((item) => item.id === id)?.timeZone ?? account.organization.timeZone;
-  const [asset, setAsset] = useState<Entry | null>(startAsset && assetEntry(startAsset));
+  const [asset, setAsset] = useState<Entry | null>(startAsset && assetEntry(t, startAsset));
   const [category, setCategory] = useState(entryOf(start?.category));
   const [type, setType] = useState<Entry | null>(start ? { id: start.workType.id, label: typeName(t, start.workType) } : null);
   const [preview, setPreview] = useState<{ values: object; answer: PlanPreview } | null>(null);
@@ -195,7 +196,7 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
                 {...form.field('facilityId')}
                 label={t('members.site')}
                 placeholder={t('common.choose')}
-                options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+                options={sites.map((item) => namedOption(t, item))}
                 onChange={changeSite}
                 hasSearch
               />

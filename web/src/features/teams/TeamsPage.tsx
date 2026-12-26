@@ -14,6 +14,7 @@ import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { RowMenu } from '../../shell/RowMenu';
+import { namedOption } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDebounced } from '../../shell/useDebounced';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -58,7 +59,7 @@ export default function TeamsPage() {
   });
   const sites = (locations ?? []).filter(({ kind }) => kind === 'Facility');
   const siteName = (id: string) => sites.find((item) => item.id === id)?.name ?? '…';
-  const own = sites.filter(({ id, isActive }) => isActive && isAllowedIn(account, 'ManageTeams', id)).map(({ id, name }) => ({ value: id, label: name }));
+  const own = sites.filter(({ id, isActive }) => isActive && isAllowedIn(account, 'ManageTeams', id)).map((item) => namedOption(t, item));
   const canManage = data?.items.some(({ facilityId }) => isAllowedIn(account, 'ManageTeams', facilityId)) ?? false;
   const closing = open?.what === 'deactivate' ? open.item : null;
   return (
@@ -76,7 +77,7 @@ export default function TeamsPage() {
             label={t('members.site')}
             value={site}
             placeholder={t('members.anySite')}
-            options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+            options={sites.map((item) => namedOption(t, item))}
             onChange={(value) => address.change('site', value)}
             hasClear
             hasSearch

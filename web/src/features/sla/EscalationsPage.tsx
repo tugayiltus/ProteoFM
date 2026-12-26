@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
+import { namedOption } from '../../shell/samples';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
 import { EscalationDialog } from './EscalationDialog';
@@ -52,7 +53,7 @@ export default function EscalationsPage() {
   };
   const sites = (locations ?? []).filter(({ kind }) => kind === 'Facility');
   const isFree = (facilityId: string | null) => !data?.some((item) => item.facilityId === facilityId);
-  const freeSites = sites.filter(({ id, isActive }) => isActive && isFree(id)).map(({ id, name }) => ({ value: id, label: name }));
+  const freeSites = sites.filter(({ id, isActive }) => isActive && isFree(id)).map((item) => namedOption(t, item));
   const nameOf = ({ facilityId }: EscalationRuleSetItem) => (
     facilityId === null ? t('policies.everywhere') : sites.find(({ id }) => id === facilityId)?.name ?? '…'
   );

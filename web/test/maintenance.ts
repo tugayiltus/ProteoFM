@@ -12,7 +12,7 @@ type Plan = Schemas['MaintenancePlanDetails'];
 type Period = Schemas['MaintenanceOccurrenceItem'];
 
 const id = (last: string) => `0199b3a0-0000-7000-8000-000000${last}`;
-const reference = ({ id: assetId, code, name }: { id: string; code: string; name: string }) => ({ id: assetId, code, name });
+const reference = ({ id: assetId, code, name, isSample }: Schemas['AssetReference']) => ({ id: assetId, code, name, isSample });
 const person = { assignee: CAN, team: null, department: null };
 const team = { assignee: null, team: { id: NIGHT.id, name: NIGHT.name }, department: null };
 

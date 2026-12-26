@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { namedOption } from '../../shell/samples';
 import { useSignedIn } from '../../shell/useSignedIn';
 
 export type LocationItem = components['schemas']['LocationItem'];
@@ -61,9 +63,9 @@ export function wayTo(byId: ReadonlyMap<string, LocationItem>, item: LocationIte
 }
 
 /** The places in a site that can be chosen. The present one stays, also when it is inactive. */
-export function placesIn(tree: LocationItem[], site: string, present: string | null) {
+export function placesIn(t: TFunction, tree: LocationItem[], site: string, present: string | null) {
   const byId = new Map(tree.map((item) => [item.id, item]));
   return tree
     .filter((item) => item.facilityId === site && item.kind !== 'Facility' && (item.isActive || item.id === present))
-    .map((item) => ({ value: item.id, label: wayTo(byId, item).slice(1).map(({ name }) => name).join(' / ') }));
+    .map((item) => namedOption(t, { ...item, name: wayTo(byId, item).slice(1).map(({ name }) => name).join(' / ') }));
 }

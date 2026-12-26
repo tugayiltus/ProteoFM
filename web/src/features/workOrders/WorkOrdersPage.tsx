@@ -2,13 +2,15 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { Selector } from '@astryxdesign/core/Selector';
-import { VStack } from '@astryxdesign/core/Stack';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table, TableSelectionToolbar } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { Page } from '../../shell/Page';
+import { SampleMark } from '../../shell/SampleMark';
+import { namedOption, sampleName } from '../../shell/samples';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
@@ -114,7 +116,7 @@ export default function WorkOrdersPage() {
               label={t('members.site')}
               value={site}
               placeholder={t('members.anySite')}
-              options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+              options={sites.map((item) => namedOption(t, item))}
               onChange={(value) => address.change('site', value)}
               hasClear
               hasSearch
@@ -159,10 +161,11 @@ export default function WorkOrdersPage() {
           columns={[
             {
               key: 'title', header: t('requests.subject'), width: proportional(2, { minWidth: TITLE_WIDTH }),
-              renderCell: ({ id, title, number }) => (
+              renderCell: ({ id, title, number, isSample }) => (
                 <VStack gap={0}>
                   <Link href={workOrderAddress(id)}>{title}</Link>
                   <Text type="supporting" color="secondary">{number}</Text>
+                  {isSample && <HStack><SampleMark /></HStack>}
                 </VStack>
               ),
             },
@@ -179,7 +182,7 @@ export default function WorkOrdersPage() {
               renderCell: ({ place, asset }) => (
                 <VStack gap={0}>
                   <Text>{placeName(place)}</Text>
-                  {asset && <Text type="supporting" color="secondary">{asset.name}</Text>}
+                  {asset && <Text type="supporting" color="secondary">{sampleName(t, asset)}</Text>}
                 </VStack>
               ),
             },
