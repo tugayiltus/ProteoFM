@@ -37,6 +37,7 @@ namespace ProteoFM.Migrator.Migrations
                     number = table.Column<int>(type: "integer", nullable: false),
                     previous_id = table.Column<Guid>(type: "uuid", nullable: true),
                     snapshot = table.Column<string>(type: "jsonb", nullable: false),
+                    form_ids = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
                     finding_ids = table.Column<List<Guid>>(type: "uuid[]", nullable: false),
                     approved_by = table.Column<Guid>(type: "uuid", nullable: false),
                     approved_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),

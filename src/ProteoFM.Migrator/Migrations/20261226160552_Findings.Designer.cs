@@ -13,7 +13,7 @@ using ProteoFM.Modules.Data;
 namespace ProteoFM.Migrator.Migrations
 {
     [DbContext(typeof(ProteoDbContext))]
-    [Migration("20261226155732_Findings")]
+    [Migration("20261226160552_Findings")]
     partial class Findings
     {
         /// <inheritdoc />
@@ -496,6 +496,11 @@ namespace ProteoFM.Migrator.Migrations
                         .IsRequired()
                         .HasColumnType("uuid[]")
                         .HasColumnName("finding_ids");
+
+                    b.PrimitiveCollection<List<Guid>>("FormIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("form_ids");
 
                     b.Property<Guid?>("InspectionId")
                         .HasColumnType("uuid")
