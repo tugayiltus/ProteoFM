@@ -291,6 +291,64 @@ public sealed class ProcedureBindingTests(DatabaseFixture database) : ProcedureB
         Assert.Equal((1, "Is the seal dry?"), await QuestionAsync(Admin, work));
         Assert.Equal(department, await Organization.ExecuteAsync(
             "SELECT department_id FROM org.work_orders WHERE id = $1", work));
+        Assert.All(
+            new[] { kept, same }, answer => Assert.Equal("Full", TextOf(answer.Body.GetProperty("template"), "name")));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AYesDoesNotCountForAProcedureVersionThatWasNotSeen(bool hasProcedure)
+    {
+        var procedure = await PublishedAsync();
+        var template = await SaveTemplateAsync("Pump", ("procedureId", procedure));
+        object? byHand = hasProcedure ? new { procedureId = await PublishedAsync("By hand?") } : null;
+        var work = await SaveWorkAsync(("procedure", byHand));
+        var difference = await Admin.ReadAsync(Difference(work, template.Id));
+        var number = difference.GetProperty("proposed").GetProperty("procedure").GetProperty("number").GetInt32();
+        var before = await RowAsync(work);
+        await PublishAsync(procedure, "Newer?");
+
+        var old = await ApplyAsync(number);
+        var none = await ApplyAsync(null);
+
+        Assert.Equal(1, number);
+        Assert.Equal((HttpStatusCode.Conflict, "version.conflict"), old.Refusal);
+        Assert.Equal((HttpStatusCode.Conflict, "version.conflict"), none.Refusal);
+        Assert.Equal(before, await RowAsync(work));
+        Assert.Equal(HttpStatusCode.OK, (await ApplyAsync(2)).Status);
+        Assert.Equal((2, "Newer?"), await QuestionAsync(Admin, work));
+
+        Task<Answer> ApplyAsync(int? procedureNumber) => Admin.PostAsync($"work-orders/{work}/template", new
+        {
+            version = difference.GetProperty("version").GetInt32(),
+            templateId = template.Id,
+            templateVersion = difference.GetProperty("templateVersion").GetInt32(),
+            procedureNumber,
+            isConfirmed = true,
+        });
+    }
+
+    [Fact]
+    public async Task ComparingAndApplyingRefuseAnInactiveDepartmentAlike()
+    {
+        var department = await DepartmentAsync("ELEC");
+        var template = await SaveTemplateAsync("Pump", ("departmentId", department));
+        var work = await SaveWorkAsync();
+        var before = await RowAsync(work);
+        Assert.Equal(HttpStatusCode.OK, (await Admin.PostAsync(
+            $"departments/{department}/deactivate", new { version = 1 })).Status);
+
+        var compared = await Admin.GetAsync(Difference(work, template.Id));
+        var applied = await Admin.PostAsync(
+            $"work-orders/{work}/template", await ApplicationAsync(work, template.Id, isConfirmed: true));
+
+        Assert.All(new[] { compared, applied }, answer =>
+        {
+            Assert.Equal(WrongTarget, answer.Refusal);
+            Assert.Equal(["departmentId"], answer.Fields);
+        });
+        Assert.Equal(before, await RowAsync(work));
     }
 
     [Fact]
@@ -322,12 +380,16 @@ public sealed class ProcedureBindingTests(DatabaseFixture database) : ProcedureB
         return created.Id;
     }
 
+    /// <summary>What a person sends who has seen the present state of everything.</summary>
     private async Task<object> ApplicationAsync(Guid work, Guid template, bool isConfirmed = false) => new
     {
         version = await Organization.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", work),
         templateId = template,
         templateVersion = await Organization.ExecuteAsync(
             "SELECT version FROM org.work_order_templates WHERE id = $1", template),
+        procedureNumber = await Organization.ExecuteAsync(
+            "SELECT coalesce(max(v.number), 0) FROM org.procedure_versions v "
+            + "JOIN org.work_order_templates t ON t.procedure_id = v.procedure_id WHERE t.id = $1", template),
         isConfirmed,
     };
 

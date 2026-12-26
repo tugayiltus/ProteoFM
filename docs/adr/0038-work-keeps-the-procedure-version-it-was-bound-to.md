@@ -31,6 +31,9 @@ nobody has started, the server first shows the values of the work and those that
 description, estimate, department and procedure. An empty value of the template never deletes something. A value that the
 template would replace counts as entered by hand. Without a confirmation the server then refuses the whole change and names
 these fields. The confirmation holds only for the version of the work and of the template that the planner has seen.
+It also holds only for the version of the procedure that was shown: when a newer one was published since, the server
+refuses the change. A template without a procedure does not become the template of work that has a procedure. The work
+keeps its former template, because the links to the follow-up templates belong to it.
 
 **How a template opens another one.** The links belong to the template: a field of its procedure and the template that opens
 when this field fails. Field ids are the same in all versions, so a link survives a new version. The definition of a
