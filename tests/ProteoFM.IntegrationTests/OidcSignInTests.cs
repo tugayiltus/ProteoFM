@@ -15,6 +15,7 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
     private const string OwnIdentities = $"{Profile}/identities";
     private const string PersonalData = "/profile/data";
     private const string Reauthenticate = "auth.reauthentication_required";
+    private static readonly Credentials Proof = new(TestOrganization.Password, null, null);
     private const string Failed = "/sign-in?error=auth.federation_failed";
     private const string Unavailable = "/sign-in?error=auth.provider_unavailable";
     // Long enough for a request that does not wait to finish.
@@ -749,7 +750,7 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         await ChangePasswordHashAsync(shared, hash!);
         Assert.Equal(
             HttpStatusCode.NoContent,
-            (await CloseAsync(second, new { password = TestOrganization.Password })).Status);
+            (await CloseAsync(second, Proof)).Status);
     }
 
     public void Dispose()
@@ -774,7 +775,7 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         await FollowAsync(browser, issuer.Authorize(await ChallengeAsync(browser, provider, returnUrl)));
 
     private static Task<Uri> StartLinkAsync(BrowserClient browser, Guid provider) =>
-        StartAsync(browser, $"{OwnIdentities}/{provider}", new { password = TestOrganization.Password });
+        StartAsync(browser, $"{OwnIdentities}/{provider}", Proof);
 
     private static Task<Uri> StartConfirmationAsync(BrowserClient browser) =>
         StartAsync(browser, $"{Profile}/reauthenticate", body: null);
