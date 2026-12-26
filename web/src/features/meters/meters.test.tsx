@@ -171,7 +171,7 @@ test.each([
   await save(app);
 
   expect((await screen.findAllByText(text))[0]).toBeVisible();
-  expect(screen.getByRole('spinbutton', { name: /^Reading/ })).toHaveValue(40000);
+  expect(screen.getByRole('spinbutton', { name: /^Reading/ })).toHaveValue('40000');
 });
 
 test('a correction needs the right value and a reason', async () => {
@@ -248,7 +248,7 @@ test('a rule by use is added with its target team and title, and begins with the
   const app = await openApp(pageOf(CYCLES), server);
   await press(app, 'Add a rule');
   await app.user.type(screen.getByRole('spinbutton', { name: /^Use between two maintenances/ }), '30000');
-  expect(screen.getByRole('spinbutton', { name: /^Counted from/ })).toHaveValue(41000);
+  expect(screen.getByRole('spinbutton', { name: /^Counted from/ })).toHaveValue('41000');
   await app.user.type(screen.getByRole('textbox', { name: /^Subject/ }), 'Change the filter');
   await chooseWork(app);
   await save(app);
@@ -326,7 +326,7 @@ test('an edited meter keeps the time that nobody changed, and a conflict can be 
     },
   }]));
 
-  await press(app, 'Reload');
+  await press(app, 'Load the current version');
   await waitFor(() => expect(screen.getByRole('spinbutton', { name: /^Time between readings/ })).toHaveValue(30));
 });
 
