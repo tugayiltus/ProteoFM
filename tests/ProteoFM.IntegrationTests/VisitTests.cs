@@ -170,6 +170,54 @@ public sealed class VisitTests(DatabaseFixture database) : FieldServiceTestBase(
         Assert.Equal(HttpStatusCode.OK, (await TryArriveAsync(next.Client, visit)).Status);
     }
 
+    /// <summary>
+    /// Who is no longer a technician begins no visit, also not one whose time is over. Who is there already can still end
+    /// it, and the work is free for the next visit.
+    /// </summary>
+    [Fact]
+    public async Task WhoIsNoLongerATechnicianBeginsNoVisit()
+    {
+        var next = await SignInAsync("next", Role.Technician);
+        await AddShiftAsync("Second", Eight, Four, next.Member);
+        var (running, waiting) = (await TakeCallAsync(Telephone), await TakeCallAsync(Telephone));
+        var missed = await PlanVisitAsync(await TakeCallAsync(Telephone), startsAt: At(Tomorrow, Eight));
+        var present = await PlanVisitAsync(running, startsAt: At(Tomorrow, Noon));
+        var later = await PlanVisitAsync(waiting, startsAt: At(Tomorrow.AddDays(1), Noon));
+        await GoToAsync(At(Tomorrow, Noon));
+        present = await ArriveAsync(present);
+
+        var saved = await Planner.PutAsync($"members/{Member}/roles", new
+        {
+            version = 1,
+            grants = new[] { new { role = "Requester", facilityId = Organization.FacilityId } },
+        });
+        Assert.Equal(HttpStatusCode.OK, saved.Status);
+        await GoToAsync(At(Tomorrow, Noon + 1));
+
+        Assert.Equal(Refused("visit.is_cancelled"), (await TryArriveAsync(Technician, later)).Refusal);
+        Assert.Equal(Forbidden, (await TryArriveAsync(Technician, missed)).Refusal);
+        Assert.Equal(1, await CountAsync("org.visits", "arrived_at IS NOT NULL"));
+        await FinishAsync(present);
+        await PlanVisitAsync(waiting, next.Member, At(Tomorrow.AddDays(1), Noon));
+        await PlanVisitAsync(running, next.Member, At(Tomorrow.AddDays(1), Eight));
+        Assert.Equal("Assigned", TextOf(await ReadWorkAsync(running), "status"));
+    }
+
+    /// <summary>The first booking is an assignment: the next person has not seen the work that somebody else began.</summary>
+    [Fact]
+    public async Task AVisitOfAnotherPersonAssignsTheWorkAgain()
+    {
+        var next = await SignInAsync("next", Role.Technician);
+        await AddShiftAsync("Second", Eight, Four, next.Member);
+        var call = await TakeCallAsync(Telephone with { Assignee = Member });
+        await ActAsync(Technician, call, "start");
+
+        await PlanVisitAsync(call, next.Member);
+
+        var work = await ReadWorkAsync(call);
+        Assert.Equal((next.Member, "Assigned"), (AssigneeOf(work), TextOf(work, "status")));
+    }
+
     [Fact]
     public async Task AParallelArrivalCountsOnce()
     {

@@ -29,8 +29,9 @@ technician are personal data, and nobody may be forced to give a position away.
 
 - A visit belongs to a booking. The person and the planned time come from the booking and are not copied, so that a visit
   and the schedule cannot disagree. Moving the booking moves the visit, and a handover before the arrival takes it along.
-  Taking the time back cancels a visit that nobody has begun. After the arrival the booking is neither moved nor taken back.
-- Only the person of the booking arrives and finishes. The time between both is how long the person was there. It is not
+  Taking the time back cancels a visit that nobody has begun. After the arrival no planner moves the booking or takes it back.
+- Only the person of the booking arrives and finishes. Whoever is no longer a technician of the site
+  does not arrive, but may finish a visit that has begun. The time between both is how long the person was there. It is not
   working time: the timer of the work stays the only source for that.
 - A visit never starts, holds, delivers, closes or approves work, and it does not touch the timer. Finishing gives the
   booking back, so that another visit can be planned.

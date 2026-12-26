@@ -93,7 +93,7 @@ public sealed class VisitService(
             visit.ArrivedAt = now;
             Keep(visit, VisitStep.Arrive, arrival.Position, now);
             Record("work_order.visit_arrived", booking, visit, active.UserId);
-        }, cancellationToken);
+        }, cancellationToken, isForTechnician: true);
     }
 
     /// <summary>
@@ -144,9 +144,13 @@ public sealed class VisitService(
         RejectedException.ThrowIfAny(errors);
     }
 
+    /// <param name="isForTechnician">
+    /// True when the person still has to be a technician of the site. The keeper gives back only time that has not ended,
+    /// so a late arrival is refused here.
+    /// </param>
     private Task<VisitItem> ChangeAsync(
         ActiveSession active, Guid id, int version, WriteKey? key, string location,
-        Action<Visit, Booking, DateTimeOffset> change, CancellationToken cancellationToken)
+        Action<Visit, Booking, DateTimeOffset> change, CancellationToken cancellationToken, bool isForTechnician = false)
     {
         ArgumentNullException.ThrowIfNull(active);
         return access.ExecuteForMemberAsync(active, async (_, token) =>
@@ -169,6 +173,13 @@ public sealed class VisitService(
             }
 
             change(visit, booking, clock.GetUtcNow());
+            if (isForTechnician && !AssignmentRules.IsTechnician(
+                grants, await context.WorkOrders.Where(row => row.Id == workOrderId).Select(row => row.FacilityId)
+                    .SingleAsync(token)))
+            {
+                throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+            }
+
             visit.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);

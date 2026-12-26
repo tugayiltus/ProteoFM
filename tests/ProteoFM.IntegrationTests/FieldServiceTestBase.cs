@@ -25,6 +25,7 @@ public abstract class FieldServiceTestBase(DatabaseFixture database) : ScheduleT
             work = new
             {
                 facilityId = call.Site,
+                categoryId = call.Category,
                 workTypeId = WorkType,
                 priority = "High",
                 title = call.Title,
@@ -70,11 +71,12 @@ public abstract class FieldServiceTestBase(DatabaseFixture database) : ScheduleT
     }
 
     protected async Task<Answer> TryPlanAsync(
-        Guid work, Guid? member = null, DateTimeOffset? startsAt = null, OrganizationClient? person = null) =>
+        Guid work, Guid? member = null, DateTimeOffset? startsAt = null, OrganizationClient? person = null,
+        int? version = null) =>
         await (person ?? Planner).PostAsync("visits", new
         {
             workOrderId = work,
-            workOrderVersion = await WorkVersionAsync(work),
+            workOrderVersion = version ?? await WorkVersionAsync(work),
             membershipId = member ?? Member,
             startsAt = startsAt ?? At(Tomorrow, Noon),
         });
@@ -129,5 +131,5 @@ public abstract class FieldServiceTestBase(DatabaseFixture database) : ScheduleT
     private protected sealed record Call(
         Guid Site, string Channel = "Phone", string Title = "Lamp is dark", string CallerName = Caller,
         string? Phone = Phone, Guid? Department = null, string? Document = "DOC-17", Place? Point = null,
-        Guid? Assignee = null);
+        Guid? Assignee = null, Guid? Category = null);
 }

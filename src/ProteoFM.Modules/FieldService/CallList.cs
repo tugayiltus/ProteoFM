@@ -11,7 +11,7 @@ namespace ProteoFM.Modules.FieldService;
 public sealed record CallFilter(WorkOrderFilter Work, CallSource? Source = null, Guid? CallerDepartmentId = null);
 
 /// <param name="Source">A telephone call and a request of another department are never the same.</param>
-/// <param name="OpenedByName">Who took the call or sent the request. Null when the person is not a member any more.</param>
+/// <param name="OpenedByName">Who took the call or sent the request. Null for a guest and when the person is not a member any more.</param>
 /// <param name="CallerName">Empty for a request from the portal.</param>
 /// <param name="HasPhone">The number itself stands only in the opened call.</param>
 /// <param name="LateMinutes">How long after its target the work ended or still waits. Null when it is not late.</param>
