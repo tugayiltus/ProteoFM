@@ -9,6 +9,7 @@ import { FakeApi, problem } from '../test/fakeApi';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
 import { galleryServer } from '../test/gallery';
 import { importAnswers } from '../test/imports';
+import { answered, evidence, FAILED, INSPECTIONS, inspectionServer, LATE, LEAKING, OPEN, signature, SIGNED } from '../test/inspections';
 import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
@@ -20,7 +21,7 @@ import { founder, INVITED, TOUR } from '../test/onboarding';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
-import { procedureServer } from '../test/procedures';
+import { LEAKS, procedureServer } from '../test/procedures';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
@@ -31,6 +32,15 @@ import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
 const LOCATIONS = `/orgs/${NORTH.id}/locations`;
+
+/** One inspection with everything that a question can show, and one that has ended. */
+const FILLED = inspectionServer({ answers: [answered(LEAKING)], pieces: [
+  evidence(0, { note: 'Wet below the seal' }), evidence(1, { fieldId: SIGNED, signature: signature(false) }), evidence(2, { fieldId: SIGNED, signature: signature(true) }),
+] });
+const FINISHED = inspectionServer({ item: FAILED, answers: [answered(LEAKING)], pieces: [evidence(0)], more: {
+  handedInByName: CAN.name,
+  result: { score: 66.67, points: 20, highestPoints: 30, failedFieldIds: [LEAKS], criticalFieldIds: [LEAKS], isNonconforming: true },
+} });
 
 /** A small drawing that stands for every picture. */
 export const picture = () => new Response(
@@ -152,6 +162,11 @@ export function server(locale = 'en') {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
     }
   }
+  api.on({
+    ...FILLED.routes,
+    ...FINISHED.routes,
+    [`GET ${INSPECTIONS}`]: (_body, _path, query) => (query?.has('workOrderId') ? { items: [], total: 0 } : { items: [OPEN, LATE, FAILED], total: 60 }),
+  });
   api.on({
     [`GET /orgs/${NORTH.id}/dashboard`]: () => DASHBOARD,
     [`GET /orgs/${NORTH.id}/activities`]: () => ({ items: ACTIVITIES, total: 60 }),

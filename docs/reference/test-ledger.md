@@ -366,6 +366,23 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | The texts of a form carry its language for a screen reader, and those of the interface do not | `gallery.test.tsx` | Written |
 | A precaution that was not taken needs a reason, and nobody checks a pump in a pit without measured air | `ReadyFormAnswerTests.APrecautionThatWasNotTakenNeedsAReason`, `ReadyFormAnswerTests.NobodyChecksThePumpInAPitWithoutMeasuredAir`, `ReadyFormAnswerTests.ThePersonIsToldToCompareTheDate` | Written |
 
+## M3, pages of inspections
+
+| Behavior | Tests | State |
+| --- | --- | --- |
+| A mark of a question is set in the editor, and a fault of it stands at its field | `procedureEditor.test.tsx` | Written |
+| The list keeps its filters in the address, and only planners are offered a new inspection | `inspections.test.tsx` | Written |
+| An inspection without a work order starts once, also when the answer of the server is lost | `inspections.test.tsx` | Written |
+| One answer is saved at a time with the version that is shown, and typing waits for a pause | `answerQueue.test.ts` | Written |
+| A lost connection says that the answer is not saved, and the same key goes with the next attempt | `answerQueue.test.ts`, `fillInspection.test.tsx`, `inspections.spec.ts` | Written |
+| A conflict shows both answers, and the person chooses | `answerQueue.test.ts`, `fillInspection.test.tsx` | Written |
+| A file that is sent again after a lost answer makes no second piece of evidence | `evidenceOfInspection.test.tsx` | Written |
+| The position is read only after a press, and there is a way on without it | `evidenceOfInspection.test.tsx` | Written |
+| A signature sends role, declaration and the version of the answers, and an ended one stays visible | `evidenceOfInspection.test.tsx` | Written |
+| What is missing leads to its question, and the reasons of the server are shown in plain words | `handIn.test.tsx`, `inspections.spec.ts` | Written |
+| A finished inspection shows its result, and a planner cancels an open one with a reason | `handIn.test.tsx` | Written |
+| The work shows its inspection, and planners read when work was handed in without one | `workInspection.test.tsx` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -376,7 +393,7 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Planned |
 | WB2 (F2) | Request approval and conditional routing | WB2-T | Planned |
 | G4 (F2) | Guest requests without an account | G4-T | Planned |
-| M3 (F2) | Inspections and field forms | M3-T, M3-E, A06-T, E07-T, U26, U27, U29, U30 | Planned |
+| M3 (F2) | Inspections and field forms | M3-T, M3-E, A06-T, E07-T, U26, U27, U29, U30 | Planned. Tests of the server and of the pages are written, see the sections of M3. Rounds, weekly history and printing are missing |
 | WB3 (F2) | Field rules by type of work | WB3-T | Planned |
 | M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Planned |
 | G5 (F2) | Cleaning rounds | G5-T | Planned |
