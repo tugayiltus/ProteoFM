@@ -815,7 +815,7 @@
     "asset_code_taken": "Este código ya está en uso.",
     "asset_has_children": "Este activo tiene partes activas. Desactívelas primero.",
     "asset_inactive": "Este activo está fuera de uso. Su estado no se puede cambiar.",
-    "compliance_document_hidden_findings": "Este documento menciona hallazgos que usted no puede ver. Alguien que planifica el trabajo puede abrirlo.",
+    "compliance_document_hidden_content": "Este documento contiene formularios o hallazgos que usted no puede ver. Alguien que planifica el trabajo puede abrirlo.",
     "compliance_document_not_ready": "El documento aún no está listo. Inténtelo de nuevo en unos minutos.",
     "compliance_document_nothing_to_repeat": "El documento ya existe o todavía se está creando.",
     "department_code_taken": "Este código ya está en uso.",

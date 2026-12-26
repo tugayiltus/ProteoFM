@@ -14,15 +14,15 @@ namespace ProteoFM.Modules.Compliance;
 /// <param name="PreviousId">The record of the approval before.</param>
 /// <param name="ApprovedByName">Null when the person is not a member any more.</param>
 /// <param name="Size">The bytes of the file, or null while it is made.</param>
-/// <param name="CanOpen">No when the record names a finding that the person may not see.</param>
+/// <param name="CanOpen">No when the record names a form or a finding that the person may not see.</param>
 /// <param name="CanRetry">The worker gave up, and the person may ask again.</param>
 public sealed record ComplianceDocumentItem(
     Guid Id, ComplianceSource Source, Guid SourceId, int Number, Guid? PreviousId, DateTimeOffset ApprovedAt,
     string? ApprovedByName, long? Size, DateTimeOffset? StoredAt, bool CanOpen, bool CanRetry);
 
 /// <summary>
-/// Lists the records for whoever sees the work or the inspection, and opens them for whoever sees their findings too. It
-/// asks for the rights each time.
+/// Lists the records for whoever sees the work or the inspection, and opens them for whoever sees their forms and
+/// findings too. It asks for the rights each time.
 /// </summary>
 public sealed class ComplianceDocumentReader(
     ProteoDbContext context, OrganizationAccess access, InspectionReader inspections, WorkOrderReader works,
@@ -73,7 +73,7 @@ public sealed class ComplianceDocumentReader(
             var facilityId = await FindFacilityAsync(row.Source, row.SourceId, grants, active.UserId, token);
             if (!await Openable(grants, active.UserId, facilityId).AnyAsync(open => open.Id == id, token))
             {
-                throw ComplianceRefusals.HiddenFindings();
+                throw ComplianceRefusals.HiddenContent();
             }
 
             return row.StoredAt is null
@@ -113,8 +113,8 @@ public sealed class ComplianceDocumentReader(
 
     /// <summary>
     /// Those that a person who sees the source may open. The record is evidence and stays whole, so nothing is left out of
-    /// it: whoever plans at the facility opens it, and others only when they see every finding that it names. A finding that
-    /// is not found counts as one that they do not see.
+    /// it: whoever plans at the facility opens it, and others only when they see every form and every finding that it
+    /// names. One that is not found counts as one that they do not see.
     /// </summary>
     private IQueryable<ComplianceDocument> Openable(IReadOnlyCollection<Grant> grants, Guid userId, Guid facilityId)
     {
@@ -123,9 +123,11 @@ public sealed class ComplianceDocumentReader(
             return context.ComplianceDocuments;
         }
 
-        var seen = findings.Visible(grants, userId);
+        var seenForms = inspections.Visible(grants, userId);
+        var seenFindings = findings.Visible(grants, userId);
         return context.ComplianceDocuments.Where(
-            row => row.FindingIds.All(named => seen.Any(finding => finding.Id == named)));
+            row => row.FormIds.All(named => seenForms.Any(form => form.Id == named))
+                && row.FindingIds.All(named => seenFindings.Any(finding => finding.Id == named)));
     }
 
     private async Task<ComplianceDocument> FindAsync(Guid id, CancellationToken cancellationToken) =>

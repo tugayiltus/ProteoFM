@@ -440,9 +440,9 @@ public sealed class UpgradeTests(DatabaseFixture database)
             """;
         const string AddDocument =
             """
-            INSERT INTO org.compliance_documents (tenant_id, id, inspection_id, number, snapshot, finding_ids,
-                approved_by, approved_at, requested_at)
-            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, '{}', '{}', gen_random_uuid(),
+            INSERT INTO org.compliance_documents (tenant_id, id, inspection_id, number, snapshot, form_ids,
+                finding_ids, approved_by, approved_at, requested_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, '{}', '{}', '{}', gen_random_uuid(),
                 now(), now())
             """;
         (string Table, string Add, string Reason)[] cases =

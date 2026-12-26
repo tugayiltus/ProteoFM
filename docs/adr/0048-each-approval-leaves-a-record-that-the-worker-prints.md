@@ -36,10 +36,11 @@ request, somebody with `ManageWorkOrders` can ask for the file again. The row is
 request.
 
 **Access.** Whoever sees the work or the inspection now sees the list of its records. Whoever manages work orders at the
-facility opens each of them. Everybody else opens one only when they see every finding that it names, because a technician
-does not see each finding of their work. `finding_ids` names them, and a finding that is not found counts as not seen. The
-record stays whole: a print with gaps would be no evidence. The refusal is `compliance_document.hidden_findings`, and it does
-not say which finding or how many. The list says with `canOpen` what the same query decides. The rights are read at each
+facility opens each of them. Everybody else opens one only when they see every form and every finding that it names. A
+technician does not see each finding of their work, and a team that gets reopened work into its queue does not see the forms
+that somebody filled before. `form_ids` and `finding_ids` name them, and one that is not found counts as not seen. The record
+stays whole: a print with gaps would be no evidence. The refusal is `compliance_document.hidden_content`, and it does not say
+what is hidden or how much. The list says with `canOpen` what the same query decides. The rights are read at each
 request, and there is no link that works without them. The API can add a row without a file and change only `requested_at`. The worker can change
 only `size` and `stored_at`.
 
@@ -63,6 +64,7 @@ a certificate, an approval of an authority or a proof of conformity.
 | A fault of the store does not lose the closing | `ComplianceDocumentTests.AFaultOfTheStoreDoesNotLoseTheClosing` |
 | Other work gets none | `ComplianceDocumentTests.WorkThatIsNoMaintenanceGetsNone` |
 | The rights are read each time | `ComplianceDocumentTests.TheRightsAreAskedForEachTime` |
+| A form that a person may not see keeps the document closed for them | `ComplianceDocumentTests.AFormThatAPersonMayNotSeeKeepsTheDocumentClosed` |
 | A finding that a person may not see keeps the document closed for them | `ComplianceDocumentTests.AFindingThatAPersonMayNotSeeKeepsTheDocumentClosed`, `ComplianceDocumentTests.AFindingThatIsNotFoundKeepsTheDocumentOfAnInspectionClosed` |
 | It says that it is no certificate, in each language | `CompliancePdfTests.EveryLanguageSaysThatItIsNoCertificate` |
 | The database keeps a snapshot from changing | `FindingIsolationTests.TheRecordsOfBeforeStay`, `FindingIsolationTests.TheWorkerOnlyAddsTheFileToARecord` |
@@ -85,7 +87,7 @@ a certificate, an approval of an authority or a proof of conformity.
   answers and findings.
 - **Why not**: The file would sometimes describe another state than the approved one.
 
-### Alternative 4: Leave the hidden findings out of the file for this reader
+### Alternative 4: Leave the hidden content out of the file for this reader
 - **Pros**: Everybody who sees the work gets a file.
 - **Cons**: Two people hold two different files of the same record.
 - **Why not**: Nobody could tell which of them is the record.

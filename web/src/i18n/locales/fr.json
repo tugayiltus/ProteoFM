@@ -815,7 +815,7 @@
     "asset_code_taken": "Ce code est déjà utilisé.",
     "asset_has_children": "Cet équipement a des éléments actifs. Désactivez-les d’abord.",
     "asset_inactive": "Cet équipement est hors service. Son état ne peut pas changer.",
-    "compliance_document_hidden_findings": "Ce document cite des constats que vous ne pouvez pas voir. Une personne qui planifie le travail peut l’ouvrir.",
+    "compliance_document_hidden_content": "Ce document contient des formulaires ou des constats que vous ne pouvez pas voir. Une personne qui planifie le travail peut l’ouvrir.",
     "compliance_document_not_ready": "Le document n’est pas encore prêt. Réessayez dans quelques minutes.",
     "compliance_document_nothing_to_repeat": "Le document existe déjà ou est en cours de création.",
     "department_code_taken": "Ce code est déjà utilisé.",

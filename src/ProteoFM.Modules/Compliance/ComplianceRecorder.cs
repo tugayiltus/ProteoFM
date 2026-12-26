@@ -129,6 +129,7 @@ public sealed class ComplianceRecorder(
             Number = number,
             PreviousId = last?.Id,
             Snapshot = snapshot.Write(),
+            FormIds = [.. forms.Select(form => form.Inspection.Id)],
             FindingIds = [.. described.Select(finding => finding.Id)],
             ApprovedBy = userId,
             ApprovedAt = approvedAt,

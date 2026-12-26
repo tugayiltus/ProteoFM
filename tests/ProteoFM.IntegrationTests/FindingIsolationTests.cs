@@ -35,6 +35,7 @@ public sealed class FindingIsolationTests(DatabaseFixture database) : IAsyncLife
     [InlineData("DELETE FROM org.work_order_dependencies")]
     [InlineData("UPDATE org.compliance_documents SET snapshot = '{}'")]
     [InlineData("UPDATE org.compliance_documents SET finding_ids = '{}'")]
+    [InlineData("UPDATE org.compliance_documents SET form_ids = '{}'")]
     [InlineData("UPDATE org.compliance_documents SET size = 1, stored_at = now()")]
     [InlineData("DELETE FROM org.compliance_documents")]
     public async Task TheRecordsOfBeforeStay(string sql)
@@ -62,6 +63,7 @@ public sealed class FindingIsolationTests(DatabaseFixture database) : IAsyncLife
     [Theory]
     [InlineData("UPDATE org.compliance_documents SET snapshot = '{}'")]
     [InlineData("UPDATE org.compliance_documents SET finding_ids = '{}'")]
+    [InlineData("UPDATE org.compliance_documents SET form_ids = '{}'")]
     [InlineData("UPDATE org.compliance_documents SET requested_at = now()")]
     [InlineData("DELETE FROM org.compliance_documents")]
     public async Task TheWorkerOnlyAddsTheFileToARecord(string sql)
@@ -98,8 +100,8 @@ public sealed class FindingIsolationTests(DatabaseFixture database) : IAsyncLife
     {
         static string Copy(string values) =>
             "INSERT INTO org.compliance_documents (tenant_id, id, inspection_id, number, previous_id, snapshot, "
-            + "finding_ids, approved_by, approved_at, requested_at, size, stored_at) SELECT tenant_id, gen_random_uuid(), "
-            + $"inspection_id, 2, id, snapshot, finding_ids, approved_by, now(), now(), {values} FROM org.compliance_documents";
+            + "form_ids, finding_ids, approved_by, approved_at, requested_at, size, stored_at) SELECT tenant_id, gen_random_uuid(), "
+            + $"inspection_id, 2, id, snapshot, form_ids, finding_ids, approved_by, now(), now(), {values} FROM org.compliance_documents";
 
         var refusal = await Assert.ThrowsAsync<PostgresException>(
             () => RunAsync(database.ApiConnection, Copy("1, now()")));

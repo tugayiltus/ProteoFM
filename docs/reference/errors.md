@@ -27,7 +27,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `bulk.invalid_items` | 422 | Choose 1 to 50 different records. | The list of a bulk action is empty, too long, or names a record twice. |
 | `category.attribute_in_use` | 409 | Assets have a value for this field, so its type and unit cannot change. | Remove the field and add a new one instead. |
 | `category.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |
-| `compliance_document.hidden_findings` | 403 | This document names findings that you may not see. Somebody who plans the work can open it. | The person sees the work or the inspection, but not every finding in the record. The answer does not say which one. |
+| `compliance_document.hidden_content` | 403 | This document holds forms or findings that you may not see. Somebody who plans the work can open it. | The person sees the work or the inspection, but not every form and finding in the record. The answer does not say what is hidden. |
 | `compliance_document.not_ready` | 409 | The document is not ready yet. Try again in a few minutes. | The worker has not put the file into the store. |
 | `compliance_document.nothing_to_repeat` | 409 | The document is already there or still being made. | It can be asked for again an hour after the last request, while there is no file. |
 | `department.code_taken` | 409 | This code is already in use. | A code is unique in the organization. |

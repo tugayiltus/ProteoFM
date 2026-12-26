@@ -39,7 +39,10 @@ public sealed class ComplianceDocument : ITenantOwned
     /// <summary>What the file says, as JSON. <see cref="ComplianceSnapshot"/> reads it.</summary>
     public required string Snapshot { get; init; }
 
-    /// <summary>The findings that the snapshot names. Who may not see one of them does not open the file.</summary>
+    /// <summary>The forms that the snapshot names. Who may not see one of them does not open the file.</summary>
+    public required List<Guid> FormIds { get; init; }
+
+    /// <summary>The findings that the snapshot names. The same holds for them.</summary>
     public required List<Guid> FindingIds { get; init; }
 
     /// <summary>Who approved the work or handed in the inspection.</summary>

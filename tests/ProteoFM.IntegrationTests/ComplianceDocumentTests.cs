@@ -30,8 +30,8 @@ public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFix
     private static readonly (HttpStatusCode, string) NothingToRepeat =
         (HttpStatusCode.Conflict, "compliance_document.nothing_to_repeat");
 
-    private static readonly (HttpStatusCode, string) HiddenFindings =
-        (HttpStatusCode.Forbidden, "compliance_document.hidden_findings");
+    private static readonly (HttpStatusCode, string) HiddenContent =
+        (HttpStatusCode.Forbidden, "compliance_document.hidden_content");
 
     protected override IReadOnlyDictionary<string, string?> Settings => storage.Settings;
 
@@ -246,7 +246,7 @@ public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFix
         Assert.Equal([false, true], documents.Select(CanOpen));
         var address = $"{Documents}/{IdOf(documents[0])}";
         var refusal = await Technician.Client.GetAsync(address);
-        Assert.Equal(HiddenFindings, refusal.Refusal);
+        Assert.Equal(HiddenContent, refusal.Refusal);
         Assert.DoesNotContain("Wrong part", refusal.Body.GetRawText(), StringComparison.Ordinal);
         Assert.DoesNotContain(hidden.ToString(), refusal.Body.GetRawText(), StringComparison.Ordinal);
         Assert.All(await OfWorkAsync(Planner.Client, work, _ => true), row => Assert.True(CanOpen(row)));
@@ -257,6 +257,32 @@ public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFix
         await AssignFindingAsync(hidden, Technician.Member);
         Assert.All(await OfWorkAsync(Technician.Client, work, _ => true), row => Assert.True(CanOpen(row)));
         Assert.NotEmpty(await Technician.Client.ReadBytesAsync(address));
+    }
+
+    /// <summary>Work in the queue of a team is seen by its members, and the forms that somebody filled before are not.</summary>
+    [Fact]
+    public async Task AFormThatAPersonMayNotSeeKeepsTheDocumentClosed()
+    {
+        var work = await StartedWorkAsync(await TwoQuestionsAsync());
+        var form = (await BeginAsync(Technician.Client, new { workOrderId = work })).Id;
+        await HandInAsync(form);
+        await FinishAsync(work, "New seal.");
+        await DeliverAsync();
+        var mate = await SignInAsync("mate", Role.Technician);
+        await ActAsync(Admin, work, "reopen", version => new { version, reason = "It leaks again." });
+        await AssignAsync(work, assignee: null, await CreateTeamAsync(mate.Member));
+
+        // The finding of the form would keep it closed too, and here only the form shall do that.
+        await Organization.ExecuteAsync(
+            "UPDATE org.compliance_documents SET finding_ids = '{}' WHERE tenant_id = $1", Organization.Id);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await mate.Client.GetAsync($"inspections/{form}")).Status);
+        var document = Assert.Single(await OfWorkAsync(mate.Client, work, _ => true));
+        var address = $"{Documents}/{IdOf(document)}";
+        Assert.False(CanOpen(document));
+        Assert.Equal(HiddenContent, (await mate.Client.GetAsync(address)).Refusal);
+        Assert.True(CanOpen(Assert.Single(await OfWorkAsync(Planner.Client, work, _ => true))));
+        Assert.Contains("Isthesealdry?", await PrintAsync(Planner.Client, IdOf(document)), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -277,7 +303,7 @@ public sealed class ComplianceDocumentTests(DatabaseFixture database, StorageFix
             Organization.Id);
 
         Assert.False(CanOpen(Assert.Single(await OfInspectionAsync(Technician.Client, inspection))));
-        Assert.Equal(HiddenFindings, (await Technician.Client.GetAsync(address)).Refusal);
+        Assert.Equal(HiddenContent, (await Technician.Client.GetAsync(address)).Refusal);
         Assert.True(CanOpen(Assert.Single(await OfInspectionAsync(Planner.Client, inspection))));
         Assert.NotEmpty(await Planner.Client.ReadBytesAsync(address));
     }
