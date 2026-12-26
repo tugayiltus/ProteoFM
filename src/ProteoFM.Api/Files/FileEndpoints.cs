@@ -175,7 +175,7 @@ internal static class FileEndpoints
         return TypedResults.NoContent();
     }
 
-    private static Upload ReadUpload(HttpRequest request, string name)
+    internal static Upload ReadUpload(HttpRequest request, string name)
     {
         // The service counts too, because a body can come without its length.
         return request.ContentLength > FileService.LargestSize

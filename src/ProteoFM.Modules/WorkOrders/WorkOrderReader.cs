@@ -83,6 +83,7 @@ public sealed record WorkTypeReference(Guid Id, string? Key, string? Name);
 /// <param name="CanReview">True when this person may close, return or reopen it. The state decides which.</param>
 /// <param name="Version">Has to come back with a change.</param>
 /// <param name="IsSample">True for a record that came with the samples of a trial.</param>
+/// <param name="IsGuest">True for a request of somebody without an account. The name of the person is empty then.</param>
 public sealed record WorkOrderDetails(
     Guid Id, string Number, bool IsRequest, WorkOrderStatus Status, Guid FacilityId, string TimeZone, Guid? LocationId,
     IReadOnlyList<string> Place, AssetReference? Asset, NamedReference? Category, WorkTypeReference WorkType,
@@ -94,7 +95,7 @@ public sealed record WorkOrderDetails(
     EvidenceRule Evidence, IReadOnlyList<PortalFile> Files, RequestForm? Form, SlaSummary? Sla,
     IReadOnlyList<EscalationItem> Escalations, IReadOnlyList<ApprovalStepItem> Steps, NamedReference? Template, BoundProcedure? Procedure, bool CanBindProcedure,
     bool CanEdit, bool CanCancel, bool CanAssign, bool CanEscalate,
-    bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version, bool IsSample);
+    bool CanPostpone, bool CanClaim, bool CanWork, bool CanReview, int Version, bool IsSample, bool IsGuest);
 
 /// <param name="Level">1 to 3 when its time ran out, empty when a person escalated.</param>
 /// <param name="ActorName">Empty for a level, and when the person is not a member any more.</param>
@@ -355,7 +356,8 @@ public sealed class WorkOrderReader(
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Escalate),
             plans && WorkOrderRules.Allows(row.Status, WorkOrderAction.Postpone), claims,
             await IsWorkerAsync(row, grants, userId, cancellationToken), reviews, row.Version,
-            row.SampleSetId != null);
+            row.SampleSetId != null,
+            row.IsRequest && await context.GuestRequests.AnyAsync(guest => guest.WorkOrderId == row.Id, cancellationToken));
     }
 
     private async Task<SlaSummary?> ReadSlaAsync(Guid workOrderId, CancellationToken cancellationToken)

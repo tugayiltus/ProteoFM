@@ -1269,4 +1269,26 @@ internal static class RowLevelSecurity
         DELETE FROM org.notifications WHERE kind = 'ApprovalRequested';
         ALTER TABLE org.notifications FORCE ROW LEVEL SECURITY;
         """;
+
+    /// <summary>
+    /// A person without an account reads one link with its code and one request with its key, before the organization is
+    /// known. A link can only be closed, and what a guest sent never changes.
+    /// </summary>
+    public const string GuestRequests =
+        """
+        ALTER TABLE org.guest_links ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.guest_links FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.guest_links USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY guest_link_by_code ON org.guest_links FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.guest_code_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT, UPDATE (revoked_at, version) ON org.guest_links TO proteofm_api;
+        ALTER TABLE org.guest_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.guest_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.guest_requests USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY guest_request_by_key ON org.guest_requests FOR SELECT TO proteofm_api
+            USING (key_hash = decode(nullif(current_setting('app.guest_key_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT ON org.guest_requests TO proteofm_api;
+        """;
 }

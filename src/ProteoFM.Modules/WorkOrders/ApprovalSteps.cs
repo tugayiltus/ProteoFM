@@ -22,8 +22,12 @@ public sealed class ApprovalSteps(
     ProteoDbContext context, Notifier notifier, WorkOrderAccess people, EventRecorder events, TimeProvider clock)
 {
     /// <summary>Notes the approvers of a new request and opens the first step.</summary>
+    /// <param name="request">The request.</param>
+    /// <param name="approvers">The approvers in their order.</param>
+    /// <param name="senderId">The account of the person who asks, or null for a guest.</param>
+    /// <param name="cancellationToken">Ends the reading.</param>
     internal async Task AddAsync(
-        WorkOrder request, IReadOnlyList<RoutingApprover> approvers, CancellationToken cancellationToken)
+        WorkOrder request, IReadOnlyList<RoutingApprover> approvers, Guid? senderId, CancellationToken cancellationToken)
     {
         RequestApprovalStep[] steps =
         [
@@ -40,7 +44,7 @@ public sealed class ApprovalSteps(
         context.AddRange(steps);
         if (steps is [var first, ..])
         {
-            await OpenAsync(request, first, request.CreatedBy, tellsActor: true, cancellationToken);
+            await OpenAsync(request, first, senderId, tellsActor: true, cancellationToken);
         }
     }
 
@@ -102,7 +106,7 @@ public sealed class ApprovalSteps(
     /// one of them has to pass the step on.
     /// </summary>
     private async Task OpenAsync(
-        WorkOrder request, RequestApprovalStep step, Guid actorUserId, bool tellsActor, CancellationToken cancellationToken)
+        WorkOrder request, RequestApprovalStep step, Guid? actorUserId, bool tellsActor, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         step.OpenedAt = now;
