@@ -231,6 +231,7 @@ public static class ModuleServices
             .AddScoped<DashboardService>()
             .AddScoped<ActivityService>()
             .AddScoped<WorkOrderReportService>()
+            .AddScoped<InspectionHistoryService>()
             .AddScoped<ReportExportService>()
             .AddScoped<WorkTimer>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
@@ -262,6 +263,14 @@ public static class ModuleServices
             .AddScoped<InspectionAnswerService>()
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
+            .AddScoped<InspectionPdfService>()
+            .AddScoped<InspectionStops>()
+            .AddScoped<InspectionProgramReader>()
+            .AddScoped<InspectionProgramService>()
+            .AddScoped<InspectionRoundReader>()
+            .AddScoped<InspectionRoundMaker>()
+            .AddScoped<InspectionRoundClosing>()
+            .AddScoped<InspectionRoundService>()
             .AddScoped<InspectionQueues>()
             .AddScoped<InspectionFindings>()
             .AddScoped<FindingReader>()
@@ -290,7 +299,8 @@ public static class ModuleServices
         services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
             .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
-            .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>();
+            .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
+            .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)

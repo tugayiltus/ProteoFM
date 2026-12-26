@@ -147,6 +147,7 @@ organization.MapRequests();
 organization.MapApprovals();
 organization.MapWorkOrders();
 organization.MapInspections();
+organization.MapInspectionRounds();
 organization.MapFindings();
 organization.MapReports();
 organization.MapNotifications();
