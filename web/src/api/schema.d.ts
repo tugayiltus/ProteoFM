@@ -4091,7 +4091,7 @@ export interface components {
             levels: components["schemas"]["EscalationLevel"][];
         };
         NewInvitation: {
-            email: null | string;
+            email: string;
             grants: components["schemas"]["Grant"][];
             phone?: null | string;
         };

@@ -14128,10 +14128,7 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "grants": {
             "type": "array",
