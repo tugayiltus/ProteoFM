@@ -20,6 +20,7 @@
   },
   "language": {
     "label": "Language",
+    "current": "Language: {{name}}",
     "en": "English",
     "tr": "Türkçe",
     "de": "Deutsch",
@@ -41,6 +42,7 @@
     "displayName": "Name",
     "timeZone": "Time zone",
     "timeZoneDefault": "Time zone of the organization",
+    "languageAutomatic": "As in the browser",
     "languageDefault": "Language of the organization"
   },
   "fieldError": {

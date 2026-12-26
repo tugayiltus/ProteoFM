@@ -6,8 +6,16 @@ using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity;
 
-public sealed record ActiveSession(Guid Id, Guid TenantId, Guid UserId, Guid? ProviderId, DateTimeOffset ExpiresAt)
+/// <param name="Language">The language of the person for this one request.</param>
+public sealed record ActiveSession(
+    Guid Id, Guid TenantId, Guid UserId, Guid? ProviderId, DateTimeOffset ExpiresAt, string Language)
 {
+    /// <summary>The language that is open in the app, or that of the session when the call names none.</summary>
+    internal string LanguageFor(string? open) =>
+        open is null ? Language
+        : Languages.IsSupported(open) ? open
+        : throw FieldChecks.NotSupported("language");
+
     /// <summary>One organization's identity provider does not vouch for a person in another organization.</summary>
     internal void RequireVouchedFor(Guid tenantId)
     {
@@ -73,7 +81,11 @@ public sealed class SessionService(
     }
 
     /// <summary>Finds the session of a cookie while it is valid and its person is still an active member.</summary>
-    public async Task<ActiveSession?> FindAsync(string key, CancellationToken cancellationToken)
+    /// <param name="key">The key in the cookie.</param>
+    /// <param name="browserLanguage">The language of the browser, for a person who has not chosen one.</param>
+    /// <param name="cancellationToken">Stops the request.</param>
+    public async Task<ActiveSession?> FindAsync(
+        string key, string? browserLanguage, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(key);
         var bytes = new byte[KeySize];
@@ -96,7 +108,14 @@ public sealed class SessionService(
 
         return await session.ExecuteAsync(new TenantScope(stored.TenantId, stored.UserId), async token =>
         {
-            if (!await context.Memberships.AnyAsync(row => row.UserId == stored.UserId && row.IsActive, token))
+            var languages = await context.Memberships.Where(row => row.UserId == stored.UserId && row.IsActive)
+                .Select(row => new
+                {
+                    Saved = context.Users.Where(user => user.Id == row.UserId).Select(user => user.Locale).Single(),
+                    Organization = context.Tenants.Where(tenant => tenant.Id == row.TenantId)
+                        .Select(tenant => tenant.DefaultLocale).Single(),
+                }).SingleOrDefaultAsync(token);
+            if (languages is null)
             {
                 return null;
             }
@@ -107,7 +126,9 @@ public sealed class SessionService(
                     .ExecuteUpdateAsync(row => row.SetProperty(item => item.LastSeenAt, now), token);
             }
 
-            return new ActiveSession(stored.Id, stored.TenantId, stored.UserId, stored.ProviderId, stored.ExpiresAt);
+            return new ActiveSession(
+                stored.Id, stored.TenantId, stored.UserId, stored.ProviderId, stored.ExpiresAt,
+                Languages.Choose(languages.Saved, browserLanguage, languages.Organization));
         }, cancellationToken);
     }
 

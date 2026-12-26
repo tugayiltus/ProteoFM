@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
+import { openChoice } from '../i18n';
 import { leaveTo } from '../leave';
 import { api, forgetToken, unwrap } from './client';
 import { accountKey, isSessionEnd } from './queries';
@@ -42,6 +43,7 @@ export function useSession() {
   const navigate = useNavigate();
   const end = async () => {
     forgetToken();
+    openChoice.forget();
     await navigate('/sign-in');
     client.clear();
   };

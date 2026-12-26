@@ -38,7 +38,8 @@ public sealed class MemberService(
         return access.ExecuteAsync(active, Permission.ViewMembers, async (scope, token) =>
         {
             var rows = Apply(filter, scope);
-            var found = await rows.OrderBy(row => row.Profile.DisplayName).ThenBy(row => row.Member.Id)
+            var found = await rows.OrderByText(row => row.Profile.DisplayName, active.Language)
+                .ThenBy(row => row.Member.Id)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<MemberItem>(await DescribeAsync(found, scope, token), await rows.CountAsync(token));
         }, cancellationToken);

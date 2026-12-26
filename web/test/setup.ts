@@ -44,6 +44,7 @@ afterEach(() => {
   if (inBrowser) {
     cleanup();
     window.localStorage.clear();
+    window.sessionStorage.clear();
     // Astryx announces in regions that it keeps for the life of the page, so also for the next test.
     document.querySelectorAll('[data-astryx-live-region]').forEach((region) => { region.textContent = ''; });
   }

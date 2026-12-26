@@ -148,10 +148,15 @@ public sealed class ImportService(
     }
 
     /// <summary>The errors as a file. A cleared preview has none any more, and says so.</summary>
+    /// <param name="active">The signed-in person.</param>
+    /// <param name="id">The preview.</param>
+    /// <param name="language">The language that the person has open, or null for that of the session.</param>
+    /// <param name="cancellationToken">Stops the request.</param>
     public Task<byte[]> WriteErrorsAsync(
-        ActiveSession active, Guid id, string language, CancellationToken cancellationToken)
+        ActiveSession active, Guid id, string? language, CancellationToken cancellationToken)
     {
-        var texts = ImportTexts.All.GetValueOrDefault(language) ?? throw FieldChecks.NotSupported("language");
+        ArgumentNullException.ThrowIfNull(active);
+        var texts = ImportTexts.All[active.LanguageFor(language)];
         return access.ExecuteAsync(active, Permission.ImportData, async token =>
         {
             var batch = await FindAsync(id, token);

@@ -50,7 +50,7 @@ test('a guest sees where the link leads and gets a link by email', async () => {
   await app.user.click(screen.getByRole('button', { name: 'Send me the link' }));
   expect(await screen.findByText('If this address can be used, an email with a link is on its way to it.')).toBeInTheDocument();
   expect(server.sent(PREVIEW)).toEqual([{ code: LINK_CODE }]);
-  expect(server.sent(MAIL)).toEqual([{ code: LINK_CODE, email: 'gul@mail.test' }]);
+  expect(server.sent(MAIL)).toEqual([{ code: LINK_CODE, email: 'gul@mail.test', language: 'en' }]);
 });
 
 test('a guest with an account signs in first, and the code stays behind the #', async () => {

@@ -176,9 +176,10 @@ internal static class WorkOrderEndpoints
             cancellationToken));
 
     private static async Task<FileContentHttpResult> DownloadPdfAsync(
-        Guid id, HttpContext http, WorkOrderPdfService service, CancellationToken cancellationToken)
+        Guid id, HttpContext http, WorkOrderPdfService service, CancellationToken cancellationToken,
+        string? language = null)
     {
-        var file = await service.CreateAsync(http.GetSession(), id, cancellationToken);
+        var file = await service.CreateAsync(http.GetSession(), id, language, cancellationToken);
         return TypedResults.File(file.Content, WorkOrderPdf.ContentType, file.Name);
     }
 

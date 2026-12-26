@@ -2,6 +2,7 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from './client';
 
 export const accountKey = ['account'] as const;
+export const profileKey = ['profile'] as const;
 
 const SESSION_ENDED = new Set(['auth.required', 'auth.access_revoked']);
 const FIRST_SERVER_ERROR = 500;

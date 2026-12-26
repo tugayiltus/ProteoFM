@@ -46,7 +46,7 @@ public sealed class NotificationMail(
             : options.Value.CreateWorkOrderLink(work.Id);
         await sender.SendAsync(
             message.Id, address,
-            NotificationMailTexts.In(person.Locale ?? tenant.DefaultLocale)
+            NotificationMailTexts.In(Languages.Choose(person.Locale, tenant.DefaultLocale))
                 .Write(row.Kind, work.Number, work.Title, link, tenant.Name),
             cancellationToken);
     }

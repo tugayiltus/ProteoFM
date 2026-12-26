@@ -17,11 +17,11 @@ import { JoinFrame } from './JoinFrame';
 import { signInPath } from './joinLink';
 
 function GuestStep({ code }: { code: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const form = useForm({
     initial: { email: '' },
     required: ['email'],
-    submit: ({ email }) => unwrap(api.POST('/api/v1/join/account', { body: { code, email: email.trim() } })),
+    submit: ({ email }) => unwrap(api.POST('/api/v1/join/account', { body: { code, email: email.trim(), language: i18n.language } })),
   });
   return (
     <form {...form.formProps}>

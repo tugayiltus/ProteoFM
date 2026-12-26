@@ -19,7 +19,7 @@ public sealed class JoinProofMail(
     public async Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);
-        var id = JsonSerializer.Deserialize<JoinProofEvent>(message.Payload, JsonSerializerOptions.Web)!.ProofId;
+        var (id, language) = JsonSerializer.Deserialize<JoinProofEvent>(message.Payload, JsonSerializerOptions.Web)!;
         var proof = await context.JoinProofs.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);
         if (proof is null)
         {
@@ -33,7 +33,7 @@ public sealed class JoinProofMail(
         var tenant = await context.Tenants.SingleAsync(cancellationToken);
         await sender.SendAsync(
             message.Id, proof.Email,
-            AccountMailTexts.In(tenant.DefaultLocale).JoinProof
+            AccountMailTexts.In(Languages.Choose(language, tenant.DefaultLocale)).JoinProof
                 .Fill(tenant.Name, options.Value.CreateLink("/join/request", $"code={code}")),
             cancellationToken);
     }
@@ -57,10 +57,11 @@ public sealed class JoinApprovedMail(
             return;
         }
 
+        var language = await context.ReadLanguageAsync(request.UserId, cancellationToken);
         var tenant = await context.Tenants.SingleAsync(cancellationToken);
         await sender.SendAsync(
             message.Id, request.Email,
-            AccountMailTexts.In(tenant.DefaultLocale).JoinApproved
+            AccountMailTexts.In(language).JoinApproved
                 .Fill(tenant.Name, options.Value.CreateSignInLink(tenant.Slug)),
             cancellationToken);
     }

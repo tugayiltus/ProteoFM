@@ -25,7 +25,7 @@ internal sealed class SessionAuthenticationHandler(
             return AuthenticateResult.NoResult();
         }
 
-        if (await sessions.FindAsync(key, Context.RequestAborted) is not { } active)
+        if (await sessions.FindAsync(key, BrowserLanguage.Read(Request), Context.RequestAborted) is not { } active)
         {
             return AuthenticateResult.Fail("The session is unknown, expired or revoked.");
         }

@@ -13,15 +13,21 @@ public sealed class WorkOrderPdfService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, LocationReader locations,
     PersonDirectory people, TimeProvider clock)
 {
-    public async Task<PdfFile> CreateAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
+    /// <param name="active">The signed-in person, who also reads the file.</param>
+    /// <param name="id">The work order.</param>
+    /// <param name="language">The language that the person has open, or null for that of the session.</param>
+    /// <param name="cancellationToken">Stops the request.</param>
+    public async Task<PdfFile> CreateAsync(
+        ActiveSession active, Guid id, string? language, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
-        var (sheet, locale) = await access.ExecuteForMemberAsync(
+        var locale = active.LanguageFor(language);
+        var sheet = await access.ExecuteForMemberAsync(
             active,
             async (grants, token) =>
             {
                 var work = await reader.FindAsync(grants, active.UserId, id, token);
-                return (await ReadAsync(work, token), await ReadLocaleAsync(active.UserId, token));
+                return await ReadAsync(work, token);
             },
             cancellationToken);
         return Draw(sheet, locale);
@@ -29,12 +35,6 @@ public sealed class WorkOrderPdfService(
 
     internal PdfFile Draw(WorkOrderSheet sheet, string locale) =>
         new($"{sheet.Number}.pdf", WorkOrderPdf.Draw(sheet, locale, clock.GetUtcNow()));
-
-    /// <summary>The language of a member, or of the organization when the member has chosen none.</summary>
-    internal async Task<string> ReadLocaleAsync(Guid userId, CancellationToken cancellationToken) =>
-        await context.MemberProfiles.Where(profile => profile.UserId == userId).Select(profile => profile.Locale)
-            .SingleOrDefaultAsync(cancellationToken)
-        ?? await context.Tenants.Select(tenant => tenant.DefaultLocale).SingleAsync(cancellationToken);
 
     /// <summary>Reads single columns, because the worker may not read more of these records.</summary>
     internal async Task<WorkOrderSheet> ReadAsync(WorkOrder work, CancellationToken cancellationToken)

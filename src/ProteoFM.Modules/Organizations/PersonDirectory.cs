@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Organizations;
 
@@ -12,14 +13,19 @@ public sealed record PersonItem(Guid Id, string Name, bool IsActive);
 /// <summary>Finds the members that departments and teams refer to.</summary>
 public sealed class PersonDirectory(ProteoDbContext context)
 {
-    /// <summary>Reads people by their membership, sorted by name.</summary>
+    /// <summary>Reads people by their membership, for a caller that looks them up by their id.</summary>
     internal Task<List<PersonItem>> ReadAsync(
         IReadOnlyCollection<Guid> membershipIds, CancellationToken cancellationToken) =>
+        ReadSortedAsync(membershipIds, Languages.Default, cancellationToken);
+
+    /// <summary>Reads people by their membership, sorted by name the way the language does it.</summary>
+    internal Task<List<PersonItem>> ReadSortedAsync(
+        IReadOnlyCollection<Guid> membershipIds, string language, CancellationToken cancellationToken) =>
         context.Memberships.AsNoTracking().Where(member => membershipIds.Contains(member.Id))
             .Join(
                 context.MemberProfiles, member => member.UserId, profile => profile.UserId,
                 (member, profile) => new { member.Id, profile.DisplayName, member.IsActive })
-            .OrderBy(person => person.DisplayName).ThenBy(person => person.Id)
+            .OrderByText(person => person.DisplayName, language).ThenBy(person => person.Id)
             .Select(person => new PersonItem(person.Id, person.DisplayName, person.IsActive))
             .ToListAsync(cancellationToken);
 

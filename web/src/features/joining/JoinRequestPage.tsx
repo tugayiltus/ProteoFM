@@ -6,6 +6,7 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
+import { choiceOfDevice } from '../../i18n';
 import { Done } from '../../shell/Done';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { MIN_PASSWORD_LENGTH } from '../../shell/passwordPolicy';
@@ -21,7 +22,9 @@ function NewPersonForm({ code, onAsked }: StepProps) {
     initial: { displayName: '', password: '' },
     required: ['displayName', 'password'],
     submit: async ({ displayName, password }) => {
-      await unwrap(api.POST('/api/v1/join/request', { body: { code, displayName: displayName.trim(), password } }));
+      await unwrap(api.POST('/api/v1/join/request', {
+        body: { code, displayName: displayName.trim(), password, language: choiceOfDevice() ?? undefined },
+      }));
       onAsked();
     },
   });

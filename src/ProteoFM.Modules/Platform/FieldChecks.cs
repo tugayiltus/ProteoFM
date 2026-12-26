@@ -25,6 +25,15 @@ internal static class FieldChecks
         }
     }
 
+    /// <summary>Notes an error when a language that may be left out is not one of the app.</summary>
+    public static void CheckOptionalLanguage(this Dictionary<string, string[]> errors, string field, string? language)
+    {
+        if (language is not null && !Languages.IsSupported(language))
+        {
+            errors[field] = ["not_supported"];
+        }
+    }
+
     /// <summary>Refuses one field because its value cannot be used.</summary>
     public static RejectedException NotSupported(string field)
     {
