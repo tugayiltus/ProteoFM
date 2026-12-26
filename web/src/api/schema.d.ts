@@ -2772,6 +2772,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/procedure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderProcedure"];
+        put: operations["BindWorkOrderProcedure"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/template-difference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CompareWorkOrderTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApplyWorkOrderTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/claim": {
         parameters: {
             query?: never;
@@ -3636,6 +3684,13 @@ export interface components {
         };
         /** @enum {unknown} */
         AuthProviderKind: "Ldap" | "Oidc";
+        BoundProcedure: {
+            /** Format: uuid */
+            procedureId: string;
+            /** Format: int32 */
+            number: number;
+            title: string;
+        };
         BulkAssignment: {
             items: components["schemas"]["BulkItem"][];
             /** Format: uuid */
@@ -3908,6 +3963,20 @@ export interface components {
         };
         /** @enum {unknown} */
         FileScanState: "Waiting" | "Clean" | "Refused" | "Failed" | "Uncheckable";
+        FollowUpChoice: {
+            /** Format: uuid */
+            fieldId: string;
+            /** Format: uuid */
+            templateId: string;
+        };
+        FollowUpItem: {
+            /** Format: uuid */
+            fieldId: string;
+            /** Format: uuid */
+            templateId: string;
+            templateName: string;
+            isActive: boolean;
+        };
         Grant: {
             role: components["schemas"]["Role"];
             /** Format: uuid */
@@ -4397,6 +4466,9 @@ export interface components {
             /** Format: date-time */
             remindAt: null | string;
             assignment: null | components["schemas"]["Assignment"];
+            /** Format: uuid */
+            templateId?: null | string;
+            procedure?: null | components["schemas"]["ProcedureChoice"];
         };
         NewWorkOrderTemplate: {
             name: string;
@@ -4407,6 +4479,11 @@ export interface components {
             priority: components["schemas"]["WorkPriority"];
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: uuid */
+            departmentId?: null | string;
+            /** Format: uuid */
+            procedureId?: null | string;
+            followUps?: null | components["schemas"]["FollowUpChoice"][];
         };
         NewWorkType: {
             name: string;
@@ -4878,6 +4955,11 @@ export interface components {
             /** Format: uuid */
             fieldId: string;
         };
+        ProcedureBindingChange: {
+            /** Format: int32 */
+            version: number;
+            procedure?: null | components["schemas"]["ProcedureChoice"];
+        };
         ProcedureCategory: {
             /** Format: uuid */
             id: string;
@@ -4896,6 +4978,12 @@ export interface components {
             assetCategoryId: null | string;
             /** Format: uuid */
             workTypeId: null | string;
+        };
+        ProcedureChoice: {
+            /** Format: uuid */
+            procedureId: string;
+            /** Format: int32 */
+            number?: null | number;
         };
         ProcedureCondition: components["schemas"]["ProcedureConditionAllCondition"] | components["schemas"]["ProcedureConditionAnyCondition"] | components["schemas"]["ProcedureConditionAnsweredCondition"] | components["schemas"]["ProcedureConditionBooleanCondition"] | components["schemas"]["ProcedureConditionOptionCondition"] | components["schemas"]["ProcedureConditionNumberCondition"] | components["schemas"]["ProcedureConditionOutsideExpectedCondition"];
         ProcedureConditionAllCondition: {
@@ -5533,6 +5621,44 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        TemplateApplication: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            templateId: string;
+            /** Format: int32 */
+            templateVersion: number;
+            /** @default false */
+            isConfirmed: boolean;
+        };
+        TemplateDifference: {
+            /** Format: uuid */
+            templateId: string;
+            /** Format: int32 */
+            templateVersion: number;
+            overwrites: string[];
+            current: components["schemas"]["TemplateValues"];
+            proposed: components["schemas"]["TemplateValues"];
+            /** Format: int32 */
+            version: number;
+        };
+        TemplateProcedure: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            /** Format: int32 */
+            publishedNumber: number;
+            isActive: boolean;
+        };
+        TemplateValues: {
+            description: string;
+            /** Format: int32 */
+            estimateMinutes: null | number;
+            team: null | components["schemas"]["NamedReference"];
+            department: null | components["schemas"]["NamedReference"];
+            procedure: null | components["schemas"]["BoundProcedure"];
+        };
         TestProviderRequest: {
             sampleLogin: null | string;
         };
@@ -5657,6 +5783,9 @@ export interface components {
             files: components["schemas"]["PortalFile"][];
             sla: null | components["schemas"]["SlaSummary"];
             escalations: components["schemas"]["EscalationItem"][];
+            template: null | components["schemas"]["NamedReference"];
+            procedure: null | components["schemas"]["BoundProcedure"];
+            canBindProcedure: boolean;
             canEdit: boolean;
             canCancel: boolean;
             canAssign: boolean;
@@ -5834,6 +5963,11 @@ export interface components {
             priority: components["schemas"]["WorkPriority"];
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: uuid */
+            departmentId?: null | string;
+            /** Format: uuid */
+            procedureId?: null | string;
+            followUps?: null | components["schemas"]["FollowUpChoice"][];
         };
         WorkOrderTemplateItem: {
             /** Format: uuid */
@@ -5845,6 +5979,9 @@ export interface components {
             priority: components["schemas"]["WorkPriority"];
             /** Format: int32 */
             estimateMinutes: null | number;
+            department: null | components["schemas"]["NamedReference"];
+            procedure: null | components["schemas"]["TemplateProcedure"];
+            followUps: components["schemas"]["FollowUpItem"][];
             isActive: boolean;
             /** Format: int32 */
             version: number;
@@ -11104,6 +11241,108 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AssignmentChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    GetWorkOrderProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedProcedureDetail"];
+                };
+            };
+        };
+    };
+    BindWorkOrderProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedureBindingChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    CompareWorkOrderTemplate: {
+        parameters: {
+            query: {
+                templateId: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDifference"];
+                };
+            };
+        };
+    };
+    ApplyWorkOrderTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateApplication"];
             };
         };
         responses: {
