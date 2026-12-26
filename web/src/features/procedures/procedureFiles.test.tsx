@@ -171,23 +171,24 @@ test('a person and an asset can be chosen for a step, and the person replaces th
   const { user, sentFields } = await openEditor({ definition: withPressure({ responsibleRole: 'Planner' }) });
   await openField(user, /^Pressure/);
   await choose(user, /^Responsible/, 'A certain person');
-  await user.type(screen.getByRole('combobox', { name: /^Responsible person/ }), 'Bora');
-  await user.click(await screen.findByRole('option', { name: /Bora Kaya/, hidden: true }));
-  await user.type(screen.getByRole('combobox', { name: /^Asset/ }), 'Boo');
-  await user.click(await screen.findByRole('option', { name: /Booster pump/, hidden: true }));
+  await user.click(await screen.findByRole('button', { name: 'Choose Bora Kaya' }));
+  await user.click(screen.getByRole('combobox', { name: /^Asset/ }));
+  await user.click(await screen.findByRole('option', { name: 'Booster pump (P-1)', hidden: true }));
+  expect(await screen.findByRole('button', { name: /Booster pump/ })).toBeInTheDocument();
   await save(user);
   expect(await screen.findByText('The draft is saved.')).toBeInTheDocument();
   expect(sentFields().find(({ id }) => id === PRESSURE)).toMatchObject({ responsibleRole: null, responsibleId: BORA.id, assetId: BOOSTER.id });
 });
 
 test('a fault of a file goes away by itself when its check has ended', async () => {
-  const waiting = { ...PHOTO, scanState: 'Waiting' as const };
+  let isClean = false;
   const { library } = await openEditor({
     definition: withPicture(PHOTO.id),
-    files: [waiting],
-    check: () => (library.state.files[0]?.scanState === 'Clean' ? [] : [{ kind: 'FileNotClean', fieldId: PICTURE }]),
+    files: [{ ...PHOTO, scanState: 'Waiting' }],
+    check: () => (isClean ? [] : [{ kind: 'FileNotClean', fieldId: PICTURE }]),
   });
   expect(within(screen.getByRole('list', { name: 'Faults' })).getByText('The seal from below')).toBeInTheDocument();
+  isClean = true;
   library.state.files = [PHOTO];
   // The page asks for the state of the files every five seconds.
   await waitFor(() => expect(screen.queryByRole('list', { name: 'Faults' })).not.toBeInTheDocument(), { timeout: 10_000 });

@@ -112,7 +112,7 @@ test('a video that the browser cannot play says so', async () => {
   const { user } = await openPreview();
   await user.click(await screen.findByRole('button', { name: LOAD }));
   fireEvent.error(await screen.findByLabelText('bleeding.mp4'));
-  expect(screen.getByRole('alert')).toHaveTextContent('This browser cannot play the video.');
+  expect(await screen.findByText('This browser cannot play the video.')).toHaveAttribute('role', 'alert');
 });
 
 test('loading a video shows its progress and can be stopped', async () => {
@@ -132,9 +132,9 @@ test('loading a video shows its progress and can be stopped', async () => {
 });
 
 test('a video that does not arrive explains it and can be asked for again', async () => {
-  const { user, server } = await openPreview('', { [VIDEO]: () => problem(403, 'auth.forbidden') });
+  const { user, server } = await openPreview('', { [VIDEO]: () => problem(404, 'not_found') });
   await user.click(await screen.findByRole('button', { name: LOAD }));
-  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  expect(await screen.findByText('This item does not exist any more.')).toBeInTheDocument();
   server.on({ [VIDEO]: () => new Response('moving images') });
   await user.click(screen.getByRole('button', { name: LOAD }));
   await waitFor(() => expect(screen.getByLabelText('bleeding.mp4')).toBeInTheDocument());
