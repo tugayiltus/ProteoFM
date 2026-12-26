@@ -40,6 +40,7 @@ erDiagram
   identity_users ||--o{ identity_user_claims : ""
   identity_users ||--o{ identity_user_logins : ""
   identity_users ||--o{ identity_user_tokens : ""
+  identity_memberships ||--o{ org_absences : ""
   org_asset_categories ||--o{ org_asset_attribute_definitions : ""
   org_assets ||--o{ org_asset_attribute_values : ""
   org_asset_attribute_definitions ||--o{ org_asset_attribute_values : ""
@@ -53,6 +54,11 @@ erDiagram
   org_locations ||--o{ org_assets : ""
   identity_memberships ||--o{ org_assets : ""
   identity_sample_sets ||--o{ org_assets : ""
+  org_work_orders ||--o{ org_assignment_checks : ""
+  org_facilities ||--o{ org_assignment_policies : ""
+  identity_memberships ||--o{ org_bookings : ""
+  org_shifts ||--o{ org_bookings : ""
+  org_work_orders ||--o{ org_bookings : ""
   platform_tenants ||--o{ org_closure_codes : ""
   org_compliance_documents ||--o{ org_compliance_documents : ""
   org_inspections ||--o{ org_compliance_documents : ""
@@ -70,6 +76,17 @@ erDiagram
   org_work_orders ||--o{ org_escalations : ""
   identity_sample_sets ||--o{ org_facilities : ""
   platform_tenants ||--o{ org_facilities : ""
+  org_field_rule_versions ||--o{ org_field_proofs : ""
+  org_files ||--o{ org_field_proofs : ""
+  platform_tenants ||--o{ org_field_proofs : ""
+  org_work_orders ||--o{ org_field_proofs : ""
+  org_field_rule_versions ||--o{ org_field_rule_releases : ""
+  platform_tenants ||--o{ org_field_rule_releases : ""
+  org_work_orders ||--o{ org_field_rule_releases : ""
+  platform_tenants ||--o{ org_field_rule_sets : ""
+  org_work_types ||--o{ org_field_rule_sets : ""
+  platform_tenants ||--o{ org_field_rule_versions : ""
+  org_work_types ||--o{ org_field_rule_versions : ""
   platform_tenants ||--o{ org_file_deletions : ""
   org_assets ||--o{ org_files : ""
   org_facilities ||--o{ org_files : ""
@@ -155,6 +172,12 @@ erDiagram
   org_findings ||--o{ org_notifications : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
+  org_assets ||--o{ org_place_centers : ""
+  org_facilities ||--o{ org_place_centers : ""
+  platform_tenants ||--o{ org_place_centers : ""
+  org_field_rule_versions ||--o{ org_place_checks : ""
+  platform_tenants ||--o{ org_place_checks : ""
+  org_work_orders ||--o{ org_place_checks : ""
   org_files ||--o{ org_procedure_files : ""
   org_procedures ||--o{ org_procedure_files : ""
   platform_tenants ||--o{ org_procedure_files : ""
@@ -181,6 +204,14 @@ erDiagram
   org_work_orders ||--o{ org_request_routes : ""
   platform_tenants ||--o{ org_request_routing_rule_versions : ""
   platform_tenants ||--o{ org_request_routings : ""
+  org_bookings ||--o{ org_shift_handovers : ""
+  identity_memberships ||--o{ org_shift_handovers : ""
+  org_work_orders ||--o{ org_shift_handovers : ""
+  identity_memberships ||--o{ org_shift_members : ""
+  org_shifts ||--o{ org_shift_members : ""
+  org_facilities ||--o{ org_shifts : ""
+  platform_tenants ||--o{ org_shifts : ""
+  platform_tenants ||--o{ org_skills : ""
   org_sla_policies ||--o{ org_sla_periods : ""
   platform_tenants ||--o{ org_sla_periods : ""
   org_work_calendars ||--o{ org_sla_periods : ""
@@ -192,6 +223,8 @@ erDiagram
   org_teams ||--o{ org_team_members : ""
   org_facilities ||--o{ org_teams : ""
   identity_memberships ||--o{ org_teams : ""
+  org_field_proofs ||--o{ org_threshold_follow_ups : ""
+  platform_tenants ||--o{ org_threshold_follow_ups : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
   platform_tenants ||--o{ org_work_calendars : ""
@@ -211,6 +244,7 @@ erDiagram
   org_closure_codes ||--o{ org_work_orders : ""
   org_departments ||--o{ org_work_orders : ""
   org_facilities ||--o{ org_work_orders : ""
+  org_field_rule_versions ||--o{ org_work_orders : ""
   org_locations ||--o{ org_work_orders : ""
   identity_memberships ||--o{ org_work_orders : ""
   org_procedure_versions ||--o{ org_work_orders : ""
@@ -221,6 +255,7 @@ erDiagram
   org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
   platform_tenants ||--o{ org_work_types : ""
+  identity_memberships ||--o{ org_workforce_profiles : ""
   platform_tenants ||--o{ platform_audit_events : ""
   platform_tenants ||--o{ platform_idempotency_records : ""
   platform_tenants ||--o{ platform_outbox : ""
@@ -696,6 +731,23 @@ API: read, add, change. Worker: read.
 | `cleared_at` | timestamp with time zone | yes | When name and address were cleared, after every organization had cleared its part. |
 | `closed_at` | timestamp with time zone | yes | When the person closed the account. It then has no user name and no password. |
 
+## org.absences
+
+A time in which a person is not there. It says nothing about the reason.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `starts_at` | timestamp with time zone | no |  |
+| `ends_at` | timestamp with time zone | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
 ## org.asset_attribute_definitions
 
 The attributes that the assets of a category have.
@@ -824,6 +876,65 @@ API: read, add, change, delete. Worker: read.
 `tenant_id, responsible_id` refers to `identity.memberships`.
 
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
+
+## org.assignment_checks
+
+Why the assistant left a piece of open work without a person.
+
+API: read, add, change, delete. Worker: read, add, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `work_order_id` (key) | uuid | no |  |
+| `code` | character varying(50) | no | An error code. `schedule.left_by_hand` means that a planner took the work from a person. |
+| `checked_at` | timestamp with time zone | no |  |
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.assignment_policies
+
+How the open work of a site finds a person. A site without a row leaves it to the planners.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `facility_id` (key) | uuid | no |  |
+| `mode` | character varying(50) | no |  |
+| `next_run_at` | timestamp with time zone | no | When the worker looks at the site again. It counts only in the automatic mode. |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+## org.bookings
+
+The time of a person for a piece of work. The database refuses two that overlap and that nobody took back.
+
+API: read, add, change. Worker: read, add.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `membership_id` | uuid | no |  |
+| `starts_at` | timestamp with time zone | no |  |
+| `ends_at` | timestamp with time zone | no |  |
+| `shift_id` | uuid | no |  |
+| `shift_on` | date | no | The day on which the shift starts. A shift that passes midnight keeps this day. |
+| `is_automatic` | boolean | no | Set when the assistant made the booking without a person. |
+| `released_at` | timestamp with time zone | yes | When the time was given back. The row stays for the history, and the time counts no more. |
+| `created_by` | uuid | yes |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, shift_id` refers to `org.shifts`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
 
 ## org.closure_codes
 
@@ -977,6 +1088,96 @@ API: read, add, change, delete. Worker: read.
 `tenant_id, sample_set_id` refers to `identity.sample_sets`.
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.field_proofs
+
+What a person recorded for a condition: a file, a declaration, a signature or a measurement. It is only added.
+
+API: read, add. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `field_rule_version_id` | uuid | no |  |
+| `condition_id` | uuid | no | A condition in the definition of the version. |
+| `kind` | character varying(50) | no |  |
+| `recorded_by` | uuid | no |  |
+| `recorded_at` | timestamp with time zone | no |  |
+| `file_id` | uuid | yes | Empty when there is no file, or when the scan refused it and its quarantine is over. |
+| `value` | numeric(18,6) | yes |  |
+| `unit` | character varying(50) | yes |  |
+| `source` | character varying(50) | yes | Where a picture comes from. Always `NotProven`: a browser cannot prove that the camera took it. |
+
+`tenant_id, field_rule_version_id` refers to `org.field_rule_versions`.
+
+`tenant_id, file_id` refers to `org.files`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.field_rule_releases
+
+Exceptions: one condition of one work order that a planner released, with the reason. It never counts for that planner.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `field_rule_version_id` | uuid | no |  |
+| `condition_id` | uuid | no | A condition in the definition of the version. |
+| `reason` | character varying(1000) | no |  |
+| `granted_by` | uuid | no |  |
+| `granted_at` | timestamp with time zone | no |  |
+
+`tenant_id, field_rule_version_id` refers to `org.field_rule_versions`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.field_rule_sets
+
+The draft of the rules for a type of work: what must be true before work is created, started, passes a step or is handed in.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `work_type_id` (key) | uuid | no |  |
+| `draft` | jsonb | no | The conditions as they are edited now. Work never reads them. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.field_rule_versions
+
+The published rules of a type of work. A version never changes. Work keeps the version it was created with.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_type_id` | uuid | no |  |
+| `number` | integer | no |  |
+| `definition` | jsonb | no | The conditions with their identifiers. The proofs name them. |
+| `published_at` | timestamp with time zone | no |  |
+| `published_by` | uuid | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
 
 ## org.file_deletions
 
@@ -1682,6 +1883,61 @@ API: read, change. Worker: read, add.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.place_centers
+
+The center of a facility or an asset. The place of a person is compared with it.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | yes |  |
+| `asset_id` | uuid | yes |  |
+| `latitude` | double precision | no |  |
+| `longitude` | double precision | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.place_checks
+
+The result of comparing a place with a center. The position itself is not stored.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `field_rule_version_id` | uuid | no |  |
+| `condition_id` | uuid | no | A condition in the definition of the version. |
+| `target_id` | uuid | no | The asset or the facility whose center was compared. The check counts only while the work still has it. No foreign key. |
+| `checked_by` | uuid | no |  |
+| `checked_at` | timestamp with time zone | no |  |
+| `measured_at` | timestamp with time zone | yes | Personal data. Empty after `keep_until`, and when the data of the person is cleared. The same holds for the accuracy and the distance. |
+| `accuracy_meters` | double precision | yes |  |
+| `distance_meters` | double precision | yes |  |
+| `radius_meters` | integer | no |  |
+| `outcome` | character varying(50) | no |  |
+| `keep_until` | timestamp with time zone | no | When the worker empties the measurement. The outcome stays. |
+| `reviewed_by` | uuid | yes |  |
+| `reviewed_at` | timestamp with time zone | yes |  |
+| `is_accepted` | boolean | yes |  |
+| `review_reason` | character varying(1000) | yes |  |
+
+`tenant_id, field_rule_version_id` refers to `org.field_rule_versions`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.procedure_files
 
 Which files a procedure has for its draft and its versions. A copy of a procedure has rows of its own for the same files.
@@ -1952,6 +2208,93 @@ API: read, add, change. Worker: nothing.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.shift_handovers
+
+Work that went from one shift to another, with the person before and after.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `from_booking_id` | uuid | no |  |
+| `to_booking_id` | uuid | no |  |
+| `from_membership_id` | uuid | no |  |
+| `to_membership_id` | uuid | no |  |
+| `reason` | character varying(1000) | no |  |
+| `note` | character varying(2000) | yes | What the next person has to know. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, from_booking_id` refers to `org.bookings`.
+
+`tenant_id, to_booking_id` refers to `org.bookings`.
+
+`tenant_id, from_membership_id` refers to `identity.memberships`.
+
+`tenant_id, to_membership_id` refers to `identity.memberships`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.shift_members
+
+Who works in a shift.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `shift_id` (key) | uuid | no |  |
+| `membership_id` (key) | uuid | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, shift_id` refers to `org.shifts`.
+
+## org.shifts
+
+The working time of a group of people in one site. Its times are times of day in the zone of the site.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `facility_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `start_minute` | integer | no | The minute of the day of the start. |
+| `end_minute` | integer | no | The minute of the day of the end. At or before the start, the shift ends on the next day. |
+| `weekdays` | integer[] | no | The days on which the shift starts, 1 for Monday to 7 for Sunday. |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.skills
+
+What a person must be able to do for some types of work.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `name` | character varying(200) | no |  |
+| `work_type_ids` | uuid[] | no | The types of work that need the skill. |
+| `is_active` | boolean | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.sla_periods
 
 The clock of one piece of work, from its beginning or its reopening to its end. An ended period never changes.
@@ -2048,6 +2391,25 @@ API: read, add, change. Worker: read.
 `tenant_id, facility_id` refers to `org.facilities`.
 
 `tenant_id, leader_membership_id` refers to `identity.memberships`.
+
+## org.threshold_follow_ups
+
+A final measurement outside its limits. There is one for each condition of a work order.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `work_order_id` | uuid | no |  |
+| `condition_id` | uuid | no |  |
+| `proof_id` | uuid | no | The first measurement outside the limits. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, work_order_id, condition_id, proof_id` refers to `org.field_proofs`.
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.time_entries
 
@@ -2282,6 +2644,7 @@ API: read, add, change, delete. Worker: read, add, change.
 | `sample_set_id` | uuid | yes | Set when the record was made as a sample, and never changed. The API can delete such rows only. |
 | `procedure_version_id` | uuid | yes | The version whose questions the work asks. It does not change when a newer one is published. |
 | `template_id` | uuid | yes | The template that filled the work last. |
+| `field_rule_version_id` | uuid | yes |  |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -2290,6 +2653,8 @@ API: read, add, change, delete. Worker: read, add, change.
 `tenant_id, department_id` refers to `org.departments`.
 
 `tenant_id, facility_id` refers to `org.facilities`.
+
+`tenant_id, field_rule_version_id` refers to `org.field_rule_versions`.
 
 `tenant_id, facility_id, location_id` refers to `org.locations`.
 
@@ -2326,6 +2691,22 @@ API: read, add, change. Worker: read.
 | `version` | integer | no |  |
 
 `tenant_id` refers to `platform.tenants`.
+
+## org.workforce_profiles
+
+What a member can do. A member without a row has no skill and does every type of work.
+
+API: read, add, change, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `membership_id` (key) | uuid | no |  |
+| `skill_ids` | uuid[] | no |  |
+| `work_type_ids` | uuid[] | no | The only types of work that the person does. Empty means all of them. |
+| `version` | integer | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
 
 ## platform.audit_events
 

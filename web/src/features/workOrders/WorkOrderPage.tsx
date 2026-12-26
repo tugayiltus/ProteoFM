@@ -21,6 +21,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
 import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
 import { WorkFindings } from '../findings/WorkFindings';
+import { FieldConditions } from '../fieldRules/FieldConditions';
 import { WorkInspection } from '../inspections/WorkInspection';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { ApprovalSteps } from '../requests/ApprovalSteps';
@@ -110,6 +111,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { status, facilityId, timeZone, asset, category, dueAt, estimateMinutes, assignee, team, department, files } = workOrder;
   return (
     <VStack gap={6}>
+      <FieldConditions workOrder={workOrder} />
       <SettingsGroup title={t('requests.status')}>
         <HStack gap={1} wrap="wrap">
           <Badge variant={STATUS_COLORS[status]} label={t(`workStatus.${status}`)} />

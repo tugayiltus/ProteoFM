@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap } from '../../api/client';
+import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE, type StateFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
@@ -17,6 +17,15 @@ export function useDepartments({ search, state, page }: { search: string; state:
     queryKey: [...root(orgId), query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/departments', { params: { path: { orgId }, query }, signal })),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Every department, also the inactive ones, for a choice of several. */
+export function useAllDepartments() {
+  const orgId = useSignedIn().organization.id;
+  return useQuery({
+    queryKey: [...root(orgId), 'all'],
+    queryFn: ({ signal }) => readAll((query) => unwrap(api.GET('/api/v1/orgs/{orgId}/departments', { params: { path: { orgId }, query }, signal }))),
   });
 }
 
