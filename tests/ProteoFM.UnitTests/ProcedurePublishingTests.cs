@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Procedures;
 using static ProteoFM.UnitTests.ProcedureSamples;
 
@@ -43,6 +45,27 @@ public sealed class ProcedurePublishingTests
 
         Assert.Single(Publish(sound));
         Assert.True(ProcedurePublishing.TryPublish(Id(500), 1, Define(sound), ["audio/mpeg"], out _, out _));
+    }
+
+    /// <summary>What can be published can also be uploaded, because both read the same list.</summary>
+    [Fact]
+    public void EveryKindThatTheStorageTakesCanBePublished()
+    {
+        ImmutableArray<ProcedureField> fields =
+        [
+            .. FileKinds.Storable.Select((type, index) => Photo(index + 1) with { ContentTypes = [type] })
+                .Where(field => field.ContentTypes[0].StartsWith("image/", StringComparison.Ordinal)),
+            new SoundField
+            {
+                Id = Id(100),
+                Phase = ProcedurePhase.Work,
+                Label = "Noise of the fan",
+                ContentTypes = [.. FileKinds.Storable.Where(type => type.StartsWith("audio/", StringComparison.Ordinal))],
+                LargestBytes = FileService.LargestSize,
+            },
+        ];
+
+        Assert.True(ProcedurePublishing.TryPublish(Id(500), 1, Define(fields), FileKinds.Storable, out _, out _));
     }
 
     [Fact]

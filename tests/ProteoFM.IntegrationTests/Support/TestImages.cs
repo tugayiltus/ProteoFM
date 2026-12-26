@@ -12,6 +12,9 @@ internal static class TestImages
 
     public static byte[] Pdf => "%PDF-1.7\n%%EOF"u8.ToArray();
 
+    /// <summary>One page of an Ogg file with the first words of an Opus stream.</summary>
+    public static byte[] Sound => [.. "OggS"u8, 0, 2, .. new byte[20], 1, 8, .. "OpusHead"u8];
+
     public static byte[] Create(int width, int height, SKEncodedImageFormat format)
     {
         using var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Gray8, SKAlphaType.Opaque));

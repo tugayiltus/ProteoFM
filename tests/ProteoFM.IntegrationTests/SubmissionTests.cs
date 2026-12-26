@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.IntegrationTests;
@@ -84,6 +85,7 @@ public sealed class SubmissionTests(DatabaseFixture database, StorageFixture sto
         await ActAsync(id, "start");
         await UploadAsync(admin, id);
         await UploadAsync(technician, id, "application/pdf", TestImages.Pdf);
+        Assert.Equal(HttpStatusCode.Created, (await UploadAsync(technician, id, "audio/ogg", TestImages.Sound)).Status);
 
         Assert.Equal("work_order.photo_required", (await SubmitAsync(id)).Refusal.Item2);
 
@@ -239,6 +241,36 @@ public sealed class SubmissionTests(DatabaseFixture database, StorageFixture sto
             "request-categories", new { name = "Water", priority = "Low", leastMinutes = minutes });
 
         Assert.Equal(isAccepted ? HttpStatusCode.Created : HttpStatusCode.BadRequest, created.Status);
+    }
+
+    [Fact]
+    public async Task ASoundIsKeptByWhatItIsAndNotByWhatTheSenderSays()
+    {
+        var id = await StartedAsync(category: null);
+        var wrongType = (HttpStatusCode.BadRequest, "file.type");
+        using var browser = await api.SignInAsync(organization, $"tech@{organization.Slug}.test");
+
+        var sound = await UploadAsync(technician, id, "audio/x-wav", TestImages.Sound);
+        var closed = await technician.GetAsync($"files/{sound.Id}/content");
+        await organization.PassFilesAsync();
+        using var opened = await browser.GetAsync($"/api/v1/orgs/{organization.Id}/files/{sound.Id}/content");
+
+        Assert.Equal("audio/ogg", sound.Body.GetProperty("contentType").GetString());
+        Assert.Equal("evidence.ogg", sound.Body.GetProperty("name").GetString());
+        Assert.False(sound.Body.GetProperty("hasThumbnail").GetBoolean());
+        Assert.Equal((HttpStatusCode.Conflict, "file.scan_waiting"), closed.Refusal);
+        Assert.Equal(TestImages.Sound, await opened.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        Assert.Equal("audio/ogg", opened.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("attachment", opened.Content.Headers.ContentDisposition?.DispositionType);
+        Assert.Equal(["nosniff"], opened.Headers.GetValues("X-Content-Type-Options"));
+        Assert.True(opened.Headers.CacheControl?.NoStore);
+        Assert.Equal(NotFound, (await technician.GetAsync($"files/{sound.Id}/thumbnail")).Refusal);
+        Assert.Equal(wrongType, (await UploadAsync(technician, id, "audio/ogg", "<html>"u8.ToArray())).Refusal);
+        Assert.Equal(wrongType, (await UploadAsync(technician, id, "video/ogg", TestImages.Sound)).Refusal);
+        Assert.Equal(wrongType, (await UploadAsync(technician, id, "application/pdf", TestImages.Sound)).Refusal);
+        Assert.Equal(
+            (HttpStatusCode.RequestEntityTooLarge, "file.too_large"),
+            (await UploadAsync(technician, id, "audio/ogg", new byte[FileService.LargestSize + 1])).Refusal);
     }
 
     private static void AssertRefused(Answer answer) =>

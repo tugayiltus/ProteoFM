@@ -95,6 +95,7 @@ public sealed class FileTests(DatabaseFixture database, MailFixture mail, Storag
         Assert.Equal(wrongType, (await SendAsync(client, asset, "a.png", Png, png[..^30])).Refusal);
         Assert.Equal(wrongType, (await SendAsync(client, asset, "a.png", Png, [])).Refusal);
         Assert.Equal(wrongType, (await SendAsync(client, asset, "a.pdf", Pdf, "<html>"u8.ToArray())).Refusal);
+        Assert.Equal(wrongType, (await SendAsync(client, asset, "a.ogg", "audio/ogg", TestImages.Sound)).Refusal);
         Assert.Equal(wrongType, (await SendAsync(client, asset, "a.svg", "image/svg+xml", "<svg/>"u8.ToArray())).Refusal);
         Assert.Equal(
             (HttpStatusCode.BadRequest, "file.dimensions"),
