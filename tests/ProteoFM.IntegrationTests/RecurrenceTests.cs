@@ -603,11 +603,14 @@ public sealed class RecurrenceTests(DatabaseFixture database) : IAsyncLifetime
     {
         await using var search = new Npgsql.NpgsqlCommand(
             $"SELECT EXISTS (SELECT 1 FROM pg_stat_activity AS waiting WHERE {condition})", blocker);
+        // Inside a transaction the list of connections stays as it was first read, so a later connection would be missing.
+        await using var forget = new Npgsql.NpgsqlCommand("SELECT pg_stat_clear_snapshot()", blocker);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
         limit.CancelAfter(TimeSpan.FromSeconds(20));
         while (!(bool)(await search.ExecuteScalarAsync(limit.Token))!)
         {
             await Task.Delay(TimeSpan.FromMilliseconds(20), limit.Token);
+            await forget.ExecuteNonQueryAsync(limit.Token);
         }
     }
 
