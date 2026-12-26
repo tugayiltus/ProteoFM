@@ -88,6 +88,7 @@ exists, because the version before cannot read them.
 | The rule is off at first and can be limited to critical failures | `CorrectiveWorkTests.WithoutARuleNothingIsMade`, `CorrectiveWorkTests.TheRuleCanTakeCriticalFailuresOnly` |
 | A technician does not verify an own correction | `FindingVerificationTests.WhoeverCorrectedCannotVerify` |
 | Neither does the responsible person or whoever did the work | `FindingVerificationTests.WhoeverIsResponsibleCannotVerify`, `FindingVerificationTests.WhoeverDidTheWorkCannotVerify` |
+| Corrective work that was returned keeps it from being closed | `CorrectiveWorkTests.ReturnedWorkKeepsTheFindingOpen` |
 | A failed verification reopens it and keeps the record of before | `FindingVerificationTests.AFailedVerificationReopensItAndKeepsTheRecord` |
 | A critical finding gives no conforming result until it is verified | `FindingVerificationTests.ACriticalFindingKeepsTheInspectionFromConforming` |
 | The records of before cannot be changed | `FindingIsolationTests.TheRecordsOfBeforeStay` |

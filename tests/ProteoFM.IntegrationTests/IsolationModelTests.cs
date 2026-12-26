@@ -29,6 +29,9 @@ public sealed class IsolationModelTests(DatabaseFixture database)
         await IsolationSeed.FillAsync(own);
         await IsolationSeed.FillAsync(other);
         Guid[] both = [own.Id, other.Id];
+        var expected = await WorkOfAsync(own);
+        var others = await WorkOfAsync(other);
+        Assert.Equal(3, expected.Length);
         var current = new TenantContext();
         await using var context = new ProteoDbContext(
             ProteoDbContextFactory.CreateOptions(database.WorkerConnection), current);
@@ -49,10 +52,23 @@ public sealed class IsolationModelTests(DatabaseFixture database)
             Assert.Equal([own.Id], (await WideAsync(context, both)).Distinct());
             Assert.Empty(await LockAsync(context, foreign, token));
             Assert.Empty(await context.WorkOrders.IgnoreQueryFilters().Where(row => row.Id == foreign).ToListAsync(token));
-            var mine = await context.WorkOrders.Where(row => row.PostponedUntil != null).Select(row => row.Id).SingleAsync(token);
-            return Assert.Single(await LockAsync(context, mine, token));
+            Assert.Empty(await context.WorkOrders.IgnoreQueryFilters().Where(row => others.Contains(row.Id)).ToListAsync(token));
+
+            // Exactly the work of this organization, and the worker can hold each of it.
+            Assert.Equal(expected.Order(), (await context.WorkOrders.Select(row => row.Id).ToListAsync(token)).Order());
+            foreach (var mine in expected)
+            {
+                Assert.Equal(mine, Assert.Single(await LockAsync(context, mine, token)));
+            }
+
+            return true;
         }, Token);
     }
+
+    /// <summary>Every work of the organization, read past the policies.</summary>
+    private static async Task<Guid[]> WorkOfAsync(TestOrganization organization) =>
+        (Guid[])(await organization.ExecuteAsync(
+            "SELECT array_agg(id) FROM org.work_orders WHERE tenant_id = $1", organization.Id))!;
 
     /// <summary>Without the filter of the model, so that only the policies of the database decide.</summary>
     private static Task<List<Guid>> LockAsync(ProteoDbContext context, Guid id, CancellationToken cancellationToken) =>

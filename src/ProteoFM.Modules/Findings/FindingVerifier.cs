@@ -39,6 +39,12 @@ public sealed class FindingVerifier(
                 throw FindingRefusals.NotIndependent();
             }
 
+            if (verdict.Passed)
+            {
+                // The reviewer can have returned the corrective work after the correction was handed over.
+                await FindingService.RequireOrderDoneAsync(context, row, token);
+            }
+
             var outcome = verdict.Passed ? VerificationOutcome.Passed : VerificationOutcome.Failed;
             var decidedAt = await DecideAsync(row, outcome, verdict.Reason, active.UserId, token);
             row.ClosedAt = verdict.Passed ? decidedAt : null;

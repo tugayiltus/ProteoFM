@@ -126,6 +126,24 @@ public sealed class CorrectiveWorkTests(DatabaseFixture database) : FindingTestB
     }
 
     [Fact]
+    public async Task ReturnedWorkKeepsTheFindingOpen()
+    {
+        var (_, id) = await CriticalFindingAsync();
+        await AssignFindingAsync(id, Technician.Member);
+        var work = OrderOf(await CreateOrderAsync(Admin, id))!.Value;
+        await ActAsync(Technician.Client, work, "start");
+        await ActAsync(Technician.Client, work, "submit", version => new { version, solution = "New seal." });
+        await CorrectAsync(Technician.Client, id);
+        await ActAsync(Admin, work, "return", version => new { version, reason = "It still leaks." });
+
+        var early = await TryVerifyAsync(Planner.Client, id);
+        var failed = await VerifyAsync(Planner.Client, id, passed: false);
+
+        Assert.Equal((HttpStatusCode.Conflict, "finding.order_open"), early.Refusal);
+        Assert.Equal("Reopened", StateOf(failed));
+    }
+
+    [Fact]
     public async Task WhoeverHasTheWorkSeesTheFinding()
     {
         var id = await WrittenAsync();

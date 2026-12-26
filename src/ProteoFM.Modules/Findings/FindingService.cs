@@ -142,7 +142,7 @@ public sealed class FindingService(
             }
 
             RequireOwed(row);
-            await RequireOrderDoneAsync(row, token);
+            await RequireOrderDoneAsync(context, row, token);
             var now = clock.GetUtcNow();
             context.Add(new FindingCorrection
             {
@@ -209,7 +209,9 @@ public sealed class FindingService(
             .OrderBy(rules => rules.FacilityId == null).Select(rules => rules.Levels)
             .FirstOrDefaultAsync(cancellationToken) ?? [];
 
-    private async Task RequireOrderDoneAsync(Finding row, CancellationToken cancellationToken)
+    /// <summary>Refuses while somebody still has to do the corrective work.</summary>
+    internal static async Task RequireOrderDoneAsync(
+        ProteoDbContext context, Finding row, CancellationToken cancellationToken)
     {
         if (row.CorrectiveWorkOrderId is { } workId)
         {
