@@ -23,6 +23,7 @@ using ProteoFM.Api.Sla;
 using ProteoFM.Api.WorkOrders;
 using ProteoFM.Modules;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
 
 const string ReadyTag = "ready";
 
@@ -150,4 +151,6 @@ organization.MapFiles();
 organization.MapImports();
 organization.MapSettings();
 
+// A faulty ready form stops the start and not the first request.
+app.Services.GetRequiredService<ProcedureGallery>();
 await app.RunAsync();
