@@ -8,6 +8,7 @@ import { assetAddress } from '../assets/assets';
 import { weekFrom, weeksOfMonth } from './days';
 import { PeriodState } from './labels';
 import { dayOfPeriod, periodAddress, timeAt, type Period } from './maintenance';
+import { useDayNames } from './useDayNames';
 
 /** The narrowest columns, in pixels. On a phone the board scrolls inside its own frame. */
 const ASSET_WIDTH = 140;
@@ -29,14 +30,6 @@ function Entry({ period, hasAsset = false }: { period: Period; hasAsset?: boolea
 }
 
 const keyOf = ({ planId, periodOn }: Period) => `${planId} ${periodOn}`;
-
-function useDayNames() {
-  const { i18n } = useTranslation();
-  const write = (options: Intl.DateTimeFormatOptions) => (day: string) => (
-    new Intl.DateTimeFormat(i18n.language, { ...options, timeZone: 'UTC' }).format(new Date(day))
-  );
-  return { dated: write({ weekday: 'short', day: 'numeric', month: 'short' }), weekday: write({ weekday: 'long' }), short: write({ day: 'numeric', month: 'short' }) };
-}
 
 /** Seven days with a row for each asset. */
 export function WeekBoard({ periods, from }: Props) {
