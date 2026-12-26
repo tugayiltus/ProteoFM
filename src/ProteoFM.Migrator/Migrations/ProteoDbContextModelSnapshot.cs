@@ -929,15 +929,15 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("ak_join_links_tenant_id_id");
 
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_join_links_tenant_id_facility_id_id");
+
                     b.HasIndex("CodeHash")
                         .IsUnique()
                         .HasDatabaseName("ix_join_links_code_hash");
 
                     b.HasIndex("TenantId", "CreatedAt")
                         .HasDatabaseName("ix_join_links_tenant_id_created_at");
-
-                    b.HasIndex("TenantId", "FacilityId")
-                        .HasDatabaseName("ix_join_links_tenant_id_facility_id");
 
                     b.ToTable("join_links", "identity", t =>
                         {
@@ -1069,16 +1069,13 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "CreatedAt")
                         .HasDatabaseName("ix_join_requests_tenant_id_created_at");
 
-                    b.HasIndex("TenantId", "FacilityId")
-                        .HasDatabaseName("ix_join_requests_tenant_id_facility_id");
-
-                    b.HasIndex("TenantId", "JoinLinkId")
-                        .HasDatabaseName("ix_join_requests_tenant_id_join_link_id");
-
                     b.HasIndex("TenantId", "UserId")
                         .IsUnique()
                         .HasDatabaseName("ix_join_requests_tenant_id_user_id")
                         .HasFilter("status = 'Pending'");
+
+                    b.HasIndex("TenantId", "FacilityId", "JoinLinkId")
+                        .HasDatabaseName("ix_join_requests_tenant_id_facility_id_join_link_id");
 
                     b.ToTable("join_requests", "identity", t =>
                         {
@@ -1792,6 +1789,9 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("ak_teams_tenant_id_id");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_teams_tenant_id_facility_id_id");
 
                     b.HasIndex("TenantId", "LeaderMembershipId")
                         .HasDatabaseName("ix_teams_tenant_id_leader_membership_id");
@@ -2918,6 +2918,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("ak_work_orders_tenant_id_id");
 
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_work_orders_tenant_id_facility_id_id");
+
                     b.HasIndex("PostponedUntil")
                         .HasDatabaseName("ix_work_orders_postponed_until")
                         .HasFilter("postponed_until IS NOT NULL");
@@ -2944,9 +2947,6 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "DepartmentId")
                         .HasDatabaseName("ix_work_orders_tenant_id_department_id");
 
-                    b.HasIndex("TenantId", "RecursFromId")
-                        .HasDatabaseName("ix_work_orders_tenant_id_recurs_from_id");
-
                     b.HasIndex("TenantId", "TeamId")
                         .HasDatabaseName("ix_work_orders_tenant_id_team_id");
 
@@ -2956,8 +2956,14 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "FacilityId", "LocationId")
                         .HasDatabaseName("ix_work_orders_tenant_id_facility_id_location_id");
 
+                    b.HasIndex("TenantId", "FacilityId", "RecursFromId")
+                        .HasDatabaseName("ix_work_orders_tenant_id_facility_id_recurs_from_id");
+
                     b.HasIndex("TenantId", "FacilityId", "Status")
                         .HasDatabaseName("ix_work_orders_tenant_id_facility_id_status");
+
+                    b.HasIndex("TenantId", "FacilityId", "TeamId")
+                        .HasDatabaseName("ix_work_orders_tenant_id_facility_id_team_id");
 
                     b.HasIndex("TenantId", "Year", "Sequence")
                         .IsUnique()
@@ -3471,11 +3477,11 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.HasOne("ProteoFM.Modules.Identity.Joining.JoinLink", null)
                         .WithMany()
-                        .HasForeignKey("TenantId", "JoinLinkId")
-                        .HasPrincipalKey("TenantId", "Id")
+                        .HasForeignKey("TenantId", "FacilityId", "JoinLinkId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_join_requests_join_links_tenant_id_join_link_id");
+                        .HasConstraintName("fk_join_requests_join_links_tenant_id_facility_id_join_link_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Identity.Membership", b =>
@@ -3927,20 +3933,6 @@ namespace ProteoFM.Migrator.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_work_orders_facilities_tenant_id_facility_id");
 
-                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "RecursFromId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_work_orders_work_orders_tenant_id_recurs_from_id");
-
-                    b.HasOne("ProteoFM.Modules.Organizations.Team", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "TeamId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_work_orders_teams_tenant_id_team_id");
-
                     b.HasOne("ProteoFM.Modules.WorkOrders.WorkType", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "WorkTypeId")
@@ -3955,6 +3947,20 @@ namespace ProteoFM.Migrator.Migrations
                         .HasPrincipalKey("TenantId", "FacilityId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_work_orders_locations_tenant_id_facility_id_location_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "RecursFromId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_orders_work_orders_tenant_id_facility_id_recurs_from_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "TeamId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_work_orders_teams_tenant_id_facility_id_team_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.WorkOrders.WorkOrderComment", b =>
