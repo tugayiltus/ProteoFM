@@ -148,6 +148,7 @@
     "maintenancePlans": "Bakım planları",
     "maintenanceCalendar": "Bakım takvimi",
     "cleaningRounds": "Temizlik turları",
+    "cleaningReport": "Temizlik raporu",
     "procedures": "Prosedürler",
     "forms": "Formlar",
     "findings": "Bulgular",
@@ -1973,6 +1974,18 @@
     "products": "Ürünler",
     "equipment": "Ekipman",
     "person": "Temizleyen"
+  },
+  "cleaningReport": {
+    "title": "Temizlik raporu",
+    "rounds": "Turlar",
+    "completeRounds": "Tamamlanan turlar",
+    "planned": "Planlanan yerler",
+    "done": "Temizlenen yerler",
+    "madeUp": "Telafi edilen",
+    "cleanedAgain": "Yeniden temizlenen",
+    "none": "Bu dönemde temizlik yok.",
+    "reversed": "Son gün, ilk günden önce.",
+    "help": "Bir tur, başladığı güne sayılır. Sonraki bir turda telafi edilen veya yeniden temizlenen yerler kendi sütunlarında durur ve planlananlara eklenmez."
   },
   "maintenance": {
     "plans": "Bakım planları",

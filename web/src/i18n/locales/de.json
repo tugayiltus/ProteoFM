@@ -148,6 +148,7 @@
     "maintenancePlans": "Wartungspläne",
     "maintenanceCalendar": "Wartungskalender",
     "cleaningRounds": "Reinigungsrundgänge",
+    "cleaningReport": "Reinigungsbericht",
     "procedures": "Verfahren",
     "forms": "Formulare",
     "findings": "Feststellungen",
@@ -1973,6 +1974,18 @@
     "products": "Reinigungsmittel",
     "equipment": "Geräte",
     "person": "Gereinigt von"
+  },
+  "cleaningReport": {
+    "title": "Reinigungsbericht",
+    "rounds": "Rundgänge",
+    "completeRounds": "Vollständige Rundgänge",
+    "planned": "Geplante Orte",
+    "done": "Gereinigte Orte",
+    "madeUp": "Nachgeholt",
+    "cleanedAgain": "Erneut gereinigt",
+    "none": "In diesem Zeitraum gab es keine Reinigung.",
+    "reversed": "Der letzte Tag liegt vor dem ersten Tag.",
+    "help": "Ein Rundgang zählt an dem Tag, an dem er beginnt. Orte, die ein späterer Rundgang nachgeholt oder erneut gereinigt hat, stehen in eigenen Spalten und zählen nicht zu den geplanten."
   },
   "maintenance": {
     "plans": "Wartungspläne",

@@ -72,6 +72,7 @@ export const routes: RouteObject[] = [
           { path: '/maintenance/plans/:id/edit', lazy: page(() => import('./features/maintenance/EditPlanPage')) },
           { path: '/maintenance/plans/:id/periods/:day', lazy: page(() => import('./features/maintenance/PeriodPage')) },
           { path: '/maintenance/calendar', lazy: page(() => import('./features/maintenance/CalendarPage')) },
+          { path: '/reports/cleaning', lazy: page(() => import('./features/cleaning/ReportPage')) },
           { path: '/cleaning/rounds', lazy: page(() => import('./features/cleaning/RoundsPage')) },
           { path: '/cleaning/rounds/:id', lazy: page(() => import('./features/cleaning/RoundPage')) },
           { path: '/cleaning/programs', lazy: page(() => import('./features/cleaning/ProgramsPage')) },

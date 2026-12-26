@@ -31,6 +31,7 @@ import {
   RectangleGroupIcon,
   ShieldCheckIcon,
   SparklesIcon,
+  TableCellsIcon,
   TagIcon,
   UserCircleIcon,
   UserGroupIcon,
@@ -38,6 +39,7 @@ import {
   WrenchScrewdriverIcon,
 } from '@heroicons/react/24/outline';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
+import { REPORT_ADDRESS } from '../features/cleaning/report';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import type en from '../i18n/locales/en.json';
 
@@ -95,6 +97,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
 
   if (isAllowedSomewhere(account, 'ViewReports')) {
     groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
+    groups[0]?.items.push({ href: REPORT_ADDRESS, text: 'cleaningReport', icon: TableCellsIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageWorkOrders')) {

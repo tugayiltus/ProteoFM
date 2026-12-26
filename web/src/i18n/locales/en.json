@@ -148,6 +148,7 @@
     "maintenancePlans": "Maintenance plans",
     "maintenanceCalendar": "Maintenance calendar",
     "cleaningRounds": "Cleaning rounds",
+    "cleaningReport": "Cleaning report",
     "procedures": "Procedures",
     "forms": "Forms",
     "findings": "Findings",
@@ -1973,6 +1974,18 @@
     "products": "Products",
     "equipment": "Equipment",
     "person": "Cleaned by"
+  },
+  "cleaningReport": {
+    "title": "Cleaning report",
+    "rounds": "Rounds",
+    "completeRounds": "Complete rounds",
+    "planned": "Places planned",
+    "done": "Places cleaned",
+    "madeUp": "Made up for",
+    "cleanedAgain": "Cleaned again",
+    "none": "There was no cleaning in this period.",
+    "reversed": "The last day is before the first day.",
+    "help": "A round counts on the day on which it begins. Places that were made up for or cleaned again in a later round stand in their own columns and add nothing to the planned ones."
   },
   "maintenance": {
     "plans": "Maintenance plans",

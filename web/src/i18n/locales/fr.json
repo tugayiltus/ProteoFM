@@ -148,6 +148,7 @@
     "maintenancePlans": "Plans de maintenance",
     "maintenanceCalendar": "Calendrier de maintenance",
     "cleaningRounds": "Rondes de nettoyage",
+    "cleaningReport": "Rapport de nettoyage",
     "procedures": "Procédures",
     "forms": "Formulaires",
     "findings": "Constats",
@@ -1995,6 +1996,18 @@
     "products": "Produits",
     "equipment": "Matériel",
     "person": "Nettoyé par"
+  },
+  "cleaningReport": {
+    "title": "Rapport de nettoyage",
+    "rounds": "Rondes",
+    "completeRounds": "Rondes complètes",
+    "planned": "Lieux prévus",
+    "done": "Lieux nettoyés",
+    "madeUp": "Rattrapés",
+    "cleanedAgain": "Nettoyés à nouveau",
+    "none": "Il n’y a pas eu de nettoyage pendant cette période.",
+    "reversed": "Le dernier jour est avant le premier jour.",
+    "help": "Une ronde compte le jour où elle commence. Les lieux rattrapés ou nettoyés à nouveau dans une ronde suivante ont leurs propres colonnes et ne s’ajoutent pas aux lieux prévus."
   },
   "maintenance": {
     "plans": "Plans de maintenance",
