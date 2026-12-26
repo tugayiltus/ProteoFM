@@ -90,7 +90,15 @@ erDiagram
   platform_tenants ||--o{ org_notification_preferences : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
+  org_request_definition_versions ||--o{ org_request_answer_sets : ""
+  org_work_orders ||--o{ org_request_answer_sets : ""
+  org_request_categories ||--o{ org_request_categories : ""
   platform_tenants ||--o{ org_request_categories : ""
+  org_request_categories ||--o{ org_request_category_teams : ""
+  org_teams ||--o{ org_request_category_teams : ""
+  org_request_definitions ||--o{ org_request_definition_versions : ""
+  org_request_categories ||--o{ org_request_definitions : ""
+  platform_tenants ||--o{ org_request_definitions : ""
   org_sla_policies ||--o{ org_sla_periods : ""
   platform_tenants ||--o{ org_sla_periods : ""
   org_work_calendars ||--o{ org_sla_periods : ""
@@ -827,20 +835,20 @@ API: nothing. Worker: read, add, change, delete.
 
 Photos and documents of assets, photos of requests, and the logo of the organization. The content is in the object store.
 
-API: read, add, delete. Worker: read, change, delete.
+API: read, add, change, delete. Worker: read, change, delete.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `purpose` | character varying(50) | no | `Asset` or `Logo`. An organization has at most one logo. |
+| `purpose` | character varying(50) | no | `Asset`, `Request`, `Work`, `Logo` or `Answer`. An organization has at most one logo. An answer waits for its request, and becomes a file of it. |
 | `asset_id` | uuid | yes | Set exactly when the purpose is `Asset`. |
 | `name` | character varying(205) | no |  |
 | `content_type` | character varying(50) | no |  |
 | `size` | bigint | no | The bytes that are stored. An image is encoded again, so it differs from the upload. |
 | `created_by` | uuid | no | The user who added the file. It has no foreign key, like in the audit log. |
 | `created_at` | timestamp with time zone | no |  |
-| `work_order_id` | uuid | yes | Set exactly when the purpose is `Request`. |
+| `work_order_id` | uuid | yes | Set exactly when the purpose is `Request` or `Work`. |
 | `action_due_at` | timestamp with time zone | yes | The next try of a waiting or failed file, or the end of the quarantine of a refused one. Empty exactly when the file is clean or cannot be checked. |
 | `scan_attempts` | integer | no | Counts the tries. A result counts only when it belongs to the last try. |
 | `scan_state` | character varying(50) | no | `Waiting`, `Clean`, `Refused`, `Failed` or `Uncheckable`. The content is given out only when it is `Clean`. A policy lets the API add only waiting files, and it has no right to change one. |
@@ -1090,6 +1098,24 @@ API: read, change. Worker: read, add.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
 
+## org.request_answer_sets
+
+The answers of one request, with the version of the form that it was made with.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `work_order_id` (key) | uuid | no |  |
+| `definition_version_id` | uuid | no |  |
+| `answers` | jsonb | no | Only the answers of fields that were visible. The labels come from the version. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, definition_version_id` refers to `org.request_definition_versions`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
 ## org.request_categories
 
 What requests are about. A category belongs to the whole organization.
@@ -1108,6 +1134,75 @@ API: read, add, change. Worker: read.
 | `least_minutes` | integer | yes | The time that has to be recorded before the work is delivered. |
 | `requires_closure_code` | boolean | no | Work of this category is delivered with a closure code. |
 | `requires_photo` | boolean | no | Work of this category is delivered with a photo of the person who did it. |
+| `description` | character varying(4000) | yes |  |
+| `icon` | character varying(50) | yes |  |
+| `is_sensitive` | boolean | no | Only the teams of the category and the requester see the work. It is never taken back. |
+| `parent_id` | uuid | yes | The category above this one. Empty at the top. |
+| `position` | integer | no | The order inside the same parent. Equal positions follow the name. |
+
+`tenant_id, parent_id` refers to `org.request_categories`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.request_category_teams
+
+The teams that handle a sensitive category, each for its own facility.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `category_id` (key) | uuid | no |  |
+| `team_id` (key) | uuid | no |  |
+| `facility_id` | uuid | no |  |
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id, facility_id, team_id` refers to `org.teams`.
+
+## org.request_definition_versions
+
+A published form. The API can only add a version, never change one.
+
+API: read, add. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `definition_id` | uuid | no |  |
+| `number` | integer | no | Counts from 1 inside the service. The highest one is open for new requests. |
+| `title` | character varying(200) | no |  |
+| `description` | character varying(4000) | no |  |
+| `definition` | jsonb | no |  |
+| `published_at` | timestamp with time zone | no |  |
+
+`tenant_id, definition_id` refers to `org.request_definitions`.
+
+## org.request_definitions
+
+A service of the request catalog with the draft of its form.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `category_id` | uuid | no |  |
+| `title` | character varying(200) | no |  |
+| `description` | character varying(4000) | no |  |
+| `icon` | character varying(50) | yes |  |
+| `position` | integer | no |  |
+| `facility_ids` | uuid[] | no | Where the service is open. Empty means in every facility. |
+| `department_ids` | uuid[] | no | For whom the service is open. Empty means for every department. |
+| `draft` | jsonb | no | The form that is worked on. Requests never use it. |
+| `is_active` | boolean | no | False for an archived service. Its published versions stay. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id, category_id` refers to `org.request_categories`.
 
 `tenant_id` refers to `platform.tenants`.
 
