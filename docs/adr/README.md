@@ -28,3 +28,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0022](0022-a-rule-belongs-to-its-source-work.md) | A recurrence belongs to its source work, and the worker makes one piece at a time | accepted | 2026-12-25 |
 | [0023](0023-pdf-with-skiasharp.md) | PDF files drawn with SkiaSharp and bundled Noto Sans | accepted | 2026-12-25 |
 | [0024](0024-export-files-written-without-a-package.md) | Export files written without a package | accepted | 2026-12-26 |
+| [0025](0025-each-organization-clears-its-own-personal-data.md) | Each organization clears its own personal data, and only the person closes the account | accepted | 2026-12-26 |
