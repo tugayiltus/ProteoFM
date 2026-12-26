@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
@@ -92,6 +93,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<InspectionAnswer> InspectionAnswers => Set<InspectionAnswer>();
 
     public DbSet<InspectionEvidence> InspectionEvidence => Set<InspectionEvidence>();
+
+    public DbSet<FieldRuleSet> FieldRuleSets => Set<FieldRuleSet>();
+
+    public DbSet<FieldRuleVersion> FieldRuleVersions => Set<FieldRuleVersion>();
 
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
@@ -264,6 +269,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<Inspection>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionAnswer>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<InspectionEvidence>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FieldRuleSet>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<FieldRuleVersion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<SlaPolicy>().HasQueryFilter(row => row.TenantId == TenantId);
