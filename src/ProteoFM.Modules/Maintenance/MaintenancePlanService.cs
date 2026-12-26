@@ -84,7 +84,7 @@ public sealed class MaintenancePlanService(
             var periods = new MaintenancePeriods(plan, rows);
             periods.PassOver(clock.GetUtcNow(), revision.ToSchedule());
             periods.Follow(revision, revision.ToSchedule());
-            var found = await conflicts.FindAsync(plan, revision, periods, active.UserId, token);
+            var found = await conflicts.FindAsync(plan, revision, periods, active.UserId, isShown: true, token);
             var others = found.Select(row => row.PlanId).OfType<Guid>().Distinct().ToList();
             var seen = await reader.Within(scope).Where(row => others.Contains(row.Id)).Select(row => row.Id)
                 .ToListAsync(token);
@@ -207,7 +207,8 @@ public sealed class MaintenancePlanService(
             (draft.PublishedAt, draft.PublishedBy) = (now, active.UserId);
             if (plan.SuspendedAt is null)
             {
-                MaintenanceConflicts.Refuse(await conflicts.FindAsync(plan, draft, periods, active.UserId, token));
+                MaintenanceConflicts.Refuse(
+                    await conflicts.FindAsync(plan, draft, periods, active.UserId, isShown: false, token));
                 MaintenanceSettlement.Await(plan, draft, periods);
             }
 
@@ -261,7 +262,8 @@ public sealed class MaintenancePlanService(
 
             var periods = await context.ReadPeriodsAsync(plan, token);
             settlement.Close(plan, current, periods, clock.GetUtcNow());
-            MaintenanceConflicts.Refuse(await conflicts.FindAsync(plan, current, periods, active.UserId, token));
+            MaintenanceConflicts.Refuse(
+                await conflicts.FindAsync(plan, current, periods, active.UserId, isShown: false, token));
             plan.Resume();
             MaintenanceSettlement.Await(plan, current, periods);
             events.Audit("maintenance_plan.resumed", MaintenanceSettlement.Subject, id, active.UserId);

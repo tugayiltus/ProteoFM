@@ -43,8 +43,12 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
     private const int Most = 20;
 
     /// <summary>The conflicts of all coming periods of a revision. A suspended plan comes back with its open work too.</summary>
+    /// <param name="isShown">
+    /// The person reads the result. Then the sensitive work of others is left out of the plan itself, because the time of such
+    /// a conflict would tell when that work is due. A check takes it along, because it answers with one code for everything.
+    /// </param>
     internal async Task<IReadOnlyList<MaintenanceConflict>> FindAsync(
-        MaintenancePlan plan, MaintenancePlanRevision revision, MaintenancePeriods periods, Guid userId,
+        MaintenancePlan plan, MaintenancePlanRevision revision, MaintenancePeriods periods, Guid userId, bool isShown,
         CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
@@ -53,8 +57,9 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
         List<Claim> claims = [ClaimOf(plan, revision, periods, now, (first > now ? first : now) + Reach)];
         if (plan.SuspendedAt is not null)
         {
-            claims.AddRange(await ReadClaimsAsync(
-                OpenWork().Where(row => row.Occurrence.PlanId == plan.Id), userId, cancellationToken));
+            var own = await ReadClaimsAsync(
+                OpenWork().Where(row => row.Occurrence.PlanId == plan.Id), userId, cancellationToken);
+            claims.AddRange(own.Where(claim => !isShown || !claim.IsHidden));
         }
 
         return await FindAsync(plan.Id, claims, userId, now, cancellationToken);
@@ -220,8 +225,12 @@ public sealed class MaintenanceConflicts(ProteoDbContext context, TimeProvider c
     }
 
     /// <summary>What a plan needs at some times.</summary>
+    /// <param name="PlanId">The plan, or null for the sensitive work of others.</param>
     /// <param name="Windows">All equally long, in order.</param>
-    private sealed record Claim(Guid? PlanId, string? Title, Need Need, IReadOnlyList<MaintenanceWindow> Windows);
+    private sealed record Claim(Guid? PlanId, string? Title, Need Need, IReadOnlyList<MaintenanceWindow> Windows)
+    {
+        public bool IsHidden => PlanId is null;
+    }
 
     private sealed class MadeWork
     {

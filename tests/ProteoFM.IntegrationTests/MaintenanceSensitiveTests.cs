@@ -178,6 +178,34 @@ public sealed class MaintenanceSensitiveTests(DatabaseFixture database) : Mainte
     }
 
     [Fact]
+    public async Task TheConflictsOfAPlanDoNotTellWhenItsSensitiveWorkIsDue()
+    {
+        var category = await AddCategoryAsync("Private");
+        var handler = await SignInAsync("handler", Role.Planner);
+        Assert.Equal(
+            HttpStatusCode.OK,
+            (await MakeSensitiveAsync(category, await CreateTeamAsync(Member, handler.Member))).Status);
+        var day = Today.AddDays(2);
+        var plan = await PlanAsync(Daily() with { StartsOn = Text(day), WarningDays = 1 });
+        await PlanAsync(Daily() with { StartsOn = Text(day), EndsOn = Text(day), LocalMinute = Noon });
+        await GoToAsync(At(Today.AddDays(1), Noon));
+        await SweepAsync();
+        var work = Assert.Single(await WorkOfAsync(plan));
+        await StepAsync(plan, "suspend", "The pump is lent out.");
+        await Organization.ExecuteAsync(
+            "UPDATE org.work_orders SET category_id = $2, due_at = $3 WHERE id = $1", work, category,
+            At(day, Noon).ToUniversalTime());
+        var address = $"maintenance-plans/{plan}/conflicts";
+
+        var other = new OrganizationClient(await Api.SignInAsync(Organization, handler.Email), Organization);
+        var seen = Assert.Single((await other.ReadAsync(address)).EnumerateArray());
+        Assert.Equal(At(day, Noon), seen.GetProperty("dueAt").GetDateTimeOffset());
+
+        Assert.Empty((await Planner.ReadAsync(address)).EnumerateArray());
+        Assert.Equal(Conflict, (await StepAsync(plan, "resume")).Refusal);
+    }
+
+    [Fact]
     public async Task OnlyWhoHandlesSensitiveWorkMovesItsPeriod()
     {
         var handler = await SignInAsync("handler", Role.Planner);
