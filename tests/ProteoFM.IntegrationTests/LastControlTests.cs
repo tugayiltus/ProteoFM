@@ -187,6 +187,77 @@ public sealed class LastControlTests(DatabaseFixture database, MailFixture mail)
     }
 
     [Fact]
+    public async Task WhoeverHadTheWorkBeforeCannotMakeTheControl()
+    {
+        var mate = await SignInAsync("mate", Role.Technician);
+        var work = await SaveWorkAsync(
+            ("procedure", new { procedureId = await DemandingAsync(await TwoQuestionsAsync()), number = 2 }),
+            ("assignment", new { assigneeId = Technician.Member }));
+        await AssignAsync(work, mate.Member);
+        await ActAsync(mate.Client, work, "start");
+        var submitted = await ActAsync(
+            mate.Client, work, "submit", version => new { version, solution = "New seal." });
+        Assert.True(submitted.Status == HttpStatusCode.OK, $"submit: {submitted.Status} {submitted.Body}");
+        await DeliverAsync();
+        var control = Assert.Single(await HistoryAsync(work)).GetProperty("id").GetGuid();
+
+        Assert.Equal(0L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.time_entries WHERE work_order_id = $1 AND user_id = "
+            + "(SELECT user_id FROM identity.memberships WHERE id = $2)", work, Technician.Member));
+        Assert.Equal(NotIndependent, (await TryGiveAsync(control, Technician.Member)).Refusal);
+        Assert.Equal(NotIndependent, (await TryGiveAsync(control, mate.Member)).Refusal);
+        await GiveAsync(control);
+    }
+
+    [Fact]
+    public async Task WhoeverCorrectedOrVerifiedAFindingOfTheWorkCannotMakeTheControl()
+    {
+        var corrector = await SignInAsync("corrector", Role.Technician);
+        await Organization.GrantAsync(Planner.Member, Organization.FacilityId, Role.Technician);
+        var work = await StartedAsync(await DemandingAsync(await TwoQuestionsAsync()));
+        var finding = await WriteAtWorkAsync(Admin, work, "The cover is loose.");
+        await AssignFindingAsync(finding, corrector.Member);
+        await CorrectAsync(corrector.Client, finding);
+        await VerifyAsync(Planner.Client, finding);
+        await FinishAsync(work);
+        await DeliverAsync();
+        var control = Assert.Single(await HistoryAsync(work)).GetProperty("id").GetGuid();
+
+        Assert.Equal(NotIndependent, (await TryGiveAsync(control, corrector.Member)).Refusal);
+        Assert.Equal(NotIndependent, (await TryGiveAsync(control, Planner.Member)).Refusal);
+        await GiveAsync(control);
+    }
+
+    /// <summary>What the type of work demands at its finish comes first. Work that is not finished asks for no control.</summary>
+    [Fact]
+    public async Task AFinishThatTheFieldRulesRefuseAsksForNoControl()
+    {
+        var rules = $"work-types/{WorkType}/field-rules";
+        var saved = await Admin.PutAsync($"{rules}/draft", new
+        {
+            version = 0,
+            conditions = new[]
+            {
+                new { id = Guid.NewGuid(), stage = "HandIn", kind = "SolutionNote", leastCharacters = "New seal.".Length },
+            },
+        });
+        Assert.True(saved.Status == HttpStatusCode.OK, $"draft: {saved.Status} {saved.Body}");
+        var published = await Admin.PostAsync(
+            $"{rules}/publish", new { version = (await Admin.ReadAsync(rules)).GetProperty("version").GetInt32() });
+        Assert.True(published.Status == HttpStatusCode.OK, $"publish: {published.Status} {published.Body}");
+        var work = await StartedAsync(await DemandingAsync(await TwoQuestionsAsync()));
+
+        var refused = await ActAsync(Technician.Client, work, "submit", version => new { version, solution = "Done." });
+
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "field_rule.solution_too_short"), refused.Refusal);
+        await DeliverAsync();
+        Assert.Empty(await HistoryAsync(work));
+        await FinishAsync(work);
+        await DeliverAsync();
+        Assert.Single(await HistoryAsync(work));
+    }
+
+    [Fact]
     public async Task AfterACancelledInspectionSomebodyElseCanGetTheControl()
     {
         var (work, control) = await OpenedAsync();
@@ -248,6 +319,62 @@ public sealed class LastControlTests(DatabaseFixture database, MailFixture mail)
         Assert.Equal(NotFound, (await Admin.GetAsync($"work-orders/{work}/last-controls")).Refusal);
         Assert.Equal(NotFound, (await Admin.GetAsync($"{Inspections}/{inspection}")).Refusal);
         Assert.Single(ItemsOf(await Planner.Client.ReadAsync("last-controls")));
+    }
+
+    [Fact]
+    public async Task NobodyOutsideTheTeamsSeesTheControlItsFindingOrItsResult()
+    {
+        var handler = await SignInAsync("handler", Role.Planner);
+        var category = await CategoryAsync();
+        var work = await FinishAsync(await StartedAsync(await DemandingAsync(await TwoQuestionsAsync()), category));
+        await DeliverAsync();
+        var control = Assert.Single(await HistoryAsync(work)).GetProperty("id").GetGuid();
+        var inspection = await GiveAsync(control);
+        await HandInControlAsync(inspection);
+        var finding = FindingOf(Assert.Single(await HistoryAsync(work)));
+        var other = await CreateWorkAsync(Technician.Member);
+        var record = await RecordOfAsync(other, inspection);
+        string[] addresses =
+        [
+            $"work-orders/{work}", $"work-orders/{work}/last-controls", $"{Inspections}/{inspection}", $"{Findings}/{finding}",
+            $"compliance-documents?inspectionId={inspection}",
+        ];
+        foreach (var address in addresses)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await Planner.Client.GetAsync(address)).Status);
+        }
+
+        Assert.True(await MayOpenAsync(Planner.Client));
+
+        await HideAsync(category, handler);
+
+        foreach (var person in new[] { Planner.Client, Admin })
+        {
+            foreach (var address in addresses)
+            {
+                Assert.Equal(NotFound, (await person.GetAsync(address)).Refusal);
+            }
+
+            Assert.Empty(ItemsOf(await person.ReadAsync("last-controls")));
+            Assert.DoesNotContain(
+                ItemsOf(await person.ReadAsync(Findings)), row => row.GetProperty("id").GetGuid() == finding);
+            Assert.Equal(NotFound, (await TryGiveAsync(control, controller.Member, person)).Refusal);
+            Assert.False(await MayOpenAsync(person));
+        }
+
+        foreach (var address in addresses)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await handler.Client.GetAsync(address)).Status);
+        }
+
+        var seen = Assert.Single(
+            (await handler.Client.ReadAsync($"work-orders/{work}/last-controls")).EnumerateArray());
+        Assert.Equal(("Failed", finding), (TextOf(seen, "state"), FindingOf(seen)));
+        Assert.True(await MayOpenAsync(handler.Client));
+
+        async Task<bool> MayOpenAsync(OrganizationClient person) => Assert.Single(
+            ItemsOf(await person.ReadAsync($"compliance-documents?workOrderId={other}")),
+            row => row.GetProperty("id").GetGuid() == record).GetProperty("canOpen").GetBoolean();
     }
 
     [Fact]
@@ -317,6 +444,12 @@ public sealed class LastControlTests(DatabaseFixture database, MailFixture mail)
             version = (int)(await Organization.ExecuteAsync("SELECT version FROM org.last_controls WHERE id = $1", control))!,
             assigneeId = assignee,
         });
+
+    /// <summary>A record of open work that names the form of a control.</summary>
+    private async Task<Guid> RecordOfAsync(Guid work, Guid inspection) => (Guid)(await Organization.ExecuteAsync(
+        "INSERT INTO org.compliance_documents (tenant_id, id, work_order_id, number, snapshot, form_ids, finding_ids, "
+        + "approved_by, approved_at, requested_at) SELECT tenant_id, gen_random_uuid(), id, 1, '{}', ARRAY[$2::uuid], '{}', "
+        + "created_by, now(), now() FROM org.work_orders WHERE id = $1 RETURNING id", work, inspection))!;
 
     /// <summary>Gives the control to the independent person, who starts it.</summary>
     private async Task<Guid> GiveAsync(Guid control)

@@ -83,10 +83,32 @@ public sealed class LastControlService(
         }, cancellationToken);
     }
 
-    /// <summary>Whether the person has the work, delivered it or recorded time on it.</summary>
-    private Task<bool> HadAPartAsync(WorkOrder work, Guid memberId, CancellationToken cancellationToken) =>
-        context.Memberships.AnyAsync(
-            member => member.Id == memberId && (member.Id == work.AssigneeId || member.UserId == work.SubmittedBy
-                || context.TimeEntries.Any(entry => entry.WorkOrderId == work.Id && entry.UserId == member.UserId)),
-            cancellationToken);
+    /// <summary>
+    /// Whether the person corrected or verified a finding of the work, or ever had, delivered or recorded time on the work or
+    /// the corrective work of such a finding.
+    /// </summary>
+    private async Task<bool> HadAPartAsync(WorkOrder work, Guid memberId, CancellationToken cancellationToken)
+    {
+        var findings = context.Findings.Where(finding => finding.WorkOrderId == work.Id);
+        var works = context.WorkOrders.Where(row => row.Id == work.Id
+            || findings.Any(finding => finding.CorrectiveWorkOrderId == row.Id));
+        if (await context.Memberships.AnyAsync(
+            member => member.Id == memberId
+                && (works.Any(row => row.AssigneeId == member.Id || row.SubmittedBy == member.UserId
+                        || context.TimeEntries.Any(entry => entry.WorkOrderId == row.Id && entry.UserId == member.UserId))
+                    || context.FindingCorrections.Any(entry => entry.CorrectedBy == member.UserId
+                        && findings.Any(finding => finding.Id == entry.FindingId))
+                    || context.FindingVerifications.Any(entry => entry.DecidedBy == member.UserId
+                        && findings.Any(finding => finding.Id == entry.FindingId))),
+            cancellationToken))
+        {
+            return true;
+        }
+
+        // Who had it before stands only in the history. The first person is where the first move starts.
+        var history = await context.AuditEvents
+            .Where(row => row.SubjectType == WorkOrder.Subject && works.Any(owner => owner.Id == row.SubjectId))
+            .Select(row => row.Details).ToListAsync(cancellationToken);
+        return history.Select(AssignmentRecord.Read).Any(move => move.FromId == memberId || move.ToId == memberId);
+    }
 }

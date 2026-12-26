@@ -61,8 +61,10 @@ public sealed class ClosureService(
         var reason = ReasonOf(request);
         return ReviewAsync(active, id, request.Version, WorkOrderAction.Reopen, key, location, async (row, token) =>
         {
+            AssignmentRecord? move = null;
             if (!await rules.TechniciansFor(row).AnyAsync(member => member.Id == row.AssigneeId, token))
             {
+                move = new AssignmentRecord(row.AssigneeId, null);
                 row.AssigneeId = null;
             }
 
@@ -72,7 +74,7 @@ public sealed class ClosureService(
             row.ClosedAt = null;
             await slaClock.StartAsync(row, isReopened: true, token);
             await lastControls.CancelForWorkAsync(row, reason, active.UserId, token);
-            Record(row, "work_order.reopened", "asset.work_reopened", active.UserId);
+            Record(row, "work_order.reopened", "asset.work_reopened", active.UserId, move);
             await notifier.NotifyAssigneeAsync(row, NotificationKind.Reopened, active.UserId, token);
         }, cancellationToken);
     }
@@ -101,9 +103,9 @@ public sealed class ClosureService(
         }, cancellationToken, record);
 
     /// <summary>The end of work belongs to the life of the asset too.</summary>
-    private void Record(WorkOrder row, string action, string assetAction, Guid userId)
+    private void Record(WorkOrder row, string action, string assetAction, Guid userId, AssignmentRecord? move = null)
     {
-        events.Audit(action, WorkOrder.Subject, row.Id, userId);
+        events.Audit(action, WorkOrder.Subject, row.Id, userId, move);
         if (row.AssetId is { } assetId)
         {
             events.Audit(assetAction, AssetReader.Subject, assetId, userId, new { workOrderId = row.Id });

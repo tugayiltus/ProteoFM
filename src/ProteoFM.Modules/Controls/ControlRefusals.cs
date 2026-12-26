@@ -16,7 +16,7 @@ internal static class ControlRefusals
         Errors = new Dictionary<string, string[]> { [field] = ["not_supported"] },
     };
 
-    /// <summary>The person did the work that the control looks at.</summary>
+    /// <summary>The person had a part in the work that the control looks at, or in a finding of it.</summary>
     public static RejectedException NotIndependent() => new(RejectionKind.Conflict, "control.not_independent");
 
     /// <summary>Somebody has the last control, or it is over.</summary>
