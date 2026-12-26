@@ -25,6 +25,9 @@ public enum NotificationKind
     /// <summary>A promised time comes near or is over.</summary>
     Escalated,
 
+    /// <summary>The target of planned maintenance moved.</summary>
+    Rescheduled,
+
     /// <summary>For the person who added a file in which something harmful was found.</summary>
     FileRefused,
 

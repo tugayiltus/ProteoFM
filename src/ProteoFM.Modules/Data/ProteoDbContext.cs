@@ -9,6 +9,7 @@ using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
@@ -63,6 +64,14 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
 
     public DbSet<Recurrence> Recurrences => Set<Recurrence>();
+
+    public DbSet<MaintenancePlan> MaintenancePlans => Set<MaintenancePlan>();
+
+    public DbSet<MaintenancePlanRevision> MaintenancePlanRevisions => Set<MaintenancePlanRevision>();
+
+    public DbSet<MaintenanceOccurrence> MaintenanceOccurrences => Set<MaintenanceOccurrence>();
+
+    public DbSet<MaintenanceMove> MaintenanceMoves => Set<MaintenanceMove>();
 
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
 
@@ -219,6 +228,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Recurrence>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MaintenancePlan>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MaintenancePlanRevision>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MaintenanceOccurrence>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<MaintenanceMove>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TimeEntry>().HasQueryFilter(row => row.TenantId == TenantId);
