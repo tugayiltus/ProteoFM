@@ -14,6 +14,9 @@ internal static class InspectionRefusals
 
     public static RejectedException AlreadyOpen() => new(RejectionKind.Conflict, "inspection.already_open");
 
+    /// <summary>A round of work is inspected once. The next round begins when the work is returned or opened again.</summary>
+    public static RejectedException AlreadyHandedIn() => new(RejectionKind.Conflict, "inspection.already_handed_in");
+
     public static RejectedException NoProcedure() => new(RejectionKind.Mismatch, "inspection.no_procedure");
 
     public static RejectedException HiddenField() => new(RejectionKind.Mismatch, "inspection.hidden_field");

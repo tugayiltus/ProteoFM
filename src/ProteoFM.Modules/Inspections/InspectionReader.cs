@@ -144,16 +144,18 @@ public sealed class InspectionReader(
         var zones = await context.Facilities.Where(facility => facilityIds.Contains(facility.Id))
             .ToDictionaryAsync(facility => facility.Id, facility => facility.TimeZone, cancellationToken);
 
-        // The place, the asset, the person and the due time of a form of work are those of the work at this moment.
+        // The place, the asset, the person and the due time of a form of work are those of the work at this moment. The hand-in
+        // ends that for the place and the asset, because they say what was inspected.
         var placed = rows.Select(row =>
         {
             var work = row.WorkOrderId is { } id ? works[id] : null;
+            var placing = row.Status == InspectionStatus.HandedIn ? null : work;
             return new
             {
                 Row = row,
                 work?.Work,
-                Place = (work is null ? row.LocationId : work.Work.LocationId) ?? row.FacilityId,
-                AssetId = work is null ? row.AssetId : work.Work.AssetId,
+                Place = (placing is null ? row.LocationId : placing.Work.LocationId) ?? row.FacilityId,
+                AssetId = placing is null ? row.AssetId : placing.Work.AssetId,
                 AssigneeId = work is null ? row.AssigneeId : work.Work.AssigneeId,
                 DueAt = work is null ? row.DueAt : work.DueAt,
             };

@@ -111,7 +111,7 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
         await AnswerAsync(id, YesNo(Seal, true), Seal);
 
         var handedIn = await StepAsync(Technician.Client, id, "submit");
-        await ActAsync(Technician.Client, work, "complete");
+        await DeliverAsync(work);
 
         Assert.Equal(100m, handedIn.Body.GetProperty("item").GetProperty("score").GetDecimal());
     }
@@ -144,4 +144,69 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
         Assert.Equal(NotClean, unfinished.Refusal);
         Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, id, "submit")).Status);
     }
+
+    [Fact]
+    public async Task ARoundHasOneHandIn()
+    {
+        var work = await StartedWorkAsync(await PublishedWithAsync(FilterField()));
+        await FilledAsync(work);
+
+        var second = await Technician.Client.PostAsync(Inspections, new { workOrderId = work });
+        await DeliverAsync(work);
+        await ActAsync(Admin, work, "return", version => new { version, reason = "Look again." });
+
+        Assert.Equal((HttpStatusCode.Conflict, "inspection.already_handed_in"), second.Refusal);
+        await FilledAsync(work);
+        Assert.Equal(2L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.inspections WHERE work_order_id = $1 AND status = 'HandedIn'", work));
+    }
+
+    [Fact]
+    public async Task ItsPlaceStaysWhenTheWorkMoves()
+    {
+        var first = await AddPlaceAsync("NORTH");
+        var second = await AddPlaceAsync("SOUTH");
+        var category = await Admin.PostAsync("asset-categories", new { code = "PUMP", name = "Pumps" });
+        var asset = await Admin.PostAsync("assets", new
+        {
+            code = "P-1",
+            name = "Pump",
+            categoryId = category.Id,
+            facilityId = Organization.FacilityId,
+            locationId = first,
+        });
+        Assert.Equal(HttpStatusCode.Created, asset.Status);
+        var work = await StartedWorkAsync(await PublishedWithAsync(FilterField()));
+        const string Move = "UPDATE org.work_orders SET location_id = $2, asset_id = $3 WHERE id = $1";
+        await Organization.ExecuteAsync(Move, work, first, asset.Id);
+        var id = await FilledAsync(work);
+
+        await Organization.ExecuteAsync(Move, work, second, DBNull.Value);
+
+        var item = (await ReadInspectionAsync(id)).GetProperty("item");
+        Assert.Equal("NORTH", item.GetProperty("path").EnumerateArray().Last().GetString());
+        Assert.Equal(asset.Id, IdOf(item.GetProperty("asset")));
+        Assert.Equal(first, await Organization.ExecuteAsync("SELECT location_id FROM org.inspections WHERE id = $1", id));
+    }
+
+    private async Task<Guid> AddPlaceAsync(string code)
+    {
+        var added = await Admin.PostAsync(
+            "locations", new { kind = "Building", parentId = Organization.FacilityId, code, name = code });
+        Assert.Equal(HttpStatusCode.Created, added.Status);
+        return added.Id;
+    }
+
+    /// <summary>Begins the inspection of the work, answers its question and hands it in.</summary>
+    private async Task<Guid> FilledAsync(Guid work)
+    {
+        var id = (await BeginAsync(Technician.Client, new { workOrderId = work })).Id;
+        await AnswerAsync(id, YesNo(Seal, true), Seal);
+        var handedIn = await StepAsync(Technician.Client, id, "submit");
+        Assert.Equal(HttpStatusCode.OK, handedIn.Status);
+        return id;
+    }
+
+    private Task<Answer> DeliverAsync(Guid work) =>
+        ActAsync(Technician.Client, work, "submit", version => new { version, solution = "Done." });
 }

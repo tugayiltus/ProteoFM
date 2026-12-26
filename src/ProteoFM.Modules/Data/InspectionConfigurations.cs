@@ -19,7 +19,8 @@ internal sealed class InspectionConfiguration : IEntityTypeConfiguration<Inspect
         {
             table.HasCheckConstraint("ck_inspections_owner",
                 "CASE WHEN work_order_id IS NULL THEN assignee_id IS NOT NULL ELSE assignee_id IS NULL "
-                + "AND location_id IS NULL AND asset_id IS NULL AND due_at IS NULL AND started_at IS NOT NULL END");
+                + "AND due_at IS NULL AND started_at IS NOT NULL "
+                + "AND (status = 'HandedIn' OR (location_id IS NULL AND asset_id IS NULL)) END");
             table.HasCheckConstraint("ck_inspections_handed_in",
                 "(status = 'HandedIn') = (handed_in_at IS NOT NULL) AND (status = 'HandedIn') = (handed_in_by IS NOT NULL) "
                 + "AND (status = 'HandedIn') = (is_nonconforming IS NOT NULL) AND (status = 'HandedIn' OR score IS NULL) "

@@ -26,12 +26,15 @@ public sealed class Inspection : ITenantOwned
     /// <summary>The questions. The database gives nobody the right to change it.</summary>
     public required Guid ProcedureVersionId { get; init; }
 
-    /// <summary>The work that it belongs to. The place, the asset, the person and the due time are then those of the work.</summary>
+    /// <summary>
+    /// The work that it belongs to. The place, the asset, the person and the due time are then those of the work. The hand-in
+    /// keeps the place and the asset of that moment here.
+    /// </summary>
     public Guid? WorkOrderId { get; init; }
 
-    public Guid? LocationId { get; init; }
+    public Guid? LocationId { get; set; }
 
-    public Guid? AssetId { get; init; }
+    public Guid? AssetId { get; set; }
 
     /// <summary>The membership of the person who fills it. Empty for work.</summary>
     public Guid? AssigneeId { get; init; }

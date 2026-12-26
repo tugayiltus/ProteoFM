@@ -1175,8 +1175,8 @@ internal static class RowLevelSecurity
             WITH CHECK (tenant_id = platform.current_tenant_id());
         CREATE POLICY only_open_ones_change ON org.inspections AS RESTRICTIVE FOR UPDATE TO proteofm_api
             USING (status = 'Open') WITH CHECK (true);
-        GRANT SELECT, INSERT, UPDATE (status, started_at, handed_in_at, handed_in_by, score, is_nonconforming,
-            cancelled_at, cancel_reason, answers_version, version) ON org.inspections TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (status, started_at, handed_in_at, handed_in_by, score, is_nonconforming, location_id,
+            asset_id, cancelled_at, cancel_reason, answers_version, version) ON org.inspections TO proteofm_api;
 
         ALTER TABLE org.inspection_answers ENABLE ROW LEVEL SECURITY;
         ALTER TABLE org.inspection_answers FORCE ROW LEVEL SECURITY;

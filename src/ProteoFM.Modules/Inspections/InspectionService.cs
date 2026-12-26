@@ -143,6 +143,12 @@ public sealed class InspectionService(
             throw InspectionRefusals.AlreadyOpen();
         }
 
+        if (await context.Inspections.AnyAsync(
+            row => row.WorkOrderId == workId && row.HandedInAt >= work.RoundStartedAt, cancellationToken))
+        {
+            throw InspectionRefusals.AlreadyHandedIn();
+        }
+
         var now = clock.GetUtcNow();
         return new Inspection
         {
