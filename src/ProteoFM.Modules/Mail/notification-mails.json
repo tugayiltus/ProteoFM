@@ -13,6 +13,7 @@
       "Mentioned": "Somebody mentioned you in a comment",
       "Reminder": "Reminder",
       "Escalated": "A promised time needs attention",
+      "Rescheduled": "The target of your work moved",
       "FileRefused": "A file you added was refused, because something harmful was found in it",
       "FileUncheckable": "A file you added cannot be checked and stays closed. Remove its password, if it has one, and add it again"
     },
@@ -32,6 +33,7 @@
       "Mentioned": "Sie wurden in einem Kommentar erwähnt",
       "Reminder": "Erinnerung",
       "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit",
+      "Rescheduled": "Der Zieltermin Ihrer Arbeit wurde verschoben",
       "FileRefused": "Eine Datei von Ihnen wurde abgelehnt, weil etwas Schädliches darin gefunden wurde",
       "FileUncheckable": "Eine Datei von Ihnen kann nicht geprüft werden und bleibt geschlossen. Entfernen Sie das Passwort, falls sie eines hat, und fügen Sie sie erneut hinzu"
     },
@@ -51,6 +53,7 @@
       "Mentioned": "Vous avez été mentionné dans un commentaire",
       "Reminder": "Rappel",
       "Escalated": "Un délai promis demande votre attention",
+      "Rescheduled": "L'échéance de votre travail a été déplacée",
       "FileRefused": "Un fichier que vous avez ajouté a été refusé, car un contenu dangereux y a été trouvé",
       "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié et reste fermé. Retirez son mot de passe, s'il en a un, et ajoutez-le de nouveau"
     },
@@ -70,6 +73,7 @@
       "Mentioned": "Le han mencionado en un comentario",
       "Reminder": "Recordatorio",
       "Escalated": "Un plazo prometido necesita atención",
+      "Rescheduled": "Se cambió la fecha límite de su trabajo",
       "FileRefused": "Se rechazó un archivo que usted añadió, porque contiene algo dañino",
       "FileUncheckable": "Un archivo que usted añadió no se puede comprobar y permanece cerrado. Quite la contraseña, si tiene una, y añádalo de nuevo"
     },
@@ -89,6 +93,7 @@
       "Mentioned": "Bir yorumda sizden bahsedildi",
       "Reminder": "Hatırlatma",
       "Escalated": "Söz verilen bir süre ilgi bekliyor",
+      "Rescheduled": "İşinizin hedef tarihi değişti",
       "FileRefused": "Eklediğiniz bir dosya, içinde zararlı bir şey bulunduğu için reddedildi",
       "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor ve kapalı kalıyor. Parolası varsa kaldırın ve dosyayı yeniden ekleyin"
     },
