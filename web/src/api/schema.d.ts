@@ -452,6 +452,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/guest/requests/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewGuestRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guest/requests/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddGuestPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guest/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateGuestRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guest/requests/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GetGuestRequestStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/registration": {
         parameters: {
             query?: never;
@@ -3220,6 +3284,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/guest-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListGuestLinks"];
+        put?: never;
+        post: operations["CreateGuestLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/guest-links/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListGuestServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/guest-links/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RevokeGuestLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/approval-steps/{stepId}/approve": {
         parameters: {
             query?: never;
@@ -4353,6 +4465,7 @@ export interface components {
             form: null | components["schemas"]["RequestForm"];
             route: null | components["schemas"]["ApprovalRoute"];
             steps: components["schemas"]["ApprovalStepItem"][];
+            isGuest: boolean;
         };
         ApprovalRoute: {
             /** Format: int32 */
@@ -4746,6 +4859,11 @@ export interface components {
             userId: string;
             token: string;
         };
+        CreatedGuestLink: {
+            link: components["schemas"]["GuestLinkItem"];
+            address: string;
+            qrCode: string;
+        };
         CreatedJoinLink: {
             link: components["schemas"]["JoinLinkItem"];
             address: string;
@@ -4968,6 +5086,65 @@ export interface components {
             role: components["schemas"]["Role"];
             /** Format: uuid */
             facilityId: null | string;
+        };
+        GuestCode: {
+            code: null | string;
+        };
+        GuestLinkItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            locationId: null | string;
+            place: string[];
+            services: components["schemas"]["NamedReference"][];
+            status: components["schemas"]["GuestLinkStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: null | string;
+            /** Format: int32 */
+            requests: number;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        GuestLinkStatus: "Active" | "Expired" | "Revoked";
+        GuestPhoto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int64 */
+            size: number;
+        };
+        GuestPlace: {
+            organizationName: string;
+            place: string[];
+            services: components["schemas"]["GuestServiceItem"][];
+        };
+        GuestReceipt: {
+            trackingKey: string;
+            status: components["schemas"]["PortalStatus"];
+        };
+        GuestRequestStatus: {
+            status: components["schemas"]["PortalStatus"];
+            serviceTitle: string;
+            title: string;
+            description: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        GuestServiceItem: {
+            /** Format: uuid */
+            versionId: string;
+            title: string;
+            description: string;
+            icon: null | string;
+            definition: components["schemas"]["ProcedureDefinition"];
+        };
+        GuestTrackingKey: {
+            key: null | string;
         };
         /** @enum {unknown} */
         HoldReason: "Parts" | "Access" | "Vendor" | "Approval" | "Other";
@@ -5568,6 +5745,25 @@ export interface components {
             facilityId: null | string;
             levels: components["schemas"]["EscalationLevel"][];
         };
+        NewGuestLink: {
+            /** Format: uuid */
+            facilityId: string;
+            /** Format: uuid */
+            locationId: null | string;
+            definitionIds: string[];
+            /** Format: int32 */
+            validDays: null | number;
+        };
+        NewGuestRequest: {
+            code: null | string;
+            sendKey: null | string;
+            /** Format: uuid */
+            definitionVersionId: string;
+            title: string;
+            description: string;
+            answers?: null | components["schemas"]["RequestAnswer"][];
+            photoIds?: null | string[];
+        };
         NewInvitation: {
             email: string;
             grants: components["schemas"]["Grant"][];
@@ -5879,6 +6075,11 @@ export interface components {
         };
         PageOfGalleryItem: {
             items: components["schemas"]["GalleryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfGuestLinkItem: {
+            items: components["schemas"]["GuestLinkItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -7127,7 +7328,7 @@ export interface components {
             newPassword: string;
         };
         /** @enum {unknown} */
-        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester";
+        Role: "OrgAdmin" | "FacilityAdmin" | "Planner" | "Technician" | "Requester" | null;
         RoleChange: {
             /** Format: int32 */
             version: number;
@@ -7500,6 +7701,7 @@ export interface components {
             /** Format: int32 */
             version: number;
             isSample: boolean;
+            isGuest: boolean;
         };
         WorkOrderEscalation: {
             /** Format: int32 */
@@ -8408,6 +8610,107 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PreviewGuestRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestCode"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPlace"];
+                };
+            };
+        };
+    };
+    AddGuestPhoto: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: {
+                "X-Guest-Code"?: string;
+                "X-Guest-Send-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestPhoto"];
+                };
+            };
+        };
+    };
+    CreateGuestRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewGuestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestReceipt"];
+                };
+            };
+        };
+    };
+    GetGuestRequestStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestTrackingKey"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestRequestStatus"];
+                };
             };
         };
     };
@@ -13747,6 +14050,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalRequest"];
+                };
+            };
+        };
+    };
+    ListGuestLinks: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfGuestLinkItem"];
+                };
+            };
+        };
+    };
+    CreateGuestLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewGuestLink"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedGuestLink"];
+                };
+            };
+        };
+    };
+    ListGuestServices: {
+        parameters: {
+            query: {
+                facilityId: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NamedReference"][];
+                };
+            };
+        };
+    };
+    RevokeGuestLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestLinkItem"];
                 };
             };
         };

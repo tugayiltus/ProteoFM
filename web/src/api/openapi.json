@@ -788,6 +788,150 @@
         }
       }
     },
+    "/api/v1/guest/requests/preview": {
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "PreviewGuestRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestPlace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guest/requests/photos": {
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "AddGuestPhoto",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Guest-Code",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Guest-Send-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestPhoto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guest/requests": {
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "CreateGuestRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewGuestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestReceipt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guest/requests/status": {
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "GetGuestRequestStatus",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestTrackingKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestRequestStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/registration": {
       "get": {
         "tags": [
@@ -10616,6 +10760,185 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/guest-links": {
+      "get": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "ListGuestLinks",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfGuestLinkItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "CreateGuestLink",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewGuestLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedGuestLink"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/guest-links/services": {
+      "get": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "ListGuestServices",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NamedReference"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/guest-links/{id}/revoke": {
+      "post": {
+        "tags": [
+          "GuestEndpoints"
+        ],
+        "operationId": "RevokeGuestLink",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestLinkItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/{id}/approval-steps/{stepId}/approve": {
       "post": {
         "tags": [
@@ -15034,7 +15357,8 @@
           "version",
           "form",
           "route",
-          "steps"
+          "steps",
+          "isGuest"
         ],
         "type": "object",
         "properties": {
@@ -15132,6 +15456,9 @@
             "items": {
               "$ref": "#/components/schemas/ApprovalStepItem"
             }
+          },
+          "isGuest": {
+            "type": "boolean"
           }
         }
       },
@@ -16681,6 +17008,25 @@
           }
         }
       },
+      "CreatedGuestLink": {
+        "required": [
+          "link",
+          "address",
+          "qrCode"
+        ],
+        "type": "object",
+        "properties": {
+          "link": {
+            "$ref": "#/components/schemas/GuestLinkItem"
+          },
+          "address": {
+            "type": "string"
+          },
+          "qrCode": {
+            "type": "string"
+          }
+        }
+      },
       "CreatedJoinLink": {
         "required": [
           "link",
@@ -17582,6 +17928,227 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "GuestCode": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "GuestLinkItem": {
+        "required": [
+          "id",
+          "facilityId",
+          "locationId",
+          "place",
+          "services",
+          "status",
+          "createdAt",
+          "expiresAt",
+          "requests",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "place": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedReference"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/GuestLinkStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "requests": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GuestLinkStatus": {
+        "enum": [
+          "Active",
+          "Expired",
+          "Revoked"
+        ]
+      },
+      "GuestPhoto": {
+        "required": [
+          "id",
+          "name",
+          "size"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "GuestPlace": {
+        "required": [
+          "organizationName",
+          "place",
+          "services"
+        ],
+        "type": "object",
+        "properties": {
+          "organizationName": {
+            "type": "string"
+          },
+          "place": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuestServiceItem"
+            }
+          }
+        }
+      },
+      "GuestReceipt": {
+        "required": [
+          "trackingKey",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "trackingKey": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PortalStatus"
+          }
+        }
+      },
+      "GuestRequestStatus": {
+        "required": [
+          "status",
+          "serviceTitle",
+          "title",
+          "description",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/PortalStatus"
+          },
+          "serviceTitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GuestServiceItem": {
+        "required": [
+          "versionId",
+          "title",
+          "description",
+          "icon",
+          "definition"
+        ],
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "definition": {
+            "$ref": "#/components/schemas/ProcedureDefinition"
+          }
+        }
+      },
+      "GuestTrackingKey": {
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -19805,6 +20372,95 @@
           }
         }
       },
+      "NewGuestLink": {
+        "required": [
+          "facilityId",
+          "locationId",
+          "definitionIds",
+          "validDays"
+        ],
+        "type": "object",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "definitionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "validDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "NewGuestRequest": {
+        "required": [
+          "code",
+          "sendKey",
+          "definitionVersionId",
+          "title",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sendKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "definitionVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "answers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RequestAnswer"
+            }
+          },
+          "photoIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
       "NewInvitation": {
         "required": [
           "email",
@@ -21054,6 +21710,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GalleryItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfGuestLinkItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuestLinkItem"
             }
           },
           "total": {
@@ -26282,7 +26957,8 @@
           "FacilityAdmin",
           "Planner",
           "Technician",
-          "Requester"
+          "Requester",
+          null
         ]
       },
       "RoleChange": {
@@ -27457,7 +28133,8 @@
           "canWork",
           "canReview",
           "version",
-          "isSample"
+          "isSample",
+          "isGuest"
         ],
         "type": "object",
         "properties": {
@@ -27764,6 +28441,9 @@
             "format": "int32"
           },
           "isSample": {
+            "type": "boolean"
+          },
+          "isGuest": {
             "type": "boolean"
           }
         }
@@ -28598,6 +29278,9 @@
     },
     {
       "name": "JoinEndpoints"
+    },
+    {
+      "name": "GuestEndpoints"
     },
     {
       "name": "OnboardingEndpoints"
