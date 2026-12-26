@@ -308,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/labels/{code}/target": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ResolveLabelTarget"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/password/forgot": {
         parameters: {
             query?: never;
@@ -1220,6 +1236,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/locations/{id}/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateLocationLabel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/labels/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCurrentLocationLabel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/labels/current/svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCurrentLocationLabelSvg"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/labels/{id}/revoke": {
         parameters: {
             query?: never;
@@ -1263,6 +1327,54 @@ export interface paths {
         put?: never;
         post: operations["UploadOrganizationLogo"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/entitlement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetEntitlement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/trials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddSamples"];
+        delete: operations["RemoveSamples"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1356,6 +1468,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["GetLocationDeactivationImpact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetLocationHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListLocationWork"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2628,6 +2772,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/requests/locations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetRequestLocation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/requests/assets/{id}": {
         parameters: {
             query?: never;
@@ -3310,6 +3470,22 @@ export interface paths {
         get: operations["ListAssetFiles"];
         put?: never;
         post: operations["UploadAssetFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListLocationFiles"];
+        put?: never;
+        post: operations["UploadLocationFile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4048,6 +4224,17 @@ export interface components {
             /** Format: int32 */
             ended: number;
         };
+        Entitlement: {
+            state: components["schemas"]["TrialState"];
+            /** Format: date-time */
+            startedAt: null | string;
+            /** Format: date-time */
+            endsAt: null | string;
+            /** Format: date-time */
+            dataKeptUntil: null | string;
+            canWrite: boolean;
+            administration: null | components["schemas"]["TrialAdministration"];
+        };
         EscalationItem: {
             /** Format: uuid */
             id: string;
@@ -4277,6 +4464,14 @@ export interface components {
         };
         /** @enum {unknown} */
         JoinRequestStatus: "Pending" | "Approved" | "Rejected" | "Withdrawn";
+        LabelDestination: {
+            kind: components["schemas"]["LabelKind"];
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** Format: uuid */
+            facilityId: string;
+        };
         LabelItem: {
             /** Format: uuid */
             id: string;
@@ -4286,6 +4481,8 @@ export interface components {
             /** Format: date-time */
             revokedAt: null | string;
         };
+        /** @enum {unknown} */
+        LabelKind: "Asset" | "Location";
         LabelTarget: {
             /** Format: uuid */
             assetId: string;
@@ -4373,6 +4570,14 @@ export interface components {
             /** Format: int32 */
             version: number;
             path: components["schemas"]["LocationStep"][];
+        };
+        LocationHistoryItem: {
+            /** Format: uuid */
+            id: string;
+            action: string;
+            actorName: null | string;
+            /** Format: date-time */
+            occurredAt: string;
         };
         LocationItem: {
             /** Format: uuid */
@@ -4995,6 +5200,11 @@ export interface components {
         };
         PageOfJoinRequestItem: {
             items: components["schemas"]["JoinRequestItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfLocationHistoryItem: {
+            items: components["schemas"]["LocationHistoryItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -5878,6 +6088,31 @@ export interface components {
             version: number;
             grants: components["schemas"]["Grant"][];
         };
+        SampleItem: {
+            kind: components["schemas"]["SampleKind"];
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /** @enum {unknown} */
+        SampleKind: "WorkOrder" | "Asset" | "Location" | "AssetCategory" | "Facility";
+        SampleRemoval: {
+            /** Format: int32 */
+            removed: number;
+            kept: components["schemas"]["SampleItem"][];
+        };
+        SampleSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            facilityId: null | string;
+            /** Format: int32 */
+            records: number;
+            /** Format: int32 */
+            withRecordedTime: number;
+        };
         SetDomainRequest: {
             isDefault: boolean;
         };
@@ -5982,6 +6217,16 @@ export interface components {
             step: components["schemas"]["TourStep"];
             isDone: boolean;
         };
+        TrialAdministration: {
+            canStart: boolean;
+            /** Format: int32 */
+            trialDays: number;
+            contactUrl: null | string;
+            canAddSamples: boolean;
+            samples: null | components["schemas"]["SampleSummary"];
+        };
+        /** @enum {unknown} */
+        TrialState: "NotOffered" | "Available" | "Running" | "Ended" | "Continued";
         UnreadCount: {
             /** Format: int32 */
             count: number;
@@ -6790,6 +7035,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabelTarget"];
+                };
+            };
+        };
+    };
+    ResolveLabelTarget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelDestination"];
                 };
             };
         };
@@ -8269,6 +8536,82 @@ export interface operations {
             };
         };
     };
+    CreateLocationLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelItem"];
+                };
+            };
+        };
+    };
+    GetCurrentLocationLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelItem"];
+                };
+            };
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetCurrentLocationLabelSvg: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+        };
+    };
     RevokeLabel: {
         parameters: {
             query?: never;
@@ -8367,6 +8710,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    GetEntitlement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entitlement"];
+                };
+            };
+        };
+    };
+    StartTrial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entitlement"];
+                };
+            };
+        };
+    };
+    AddSamples: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleSummary"];
+                };
+            };
+        };
+    };
+    RemoveSamples: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleRemoval"];
                 };
             };
         };
@@ -8571,6 +9002,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeactivationImpact"];
+                };
+            };
+        };
+    };
+    GetLocationHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfLocationHistoryItem"];
+                };
+            };
+        };
+    };
+    ListLocationWork: {
+        parameters: {
+            query?: {
+                open?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWorkOrderItem"];
                 };
             };
         };
@@ -9644,6 +10128,7 @@ export interface operations {
                 operatingStatus?: components["schemas"]["OperatingStatus"];
                 criticality?: components["schemas"]["Criticality"];
                 active?: boolean;
+                locationId?: string;
                 page?: number;
                 pageSize?: number;
             };
@@ -11241,6 +11726,29 @@ export interface operations {
             };
         };
     };
+    GetRequestLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestLocation"];
+                };
+            };
+        };
+    };
     GetRequestAsset: {
         parameters: {
             query?: never;
@@ -12578,6 +13086,61 @@ export interface operations {
         };
     };
     UploadAssetFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    ListLocationFiles: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFileItem"];
+                };
+            };
+        };
+    };
+    UploadLocationFile: {
         parameters: {
             query: {
                 name: string;

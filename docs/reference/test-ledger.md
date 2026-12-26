@@ -260,13 +260,52 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | A day that is no period of the plan is not found, also the earliest and the latest day | `MaintenancePlanTests.ADayThatIsNoPeriodIsNotFound` | Written |
 | Pages: accessible, and usable on a screen of 320 px | `maintenance.spec.ts`, `screens.spec.ts` | Written |
 
+## D1, work by location
+
+The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
+
+Left out for now: maintenance plans (M1), approved instructions and the binding of procedures to a location (after M1 and
+M2), and the last measurements (M6). `screens.md` says so for the page of a location.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| D1-T: the code of one area does not show the work of its neighbor in the same building | `LocationLabelTests.TheCodeOfAnAreaDoesNotShowTheWorkOfItsNeighbor`, `locations.test.tsx` | Written |
+| D1-T: a leak is reported without an asset, and the history of the same location shows it | `LocationLabelTests.ALeakIsReportedWithoutAnAssetAndStandsInTheHistoryOfTheLocation`, `requests.test.tsx`, `labels.spec.ts` | Written |
+| D1-T: after a label was revoked, its old address is refused | `LocationLabelTests.ARevokedLabelIsRefusedLikeAnUnknownOne`, `labels.test.tsx` | Written |
+| D1-T: a person who is not signed in does not even get the name of the site | `LocationLabelTests.ACodeGivesNoRightAndTellsNothing`, `labels.spec.ts` | Written |
+| An inactive location still opens with its code and takes nothing new | `LocationLabelTests.AnInactiveLocationStillOpensButTakesNothingNew`, `labels.test.tsx`, `locations.test.tsx`, `requests.test.tsx`, `workOrders.test.tsx` | Written |
+| The codes of assets still lead to them | `LocationLabelTests.TheCodesOfAssetsStillLeadToThem`, `labels.test.tsx`, `labels.spec.ts` | Written |
+| One label is valid at a time, and it is created, printed, replaced and revoked on its page | `LocationLabelTests.LabelsAtTheSameTimeLeaveOneValid`, `LocationLabelTests.ThePrintedLabelHoldsTheAddressAndTheCodeOfTheLocation`, `labels.test.tsx`, `labels.spec.ts` | Written |
+| The rights in the site of the label decide whether its page or a new request opens | `LocationLabelTests.ACodeNamesItsSiteToAPersonWithDifferentRightsInTwoSites`, `labels.test.tsx` | Written |
+| Coming back to the window keeps the text of a request for a closed place | `requests.test.tsx` | Written |
+| The page of a location shows only what the person may see | `LocationLabelTests.ATechnicianSeesAtALocationOnlyTheOwnWorkAndNoDescription`, `LocationLabelTests.ALocationListsItsAssetsAndThoseBelow`, `locations.test.tsx`, `screens.spec.ts` | Written |
+
+## N3, free trial and samples
+
+The state changes to Passed with the first green run. The page `/trial` is not built yet.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| N3-T: when the trial ends, real data is not deleted | `TrialTests.AtTheEndRealDataStaysAndPeopleSignInAndRead` | Written |
+| N3-T: cleaning the samples does not touch real work | `SampleTests.TheRemovalLeavesRealWorkAlone`, `SampleTests.ASampleThatRealWorkRefersToStays`, `TrialIsolationTests.TheDatabaseDeletesSamplesOnly` | Written |
+| Off by default, and only an administrator starts it | `TrialOffTests.WithoutTheSettingNothingIsOffered`, `TrialTests.OnlyAnAdministratorStartsATrial` | Written |
+| A repeat and two starts at the same moment give one trial | `TrialTests.ARepeatAndTwoStartsAtOnceGiveOneTrial` | Written |
+| After the end people only read when the operator chose that, and the operator lets an organization go on | `TrialReadOnlyTests.WithReadOnlyNothingChangesUntilTheOperatorLetsItGoOn` | Written |
+| After a read-only end every step that takes something away stays open, and nobody gets a role | `TrialReadOnlyTests.EveryStepThatStaysOpenIsNamedHereAndIsNotRefused`, `TrialReadOnlyTests.AfterTheEndARoleCanGoButNotCome` | Written |
+| After a read-only end the worker makes no work, and later it goes on by its usual rule | `TrialMaintenanceTests.AfterAReadOnlyEndTheWorkerRestsUntilTheOperatorLetsItGoOn` | Written |
+| A sample gets no maintenance plan and no service level | `TrialMaintenanceTests.ASampleGetsNoMaintenancePlan`, `SampleServiceLevelTests` | Written |
+| An administrator sees how many samples carry recorded time | `SampleTests.TheAnswerCountsTheSamplesWithRecordedTime` | Written |
+| The removal and the worker do not wait for each other in a circle | `SampleServiceLevelTests.TheRemovalTakesTheWorkBeforeItsPeriod` | Written |
+| Samples send nothing to anybody | `SampleSilenceTests`, `SampleTests.ASampleIsNotSentAndDoesNotRepeat` | Written |
+| Isolation and upgrade | `TrialIsolationTests`, `IsolationCatalogTests`, `UpgradeTests.TheTrialMigrationLeavesNothingBehindAndRunsAgain` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
 | --- | --- | --- | --- |
 | M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Written |
 | M2 (F2) | Procedures and form studio | M2-T, M2-E, A05-T, A15-T, E06-T, U25, U29 | Planned |
-| D1 (F2) | Work by location and QR code without an asset | D1-T | Planned |
+| D1 (F2) | Work by location and QR code without an asset | D1-T | Written |
 | WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Planned |
 | WB2 (F2) | Request approval and conditional routing | WB2-T | Planned |
 | G4 (F2) | Guest requests without an account | G4-T | Planned |
@@ -300,7 +339,7 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | D6 (F3) | Management view and meaning of reports | D6-T, A13-T, A21-T | Planned |
 | S7 (F3) | Own roles, states and rules | S7-T | Planned |
 | G10 (F3) | Automatic translation of content | G10-T | Planned |
-| N3 (F3) | Free trial | N3-T | Planned |
+| N3 (F3) | Free trial | N3-T | Server part written, the page is planned |
 | I1 (F4) | Integration center | I1-T, I1-E, A09-T, A14-T, U20, U36 | Planned |
 | I2 (F4) | Sensors and energy | I2-T, A25-T, U09, U16 | Planned |
 | I3 (F4) | Assisted work drafts | I3-T, I3-E, A01-T, A22-T, A29-T, U14 | Planned |

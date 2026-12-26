@@ -30,7 +30,10 @@ internal static class IsolationSeed
             VALUES ($1, gen_random_uuid(), {Site}, 'T', true, now(), 1) RETURNING id),
         location AS (
             INSERT INTO org.locations (tenant_id, id, facility_id, kind, code, name, is_active, created_at, version)
-            VALUES ($1, gen_random_uuid(), {Site}, 'Area', 'L', 'L', true, now(), 1)),
+            VALUES ($1, gen_random_uuid(), {Site}, 'Area', 'L', 'L', true, now(), 1) RETURNING id),
+        location_label AS (
+            INSERT INTO org.location_labels (tenant_id, id, facility_id, location_id, code, created_at)
+            SELECT $1, gen_random_uuid(), {Site}, id, left(md5(random()::text), 10), now() FROM location),
         department_member AS (
             INSERT INTO org.department_members (tenant_id, department_id, membership_id)
             SELECT $1, id, {Member} FROM department)
@@ -210,6 +213,13 @@ internal static class IsolationSeed
                 '2099-01-01'))
         INSERT INTO identity.onboarding_sessions (id, user_id, key_hash, created_at, expires_at)
         SELECT gen_random_uuid(), {Person}, sha256(gen_random_uuid()::text::bytea), now(), '2099-01-01'
+        """,
+        $"""
+        WITH trial AS (
+            INSERT INTO identity.trial_periods (tenant_id, id, started_at, ends_at, started_by)
+            VALUES ($1, gen_random_uuid(), now(), '2099-01-01', {Person}))
+        INSERT INTO identity.sample_sets (tenant_id, id, created_at, created_by)
+        VALUES ($1, gen_random_uuid(), now(), {Person})
         """,
         $"""
         INSERT INTO identity.personal_data_requests (tenant_id, id, user_id, kind, organization_name, confirmation,
