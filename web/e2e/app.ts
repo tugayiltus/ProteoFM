@@ -12,12 +12,14 @@ import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { details, SITE, TREE } from '../test/locations';
+import { onMaintenance } from '../test/maintenance';
 import { MEMBERS } from '../test/members';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
+import { procedureServer } from '../test/procedures';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
@@ -54,6 +56,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/asset-categories`]: () => ({ items: CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/request-categories`]: () => ({ items: REQUEST_CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
+    ...procedureServer().routes,
     [`GET /orgs/${NORTH.id}/sla/calendars`]: () => ({ items: CALENDARS, total: CALENDARS.length }),
     [`GET /orgs/${NORTH.id}/sla/policies`]: () => ({ items: POLICIES, total: POLICIES.length }),
     [`GET /orgs/${NORTH.id}/escalation-rule-sets`]: () => ({ items: RULE_SETS, total: RULE_SETS.length }),
@@ -158,7 +161,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return api;
+  return onMaintenance(api);
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

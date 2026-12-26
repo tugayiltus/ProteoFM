@@ -251,7 +251,9 @@ connection shows.
 
 ## `/assets/:id` One asset
 
-- **Sections:** technical data, service and warranty, parts, files, history. The open one stands in the address.
+- **Sections:** technical data, service and warranty, parts, maintenance, files, history. The open one stands in the address.
+- **Maintenance:** the last and the next maintenance, and the plans of the asset. People with `ManageWorkOrders` in the site
+  start a new plan here, and suspend and resume one.
 - **Report a problem:** for an asset in use, with `CreateRequests` in the site. It opens a new request about the asset.
 - **Files:** JPEG, PNG, WebP and PDF up to 20 MB. Photos have a preview. A file is always downloaded, never opened as a
   page. A file that was refused stays chosen, so that it can be sent again. Deleting asks first.
@@ -259,7 +261,8 @@ connection shows.
   `ManageAssets` in the site.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
   an asset out of use cannot change.
-- **Tests:** `assets.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`, `screens.spec.ts`.
+- **Tests:** `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+  `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/:id/label` Label of an asset
 
@@ -403,6 +406,54 @@ connection shows.
   keys of the matching ones with the text. They cannot be renamed.
 - **Refused:** a name in use, and deactivating the type that every request starts with.
 - **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
+
+## `/procedures`
+
+- **Who:** `ManageCategories` for the whole organization reads and writes. `ManageWorkOrders` at any place reads, and sees only
+  what is published. The navigation shows the page to both.
+- **Use:** the procedures of the organization by title, code, sector, sub sector, kind of equipment, kind of work and state
+  (draft, published, archived). The code tells two procedures with the same title apart. The menu of a row edits, copies,
+  archives and brings back.
+- **Copy:** a copy is a draft of its own. It takes the steps and questions, never answers, files or people of earlier work.
+- **Refused:** a code in use, and a change of an archived procedure.
+- **Tests:** `procedures.test.tsx`, `procedures.spec.ts`, `screens.spec.ts`.
+
+## `/procedures/:id`
+
+- **Who:** as in the list. Whoever only reads sees the details and the versions, without the draft.
+- **Use:** the details, the faults of the draft, and every published version with its number and time. Each version can be tried
+  out and copied.
+- **Publishing:** asks once and says that a version can no longer be changed. A draft with faults cannot be published.
+- **Tests:** `procedures.test.tsx`, `procedures.spec.ts`.
+
+## `/procedures/:id/edit`
+
+- **Who:** `ManageCategories` for the whole organization. An archived procedure has to be brought back first.
+- **Use:** sections and fields of every kind, their instructions, conditions, limits, expected range and stage. A handle sorts
+  sections, fields and options by dragging, and by keyboard: Space or Enter starts, the arrow keys move, Escape ends. A screen
+  reader hears each step. A field gets into another section through its own form.
+- **Faults:** they come from the check of the server at the last save. They stand at their field and in a list that leads there.
+- **Conflict:** when somebody else has saved the draft, the page shows what is different. Nothing is overwritten before the
+  person decides, and nothing typed is lost. A new title of the procedure alone is no conflict.
+- **Unsaved work:** it is kept in the session storage of the tab, for the same person and organization only. After the end of a
+  session the editor offers it again. A save, discarding it, leaving without saving and every deliberate exit remove it.
+- **Removing:** the page asks first when a section has fields, or when a condition asks for the field or option.
+- **Not offered:** the picture as a field, because it cannot be published yet.
+- **Tests:** `procedureEditor.test.tsx`, `procedureDraft.test.ts`, `procedures.spec.ts`.
+
+## `/procedures/:id/preview`
+
+- **Who:** the draft with `ManageCategories` for the whole organization, a version (`?version=2`) for everybody who reads it.
+- **Use:** the form in one narrow column, as on a phone. The server evaluates every answer: what is shown, what is required and
+  what is wrong. No work, no notification and no file is made.
+- **Refused:** a draft with faults. The page leads to the editor.
+- **Tests:** `procedurePreview.test.tsx`, `procedures.spec.ts`.
+
+## `/forms`
+
+- **Who:** as `/procedures`.
+- **Use:** the published procedures that are in use, to try them out. It shows the same data as `/procedures`.
+- **Tests:** `procedures.test.tsx`, `screens.spec.ts`.
 
 ## `/admin/templates`
 
@@ -613,6 +664,56 @@ connection shows.
 - **Filters:** period, site and person stand in the address. The filter for people shows only with `ViewMembers`.
 - **Rows:** the record as a link, what happened, who did it, and when in the time zone of the site.
 - **Tests:** `activity.test.tsx`, `reports.spec.ts`, `screens.spec.ts`.
+
+## `/maintenance/plans` Maintenance plans
+
+- **Shows:** title, asset, state, how often, who maintains and the next time, in the time zone of each plan. Search finds
+  the title and the asset. The filters are the site and the state. All stand in the address.
+- **Who:** `ManageWorkOrders`, each person for their sites.
+- **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
+
+## `/maintenance/plans/new` New maintenance plan, `/maintenance/plans/:id/edit` Change
+
+- **Fields:** asset, subject, description, work type, category, priority, estimated time, person, team or department,
+  first and last day, time at the site, length of the interval, months of the season, days that are left out, days before.
+- **Preview:** the coming periods with the site, the place, start, end and the time when the work is made. It saves nothing.
+  After a change the page says that the preview is old.
+- **Saving:** makes a draft. A published plan goes on unchanged until the draft is published. Other dates of a published plan
+  need a reason.
+- **Refused:** the entries stay, and the message stands beside its field.
+- **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
+
+## `/maintenance/plans/:id` One maintenance plan
+
+- **Shows:** the state, the terms, the waiting draft, the periods and all versions.
+- **Publish:** a plan that needs the same asset, person or team as another plan at the same time is not published. The page
+  lists the conflicts and offers another date, with a reason. A plan of a site that the person does not plan for has no name
+  in this list.
+- **Suspend, resume:** suspending needs a reason and leaves open work open. Resuming checks the conflicts again.
+- **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
+
+## `/maintenance/plans/:id/periods/:day` One period
+
+- **Shows:** the state, the first target and the present one, the work order, and each change of the date with person and
+  reason. The day in the address is the day by the plan, so it stays the same after a move.
+- **Move:** needs a reason. The first target stays in the record, and the later periods do not move. A missed period
+  can get a new date too. Work that is done or cancelled cannot move, and a suspended plan must go on first: the dialog says
+  so and links to the plan.
+- **Changed by somebody else:** the dialog starts from the present date. A move in the meantime is not overwritten.
+- **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
+
+## `/maintenance/calendar` Maintenance calendar
+
+- **Views:** week with a row for each asset, month, and list. All show the same periods, and the address keeps the view,
+  the day and the filters.
+- **States:** coming, late, suspended, missed, done, cancelled and moved are words, so nobody needs the color.
+- **Numbers:** the periods by category and state. Each number opens the list of what it counts, such as the late ones.
+- **Days:** in the list, a first day after the last one takes the last one along, and the reverse. Earlier, later and another
+  view start from the days that the list shows. A chosen category stays in the choice, also when the days have none of it.
+- **Move:** from the menu of a row in the list, or from the page of the period, also with the keyboard.
+- **Limits:** a board shows at most 500 periods and asks for a filter above that. The list covers at most 366 days.
+- **Who:** `ManageWorkOrders`.
+- **Tests:** `calendar.test.tsx`, `days.test.ts`, `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/field/my-jobs` My jobs
 

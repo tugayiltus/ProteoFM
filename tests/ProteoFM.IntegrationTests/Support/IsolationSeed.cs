@@ -67,7 +67,7 @@ internal static class IsolationSeed
         $$"""
         WITH category AS (
             INSERT INTO org.request_categories (tenant_id, id, name, priority, is_active, created_at, version)
-            VALUES ($1, gen_random_uuid(), 'C', 'Low', true, now(), 1)),
+            VALUES ($1, gen_random_uuid(), 'C', 'Low', true, now(), 1) RETURNING id),
         code AS (
             INSERT INTO org.closure_codes (tenant_id, id, name, is_active, created_at, version)
             VALUES ($1, gen_random_uuid(), 'C', true, now(), 1)),
@@ -75,7 +75,15 @@ internal static class IsolationSeed
             INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
                 is_active, created_at, version)
             SELECT $1, gen_random_uuid(), 'T', 'T', 'D', id, 'Low', true, now(), 1
-            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'),
+            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id),
+        opened AS (
+            INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
+                is_active, created_at, version)
+            SELECT $1, gen_random_uuid(), 'O', 'O', 'D', id, 'Low', true, now(), 1
+            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id),
+        follow_up AS (
+            INSERT INTO org.work_order_template_follow_ups (tenant_id, template_id, field_id, opens_template_id)
+            SELECT $1, template.id, gen_random_uuid(), opened.id FROM template, opened),
         procedure AS (
             INSERT INTO org.procedures (tenant_id, id, code, title, description, draft, is_active, created_at, version)
             VALUES ($1, gen_random_uuid(), 'P', 'P', 'D', '{"format":1,"sections":[]}', true, now(), 1)
@@ -136,6 +144,28 @@ internal static class IsolationSeed
                 local_minute, latest_id, next_on, next_at, created_by, created_at)
             SELECT $1, gen_random_uuid(), id, 1, 'Calendar', 'Day', 1, '2099-01-01', 0, id, '2099-01-01', '2099-01-01Z',
                 gen_random_uuid(), now() FROM work),
+        plan AS (
+            INSERT INTO org.maintenance_plans (tenant_id, id, asset_id, next_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), id, '2099-01-01Z', gen_random_uuid(), now(), 1
+            FROM org.assets WHERE tenant_id = $1 RETURNING id),
+        revision AS (
+            INSERT INTO org.maintenance_plan_revisions (tenant_id, id, plan_id, number, title, description, work_type_id,
+                category_id, priority, estimate_minutes, assignee_id, unit, every, starts_on, local_minute, time_zone,
+                months, skipped_days, warning_days, created_by, created_at)
+            SELECT $1, gen_random_uuid(), plan.id, 1, 'T', 'D', type.id, category.id, 'Low', 60, {{Member}}, 'Day', 1,
+                '2099-01-01', 0, 'UTC', '{}', '{}', 0, gen_random_uuid(), now()
+            FROM plan, category, org.work_types type WHERE type.tenant_id = $1 AND type.key = 'inspection'
+            RETURNING id, plan_id),
+        occurrence AS (
+            INSERT INTO org.maintenance_occurrences (tenant_id, id, plan_id, revision_id, period_on, first_due_at, due_at,
+                state)
+            SELECT $1, gen_random_uuid(), plan_id, id, '2099-01-01', '2099-01-01Z', '2099-01-02Z', 'Planned'
+            FROM revision RETURNING id),
+        move AS (
+            INSERT INTO org.maintenance_moves (tenant_id, id, occurrence_id, from_due_at, to_due_at, reason, moved_by,
+                moved_at)
+            SELECT $1, gen_random_uuid(), id, '2099-01-01Z', '2099-01-02Z', 'R', gen_random_uuid(), now()
+            FROM occurrence),
         escalation AS (
             INSERT INTO org.escalations (tenant_id, id, work_order_id, recipients, reason, actor_user_id, created_at)
             SELECT $1, gen_random_uuid(), id, '{}', 'R', gen_random_uuid(), now() FROM work)

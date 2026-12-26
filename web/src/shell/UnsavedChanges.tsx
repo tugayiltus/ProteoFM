@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useBeforeUnload, useBlocker } from 'react-router';
 
 /** Asks before a person leaves a page whose changes are not saved. The browser asks when the tab is closed. */
-export function UnsavedChanges({ isUnsaved }: { isUnsaved: boolean }) {
+export function UnsavedChanges({ isUnsaved, onLeave }: { isUnsaved: boolean; onLeave?: () => void }) {
   const { t } = useTranslation();
   const blocker = useBlocker(({ currentLocation, nextLocation }) => isUnsaved && currentLocation.pathname !== nextLocation.pathname);
   useBeforeUnload(useCallback((event: BeforeUnloadEvent) => {
@@ -24,7 +24,10 @@ export function UnsavedChanges({ isUnsaved }: { isUnsaved: boolean }) {
       description={t('unsaved.text')}
       actionLabel={t('unsaved.leave')}
       cancelLabel={t('common.cancel')}
-      onAction={() => blocker.proceed?.()}
+      onAction={() => {
+        onLeave?.();
+        blocker.proceed?.();
+      }}
     />
   );
 }

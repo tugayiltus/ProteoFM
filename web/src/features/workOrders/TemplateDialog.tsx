@@ -15,6 +15,13 @@ import { useRefreshTemplates, type WorkOrderTemplateItem } from './templates';
 
 const BAD_REQUEST = 400;
 
+/** The server replaces the whole template, so what this form does not show goes back as it came. */
+const unshownValues = ({ department, procedure, followUps }: WorkOrderTemplateItem) => ({
+  departmentId: department?.id ?? null,
+  procedureId: procedure?.id ?? null,
+  followUps: followUps.map(({ fieldId, templateId }) => ({ fieldId, templateId })),
+});
+
 /** What a new or an existing template puts into the form of new work. */
 export function TemplateDialog({ template, onClose }: { template: WorkOrderTemplateItem | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -50,7 +57,10 @@ export function TemplateDialog({ template, onClose }: { template: WorkOrderTempl
         estimateMinutes: values.estimateMinutes === '' ? null : Number(values.estimateMinutes),
       };
       await (start
-        ? unwrap(api.PUT('/api/v1/orgs/{orgId}/work-order-templates/{id}', { params: { path: { orgId, id: start.id } }, body: { version: start.version, ...body } }))
+        ? unwrap(api.PUT('/api/v1/orgs/{orgId}/work-order-templates/{id}', {
+          params: { path: { orgId, id: start.id } },
+          body: { version: start.version, ...body, ...unshownValues(start) },
+        }))
         : unwrap(api.POST('/api/v1/orgs/{orgId}/work-order-templates', { params: { path: { orgId } }, body })));
       await refresh();
       onClose();

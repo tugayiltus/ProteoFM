@@ -72,6 +72,21 @@ erDiagram
   platform_tenants ||--o{ org_import_rows : ""
   org_facilities ||--o{ org_locations : ""
   org_locations ||--o{ org_locations : ""
+  org_maintenance_occurrences ||--o{ org_maintenance_moves : ""
+  platform_tenants ||--o{ org_maintenance_moves : ""
+  org_maintenance_plan_revisions ||--o{ org_maintenance_occurrences : ""
+  org_maintenance_plans ||--o{ org_maintenance_occurrences : ""
+  platform_tenants ||--o{ org_maintenance_occurrences : ""
+  org_work_orders ||--o{ org_maintenance_occurrences : ""
+  org_departments ||--o{ org_maintenance_plan_revisions : ""
+  org_maintenance_plans ||--o{ org_maintenance_plan_revisions : ""
+  identity_memberships ||--o{ org_maintenance_plan_revisions : ""
+  org_request_categories ||--o{ org_maintenance_plan_revisions : ""
+  org_teams ||--o{ org_maintenance_plan_revisions : ""
+  platform_tenants ||--o{ org_maintenance_plan_revisions : ""
+  org_work_types ||--o{ org_maintenance_plan_revisions : ""
+  org_assets ||--o{ org_maintenance_plans : ""
+  platform_tenants ||--o{ org_maintenance_plans : ""
   platform_tenants ||--o{ org_notification_preferences : ""
   platform_tenants ||--o{ org_notifications : ""
   org_work_orders ||--o{ org_notifications : ""
@@ -106,6 +121,9 @@ erDiagram
   platform_tenants ||--o{ org_work_order_counters : ""
   platform_tenants ||--o{ org_work_order_recurrences : ""
   org_work_orders ||--o{ org_work_order_recurrences : ""
+  org_work_order_templates ||--o{ org_work_order_template_follow_ups : ""
+  org_departments ||--o{ org_work_order_templates : ""
+  org_procedures ||--o{ org_work_order_templates : ""
   platform_tenants ||--o{ org_work_order_templates : ""
   org_work_types ||--o{ org_work_order_templates : ""
   org_assets ||--o{ org_work_orders : ""
@@ -114,8 +132,10 @@ erDiagram
   org_facilities ||--o{ org_work_orders : ""
   org_locations ||--o{ org_work_orders : ""
   identity_memberships ||--o{ org_work_orders : ""
+  org_procedure_versions ||--o{ org_work_orders : ""
   org_request_categories ||--o{ org_work_orders : ""
   org_teams ||--o{ org_work_orders : ""
+  org_work_order_templates ||--o{ org_work_orders : ""
   org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
   platform_tenants ||--o{ org_work_types : ""
@@ -924,6 +944,127 @@ API: read, add, change. Worker: read.
 
 `tenant_id, facility_id, parent_id` refers to `org.locations`.
 
+## org.maintenance_moves
+
+One move of a period, with its person and its reason. Rows are only added.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `occurrence_id` | uuid | no |  |
+| `from_due_at` | timestamp with time zone | no |  |
+| `to_due_at` | timestamp with time zone | no |  |
+| `reason` | character varying(1000) | no |  |
+| `moved_by` | uuid | no |  |
+| `moved_at` | timestamp with time zone | no |  |
+
+`tenant_id, occurrence_id` refers to `org.maintenance_occurrences`.
+
+`tenant_id` refers to `platform.tenants`.
+
+## org.maintenance_occurrences
+
+One period of a plan that was made, moved or passed over. The coming ones have no row.
+
+API: read, add, change. Worker: read, add, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `plan_id` | uuid | no |  |
+| `revision_id` | uuid | no |  |
+| `period_on` | date | no | The day of the schedule. It names the period, also after a move, and stands once for each plan. |
+| `first_due_at` | timestamp with time zone | no | The target of the schedule. Nobody has the right to change it. |
+| `due_at` | timestamp with time zone | no | The present target. |
+| `state` | character varying(50) | no | Made is set exactly together with the work order. |
+| `work_order_id` | uuid | yes |  |
+
+`tenant_id, plan_id, revision_id` refers to `org.maintenance_plan_revisions`.
+
+`tenant_id, plan_id` refers to `org.maintenance_plans`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.maintenance_plan_revisions
+
+What a plan says. A published revision never changes, and a plan has at most one draft.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `plan_id` | uuid | no |  |
+| `number` | integer | no | 1, 2, 3 and so on for one plan. The published one with the highest number counts. |
+| `title` | character varying(200) | no |  |
+| `description` | character varying(4000) | no |  |
+| `work_type_id` | uuid | no |  |
+| `category_id` | uuid | no |  |
+| `priority` | character varying(50) | no |  |
+| `estimate_minutes` | integer | no | The estimate of the work, and the length of the window in the conflict check. |
+| `assignee_id` | uuid | yes |  |
+| `team_id` | uuid | yes |  |
+| `department_id` | uuid | yes |  |
+| `unit` | character varying(50) | no |  |
+| `every` | integer | no | 1 to 365 days, weeks or months. |
+| `starts_on` | date | no | The day from which the periods count. A 31st comes back after a short month. |
+| `ends_on` | date | yes | The last day that can be a period. |
+| `local_minute` | integer | no | The minute of the day of the target, in the time zone of the revision. |
+| `time_zone` | character varying(64) | no |  |
+| `months` | integer[] | no | The months of the season. Empty means the whole year. |
+| `skipped_days` | date[] | no | Days on which there is no period. |
+| `warning_days` | integer | no | The work is made this many days before its target. |
+| `reason` | character varying(1000) | yes | Why the plan was changed. |
+| `published_at` | timestamp with time zone | yes |  |
+| `published_by` | uuid | yes | The work of this revision names this person. Set exactly together with the time. |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, plan_id` refers to `org.maintenance_plans`.
+
+`tenant_id, assignee_id` refers to `identity.memberships`.
+
+`tenant_id, category_id` refers to `org.request_categories`.
+
+`tenant_id, team_id` refers to `org.teams`.
+
+`tenant_id` refers to `platform.tenants`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
+
+## org.maintenance_plans
+
+The planned maintenance of one asset. A plan goes with its asset, so it has no site of its own.
+
+API: read, add, change. Worker: read, change.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `asset_id` | uuid | no |  |
+| `last_on` | date | yes | The last period that was dealt with in order. No revision makes it or an earlier one again. |
+| `next_at` | timestamp with time zone | yes | When the worker has to look at the plan. Empty for a draft, a suspended plan and after the end. |
+| `suspended_at` | timestamp with time zone | yes | Set while the plan makes no work. The work that exists stays as it is. |
+| `suspended_by` | uuid | yes | Empty when the asset or its place went out of use and nobody suspended the plan by hand. |
+| `suspension_reason` | character varying(1000) | yes |  |
+| `version` | integer | no |  |
+| `created_by` | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, asset_id` refers to `org.assets`.
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.notification_preferences
 
 What a person wants to be told in one organization. Without a row everything is on. A person reads only their own row.
@@ -1006,7 +1147,7 @@ API: read, add. Worker: nothing.
 
 What was published. The application can add and read a version. No role of it has the right to change or delete one.
 
-API: read, add. Worker: nothing.
+API: read, add. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1280,6 +1421,23 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, source_id` refers to `org.work_orders`.
 
+## org.work_order_template_follow_ups
+
+Which template opens when a field of the procedure fails. The application refuses circles.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `template_id` (key) | uuid | no |  |
+| `field_id` (key) | uuid | no | A field in the definition of the procedure. A newer version can have left it out. |
+| `opens_template_id` | uuid | no | Never the template itself. |
+
+`tenant_id, opens_template_id` refers to `org.work_order_templates`.
+
+`tenant_id, template_id` refers to `org.work_order_templates`.
+
 ## org.work_order_templates
 
 What the form of new work starts with. Work that was made with a template keeps its own values.
@@ -1299,6 +1457,12 @@ API: read, add, change. Worker: nothing.
 | `is_active` | boolean | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `department_id` | uuid | yes | The queue that work of this template goes to. |
+| `procedure_id` | uuid | yes | New work gets the newest version of it. Empty for a simple template. |
+
+`tenant_id, department_id` refers to `org.departments`.
+
+`tenant_id, procedure_id` refers to `org.procedures`.
 
 `tenant_id` refers to `platform.tenants`.
 
@@ -1351,6 +1515,8 @@ API: read, add, change. Worker: read, add, change.
 | `remind_at` | timestamp with time zone | yes | When the worker reminds the assigned person, or else the planners. |
 | `reminded_at` | timestamp with time zone | yes | When the reminder was handled. A new time for the reminder empties it. |
 | `recurs_from_id` | uuid | yes | The source, when a rule made this work. |
+| `procedure_version_id` | uuid | yes | The version whose questions the work asks. It does not change when a newer one is published. |
+| `template_id` | uuid | yes | The template that filled the work last. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 
@@ -1364,9 +1530,13 @@ API: read, add, change. Worker: read, add, change.
 
 `tenant_id, assignee_id` refers to `identity.memberships`.
 
+`tenant_id, procedure_version_id` refers to `org.procedure_versions`.
+
 `tenant_id, category_id` refers to `org.request_categories`.
 
 `tenant_id, facility_id, team_id` refers to `org.teams`.
+
+`tenant_id, template_id` refers to `org.work_order_templates`.
 
 `tenant_id, facility_id, recurs_from_id` refers to `org.work_orders`.
 

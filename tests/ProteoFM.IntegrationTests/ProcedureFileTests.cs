@@ -424,6 +424,49 @@ public sealed class ProcedureFileTests(DatabaseFixture database, StorageFixture 
         Assert.Equal((long)ProcedureLimits.MostFiles, await LinksAsync());
     }
 
+    /// <summary>Work opens the files of its own version: not those of a newer version, and not to a colleague.</summary>
+    [Fact]
+    public async Task WhoeverSeesWorkOpensTheFilesOfItsVersion()
+    {
+        var id = await CreateAsync();
+        var first = await AddAsync(id, "a.pdf", Pdf, Encoding.ASCII.GetBytes(Harmless));
+        var second = await AddAsync(id, "b.pdf", Pdf, Encoding.ASCII.GetBytes(Harmless));
+        await Organization.PassFilesAsync();
+        await SaveAsync(id, 1, WithDocument(first.Id));
+        Assert.Equal(HttpStatusCode.OK, (await PublishAsync(id, 2)).Status);
+        using var technician = await SignInAsync("technician", Role.Technician);
+        using var colleague = await SignInAsync("colleague", Role.Technician);
+        var member = await Admin.MemberAsync($"technician@{Organization.Slug}.test");
+        var other = await Admin.MemberAsync($"colleague@{Organization.Slug}.test");
+        var work = await Admin.PostAsync("work-orders", new
+        {
+            facilityId = Organization.FacilityId,
+            workTypeId = await ReadAsync(
+                "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'corrective'", Organization.Id),
+            priority = "Medium",
+            title = "Pump leaks",
+            description = "Water below the pump.",
+            assignment = new { assigneeId = member },
+            procedure = new { procedureId = id },
+        });
+        Assert.Equal(HttpStatusCode.Created, work.Status);
+        await SaveAsync(id, 3, WithDocument(second.Id));
+        Assert.Equal(HttpStatusCode.OK, (await PublishAsync(id, 4)).Status);
+
+        var read = await new OrganizationClient(technician, Organization).ReadAsync($"work-orders/{work.Id}/procedure");
+
+        Assert.Equal([first.Id], Ids(read.GetProperty("files")));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(technician, $"files/{first.Id}/content"));
+        Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(technician, $"files/{second.Id}/content"));
+        Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(colleague, $"files/{first.Id}/content"));
+
+        var version = (await Admin.ReadAsync($"work-orders/{work.Id}")).GetProperty("version").GetInt32();
+        var moved = await Admin.PutAsync($"work-orders/{work.Id}/assignment", new { version, assigneeId = other });
+        Assert.Equal(HttpStatusCode.OK, moved.Status);
+        Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(technician, $"files/{first.Id}/content"));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(colleague, $"files/{first.Id}/content"));
+    }
+
     private static object WithDocument(Guid file) =>
         new { type = "text", id = Field, phase = "Work", label = "Remarks", documentId = file };
 

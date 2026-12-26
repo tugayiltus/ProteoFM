@@ -269,7 +269,7 @@ public sealed class FileService(
             {
                 { Purpose: FilePurpose.Request or FilePurpose.Work } =>
                     await CheckWorkAsync(found, grants, active.UserId, token),
-                { Purpose: FilePurpose.Procedure } => await CheckProcedureAsync(found, grants, token),
+                { Purpose: FilePurpose.Procedure } => await CheckProcedureAsync(found, grants, active.UserId, token),
                 _ => await FindOfAssetAsync(
                     AccessRules.ScopeOf(grants, Permission.ViewAssets) ?? throw NotFound(), id, token),
             };
@@ -582,13 +582,17 @@ public sealed class FileService(
 
     /// <summary>
     /// Whoever writes the library sees all files of the procedures. Whoever plans work sees those of the published versions,
-    /// like the versions themselves. For everybody else the file does not exist.
+    /// like the versions themselves. Whoever sees work sees those of the version that the work is bound to. For everybody else
+    /// the file does not exist.
     /// </summary>
     private async Task<StoredFile> CheckProcedureAsync(
-        StoredFile file, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken) =>
+        StoredFile file, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken) =>
         AccessRules.ScopeOf(grants, Permission.ManageCategories) is { IsWholeOrganization: true }
             || (AccessRules.ScopeOf(grants, Permission.ManageWorkOrders) is not null
                 && await context.PublishedProcedureFiles.AnyAsync(row => row.FileId == file.Id, cancellationToken))
+            || await workOrders.Visible(grants, userId).AnyAsync(
+                work => context.PublishedProcedureFiles.Any(
+                    row => row.FileId == file.Id && row.VersionId == work.ProcedureVersionId), cancellationToken)
             ? file
             : throw NotFound();
 

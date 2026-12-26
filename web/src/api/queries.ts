@@ -34,7 +34,7 @@ export function createQueryClient(): QueryClient {
   return client;
 }
 
-const CONFLICTS = ['version.conflict', 'work_order.wrong_status'];
+const CONFLICTS = ['version.conflict', 'work_order.wrong_status', 'maintenance.wrong_state'];
 
 /** Somebody else has changed the same thing since it was read. */
 export const isConflict = (error: unknown) => error instanceof ApiError && CONFLICTS.includes(error.code);

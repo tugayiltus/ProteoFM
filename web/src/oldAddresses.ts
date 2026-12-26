@@ -7,11 +7,13 @@ export type OldAddress<To extends string = string> = { from: string; to: To };
 export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/aktiviteler', to: '/activity' },
   { from: '/bildirimler', to: '/notifications' },
+  { from: '/formlar', to: '/forms' },
   { from: '/is-emirleri/yeni', to: '/work-orders/new' },
   { from: '/is-emirleri', to: '/work-orders' },
   { from: '/kayit', to: '/register' },
   { from: '/kurulus-sec', to: '/organizations/select' },
   { from: '/kurulus/yeni', to: '/organizations/new' },
+  { from: '/prosedurler', to: '/procedures' },
   { from: '/lokasyonlar', to: '/locations' },
   { from: '/operasyon/onay', to: '/operations/approvals' },
   { from: '/panel', to: '/dashboard' },
@@ -39,6 +41,8 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/katil/istek', to: '/join/request' },
   { from: '/katil', to: '/join' },
   { from: '/tara', to: '/scan' },
+  { from: '/bakim/planlar', to: '/maintenance/plans' },
+  { from: '/bakim/takvim', to: '/maintenance/calendar' },
   // The pages of single records, for bookmarks and links in old mails.
   { from: '/is-emirleri/:id', to: '/work-orders/:id' },
   { from: '/lokasyonlar/:id', to: '/locations/:id' },
@@ -57,8 +61,6 @@ export const movedTrialPages: readonly OldAddress<TrialPath>[] = [
  * addresses gets a page, `routes.test.tsx` demands that its line moves up into `movedPages`.
  */
 export const plannedPages: readonly OldAddress[] = [
-  { from: '/bakim/planlar', to: '/maintenance/plans' },
-  { from: '/bakim/takvim', to: '/maintenance/calendar' },
   { from: '/bulgular', to: '/findings' },
   { from: '/butceler', to: '/budgets' },
   { from: '/deneme', to: '/trial' },
@@ -66,7 +68,6 @@ export const plannedPages: readonly OldAddress[] = [
   { from: '/denetimler', to: '/inspections' },
   { from: '/depolar', to: '/warehouses' },
   { from: '/entegrasyonlar', to: '/integrations' },
-  { from: '/formlar', to: '/forms' },
   { from: '/guvenilirlik', to: '/reliability' },
   { from: '/is-gucu', to: '/workforce' },
   { from: '/is-plani', to: '/work-schedule' },
@@ -76,7 +77,6 @@ export const plannedPages: readonly OldAddress[] = [
   { from: '/olcumler', to: '/measurements' },
   { from: '/panolar', to: '/dashboards' },
   { from: '/parcalar', to: '/parts' },
-  { from: '/prosedurler', to: '/procedures' },
   { from: '/raporlar/operasyon', to: '/reports/operations' },
   { from: '/raporlar', to: '/reports' },
   { from: '/saha-servis', to: '/field-service' },

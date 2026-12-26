@@ -37,7 +37,8 @@ same faults while it is written.
 has no responsible person, because that person was chosen for the source; a role stays.
 
 **Reading.** A person who writes the library reads all files of the procedures. A person who plans work reads the files of
-published versions, as the versions themselves. Everybody else gets `not_found`, which is also the answer for an unknown id.
+published versions, as the versions themselves. A person who sees work reads the files of the version that the work is bound to,
+and loses them with the work. Everybody else gets `not_found`, which is also the answer for an unknown id.
 
 **Contents of a step.** They are optional properties of every field. A definition without them is written as before, so the
 number of the format stays 1. The web address has to start with `https://` and has only visible ASCII characters, no backslash

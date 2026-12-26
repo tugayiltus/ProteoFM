@@ -82,6 +82,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `location.facility_fixed` | 400 | A location cannot move to another site. |  |
 | `location.inactive` | 409 | The location above is inactive. Activate it first. |  |
 | `location.parent_kind` | 400 | This kind of location does not fit there. | A building belongs to a site, a floor to a site or building, an area to any location. |
+| `maintenance.conflict` | 409 | Another plan needs the same asset, person or team at this time. Choose another date. | Nobody can publish over a conflict. The conflicts of a plan have an address of their own. |
+| `maintenance.wrong_state` | 409 | This is not possible in the present state of the plan or the period. Load it again. | For example a period of a suspended plan, or one whose work is closed. |
 | `member.already_administrator` | 409 | This person is already an administrator. | The person has the role for the whole organization already. |
 | `member.grant_scope` | 400 | An administrator role belongs to the whole organization, every other role to one site. |  |
 | `member.handover_needs_password` | 409 | This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down. | Handing over replaces an emergency administrator only by a person with a local password. |
@@ -121,7 +123,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
 | `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
-| `procedure.archived` | 409 | This procedure is archived. Bring it back first. | An archived procedure is changed or published. It can still be read and copied. |
+| `work_order_template.circle` | 409 | These templates would open each other in a circle. Choose another one. | A template would open itself, directly or over others. Inactive templates count too. |
+| `work_order.template_overwrites` | 409 | The template would replace values of this work. Check them and confirm. | A template fills work that has other values, and nobody confirmed it. `errors` names the fields. Nothing is changed. |
+| `procedure.archived` | 409 | This procedure is archived. Bring it back first. | An archived procedure is changed, published or bound to work. It can still be read and copied. |
 | `procedure.code_taken` | 409 | This code is already in use. | A code is unique among the procedures, also the archived ones. |
 | `procedure.file_in_use` | 409 | This file is in use in the draft or in a published version. | Only a file that neither the draft nor a version names can be deleted from a procedure. |
 | `procedure.has_faults` | 409 | This draft cannot be used yet. Correct the marked faults first. | A draft with faults is published or previewed. The draft names each fault in `faults`. |

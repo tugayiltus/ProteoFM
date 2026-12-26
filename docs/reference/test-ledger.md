@@ -227,11 +227,61 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | The limits of text messages hold and tell nothing about others | `PhoneTests.ANumberAndAPersonGetFiveMessagesADay`, `PhoneTests.ALinkGivesAHundredMessagesADay`, `PhoneTests.AnOrganizationCausesTwoHundredMessagesADay`, `PhoneTests.ANewProofGivesNoNewMessages`, `PhoneTests.AGuestDoesNotLearnAboutALimitOfOthers`, `PhoneTests.AMemberDoesNotLearnThatANumberIsFull` | Passed |
 | The tries to name an address are limited and tell nothing | `PhoneTests.AnAddressThatGetsNoMailCountsAsATry`, `PhoneTests.TheAnswerDoesNotTellWhetherAnAddressIsInvited` | Passed |
 
+## M1, maintenance plans
+
+`Written` means that the tests are written and wait for their first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| 31 January, a short month, a leap year and the change to summer time | `MaintenanceScheduleTests`, `MaintenanceSweepTests.ThirtyFirstOfJanuaryAndTheShortMonthAfterItGiveOnePieceOfWorkEach` | Written |
+| Each period gives one work order, also with two workers and after a restart | `MaintenanceSweepTests.EachPeriodMakesOnePieceOfWorkWithTheTermsOfThePlan`, `MaintenanceSweepTests.TwoWorkersMakeOnePieceOfWorkForEachPeriod`, `MaintenanceSweepTests.ASecondWorkerLeavesAPlanThatTheFirstOneHolds` | Written |
+| After the season there is no new work, and the preview says the same | `MaintenanceSweepTests.AfterTheSeasonThereIsNoNewWorkAndThePreviewSaysTheSame` | Written |
+| Missed periods are visible and do not come as a flood | `MaintenanceSweepTests.AfterAStandstillTheMissedPeriodsAreShownAndOnlyTheLastOneIsMade` | Written |
+| A suspended plan makes no work, keeps the open work and goes on later | `MaintenanceSweepTests.ASuspendedPlanMakesNoWorkKeepsTheOpenWorkAndGoesOnLater` | Written |
+| A moved period keeps its first target, and the later ones stay | `MaintenanceSweepTests.AMovedPeriodKeepsItsFirstTargetAndDoesNotMoveTheLaterOnes`, `MaintenanceSweepTests.MovingMadeWorkMovesItsTargetAndTellsTheTechnician` | Written |
+| The second of two conflicting plans is not published | `MaintenancePlanTests.TheSecondOfTwoConflictingPlansIsNotPublishedUntilItGetsAnotherDate`, `MaintenanceOverlapTests.TwoPeoplePublishOneOfTwoConflictingPlansAtTheSameMoment` | Written |
+| Work that is made already keeps its time, with its present person and estimate | `MaintenanceOverlapTests.OpenWorkOfASuspendedPlanStillNeedsItsTime`, `MaintenanceOverlapTests.APlanComesBackOnlyWhenItsOpenWorkFitsToo`, `MaintenanceOverlapTests.OpenWorkCountsWithItsPresentPersonAndEstimate` | Written |
+| Plans that start in more than a year are compared too | `MaintenanceOverlapTests.PlansThatStartInMoreThanAYearAreComparedToo` | Written |
+| People and workers act on one plan at the same moment | `MaintenanceOverlapTests.AMoveWaitsForTheWorkerAndTakesTheNewWorkAlong`, `MaintenanceOverlapTests.APublicationWaitsForTheWorkerAndCountsFromTheNextPeriod`, `MaintenanceOverlapTests.APeriodIsShownOnceWhileTheWorkerRecordsIt` | Written |
+| Broken plans and broken rules do not keep the others out | `MaintenanceSweepTests.AHundredBrokenPlansDoNotKeepTheOthersOut`, `RecurrenceTests.AHundredBrokenRulesDoNotKeepTheOthersOut` | Written |
+| A moved period follows the next revision, and a range that is too large is refused | `MaintenancePlanTests.AMovedPeriodFollowsTheNextRevisionAndStaysBeforeItsEnd`, `MaintenancePlanTests.ARangeWithTooManyPeriodsIsRefusedAndNotCutShort` | Written |
+| Work names the publisher, and work of a former site stays with its planners | `MaintenanceOverlapTests.TheWorkNamesWhoeverPublishedThePlan`, `MaintenanceOverlapTests.WorkOfTheFormerSiteOfAnAssetIsMovedOnlyByItsPlanners` | Written |
+| List, calendar and asset show the same periods | `MaintenancePlanTests.EveryViewShowsTheSamePeriods`, `MaintenanceSweepTests.TheAssetShowsItsLastAndItsNextMaintenance` | Written |
+| Plans are found by their title and their asset | `MaintenancePlanTests.PlansAreFoundByTheirShownTitleAndByTheirAsset` | Written |
+| Permissions, sites and organizations | `MaintenancePlanTests.OnlyPeopleWhoPlanWorkSeeAndChangePlans`, `MaintenancePlanTests.APlannerOfOneSiteSeesOnlyItsPlans`, `MaintenancePlanTests.AnotherOrganizationNeitherSeesNorUsesThePlan`, `IsolationCatalogTests` | Written |
+| The preview shows site, place, start, end and the time of the work, and saves nothing | `plans.test.tsx` | Written |
+| Pages: a conflict is shown, and another date with a reason solves it | `plans.test.tsx`, `maintenance.spec.ts` | Written |
+| Pages: week, month and list show the same periods, with the states as words | `calendar.test.tsx`, `days.test.ts`, `maintenance.spec.ts` | Written |
+| Pages: from the numbers by category to the late periods, and moving a period from the list | `calendar.test.tsx` | Written |
+| Pages: a period moves with the keyboard and shows its first target and its history | `plans.test.tsx`, `maintenance.spec.ts` | Written |
+| Pages: suspend with a reason and resume, also on the card of the asset, with its last and next maintenance | `plans.test.tsx`, `calendar.test.tsx` | Written |
+| Pages: a refused entry is not lost | `plans.test.tsx`, `calendar.test.tsx` | Written |
+| Pages: a change that somebody else made behind an open dialog is not overwritten | `plans.test.tsx`, `calendar.test.tsx` | Written |
+| A day that is no period of the plan is not found, also the earliest and the latest day | `MaintenancePlanTests.ADayThatIsNoPeriodIsNotFound` | Written |
+| Pages: accessible, and usable on a screen of 320 px | `maintenance.spec.ts`, `screens.spec.ts` | Written |
+
+## M2, procedures bound to templates and work
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M2-T: work keeps the questions of version 1 after version 2 was published | `ProcedureBindingTests.OpenWorkKeepsItsQuestionsWhenANewVersionIsPublished` | Written, not run yet |
+| M2-T: a simple template and work without a procedure stay as they were | `ProcedureBindingTests.ASimpleTemplateAndWorkWithoutAProcedureStayAsTheyWere` | Written, not run yet |
+| M2-E: two or more templates cannot open each other in a circle, also with two saves at the same moment | `TemplateFollowUpTests.TwoTemplatesCannotOpenEachOther`, `TemplateFollowUpTests.ACircleOverSeveralTemplatesIsRefusedAlsoWhenOneOfThemIsInactive`, `TemplateFollowUpTests.TwoSavesAtTheSameMomentCannotCloseACircleTogether` | Written, not run yet |
+| A template overwrites no value that was entered by hand without a confirmation | `ProcedureBindingTests.ATemplateFillsWorkAndOverwritesNothingWithoutAYes`, `ProcedureBindingTests.AYesCountsOnlyForTheTemplateAndTheWorkThatWereSeen` | Written, not run yet |
+| A confirmation does not cover a procedure version that was published after the comparison | `ProcedureBindingTests.AYesDoesNotCountForAProcedureVersionThatWasNotSeen` | Written, not run yet |
+| Comparing and applying refuse a template with an inactive department alike | `ProcedureBindingTests.ComparingAndApplyingRefuseAnInactiveDepartmentAlike` | Written, not run yet |
+| A template without a procedure leaves work with its procedure and its follow-up links | `ProcedureBindingTests.EmptyFieldsAreFilledWithoutAQuestionAndAnEmptyTemplateTakesNothingAway` | Written, not run yet |
+| The form of a template keeps the department, the procedure and the follow-ups | `templates.test.tsx` | Written, not run yet |
+| Open work keeps an archived procedure and new work cannot get it | `ProcedureBindingTests.AnArchivedProcedureStaysWithOpenWorkAndIsRefusedForNewWork` | Written, not run yet |
+| A technician reads the bound version through the own work and never the library | `ProcedureBindingTests.ATechnicianReadsTheVersionThroughOwnWorkAndNeverTheLibrary`, `ProcedureBindingTests.OnlyAPlannerBindsAndOnlyAnAdministratorWritesTemplates` | Written, not run yet |
+| Repeated work takes the newest version | `RecurrenceTests.RepeatedWorkTakesTheNewestVersionOfTheProcedureEvenWhenThatIsArchived` | Written, not run yet |
+| Isolation of the binding | `CrossingRequestTests.TheProcedureOfWorkOfAnotherOrganizationDoesNotExist`, `CrossingRequestTests.NoNewRecordNamesOneOfAnotherOrganization` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
 | --- | --- | --- | --- |
-| M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Planned |
+| M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Written |
 | M2 (F2) | Procedures and form studio | M2-T, M2-E, A05-T, A15-T, E06-T, U25, U29 | Planned |
 | D1 (F2) | Work by location and QR code without an asset | D1-T | Planned |
 | WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Planned |
