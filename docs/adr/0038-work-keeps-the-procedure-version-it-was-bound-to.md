@@ -82,3 +82,17 @@ person sees this work. The library stays closed to technicians. Requesters read 
 ### Risks
 - A new version can leave out a field that a link names. The link stays and does nothing. The template shows the id of the
   field, so that a page can point to it.
+
+## Amendment 2026-12-26
+
+Maintenance plans (ADR-0035) follow the same rule. A revision of a plan can name one procedure, and like a template it names
+no version.
+
+- The procedure has to be published and not archived when a draft is saved, and again when it is published. A draft whose
+  procedure was archived in the meantime is refused until the planner takes another one or none. This is stricter than for a
+  template, which may keep an archived procedure, because a published revision cannot be corrected.
+- The work of each period gets the newest published version at the moment it is made and keeps it.
+- When the procedure is archived after the publication, the plan goes on with the newest version, like a repetition. The
+  planner ends this with a new revision.
+- A plan shows the code and the title of its procedure in the library. The questions are read in the library or through the
+  work.
