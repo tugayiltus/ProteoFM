@@ -40,10 +40,12 @@ public sealed record ProcedureCategory(Guid Id, string Code, string Name);
 
 /// <param name="IsActive">An archived procedure is not active. It stays as it is until it is brought back.</param>
 /// <param name="PublishedNumber">The newest published version. Empty when there is none.</param>
+/// <param name="Origin">Empty when it was not copied from a ready form.</param>
 /// <param name="Version">Has to come back with the next change of the procedure or of its draft.</param>
 public sealed record ProcedureItem(
     Guid Id, string Code, string Title, string Description, BusinessSector? Sector, string? SubSector,
-    ProcedureCategory? AssetCategory, WorkTypeItem? WorkType, bool IsActive, int? PublishedNumber, int Version);
+    ProcedureCategory? AssetCategory, WorkTypeItem? WorkType, bool IsActive, int? PublishedNumber,
+    ProcedureOrigin? Origin, int Version);
 
 /// <param name="Faults">What stands in the way of publishing.</param>
 /// <param name="Version">Has to come back with the next change of the procedure or of its draft.</param>

@@ -16,6 +16,7 @@ internal static class GalleryEndpoints
         group.MapGet("/{code}", GetAsync).WithName("GetReadyForm");
         group.MapPost("/{code}/preview", PreviewAsync).WithName("PreviewReadyForm")
             .Accepts<ProcedurePreview>(MediaTypeNames.Application.Json);
+        group.MapPost("/{code}/copy", CopyAsync).WithName("CopyReadyForm");
     }
 
     private static async Task<Ok<Page<GalleryItem>>> ListAsync(
@@ -41,5 +42,15 @@ internal static class GalleryEndpoints
         await procedures.RequireReaderAsync(http.GetSession(), cancellationToken);
         var preview = await ProcedureEndpoints.ReadBodyAsync<ProcedurePreview>(http.Request, cancellationToken);
         return TypedResults.Ok(await gallery.PreviewAsync(http.GetSession(), code, preview, cancellationToken));
+    }
+
+    private static async Task<Created<ProcedureItem>> CopyAsync(
+        string code, GalleryCopy copy, HttpContext http, GalleryService gallery, CancellationToken cancellationToken)
+    {
+        var procedures = ProcedureEndpoints.Collection(http);
+        var created = await gallery.CopyAsync(
+            http.GetSession(), code, copy, WriteKeys.Read(http.Request, $"CopyReadyForm:{code}", copy), procedures,
+            cancellationToken);
+        return TypedResults.Created($"{procedures}/{created.Id}", created);
     }
 }

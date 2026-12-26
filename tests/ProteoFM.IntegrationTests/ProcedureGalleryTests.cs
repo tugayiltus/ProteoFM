@@ -9,6 +9,7 @@ namespace ProteoFM.IntegrationTests;
 public sealed class ProcedureGalleryTests(DatabaseFixture database) : IAsyncLifetime
 {
     private const string Gallery = "procedure-gallery";
+    private const string Procedures = "procedures";
     private const string Lift = "lift-visual-check";
 
     private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
@@ -109,6 +110,131 @@ public sealed class ProcedureGalleryTests(DatabaseFixture database) : IAsyncLife
         Assert.Equal(before, await StateAsync());
     }
 
+    [Fact]
+    public async Task ACopyIsADraftOfTheOrganizationInTheChosenLanguage()
+    {
+        var form = await admin.ReadAsync($"{Gallery}/{Lift}?language=de");
+
+        var copied = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy(" L-1 ", language: "de"));
+
+        var read = await admin.ReadAsync($"{Procedures}/{copied.Id}");
+        var draft = await admin.ReadAsync($"{Procedures}/{copied.Id}/draft");
+        Assert.Equal(HttpStatusCode.Created, copied.Status);
+        Assert.Equal("L-1", read.GetProperty("code").GetString());
+        Assert.Equal("Sichtkontrolle Aufzug", read.GetProperty("title").GetString());
+        Assert.Equal(
+            form.GetProperty("form").GetProperty("description").GetString(), read.GetProperty("description").GetString());
+        Assert.Equal("Housing", read.GetProperty("sector").GetString());
+        Assert.Equal("Mehrfamilienhaus", read.GetProperty("subSector").GetString());
+        Assert.Equal("inspection", read.GetProperty("workType").GetProperty("key").GetString());
+        Assert.Equal(JsonValueKind.Null, read.GetProperty("assetCategory").ValueKind);
+        Assert.Equal(JsonValueKind.Null, read.GetProperty("publishedNumber").ValueKind);
+        Assert.Equal((Lift, 1), OriginOf(read));
+        Assert.True(JsonElement.DeepEquals(form.GetProperty("definition"), draft.GetProperty("definition")));
+        Assert.Empty(draft.GetProperty("faults").EnumerateArray());
+        Assert.Equal(
+            HttpStatusCode.OK, (await admin.PostAsync($"{Procedures}/{copied.Id}/publish", new { version = 1 })).Status);
+    }
+
+    [Fact]
+    public async Task ACopyCanHaveATitleOfItsOwnAndTheLanguageOfThePerson()
+    {
+        var own = (await admin.ReadAsync($"{Gallery}/{Lift}")).GetProperty("form").GetProperty("subSector")
+            .GetProperty("name").GetString();
+
+        var copied = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-1", title: " Our lift "));
+
+        Assert.Equal("Our lift", copied.Body.GetProperty("title").GetString());
+        Assert.Equal(own, copied.Body.GetProperty("subSector").GetString());
+    }
+
+    [Fact]
+    public async Task AKindOfWorkThatIsNotInUseIsLeftOut()
+    {
+        await organization.ExecuteAsync(
+            "UPDATE org.work_types SET is_active = false WHERE tenant_id = $1 AND key = 'inspection'", organization.Id);
+
+        var copied = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-1"));
+
+        Assert.Equal(HttpStatusCode.Created, copied.Status);
+        Assert.Equal(JsonValueKind.Null, copied.Body.GetProperty("workType").ValueKind);
+    }
+
+    [Fact]
+    public async Task ACopyThatIsNotRightIsRefusedAndLeavesNothing()
+    {
+        Assert.Equal(
+            HttpStatusCode.Created, (await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-1"))).Status);
+        var before = await StateAsync();
+
+        var taken = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-1"));
+        var outdated = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-2", version: 2));
+        var unknown = await admin.PostAsync($"{Gallery}/unknown/copy", Copy("L-2"));
+        var wrong = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy(" ", title: new string('x', 201)));
+        var language = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-2", language: "xx"));
+        var noVersion = await admin.PostAsync($"{Gallery}/{Lift}/copy", new { code = "L-2" });
+
+        Assert.Equal((HttpStatusCode.Conflict, "procedure.code_taken"), taken.Refusal);
+        Assert.Equal((HttpStatusCode.Conflict, "version.conflict"), outdated.Refusal);
+        Assert.Equal((HttpStatusCode.NotFound, "not_found"), unknown.Refusal);
+        Assert.Equal(["code", "title"], wrong.Fields.Order(StringComparer.Ordinal));
+        Assert.Equal(["language"], language.Fields);
+        Assert.Equal(HttpStatusCode.BadRequest, noVersion.Status);
+        Assert.Equal(before, await StateAsync());
+    }
+
+    [Fact]
+    public async Task ARepeatedRequestMakesOneCopy()
+    {
+        var key = Guid.NewGuid().ToString();
+
+        var first = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-1"), key);
+        var before = await StateAsync();
+        var again = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-1"), key);
+        var other = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-2"), key);
+
+        Assert.Equal(HttpStatusCode.Created, first.Status);
+        Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), again.Refusal);
+        Assert.Equal("idempotency.mismatch", other.Refusal.Code);
+        Assert.Equal(before, await StateAsync());
+    }
+
+    /// <summary>The library copies fields and marks, so only a direct copy names the ready form.</summary>
+    [Fact]
+    public async Task OnlyADirectCopyNamesTheReadyForm()
+    {
+        var copied = await admin.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-1"));
+
+        var again = await admin.PostAsync($"{Procedures}/{copied.Id}/copy", new { code = "L-2", title = "Lift" });
+        var own = await admin.PostAsync(Procedures, new { code = "L-3", title = "Lift" });
+        var changed = await admin.PutAsync(
+            $"{Procedures}/{copied.Id}", new { version = 1, code = "L-4", title = "Changed" });
+
+        Assert.Equal(JsonValueKind.Null, again.Body.GetProperty("origin").ValueKind);
+        Assert.Equal(JsonValueKind.Null, own.Body.GetProperty("origin").ValueKind);
+        Assert.Equal((Lift, 1), OriginOf(changed.Body));
+    }
+
+    [Theory]
+    [InlineData(Role.Planner)]
+    [InlineData(Role.Technician)]
+    [InlineData(Role.Requester)]
+    public async Task OnlyWhoeverWritesTheLibraryCopies(Role role)
+    {
+        var person = await SignInAsync("person", role);
+        var before = await StateAsync();
+
+        Answer[] answers =
+        [
+            await person.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-1")),
+            await person.PostAsync($"{Gallery}/unknown/copy", Copy("L-1")),
+            await person.PostAsync($"{Gallery}/{Lift}/copy", Copy("L-1", version: 2)),
+        ];
+
+        Assert.All(answers, answer => Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), answer.Refusal));
+        Assert.Equal(before, await StateAsync());
+    }
+
     [Theory]
     [InlineData(Role.Planner, HttpStatusCode.OK)]
     [InlineData(Role.Technician, HttpStatusCode.Forbidden)]
@@ -117,7 +243,7 @@ public sealed class ProcedureGalleryTests(DatabaseFixture database) : IAsyncLife
     {
         var person = await SignInAsync("person", role);
 
-        var library = await person.GetAsync("procedures");
+        var library = await person.GetAsync(Procedures);
         var list = await person.GetAsync(Gallery);
         var form = await person.GetAsync($"{Gallery}/{Lift}");
         var preview = await person.PostAsync($"{Gallery}/{Lift}/preview", new { answers = Array.Empty<object>() });
@@ -139,6 +265,15 @@ public sealed class ProcedureGalleryTests(DatabaseFixture database) : IAsyncLife
         ];
 
         Assert.All(answers, answer => Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), answer.Refusal));
+    }
+
+    private static object Copy(string code, int version = 1, string? title = null, string? language = null) =>
+        new { code, version, title, language };
+
+    private static (string? Code, int Version) OriginOf(JsonElement procedure)
+    {
+        var origin = procedure.GetProperty("origin");
+        return (origin.GetProperty("code").GetString(), origin.GetProperty("version").GetInt32());
     }
 
     private static IEnumerable<string?> Codes(JsonElement page) =>

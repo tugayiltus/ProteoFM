@@ -255,6 +255,29 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         Assert.Equal(before, await StateAsync());
     }
 
+    /// <summary>The ready forms are the same for everybody, but the way to them leads through the own organization.</summary>
+    [Theory]
+    [InlineData(Role.OrgAdmin)]
+    [InlineData(Role.Planner)]
+    public async Task NobodyReachesTheGalleryThroughAnotherOrganization(Role role)
+    {
+        const string Path = "procedure-gallery/lift-visual-check";
+        var before = await StateAsync();
+        using var browser = await SignInStrangerAsync(role);
+        var client = new OrganizationClient(browser, owner);
+
+        Answer[] answers =
+        [
+            await client.GetAsync("procedure-gallery"),
+            await client.GetAsync(Path),
+            await client.PostAsync($"{Path}/preview", new { answers = Array.Empty<object>() }),
+            await client.PostAsync($"{Path}/copy", new { code = "N", version = 1 }),
+        ];
+
+        Assert.All(answers, answer => AssertRefused(role, answer));
+        Assert.Equal(before, await StateAsync());
+    }
+
     [Theory]
     [InlineData("work-orders")]
     [InlineData("approvals")]

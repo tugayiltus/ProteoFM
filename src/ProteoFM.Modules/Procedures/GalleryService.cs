@@ -4,7 +4,10 @@ using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Procedures;
 
-/// <summary>Shows the ready forms. Whoever reads the library reads them too.</summary>
+/// <summary>
+/// Shows the ready forms and copies them into the library. Whoever reads the library reads them, and whoever writes the
+/// library copies them.
+/// </summary>
 public sealed class GalleryService(ProcedureGallery gallery, ProcedureService procedures)
 {
     public async Task<Page<GalleryItem>> ListAsync(
@@ -44,5 +47,14 @@ public sealed class GalleryService(ProcedureGallery gallery, ProcedureService pr
         var form = gallery.Get(code);
         return ProcedureEvaluator.Evaluate(
             form.Texts[Languages.Default].Procedure, ProcedureService.AnswersOf(preview));
+    }
+
+    public async Task<ProcedureItem> CopyAsync(
+        ActiveSession active, string code, GalleryCopy copy, WriteKey? key, string collection,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        await procedures.RequireWriterAsync(active, cancellationToken);
+        return await procedures.CopyReadyFormAsync(active, gallery.Get(code), copy, key, collection, cancellationToken);
     }
 }

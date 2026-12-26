@@ -35,7 +35,7 @@ internal static class ProcedureEndpoints
             .Accepts<ProcedurePreview>(MediaTypeNames.Application.Json);
     }
 
-    private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/procedures";
+    internal static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/procedures";
 
     private static async Task<Ok<Page<ProcedureItem>>> ListAsync(
         HttpContext http, ProcedureService procedures, CancellationToken cancellationToken, string? search = null,
