@@ -858,6 +858,17 @@ connection shows.
 - **Limit:** the server refuses a procedure that does not ask for a photo before and one after. The picker offers it all the same.
 - **Tests:** `programs.test.tsx`, `cleaning.spec.ts`, `screens.spec.ts`.
 
+## `/reports/cleaning` Cleaning report
+
+- **Who:** `ViewReports`. A person sees only the sites for which they have this right.
+- **Shows:** one line for each zone and shift: rounds, complete rounds, places planned, cleaned, made up for and cleaned again.
+  The counts are numbers in a table, without a picture or a color.
+- **Filters:** first day, last day and site stand in the address. Without a choice it shows this week and the seven before it.
+- **Days in the wrong order:** both days stay, the message stands at the last day, and the server is not asked.
+- **Counting:** a round counts on the day on which it begins, in the time zone of its site. Places of a later round that makes
+  up or cleans again add nothing to the planned ones.
+- **Tests:** `report.test.tsx` of cleaning, `cleaning.spec.ts`, `problems.test.tsx`, `screens.spec.ts`.
+
 ## `/field/my-jobs` My jobs
 
 - **Who:** the navigation shows it with `ViewWorkOrders`. It lists only the unfinished work assigned to the person.

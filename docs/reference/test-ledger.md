@@ -321,7 +321,7 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | G5: a program has a zone, ordered places, a shift, a frequency, persons, products and equipment | `CleaningProgramTests.AProgramHasAZonePlacesInTheirOrderAShiftAFrequencyPeopleAndLists`, `CleaningRoundTests.ThePlacesComeInTheirOrder`, `programs.test.tsx`, `cleaning.spec.ts` | Written, not run yet |
 | G5: a place needs evidence before and after, and a supervisor who did not clean checks the round | `CleaningRoundTests.APlaceIsHandedInWithAPhotoBeforeAndOneAfter`, `CleaningRoundTests.ASupervisorWhoDidNotCleanAcceptsTheRound`, `CleaningRoundTests.NobodyChecksTheirOwnWork`, `rounds.test.tsx`, `cleaning.spec.ts` | Written, not run yet |
 | G5: a place that is left out has a reason, is made up for and is told, and so is a delay | `CleaningRoundTests.APlaceIsLeftOutWithAReasonAndMadeUpForOnce`, `CleaningNoticeTests.ThePlannersHearOfAPlaceThatWasLeftOut`, `CleaningNoticeTests.ALateRoundIsToldOnceToThePlannersAndThePeopleOfTheOpenPlaces`, `rounds.test.tsx`, `notifications.test.tsx` | Written, not run yet |
-| G5: the report counts planned, done and repeated cleaning by zone and shift | `CleaningReportTests.EachZoneAndShiftCountsPlannedDoneAndCleanedAgain` | Written, not run yet |
+| G5: the report counts planned, done and repeated cleaning by zone and shift | `CleaningReportTests.EachZoneAndShiftCountsPlannedDoneAndCleanedAgain`, `cleaning/report.test.tsx`, `cleaning.spec.ts` | Written, not run yet |
 | G5: a follow-up stays at the site of its program and its work | `CrossingRelationTests.ARelationStaysInsideItsOrganizationAndItsSite`, `IsolationCatalogTests.ARelationKeepsTheOrganizationAndTheSite` | Written, not run yet |
 | A template overwrites no value that was entered by hand without a confirmation | `ProcedureBindingTests.ATemplateFillsWorkAndOverwritesNothingWithoutAYes`, `ProcedureBindingTests.AYesCountsOnlyForTheTemplateAndTheWorkThatWereSeen` | Written, not run yet |
 | A confirmation does not cover a procedure version that was published after the comparison | `ProcedureBindingTests.AYesDoesNotCountForAProcedureVersionThatWasNotSeen` | Written, not run yet |
@@ -424,7 +424,7 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | M3 (F2) | Inspections and field forms | M3-T, M3-E, A06-T, E07-T, U26, U27, U29, U30 | Planned |
 | WB3 (F2) | Field rules by type of work | WB3-T | Planned |
 | M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Tests are written and not run yet, see the table of M4 |
-| G5 (F2) | Cleaning rounds | G5-T | Tests are written and not run yet, see the table of G5. The report has no page yet |
+| G5 (F2) | Cleaning rounds | G5-T | Tests are written and not run yet, see the table of G5 |
 | M5 (F2) | Examination and calibration | M5-T, A16-T | Planned |
 | M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Planned |
 | D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
