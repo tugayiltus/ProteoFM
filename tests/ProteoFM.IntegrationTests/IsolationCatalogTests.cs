@@ -16,8 +16,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.file_deletions", "org.files", "org.import_batches", "org.sla_periods", "org.work_order_recurrences",
-        "org.work_orders", "platform.outbox",
+        "org.file_deletions", "org.files", "org.import_batches", "org.maintenance_plans", "org.sla_periods",
+        "org.work_order_recurrences", "org.work_orders", "platform.outbox",
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
@@ -54,6 +54,11 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.
         "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
+        "org.maintenance_moves.moved_by", // History.
+        "org.maintenance_plan_revisions.created_by", // History.
+        "org.maintenance_plan_revisions.published_by", // History.
+        "org.maintenance_plans.created_by", // History.
+        "org.maintenance_plans.suspended_by", // History. Only the name is shown.
         "org.notification_preferences.user_id", // The person. The rows open only for that person.
         "org.notifications.actor_id", // History. Only the name is shown, and only of a member.
         "org.notifications.file_id", // May outlive the file. Only the name is shown, and only of an own file.
@@ -164,6 +169,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
         CREATE POLICY worker_open_imports ON org.import_batches FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND status IN ('Ready', 'Blocked'));
+        CREATE POLICY only_drafts_change ON org.maintenance_plan_revisions AS RESTRICTIVE FOR UPDATE USING
+            (published_at IS NULL) WITH CHECK (true);
+        CREATE POLICY worker_due ON org.maintenance_plans FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
         CREATE POLICY own_rows ON org.notification_preferences TO proteofm_api USING (tenant_id =
             platform.current_tenant_id() AND user_id = platform.current_user_id()) WITH CHECK (tenant_id =
             platform.current_tenant_id() AND user_id = platform.current_user_id());

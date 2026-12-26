@@ -48,6 +48,8 @@ test.each([
   ['work_order.recurred', 'Made by a repetition'],
   ['work_order.procedure_changed', 'Procedure changed'],
   ['work_order.template_applied', 'Template applied'],
+  ['work_order.planned', 'Made by a maintenance plan'],
+  ['work_order.rescheduled', 'Target moved with the maintenance plan'],
   ['work_order.escalated', 'Escalated'],
 ])('%s has a text of its own', async (action, text) => {
   await openApp('/activity', activity({ [LIST]: () => ({ items: ACTIVITIES.map((item) => ({ ...item, action })), total: ACTIVITIES.length }) }));

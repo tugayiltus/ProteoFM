@@ -40,12 +40,14 @@ if (inBrowser) {
   provide(HTMLElement.prototype, 'hidePopover', () => undefined);
 }
 
-afterEach(() => {
+afterEach(async () => {
   if (inBrowser) {
     cleanup();
     window.localStorage.clear();
     window.sessionStorage.clear();
     // Astryx announces in regions that it keeps for the life of the page, so also for the next test.
+    // It writes the words one frame later: wait for that frame, or they appear after the regions are emptied.
+    await new Promise((resolve) => { window.requestAnimationFrame(resolve); });
     document.querySelectorAll('[data-astryx-live-region]').forEach((region) => { region.textContent = ''; });
   }
 });

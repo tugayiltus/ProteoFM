@@ -50,6 +50,26 @@ public sealed class RecurrenceTests(DatabaseFixture database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AHundredBrokenRulesDoNotKeepTheOthersOut()
+    {
+        var source = await CreateAsync();
+        await SetAsync(source, ByCalendar());
+        await CopyBrokenAsync(source, 100);
+        await GoToAsync(Today.AddDays(1).AddMinutes(Morning));
+        try
+        {
+            await SweepAsync(failures: 100);
+        }
+        finally
+        {
+            await organization.ExecuteAsync(
+                "DELETE FROM org.work_order_recurrences WHERE tenant_id = $1 AND unit = 'Nothing'", organization.Id);
+        }
+
+        Assert.Single(await MadeFromAsync(source));
+    }
+
+    [Fact]
     public async Task ARuleByCalendarMakesWorkOnItsDayWhateverHappensToTheEarlierWork()
     {
         var source = await CreateAsync();
@@ -754,6 +774,22 @@ public sealed class RecurrenceTests(DatabaseFixture database) : IAsyncLifetime
         return created.Id;
     }
 
+    /// <summary>Copies a source with its rule, an hour earlier for the worker and with a unit that nobody knows.</summary>
+    private async Task CopyBrokenAsync(Guid source, int count) => await organization.ExecuteAsync(
+        """
+        WITH copies AS MATERIALIZED (SELECT gen_random_uuid() AS id, step FROM generate_series(1, $2) AS step),
+        works AS (
+            INSERT INTO org.work_orders
+            SELECT (jsonb_populate_record(work, jsonb_build_object(
+                'id', copies.id, 'sequence', work.sequence + 1000 + copies.step))).*
+            FROM org.work_orders AS work, copies WHERE work.id = $1)
+        INSERT INTO org.work_order_recurrences
+        SELECT (jsonb_populate_record(rule, jsonb_build_object(
+            'id', gen_random_uuid(), 'source_id', copies.id, 'latest_id', copies.id, 'unit', 'Nothing',
+            'next_at', rule.next_at - interval '1 hour'))).*
+        FROM org.work_order_recurrences AS rule, copies WHERE rule.source_id = $1
+        """, source, count);
+
     private async Task PublishPolicyAsync()
     {
         var calendar = (await admin.PostAsync("sla/calendars", new
@@ -774,7 +810,8 @@ public sealed class RecurrenceTests(DatabaseFixture database) : IAsyncLifetime
             HttpStatusCode.OK, (await admin.PostAsync($"sla/policies/{policy}/publish", new { version = 1 })).Status);
     }
 
-    private async Task SweepAsync()
+    /// <param name="failures">How many rules the worker cannot handle.</param>
+    private async Task SweepAsync(int failures = 0)
     {
         await using var worker = new ServiceCollection()
             .AddSingleton<IConfiguration>(
@@ -788,8 +825,8 @@ public sealed class RecurrenceTests(DatabaseFixture database) : IAsyncLifetime
         using var logs = new LogRecorder();
         logs.Listen(worker);
         await worker.GetRequiredService<RecurrenceSweep>().RunAsync(Token);
-        var failures = logs.Lines.Where(line => line.Contains("could not be repeated", StringComparison.Ordinal)).ToList();
-        Assert.True(failures.Count == 0, string.Join('\n', failures));
+        var failed = logs.Lines.Where(line => line.Contains("could not be repeated", StringComparison.Ordinal)).ToList();
+        Assert.True(failed.Count == failures, string.Join('\n', failed));
     }
 
     private sealed record RuleBody(string Mode, int Every, int? LocalMinute, DateOnly? EndsOn);
