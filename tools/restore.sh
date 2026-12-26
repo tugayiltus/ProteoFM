@@ -26,21 +26,34 @@ trap 'rm -rf "$work"' EXIT
 
 # --- Checks. Up to the line "Restore" nothing is written and nothing starts.
 [[ -f "$settings" ]] || fail "$settings is missing. Write the settings of the new installation first."
-for file in manifest SHA256SUMS database.dump keys.tar migrations.txt counts.txt objects.txt; do
-  [[ -f "$source_folder/$file" ]] || fail "Not a complete backup: $file is missing."
-done
-if ! (cd "$source_folder" && sums --check SHA256SUMS) > "$work/check" 2>&1; then
+check_complete "$source_folder"
+
+if [[ -n "$secrets" ]]; then
+  [[ -f "$secrets" ]] || fail "$secrets is missing."
+  ring_text="$(tar -x -O -f "$secrets" key_ring 2> /dev/null)" || fail "$secrets has no key ring."
+  [[ -n "$ring_text" ]] || fail "$secrets has no key ring."
+  if [[ -f "$STATE/key_ring" ]] && ! ring | cmp -s - "$STATE/key_ring"; then
+    fail "$STATE/key_ring is another key ring. A restore never overwrites anything."
+  fi
+fi
+[[ -n "$ring_text" || -f "$STATE/key_ring" ]] || fail "The key ring is missing. Put it at $STATE/key_ring or give --secrets."
+[[ "$(fingerprint key_ring)" == "$(manifest "$source_folder" secret.key_ring)" ]] \
+  || fail "The key ring is not the one of this backup. It belongs to another installation."
+# First the origin, then every file. Nothing of the backup is opened or trusted before that. The public key is no secret.
+public_key > "$work/public_key"
+signature -verify "$work/public_key" -signature "$source_folder/SHA256SUMS.sig" "$source_folder/SHA256SUMS" \
+  > /dev/null 2>&1 || fail "The signature of the backup is wrong. Somebody changed it, or it comes from elsewhere."
+[[ -z "$(find "$source_folder" -mindepth 1 ! -type f)" ]] || fail "The backup has links or folders that do not belong there."
+listed_files "$source_folder" > "$work/present"
+sed 's/^[^ ]* [ *]//' "$source_folder/SHA256SUMS" | LC_ALL=C sort > "$work/listed"
+cmp -s "$work/present" "$work/listed" || fail "The backup lacks files, or has files that its signed list does not name."
+if ! (cd "$source_folder" && "${sum_command[@]}" --check SHA256SUMS) > "$work/check" 2>&1; then
   grep -v ': OK$' "$work/check" >&2 || true
   fail "The backup is damaged."
 fi
-(cd "$source_folder" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort) > "$work/present"
-sed 's/^[^ ]* [ *]//' "$source_folder/SHA256SUMS" | LC_ALL=C sort > "$work/listed"
-cmp -s "$work/present" "$work/listed" || fail "The backup has files that its list of checksums does not name."
-while read -r size name; do
-  [[ -f "$source_folder/objects/$name" && "$(wc -c < "$source_folder/objects/$name" | tr -d ' ')" == "$size" ]] \
-    || fail "The backup lacks the stored file $name."
-done < "$source_folder/objects.txt"
 [[ "$(manifest "$source_folder" format)" == "$backup_format" ]] || fail "This version cannot read the format of the backup."
+open_data_key "$source_folder"
+check_key_files "$source_folder"
 
 project="$(setting COMPOSE_PROJECT_NAME)"
 [[ -n "$project" ]] || fail "COMPOSE_PROJECT_NAME is missing in $settings."
@@ -49,20 +62,6 @@ project="$(setting COMPOSE_PROJECT_NAME)"
 containers="$(docker ps --all --quiet --filter "label=com.docker.compose.project=$project")"
 volumes="$(docker volume ls --quiet --filter "label=com.docker.compose.project=$project")"
 [[ -z "$containers$volumes" ]] || fail "The installation $project is not empty. A restore never overwrites anything."
-
-keys="$STATE"
-if [[ -n "$secrets" ]]; then
-  [[ -f "$secrets" ]] || fail "$secrets is missing."
-  mkdir "$work/secrets"
-  tar -x -f "$secrets" -C "$work/secrets"
-  keys="$work/secrets"
-fi
-[[ -f "$keys/key_ring" ]] || fail "The key ring is missing. Put it at $STATE/key_ring or give --secrets."
-[[ "$(fingerprint "$keys" key_ring)" == "$(manifest "$source_folder" secret.key_ring)" ]] \
-  || fail "The key ring is not the one of this backup. Sessions, links and stored secrets could not be opened."
-if [[ -f "$STATE/key_ring" ]] && ! cmp -s "$STATE/key_ring" "$keys/key_ring"; then
-  fail "$STATE/key_ring is another key ring. A restore never overwrites anything."
-fi
 
 for image in api worker migrator images gateway; do
   docker image inspect "proteofm/$image" > /dev/null 2>&1 || fail "The image proteofm/$image is missing. Run: tools/server.sh build"
@@ -73,8 +72,8 @@ backup_version="$(manifest "$source_folder" postgresql)"
 [[ "$server_version" -ge "${backup_version%%.*}" ]] \
   || fail "The backup comes from PostgreSQL $backup_version. This installation has the older version $server_version."
 docker run --rm --network none proteofm/migrator migrations | LC_ALL=C sort > "$work/known"
-unknown="$(LC_ALL=C sort "$source_folder/migrations.txt" | LC_ALL=C comm -23 - "$work/known")"
-[[ -z "$unknown" ]] || fail "The backup comes from a newer version. This one does not know: $(xargs <<< "$unknown")"
+unknown="$(unseal "$source_folder" migrations.txt | LC_ALL=C sort | LC_ALL=C comm -23 - "$work/known")"
+[[ -z "$unknown" ]] || fail "The backup comes from a newer version. This one does not know: $(printf '%s' "$unknown" | tr '\n' ' ')"
 
 echo "Restore of $(manifest "$source_folder" project), state of $(manifest "$source_folder" created_at), into $project"
 created=1
@@ -96,37 +95,33 @@ trap 'exit 143' TERM
 if [[ -n "$secrets" ]]; then
   mkdir -p "$STATE/certificates"
   if [[ ! -f "$STATE/key_ring" ]]; then
-    cp "$keys/key_ring" "$STATE/key_ring.new"
+    ring > "$STATE/key_ring.new"
     chmod 444 "$STATE/key_ring.new"
     mv "$STATE/key_ring.new" "$STATE/key_ring"
   fi
   if ! compgen -G "$STATE/certificates/*.pem" > /dev/null; then
-    for file in "$keys"/certificates/*.pem; do
-      if [[ -f "$file" ]]; then
-        cp "$file" "$STATE/certificates/"
-        chmod 444 "$STATE/certificates/$(basename "$file")"
-      fi
-    done
+    while read -r file; do
+      tar -x -O -f "$secrets" "$file" > "$STATE/$file"
+      chmod 444 "$STATE/$file"
+    done < <(tar -t -f "$secrets" | grep -E '^certificates/[A-Za-z0-9_-][A-Za-z0-9._-]*\.pem$' || true)
   fi
 fi
 tools/server.sh setup
 tools/server.sh prepare-restore
 
 echo "Database"
-compose exec -T database pg_restore --username postgres --dbname proteofm --exit-on-error --single-transaction \
-  < "$source_folder/database.dump"
-sql --command "$row_counts" > "$work/counts"
-diff "$source_folder/counts.txt" "$work/counts" >&2 || fail "The restored tables have other numbers of rows."
+# The owner of the tables is no superuser. Its rights are enough, because the archive turns row-level security on last.
+unseal "$source_folder" database.dump | compose exec -T database pg_restore --username proteofm_owner --dbname proteofm \
+  --exit-on-error --single-transaction
+diff <(unseal "$source_folder" counts.txt) <(sql --command "$row_counts") >&2 \
+  || fail "The restored tables have other numbers of rows."
 
 echo "Stored files: $(manifest "$source_folder" stored_files)"
-if [[ -s "$source_folder/objects.txt" ]]; then
-  awk '{ printf "upload-file = \"/objects/%s\"\nurl = \"http://storage:8333/proteofm/%s\"\n", $2, $2 }' \
-    "$source_folder/objects.txt" | storage_transfers "$source_folder/objects" ro \
-    || fail "A stored file could not be written."
-fi
+stored="$(unseal "$source_folder" objects | stored_objects write)" || fail "A stored file could not be written."
+[[ "$stored" == "$(unseal "$source_folder" objects.txt)" ]] || fail "The backup lacks a stored file that the database names."
 
 echo "Key files"
-compose run --rm --no-deps --no-TTY --entrypoint tar api -x -o -f - -C /keys < "$source_folder/keys.tar"
+unseal "$source_folder" keys.tar | compose run --rm --no-deps --no-TTY --entrypoint tar api -x -o -f - -C /keys
 
 # An older backup goes forward to this version. Then nothing of the original opens the copy: a session that ended
 # there, or a link that was used there, would still be good here.

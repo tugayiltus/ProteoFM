@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Writes one consistent backup of a running installation into a new folder: database, stored files, key files and a
-# manifest. People go on working; only the worker rests (ADR-0033).
+# manifest. People go on working; only the worker rests. The content is encrypted for the key ring of the installation
+# and the list of files is signed with it (ADR-0033). Whoever has the key ring can read and forge a backup.
 #
 #   tools/backup.sh <folder>                     without secrets; the manifest names those a restore needs
 #   tools/backup.sh <folder> --secrets <file>    also copies them, into a file that only its owner reads
 #
 # PROTEOFM_STATE chooses the installation, like in tools/server.sh.
 set -euo pipefail
-usage() { sed -n '2,8s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+usage() { sed -n '2,9s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 absolute() { case "$1" in /*) printf '%s' "${1%/}" ;; *) printf '%s' "$PWD/${1%/}" ;; esac; }
 
 [[ $# == 1 || ($# == 3 && "$2" == --secrets) ]] || usage
@@ -67,6 +68,8 @@ done <<< "$running"
 paused_at="$(date +%s)"
 if [[ ${#workers[@]} -gt 0 ]]; then docker stop -t 30 "${workers[@]}" > /dev/null; fi
 
+# Taken before the snapshot: everything that was confirmed until then is in the backup.
+created_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 # This session holds the snapshot open for the reads below. The pipe behind the query makes psql write at once.
 mkfifo "$work/commands"
 compose exec -T database psql --no-psqlrc --set ON_ERROR_STOP=1 --quiet --no-align --tuples-only --username postgres \
@@ -81,43 +84,45 @@ for ((i = 0; i < 60; i++)); do
 done
 snapshot="$(tr -d '[:space:]' < "$work/snapshot")"
 [[ "$snapshot" =~ ^[0-9A-F-]+$ ]] || fail "The database gave no snapshot."
-created_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 in_snapshot() {
   sql --command "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY" --command "SET TRANSACTION SNAPSHOT '$snapshot'" \
     --command "$1" --command COMMIT
 }
 
+# From here on nothing reaches the disk without encryption.
+new_data_key "$partial"
 echo "Database"
 compose exec -T database pg_dump --username postgres --dbname proteofm --format custom --snapshot "$snapshot" \
-  < /dev/null > "$partial/database.dump"
-in_snapshot "$row_counts" > "$partial/counts.txt"
-in_snapshot 'SELECT migration_id FROM migrations.schema_migrations ORDER BY migration_id COLLATE "C"' \
-  > "$partial/migrations.txt"
-[[ -s "$partial/migrations.txt" && -s "$partial/counts.txt" ]] || fail "The database is empty."
-in_snapshot "SELECT size || ' ' || tenant_id || '/' || id FROM org.files UNION ALL
+  < /dev/null | seal > "$partial/database.dump.enc"
+in_snapshot "$row_counts" | seal > "$partial/counts.txt.enc"
+migrations="$(in_snapshot 'SELECT migration_id FROM migrations.schema_migrations ORDER BY migration_id COLLATE "C"')"
+[[ -n "$migrations" ]] || fail "The database is empty."
+printf '%s\n' "$migrations" | seal > "$partial/migrations.txt.enc"
+objects="$(in_snapshot "SELECT size || ' ' || tenant_id || '/' || id FROM org.files UNION ALL
   SELECT preview_size || ' ' || tenant_id || '/' || id || '-thumbnail' FROM org.files WHERE preview_size IS NOT NULL
-  ORDER BY 1" > "$partial/objects.txt"
+  ORDER BY 1")"
+printf '%s' "$objects" | seal > "$partial/objects.txt.enc"
 exec 7>&-
 wait "$holder"
 holder=""
 
-echo "Stored files: $(wc -l < "$partial/objects.txt" | tr -d ' ')"
-mkdir "$partial/objects"
-if [[ -s "$partial/objects.txt" ]]; then
-  awk '{ printf "url = \"http://storage:8333/proteofm/%s\"\noutput = \"/objects/%s\"\n", $2, $2 }' "$partial/objects.txt" \
-    | storage_transfers "$partial/objects" rw || fail "A stored file could not be read. There is no backup."
+stored="$(printf '%s' "$objects" | grep -c '' || true)"
+echo "Stored files: $stored"
+if [[ "$stored" == 0 ]]; then
+  seal < /dev/null > "$partial/objects.enc"
+else
+  printf '%s\n' "$objects" | stored_objects read | seal > "$partial/objects.enc" \
+    || fail "A stored file could not be read. There is no backup."
 fi
-while read -r size name; do
-  [[ -f "$partial/objects/$name" && "$(wc -c < "$partial/objects/$name" | tr -d ' ')" == "$size" ]] \
-    || fail "The stored file $name is missing or has another size. There is no backup."
-done < "$partial/objects.txt"
 
 start_worker
 paused_for=$(($(date +%s) - paused_at))
 
 # Key files are only ever added. Copied after the snapshot, they open everything in it.
 echo "Key files"
-compose run --rm --no-deps --no-TTY --entrypoint tar api -c -f - -C /keys . < /dev/null > "$partial/keys.tar"
+compose run --rm --no-deps --no-TTY --entrypoint sh api -c 'cd /keys && exec tar -c -f - *.xml' < /dev/null \
+  | seal > "$partial/keys.tar.enc"
+check_key_files "$partial"
 
 {
   echo "format=$backup_format"
@@ -125,15 +130,15 @@ compose run --rm --no-deps --no-TTY --entrypoint tar api -c -f - -C /keys . < /d
   echo "project=$(setting COMPOSE_PROJECT_NAME)"
   echo "application=$(git describe --always --dirty 2> /dev/null || echo unknown)"
   echo "postgresql=$(sql --command "SHOW server_version" | cut -d ' ' -f 1)"
-  echo "last_migration=$(tail -n 1 "$partial/migrations.txt")"
-  echo "stored_files=$(wc -l < "$partial/objects.txt" | tr -d ' ')"
+  echo "last_migration=${migrations##*$'\n'}"
+  echo "stored_files=$stored"
   echo "worker_paused_seconds=$paused_for"
   echo "# Secrets of the source. key_ring is required for a restore. Compare the others with the settings of the copy."
-  echo "secret.key_ring=$(fingerprint "$STATE" key_ring)"
-  echo "secret.settings.env=$(fingerprint "$STATE" settings.env)"
+  echo "secret.key_ring=$(fingerprint key_ring)"
+  echo "secret.settings.env=$(fingerprint settings.env)"
   for file in "$STATE"/certificates/*.pem; do
     if [[ -f "$file" ]]; then
-      echo "secret.certificates/$(basename "$file")=$(fingerprint "$STATE" "certificates/$(basename "$file")")"
+      echo "secret.certificates/$(basename "$file")=$(fingerprint "certificates/$(basename "$file")")"
     fi
   done
   echo "# The passwords of the database and the storage, and the certificate of the storage, are made new."
@@ -145,8 +150,7 @@ if [[ -n "$secrets" ]]; then
   COPYFILE_DISABLE=1 tar -c -f "$secrets_partial" -C "$STATE" key_ring settings.env certificates
 fi
 
-(cd "$partial" && find . -type f | LC_ALL=C sort | tr '\n' '\0' | xargs -0 "${sum_command[@]}") > "$work/sums"
-mv "$work/sums" "$partial/SHA256SUMS"
+sign_files "$partial"
 sync
 
 [[ ! -e "$target" && (-z "$secrets" || ! -e "$secrets") ]] || fail "The target appeared meanwhile. There is no backup."
@@ -157,7 +161,8 @@ fi
 mv "$partial" "$target"
 echo "Backup: $target (state of $created_at, the worker rested for $paused_for s)"
 if [[ -n "$secrets" ]]; then
-  echo "Secrets: $secrets. Whoever has this file and the backup can read everything. Keep them in different places."
+  echo "Secrets: $secrets. Whoever has this file can read and forge every backup. Keep it apart from them."
 else
-  echo "Keep $STATE/key_ring in another safe place. Nobody can use the backup without it."
+  echo "Keep $STATE/key_ring in another safe place, apart from the backup. Without it nobody can open the backup, and"
+  echo "whoever has it can read and forge every backup."
 fi
