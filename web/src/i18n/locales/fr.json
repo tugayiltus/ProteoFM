@@ -2319,5 +2319,91 @@
       "title": "Ces modifications ne sont pas gardées dans cet onglet du navigateur",
       "text": "Le stockage du navigateur est plein ou bloqué. Si votre session se termine maintenant, les modifications sont perdues. Enregistrez bientôt le brouillon."
     }
+  },
+  "evidence": {
+    "photo": "Photo {{name}}",
+    "unreadable": "Ce navigateur ne peut pas afficher la photo. Le fichier original est inchangé.",
+    "original": "La photo originale reste inchangée. Les repères sont conservés à part.",
+    "tool": "Outil",
+    "tools": {
+      "look": "Sélectionner",
+      "arrow": "Flèche",
+      "line": "Ligne",
+      "text": "Texte"
+    },
+    "help": {
+      "look": "Faites glisser un repère pour le déplacer, ou choisissez-le dans la liste.",
+      "arrow": "Faites glisser sur la photo, ou placez la flèche au milieu.",
+      "line": "Faites glisser sur la photo, ou placez la ligne au milieu.",
+      "text": "Écrivez le texte. Touchez ensuite la photo, ou placez le texte au milieu."
+    },
+    "color": "Couleur",
+    "colors": {
+      "red": "Rouge",
+      "yellow": "Jaune",
+      "blue": "Bleu",
+      "white": "Blanc"
+    },
+    "words": "Texte sur la photo",
+    "wordsHelp": "{{most}} caractères au maximum.",
+    "wordsMissing": "Écrivez d’abord le texte.",
+    "place": "Placer au milieu",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "undone": "La dernière étape est annulée.",
+    "redone": "L’étape est rétablie.",
+    "marks": "Repères sur la photo",
+    "none": "Il n’y a pas encore de repères.",
+    "names": {
+      "arrow": "Flèche {{number}}",
+      "line": "Ligne {{number}}",
+      "text": "Texte {{number}}"
+    },
+    "atLine": "{{color}}, début : {{from}}, fin : {{to}}",
+    "atText": "{{color}}, {{at}} : {{words}}",
+    "spots": {
+      "topLeft": "en haut à gauche",
+      "top": "en haut",
+      "topRight": "en haut à droite",
+      "left": "à gauche",
+      "middle": "au milieu",
+      "right": "à droite",
+      "bottomLeft": "en bas à gauche",
+      "bottom": "en bas",
+      "bottomRight": "en bas à droite"
+    },
+    "move": "Déplacer",
+    "delete": "Supprimer",
+    "actionOn": "{{action}}: {{name}}",
+    "part": "Partie à déplacer",
+    "parts": {
+      "whole": "Repère entier",
+      "from": "Début",
+      "to": "Fin"
+    },
+    "directions": {
+      "left": "À gauche",
+      "right": "À droite",
+      "up": "Vers le haut",
+      "down": "Vers le bas"
+    },
+    "directionsHelp": "Utilisez les touches fléchées ou ces boutons.",
+    "added": "Ajouté : {{name}}",
+    "removed": "Supprimé : {{name}}",
+    "movedTo": "{{across}} depuis la gauche, {{down}} depuis le haut",
+    "signature": {
+      "title": "Signature",
+      "notQualified": "Ceci n’est pas une signature électronique qualifiée.",
+      "way": "Façon de signer",
+      "draw": "Dessiner",
+      "type": "Saisir le nom",
+      "fieldEmpty": "Zone de signature, vide",
+      "fieldDrawn": "Zone de signature avec un dessin",
+      "drawHelp": "Signez avec le doigt, un stylet ou la souris. Si vous ne pouvez pas dessiner, saisissez votre nom.",
+      "tooShort": "C’est trop court pour une signature.",
+      "clear": "Effacer",
+      "name": "Nom complet",
+      "nameHelp": "Votre nom saisi vaut signature sous cette déclaration."
+    }
   }
 }

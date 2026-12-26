@@ -2319,5 +2319,91 @@
       "title": "Estos cambios no se guardan en esta pestaña del navegador",
       "text": "El almacenamiento del navegador está lleno o bloqueado. Si su sesión termina ahora, los cambios se pierden. Guarde pronto el borrador."
     }
+  },
+  "evidence": {
+    "photo": "Foto {{name}}",
+    "unreadable": "Este navegador no puede mostrar la foto. El archivo original no ha cambiado.",
+    "original": "La foto original no cambia. Las marcas se guardan aparte.",
+    "tool": "Herramienta",
+    "tools": {
+      "look": "Seleccionar",
+      "arrow": "Flecha",
+      "line": "Línea",
+      "text": "Texto"
+    },
+    "help": {
+      "look": "Arrastre una marca para moverla o elíjala en la lista.",
+      "arrow": "Arrastre sobre la foto o coloque la flecha en el centro.",
+      "line": "Arrastre sobre la foto o coloque la línea en el centro.",
+      "text": "Escriba el texto. Después toque la foto o coloque el texto en el centro."
+    },
+    "color": "Color",
+    "colors": {
+      "red": "Rojo",
+      "yellow": "Amarillo",
+      "blue": "Azul",
+      "white": "Blanco"
+    },
+    "words": "Texto en la foto",
+    "wordsHelp": "Como máximo {{most}} caracteres.",
+    "wordsMissing": "Escriba primero el texto.",
+    "place": "Colocar en el centro",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "undone": "Se ha deshecho el último paso.",
+    "redone": "Se ha rehecho el paso.",
+    "marks": "Marcas en la foto",
+    "none": "Todavía no hay marcas.",
+    "names": {
+      "arrow": "Flecha {{number}}",
+      "line": "Línea {{number}}",
+      "text": "Texto {{number}}"
+    },
+    "atLine": "{{color}}, desde {{from}} hasta {{to}}",
+    "atText": "{{color}}, {{at}}: {{words}}",
+    "spots": {
+      "topLeft": "arriba a la izquierda",
+      "top": "arriba",
+      "topRight": "arriba a la derecha",
+      "left": "izquierda",
+      "middle": "centro",
+      "right": "derecha",
+      "bottomLeft": "abajo a la izquierda",
+      "bottom": "abajo",
+      "bottomRight": "abajo a la derecha"
+    },
+    "move": "Mover",
+    "delete": "Eliminar",
+    "actionOn": "{{action}}: {{name}}",
+    "part": "Parte que se mueve",
+    "parts": {
+      "whole": "Marca entera",
+      "from": "Inicio",
+      "to": "Fin"
+    },
+    "directions": {
+      "left": "A la izquierda",
+      "right": "A la derecha",
+      "up": "Hacia arriba",
+      "down": "Hacia abajo"
+    },
+    "directionsHelp": "Use las teclas de flecha o estos botones.",
+    "added": "Añadido: {{name}}",
+    "removed": "Eliminado: {{name}}",
+    "movedTo": "{{across}} desde la izquierda, {{down}} desde arriba",
+    "signature": {
+      "title": "Firma",
+      "notQualified": "Esta no es una firma electrónica cualificada.",
+      "way": "Forma de firmar",
+      "draw": "Dibujar",
+      "type": "Escribir el nombre",
+      "fieldEmpty": "Campo de firma, vacío",
+      "fieldDrawn": "Campo de firma con un dibujo",
+      "drawHelp": "Firme con el dedo, un lápiz o el ratón. Si no puede dibujar, escriba su nombre.",
+      "tooShort": "Es demasiado corto para una firma.",
+      "clear": "Borrar",
+      "name": "Nombre completo",
+      "nameHelp": "Su nombre escrito vale como firma bajo esta declaración."
+    }
   }
 }
