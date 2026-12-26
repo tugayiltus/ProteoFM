@@ -42,3 +42,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0036](0036-versioned-procedures-with-rules-of-their-own.md) | Versioned procedures with rules of their own | accepted | 2026-12-26 |
 | [0038](0038-work-keeps-the-procedure-version-it-was-bound-to.md) | Work keeps the procedure version it was bound to | accepted | 2026-12-26 |
 | [0040](0040-files-of-a-procedure-are-shared-and-kept-by-its-versions.md) | The files of a procedure are shared by its copies and kept by its versions | accepted | 2026-12-26 |
+| [0042](0042-inspections-keep-their-answers-as-revisions.md) | Inspections keep every answer as a revision, and the server alone decides what is complete | accepted | 2026-12-26 |

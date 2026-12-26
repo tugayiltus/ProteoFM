@@ -1,0 +1,126 @@
+# ADR-0042: Inspections keep every answer as a revision, and the server alone decides what is complete
+
+**Date**: 2026-12-26
+**Status**: accepted
+**Deciders**: Tugay İLTUŞ
+
+## Context
+
+ADR-0036 gives procedures with rules, ADR-0038 binds a version to work, and ADR-0040 keeps the files that explain a
+procedure. Nobody can fill a procedure yet. A person in the field answers one question at a time over a bad connection, two
+people can work on the same form, and the result has to stand later as evidence. It has to be clear who answered what, what a
+signature covers, and why a form counted as complete.
+
+## Decision
+
+**What an inspection is.** It belongs to a work order with a bound version, or it stands alone with a published version at a
+facility, and there at a location or an asset if wanted. It names the version, and nothing can change that. Its states are
+`Open`, `HandedIn` and `Cancelled`. "Late" is computed from the due time and never stored. An inspection of work has no due
+time, place or person of its own: those of the work count. A work order has at most one open inspection.
+
+**When work needs one.** Work without a procedure goes on as before, and so does work whose procedure nobody has begun to
+fill. Once an inspection was begun, the work can be delivered only when that inspection is handed in or cancelled. Cancelling
+the work cancels its open inspection. Work that was returned or opened again gets a new inspection, and the old one stays.
+
+**Who.** The assigned person writes: for work the person of the work, otherwise the person whom the inspection names, as long
+as they are a technician of the facility. A planner reads everything in the facility, creates inspections that stand alone
+for a technician, and cancels open ones. A planner does not answer. A technician can begin one that stands alone, only for
+themselves. A requester sees nothing. There is no new permission: `ViewWorkOrders` and `ManageWorkOrders` decide.
+
+**Time.** The clock of the server gives the time in and out. For work, the work has to be in progress when somebody begins,
+answers or hands in, so its present time records cover the filling and there is no second timer.
+
+**Answers are revisions.** Each change of an answer adds a row with the next number for that field. No role of the
+application has the right to change or delete one. The highest number counts. A request names the number that the person has
+seen. When another person was faster, the answer is refused with `version.conflict` and nothing is lost. Different fields
+never collide. The rules of ADR-0036 check each answer before it is stored. A hidden field takes no answer, and an answer that
+was given before the field was hidden is neither shown nor counted.
+
+**Not applicable.** This is an answer of its own with a reason, and it fulfils a required field. The field has to allow it in
+the procedure. A question for the position always allows it, so nobody has to give away where they are. A position carries its
+accuracy when the device tells one. The server never asks for a position elsewhere.
+
+**Evidence.** A photo or file belongs to a field, goes through the present file store and its scan, and can carry a note. For a
+photo, sound or file question it is the answer. For every other question it stands beside the answer. An edited photo is a
+new piece that names its original, and the original stays as it was. Evidence that is taken away before the hand-in keeps its
+row and its file, and no longer counts. All of it has the access rule of its inspection. A file that the scan refuses does not
+count, and after its quarantine the row stays without the file.
+
+**Signature.** It is a picture with a role, a declaration, a time and the number of the state that it covers. This number goes
+up with every answer and every other piece of evidence. When it has moved on, the signature stays and no longer counts, and a
+new one is needed. It is a drawn signature and never called a qualified electronic one.
+
+**Handing in.** One transaction checks everything: the required visible answers, their form, the photo that a failed item asks
+for, and the signatures. It then stores the result. Afterwards neither the application nor a policy of the database lets
+anything change.
+
+**Judged items.** Passed/failed, yes/no, a checkbox, a score, and a number with an expected range can fail. "No" and a
+checkbox that is not set fail, as do values outside the expected range. In the procedure such an item can have a weight
+from 1 to 100, can be critical, and can ask for a photo when it fails. These are optional properties, so the format stays 1
+and present versions keep their meaning: without a weight an item does not count for the score.
+
+**Score.** Each item gives a share between 0 and 1 of its weight. A score question gives its place between its lowest and its
+highest value, everything else gives 0 or 1. The score is the sum of these shares divided by the sum of the weights of all visible
+items that were not marked as not applicable, in percent with two places. A visible item without an answer gives nothing and
+stays in the divisor. Without any weight there is no score. A failed critical item is a nonconformity, whatever the score.
+
+**Data.** `org.inspections`, `org.inspection_answers` (only added to) and `org.inspection_evidence`.
+
+**Routes**, below `/api/v1/orgs/{tenant}/inspections`: `GET` with `mine`, `state`, `facilityId`, `workOrderId` and pages,
+`POST`, `GET {id}`, `GET {id}/procedure`, `POST {id}/start`, `PUT {id}/answers/{field}`, `POST {id}/evidence`,
+`PUT {id}/evidence/{piece}`, `POST {id}/evidence/{piece}/sign`, `DELETE {id}/evidence/{piece}`, `POST {id}/submit` and
+`POST {id}/cancel`.
+
+**What proves it.**
+
+| Sentence | Test |
+| --- | --- |
+| It keeps its version for good | `InspectionTests.ANewerVersionChangesNothing` |
+| One open inspection for each work order | `InspectionTests.WorkHasOneOpenInspection` |
+| A repeated send makes one answer | `InspectionAnswerTests.TheSameRequestTwiceMakesOneAnswer` |
+| Nobody loses an answer without a notice | `InspectionAnswerTests.TheSlowerPersonHearsOfIt` |
+| An old answer of a hidden field gives no success | `InspectionAnswerTests.AHiddenFieldKeepsNoAnswer` |
+| A repeated send makes no second evidence | `InspectionEvidenceTests.ARepeatMakesNoSecondPiece` |
+| An answer after the signature needs a new declaration | `InspectionEvidenceTests.ALaterAnswerEndsTheSignature` |
+| Taking the markings away leaves the original | `InspectionEvidenceTests.AnEditedPhotoLeavesItsOriginal` |
+| A failed item without its photo is refused | `InspectionHandInTests.AFailedItemNeedsItsPhoto` |
+| A missing signature keeps the form open | `InspectionHandInTests.AMissingSignatureKeepsItOpen` |
+| Nothing changes afterwards | `InspectionHandInTests.NothingChangesAfterwards` |
+| Two valid items and one not applicable give the divisor two | `InspectionResultTests.NotApplicableLeavesTheDivisor` |
+| A divisor of zero gives no score | `InspectionResultTests.WithoutADivisorThereIsNoScore` |
+| A critical failure is a nonconformity | `InspectionResultTests.ACriticalFailureCountsWhateverTheScore` |
+| Another facility or organization sees nothing | `InspectionListTests.OthersSeeNothing`, `InspectionIsolationTests` |
+
+## Alternatives Considered
+
+### Alternative 1: One document with all answers
+- **Pros**: One row and one version for a form.
+- **Cons**: Every answer rewrites all others, and two people always collide.
+- **Why not**: One field at a time is what a bad connection needs, and the history would need a second place.
+
+### Alternative 2: One row for each field that is overwritten
+- **Pros**: Less data, and the present answer needs no search for the highest number.
+- **Cons**: What a signature once covered would be gone, or kept in a second table.
+- **Why not**: Revisions give the history, the check for a collision and the protection against changes at once.
+
+### Alternative 3: Demand an inspection from all work with a procedure
+- **Pros**: No work could be delivered with its questions unanswered.
+- **Cons**: Work that is under way today would stop, and there are no pages to fill a form yet.
+- **Why not**: The binding must not stop present work. The category can demand it later as a rule of its own.
+
+## Consequences
+
+### Positive
+- The table of the answers is the history. The page, a print and later figures read the same rows.
+- A policy of the database keeps a handed-in inspection as it is, also when the application has a mistake.
+- One calculation gives the figures while the form is filled and the stored result.
+
+### Negative
+- A form that is corrected often has many rows.
+- A technician can deliver work without ever opening the form of its procedure. The planner sees that no inspection is there.
+- A yes/no question that asks for something bad cannot be judged. It has to be turned around, or use passed/failed.
+
+### Risks
+- A file can be handed in before its scan is done, as with other work. When the scan refuses it later, the evidence stays without
+  the file, and the inspection stays handed in.
+- The role in a signature is what the person writes. Who drew it stands beside it as the account that sent it.
