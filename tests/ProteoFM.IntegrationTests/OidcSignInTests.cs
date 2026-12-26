@@ -64,6 +64,31 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task RolesAndGroupsOfTheIssuerGiveNoRights()
+    {
+        await using var api = CreateApi();
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var before = await LinkAsync(api, admin, organization, issuer, $"pat@{organization.Slug}.test");
+        var provider = await FindProviderAsync(admin);
+        string[] titles = ["admin", "realm-admin", "OrgAdmin", nameof(Role.OrgAdmin)];
+        issuer.Tamper = claims =>
+        {
+            claims["groups"] = titles;
+            claims["roles"] = titles;
+            claims["role"] = nameof(Role.OrgAdmin);
+            claims["realm_access"] = new Dictionary<string, object> { ["roles"] = titles };
+        };
+        using var after = api.CreateBrowser();
+
+        Assert.Equal("/", await SignInAsync(after, provider, issuer));
+
+        Assert.Equal(await ReadPermissionsAsync(before), await ReadPermissionsAsync(after));
+        using var refused = await after.GetAsync(admin.Path);
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+    }
+
+    [Fact]
     public async Task SameSubjectAtTwoIssuersIsTwoPeople()
     {
         await using var api = CreateApi();
@@ -325,6 +350,29 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         api.Clock.Advance(TimeSpan.FromMinutes(29));
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(browser));
         api.Clock.Advance(TimeSpan.FromMinutes(2));
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
+    }
+
+    [Fact]
+    public async Task AProviderCannotLengthenTheLimitOfTheInstallation()
+    {
+        await using var api = new ApiHost(database, keys)
+        {
+            Issuers = [issuer],
+            Settings = new Dictionary<string, string?>
+            {
+                ["Session:IdleMinutes"] = "20",
+                ["Session:AbsoluteMinutes"] = "20",
+            },
+        };
+        var organization = await TestOrganization.CreateAsync(database);
+        var admin = await ProviderAdmin.SignInAsync(api, organization);
+        using var browser = await LinkAsync(
+            api, admin, organization, issuer, $"pat@{organization.Slug}.test", sessionMinutes: 60);
+
+        api.Clock.Advance(TimeSpan.FromMinutes(12));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(browser));
+        api.Clock.Advance(TimeSpan.FromMinutes(9));
         Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(browser));
     }
 
@@ -773,6 +821,9 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
     private static async Task<string> SignInAsync(
         BrowserClient browser, Guid provider, OidcIssuer issuer, string returnUrl = "/") =>
         await FollowAsync(browser, issuer.Authorize(await ChallengeAsync(browser, provider, returnUrl)));
+
+    private static async Task<string> ReadPermissionsAsync(BrowserClient browser) =>
+        (await browser.GetJsonAsync(Me)).GetProperty("permissions").GetRawText();
 
     private static Task<Uri> StartLinkAsync(BrowserClient browser, Guid provider) =>
         StartAsync(browser, $"{OwnIdentities}/{provider}", Proof);

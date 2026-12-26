@@ -19,14 +19,24 @@ export const sessionFile = (organization: string) => `${setting('PROTEOFM_SESSIO
 
 /** Fails a test when the browser reports an error, such as something the content security policy blocked. */
 export const test = base.extend<{ quietConsole: undefined }>({
-  quietConsole: [async ({ page }, use) => {
+  quietConsole: [async ({ page, browser }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
       // Asking who is signed in answers 401 before the sign-in, and the browser reports that as an error.
       if (message.type() === 'error' && !message.text().includes('401')) errors.push(message.text());
     });
+    // Some tests open further windows. There an error can be part of the test, but never a blocked script or address.
+    const open = browser.newContext.bind(browser);
+    browser.newContext = async (options) => {
+      const context = await open(options);
+      context.on('console', (message) => {
+        if (/content security policy/i.test(message.text())) errors.push(message.text());
+      });
+      return context;
+    };
     await use(undefined);
+    browser.newContext = open;
     expect(errors).toEqual([]);
   }, { auto: true }],
 });

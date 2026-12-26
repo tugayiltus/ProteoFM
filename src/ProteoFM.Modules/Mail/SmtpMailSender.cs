@@ -65,12 +65,21 @@ public sealed class SmtpMailSender(IOptions<MailOptions> options)
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(Patience);
         using var client = new SmtpClient();
-        await client.ConnectAsync(settings.Host, settings.Port, settings.Security switch
+        try
         {
-            MailSecurity.StartTls => SecureSocketOptions.StartTls,
-            MailSecurity.Tls => SecureSocketOptions.SslOnConnect,
-            _ => SecureSocketOptions.None,
-        }, timeout.Token);
+            // Neither of the first two falls back to a plain connection.
+            await client.ConnectAsync(settings.Host, settings.Port, settings.Security switch
+            {
+                MailSecurity.StartTls => SecureSocketOptions.StartTls,
+                MailSecurity.Tls => SecureSocketOptions.SslOnConnect,
+                _ => SecureSocketOptions.None,
+            }, timeout.Token);
+        }
+        catch (Exception error) when (error is NotSupportedException or SslHandshakeException)
+        {
+            throw new MailEncryptionException(error);
+        }
+
         if (settings.UserName is not null)
         {
             await client.AuthenticateAsync(settings.UserName, settings.Password ?? string.Empty, timeout.Token);

@@ -111,6 +111,13 @@ for header in "content-security-policy: default-src 'none'; script-src 'self';" 
   "referrer-policy: strict-origin-when-cross-origin" "permissions-policy: camera=(self)" "cache-control: no-cache"; do
   check "header $header" contains "$header" "$headers"
 done
+answer="$(call --output /dev/null --dump-header - "$url/api/v1/antiforgery")"
+for header in "content-security-policy: default-src 'none'; script-src 'self';" "frame-ancestors 'none'" \
+  "strict-transport-security: max-age=" "x-content-type-options: nosniff" "referrer-policy: strict-origin-when-cross-origin"; do
+  check "an answer of the API has the header $header" contains "$header" "$answer"
+done
+check "another server name gets no answer of the API" lacks '"token"' \
+  "$(call --header "Host: attacker.example" "$url/api/v1/antiforgery")"
 check "the server does not name its software" lacks "server: " "$headers"
 check "health of the API is not public" lacks Healthy "$(call "$url/health/ready")"
 
@@ -129,6 +136,22 @@ environment="$(compose ps --all --quiet | xargs docker inspect)"
 for secret in admin owner api worker; do
   check "password $secret is not in the container settings" \
     lacks "$(cat "$PROTEOFM_STATE/database_$secret")" "$environment"
+done
+for pair in "database-api api database" "database-worker database worker" "storage-api api storage" \
+  "storage-worker storage worker"; do
+  network="proteofm-test_${pair%% *}"
+  check "only two services share the network ${pair%% *}" equals "${pair#* }" "$(docker ps --filter "network=$network" \
+    --format '{{.Label "com.docker.compose.service"}}' | sort | xargs)"
+  check "the network ${pair%% *} has no way out" equals true "$(docker network inspect --format '{{.Internal}}' "$network")"
+done
+check "the database has no other way out" equals "database-api database-migrate database-worker" \
+  "$(docker inspect --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}' \
+    "$(compose ps --quiet database)" | sed 's/proteofm-test_//g' | xargs)"
+check "the network database-migrate has no way out" equals true \
+  "$(docker network inspect --format '{{.Internal}}' proteofm-test_database-migrate)"
+for service in api worker; do
+  refusal="$(compose run --rm --no-deps --no-TTY --env Installation__Development=false "$service" 2>&1 || true)"
+  check "without the setting for development the $service refuses the example" contains "Mail__Security must be" "$refusal"
 done
 check "only the worker reaches the scanner" equals "scanner worker" "$(docker ps --filter network=proteofm-test_scan \
   --format '{{.Label "com.docker.compose.service"}}' | sort | xargs)"
@@ -268,6 +291,9 @@ check "the person who added them is told" eventually 3 database \
 echo "# Restart"
 server restart >> "$work/start.log" 2>&1
 check "the session of the API survives" equals 200 "$(status --cookie "$work/south" "$url/api/v1/me")"
+ring="$(compose exec -T api sh -c 'cat /keys/key-*.xml')"
+check "the shared keys are encrypted on the disk" contains "encryptedSecret" "$ring"
+check "no shared key is readable on the disk" lacks "<value>" "$ring"
 check "the session of the browser survives" browser_tests restart chromium webkit
 check "the certificate stays the same" equals "$(cat "$work/authority.crt")" "$(server certificate)"
 check "storage still has the file" equals kept "$(s3 http://storage:8333/proteofm/check.txt)"
@@ -309,6 +335,12 @@ for path in API/v1/Auth/OIDC/00000000-0000-0000-0000-000000000001/Callback \
   api/v1/auth/oidc/00000000-0000-0000-0000-000000000001/callback/; do
   check "another spelling does not avoid the limit" equals 429 "$(status "$url/$path?code=secret-code")"
 done
+codes="$(for number in $(seq 1 45); do
+  south --output /dev/null --write-out '%{http_code}\n' --header "X-CSRF-TOKEN: $token" \
+    --header "X-Forwarded-For: 198.51.100.$number" --json '{"organization":"nowhere","email":"nobody@nowhere.test"}' \
+    "$url/api/v1/auth/password/forgot"
+done | sort | uniq -c)"
+check "a client cannot avoid the limit with another address in a header" contains " 429" "$codes"
 limited="$(call --include "$url/api/v1/auth/oidc/00000000-0000-0000-0000-000000000001/callback")"
 check "the answer has a code" contains '"code":"rate_limited"' "$limited"
 check "the answer says when to retry" contains "retry-after:" "$limited"
@@ -327,10 +359,15 @@ check "an import may not be as large as a photo" contains '"code":"import.file_t
 check "a file that is too large is refused with a code" contains '"code":"file.too_large"' "$(call --data-binary "@$work/larger" "$upload")"
 
 echo "# Logs"
+# The value is joined by the database, so only the details of the error could hold it as a whole.
+database "create temp table twice (value text unique); insert into twice select 'row-' || 'value' from generate_series(1, 2)" \
+  > /dev/null 2>&1 || true
 logs="$(compose logs --no-color 2>&1)"
 for private in "$password" "admin@north.test" "admin@south.test" "admin@webkit.test" "secret-code" "reset-password#"; do
   check "logs do not hold ${private/$password/the password}" lacks "$private" "$logs"
 done
+check "the database reports a refused row" contains "duplicate key value" "$logs"
+check "the database does not repeat the values of the row" lacks "row-value" "$logs"
 check "the worker reports the state of the outbox" contains "Outbox: " "$logs"
 check "the scanner stops every sample of the worker" lacks "passes samples that it has to stop" "$logs"
 check "the worker reports the state of the files" contains "Files: " "$logs"

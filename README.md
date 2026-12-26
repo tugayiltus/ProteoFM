@@ -58,7 +58,13 @@ at `http://127.0.0.1:8025`.
 
 `tools/server.sh setup` copies [`deploy/example.env`](deploy/example.env) to `deploy/.secrets/settings.env` and
 generates the secrets next to it. Git ignores this folder. The file explains each line: address and ports, mail
-server, approved identity providers. Keep a copy of the folder: without its passwords the database cannot be opened.
+server, approved identity providers. Keep a copy of the folder: without its passwords the database cannot be opened, and
+without `key_ring` the second factors and the secrets of identity providers are lost.
+
+The example is for one computer and says so with `Installation__Development=true`. For a real installation, remove that
+line and set the public name and a mail server with encryption. The API and the worker refuse to start while a setting
+of the example is left, and their log names it. When an installation from before this rule should stay on the example
+settings, add the line. After an upgrade use `tools/server.sh start`, which also generates new secrets.
 
 ## Technology
 
