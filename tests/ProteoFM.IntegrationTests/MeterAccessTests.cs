@@ -53,7 +53,8 @@ public sealed class MeterAccessTests(DatabaseFixture database) : MeterTestBase(d
         var asset = await AddAssetAsync("P-2", await Admin.AddFacilityAsync("NORTH"));
         var team = await Admin.PostAsync("teams", new
         {
-            facilityId = (await Admin.ReadAsync($"assets/{asset}")).GetProperty("facilityId").GetGuid(), name = "North",
+            facilityId = (await Admin.ReadAsync($"assets/{asset}")).GetProperty("facilityId").GetGuid(),
+            name = "North",
         });
         var created = await Planner.PostAsync(
             "meters", new { assetId = asset, unit = Hours, kind = "Counter", terms = ReadingTerms() with { ReadingTeamId = team.Id } });

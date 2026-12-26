@@ -69,7 +69,10 @@ public abstract class MeterTestBase(DatabaseFixture database) : MaintenanceTestB
     protected async Task<Answer> ResetAsync(Guid id, decimal value, string reason = "A new counter.", DateTimeOffset? at = null) =>
         await Planner.PostAsync($"meters/{id}/reset", new
         {
-            version = (await ReadMeterAsync(id)).GetProperty("version").GetInt32(), value, observedAt = at, reason,
+            version = (await ReadMeterAsync(id)).GetProperty("version").GetInt32(),
+            value,
+            observedAt = at,
+            reason,
         });
 
     protected async Task<IReadOnlyList<JsonElement>> HistoryAsync(Guid id) =>
