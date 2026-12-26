@@ -1447,6 +1447,7 @@ API: read, add, change. Worker: read, change.
 | `work_order_id` | uuid | no |  |
 | `field_rule_version_id` | uuid | no |  |
 | `condition_id` | uuid | no | A condition in the definition of the version. |
+| `target_id` | uuid | no | The asset or the facility whose center was compared. The check counts only while the work still has it. No foreign key. |
 | `checked_by` | uuid | no |  |
 | `checked_at` | timestamp with time zone | no |  |
 | `measured_at` | timestamp with time zone | yes | Personal data. Empty after `keep_until`, and when the data of the person is cleared. The same holds for the accuracy and the distance. |
