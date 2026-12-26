@@ -71,6 +71,29 @@ that the card covers.
 | K2-T: internal notes and the work file never reach the portal | `RequestTests`, `ApprovalTests`, `work.spec.ts` | Passed |
 | K2-T: an assignment to another site is refused | `ApprovalTests`, `BulkTests` | Passed |
 
+## D0, tests of the core behavior
+
+Most points were held already. `Reused` names tests of the cards K1 to K4, `New` came with this card. The new tests have
+not run yet: the state becomes `Passed` with the first green run of `tools/verify.sh`.
+
+| Point of D0-T | Tests | State |
+| --- | --- | --- |
+| Two organizations with the same names, and one account in both | `CoreRegressionTests.TwoOrganizationsWithTheSameNamesAndOnePersonInBothNeverMix`, `TenantIsolationTests`, `k1.spec.ts` | New and reused |
+| Two sites and two teams | `CoreScenario` as the data, `WorkOrderTests.APersonSeesAllWorkWhereTheyPlanAndOnlyTheirOwnElsewhere`, `DashboardTests.EachSiteHasItsOwnDayInOneQuery` | New and reused |
+| One person with two different roles | `WorkOrderTests.APersonSeesAllWorkWhereTheyPlanAndOnlyTheirOwnElsewhere`, `ClosureTests.TheAssigneeDoesNotReviewTheirOwnWorkEvenAsAPlanner`, `CoreRegressionTests` | New and reused |
+| An asset that is down: its work goes on, and its state stays | `CoreRegressionTests.WorkOnAnAssetThatIsDownKeepsItsRecordThroughReturnClosingAndReopening`, `DashboardTests.ThePageCountsCriticalAssetsThatDoNotRun` | New and reused |
+| An asset that is not used any more | `RecurrenceTests.ARuleEndsWhenItsPlaceOrAssetIsOutOfUse`, `RequestTests.ARequestNeedsATargetThatFits` | Reused |
+| K1: revoked label, cycle, reversed dates, last administrator, another category | `LabelTests`, `LocationTests`, `AssetTests`, `MemberTests` | Reused |
+| K2: one record after two approvals, nothing internal in the portal, no other site | `ApprovalTests`, `RequestTests`, `BulkTests` | Reused |
+| K3: one of two technicians takes the work, nobody reviews their own work | `AssignmentTests.OfTwoClaimsAtTheSameTimeOneWins`, `ClosureTests` | Reused |
+| K4: card, list, report and file agree around midnight of the site, and no formula runs | `DashboardTests.ACardAndItsListShowTheSameWorkAroundMidnightOfTheSite`, `ReportTests.TheCardTheListTheReportAndTheFileHoldTheSameRecords`, `ReportTests.ACsvIsSafeToOpen` | Reused |
+| An old client sends what it always sent and understands the answers | `CoreRegressionTests.AnOldClientSendsWhatItAlwaysSentAndUnderstandsTheAnswers` | New |
+| The contract loses no path, operation, field or value, and asks for nothing more | `ContractCompatibilityTests` with `tests/openapi-baseline.json`, `ApiContractTests` | New and reused |
+| Mobile browser | `field.spec.ts`, also by touch only, `workPage.spec.ts` | New and reused. Chromium and WebKit act as a phone; no phone was used. |
+| Two workers make one period once | `RecurrenceTests.TwoWorkersMakeOnePieceOfWork`, `RecurrenceTests.APersonWaitsForTheWorkerThatHoldsTheRule` | Reused |
+| Time counter | `ExecutionTests.TheTimerRunsFromStartToHoldAndAgainFromResume`, `ExecutionTests.OnePersonHasOneTimerAlsoWithTwoDevices`, `CoreRegressionTests` | New and reused |
+| Closing and reopening, and no earlier record gets lost | `ClosureTests`, `SlaTests.ReopeningBeginsANewPeriodAndLeavesTheOldOneAsItIs`, `CoreRegressionTests.WorkOnAnAssetThatIsDownKeepsItsRecordThroughReturnClosingAndReopening`, `web/live/field.spec.ts` | New and reused |
+
 ## C1, rights and data integrity
 
 The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
@@ -91,7 +114,6 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | --- | --- | --- | --- |
 | K3 (F1) | Field work, closing and SLA | K3-T, U03, U04 | Planned |
 | K4 (F1) | Dashboard and reports | K4-T | Planned |
-| D0 (F1) | Tests of the core behavior | D0-T | Planned |
 | G1 (F1) | English technical contract and route test | G1-T | Planned |
 | G2 (F1) | Interface languages and images | G2-T | Planned |
 | B1 (F1) | CSV import | B1-T | Planned |
