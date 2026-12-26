@@ -103,6 +103,26 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
         Assert.Equal(NotAllowed, moved.Refusal);
     }
 
+    /// <summary>Otherwise the person could neither open the work nor stop the timer.</summary>
+    [Fact]
+    public async Task WorkKeepsATypeThatItsPersonMaySee()
+    {
+        var work = await CreateWorkAsync(Technician.Member);
+        await ActAsync(Technician.Client, work, "start");
+        await LimitAsync(Technician.Member, "inspection", "calibration");
+
+        var refused = await ChangeTypeAsync(work, "safety_incident");
+
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), refused.Refusal);
+        Assert.Equal(["assigneeId"], refused.Fields);
+        Assert.Equal(1L, await RunningAsync(work));
+        Assert.Equal(HttpStatusCode.OK, (await Technician.Client.GetAsync($"work-orders/{work}")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await ChangeTypeAsync(work, "calibration")).Status);
+
+        // Nobody has this work, so nobody loses it.
+        Assert.Equal(HttpStatusCode.OK, (await ChangeTypeAsync(await CreateWorkAsync(), "safety_incident")).Status);
+    }
+
     [Fact]
     public async Task ATimerOnHiddenWorkStops()
     {
@@ -185,6 +205,15 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
         Assert.Equal(HttpStatusCode.Created, created.Status);
         return created.Id;
     }
+
+    private async Task<Answer> ChangeTypeAsync(Guid work, string key) => await Admin.PutAsync($"work-orders/{work}", new
+    {
+        version = (await Admin.ReadAsync($"work-orders/{work}")).GetProperty("version").GetInt32(),
+        workTypeId = await TypeAsync(key),
+        priority = "Medium",
+        title = "Pump",
+        description = "What has to be done.",
+    });
 
     private async Task<Guid> AttachAsync(Guid work)
     {

@@ -32,6 +32,19 @@ public sealed class AssignmentRules(ProteoDbContext context)
         }
     }
 
+    /// <summary>
+    /// Work does not change to a type that its assigned person may not see. That person would lose the work with the timer
+    /// still running, so a planner first gives it to somebody else.
+    /// </summary>
+    internal async Task RequireTypeAsync(Guid? assigneeId, Guid workTypeId, CancellationToken cancellationToken)
+    {
+        if (assigneeId is not null && !await context.Memberships.Doing(context, workTypeId)
+            .AnyAsync(member => member.Id == assigneeId, cancellationToken))
+        {
+            throw WorkOrderRefusals.WrongTarget("assigneeId");
+        }
+    }
+
     internal async Task<bool> AllowsAsync(
         Assignment assignment, Guid facilityId, Guid? workTypeId, CancellationToken cancellationToken) =>
         await FindRefusedAsync(assignment, facilityId, workTypeId, cancellationToken) is null;

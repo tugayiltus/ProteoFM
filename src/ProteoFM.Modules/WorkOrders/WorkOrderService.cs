@@ -121,6 +121,11 @@ public sealed class WorkOrderService(
             var place = await places.FindAsync(row, change.LocationId, change.AssetId, token);
             await RequireCatalogAsync(change.CategoryId, change.WorkTypeId, row, token);
             await context.RequireWorkTypeAsync(active.UserId, change.WorkTypeId, token);
+            if (change.WorkTypeId != row.WorkTypeId)
+            {
+                await assignments.RequireTypeAsync(row.AssigneeId, change.WorkTypeId, token);
+            }
+
             row.LocationId = place;
             row.AssetId = change.AssetId;
             row.CategoryId = change.CategoryId;
