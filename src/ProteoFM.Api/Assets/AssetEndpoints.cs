@@ -28,9 +28,11 @@ internal static class AssetEndpoints
     private static async Task<Ok<Page<AssetItem>>> ListAsync(
         HttpContext http, AssetReader assets, CancellationToken cancellationToken, string? search = null,
         Guid? categoryId = null, Guid? facilityId = null, OperatingStatus? operatingStatus = null,
-        Criticality? criticality = null, bool? active = null, int? page = null, int? pageSize = null) =>
+        Criticality? criticality = null, bool? active = null, Guid? locationId = null, int? page = null,
+        int? pageSize = null) =>
         TypedResults.Ok(await assets.ListAsync(
-            http.GetSession(), new AssetFilter(search, categoryId, facilityId, operatingStatus, criticality, active),
+            http.GetSession(),
+            new AssetFilter(search, categoryId, facilityId, operatingStatus, criticality, active, locationId),
             new PageRequest(page, pageSize), cancellationToken));
 
     private static async Task<Ok<Page<AssetItem>>> ListCriticalAsync(

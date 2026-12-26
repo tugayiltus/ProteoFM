@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
-using ProteoFM.Api.Assets;
 using ProteoFM.Api;
+using ProteoFM.Api.Assets;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Files;
 using ProteoFM.Api.Importing;
@@ -20,6 +20,7 @@ using ProteoFM.Api.Procedures;
 using ProteoFM.Api.Profile;
 using ProteoFM.Api.Reports;
 using ProteoFM.Api.Sla;
+using ProteoFM.Api.Trials;
 using ProteoFM.Api.WorkOrders;
 using ProteoFM.Modules;
 using ProteoFM.Modules.Platform;
@@ -118,7 +119,8 @@ api.MapProfile();
 api.MapAccountSecurity();
 api.MapOidc();
 api.MapLdap();
-var organization = api.MapGroup("/orgs/{orgId:guid}").AddEndpointFilter<OrganizationFilter>();
+var organization = api.MapGroup("/orgs/{orgId:guid}").AddEndpointFilter<OrganizationFilter>()
+    .AddEndpointFilter<TrialFilter>();
 api.MapProviders(organization);
 organization.MapOrganization();
 organization.MapLocations();
@@ -150,6 +152,7 @@ api.MapLabels(organization);
 organization.MapFiles();
 organization.MapImports();
 organization.MapSettings();
+organization.MapTrials();
 
 // A faulty ready form stops the start and not the first request.
 app.Services.GetRequiredService<ProcedureGallery>();

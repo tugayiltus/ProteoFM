@@ -4,8 +4,11 @@ import { expect, test, vi } from 'vitest';
 import { BOOSTER } from '../../../test/assets';
 import { FakeApi, problem } from '../../../test/fakeApi';
 import { drawing, LABEL, LABEL_CODE, NEXT_LABEL } from '../../../test/labels';
+import { BUILDING, details, OTHER_SITE, ROOM, SITE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
+import { SCANNED } from '../../../test/requests';
+import type { LocationItem } from '../locations/locations';
 import { readLabelCode } from './labels';
 
 const ORG = `/orgs/${NORTH.id}`;
@@ -13,7 +16,7 @@ const ASSET = `${ORG}/assets/${BOOSTER.id}`;
 const CURRENT = `GET ${ASSET}/labels/current`;
 const DRAWING = `GET ${ASSET}/labels/current/svg`;
 const CREATE = `POST ${ASSET}/labels`;
-const RESOLVE = `GET /labels/${LABEL_CODE}`;
+const RESOLVE = `GET /labels/${LABEL_CODE}/target`;
 const PAGE = `/assets/${BOOSTER.id}/label`;
 
 function server(permissions: ('ViewAssets' | 'ManageLabels')[] = ['ViewAssets', 'ManageLabels']) {
@@ -22,7 +25,7 @@ function server(permissions: ('ViewAssets' | 'ManageLabels')[] = ['ViewAssets', 
     [`GET ${ASSET}`]: () => BOOSTER,
     [CURRENT]: () => LABEL,
     [DRAWING]: drawing,
-    [RESOLVE]: () => ({ assetId: BOOSTER.id }),
+    [RESOLVE]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true, facilityId: BOOSTER.facilityId }),
   });
 }
 
@@ -141,4 +144,112 @@ test('the list of assets leads to the camera', async () => {
   await openApp('/assets', server().on({ [`GET ${ORG}/assets`]: () => ({ items: [], total: 0 }), [`GET ${ORG}/asset-categories`]: () => ({ items: [], total: 0 }) }));
   await screen.findByRole('heading', { name: 'Assets' });
   expect(within(screen.getByRole('main')).getByRole('link', { name: 'Scan a label' })).toHaveAttribute('href', '/scan');
+});
+
+/** A location with its label, for a person with these rights. */
+function locationServer(place: LocationItem, permissions: ('ViewLocations' | 'ManageLabels')[] = ['ViewLocations', 'ManageLabels']) {
+  const route = `${ORG}/locations/${place.id}`;
+  return new FakeApi({
+    'GET /me': account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) }),
+    [`GET ${route}`]: () => details(place),
+    [`GET ${route}/labels/current`]: () => LABEL,
+    [`GET ${route}/labels/current/svg`]: drawing,
+    [RESOLVE]: () => ({ kind: 'Location', id: place.id, isActive: place.isActive, facilityId: place.facilityId }),
+  });
+}
+
+test('a location gets a label, a new one and none, each after its question', async () => {
+  let label: typeof LABEL | undefined;
+  const route = `${ORG}/locations/${BUILDING.id}`;
+  const create = `POST ${route}/labels`;
+  const revoke = `POST ${ORG}/labels/${NEXT_LABEL.id}/revoke`;
+  const api = locationServer(BUILDING).on({
+    [`GET ${route}/labels/current`]: () => label,
+    [create]: () => (label = label ? NEXT_LABEL : LABEL),
+    [revoke]: () => {
+      label = undefined;
+      return { ...NEXT_LABEL, revokedAt: '2026-12-02T08:00:00Z' };
+    },
+  });
+  const { user } = await openApp(`/locations/${BUILDING.id}/label`, api);
+  const confirm = async (name: string) => {
+    await user.click(await screen.findByRole('button', { name }));
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name }));
+  };
+
+  expect(await screen.findByText('This location has no label.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Back to the location' })).toHaveAttribute('href', `/locations/${BUILDING.id}`);
+  await user.click(screen.getByRole('button', { name: 'Create a label' }));
+  expect(await screen.findByRole('img', { name: `Label of ${BUILDING.name}` })).toBeInTheDocument();
+  expect(screen.getByText('K7M2P 9XQ4T')).toBeInTheDocument();
+
+  await confirm('New label');
+  expect(await screen.findByText('B4C5D 6E7F8')).toBeInTheDocument();
+  await confirm('Revoke the label');
+  expect(await screen.findByText('This location has no label.')).toBeInTheDocument();
+  expect(api.sent(create)).toHaveLength(2);
+  expect(api.sent(revoke)).toHaveLength(1);
+});
+
+test('a person without the right to manage labels only prints the one of a location', async () => {
+  await openApp(`/locations/${BUILDING.id}/label`, locationServer(BUILDING, ['ViewLocations']));
+
+  expect(await screen.findByRole('button', { name: 'Print' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /label/i })).toBeNull();
+});
+
+test('an inactive location keeps its label, but gets no new one', async () => {
+  const { unmount } = await openApp(`/locations/${ROOM.id}/label`, locationServer(ROOM));
+  expect(await screen.findByText(/^This location is inactive/)).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Revoke the label' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'New label' })).toBeNull();
+  unmount();
+
+  await openApp(`/locations/${ROOM.id}/label`, locationServer(ROOM).on({ [`GET ${ORG}/locations/${ROOM.id}/labels/current`]: () => undefined }));
+  expect(await screen.findByText('This location has no label.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Create a label' })).toBeNull();
+});
+
+test('the address of a label leads to its location, and the typed code to the same page', async () => {
+  const { address, router, user } = await openApp(`/q/${LABEL_CODE}`, locationServer(BUILDING));
+  await waitFor(() => expect(address()).toBe(`/locations/${BUILDING.id}`));
+
+  await router.navigate('/scan');
+  await user.type(await screen.findByLabelText(/^Code of the label/), 'k7m2p 9xq4t{Enter}');
+  await waitFor(() => expect(address()).toBe(`/locations/${BUILDING.id}`));
+});
+
+test('the label of a location that cannot be read leads back to the locations', async () => {
+  const api = locationServer(BUILDING).on({ [`GET ${ORG}/locations/${BUILDING.id}`]: () => problem(404, 'not_found') });
+  await openApp(`/locations/${BUILDING.id}/label`, api);
+
+  expect(await screen.findByText('This item does not exist any more.')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Locations' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'All locations' })).toHaveAttribute('href', '/locations');
+});
+
+test.each([
+  ['Asset', 'the own site', SITE.id, `/assets/${BOOSTER.id}`],
+  ['Asset', 'the other site', OTHER_SITE.id, `/portal/requests/new?asset=${BOOSTER.id}`],
+  ['Location', 'the own site', SITE.id, `/locations/${BUILDING.id}`],
+  ['Location', 'the other site', OTHER_SITE.id, `/portal/requests/new?location=${BUILDING.id}`],
+])('the right in the site of the label decides which page opens (%s in %s)', async (kind, _, facilityId, page) => {
+  const isAsset = kind === 'Asset';
+  const { address } = await openApp(`/q/${LABEL_CODE}`, locationServer(BUILDING).on({
+    'GET /me': account({
+      permissions: [
+        { permission: 'ViewAssets', facilityIds: [SITE.id] },
+        { permission: 'ViewLocations', facilityIds: [SITE.id] },
+        { permission: 'ViewAssetNames', facilityIds: [SITE.id, OTHER_SITE.id] },
+        { permission: 'CreateRequests', facilityIds: [OTHER_SITE.id] },
+      ],
+    }),
+    [`GET ${ASSET}`]: () => BOOSTER,
+    [`GET ${ORG}/requests/assets/${BOOSTER.id}`]: () => SCANNED,
+    [`GET ${ORG}/requests/locations/${BUILDING.id}`]: () => ({ id: BUILDING.id, facilityId, kind: 'Building', path: ['West site', 'Laboratory'] }),
+    [`GET ${ORG}/request-categories`]: () => ({ items: [], total: 0 }),
+    [RESOLVE]: () => ({ kind, id: isAsset ? BOOSTER.id : BUILDING.id, isActive: true, facilityId }),
+  }));
+
+  await waitFor(() => expect(address()).toBe(page));
 });

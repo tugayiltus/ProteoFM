@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Api.Locations;
 
@@ -21,6 +22,8 @@ internal static class LocationEndpoints
         locations.MapPost("/{id:guid}/deactivate", DeactivateAsync).WithName("DeactivateLocation");
         locations.MapPost("/{id:guid}/activate", ActivateAsync).WithName("ActivateLocation");
         locations.MapGet("/{id:guid}/deactivation-impact", GetImpactAsync).WithName("GetLocationDeactivationImpact");
+        locations.MapGet("/{id:guid}/history", GetHistoryAsync).WithName("GetLocationHistory");
+        locations.MapGet("/{id:guid}/work", ListWorkAsync).WithName("ListLocationWork");
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/locations";
@@ -44,6 +47,18 @@ internal static class LocationEndpoints
     private static async Task<Ok<DeactivationImpact>> GetImpactAsync(
         Guid id, HttpContext http, LocationReader locations, CancellationToken cancellationToken) =>
         TypedResults.Ok(await locations.ReadImpactAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<Page<LocationHistoryItem>>> GetHistoryAsync(
+        Guid id, HttpContext http, LocationReader locations, CancellationToken cancellationToken, int? page = null,
+        int? pageSize = null) =>
+        TypedResults.Ok(await locations.ReadHistoryAsync(
+            http.GetSession(), id, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<Page<WorkOrderItem>>> ListWorkAsync(
+        Guid id, HttpContext http, WorkOrderReader workOrders, CancellationToken cancellationToken, bool open = true,
+        int? page = null, int? pageSize = null) =>
+        TypedResults.Ok(await workOrders.ListAtAsync(
+            http.GetSession(), id, open, new PageRequest(page, pageSize), cancellationToken));
 
     private static async Task<Created<LocationDetails>> CreateAsync(
         NewLocation request, HttpContext http, LocationService locations, CancellationToken cancellationToken)

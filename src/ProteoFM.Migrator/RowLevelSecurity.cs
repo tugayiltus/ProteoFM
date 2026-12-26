@@ -287,6 +287,31 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT, UPDATE (revoked_at) ON org.asset_labels TO proteofm_api;
         """;
 
+    public const string LocationLabels =
+        """
+        ALTER TABLE org.location_labels ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.location_labels FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.location_labels
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (revoked_at) ON org.location_labels TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before does not know files of locations, so the way back stops while there is one. The owner sees the
+    /// rows only while the rules do not bind it.
+    /// </summary>
+    public const string NoLocationFiles =
+        """
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.files WHERE purpose = 'Location') THEN
+                RAISE EXCEPTION 'There are files of locations. Delete them before you go back to the version before.';
+            END IF;
+        END $$;
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        """;
+
     public const string Files =
         """
         ALTER TABLE org.files ENABLE ROW LEVEL SECURITY;
@@ -427,6 +452,15 @@ internal static class RowLevelSecurity
     public const string ProcedureBindingDown =
         """
         REVOKE SELECT (tenant_id, id, procedure_id, number) ON org.procedure_versions FROM proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The right to name a procedure in the draft of a plan. The policy of the revisions keeps the published ones, and the
+    /// right goes with its column.
+    /// </summary>
+    public const string MaintenanceProcedures =
+        """
+        GRANT UPDATE (procedure_id) ON org.maintenance_plan_revisions TO proteofm_api;
         """;
 
     /// <summary>Rights and policy of the worked time, and rights on the reason of a pause.</summary>
@@ -1011,6 +1045,75 @@ internal static class RowLevelSecurity
                     AND r.status = 'Pending')));
         REVOKE INSERT ON platform.tenants FROM proteofm_api;
         DROP POLICY registered_user ON identity.users;
+        """;
+
+    /// <summary>
+    /// A trial and the mark of its samples. The API deletes marked records only, and no right lets it change the mark,
+    /// so real work can neither be removed as a sample nor become one.
+    /// </summary>
+    public const string Trial =
+        """
+        ALTER TABLE identity.trial_periods ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.trial_periods FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.trial_periods
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON identity.trial_periods TO proteofm_api;
+
+        ALTER TABLE identity.sample_sets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.sample_sets FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.sample_sets
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON identity.sample_sets TO proteofm_api;
+
+        -- These two had the right to change every column. The others already name their columns.
+        REVOKE UPDATE ON org.facilities, org.locations FROM proteofm_api;
+        GRANT UPDATE (code, name, time_zone, is_active, version) ON org.facilities TO proteofm_api;
+        GRANT UPDATE (parent_id, code, name, is_active, version) ON org.locations TO proteofm_api;
+
+        CREATE POLICY only_samples_go ON org.work_orders AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (sample_set_id IS NOT NULL);
+        CREATE POLICY only_samples_go ON org.assets AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (sample_set_id IS NOT NULL);
+        CREATE POLICY only_samples_go ON org.locations AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (sample_set_id IS NOT NULL);
+        CREATE POLICY only_samples_go ON org.asset_categories AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (sample_set_id IS NOT NULL);
+        CREATE POLICY only_samples_go ON org.facilities AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (sample_set_id IS NOT NULL);
+        CREATE POLICY only_samples_go ON org.sla_periods AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = sla_periods.tenant_id
+                AND w.id = sla_periods.work_order_id AND w.sample_set_id IS NOT NULL));
+        CREATE POLICY only_samples_go ON org.escalations AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = escalations.tenant_id
+                AND w.id = escalations.work_order_id AND w.sample_set_id IS NOT NULL));
+        CREATE POLICY only_samples_go ON org.time_entries AS RESTRICTIVE FOR DELETE TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = time_entries.tenant_id
+                AND w.id = time_entries.work_order_id AND w.sample_set_id IS NOT NULL));
+        GRANT DELETE ON org.work_orders, org.assets, org.locations, org.asset_categories, org.facilities,
+            org.sla_periods, org.escalations, org.time_entries TO proteofm_api;
+
+        -- The worker sends nothing about a sample.
+        GRANT SELECT (sample_set_id) ON org.assets TO proteofm_worker;
+        -- After a trial that leaves only reading, the worker makes no new work.
+        GRANT SELECT (tenant_id, ends_at, continued_at) ON identity.trial_periods TO proteofm_worker;
+        """;
+
+    public const string TrialDown =
+        """
+        REVOKE SELECT (sample_set_id) ON org.assets FROM proteofm_worker;
+        REVOKE DELETE ON org.work_orders, org.assets, org.locations, org.asset_categories, org.facilities,
+            org.sla_periods, org.escalations, org.time_entries FROM proteofm_api;
+        DROP POLICY only_samples_go ON org.work_orders;
+        DROP POLICY only_samples_go ON org.assets;
+        DROP POLICY only_samples_go ON org.locations;
+        DROP POLICY only_samples_go ON org.asset_categories;
+        DROP POLICY only_samples_go ON org.facilities;
+        DROP POLICY only_samples_go ON org.sla_periods;
+        DROP POLICY only_samples_go ON org.escalations;
+        DROP POLICY only_samples_go ON org.time_entries;
+        REVOKE UPDATE (code, name, time_zone, is_active, version) ON org.facilities FROM proteofm_api;
+        REVOKE UPDATE (parent_id, code, name, is_active, version) ON org.locations FROM proteofm_api;
+        GRANT UPDATE ON org.facilities, org.locations TO proteofm_api;
         """;
 
     /// <summary>

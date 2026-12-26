@@ -135,6 +135,32 @@ public sealed class ProcedureIsolationTests(DatabaseFixture database) : IAsyncLi
         Assert.Equal(PostgresErrorCodes.CheckViolation, refused.SqlState);
     }
 
+    /// <summary>The seed has one draft of a plan in each organization.</summary>
+    [Fact]
+    public async Task APlanNamesAProcedureOfItsOwnOrganizationAndOnlyTheServerWritesIt()
+    {
+        const string Name = "UPDATE org.maintenance_plan_revisions SET procedure_id = $1";
+        const string Find = "SELECT id FROM org.procedures WHERE tenant_id = $1";
+        var mine = (await own.ExecuteAsync(Find, own.Id))!;
+        var foreign = (await other.ExecuteAsync(Find, other.Id))!;
+
+        var crossing = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(database.ApiConnection, Name, foreign));
+        Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, crossing.SqlState);
+        var worker = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(database.WorkerConnection, Name, mine));
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, worker.SqlState);
+
+        Assert.Equal(1, await RunAsync(database.ApiConnection, Name, mine));
+        Assert.Equal(0L, await other.ExecuteAsync(
+            "SELECT count(*) FROM org.maintenance_plan_revisions WHERE tenant_id = $1 AND procedure_id IS NOT NULL",
+            other.Id));
+
+        await own.ExecuteAsync(
+            "UPDATE org.maintenance_plan_revisions SET published_at = now(), published_by = created_by "
+            + "WHERE tenant_id = $1", own.Id);
+        Assert.Equal(0, await RunAsync(
+            database.ApiConnection, "UPDATE org.maintenance_plan_revisions SET procedure_id = NULL"));
+    }
+
     private async Task<int> RunAsync(string role, string sql, params object[] values)
     {
         await using var connection = await DatabaseFixture.OpenAsync(role);

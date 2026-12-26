@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap } from '../../api/client';
+import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { isAllowed, isAllowedSomewhere, type Account } from '../../api/session';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
-import { useOrgId } from '../assets/assets';
+import { useOrgId, type Entry } from '../assets/assets';
 
 type Schemas = components['schemas'];
 
@@ -110,6 +110,28 @@ export function useVersions(id: string, page: number) {
     queryKey: [...procedures(orgId), id, 'versions', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/procedures/{id}/versions', { params: { path: { orgId, id }, query }, signal })),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** A procedure with the number of its newest published version. */
+export type ProcedureEntry = Entry & { title: string; number: number };
+
+/** Titles can repeat, so the code stands in front. */
+export const procedureLabel = ({ code, title }: { code: string; title: string }) => `${code} ${title}`;
+
+export const procedureEntry = ({ id, code, title }: { id: string; code: string; title: string }, number: number): ProcedureEntry => (
+  { id, label: procedureLabel({ code, title }), title, number }
+);
+
+/** All published versions, for a choice between them. */
+export function useAllVersions(id: string | null) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...procedures(orgId), id, 'all-versions'],
+    queryFn: ({ signal }) => readAll((query) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/procedures/{id}/versions', { params: { path: { orgId, id: id ?? '' }, query }, signal }))
+    )),
+    enabled: id !== null,
   });
 }
 

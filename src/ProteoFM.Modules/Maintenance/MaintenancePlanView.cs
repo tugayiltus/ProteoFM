@@ -47,13 +47,16 @@ public sealed record MaintenancePlanItem(
     RecurrenceUnit Unit, int Every, DateOnly StartsOn, DateOnly? EndsOn, int LocalMinute, string TimeZone,
     int EstimateMinutes, MaintenanceMaintainer Maintainer, DateTimeOffset? NextDueAt);
 
+/// <summary>What a plan shows of its procedure. The questions stay in the library.</summary>
+public sealed record ProcedureReference(Guid Id, string Code, string Title);
+
 /// <param name="Number">Counts the revisions of one plan from 1.</param>
 /// <param name="Reason">Why the plan was changed.</param>
 /// <param name="PublishedAt">Null for the draft.</param>
 public sealed record MaintenanceRevisionDetails(
     int Number, MaintenanceTerms Terms, NamedReference Category, WorkTypeReference WorkType,
-    MaintenanceMaintainer Maintainer, string? Reason, DateTimeOffset? PublishedAt, string? CreatedBy,
-    DateTimeOffset CreatedAt);
+    MaintenanceMaintainer Maintainer, ProcedureReference? Procedure, string? Reason, DateTimeOffset? PublishedAt,
+    string? CreatedBy, DateTimeOffset CreatedAt);
 
 /// <param name="Current">What counts now, or null before the first publication.</param>
 /// <param name="Draft">What counts after the next publication, or null.</param>

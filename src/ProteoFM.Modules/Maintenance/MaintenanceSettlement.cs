@@ -42,7 +42,8 @@ public sealed class MaintenanceSettlement(ProteoDbContext context, ScheduledWork
                     plan.TenantId, plan.AssetId, revision.CategoryId, revision.WorkTypeId, revision.Priority,
                     revision.Title, revision.Description, revision.EstimateMinutes, row.DueAt, revision.AssigneeId,
                     revision.TeamId, revision.DepartmentId, RecursFromId: null, revision.PublishedBy
-                        ?? throw new InvalidOperationException("Only a published revision makes work.")),
+                        ?? throw new InvalidOperationException("Only a published revision makes work."),
+                    ProcedureId: revision.ProcedureId),
                 place, cancellationToken);
             (row.State, row.WorkOrderId, row.RevisionId) = (MaintenanceOccurrenceState.Made, made.Id, revision.Id);
             events.Audit("work_order.planned", WorkOrder.Subject, made.Id, null, new { planId = plan.Id });

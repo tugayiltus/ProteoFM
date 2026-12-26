@@ -193,14 +193,23 @@ connection shows.
 
 ## `/locations/:id` One location, with `new` as the id a new location
 
+- **Shows:** the open section stands in the address (`?tab=`): the details, the locations directly below, the assets, the
+  open and the past work, the files and the history of the location itself. Assets and work count everything below the
+  location too, and never a neighbor. The work is only what the person may open.
+- **Who:** `ViewLocations` in the site. The section with assets needs `ViewAssets`. Changing the details and adding or
+  deleting files need `ManageLocations`.
+- **New work:** a request with `CreateRequests` and a work order with `ManageWorkOrders`, both with this place filled in.
+- **Inactive:** the page says so and keeps every section, because the history stays. It offers no new request or work order.
+- **Not there yet:** maintenance plans (card M1), approved instructions and the binding of procedures to a location (after
+  M1 and M2), and the last measurements (M6). The page shows no empty place for them.
 - **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
   location are offered, never the location itself or something below it.
 - **State:** **Deactivate** first tells how many active locations below become inactive too, and how many assets
   there stay in use. **Activate** changes only this location and needs an active one above. A whole site is switched only with rights in the whole organization.
-- **Unsaved text:** leaving the page asks first. A new state keeps the text. When another person changed the location
-  meanwhile, saving is refused instead of overwriting.
+- **Unsaved text:** leaving the page or the section asks first. A new state keeps the text. When another person changed
+  the location meanwhile, saving is refused instead of overwriting.
 - **Without the right to change:** the values stand as text.
 - **Tests:** `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
 
@@ -264,6 +273,13 @@ connection shows.
 - **Tests:** `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
+## `/locations/:id/label` Label of a location
+
+- **Shows and prints:** the same as the label of an asset. One valid label, and a question before a new one or a revocation.
+- **Who:** everyone who sees the location can print. Creating and revoking need `ManageLabels` in the site.
+- **Inactive location:** the present label still opens it, and can be printed and revoked. It gets no new one.
+- **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
+
 ## `/assets/:id/label` Label of an asset
 
 - **Shows:** the label with its QR code, the code to type and the day it was created. Printing puts only the label on the
@@ -278,10 +294,10 @@ connection shows.
 - **Camera:** it starts only with a button. The pictures stay on the device. Without a camera, or without permission, the
   page says so, and the code can always be typed, in any case and with spaces or hyphens.
 - **Foreign codes:** only a code of a label is taken from what the camera reads. An address in a QR code is never opened.
-- **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset opens.
-  People without `ViewAssets` get a new request about the asset instead.
-- **Refused:** a revoked label is named as such only to people who see the asset. Everyone else gets the answer for an
-  unknown code. The code is looked up in the organization that is open.
+- **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset or
+  the location opens. People without `ViewAssets` or `ViewLocations` in its site get a new request about it instead.
+- **Refused:** a revoked label of an asset is named as such only to people who see the asset. Everyone else, and every revoked
+  label of a location, gets the answer for an unknown code. The code is looked up in the organization that is open.
 - **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/new` New asset, `/assets/:id/edit` Edit an asset
@@ -493,10 +509,14 @@ connection shows.
 ## `/admin/templates`
 
 - **Who:** the navigation shows it with `ManageCategories`. Whoever plans work reads the active ones in the form.
-- **Use:** a template fills the subject, description, type, priority and estimate of new work. The form asks first when
-  that would replace something. Later changes of the template do not reach the work.
+- **Use:** a template fills the subject, description, type, priority, estimate and department of new work and brings its
+  procedure. The form asks first when that would replace something. Later changes of the template do not reach the work.
+- **Procedure:** a published one that is in use. New work gets its newest version. An archived one stays, with a note.
+- **Follow-ups:** a question of the newest version and the template for the work that can follow. Pictures are left out,
+  because nobody answers them. The follow-ups of a procedure come back when another one was only tried in the dialog.
 - **Inactive type:** the template keeps it, but the form leaves the type empty.
-- **Refused:** a name in use, also by an inactive template, and an inactive type.
+- **Refused:** a name in use, also by an inactive template, an inactive type, and follow-ups that lead back to the template.
+  The reason stands at the follow-ups, and all entries stay.
 - **Tests:** `templates.test.tsx`, `screens.spec.ts`.
 
 ## `/admin/invitations` Invitations
@@ -601,6 +621,8 @@ connection shows.
 ## `/portal/requests/new` New request
 
 - **Addresses:** `/portal/requests/new?asset=<id>` takes the asset and its place from a label or from the asset page.
+  `/portal/requests/new?location=<id>` takes the place the same way, and the request then has no asset. An inactive place, or
+  one the person may not use, is named as closed, and the form stays open for another place.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
 - **Unsaved:** leaving a filled form asks first.
 - **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`.
@@ -647,12 +669,25 @@ connection shows.
   set, changed and stopped. A rule goes by calendar, with a time at the site, or by the closing of the last work. Work that
   waits for a decision, was rejected or cancelled gets no rule. After a lost connection the page finds out whether a change
   has arrived.
-- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`,
-  `workOrders.spec.ts`, `workPage.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
+- **Procedure:** whoever sees the work reads the bound version with all its questions, also without the right to the library.
+  A planner chooses, changes or removes it until the work starts. Otherwise the page says why: the request waits for a
+  decision, the work has started, or it is over.
+- **Applying a template:** first the page compares the work with the template: what is filled, what is replaced, and which
+  version of the procedure comes. Only then the planner confirms. When work, template or procedure changed since, nothing is
+  applied. The comparison is read again and marks what is new. After a lost answer the page says whether the first try has
+  arrived, and then offers no second one.
+- **Follow-up work:** a planner sees the work that the template suggests after some answers, each with a link to the form. The
+  link brings the template and the asset or the place. The new work has no link back.
+- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+  `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 
 - **Addresses:** `/work-orders/new?asset=<id>` takes the asset and its site. The page of an active asset has a button for it.
+  `?template=<id>` starts with a template.
+  `/work-orders/new?location=<id>` takes the place and its site, and the page of an active location has a button for it. An
+  inactive place, or one where the person plans no work, is named as closed, and the form stays open.
+- **Procedure:** the one of the template, or a chosen one when the template has none. The work gets the version that is shown.
 - **Fields:** site, subject, description and type are required. A request that became work also keeps a category.
 - **Place:** a chosen asset gives its own place. Another site clears place, asset and target.
 - **Due date:** entered with the clock of the site. The estimate is 1 to 10,080 minutes, checked by the server.
@@ -710,9 +745,14 @@ connection shows.
 ## `/maintenance/plans/new` New maintenance plan, `/maintenance/plans/:id/edit` Change
 
 - **Fields:** asset, subject, description, work type, category, priority, estimated time, person, team or department,
-  first and last day, time at the site, length of the interval, months of the season, days that are left out, days before.
+  first and last day, time at the site, length of the interval, months of the season, days that are left out, days before,
+  procedure.
+- **Procedure:** the picker offers the published procedures that are not archived. No procedure is possible too. The work of
+  each period gets the newest published version. When the procedure was archived after somebody wrote the draft, saving is
+  refused, and the message stands at the field until another one is chosen or the field is empty. A published plan may keep
+  its archived procedure, and the form says so.
 - **Preview:** the coming periods with the site, the place, start, end and the time when the work is made. It saves nothing.
-  After a change the page says that the preview is old.
+  After a change the page says that the preview is old. It does not check the procedure.
 - **Saving:** makes a draft. A published plan goes on unchanged until the draft is published. Other dates of a published plan
   need a reason.
 - **Refused:** the entries stay, and the message stands beside its field.
@@ -720,10 +760,13 @@ connection shows.
 
 ## `/maintenance/plans/:id` One maintenance plan
 
-- **Shows:** the state, the terms, the waiting draft, the periods and all versions.
+- **Shows:** the state, the terms, the waiting draft, the periods and all versions. The terms name the procedure with a link
+  into the library. When the procedure of the published terms is archived, the page says that the work goes on with its last
+  version.
 - **Publish:** a plan that needs the same asset, person or team as another plan at the same time is not published. The page
   lists the conflicts and offers another date, with a reason. A plan of a site that the person does not plan for has no name
-  in this list.
+  in this list. When the draft names a procedure that was archived in the meantime, the page says that another one has to be
+  chosen or none.
 - **Suspend, resume:** suspending needs a reason and leaves open work open. Resuming checks the conflicts again.
 - **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
 
@@ -764,6 +807,7 @@ connection shows.
 - **Who:** the technician who has the work. Everybody else can read it, gets a way to the work order, and has no action.
 - **Actions:** only those that the state allows: seen and start, pause and submit, or continue. Returned work can be continued,
   because no timer runs then.
+- **Procedure:** the bound version to read. Answering its questions is not possible yet.
 - **Pausing:** needs a reason. "Other reason" also needs a note.
 - **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
   that the person added after the start, a return or a reopening. A closed dialog keeps what was written.

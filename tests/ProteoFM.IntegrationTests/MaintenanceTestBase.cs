@@ -215,11 +215,12 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
     protected sealed record Terms(
         string Title, string Description, Guid WorkTypeId, Guid CategoryId, string Priority, int EstimateMinutes,
         Guid? AssigneeId, Guid? TeamId, Guid? DepartmentId, string Unit, int Every, string StartsOn, string? EndsOn,
-        int LocalMinute, string TimeZone, IReadOnlyList<int> Months, IReadOnlyList<string> SkippedDays, int WarningDays);
+        int LocalMinute, string TimeZone, IReadOnlyList<int> Months, IReadOnlyList<string> SkippedDays, int WarningDays,
+        Guid? ProcedureId = null);
 
-    private ServiceProvider CreateWorker() => new ServiceCollection()
+    protected ServiceProvider CreateWorker() => new ServiceCollection()
         .AddSingleton<IConfiguration>(
-            new ConfigurationBuilder().AddInMemoryCollection(Database.WorkerSettings).Build())
+            new ConfigurationBuilder().AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(Settings).Build())
         .AddLogging()
         .AddSingleton<TimeProvider>(Api.Clock)
         .AddProteoModules()

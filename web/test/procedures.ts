@@ -1,5 +1,5 @@
 import type { components } from '../src/api/schema';
-import { problem, type Handler, type Reply } from './fakeApi';
+import { type FakeApi, problem, type Handler, type Reply } from './fakeApi';
 import { NORTH } from './people';
 import { INSPECTION } from './workCatalog';
 
@@ -75,6 +75,18 @@ export function evaluate({ answers }: { answers: Schemas['ProcedureAnswer'][] },
 }
 
 interface Start { files?: FileItem[]; item?: ProcedureItem; definition?: Definition; check?: (definition: Definition) => Fault[] }
+
+/** The library as a picker asks it: two procedures at first, and only the pump round for a typed text. */
+export function offerTwoProcedures(api: FakeApi) {
+  const list = `GET ${PROCEDURES}`;
+  const fan: ProcedureItem = { ...PUMP_ROUND, id: id('a4'), code: 'FAN-1', title: 'Fan round' };
+  return api.on({
+    [list]: () => {
+      const items = api.asked(list).at(-1)?.includes('search=') ? [PUMP_ROUND] : [fan, PUMP_ROUND];
+      return { items, total: items.length };
+    },
+  });
+}
 
 /** A small library that keeps what was saved, published and copied, with the version check of the server. */
 export function procedureServer({ item = PUMP_ROUND, definition = FORM, files = [], check = () => [] }: Start = {}) {

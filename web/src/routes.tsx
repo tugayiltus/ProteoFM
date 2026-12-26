@@ -47,6 +47,7 @@ export const routes: RouteObject[] = [
           { path: '/organizations/select', lazy: page(() => import('./features/auth/OrganizationsPage')) },
           { path: '/locations', lazy: page(() => import('./features/locations/LocationsPage')) },
           { path: '/locations/:id', lazy: page(() => import('./features/locations/LocationPage')) },
+          { path: '/locations/:id/label', lazy: page(() => import('./features/labels/LocationLabelPage')) },
           { path: '/assets', lazy: page(() => import('./features/assets/AssetsPage')) },
           { path: '/assets/critical', lazy: page(() => import('./features/assets/CriticalAssetsPage')) },
           { path: '/assets/new', lazy: page(() => import('./features/assets/NewAssetPage')) },

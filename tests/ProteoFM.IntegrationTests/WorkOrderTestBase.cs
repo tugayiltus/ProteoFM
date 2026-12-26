@@ -16,17 +16,19 @@ public abstract class WorkOrderTestBase(DatabaseFixture database) : IAsyncLifeti
 
     protected DatabaseFixture Database => database;
 
+    protected virtual IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>();
+
     protected ApiHost Api { get; private set; } = null!;
 
     protected TestOrganization Organization { get; private set; } = null!;
 
-    protected OrganizationClient Admin { get; private set; } = null!;
+    protected OrganizationClient Admin { get; set; } = null!;
 
     protected Guid WorkType { get; private set; }
 
     public virtual async ValueTask InitializeAsync()
     {
-        Api = new ApiHost(database, keys);
+        Api = new ApiHost(database, keys) { Settings = Settings };
         Organization = await TestOrganization.CreateAsync(database);
         Admin = new OrganizationClient(await Api.SignInAsync(Organization), Organization);
         WorkType = (Guid)(await Organization.ExecuteAsync(

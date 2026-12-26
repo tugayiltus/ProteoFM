@@ -12,7 +12,7 @@ import { importAnswers } from '../test/imports';
 import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
-import { details, SITE, TREE } from '../test/locations';
+import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
 import { onMaintenance } from '../test/maintenance';
 import { MEMBERS } from '../test/members';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
@@ -24,7 +24,7 @@ import { procedureServer } from '../test/procedures';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
-import { TEMPLATES } from '../test/templates';
+import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
 import { CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
 
@@ -58,6 +58,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/asset-categories`]: () => ({ items: CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/request-categories`]: () => ({ items: REQUEST_CATEGORIES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
+    [`GET /orgs/${NORTH.id}/work-order-templates/${FILTER_CHANGE.id}`]: FILTER_CHANGE,
     ...procedureServer().routes,
     ...galleryServer().routes,
     [`GET /orgs/${NORTH.id}/sla/calendars`]: () => ({ items: CALENDARS, total: CALENDARS.length }),
@@ -101,6 +102,11 @@ export function server(locale = 'en') {
     api.on({
       [`GET ${LOCATIONS}/${item.id}`]: () => details(item),
       [`GET ${LOCATIONS}/${item.id}/deactivation-impact`]: () => ({ activeLocations: 2, activeAssets: 1 }),
+      [`GET ${LOCATIONS}/${item.id}/work`]: () => ({ items: [PUMP_CHECK, DRIP].map(workItem), total: 60 }),
+      [`GET ${LOCATIONS}/${item.id}/history`]: () => ({ items: LOCATION_HISTORY, total: 60 }),
+      [`GET ${LOCATIONS}/${item.id}/files`]: () => ({ items: FILES, total: 60 }),
+      [`GET ${LOCATIONS}/${item.id}/labels/current`]: () => (item === SITE ? undefined : LABEL),
+      [`GET ${LOCATIONS}/${item.id}/labels/current/svg`]: drawing,
     });
   }
   for (const category of CATEGORIES) {
@@ -110,6 +116,10 @@ export function server(locale = 'en') {
   api.on({
     [`GET ${requests}/mine`]: () => ({ items: [LEAK, REFUSED].map(requestItem), total: 60 }),
     [`GET ${requests}/locations`]: () => ({ items: [{ id: SITE.id, facilityId: SITE.id, kind: 'Facility', path: [SITE.name] }], total: 1 }),
+    [`GET ${requests}/locations/${BUILDING.id}`]: () => ({
+      id: BUILDING.id, facilityId: SITE.id, kind: 'Building', path: [SITE.name, BUILDING.name],
+    }),
+    [`GET ${requests}/locations/${ROOM.id}`]: () => problem(404, 'not_found'),
     [`GET ${requests}/assets/${BOOSTER.id}`]: () => SCANNED,
     [`GET /orgs/${NORTH.id}/approvals`]: () => ({ items: [WAITING], total: 60 }),
   });
@@ -150,8 +160,8 @@ export function server(locale = 'en') {
   const assets = `/orgs/${NORTH.id}/assets`;
   api.on({
     [`GET ${assets}`]: () => ({ items: ASSETS.map(itemOf), total: 60 }),
-    [`GET /labels/${LABEL_CODE}`]: () => ({ assetId: BOOSTER.id }),
-    [`GET /labels/${REVOKED_CODE}`]: () => problem(409, 'label.revoked'),
+    [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true, facilityId: BOOSTER.facilityId }),
+    [`GET /labels/${REVOKED_CODE}/target`]: () => problem(409, 'label.revoked'),
     [`GET ${assets}/critical`]: () => ({ items: [itemOf(BOOSTER)], total: 60 }),
   });
   for (const asset of ASSETS) {
