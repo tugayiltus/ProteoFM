@@ -39,6 +39,27 @@ export const DASHBOARD: Dashboard = {
   shortcuts: ['TodaysWork', 'AllWork', 'NewWorkOrder', 'Approvals', 'NewRequest', 'InviteMember', 'Reports', 'Activity', 'ScanLabel'],
 };
 
+export const OVERVIEW: components['schemas']['WorkOverview'] = {
+  today: { new: 3, read: 1, started: 2, completed: 4 },
+  allTime: { new: 1200, read: 8, started: 32, completed: 5000 },
+  period: { new: 5, read: 2, started: 6, completed: 7 },
+  departments: [{ id: id('f201'), name: 'Technical services', stages: { new: 2, read: 0, started: 1, completed: 3 } }],
+  groups: [
+    { group: 'AssignedToMe', open: 5 }, { group: 'MyTeams', open: 11 }, { group: 'MyDepartments', open: 12 }, { group: 'MyRequests', open: 1 },
+    { group: 'CreatedByMe', open: 0 }, { group: 'AllMine', open: 21 },
+  ],
+  types: [{ workType: typeOf(INSPECTION), waiting: 6, completed: 13 }],
+  completedSince: '2026-12-29',
+  highPriority: 14,
+  veryHighPriority: 15,
+  waitingForApproval: 16,
+  repairTarget: { actualHours: 2.5, targetHours: 4, count: 8, state: 'Reached' },
+  criticalAssets: [
+    { id: BOOSTER.id, code: BOOSTER.code, name: BOOSTER.name, operatingStatus: 'Faulty', lastFaultAt: '2027-01-03T08:00:00Z', warning: 'Alert' },
+    { id: id('f301'), code: 'GEN-1', name: 'Generator', operatingStatus: 'Running', lastFaultAt: null, warning: 'None' },
+  ],
+};
+
 /** What somebody gets who only asks for work in the portal. */
 export const PORTAL_DASHBOARD: Dashboard = {
   summary: null, dueToday: [], openByWorkType: [], criticalAssets: null, repairTime: null, activities: [], shortcuts: ['NewRequest'],

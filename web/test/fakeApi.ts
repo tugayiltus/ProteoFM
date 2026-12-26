@@ -1,4 +1,5 @@
 import { weekFrom } from '../src/features/maintenance/days';
+import { EMPTY_OVERVIEW } from './overview';
 import { NORTH } from './people';
 
 /** What a request gets back: a body for status 200, or a complete response. Undefined means "no content". */
@@ -32,6 +33,7 @@ export class FakeApi {
       [`GET /orgs/${NORTH.id}/work-orders/week`]: (_body, _path, query) => (
         weekFrom(query?.get('from') ?? '').map((date) => ({ date, due: 0, completed: 0 }))
       ),
+      [`GET /orgs/${NORTH.id}/dashboard/overview`]: () => EMPTY_OVERVIEW,
       // An installation sends no text messages until its operator turns them on.
       'GET /profile/phone': () => ({ isAvailable: false, number: null, isConfirmed: false }),
       [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: false }),
