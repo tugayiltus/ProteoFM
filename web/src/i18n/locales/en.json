@@ -2415,5 +2415,152 @@
       "name": "Full name",
       "nameHelp": "Your typed name stands for your signature under this declaration."
     }
+  },
+  "fieldRules": {
+    "title": "Field rules",
+    "titleOf": "Field rules: {{type}}",
+    "stage": {
+      "Create": "New work",
+      "Start": "Start",
+      "Step": "Each step",
+      "HandIn": "Hand-in"
+    },
+    "stageHelp": {
+      "Create": "What somebody needs to create work of this type.",
+      "Start": "What has to be there before the technician can start.",
+      "Step": "What has to be there for every step of the procedure.",
+      "HandIn": "What has to be there before finished work can be handed in."
+    },
+    "kind": {
+      "AllowedGroups": "Allowed teams and departments",
+      "AuthorizedPerson": "One authorized person",
+      "Place": "Being at the place",
+      "LivePicture": "Picture with the camera",
+      "Evidence": "A file as evidence",
+      "DocumentRead": "Document read",
+      "VideoWatched": "Video watched",
+      "SoundRecording": "Sound recording",
+      "ReporterSignature": "Signature of the reporting person",
+      "FinalMeasurement": "Final measurement",
+      "SolutionNote": "Description of the solution"
+    },
+    "help": {
+      "LivePicture": "The technician takes the picture in the app. A file from the gallery does not count. The server cannot prove that the picture is new, and the work says so.",
+      "Evidence": "Any picture or document that is added to the work counts.",
+      "SoundRecording": "A recording made in the app counts, and so does a sound file.",
+      "ReporterSignature": "The person who reported the problem signs on the device of the technician."
+    },
+    "field": {
+      "teamIds": "Teams",
+      "departmentIds": "Departments",
+      "memberId": "Person",
+      "target": "Measured from",
+      "radiusMeters": "Radius",
+      "keepDays": "Days to keep the position",
+      "subject": "Name",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "least": "Lowest normal value",
+      "most": "Highest normal value",
+      "leastCharacters": "Fewest characters"
+    },
+    "target": {
+      "Facility": "Center of the site",
+      "Asset": "The asset"
+    },
+    "quantity": {
+      "Pressure": "Pressure",
+      "Temperature": "Temperature",
+      "Acidity": "Acidity"
+    },
+    "unit": {
+      "Bar": "bar",
+      "Kilopascal": "kPa",
+      "Megapascal": "MPa",
+      "PoundPerSquareInch": "psi",
+      "Celsius": "°C",
+      "Fahrenheit": "°F",
+      "Kelvin": "K",
+      "Ph": "pH"
+    },
+    "within": {
+      "Facility": "At most {{radius}} m from the center of the site",
+      "Asset": "At most {{radius}} m from the asset"
+    },
+    "atLeastCharacters": "At least {{characters}} characters",
+    "measuredIn": "{{quantity}} in {{unit}}",
+    "from": "from {{value}}",
+    "upTo": "up to {{value}}",
+    "keptFor_one": "The position is kept for {{count}} day.",
+    "keptFor_other": "The position is kept for {{count}} days.",
+    "find": "Search by name",
+    "nothingFound": "Nothing has this name.",
+    "groupsHelp": "Whoever belongs to one of these teams or departments may do it.",
+    "unknownPerson": "A person who is not active any more",
+    "unknownGroup": "Unknown",
+    "targetHelp": "The center is set on the page of the site or of the asset. Without a center nobody can confirm the place.",
+    "radiusHelp": "A device often knows its place only to 20 m or worse. Close to the border the result is uncertain.",
+    "keepHelp": "After these days the distance and the accuracy are deleted. The result stays.",
+    "measuredThing": "What is measured",
+    "limitsHelp": "A value outside these limits is recorded and marks the work for a follow-up. It does not stop the hand-in.",
+    "subjectOf": {
+      "DocumentRead": "Document to read",
+      "VideoWatched": "Video to watch"
+    },
+    "subjectHelp": "The name as people know it. They read it before they confirm.",
+    "add": "Add a condition",
+    "addTo": "Add a condition: {{stage}}",
+    "condition": "Condition",
+    "empty": "Nothing is asked for.",
+    "conflictsTitle": "Published field rules do not fit any more",
+    "conflictsHelp": "Something changed after they were published. They still count for new work until somebody corrects them.",
+    "contradicts": "These categories ask for another kind of photo: {{categories}}",
+    "targetGone": "A team, a department or a person in them is not active any more.",
+    "version": "Version {{number}}",
+    "showVersion": "Show version {{number}}",
+    "versions": "Published versions",
+    "versionsHelp": "Work keeps the version that it was created with.",
+    "noVersions": "Nothing is published yet.",
+    "fault": {
+      "DuplicateId": "This condition is there twice. Remove one.",
+      "Twice": "This stage already asks for the same thing.",
+      "WrongStage": "This cannot be asked for at this stage.",
+      "MissingField": "Something is missing. Open the condition and complete it.",
+      "UnusedField": "This condition has a value that it does not use. Remove it and add it again.",
+      "WrongValue": "A value is not possible. Open the condition and correct it.",
+      "UnknownTarget": "A team, a department or the person is not active any more. Choose again.",
+      "CategoryConflict": "The category {{category}} takes any photo for the same hand-in. Change the category or remove this condition."
+    },
+    "fieldFault": {
+      "MissingField": "Missing: {{field}}",
+      "WrongValue": "Not possible: {{field}}"
+    },
+    "faults_one": "{{count}} thing has to be corrected before the rules can be published.",
+    "faults_other": "{{count}} things have to be corrected before the rules can be published.",
+    "neverPublished": "Draft. Nothing is asked for until these rules are published.",
+    "isPublished": "Version {{number}} counts for new work.",
+    "isChanged": "The draft has changes. Version {{number}} still counts for new work.",
+    "published": "The rules are published. They count for work that is created from now on.",
+    "publish": "Publish the rules",
+    "removeTitle": "Remove {{name}}?",
+    "removeQuestion": "The draft does not ask for it any more. Published versions stay as they are.",
+    "center": "Center for field rules",
+    "centerHelp": {
+      "Facility": "Rules about the place measure the distance from here. The radius stands in the rules of the work type.",
+      "Asset": "Rules that ask for the asset measure the distance from here. The radius stands in the rules of the work type."
+    },
+    "centerAt": "Latitude {{latitude}}, longitude {{longitude}}",
+    "noCenter": "No center is set. Work with a rule about this place cannot go on.",
+    "setCenter": "Set the center",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "useMyPosition": "Use my position",
+    "measuredHere": "The device measured this place to {{accuracy}} m.",
+    "position": {
+      "unsupported": "This device cannot measure its place.",
+      "denied": "The browser may not use the place. Allow it in the settings of the browser and measure again. Nothing is confirmed.",
+      "timeout": "The device took too long to find its place. Go near a window or outside and measure again.",
+      "unavailable": "The device could not find its place. Measure again."
+    }
   }
 }

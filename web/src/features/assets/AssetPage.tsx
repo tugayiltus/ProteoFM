@@ -23,6 +23,7 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { PlaceCenter } from '../fieldRules/PlaceCenter';
 import { AssetMaintenance } from '../maintenance/AssetMaintenance';
 import { newRequestAddress } from '../requests/requests';
 import { newWorkOrderAddress } from '../workOrders/workOrders';
@@ -108,6 +109,7 @@ function Technical({ asset, canManage }: { asset: AssetDetails; canManage: boole
       {otherAttributes.length > 0 && (
         <SettingsGroup title={t('assets.otherValues')} help={t('assets.otherValuesHelp')}><Values values={otherAttributes} /></SettingsGroup>
       )}
+      {canManage && <PlaceCenter target="Asset" id={asset.id} />}
       {canManage && (
         <SettingsGroup title={t('assets.operation')} help={t(isActive ? 'assets.operationHelp' : 'assets.inactiveHelp')}>
           <Status key={asset.version} asset={asset} />

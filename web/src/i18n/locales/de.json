@@ -2415,5 +2415,152 @@
       "name": "Vollständiger Name",
       "nameHelp": "Ihr eingegebener Name gilt als Ihre Unterschrift unter dieser Erklärung."
     }
+  },
+  "fieldRules": {
+    "title": "Regeln vor Ort",
+    "titleOf": "Regeln vor Ort: {{type}}",
+    "stage": {
+      "Create": "Neue Arbeit",
+      "Start": "Beginn",
+      "Step": "Jeder Schritt",
+      "HandIn": "Abgabe"
+    },
+    "stageHelp": {
+      "Create": "Was jemand braucht, um eine Arbeit dieser Art anzulegen.",
+      "Start": "Was da sein muss, bevor die Arbeit beginnen kann.",
+      "Step": "Was für jeden Schritt des Verfahrens da sein muss.",
+      "HandIn": "Was da sein muss, bevor die fertige Arbeit abgegeben werden kann."
+    },
+    "kind": {
+      "AllowedGroups": "Erlaubte Teams und Abteilungen",
+      "AuthorizedPerson": "Eine berechtigte Person",
+      "Place": "Anwesenheit am Ort",
+      "LivePicture": "Bild mit der Kamera",
+      "Evidence": "Datei als Nachweis",
+      "DocumentRead": "Dokument gelesen",
+      "VideoWatched": "Video angesehen",
+      "SoundRecording": "Tonaufnahme",
+      "ReporterSignature": "Unterschrift der meldenden Person",
+      "FinalMeasurement": "Abschlussmessung",
+      "SolutionNote": "Beschreibung der Lösung"
+    },
+    "help": {
+      "LivePicture": "Das Bild wird in der App aufgenommen. Eine Datei aus der Galerie zählt nicht. Der Server kann nicht beweisen, dass das Bild neu ist, und die Arbeit sagt das.",
+      "Evidence": "Jedes Bild oder Dokument zählt, das zur Arbeit hinzugefügt wird.",
+      "SoundRecording": "Eine Aufnahme in der App zählt, und eine Tondatei auch.",
+      "ReporterSignature": "Die Person, die das Problem gemeldet hat, unterschreibt auf dem Gerät vor Ort."
+    },
+    "field": {
+      "teamIds": "Teams",
+      "departmentIds": "Abteilungen",
+      "memberId": "Person",
+      "target": "Gemessen ab",
+      "radiusMeters": "Umkreis",
+      "keepDays": "Tage, die der Standort gespeichert bleibt",
+      "subject": "Name",
+      "quantity": "Messgröße",
+      "unit": "Einheit",
+      "least": "Kleinster normaler Wert",
+      "most": "Größter normaler Wert",
+      "leastCharacters": "Mindestzahl der Zeichen"
+    },
+    "target": {
+      "Facility": "Mittelpunkt des Standorts",
+      "Asset": "Das Objekt"
+    },
+    "quantity": {
+      "Pressure": "Druck",
+      "Temperature": "Temperatur",
+      "Acidity": "Säuregrad"
+    },
+    "unit": {
+      "Bar": "bar",
+      "Kilopascal": "kPa",
+      "Megapascal": "MPa",
+      "PoundPerSquareInch": "psi",
+      "Celsius": "°C",
+      "Fahrenheit": "°F",
+      "Kelvin": "K",
+      "Ph": "pH"
+    },
+    "within": {
+      "Facility": "Höchstens {{radius}} m vom Mittelpunkt des Standorts",
+      "Asset": "Höchstens {{radius}} m vom Objekt entfernt"
+    },
+    "atLeastCharacters": "Mindestens {{characters}} Zeichen",
+    "measuredIn": "{{quantity}} in {{unit}}",
+    "from": "ab {{value}}",
+    "upTo": "bis {{value}}",
+    "keptFor_one": "Der Standort bleibt {{count}} Tag gespeichert.",
+    "keptFor_other": "Der Standort bleibt {{count}} Tage gespeichert.",
+    "find": "Nach Namen suchen",
+    "nothingFound": "Nichts hat diesen Namen.",
+    "groupsHelp": "Wer zu einem dieser Teams oder zu einer dieser Abteilungen gehört, darf es tun.",
+    "unknownPerson": "Eine Person, die nicht mehr aktiv ist",
+    "unknownGroup": "Unbekannt",
+    "targetHelp": "Der Mittelpunkt wird auf der Seite des Standorts oder des Objekts festgelegt. Ohne Mittelpunkt kann niemand den Ort bestätigen.",
+    "radiusHelp": "Ein Gerät kennt seinen Ort oft nur auf 20 m genau oder schlechter. Nahe an der Grenze ist das Ergebnis unsicher.",
+    "keepHelp": "Nach diesen Tagen werden Entfernung und Genauigkeit gelöscht. Das Ergebnis bleibt.",
+    "measuredThing": "Was gemessen wird",
+    "limitsHelp": "Ein Wert außerhalb dieser Grenzen wird gespeichert und merkt die Arbeit für eine Folgearbeit vor. Er verhindert die Abgabe nicht.",
+    "subjectOf": {
+      "DocumentRead": "Zu lesendes Dokument",
+      "VideoWatched": "Anzusehendes Video"
+    },
+    "subjectHelp": "Der Name, wie ihn alle kennen. Er steht über der Bestätigung.",
+    "add": "Bedingung hinzufügen",
+    "addTo": "Bedingung hinzufügen: {{stage}}",
+    "condition": "Bedingung",
+    "empty": "Es wird nichts verlangt.",
+    "conflictsTitle": "Veröffentlichte Regeln vor Ort passen nicht mehr",
+    "conflictsHelp": "Nach der Veröffentlichung hat sich etwas geändert. Sie gelten weiter für neue Arbeiten, bis jemand sie korrigiert.",
+    "contradicts": "Diese Kategorien verlangen eine andere Art von Foto: {{categories}}",
+    "targetGone": "Ein Team, eine Abteilung oder eine Person darin ist nicht mehr aktiv.",
+    "version": "Version {{number}}",
+    "showVersion": "Version {{number}} anzeigen",
+    "versions": "Veröffentlichte Versionen",
+    "versionsHelp": "Eine Arbeit behält die Version, mit der sie angelegt wurde.",
+    "noVersions": "Noch ist nichts veröffentlicht.",
+    "fault": {
+      "DuplicateId": "Diese Bedingung ist doppelt da. Entfernen Sie eine.",
+      "Twice": "Diese Stufe verlangt bereits dasselbe.",
+      "WrongStage": "Das kann in dieser Stufe nicht verlangt werden.",
+      "MissingField": "Etwas fehlt. Öffnen Sie die Bedingung und ergänzen Sie sie.",
+      "UnusedField": "Diese Bedingung hat einen Wert, den sie nicht verwendet. Entfernen Sie sie und fügen Sie sie neu hinzu.",
+      "WrongValue": "Ein Wert ist nicht möglich. Öffnen Sie die Bedingung und korrigieren Sie sie.",
+      "UnknownTarget": "Ein Team, eine Abteilung oder die Person ist nicht mehr aktiv. Wählen Sie neu.",
+      "CategoryConflict": "Die Kategorie {{category}} nimmt für dieselbe Abgabe jedes Foto an. Ändern Sie die Kategorie oder entfernen Sie diese Bedingung."
+    },
+    "fieldFault": {
+      "MissingField": "Es fehlt: {{field}}",
+      "WrongValue": "Nicht möglich: {{field}}"
+    },
+    "faults_one": "{{count}} Fehler muss korrigiert werden, bevor die Regeln veröffentlicht werden können.",
+    "faults_other": "{{count}} Fehler müssen korrigiert werden, bevor die Regeln veröffentlicht werden können.",
+    "neverPublished": "Entwurf. Bis diese Regeln veröffentlicht sind, wird nichts verlangt.",
+    "isPublished": "Version {{number}} gilt für neue Arbeiten.",
+    "isChanged": "Der Entwurf hat Änderungen. Für neue Arbeiten gilt weiter die Version {{number}}.",
+    "published": "Die Regeln sind veröffentlicht. Sie gelten für Arbeiten, die ab jetzt angelegt werden.",
+    "publish": "Regeln veröffentlichen",
+    "removeTitle": "{{name}} entfernen?",
+    "removeQuestion": "Der Entwurf verlangt das nicht mehr. Veröffentlichte Versionen bleiben, wie sie sind.",
+    "center": "Mittelpunkt für Regeln vor Ort",
+    "centerHelp": {
+      "Facility": "Regeln über den Ort messen die Entfernung von hier. Der Umkreis steht in den Regeln der Arbeitsart.",
+      "Asset": "Regeln, die das Objekt verlangen, messen die Entfernung von hier. Der Umkreis steht in den Regeln der Arbeitsart."
+    },
+    "centerAt": "Breite {{latitude}}, Länge {{longitude}}",
+    "noCenter": "Es ist kein Mittelpunkt festgelegt. Arbeiten mit einer Regel über diesen Ort kommen nicht weiter.",
+    "setCenter": "Mittelpunkt festlegen",
+    "latitude": "Breite",
+    "longitude": "Länge",
+    "useMyPosition": "Meinen Standort verwenden",
+    "measuredHere": "Das Gerät hat diesen Ort auf {{accuracy}} m genau gemessen.",
+    "position": {
+      "unsupported": "Dieses Gerät kann seinen Ort nicht messen.",
+      "denied": "Der Browser darf den Standort nicht verwenden. Erlauben Sie es in den Einstellungen des Browsers und messen Sie erneut. Nichts ist bestätigt.",
+      "timeout": "Das Gerät hat zu lange gebraucht, um seinen Ort zu finden. Gehen Sie ans Fenster oder nach draußen und messen Sie erneut.",
+      "unavailable": "Das Gerät konnte seinen Ort nicht finden. Messen Sie erneut."
+    }
   }
 }

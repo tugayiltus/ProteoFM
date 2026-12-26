@@ -10,6 +10,13 @@ const API = '/api/v1';
 export const problem = (status: number, code: string, more: object = {}, headers: Record<string, string> = {}) =>
   Response.json({ status, code, ...more }, { status, headers });
 
+/** What a server answers when nobody wrote a field rule and no place has a center. */
+const WITHOUT_FIELD_RULES: readonly [RegExp, Reply][] = [
+  [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
+  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
+  [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
+];
+
 /** Answers like the server, for unit tests and for browser tests. A call without a handler is an error. */
 export class FakeApi {
   readonly calls: Call[] = [];
@@ -58,7 +65,8 @@ export class FakeApi {
     // A file is sent as it is. Its text and type are enough to recognize it.
     const body: unknown = text === '' ? undefined : type === 'application/json' ? JSON.parse(text) : { type, text };
     this.calls.push({ route, query: url.search.slice(1), body, headers: request.headers });
-    const handler = this.routes.get(route);
+    const usual = WITHOUT_FIELD_RULES.find(([pattern]) => pattern.test(route))?.[1];
+    const handler = this.routes.get(route) ?? (usual && (() => usual));
     if (!handler) {
       throw new Error(`The test has no answer for ${route}`);
     }

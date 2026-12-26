@@ -211,7 +211,9 @@ connection shows.
 - **Unsaved text:** leaving the page or the section asks first. A new state keeps the text. When another person changed
   the location meanwhile, saving is refused instead of overwriting.
 - **Without the right to change:** the values stand as text.
-- **Tests:** `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
+- **Center:** with `ManageLocations` a site has a center, typed or taken from the device. The device is asked for its place only
+  at the press of the button. Field rules about the place measure from here.
+- **Tests:** `fieldRules.test.tsx`, `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
 
 ## `/admin/members` and `/admin/roles`
 
@@ -270,7 +272,8 @@ connection shows.
   `ManageAssets` in the site.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
   an asset out of use cannot change.
-- **Tests:** `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+- **Center:** with `ManageAssets` an asset has a center for field rules, like a site.
+- **Tests:** `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/locations/:id/label` Label of a location
@@ -421,7 +424,22 @@ connection shows.
 - **Built in:** eight types that every organization has. The interface translates their names, so the search sends the
   keys of the matching ones with the text. They cannot be renamed.
 - **Refused:** a name in use, and deactivating the type that every request starts with.
-- **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
+- **Field rules:** the menu of an active type leads to `/admin/work-types/:id/rules`. A banner names each type whose
+  published rules do not fit any more, because a category, a team or a person changed later. The page of the request
+  categories shows the same banner.
+- **Tests:** `workCatalog.test.tsx`, `fieldRules.test.tsx`, `screens.spec.ts`.
+
+## `/admin/work-types/:id/rules` Field rules of a work type
+
+- **Who:** `ManageCategories` for the whole organization.
+- **Use:** what work of the type asks for at each stage: new work, start, each step and hand-in. Each stage offers only the
+  conditions that it can have (ADR-0046).
+- **Draft:** every change is saved at once in the draft. A draft can be incomplete. The faults stand at the condition that
+  they belong to, and publishing stays off until they are gone.
+- **Versions:** work keeps the version that it was created with. Each published version can be read.
+- **Refused:** publishing with a fault, or against a category that takes any photo while the rules want the camera. Somebody
+  else's change of the draft first: the page offers to load it.
+- **Tests:** `fieldRules.test.tsx`, `screens.spec.ts`.
 
 ## `/procedures`
 

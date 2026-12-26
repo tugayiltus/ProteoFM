@@ -13,7 +13,7 @@ import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
 import { PUMP_ROUND } from '../test/procedures';
 import { LEAK, REFUSED } from '../test/requests';
 import { FILTER_CHANGE } from '../test/templates';
-import { INSPECTION } from '../test/workCatalog';
+import { CLEANING, INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
 import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
@@ -39,6 +39,7 @@ const PRIVATE = [
   `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
+  `/admin/work-types/${CLEANING.id}/rules`,
   '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2',
   '/admin/templates', '/admin/templates?state=inactive&page=2',
   '/procedures', '/procedures?state=Archived&page=2', `/procedures/${PUMP_ROUND.id}`, `/procedures/${PUMP_ROUND.id}/edit`,
