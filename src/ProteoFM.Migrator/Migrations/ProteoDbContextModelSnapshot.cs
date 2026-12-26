@@ -181,6 +181,20 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("operating_status");
 
+                    b.Property<string>("OperatingStatusReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("operating_status_reason");
+
+                    b.Property<DateTimeOffset?>("OperatingStatusSince")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("operating_status_since");
+
+                    b.Property<string>("OperatingStatusSource")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("operating_status_source");
+
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid")
                         .HasColumnName("parent_id");
@@ -4058,6 +4072,225 @@ namespace ProteoFM.Migrator.Migrations
                     b.ToTable("procedure_version_files", "org");
                 });
 
+            modelBuilder.Entity("ProteoFM.Modules.Reliability.Downtime", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("Effect")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("effect");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<Guid?>("EndedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ended_by");
+
+                    b.Property<Guid?>("FailureModeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("failure_mode_id");
+
+                    b.Property<bool>("IsPlanned")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_planned");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RecordedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<string>("RootCause")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("root_cause");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_downtimes");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_downtimes_tenant_id_id");
+
+                    b.HasIndex("TenantId", "AssetId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_downtimes_tenant_id_asset_id")
+                        .HasFilter("ended_at IS NULL");
+
+                    b.HasIndex("TenantId", "FailureModeId")
+                        .HasDatabaseName("ix_downtimes_tenant_id_failure_mode_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId")
+                        .HasDatabaseName("ix_downtimes_tenant_id_work_order_id");
+
+                    b.HasIndex("TenantId", "AssetId", "StartedAt")
+                        .HasDatabaseName("ix_downtimes_tenant_id_asset_id_started_at");
+
+                    b.ToTable("downtimes", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_downtimes_end", "ended_at > started_at");
+
+                            t.HasCheckConstraint("ck_downtimes_failure_mode", "failure_mode_id IS NULL OR NOT is_planned");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Reliability.DowntimeCorrection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CorrectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("corrected_at");
+
+                    b.Property<Guid>("CorrectedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("corrected_by");
+
+                    b.Property<string>("CorrectionReason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("correction_reason");
+
+                    b.Property<Guid>("DowntimeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("downtime_id");
+
+                    b.Property<string>("Effect")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("effect");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<Guid?>("FailureModeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("failure_mode_id");
+
+                    b.Property<bool>("IsPlanned")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_planned");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("RootCause")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("root_cause");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_downtime_corrections");
+
+                    b.HasIndex("TenantId", "FailureModeId")
+                        .HasDatabaseName("ix_downtime_corrections_tenant_id_failure_mode_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId")
+                        .HasDatabaseName("ix_downtime_corrections_tenant_id_work_order_id");
+
+                    b.HasIndex("TenantId", "DowntimeId", "CorrectedAt")
+                        .HasDatabaseName("ix_downtime_corrections_tenant_id_downtime_id_corrected_at");
+
+                    b.ToTable("downtime_corrections", "org");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Reliability.FailureMode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_failure_modes");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_failure_modes_tenant_id_id");
+
+                    b.HasIndex("TenantId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_failure_modes_tenant_id_name");
+
+                    b.ToTable("failure_modes", "org");
+                });
+
             modelBuilder.Entity("ProteoFM.Modules.Sla.Escalation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -7005,6 +7238,80 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_procedure_version_files_procedure_versions_tenant_id_proced");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Reliability.Downtime", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_downtimes_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_downtimes_assets_tenant_id_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.Reliability.FailureMode", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FailureModeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_downtimes_failure_modes_tenant_id_failure_mode_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_downtimes_work_orders_tenant_id_work_order_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Reliability.DowntimeCorrection", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_downtime_corrections_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Reliability.Downtime", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "DowntimeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_downtime_corrections_downtimes_tenant_id_downtime_id");
+
+                    b.HasOne("ProteoFM.Modules.Reliability.FailureMode", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FailureModeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_downtime_corrections_failure_modes_tenant_id_failure_mode_id");
+
+                    b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "WorkOrderId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_downtime_corrections_work_orders_tenant_id_work_order_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Reliability.FailureMode", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_failure_modes_tenants_tenant_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Sla.Escalation", b =>
