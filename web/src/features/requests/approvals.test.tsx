@@ -7,10 +7,11 @@ import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
+import { SENT_FORM } from '../../../test/requestCatalog';
 import { WAITING } from '../../../test/requests';
 import { TEAMS } from '../../../test/teams';
 import { INSPECTION, SERVICE_REQUEST, WATER, WORK_TYPES } from '../../../test/workCatalog';
-import { ECE } from '../../../test/workOrders';
+import { ECE, PUMP_CHECK } from '../../../test/workOrders';
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/approvals`;
@@ -111,4 +112,14 @@ test('a decision that came too late is told and loads the list again', async () 
   server.on({ [LIST]: () => ({ items: [], total: 0 }) });
   await app.user.click(dialog.getByRole('button', { name: 'Load the current version' }));
   expect(await screen.findByText('No request waits for a decision here.')).toBeInTheDocument();
+});
+
+test('the answers of the form stand beside the decision', async () => {
+  const app = await openApp('/operations/approvals', queue({
+    [LIST]: () => ({ items: [{ ...WAITING, hasForm: true }], total: 1 }),
+    [`GET ${ORG}/work-orders/${WAITING.id}`]: () => ({ ...PUMP_CHECK, id: WAITING.id, form: SENT_FORM }),
+  }));
+  const dialog = await decide(app);
+  expect(await dialog.findByText('POS-17')).toBeInTheDocument();
+  expect(dialog.getByText('Fault type')).toBeInTheDocument();
 });

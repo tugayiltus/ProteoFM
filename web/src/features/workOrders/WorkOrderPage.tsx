@@ -18,6 +18,7 @@ import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
+import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { Photos } from '../requests/Photos';
 import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
@@ -135,6 +136,9 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           {workOrder.internalNote && <MetadataListItem label={t('approvals.note')}>{workOrder.internalNote}</MetadataListItem>}
         </MetadataList>
       </SettingsGroup>
+      {workOrder.form && (
+        <SettingsGroup title={workOrder.form.title}><FormAnswers fields={workOrder.form.fields} /></SettingsGroup>
+      )}
       <WorkProgress workOrder={workOrder} />
       <Comments workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}

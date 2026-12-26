@@ -8,6 +8,7 @@ import { BUILDING, OTHER_SITE, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
+import { SENT_FORM } from '../../../test/requestCatalog';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, DRIP, ECE, MEASURED, PUMP_CHECK, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
@@ -563,4 +564,11 @@ test('whoever may not review gets no review button', async () => {
   await openApp(`/work-orders/${PUMP_CHECK.id}`, work({ [`GET ${ONE}`]: () => ({ ...FINISHED, canReview: false }) }));
   await screen.findByText('Pressure is right.');
   expect(screen.queryByRole('button', { name: /^(Close|Return|Reopen) the work$/ })).not.toBeInTheDocument();
+});
+
+test('a work order shows the answers of the form that the request was sent with', async () => {
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work({ [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, form: SENT_FORM }) }));
+  expect(await screen.findByText('POS-17')).toBeInTheDocument();
+  expect(screen.getByText('Device number')).toBeInTheDocument();
+  expect(screen.getByText('No power')).toBeInTheDocument();
 });
