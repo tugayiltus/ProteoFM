@@ -417,6 +417,7 @@ The state changes to Passed with the first green run.
 | M8-T: of two overlapping bookings for one person only one is stored | `BookingTests.OfTwoOverlappingBookingsAtTheSameMomentOneIsStored`, `WorkforceIsolationTests.TheDatabaseRefusesASecondBookingAtTheSameTime` | Written, not run yet |
 | M8-T: a proposal does not change the present assignment | `DispatchTests.AProposalChangesNothing`, `workSchedule.test.tsx` | Written, not run yet |
 | M8-T: postponed and cancelled work gives its time back | `CapacityTests.PostponedAndCancelledWorkGivesItsTimeBack` | Written, not run yet |
+| M8: work of a person who is no longer a technician goes back to the pool | `CapacityTests.WorkOfAPersonWhoIsNoLongerATechnicianGoesBackToThePool`, `CapacityTests.ARoleThatEndsInOneSiteLeavesTheTimeInTheOther` | Written, not run yet |
 | M8-E: a freer person without the skill is not chosen, and the order of candidates is always the same | `AutomaticAssignmentTests.TheFreerPersonWithoutTheSkillIsNotChosen`, `CandidateOrderTests` | Written, not run yet |
 | M8-E: without a candidate the work stays open and a warning is visible | `AutomaticAssignmentTests.WithoutACandidateTheWorkStaysAndSaysWhy`, `workSchedule.test.tsx` | Written, not run yet |
 | M8-E: what a person assigned by hand is not changed | `AutomaticAssignmentTests.WhatAPersonDecidedStays` | Written, not run yet |
