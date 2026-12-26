@@ -216,6 +216,10 @@ public sealed class UpgradeTests(DatabaseFixture database)
     public Task TheRoutingMigrationLeavesNothingBehindAndRunsAgain() =>
         GoForthAndBackAsync("RequestCatalog", "RequestRouting");
 
+    [Fact]
+    public Task TheMigrationOfTheGuestsLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("RequestRouting", "GuestRequests");
+
     /// <summary>Without a rule and without a step, the planners approve it like before.</summary>
     [Fact]
     public async Task AWaitingRequestSurvivesTheRoutingUpgrade()
