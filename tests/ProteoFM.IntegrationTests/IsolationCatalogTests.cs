@@ -20,6 +20,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.work_orders", "platform.outbox",
     ];
 
+    /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
+    private static readonly string[] WorkerOnly = ["org.file_deletions"];
+
     /// <summary>The API reaches only the rows of the signed-in person there. The general rule holds for the worker.</summary>
     private static readonly string[] Personal = ["org.notification_preferences", "org.notifications"];
 
@@ -236,7 +239,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         }
 
         Assert.Empty(foreign);
-        Assert.Superset(Discovery.ToHashSet(), seen.ToHashSet());
+        Assert.Superset(Discovery.Except(role == Worker ? [] : WorkerOnly).ToHashSet(), seen.ToHashSet());
+        Assert.Equal(role == Worker ? WorkerOnly : [], seen.Intersect(WorkerOnly));
         Assert.Equal(1L, await CountAsync(connection, "platform.tenants"));
     }
 
