@@ -2139,7 +2139,8 @@
       "document": "Documento",
       "video": "Vídeo",
       "responsible": "Responsable",
-      "asset": "Activo"
+      "asset": "Activo",
+      "marks": "Ajustes para inspecciones"
     },
     "precision": "Decimales",
     "minimum": "Valor mínimo",
@@ -2333,6 +2334,16 @@
     "notKept": {
       "title": "Estos cambios no se guardan en esta pestaña del navegador",
       "text": "El almacenamiento del navegador está lleno o bloqueado. Si su sesión termina ahora, los cambios se pierden. Guarde pronto el borrador."
+    },
+    "marks": {
+      "notApplicable": "Se puede marcar como no aplicable",
+      "notApplicableHelp": "La persona debe dar un motivo.",
+      "weight": "Peso en la puntuación",
+      "weightHelp": "De 1 a 100. Sin peso, el campo no cuenta para la puntuación.",
+      "critical": "Crítico",
+      "criticalHelp": "Si este punto falla, toda la inspección es no conforme, sea cual sea la puntuación.",
+      "photo": "Necesita una foto si falla",
+      "photoHelp": "Una respuesta falla con «no», una casilla vacía, «fallado» o un valor fuera del rango esperado."
     }
   }
 }

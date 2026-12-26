@@ -2112,7 +2112,8 @@
       "document": "Document",
       "video": "Video",
       "responsible": "Responsible",
-      "asset": "Asset"
+      "asset": "Asset",
+      "marks": "Settings for inspections"
     },
     "precision": "Decimal places",
     "minimum": "Lowest value",
@@ -2302,6 +2303,16 @@
     "notKept": {
       "title": "These changes are not kept in this browser tab",
       "text": "The storage of the browser is full or closed. If your session ends now, the changes are lost. Save the draft soon."
+    },
+    "marks": {
+      "notApplicable": "May be marked as not applicable",
+      "notApplicableHelp": "The person has to give a reason.",
+      "weight": "Weight for the score",
+      "weightHelp": "1 to 100. Without a weight, the field does not count for the score.",
+      "critical": "Critical",
+      "criticalHelp": "When this item fails, the whole inspection is nonconforming, whatever the score is.",
+      "photo": "Needs a photo when it fails",
+      "photoHelp": "An answer fails with “no”, an empty checkbox, “failed” or a value outside the expected range."
     }
   }
 }

@@ -2112,7 +2112,8 @@
       "document": "Belge",
       "video": "Video",
       "responsible": "Sorumlu",
-      "asset": "Varlık"
+      "asset": "Varlık",
+      "marks": "Denetim ayarları"
     },
     "precision": "Ondalık basamak",
     "minimum": "En düşük değer",
@@ -2302,6 +2303,16 @@
     "notKept": {
       "title": "Bu değişiklikler bu tarayıcı sekmesinde saklanmıyor",
       "text": "Tarayıcının depolama alanı dolu veya kapalı. Oturumunuz şimdi sona ererse değişiklikler kaybolur. Taslağı kısa sürede kaydedin."
+    },
+    "marks": {
+      "notApplicable": "“Uygulanamaz” denebilir",
+      "notApplicableHelp": "Kişi bir neden yazmak zorundadır.",
+      "weight": "Puan ağırlığı",
+      "weightHelp": "1 ile 100 arası. Ağırlık yoksa alan puana katılmaz.",
+      "critical": "Kritik",
+      "criticalHelp": "Bu madde kalırsa puan ne olursa olsun tüm denetim uygunsuz sayılır.",
+      "photo": "Kalırsa fotoğraf ister",
+      "photoHelp": "“Hayır”, boş onay kutusu, “kaldı” veya beklenen aralığın dışındaki değer kaldı sayılır."
     }
   }
 }

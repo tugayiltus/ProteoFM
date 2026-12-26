@@ -2112,7 +2112,8 @@
       "document": "Dokument",
       "video": "Video",
       "responsible": "Verantwortlich",
-      "asset": "Anlage"
+      "asset": "Anlage",
+      "marks": "Einstellungen für Prüfungen"
     },
     "precision": "Nachkommastellen",
     "minimum": "Kleinster Wert",
@@ -2302,6 +2303,16 @@
     "notKept": {
       "title": "Diese Änderungen werden in diesem Browser-Tab nicht aufbewahrt",
       "text": "Der Speicher des Browsers ist voll oder gesperrt. Endet Ihre Sitzung jetzt, gehen die Änderungen verloren. Speichern Sie den Entwurf bald."
+    },
+    "marks": {
+      "notApplicable": "Darf als nicht zutreffend markiert werden",
+      "notApplicableHelp": "Die Person muss einen Grund angeben.",
+      "weight": "Gewicht für die Punktzahl",
+      "weightHelp": "1 bis 100. Ohne Gewicht zählt das Feld nicht für die Punktzahl.",
+      "critical": "Kritisch",
+      "criticalHelp": "Wenn dieser Punkt nicht besteht, gilt die ganze Prüfung als nicht konform, egal wie hoch die Punktzahl ist.",
+      "photo": "Braucht ein Foto, wenn der Punkt nicht besteht",
+      "photoHelp": "Nicht bestanden sind „Nein“, ein leeres Kästchen, „nicht bestanden“ und ein Wert außerhalb des erwarteten Bereichs."
     }
   }
 }

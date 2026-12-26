@@ -2139,7 +2139,8 @@
       "document": "Document",
       "video": "Vidéo",
       "responsible": "Responsable",
-      "asset": "Équipement"
+      "asset": "Équipement",
+      "marks": "Réglages pour les inspections"
     },
     "precision": "Décimales",
     "minimum": "Valeur minimale",
@@ -2333,6 +2334,16 @@
     "notKept": {
       "title": "Ces modifications ne sont pas gardées dans cet onglet du navigateur",
       "text": "Le stockage du navigateur est plein ou bloqué. Si votre session se termine maintenant, les modifications sont perdues. Enregistrez bientôt le brouillon."
+    },
+    "marks": {
+      "notApplicable": "Peut être marqué comme non applicable",
+      "notApplicableHelp": "La personne doit donner une raison.",
+      "weight": "Poids dans le score",
+      "weightHelp": "De 1 à 100. Sans poids, le champ ne compte pas dans le score.",
+      "critical": "Critique",
+      "criticalHelp": "Si ce point échoue, toute l’inspection est non conforme, quel que soit le score.",
+      "photo": "Exige une photo en cas d’échec",
+      "photoHelp": "Une réponse échoue avec « non », une case vide, « échoué » ou une valeur hors de la plage attendue."
     }
   }
 }
