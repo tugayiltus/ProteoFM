@@ -2544,7 +2544,9 @@
       "UnknownRole": "Ce rôle n’existe pas. Choisissez-en un autre.",
       "WrongAddress": "L’adresse web doit être complète et commencer par https://. Elle ne doit contenir ni nom d’utilisateur ni mot de passe.",
       "NotForRequests": "Une demande ne peut pas garder une réponse de ce type.",
-      "RefersElsewhere": "Un formulaire de demande ne peut pas renvoyer à un fichier, à une personne ou à un équipement."
+      "RefersElsewhere": "Un formulaire de demande ne peut pas renvoyer à un fichier, à une personne ou à un équipement.",
+      "MisplacedMark": "Ce type de champ ne peut pas avoir ce réglage.",
+      "WrongWeight": "Le poids doit être compris entre 1 et 100."
     },
     "conflict": {
       "title": "Quelqu’un d’autre a enregistré ce brouillon",
@@ -2578,7 +2580,10 @@
       "UnknownOption": "Cette option n’est pas dans le formulaire.",
       "TooManyOptions": "Trop d’options sont choisies.",
       "WrongContentType": "Un fichier de ce type n’est pas autorisé.",
-      "WrongFileSize": "Le fichier est vide ou trop volumineux."
+      "WrongFileSize": "Le fichier est vide ou trop volumineux.",
+      "PhotoMissing": "Ce point a échoué, il faut donc une photo.",
+      "FileWaiting": "Le contrôle de ce fichier n’est pas encore terminé.",
+      "FileRefused": "Ce fichier a été refusé. Supprimez-le."
     },
     "removal": {
       "title": "Supprimer « {{name}} » ?",

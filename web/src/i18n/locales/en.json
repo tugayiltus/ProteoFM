@@ -2510,7 +2510,9 @@
       "UnknownRole": "This role does not exist. Choose another one.",
       "WrongAddress": "The web address must be complete and start with https://. It must not contain a name or a password.",
       "NotForRequests": "A request cannot keep an answer of this kind.",
-      "RefersElsewhere": "A form for requests cannot refer to a file, a person or an asset."
+      "RefersElsewhere": "A form for requests cannot refer to a file, a person or an asset.",
+      "MisplacedMark": "This kind of field cannot have this setting.",
+      "WrongWeight": "The weight has to be between 1 and 100."
     },
     "conflict": {
       "title": "Somebody else has saved this draft",
@@ -2543,7 +2545,10 @@
       "UnknownOption": "This option is not in the form.",
       "TooManyOptions": "Too many options are chosen.",
       "WrongContentType": "A file of this type is not allowed.",
-      "WrongFileSize": "The file is empty or too large."
+      "WrongFileSize": "The file is empty or too large.",
+      "PhotoMissing": "This item failed, so it needs a photo.",
+      "FileWaiting": "The check of this file is not finished yet.",
+      "FileRefused": "This file was refused. Remove it."
     },
     "removal": {
       "title": "Remove “{{name}}”?",

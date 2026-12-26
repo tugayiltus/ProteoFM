@@ -2510,7 +2510,9 @@
       "UnknownRole": "Diese Rolle gibt es nicht. Wählen Sie eine andere.",
       "WrongAddress": "Die Webadresse muss vollständig sein und mit https:// beginnen. Sie darf keinen Benutzernamen und kein Passwort enthalten.",
       "NotForRequests": "Eine Anfrage kann eine solche Antwort nicht speichern.",
-      "RefersElsewhere": "Ein Formular für Anfragen kann nicht auf eine Datei, eine Person oder eine Anlage verweisen."
+      "RefersElsewhere": "Ein Formular für Anfragen kann nicht auf eine Datei, eine Person oder eine Anlage verweisen.",
+      "MisplacedMark": "Diese Art von Feld kann diese Einstellung nicht haben.",
+      "WrongWeight": "Das Gewicht muss zwischen 1 und 100 liegen."
     },
     "conflict": {
       "title": "Jemand anderes hat diesen Entwurf gespeichert",
@@ -2543,7 +2545,10 @@
       "UnknownOption": "Diese Option steht nicht im Formular.",
       "TooManyOptions": "Es sind zu viele Optionen gewählt.",
       "WrongContentType": "Eine Datei dieses Typs ist nicht erlaubt.",
-      "WrongFileSize": "Die Datei ist leer oder zu groß."
+      "WrongFileSize": "Die Datei ist leer oder zu groß.",
+      "PhotoMissing": "Dieser Punkt ist nicht bestanden und braucht deshalb ein Foto.",
+      "FileWaiting": "Die Kontrolle dieser Datei ist noch nicht abgeschlossen.",
+      "FileRefused": "Diese Datei wurde abgelehnt. Entfernen Sie sie."
     },
     "removal": {
       "title": "„{{name}}“ entfernen?",

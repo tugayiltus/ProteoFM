@@ -38,14 +38,14 @@ export const OPEN: Item = {
   id: id('a1'), status: 'Open', isLate: false, procedure: { procedureId: PUMP_ROUND.id, number: 2, title: 'Pump round' },
   work: { id: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title }, facilityId: SITE.id, path: ['Main site', 'Laboratory'], asset: null,
   assigneeName: CAN.name, dueAt: '2027-01-05T09:00:00Z', timeZone: 'Europe/Istanbul', startedAt: '2027-01-04T09:00:00Z', handedInAt: null,
-  score: null, isNonconforming: null, version: 1,
+  score: null, isNonconforming: null, roundId: null, version: 1,
 };
 /** Stands alone, and nobody has begun it in time. */
 export const LATE: Item = { ...OPEN, id: id('a2'), isLate: true, work: null, startedAt: null };
 export const FAILED: Item = { ...OPEN, id: id('a3'), status: 'HandedIn', handedInAt: '2027-01-04T10:00:00Z', score: 66.67, isNonconforming: true };
 
 export const evidence = (index: number, more: Partial<Evidence> = {}): Evidence => ({
-  id: EVIDENCE_IDS[index] ?? '', fieldId: PICTURES, version: 1, originalId: null, file: PHOTO, note: null,
+  id: EVIDENCE_IDS[index] ?? '', fieldId: PICTURES, version: 1, category: 'Photo', originalId: null, isShown: true, file: PHOTO, note: null,
   createdByName: CAN.name, createdAt: NOW, removedAt: null, signature: null, ...more,
 });
 

@@ -130,7 +130,7 @@ function NewInspectionForm({ tree, site: firstSite }: { tree: LocationItem[]; si
                   label={t('assets.location')}
                   value={location.value || null}
                   placeholder={t(asset ? 'workOrders.placeOfAsset' : 'assets.inSite')}
-                  options={placesIn(tree, site, null)}
+                  options={placesIn(t, tree, site, null)}
                   onChange={(value) => form.set('locationId', value ?? '')}
                   hasClear
                   hasSearch

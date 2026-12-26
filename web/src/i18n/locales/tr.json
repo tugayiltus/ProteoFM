@@ -2510,7 +2510,9 @@
       "UnknownRole": "Bu rol yok. Başka bir rol seçin.",
       "WrongAddress": "Web adresi tam olmalı ve https:// ile başlamalıdır. İçinde kullanıcı adı veya parola olamaz.",
       "NotForRequests": "Talep bu türden bir yanıtı saklayamaz.",
-      "RefersElsewhere": "Talep formu bir dosyaya, kişiye veya varlığa bağlanamaz."
+      "RefersElsewhere": "Talep formu bir dosyaya, kişiye veya varlığa bağlanamaz.",
+      "MisplacedMark": "Bu tür bir alanda bu ayar olamaz.",
+      "WrongWeight": "Ağırlık 1 ile 100 arasında olmalı."
     },
     "conflict": {
       "title": "Bu taslağı başka biri kaydetti",
@@ -2543,7 +2545,10 @@
       "UnknownOption": "Bu seçenek formda yok.",
       "TooManyOptions": "Çok fazla seçenek seçildi.",
       "WrongContentType": "Bu türde bir dosyaya izin verilmiyor.",
-      "WrongFileSize": "Dosya boş veya çok büyük."
+      "WrongFileSize": "Dosya boş veya çok büyük.",
+      "PhotoMissing": "Bu madde kaldı, bu yüzden fotoğraf gerekli.",
+      "FileWaiting": "Bu dosyanın kontrolü henüz bitmedi.",
+      "FileRefused": "Bu dosya reddedildi. Kaldırın."
     },
     "removal": {
       "title": "“{{name}}” kaldırılsın mı?",
