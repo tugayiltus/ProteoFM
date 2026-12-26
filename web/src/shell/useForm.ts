@@ -66,7 +66,8 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
 
   // Only a refused form moves the focus. A person who corrects one field must not be taken to the next one.
   useEffect(() => {
-    focusFirstWrong(form.current);
+    // A dialog can have pickers beside its form, because Enter in their search must not send it.
+    focusFirstWrong(form.current?.closest('dialog') ?? form.current);
   }, [refusals]);
 
   const refuse = (found: Errors<K>) => {

@@ -3,7 +3,7 @@ import type { Definition, Field, Section } from './definition';
 /** The parts of a section or a field that the comparison names. Everything else counts as "more". */
 export const PARTS = [
   'title', 'code', 'number', 'label', 'section', 'order', 'phase', 'itemCode', 'instructions', 'isRequired', 'visibleWhen', 'requiredWhen', 'limits',
-  'expected', 'options', 'files', 'picture', 'note', 'webAddress', 'document', 'video', 'responsible', 'asset', 'more',
+  'expected', 'options', 'files', 'picture', 'note', 'webAddress', 'document', 'video', 'responsible', 'asset', 'marks', 'more',
 ] as const;
 export type Part = (typeof PARTS)[number];
 
@@ -21,6 +21,7 @@ const PART_OF: Record<string, Part> = {
   visibleWhen: 'visibleWhen', requiredWhen: 'requiredWhen', unit: 'limits', precision: 'limits', minimum: 'limits', maximum: 'limits',
   expected: 'expected', options: 'options', contentTypes: 'files', largestBytes: 'files', fileId: 'picture', note: 'note', webAddress: 'webAddress',
   documentId: 'document', videoId: 'video', responsibleId: 'responsible', responsibleRole: 'responsible', assetId: 'asset',
+  mayBeNotApplicable: 'marks', weight: 'marks', isCritical: 'marks', needsPhotoOnFailure: 'marks',
 };
 
 /** The same text for the same content. A property that is empty is the same as one that is missing. */

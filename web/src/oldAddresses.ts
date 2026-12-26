@@ -21,6 +21,8 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/portal/talepler', to: '/portal/requests' },
   { from: '/profil/bildirimler', to: '/profile/notifications' },
   { from: '/profil', to: '/profile' },
+  { from: '/denetimler/:id/sonuc', to: '/inspections/:id' },
+  { from: '/denetimler', to: '/inspections' },
   { from: '/raporlar/is-emirleri', to: '/reports/work-orders' },
   { from: '/saha/islerim', to: '/field/my-jobs' },
   { from: '/varliklar/:id/etiket', to: '/assets/:id/label' },
@@ -65,8 +67,6 @@ export const movedTrialPages: readonly OldAddress<TrialPath>[] = [
 export const plannedPages: readonly OldAddress[] = [
   { from: '/bulgular', to: '/findings' },
   { from: '/butceler', to: '/budgets' },
-  { from: '/denetimler/:id/sonuc', to: '/inspections/:id/result' },
-  { from: '/denetimler', to: '/inspections' },
   { from: '/depolar', to: '/warehouses' },
   { from: '/entegrasyonlar', to: '/integrations' },
   { from: '/guvenilirlik', to: '/reliability' },

@@ -3,7 +3,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import type { components } from '../../api/schema';
-import { useDates } from '../../shell/useDates';
+import { useDay } from '../../shell/useDates';
 import { Photos } from '../requests/Photos';
 
 export type AnsweredField = components['schemas']['AnsweredField'];
@@ -29,7 +29,7 @@ function bySection(fields: readonly ShownField[]) {
 /** The answers of a sent form under the titles of their sections, in the words of the version with which it was sent. */
 export function FormAnswers({ fields }: { fields: readonly ShownField[] }) {
   const { t, i18n } = useTranslation();
-  const { day } = useDates();
+  const day = useDay();
   const write = (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 20 }).format(value);
   const show = ({ text, number, unit, yes, options, date, latitude, longitude, file }: AnsweredField) => {
     if (file) {

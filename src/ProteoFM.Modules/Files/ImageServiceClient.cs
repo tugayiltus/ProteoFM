@@ -9,6 +9,9 @@ namespace ProteoFM.Modules.Files;
 /// <summary>An image as it is stored.</summary>
 public sealed record PreparedImage(byte[] Content, byte[] Thumbnail);
 
+/// <summary>The pixels of a small picture, row by row: red, green, blue and one byte that says nothing.</summary>
+public sealed record PicturePixels(int Width, int Height, ReadOnlyMemory<byte> Pixels);
+
 /// <summary>
 /// Lets the image service decode an image and encode it again. A broken image can take that service over, so its answer
 /// is checked like the upload of a stranger. Nothing here decodes an image, also not when the service is away.
@@ -26,17 +29,40 @@ public sealed partial class ImageServiceClient(
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(contentType);
-        var address = new Uri(ImageProtocol.Path + ImageProtocol.Tasks[contentType], UriKind.Relative);
         using var turn = turns.Take(tenantId);
+        return await SendAsync(
+            ImageProtocol.Tasks[contentType], content, answer => Read(answer, contentType), RefusalOf, cancellationToken);
+    }
+
+    /// <summary>Asks for the pixels of a stored preview, which a PDF can draw without decoding anything.</summary>
+    /// <param name="preview">The preview as it was stored. The scanner has passed it.</param>
+    /// <param name="cancellationToken">Ends the work.</param>
+    /// <exception cref="RejectedException">The service cannot be used.</exception>
+    public Task<PicturePixels> ReadPixelsAsync(byte[] preview, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(preview);
+
+        // The service made this preview itself. That it refuses it now is not a mistake of the person who prints.
+        return SendAsync(
+            ImageProtocol.PrintTask, preview, ReadPixels,
+            reason => reason == ImageProtocol.Busy ? RefusalOf(reason) : Unusable("refused a stored preview"),
+            cancellationToken);
+    }
+
+    private async Task<T> SendAsync<T>(
+        string task, byte[] content, Func<byte[], T> read, Func<string, RejectedException> refuse,
+        CancellationToken cancellationToken)
+    {
+        var address = new Uri(ImageProtocol.Path + task, UriKind.Relative);
         try
         {
             using var body = new ByteArrayContent(content);
             using var response = await http.PostAsync(address, body, cancellationToken);
             return response.StatusCode switch
             {
-                HttpStatusCode.OK => Read(await response.Content.ReadAsByteArrayAsync(cancellationToken), contentType),
+                HttpStatusCode.OK => read(await response.Content.ReadAsByteArrayAsync(cancellationToken)),
                 HttpStatusCode.UnprocessableEntity or HttpStatusCode.ServiceUnavailable =>
-                    throw RefusalOf(await response.Content.ReadAsStringAsync(cancellationToken)),
+                    throw refuse(await response.Content.ReadAsStringAsync(cancellationToken)),
                 _ => throw Unusable($"status {(int)response.StatusCode}"),
             };
         }
@@ -78,6 +104,24 @@ public sealed partial class ImageServiceClient(
         }
 
         return new PreparedImage(image.ToArray(), preview.ToArray());
+    }
+
+    private PicturePixels ReadPixels(byte[] answer)
+    {
+        if (answer.Length <= ImageProtocol.PrintHeadSize)
+        {
+            throw Unusable("too short");
+        }
+
+        var width = BinaryPrimitives.ReadInt32BigEndian(answer);
+        var height = BinaryPrimitives.ReadInt32BigEndian(answer.AsSpan(sizeof(int)));
+        if (width is <= 0 or > ImageProtocol.LongestPreviewSide || height is <= 0 or > ImageProtocol.LongestPreviewSide
+            || answer.Length != ImageProtocol.PrintHeadSize + (width * height * ImageProtocol.PixelSize))
+        {
+            throw Unusable("wrong pixels");
+        }
+
+        return new PicturePixels(width, height, answer.AsMemory(ImageProtocol.PrintHeadSize));
     }
 
     private RejectedException RefusalOf(string reason) => reason switch

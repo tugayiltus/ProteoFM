@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.Phones;
@@ -19,6 +20,7 @@ using ProteoFM.Modules.Reliability;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
+using ProteoFM.Modules.WorkOrders.Guests;
 
 namespace ProteoFM.Modules.Data;
 
@@ -54,6 +56,18 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<RequestDefinitionVersion> RequestDefinitionVersions => Set<RequestDefinitionVersion>();
 
     public DbSet<RequestAnswerSet> RequestAnswerSets => Set<RequestAnswerSet>();
+
+    public DbSet<RequestRouting> RequestRoutings => Set<RequestRouting>();
+
+    public DbSet<RequestRoutingRuleVersion> RequestRoutingRuleVersions => Set<RequestRoutingRuleVersion>();
+
+    public DbSet<RequestRoute> RequestRoutes => Set<RequestRoute>();
+
+    public DbSet<RequestApprovalStep> RequestApprovalSteps => Set<RequestApprovalStep>();
+
+    public DbSet<GuestLink> GuestLinks => Set<GuestLink>();
+
+    public DbSet<GuestRequest> GuestRequests => Set<GuestRequest>();
 
     public DbSet<WorkCalendar> WorkCalendars => Set<WorkCalendar>();
 
@@ -100,6 +114,20 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<MaintenanceMove> MaintenanceMoves => Set<MaintenanceMove>();
 
     public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
+
+    public DbSet<Inspection> Inspections => Set<Inspection>();
+
+    public DbSet<InspectionAnswer> InspectionAnswers => Set<InspectionAnswer>();
+
+    public DbSet<InspectionEvidence> InspectionEvidence => Set<InspectionEvidence>();
+
+    public DbSet<InspectionProgram> InspectionPrograms => Set<InspectionProgram>();
+
+    public DbSet<InspectionProgramCheckpoint> InspectionProgramCheckpoints => Set<InspectionProgramCheckpoint>();
+
+    public DbSet<InspectionRound> InspectionRounds => Set<InspectionRound>();
+
+    public DbSet<InspectionRoundCheckpoint> InspectionRoundCheckpoints => Set<InspectionRoundCheckpoint>();
 
     public DbSet<WorkOrderComment> Comments => Set<WorkOrderComment>();
 
@@ -258,6 +286,12 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<RequestDefinition>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestDefinitionVersion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestAnswerSet>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestRouting>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestRoutingRuleVersion>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestRoute>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<RequestApprovalStep>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<GuestLink>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<GuestRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Recurrence>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -273,6 +307,13 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<ProcedureFile>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PublishedProcedureFile>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TimeEntry>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Inspection>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionAnswer>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionEvidence>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionProgram>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionProgramCheckpoint>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionRound>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<InspectionRoundCheckpoint>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FailureMode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<Downtime>().HasQueryFilter(row => row.TenantId == TenantId);

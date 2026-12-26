@@ -93,6 +93,12 @@ public enum ProcedureFaultKind
 
     /// <summary>No allowed answer of the other field can fulfil the comparison.</summary>
     ConditionNeverHolds,
+
+    /// <summary>A mark for an answer stands at a field that takes no such answer.</summary>
+    MisplacedMark,
+
+    /// <summary>A weight lies outside 1 to <see cref="ProcedureLimits.LargestWeight"/>.</summary>
+    WrongWeight,
 }
 
 /// <param name="Kind">What is wrong.</param>
