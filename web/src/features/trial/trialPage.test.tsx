@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
 import { SITE, TREE } from '../../../test/locations';
@@ -17,14 +17,26 @@ const START = `POST ${ROOT}/trials`;
 const ADD = `POST ${ROOT}/samples`;
 const REMOVE = `DELETE ${ROOT}/samples`;
 const ENDED_TEXT = 'The trial is over. You can still read everything, but not change it.';
-const RUNS_TEXT = 'The free trial runs until the end of Jan 30, 2027.';
+const RUNS_TEXT = /^The free trial runs until Jan 30, 2027, 2:37.PM \(Europe\/Istanbul\)\.$/;
 const SECOND_SET = 'You can add a new set only when all of these samples are gone.';
+
+const KEPT_BLOCKS = 'Until they are gone, you cannot add a new set.';
+const NOT_RUNNING = 'Samples can be added only while the trial is running.';
+const MINUTE_MS = 60_000;
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const trial = (state: Handler | Reply, more: Record<string, Handler | Reply> = {}) =>
   new FakeApi({ 'GET /me': administrator(), [STATE]: state, ...more });
 
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name });
 const button = (name: string) => screen.findByRole('button', { name });
+const confirmRemoval = async (user: Awaited<ReturnType<typeof openApp>>['user']) => {
+  await user.click(await button('Remove samples'));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remove samples' }));
+};
 /** The notice above the pages is the only place with this link. A dialog hides it from a screen reader. */
 const notice = () => screen.queryByRole('link', { name: 'About the trial', hidden: true });
 
@@ -60,10 +72,25 @@ test('an administrator starts the trial once, and the page then names its last d
   await user.click(await button('Start the trial'));
   expect(await screen.findByText('Running')).toBeInTheDocument();
   expect(screen.getByText('Jan 30, 2027')).toBeInTheDocument();
-  expect(screen.getByText(/^Jan 31, 2027, 12:00.AM \(Europe\/Istanbul\)$/)).toBeInTheDocument();
+  expect(screen.getByText(/^Jan 30, 2027, 2:37.PM \(Europe\/Istanbul\)$/)).toBeInTheDocument();
+  expect(screen.getByText(RUNS_TEXT)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Start the trial' })).not.toBeInTheDocument();
   await waitFor(async () => expect(await heading('Free trial')).toHaveFocus());
   expect(server.sent(START)).toHaveLength(1);
+});
+
+test('a trial that ends at midnight has the day before as its last one, and the notice names the midnight', async () => {
+  await openApp('/trial', trial(forAdministrator({ ...RUNNING, endsAt: '2027-01-30T21:00:00Z' })));
+  expect(await screen.findByText('Jan 30, 2027')).toBeInTheDocument();
+  expect(await screen.findByText(/^The free trial runs until Jan 31, 2027, 12:00.AM \(Europe\/Istanbul\)\.$/)).toBeInTheDocument();
+});
+
+test.each([
+  [90, 'After the end the data is kept for 90 days. This app does not delete it by itself after that.'],
+  [null, 'The operator has set no limit for how long the data is kept after the end.'],
+])('before the start an administrator reads how long the data is kept: %s', async (keepDataDays, text) => {
+  await openApp('/trial', trial(forAdministrator(AVAILABLE, { canStart: true, keepDataDays })));
+  expect(await screen.findByText(text)).toBeInTheDocument();
 });
 
 test('a trial that does not start gives the reason and keeps the button', async () => {
@@ -71,7 +98,8 @@ test('a trial that does not start gives the reason and keeps the button', async 
   const { user } = await openApp('/trial', server);
   await user.click(await button('Start the trial'));
   await expectAlert('This server offers no trial.');
-  expect(await button('Start the trial')).toBeEnabled();
+  // Astryx locks a button only with this attribute.
+  expect(await button('Start the trial')).not.toHaveAttribute('aria-disabled', 'true');
 });
 
 test('somebody else sees the state and what the end means, and can change nothing', async () => {
@@ -126,6 +154,7 @@ test('samples are added, and the page says how many there are', async () => {
     },
   });
   const { user } = await openApp('/trial', server);
+  expect(await screen.findByText(/You can remove them again, also after the trial\. A sample that something of your own refers to stays\.$/)).toBeInTheDocument();
   await user.click(await button('Add samples'));
   expect(await screen.findByText('There are 12 sample records.')).toBeInTheDocument();
   expect(screen.getByText('The samples are added.')).toBeInTheDocument();
@@ -147,6 +176,7 @@ test('the removal asks first, and names the samples whose recorded time goes wit
   const question = await screen.findByRole('alertdialog');
   expect(question).toHaveTextContent('Remove 12 sample records? Your own records stay as they are.');
   expect(question).toHaveTextContent('Time that was recorded on samples is deleted too. It affects 2 samples.');
+  expect(question).toHaveTextContent('Everything that was changed or entered on a sample that is removed is deleted with it.');
   expect(server.sent(REMOVE)).toEqual([]);
   await user.click(within(question).getByRole('button', { name: 'Remove samples' }));
   expect(await screen.findByText('12 sample records are removed.')).toBeInTheDocument();
@@ -176,13 +206,103 @@ test('the page says which samples stayed and why, and that they block a second s
   await user.click(await button('Remove samples'));
   await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remove samples' }));
   expect(await screen.findByRole('heading', { name: '2 samples have stayed' })).toBeInTheDocument();
-  expect(screen.getByText(/^Something else refers to them.* you cannot add a new set\.$/)).toBeInTheDocument();
+  expect(screen.getByText(/^Something else refers to them/)).toBeInTheDocument();
+  expect(screen.getByText(KEPT_BLOCKS)).toBeInTheDocument();
   const list = within(screen.getByRole('list', { name: 'Samples that have stayed' }));
   expect(list.getByRole('link', { name: /Sample site/ })).toHaveAttribute('href', `/locations/${SITE.id}`);
   expect(list.getByRole('link', { name: /Sample pump/ })).toHaveAttribute('href', `/assets/${kept[1]?.id}`);
   expect(await screen.findByText('There are 2 sample records.')).toBeInTheDocument();
   expect(screen.getByText(SECOND_SET)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Add samples' })).not.toBeInTheDocument();
+});
+
+test('after the end a sample that stayed does not speak of a new set', async () => {
+  const server = trial(forAdministrator(ENDED_OPEN, { samples: SAMPLES }), {
+    [REMOVE]: { removed: 0, kept: [{ kind: 'Facility', id: SITE.id, name: 'Sample site' }] },
+  });
+  const { user } = await openApp('/trial', server);
+  await confirmRemoval(user);
+  expect(await screen.findByRole('heading', { name: '1 sample has stayed' })).toBeInTheDocument();
+  expect(screen.getByText('This time no sample record is removed.')).toBeInTheDocument();
+  expect(screen.queryByText(KEPT_BLOCKS)).not.toBeInTheDocument();
+  expect(screen.queryByText(SECOND_SET)).not.toBeInTheDocument();
+});
+
+test('with trials turned off the page stays after everything is removed, and shows the result', async () => {
+  let isRemoved = false;
+  const server = trial(() => forAdministrator(NOT_OFFERED, { samples: isRemoved ? null : SAMPLES }), {
+    [REMOVE]: () => {
+      isRemoved = true;
+      return { removed: 12, kept: [] };
+    },
+  });
+  const { user } = await openApp('/trial', server);
+  await confirmRemoval(user);
+  expect(await screen.findByText('12 sample records are removed.')).toBeInTheDocument();
+  expect(await heading('Samples')).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Remove samples' })).not.toBeInTheDocument());
+  expect(screen.queryByText('Page not found')).not.toBeInTheDocument();
+  // There is no trial here, so nothing may point to one.
+  expect(screen.queryByText(NOT_RUNNING)).not.toBeInTheDocument();
+});
+
+test('the question tells what is there when it opens and not what was there when the page did', async () => {
+  let withRecordedTime = 0;
+  const server = trial(() => forAdministrator(RUNNING, { samples: { ...SAMPLES, withRecordedTime } }));
+  const { user } = await openApp('/trial', server);
+  await button('Remove samples');
+  withRecordedTime = 3;
+  await user.click(await button('Remove samples'));
+  expect(await screen.findByRole('alertdialog')).toHaveTextContent('It affects 3 samples.');
+});
+
+test('the question does not open when the state cannot be read again', async () => {
+  let isLost = false;
+  const server = trial(() => (isLost ? problem(403, 'auth.forbidden') : forAdministrator(RUNNING, { samples: SAMPLES })));
+  const { user } = await openApp('/trial', server);
+  await button('Remove samples');
+  isLost = true;
+  await user.click(await button('Remove samples'));
+  await expectAlert('You are not allowed to do this.');
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(server.sent(REMOVE)).toEqual([]);
+});
+
+test('a removal whose answer got lost is named also when no sample is left, and a second try says so', async () => {
+  let isRemoved = false;
+  const server = trial(() => forAdministrator(RUNNING, isRemoved ? { canAddSamples: true } : { samples: SAMPLES }), {
+    [REMOVE]: () => {
+      if (isRemoved) {
+        return { removed: 0, kept: [] };
+      }
+
+      isRemoved = true;
+      return problem(503, 'server.unavailable');
+    },
+  });
+  const { user } = await openApp('/trial', server);
+  await confirmRemoval(user);
+  await user.click(await button('Try again'));
+  expect(await screen.findByText('There is no further sample.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  expect(server.sent(REMOVE)).toHaveLength(2);
+});
+
+test('a page that stays open notices within a minute that the trial has ended, and then asks no more', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  let state = RUNNING;
+  const server = new FakeApi({
+    'GET /me': account(), [STATE]: () => state,
+    'GET /profile': { displayName: 'Ada Yılmaz', email: 'ada@north.test', locale: null, timeZone: null, version: 1 },
+  });
+  await openApp('/profile', server);
+  expect(await screen.findByText(RUNS_TEXT)).toBeInTheDocument();
+  state = READ_ONLY;
+  await vi.advanceTimersByTimeAsync(MINUTE_MS);
+  expect(await screen.findByText(ENDED_TEXT)).toBeInTheDocument();
+  const asked = server.asked(STATE).length;
+  await vi.advanceTimersByTimeAsync(2 * MINUTE_MS);
+  expect(server.asked(STATE)).toHaveLength(asked);
 });
 
 test('while the trial runs a quiet notice stands above every page and leads to the trial', async () => {

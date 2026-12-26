@@ -37,7 +37,7 @@ for (const { name, ...size } of SCREENS) {
     await check(page);
 
     await page.getByRole('button', { name: 'Start the trial' }).press('Enter');
-    await expect(page.getByText('The free trial runs until the end of Jan 30, 2027.')).toBeVisible();
+    await expect(page.getByText(/^The free trial runs until Jan 30, 2027, 2:37.PM \(Europe\/Istanbul\)\.$/)).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await check(page);
 

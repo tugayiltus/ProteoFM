@@ -23,26 +23,29 @@ const stateOf = ({ state, canWrite }: Entitlement) =>
 export default function TrialPage() {
   const { t } = useTranslation();
   const orgId = useSignedIn().organization.id;
-  const { data, error } = useEntitlement(orgId);
+  const { data, error, refetch } = useEntitlement(orgId);
+  const changes = useTrialChanges(orgId);
   if (!data) {
     return error
       ? <Page title={t('trial.title')}><ProblemBanner error={error} /></Page>
       : <Spinner label={t('common.loading')} />;
   }
 
-  // Samples can still be there after the operator has turned trials off. Then their removal is all that is left.
-  const samples = data.administration?.samples;
-  if (!isTrialOffered(data) && !samples) {
+  // Samples can still be there after the operator has turned trials off. Then their removal is all that is left,
+  // and its result has to stay on the page when no sample does.
+  const hasRemoval = data.administration && (data.administration.samples || !changes.remove.isIdle);
+  if (!isTrialOffered(data) && !hasRemoval) {
     return <NotFoundPage />;
   }
 
-  return <OfferedTrial entitlement={data} orgId={orgId} />;
+  return <OfferedTrial entitlement={data} changes={changes} onRead={() => refetch({ throwOnError: true })} />;
 }
 
-function OfferedTrial({ entitlement, orgId }: { entitlement: Entitlement; orgId: string }) {
+interface OfferedProps { entitlement: Entitlement; changes: ReturnType<typeof useTrialChanges>; onRead: () => Promise<unknown> }
+
+function OfferedTrial({ entitlement, changes, onRead }: OfferedProps) {
   const { t } = useTranslation();
   const { administration, state } = entitlement;
-  const changes = useTrialChanges(orgId);
   const { start, add, remove } = changes;
   useFocusAfter(start.isPending || add.isPending || remove.isPending);
   return (
@@ -59,7 +62,7 @@ function OfferedTrial({ entitlement, orgId }: { entitlement: Entitlement; orgId:
           {state !== 'Continued' && <End entitlement={entitlement} />}
         </>
       )}
-      {administration && <Samples administration={administration} state={state} changes={changes} />}
+      {administration && <Samples administration={administration} state={state} changes={changes} onRead={onRead} />}
     </Page>
   );
 }
@@ -67,7 +70,7 @@ function OfferedTrial({ entitlement, orgId }: { entitlement: Entitlement; orgId:
 function Period({ entitlement }: { entitlement: Entitlement }) {
   const { t } = useTranslation();
   const { timeZone } = useSignedIn().organization;
-  const { date, lastDay, moment } = useTrialDates(timeZone);
+  const { date, lastDay, exact } = useTrialDates(timeZone);
   const { startedAt, endsAt, state, administration } = entitlement;
   return (
     <>
@@ -77,7 +80,7 @@ function Period({ entitlement }: { entitlement: Entitlement }) {
         {endsAt && state !== 'Continued' && (
           <>
             <MetadataListItem label={t('trial.lastDay')}>{lastDay(endsAt)}</MetadataListItem>
-            <MetadataListItem label={t('trial.endsAt')}>{t('trial.timeIn', { time: moment(endsAt), zone: timeZone })}</MetadataListItem>
+            <MetadataListItem label={t('trial.endsAt')}>{exact(endsAt)}</MetadataListItem>
           </>
         )}
       </MetadataList>
@@ -98,6 +101,11 @@ function End({ entitlement }: { entitlement: Entitlement }) {
     <SettingsGroup title={t('trial.end')}>
       <Text>{t('trial.nothingDeleted')}</Text>
       {state !== 'Ended' && <Text>{t('trial.operatorDecides')}</Text>}
+      {state === 'Available' && administration && (
+        <Text>
+          {administration.keepDataDays === null ? t('trial.keepNoLimit') : t('trial.keepDays', { count: administration.keepDataDays })}
+        </Text>
+      )}
       {!canWrite && <Text>{t('trial.stillPossible')}</Text>}
       {dataKeptUntil && <Text>{t('trial.keptUntil', { date: lastDay(dataKeptUntil) })}</Text>}
       {administration?.contactUrl && <HStack><Button label={t('trial.contact')} href={administration.contactUrl} /></HStack>}

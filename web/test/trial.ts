@@ -11,14 +11,14 @@ export const NOT_OFFERED: Entitlement = {
 
 /** What the server gives to an administrator of the whole organization. */
 export const ADMINISTRATION: TrialAdministration = {
-  canStart: false, trialDays: 30, contactUrl: null, canAddSamples: false, samples: null,
+  canStart: false, trialDays: 30, keepDataDays: 90, contactUrl: null, canAddSamples: false, samples: null,
 };
 
 export const AVAILABLE: Entitlement = { ...NOT_OFFERED, state: 'Available' };
 
-// It ends at midnight in Istanbul, so January 30 is the last day there. In UTC the end is still on January 30.
+// It starts and ends at 14:37 in Istanbul, because a trial ends to the minute and not with a day.
 export const RUNNING: Entitlement = {
-  ...NOT_OFFERED, state: 'Running', startedAt: '2026-12-31T21:00:00Z', endsAt: '2027-01-30T21:00:00Z',
+  ...NOT_OFFERED, state: 'Running', startedAt: '2026-12-31T11:37:00Z', endsAt: '2027-01-30T11:37:00Z',
 };
 export const ENDED_OPEN: Entitlement = { ...RUNNING, state: 'Ended' };
 export const READ_ONLY: Entitlement = { ...ENDED_OPEN, canWrite: false };

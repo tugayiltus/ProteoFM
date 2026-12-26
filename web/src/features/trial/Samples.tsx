@@ -14,7 +14,13 @@ import { useTrialDates } from '../../shell/useTrialDates';
 import type { SampleItem, SampleRemoval, SampleSummary, useTrialChanges } from './trialChanges';
 
 type Changes = ReturnType<typeof useTrialChanges>;
-interface Props { administration: NonNullable<Entitlement['administration']>; state: Entitlement['state']; changes: Changes }
+interface Props {
+  administration: NonNullable<Entitlement['administration']>;
+  state: Entitlement['state'];
+  changes: Changes;
+  /** Reads the state again, so that the question before the removal tells what is there now. */
+  onRead: () => Promise<unknown>;
+}
 
 /** Where a sample that stayed can be opened. A category has no page of its own. */
 const PAGES: Record<SampleItem['kind'], (id: string) => string> = {
@@ -26,16 +32,25 @@ const PAGES: Record<SampleItem['kind'], (id: string) => string> = {
 };
 
 /** The samples of the organization, for the people who may add and remove them. */
-export function Samples({ administration: { samples, canAddSamples }, state, changes: { add, remove } }: Props) {
+export function Samples({ administration: { samples, canAddSamples }, state, changes: { add, remove }, onRead }: Props) {
   const { t } = useTranslation();
+  const isRunning = state === 'Running';
   return (
     <SettingsGroup title={t('trial.samples')} help={t('trial.samplesHelp')}>
       {add.isSuccess && samples && <Done text={t('trial.added')} />}
-      {remove.data && <Removal removal={remove.data} />}
+      {remove.data && <Removal removal={remove.data} isBlocking={isRunning} />}
+      {/* While samples are left, their own button shows the reason. */}
+      {remove.error && !samples && (
+        <>
+          <ProblemBanner error={remove.error} />
+          <HStack><Button label={t('common.retry')} onClick={() => remove.mutate()} /></HStack>
+        </>
+      )}
       {samples && (
         <Present
           samples={samples}
-          isBlocking={state === 'Running'}
+          isBlocking={isRunning}
+          onRead={onRead}
           onRemove={() => {
             add.reset();
             return remove.mutateAsync();
@@ -43,7 +58,7 @@ export function Samples({ administration: { samples, canAddSamples }, state, cha
         />
       )}
       <ProblemBanner error={add.error} />
-      {!samples && !canAddSamples && <Text>{t('problem.trial_not_running')}</Text>}
+      {!samples && !canAddSamples && state !== 'NotOffered' && <Text>{t('problem.trial_not_running')}</Text>}
       {canAddSamples && (
         <>
           <Text>{t('trial.addHelp')}</Text>
@@ -63,12 +78,15 @@ export function Samples({ administration: { samples, canAddSamples }, state, cha
   );
 }
 
-function Present({ samples, isBlocking, onRemove }: { samples: SampleSummary; isBlocking: boolean; onRemove: () => Promise<unknown> }) {
+interface PresentProps { samples: SampleSummary; isBlocking: boolean; onRead: () => Promise<unknown>; onRemove: () => Promise<unknown> }
+
+function Present({ samples, isBlocking, onRead, onRemove }: PresentProps) {
   const { t } = useTranslation();
   const { date } = useTrialDates(useSignedIn().organization.timeZone);
   const { records, withRecordedTime, createdAt, facilityId } = samples;
   const question = [
     t('trial.removeQuestion', { count: records }),
+    t('trial.changesGoToo'),
     t('trial.timeGoesToo'),
     withRecordedTime > 0 ? t('trial.withTime', { count: withRecordedTime }) : t('trial.withoutTime'),
   ].join(' ');
@@ -80,20 +98,22 @@ function Present({ samples, isBlocking, onRemove }: { samples: SampleSummary; is
         {isBlocking && <Text color="secondary">{t('trial.blocks')}</Text>}
       </VStack>
       {facilityId && <HStack><Button label={t('trial.openSite')} href={`/locations/${facilityId}`} /></HStack>}
-      <ConfirmButton label={t('trial.remove')} question={question} onConfirm={onRemove} />
+      <ConfirmButton label={t('trial.remove')} question={question} beforeOpen={onRead} onConfirm={onRemove} />
     </>
   );
 }
 
-function Removal({ removal: { removed, kept } }: { removal: SampleRemoval }) {
+function Removal({ removal: { removed, kept }, isBlocking }: { removal: SampleRemoval; isBlocking: boolean }) {
   const { t } = useTranslation();
+  const nothing = t(kept.length > 0 ? 'trial.nothingRemoved' : 'trial.noneLeft');
   return (
     <>
-      <Done text={removed > 0 ? t('trial.removed', { count: removed }) : t('trial.nothingRemoved')} />
+      <Done text={removed > 0 ? t('trial.removed', { count: removed }) : nothing} />
       {kept.length > 0 && (
         <VStack gap={2}>
           <Heading level={4} accessibilityLevel={3}>{t('trial.kept', { count: kept.length })}</Heading>
           <Text>{t('trial.keptHelp')}</Text>
+          {isBlocking && <Text>{t('trial.keptBlocks')}</Text>}
           <List aria-label={t('trial.keptList')} hasDividers>
             {kept.map(({ kind, id, name }) => (
               <ListItem key={id} label={name} description={t(`trial.kind.${kind}`)} href={PAGES[kind](id)} />
