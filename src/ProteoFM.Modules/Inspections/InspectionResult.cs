@@ -74,5 +74,5 @@ public sealed record InspectionResult(
     internal static decimal? MeanOf(IReadOnlyCollection<decimal> scores) =>
         scores.Count == 0 ? null : Round(scores.Average());
 
-    private static decimal Round(decimal value) => decimal.Round(value, Digits, MidpointRounding.AwayFromZero);
+    internal static decimal Round(decimal value) => decimal.Round(value, Digits, MidpointRounding.AwayFromZero);
 }

@@ -18,15 +18,16 @@ repeat, a time window, and it is active or not. It can name a team of the facili
 checkpoint names a location or an asset, a procedure with a published version, the technician who is responsible, and a hint.
 A round is what a program produces for one period. It copies the team, the checkpoints and the newest version of each
 procedure at the moment it is made, so a later change of the program does not change it. Samples of a trial cannot be part of
-a program (ADR-0039). Whoever has `ManageWorkOrders` in the facility keeps its programs. There is no new permission.
+a program (ADR-0039). Whoever has `ManageWorkOrders` in the facility keeps its programs. A technician who is responsible
+for one of the checkpoints can read it. There is no new permission.
 
 **Dates.** The periods come from `MaintenanceSchedule`, and `RepeatTerms` checks them for maintenance plans and programs. There
-is no second calculation. The window is at most as long as the shortest distance between two periods, so that two periods never
-wait at the same time. A new, changed or reactivated program passes over all earlier periods. A period that was already due when
+is no second calculation. The window is at most as long as the shortest distance between two periods, so that two periods do not
+wait at the same time, apart from the hour of the change to summer time. A new, changed or reactivated program passes over all earlier periods. A period that was already due when
 the program changed is made first, with what the program said until then.
 
-**Making rounds.** `next_at` tells the worker when to look, as with maintenance plans. It holds the program, makes one round for each period since the
-last one, and moves `last_on`. A unique index on the program and the period keeps a period from being made twice. After a standstill
+**Making rounds.** `next_at` tells the worker when to look, as with maintenance plans. It holds the program, makes one round for
+each period since the last one, and moves `last_on`. A unique index on the program and the period keeps a period from being made twice. After a standstill
 every period gets its round, but only one whose window is still open can be done. The others are missed from the start, so
 nobody finds a pile of old rounds to do. A program whose facility is out of use becomes inactive.
 
@@ -53,7 +54,8 @@ zone of the facility, for at most 53 weeks. The database counts. The application
 that the change to summer time has one rule. `ViewReports` decides which facilities count. A round and its checkpoints
 belong to the week in which the round began to be due. Other inspections belong to the week of their due time, or of their creation
 when they have none. A checkpoint that is not applicable was not planned. One that was left out, and every one of a missed
-round, was missed. Late means finished after the time, or begun and still open after it. Cancelled inspections and samples do
+round, was missed. Late means finished after the time, or still open
+after it and not missed. Cancelled inspections and samples do
 not count.
 
 **Routes.** `/inspection-programs` (list, create, read, change), `POST /inspection-programs/{id}/rounds`, `/inspection-rounds`

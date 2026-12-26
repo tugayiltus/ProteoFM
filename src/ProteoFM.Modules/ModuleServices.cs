@@ -229,6 +229,7 @@ public static class ModuleServices
             .AddScoped<DashboardService>()
             .AddScoped<ActivityService>()
             .AddScoped<WorkOrderReportService>()
+            .AddScoped<InspectionHistoryService>()
             .AddScoped<ReportExportService>()
             .AddScoped<WorkTimer>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())

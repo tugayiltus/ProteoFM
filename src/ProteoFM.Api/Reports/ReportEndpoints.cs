@@ -18,6 +18,7 @@ internal static class ReportEndpoints
         organization.MapGet("/reports/work-orders", ReadReportAsync).WithName("GetWorkOrderReport");
         organization.MapGet("/reports/work-orders/export", ExportAsync).WithName("ExportWorkOrderReport")
             .Produces<Stream>(StatusCodes.Status200OK, ReportExportService.CsvType, ReportExportService.XlsxType);
+        organization.MapGet("/reports/inspections/weekly", ReadInspectionHistoryAsync).WithName("GetInspectionHistory");
     }
 
     private static async Task<Ok<WorkOrderSummary>> ReadSummaryAsync(
@@ -69,6 +70,20 @@ internal static class ReportEndpoints
         http.Response.Headers.CacheControl = "private, no-store";
         http.Response.Headers.XContentTypeOptions = "nosniff";
         return TypedResults.File(file.Content, file.ContentType, file.Name);
+    }
+
+    /// <summary>Whole weeks, from the one with the first day to the one with the last day.</summary>
+    private static async Task<Ok<InspectionHistory>> ReadInspectionHistoryAsync(
+        HttpContext http, InspectionHistoryService service, CancellationToken cancellationToken, DateOnly? from = null,
+        DateOnly? to = null, InspectionHistoryGrouping by = InspectionHistoryGrouping.Facility, Guid? facilityId = null,
+        Guid? teamId = null, Guid? programId = null)
+    {
+        QueryValues.Check(("by", by));
+        return TypedResults.Ok(await service.ReadAsync(
+            http.GetSession(),
+            new InspectionHistoryFilter(
+                WorkPeriod.Read(false, from, to) ?? new WorkPeriod(null, null), by, facilityId, teamId, programId),
+            cancellationToken));
     }
 
     private static WorkOrderFilter FilterOf(
