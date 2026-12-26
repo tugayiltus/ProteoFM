@@ -123,3 +123,29 @@ test('the answers of the form stand beside the decision', async () => {
   expect(await dialog.findByText('POS-17')).toBeInTheDocument();
   expect(dialog.getByText('Fault type')).toBeInTheDocument();
 });
+
+test('who does not handle a confidential category sees no answer, and not how many there are', async () => {
+  // The list is from before the category became confidential. For this person the request does not exist any more.
+  const app = await openApp('/operations/approvals', queue({
+    [LIST]: () => ({ items: [{ ...WAITING, hasForm: true }], total: 1 }),
+    [`GET ${ORG}/work-orders/${WAITING.id}`]: () => problem(404, 'not_found'),
+  }));
+  const dialog = await decide(app);
+  expect(await dialog.findByText('This item does not exist any more.')).toBeInTheDocument();
+  for (const { section, label } of SENT_FORM.fields) {
+    expect(dialog.queryByText(section)).toBeNull();
+    expect(dialog.queryByText(label)).toBeNull();
+  }
+
+  expect(dialog.queryByText(SENT_FORM.title)).toBeNull();
+  expect(dialog.queryByText(/answer/i)).toBeNull();
+});
+
+test('a refused choice gets the focus at its first option', async () => {
+  const app = await openApp('/operations/approvals', queue({
+    [APPROVE]: () => problem(400, 'validation.failed', { errors: { decision: ['invalid'] } }),
+  }));
+  const dialog = await decide(app);
+  await app.user.click(dialog.getByRole('button', { name: 'Approve' }));
+  await waitFor(() => expect(dialog.getByRole('radio', { name: 'Approve' })).toHaveFocus());
+});

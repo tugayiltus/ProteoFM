@@ -68,7 +68,12 @@ export function AnswerInput({ field, state, answer = NO_ANSWER, isChecked, refus
 
   if (isOfType(field, 'multipleChoice')) {
     return (
-      <CheckboxList {...common} value={answer.optionIds ?? []} onChange={(optionIds) => onAnswer(optionIds.length > 0 ? { optionIds } : null)}>
+      <CheckboxList
+        {...common}
+        {...(status && { 'data-invalid': true })}
+        value={answer.optionIds ?? []}
+        onChange={(optionIds) => onAnswer(optionIds.length > 0 ? { optionIds } : null)}
+      >
         {field.options.map((option) => <CheckboxListItem key={option.id} label={option.label} value={option.id} />)}
       </CheckboxList>
     );

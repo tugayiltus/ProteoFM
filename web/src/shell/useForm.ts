@@ -20,6 +20,38 @@ export const isFieldError = (code: string | undefined): code is FieldError => co
 
 const textOf = <K extends string>(source: Partial<Record<K, string>>, name: K): string => source[name] ?? '';
 
+/** A list of checkboxes has no state for a wrong answer, so its group carries `data-invalid`. */
+const WRONG = '[aria-invalid="true"], [data-invalid]';
+const CONTROL = 'input, select, textarea, button, [tabindex]';
+
+/**
+ * A picker with a chosen entry hides its input behind the button of the entry. In that input the first key could choose another entry
+ * unseen, so the button stands for it. The button is the first one around the input.
+ */
+function visibleOf(control: HTMLElement): HTMLElement {
+  if (control.tabIndex >= 0) {
+    return control;
+  }
+
+  for (let around = control.parentElement; around && !around.matches('form'); around = around.parentElement) {
+    const button = around.querySelector('button');
+    if (button) {
+      return button;
+    }
+  }
+
+  return control;
+}
+
+/** Moves the focus to the first wrong field. A group of controls cannot take it, so its first control does. */
+export function focusFirstWrong(root: HTMLElement | null) {
+  const field = root?.querySelector<HTMLElement>(WRONG);
+  const control = field?.matches(CONTROL) ? field : field?.querySelector<HTMLElement>(CONTROL);
+  if (control) {
+    visibleOf(control).focus();
+  }
+}
+
 /** The values of a form with the errors of the browser and of the server beside the fields. */
 export function useForm<K extends string>({ initial, required = [], serverNames = {}, submit }: Options<K>) {
   const { t } = useTranslation();
@@ -34,7 +66,7 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
 
   // Only a refused form moves the focus. A person who corrects one field must not be taken to the next one.
   useEffect(() => {
-    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    focusFirstWrong(form.current);
   }, [refusals]);
 
   const refuse = (found: Errors<K>) => {

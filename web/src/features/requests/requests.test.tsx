@@ -69,6 +69,23 @@ test('the address of a scanned asset fills the form, and the server keeps its pl
   }]);
 });
 
+test('a refused entry of a picker gets the focus at its button, and Enter does not replace it', async () => {
+  const first = { ...WATER, id: 'another-category', name: 'Another category' };
+  const server = portal({
+    [`GET ${ORG}/request-categories`]: () => ({ items: [first, WATER], total: 2 }),
+    [`POST ${ORG}/requests`]: () => problem(422, 'work_order.wrong_target', { errors: { categoryId: ['not_supported'] } }),
+  });
+  const app = await openApp(`${NEW}?asset=${BOOSTER.id}`, server);
+  await choose(app, /^Category/, WATER.name);
+  await describe(app);
+  await send(app);
+  await waitFor(() => expect(screen.getByRole('button', { name: new RegExp(WATER.name) })).toHaveFocus());
+  await app.user.keyboard('{Enter}');
+  await send(app);
+  await waitFor(() => expect(server.sent(`POST ${ORG}/requests`)).toHaveLength(2));
+  expect(server.sent(`POST ${ORG}/requests`)[1]).toMatchObject({ categoryId: WATER.id });
+});
+
 test('a request without an asset names a place, and missing answers are told', async () => {
   const server = portal({ [`POST ${ORG}/requests`]: () => Response.json(LEAK, { status: 201 }) });
   const app = await openApp(NEW, server);
