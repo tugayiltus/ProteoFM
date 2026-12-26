@@ -60,6 +60,12 @@ public sealed class MaintenanceCalendar(
         access.ExecuteAsync(active, Permission.ManageWorkOrders, async (scope, token) =>
         {
             var plan = await plans.FindAsync(scope, planId, token);
+            if (periodOn.Year < EarliestYear)
+            {
+                // No plan starts so early, and there is no day before the first one of the calendar.
+                throw new RejectedException(RejectionKind.NotFound, "not_found");
+            }
+
             var stored = await Recorded([planId]).Where(row => row.Occurrence.PeriodOn == periodOn).ToListAsync(token);
             var last = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddYears(YearsAhead);
             var found = (await JoinAsync([plan], stored, periodOn, periodOn < last ? periodOn : last, token))

@@ -268,6 +268,17 @@ public sealed class MaintenancePlanTests(DatabaseFixture database) : Maintenance
         Assert.False(details.GetProperty("occurrence").GetProperty("isFirstDueBroken").GetBoolean());
     }
 
+    [Theory]
+    [InlineData("0001-01-01")]
+    [InlineData("1899-12-31")]
+    [InlineData("9999-12-31")]
+    public async Task ADayThatIsNoPeriodIsNotFound(string day)
+    {
+        var id = await PlanAsync(Daily());
+
+        Assert.Equal(NotFound, (await Planner.GetAsync($"maintenance-plans/{id}/occurrences/{day}")).Refusal);
+    }
+
     /// <summary>The week, the month, the list, the numbers and the asset read the same periods.</summary>
     [Fact]
     public async Task EveryViewShowsTheSamePeriods()
