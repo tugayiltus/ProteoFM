@@ -54,6 +54,13 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.
         "org.import_rows.created_id", // The new record, of one of three kinds. It is only shown.
+        "org.inspection_answers.answered_by", // History.
+        "org.inspection_answers.field_id", // Stands inside the version that the inspection asks.
+        "org.inspection_evidence.created_by", // History.
+        "org.inspection_evidence.field_id", // Stands inside the version that the inspection asks.
+        "org.inspection_evidence.removed_by", // History.
+        "org.inspections.created_by", // History.
+        "org.inspections.handed_in_by", // History.
         "org.maintenance_moves.moved_by", // History.
         "org.maintenance_plan_revisions.created_by", // History.
         "org.maintenance_plan_revisions.published_by", // History.
@@ -169,6 +176,20 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             (platform.current_tenant_id() IS NULL AND action_due_at IS NOT NULL);
         CREATE POLICY worker_open_imports ON org.import_batches FOR SELECT TO proteofm_worker USING
             (platform.current_tenant_id() IS NULL AND status IN ('Ready', 'Blocked'));
+        CREATE POLICY only_while_open ON org.inspection_answers AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
+            inspection_answers.tenant_id AND i.id = inspection_answers.inspection_id AND i.status =
+            'Open'));
+        CREATE POLICY only_while_open ON org.inspection_evidence AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
+            inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status =
+            'Open'));
+        CREATE POLICY only_open_ones_change ON org.inspection_evidence AS RESTRICTIVE FOR UPDATE TO
+            proteofm_api USING (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
+            inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status =
+            'Open')) WITH CHECK (true);
+        CREATE POLICY only_open_ones_change ON org.inspections AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (status = 'Open') WITH CHECK (true);
         CREATE POLICY only_drafts_change ON org.maintenance_plan_revisions AS RESTRICTIVE FOR UPDATE USING
             (published_at IS NULL) WITH CHECK (true);
         CREATE POLICY worker_due ON org.maintenance_plans FOR SELECT TO proteofm_worker USING

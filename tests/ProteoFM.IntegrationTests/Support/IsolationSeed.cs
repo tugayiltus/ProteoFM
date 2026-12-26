@@ -262,5 +262,25 @@ internal static class IsolationSeed
         INSERT INTO org.import_rows (tenant_id, batch_id, position, status, data, issues)
         SELECT $1, id, 1, 'New', '[]', '[]' FROM batch
         """,
+        $$"""
+        WITH inspection AS (
+            INSERT INTO org.inspections (tenant_id, id, facility_id, procedure_version_id, assignee_id, status, started_at,
+                created_by, created_at, answers_version, version)
+            SELECT $1, gen_random_uuid(), {{Site}}, id, {{Member}}, 'Open', now(), {{Person}}, now(), 1, 1
+            FROM org.procedure_versions WHERE tenant_id = $1 RETURNING id),
+        answer AS (
+            INSERT INTO org.inspection_answers (tenant_id, inspection_id, field_id, version, content, answered_by,
+                answered_at)
+            SELECT $1, id, gen_random_uuid(), 1, '{}', {{Person}}, now() FROM inspection),
+        photo AS (
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at,
+                action_due_at)
+            VALUES ($1, gen_random_uuid(), 'Inspection', 'F', 'application/pdf', 1, gen_random_uuid(), now(),
+                '2099-01-01Z') RETURNING id)
+        INSERT INTO org.inspection_evidence (tenant_id, id, inspection_id, field_id, file_id, created_by, created_at,
+            version)
+        SELECT $1, gen_random_uuid(), inspection.id, gen_random_uuid(), photo.id, {{Person}}, now(), 1
+        FROM inspection, photo
+        """,
     ];
 }

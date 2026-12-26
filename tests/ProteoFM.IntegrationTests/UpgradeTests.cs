@@ -194,6 +194,39 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Equal(after, await DescribeAsync(connection));
     }
 
+    [Fact]
+    public async Task PresentFilesStayWhenInspectionsComeAndGo()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("MaintenanceProcedures", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        // Only the files matter here, so the organization that they belong to is left out.
+        const string AddFile =
+            """
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at, action_due_at)
+            VALUES (gen_random_uuid(), gen_random_uuid(), '{0}', 'F', 'application/pdf', 1, gen_random_uuid(), now(), now())
+            """;
+        const string Files = "SELECT string_agg(purpose, ', ' ORDER BY purpose) FROM org.files";
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        await ExecuteAsync(connection, AddFile.Replace("{0}", "Procedure", StringComparison.Ordinal));
+        var before = await DescribeAsync(connection);
+
+        await context.Database.MigrateAsync("Inspections", Token);
+        var after = await DescribeAsync(connection);
+        Assert.Contains("proteofm_worker UPDATE org inspection_evidence file_id", after);
+        Assert.DoesNotContain("proteofm_worker UPDATE org inspection_evidence note", after);
+        await ExecuteAsync(connection, AddFile.Replace("{0}", "Inspection", StringComparison.Ordinal));
+        Assert.Equal("Inspection, Procedure", await ReadAsync(connection, Files));
+
+        await context.Database.MigrateAsync("MaintenanceProcedures", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal("Procedure", await ReadAsync(connection, Files));
+
+        await context.Database.MigrateAsync("Inspections", Token);
+        Assert.Equal(after, await DescribeAsync(connection));
+    }
+
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {

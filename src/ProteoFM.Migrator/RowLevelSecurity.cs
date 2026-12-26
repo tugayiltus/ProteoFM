@@ -1068,4 +1068,53 @@ internal static class RowLevelSecurity
 
         GRANT SELECT (facility_id) ON org.teams TO proteofm_worker;
         """;
+
+    /// <summary>
+    /// An inspection changes only while it is open, and so do its answers and its evidence. An answer is only added. The worker
+    /// takes the name of a refused file out of the evidence.
+    /// </summary>
+    public const string Inspections =
+        """
+        ALTER TABLE org.inspections ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspections FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspections USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_open_ones_change ON org.inspections AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (status = 'Open') WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (status, started_at, handed_in_at, handed_in_by, score, is_nonconforming,
+            cancelled_at, cancel_reason, answers_version, version) ON org.inspections TO proteofm_api;
+
+        ALTER TABLE org.inspection_answers ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_answers FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_answers USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_while_open ON org.inspection_answers AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i
+                WHERE i.tenant_id = inspection_answers.tenant_id AND i.id = inspection_answers.inspection_id AND i.status = 'Open'));
+        GRANT SELECT, INSERT ON org.inspection_answers TO proteofm_api;
+
+        ALTER TABLE org.inspection_evidence ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.inspection_evidence FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.inspection_evidence USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_while_open ON org.inspection_evidence AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (EXISTS (SELECT 1 FROM org.inspections i
+                WHERE i.tenant_id = inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status = 'Open'));
+        CREATE POLICY only_open_ones_change ON org.inspection_evidence AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM org.inspections i
+                WHERE i.tenant_id = inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status = 'Open'))
+            WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (note, signer_role, declaration, signed_answers_version, signed_at, removed_at,
+            removed_by, version) ON org.inspection_evidence TO proteofm_api;
+        GRANT SELECT (tenant_id, id, file_id), UPDATE (file_id) ON org.inspection_evidence TO proteofm_worker;
+        """;
+
+    /// <summary>Takes back <see cref="Inspections"/>. The tables go with their own rules.</summary>
+    public const string InspectionsDown =
+        """
+        -- The version before does not know this purpose. The owner sees rows only while the rules do not bind it.
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.files WHERE purpose = 'Inspection';
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        """;
 }
