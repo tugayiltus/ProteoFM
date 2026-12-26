@@ -200,6 +200,21 @@ public sealed class SlaTests(DatabaseFixture database) : SlaTestBase(database)
         Same(Now, sla.GetProperty("endedAt"));
     }
 
+    [Theory]
+    [InlineData(60, false)]
+    [InlineData(61, true)]
+    public async Task WorkOfSixtyMinutesIsLateFromTheFirstExceededMinute(int minutes, bool isLate)
+    {
+        await PublishAsync(resolution: 60);
+        var id = await CreateAsync(Member);
+
+        Api.Clock.Advance(TimeSpan.FromMinutes(minutes));
+
+        Assert.Equal(isLate, (await ReadAsync(id)).GetProperty("sla").GetProperty("isResolutionLate").GetBoolean());
+        Assert.Equal(1L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.sla_periods WHERE work_order_id = $1", id));
+    }
+
     [Fact]
     public async Task ReopeningBeginsANewPeriodAndLeavesTheOldOneAsItIs()
     {

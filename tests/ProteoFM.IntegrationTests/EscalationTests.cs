@@ -15,6 +15,26 @@ public sealed class EscalationTests(DatabaseFixture database) : SlaTestBase(data
 
     private static readonly string[] PlannersAndAdministrators = ["Planner", "FacilityAdmin", "OrgAdmin"];
 
+    /// <summary>
+    /// A level of 100 percent comes when the 60 minutes are used up. A level of 101 percent comes within the first exceeded
+    /// minute, so there is none at the limit.
+    /// </summary>
+    [Theory]
+    [InlineData(100, 59, false)]
+    [InlineData(100, 60, true)]
+    [InlineData(101, 60, false)]
+    [InlineData(101, 61, true)]
+    public async Task ALevelComesAtItsShareOfSixtyMinutes(int percent, int minutes, bool isTold)
+    {
+        await PublishAsync(resolution: 60);
+        await PromiseAsync(percent);
+        var id = await CreateAsync(Member);
+
+        await AtAsync(Now.AddMinutes(minutes));
+
+        Assert.Equal(isTold ? [1] : [], await LevelsAsync(id));
+    }
+
     [Fact]
     public async Task ThreeLevelsFollowTheWorkingTimeAcrossAPauseAndAHoliday()
     {
