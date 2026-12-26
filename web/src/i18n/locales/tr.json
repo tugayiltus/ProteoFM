@@ -783,6 +783,7 @@
     "work_order_time_required": "Bu kategorinin istediğinden az süre kayıtlı. Eksik süreyi ekleyin.",
     "work_order_too_many_files": "Bu işte zaten 100 dosya var.",
     "work_order_timer_running": "Süreniz başka bir iş için zaten çalışıyor. Önce onu duraklatın.",
+    "work_order_inspection_open": "Bu işin denetimi hâlâ açık. Önce denetimi teslim edin.",
     "asset_code_taken": "Bu kod zaten kullanılıyor.",
     "asset_has_children": "Bu varlığın etkin parçaları var. Önce onları devre dışı bırakın.",
     "asset_inactive": "Bu varlık kullanım dışı. Durumu değiştirilemez.",
@@ -853,7 +854,14 @@
     "invitation_early_limit": "Yeni bir kuruluş ilk günlerinde yalnızca az sayıda adrese yazabilir. Daha sonra yeniden deneyin.",
     "member_handover_not_possible": "Erişimi açık olan başka bir üye seçin.",
     "member_already_administrator": "Bu kişi zaten yönetici.",
-    "member_handover_needs_password": "Bu kişinin kendi parolası yok. Giriş sağlayıcısı çalışmadığında kullanmak için acil durum yöneticisinin parolası olmalı."
+    "member_handover_needs_password": "Bu kişinin kendi parolası yok. Giriş sağlayıcısı çalışmadığında kullanmak için acil durum yöneticisinin parolası olmalı.",
+    "inspection_already_open": "Bu işin zaten açık bir denetimi var.",
+    "inspection_hidden_field": "Bu soru şimdiki cevaplarla sorulmuyor. Denetimi yeniden yükleyin.",
+    "inspection_incomplete": "Eksikler var. Önce işaretli soruları tamamlayın.",
+    "inspection_no_procedure": "Bu işin doldurulacak bir prosedürü yok.",
+    "inspection_too_many_files": "Bu denetimde zaten 200 dosya var.",
+    "inspection_wrong_answer": "Bu cevap soruya uymuyor.",
+    "inspection_wrong_status": "Bu denetim şu an değiştirilemez. Yeniden yükleyin."
   },
   "assets": {
     "title": "Varlıklar",
@@ -2065,7 +2073,9 @@
       "ConditionDoesNotFit": "Bir koşul, alanının türüne uymuyor.",
       "UnknownComparison": "Koşulun nasıl karşılaştıracağını seçin.",
       "ConditionNeverHolds": "Bir koşul hiçbir zaman sağlanamaz.",
-      "PictureNotStored": "Resimler henüz yayımlanamıyor. Bu alanı kaldırın."
+      "PictureNotStored": "Resimler henüz yayımlanamıyor. Bu alanı kaldırın.",
+      "MisplacedMark": "Bu tür bir alanda bu ayar olamaz.",
+      "WrongWeight": "Ağırlık 1 ile 100 arasında olmalı."
     },
     "conflict": {
       "title": "Bu taslağı başka biri kaydetti",
@@ -2106,7 +2116,8 @@
       "UnknownOption": "Bu seçenek formda yok.",
       "TooManyOptions": "Çok fazla seçenek seçildi.",
       "WrongContentType": "Bu türde bir dosyaya izin verilmiyor.",
-      "WrongFileSize": "Dosya boş veya çok büyük."
+      "WrongFileSize": "Dosya boş veya çok büyük.",
+      "PhotoMissing": "Bu madde kaldı, bu yüzden fotoğraf gerekli."
     },
     "printedHelp": "Basılı formdaki gibi. Sırayı belirlemez.",
     "draftChanged": "Başka biri taslağı değiştirdi. Şimdi yeni taslağı görüyorsunuz. Yayımlamadan önce kontrol edin.",

@@ -267,6 +267,14 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | M2-T: work keeps the questions of version 1 after version 2 was published | `ProcedureBindingTests.OpenWorkKeepsItsQuestionsWhenANewVersionIsPublished` | Written, not run yet |
 | M2-T: a simple template and work without a procedure stay as they were | `ProcedureBindingTests.ASimpleTemplateAndWorkWithoutAProcedureStayAsTheyWere` | Written, not run yet |
 | M2-E: two or more templates cannot open each other in a circle, also with two saves at the same moment | `TemplateFollowUpTests.TwoTemplatesCannotOpenEachOther`, `TemplateFollowUpTests.ACircleOverSeveralTemplatesIsRefusedAlsoWhenOneOfThemIsInactive`, `TemplateFollowUpTests.TwoSavesAtTheSameMomentCannotCloseACircleTogether` | Written, not run yet |
+| M3: an inspection keeps its version, and work has one open inspection | `InspectionTests.ANewerVersionChangesNothing`, `InspectionTests.WorkHasOneOpenInspection` | Written, not run yet |
+| M3-T: a request that is repeated makes one answer and one piece of evidence | `InspectionAnswerTests.TheSameRequestTwiceMakesOneAnswer`, `InspectionEvidenceTests.ARepeatMakesNoSecondPiece` | Written, not run yet |
+| M3-T: a failed item without its photo is refused | `InspectionHandInTests.AFailedItemNeedsItsPhoto` | Written, not run yet |
+| M3-E: an item that is not applicable leaves the divisor, and a divisor of zero gives no score | `InspectionResultTests.NotApplicableLeavesTheDivisor`, `InspectionResultTests.WithoutADivisorThereIsNoScore` | Written, not run yet |
+| M3-E: a form with a missing signature stays open | `InspectionHandInTests.AMissingSignatureKeepsItOpen` | Written, not run yet |
+| A06-T: an answer after the signature needs a new declaration, and the old evidence stays | `InspectionEvidenceTests.ALaterAnswerEndsTheSignature` | Written, not run yet |
+| E07-T: an edited photo leaves its original, both have the same readers, and nothing changes after the hand-in | `InspectionEvidenceTests.AnEditedPhotoLeavesItsOriginal`, `InspectionHandInTests.NothingChangesAfterwards`, `InspectionHandInTests.TheDatabaseKeepsItToo` | Written, not run yet |
+| U29: a critical failure is a nonconformity, whatever the score is | `InspectionResultTests.ACriticalFailureCountsWhateverTheScore` | Written, not run yet |
 | A template overwrites no value that was entered by hand without a confirmation | `ProcedureBindingTests.ATemplateFillsWorkAndOverwritesNothingWithoutAYes`, `ProcedureBindingTests.AYesCountsOnlyForTheTemplateAndTheWorkThatWereSeen` | Written, not run yet |
 | A confirmation does not cover a procedure version that was published after the comparison | `ProcedureBindingTests.AYesDoesNotCountForAProcedureVersionThatWasNotSeen` | Written, not run yet |
 | Comparing and applying refuse a template with an inactive department alike | `ProcedureBindingTests.ComparingAndApplyingRefuseAnInactiveDepartmentAlike` | Written, not run yet |

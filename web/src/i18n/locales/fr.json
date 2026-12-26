@@ -789,6 +789,7 @@
     "work_order_time_required": "Le temps saisi est inférieur au minimum de cette catégorie. Ajoutez le temps manquant.",
     "work_order_too_many_files": "Cette intervention contient déjà 100 fichiers.",
     "work_order_timer_running": "Votre chronomètre tourne déjà pour un autre travail. Mettez-le d’abord en pause.",
+    "work_order_inspection_open": "L’inspection de ce travail est encore ouverte. Remettez-la d’abord.",
     "asset_code_taken": "Ce code est déjà utilisé.",
     "asset_has_children": "Cet équipement a des éléments actifs. Désactivez-les d’abord.",
     "asset_inactive": "Cet équipement est hors service. Son état ne peut pas changer.",
@@ -859,7 +860,14 @@
     "invitation_early_limit": "Une nouvelle organisation ne peut écrire qu’à peu d’adresses pendant ses premiers jours. Réessayez plus tard.",
     "member_handover_not_possible": "Choisissez un autre membre dont l’accès est ouvert.",
     "member_already_administrator": "Cette personne est déjà administrateur.",
-    "member_handover_needs_password": "Cette personne n’a pas de mot de passe. Un administrateur d’urgence en a besoin si le fournisseur de connexion est en panne."
+    "member_handover_needs_password": "Cette personne n’a pas de mot de passe. Un administrateur d’urgence en a besoin si le fournisseur de connexion est en panne.",
+    "inspection_already_open": "Ce travail a déjà une inspection ouverte.",
+    "inspection_hidden_field": "Cette question ne s’applique pas avec les réponses actuelles. Rechargez l’inspection.",
+    "inspection_incomplete": "Il manque encore quelque chose. Complétez d’abord les questions signalées.",
+    "inspection_no_procedure": "Ce travail n’a pas de procédure à remplir.",
+    "inspection_too_many_files": "Cette inspection a déjà 200 fichiers.",
+    "inspection_wrong_answer": "Cette réponse ne correspond pas à la question.",
+    "inspection_wrong_status": "Cette inspection n’accepte pas de modification pour le moment. Rechargez-la."
   },
   "assets": {
     "title": "Équipements",
@@ -2092,7 +2100,9 @@
       "ConditionDoesNotFit": "Une condition ne convient pas au type de son champ.",
       "UnknownComparison": "Choisissez comment une condition compare.",
       "ConditionNeverHolds": "Une condition ne peut jamais être remplie.",
-      "PictureNotStored": "Les images ne peuvent pas encore être publiées. Retirez ce champ."
+      "PictureNotStored": "Les images ne peuvent pas encore être publiées. Retirez ce champ.",
+      "MisplacedMark": "Ce type de champ ne peut pas avoir ce réglage.",
+      "WrongWeight": "Le poids doit être compris entre 1 et 100."
     },
     "conflict": {
       "title": "Quelqu’un d’autre a enregistré ce brouillon",
@@ -2135,7 +2145,8 @@
       "UnknownOption": "Cette option n’est pas dans le formulaire.",
       "TooManyOptions": "Trop d’options sont choisies.",
       "WrongContentType": "Un fichier de ce type n’est pas autorisé.",
-      "WrongFileSize": "Le fichier est vide ou trop volumineux."
+      "WrongFileSize": "Le fichier est vide ou trop volumineux.",
+      "PhotoMissing": "Ce point a échoué, il faut donc une photo."
     },
     "printedHelp": "Comme sur le formulaire imprimé. Ne fixe pas l’ordre.",
     "draftChanged": "Une autre personne a modifié le brouillon. Voici le nouveau. Vérifiez-le avant de le publier.",

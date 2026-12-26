@@ -783,6 +783,7 @@
     "work_order_time_required": "Es ist weniger Zeit erfasst, als diese Kategorie verlangt. Tragen Sie die fehlende Zeit nach.",
     "work_order_too_many_files": "Dieser Auftrag hat bereits 100 Dateien.",
     "work_order_timer_running": "Ihre Zeitmessung läuft bereits für eine andere Arbeit. Unterbrechen Sie diese zuerst.",
+    "work_order_inspection_open": "Die Prüfung dieser Arbeit ist noch offen. Geben Sie sie zuerst ab.",
     "asset_code_taken": "Dieser Code wird bereits verwendet.",
     "asset_has_children": "Diese Anlage hat aktive Teile. Deaktivieren Sie zuerst diese Teile.",
     "asset_inactive": "Diese Anlage ist außer Betrieb genommen. Ihr Zustand kann nicht geändert werden.",
@@ -853,7 +854,14 @@
     "invitation_early_limit": "Eine neue Organisation darf in den ersten Tagen nur wenigen Adressen schreiben. Versuchen Sie es später erneut.",
     "member_handover_not_possible": "Wählen Sie ein anderes Mitglied, dessen Zugang offen ist.",
     "member_already_administrator": "Diese Person ist bereits Administrator.",
-    "member_handover_needs_password": "Diese Person hat kein eigenes Passwort. Ein Notfall-Administrator braucht eines, falls der Anmeldeanbieter ausfällt."
+    "member_handover_needs_password": "Diese Person hat kein eigenes Passwort. Ein Notfall-Administrator braucht eines, falls der Anmeldeanbieter ausfällt.",
+    "inspection_already_open": "Diese Arbeit hat bereits eine offene Prüfung.",
+    "inspection_hidden_field": "Diese Frage gilt mit den jetzigen Antworten nicht. Laden Sie die Prüfung neu.",
+    "inspection_incomplete": "Es fehlt noch etwas. Ergänzen Sie zuerst die markierten Fragen.",
+    "inspection_no_procedure": "Diese Arbeit hat kein Verfahren zum Ausfüllen.",
+    "inspection_too_many_files": "Diese Prüfung hat bereits 200 Dateien.",
+    "inspection_wrong_answer": "Diese Antwort passt nicht zur Frage.",
+    "inspection_wrong_status": "Diese Prüfung nimmt jetzt keine Änderungen an. Laden Sie sie neu."
   },
   "assets": {
     "title": "Anlagen",
@@ -2065,7 +2073,9 @@
       "ConditionDoesNotFit": "Eine Bedingung passt nicht zur Art ihres Feldes.",
       "UnknownComparison": "Wählen Sie, wie eine Bedingung vergleicht.",
       "ConditionNeverHolds": "Eine Bedingung kann nie zutreffen.",
-      "PictureNotStored": "Bilder können noch nicht veröffentlicht werden. Entfernen Sie dieses Feld."
+      "PictureNotStored": "Bilder können noch nicht veröffentlicht werden. Entfernen Sie dieses Feld.",
+      "MisplacedMark": "Diese Art von Feld kann diese Einstellung nicht haben.",
+      "WrongWeight": "Das Gewicht muss zwischen 1 und 100 liegen."
     },
     "conflict": {
       "title": "Jemand anderes hat diesen Entwurf gespeichert",
@@ -2106,7 +2116,8 @@
       "UnknownOption": "Diese Option steht nicht im Formular.",
       "TooManyOptions": "Es sind zu viele Optionen gewählt.",
       "WrongContentType": "Eine Datei dieses Typs ist nicht erlaubt.",
-      "WrongFileSize": "Die Datei ist leer oder zu groß."
+      "WrongFileSize": "Die Datei ist leer oder zu groß.",
+      "PhotoMissing": "Dieser Punkt ist nicht bestanden und braucht deshalb ein Foto."
     },
     "printedHelp": "Wie auf dem gedruckten Formular. Bestimmt nicht die Reihenfolge.",
     "draftChanged": "Jemand anderes hat den Entwurf geändert. Das ist der neue. Prüfen Sie ihn, bevor Sie ihn veröffentlichen.",

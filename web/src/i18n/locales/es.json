@@ -789,6 +789,7 @@
     "work_order_time_required": "Hay menos tiempo registrado del que exige esta categoría. Añada el tiempo que falta.",
     "work_order_too_many_files": "Este trabajo ya tiene 100 archivos.",
     "work_order_timer_running": "Su cronómetro ya está en marcha para otro trabajo. Páuselo primero.",
+    "work_order_inspection_open": "La inspección de este trabajo sigue abierta. Entréguela primero.",
     "asset_code_taken": "Este código ya está en uso.",
     "asset_has_children": "Este activo tiene partes activas. Desactívelas primero.",
     "asset_inactive": "Este activo está fuera de uso. Su estado no se puede cambiar.",
@@ -859,7 +860,14 @@
     "invitation_early_limit": "Una organización nueva solo puede escribir a pocas direcciones en sus primeros días. Inténtelo más tarde.",
     "member_handover_not_possible": "Elija a otro miembro cuyo acceso esté abierto.",
     "member_already_administrator": "Esta persona ya es administrador.",
-    "member_handover_needs_password": "Esta persona no tiene contraseña propia. Un administrador de emergencia necesita una por si falla el proveedor de inicio de sesión."
+    "member_handover_needs_password": "Esta persona no tiene contraseña propia. Un administrador de emergencia necesita una por si falla el proveedor de inicio de sesión.",
+    "inspection_already_open": "Este trabajo ya tiene una inspección abierta.",
+    "inspection_hidden_field": "Esta pregunta no se aplica con las respuestas actuales. Vuelva a cargar la inspección.",
+    "inspection_incomplete": "Todavía falta algo. Complete primero las preguntas marcadas.",
+    "inspection_no_procedure": "Este trabajo no tiene un procedimiento que rellenar.",
+    "inspection_too_many_files": "Esta inspección ya tiene 200 archivos.",
+    "inspection_wrong_answer": "Esta respuesta no encaja con la pregunta.",
+    "inspection_wrong_status": "Esta inspección no admite cambios ahora. Vuelva a cargarla."
   },
   "assets": {
     "title": "Activos",
@@ -2092,7 +2100,9 @@
       "ConditionDoesNotFit": "Una condición no encaja con el tipo de su campo.",
       "UnknownComparison": "Elija cómo compara una condición.",
       "ConditionNeverHolds": "Una condición no se puede cumplir nunca.",
-      "PictureNotStored": "Las imágenes todavía no se pueden publicar. Quite este campo."
+      "PictureNotStored": "Las imágenes todavía no se pueden publicar. Quite este campo.",
+      "MisplacedMark": "Este tipo de campo no puede tener este ajuste.",
+      "WrongWeight": "El peso debe estar entre 1 y 100."
     },
     "conflict": {
       "title": "Otra persona ha guardado este borrador",
@@ -2135,7 +2145,8 @@
       "UnknownOption": "Esta opción no está en el formulario.",
       "TooManyOptions": "Se han elegido demasiadas opciones.",
       "WrongContentType": "No se permite un archivo de este tipo.",
-      "WrongFileSize": "El archivo está vacío o es demasiado grande."
+      "WrongFileSize": "El archivo está vacío o es demasiado grande.",
+      "PhotoMissing": "Este punto ha fallado y por eso necesita una foto."
     },
     "printedHelp": "Como en el formulario impreso. No fija el orden.",
     "draftChanged": "Otra persona ha cambiado el borrador. Este es el nuevo. Revíselo antes de publicarlo.",

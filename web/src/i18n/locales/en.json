@@ -783,6 +783,7 @@
     "work_order_time_required": "Less time is recorded than this category needs. Add the missing time.",
     "work_order_too_many_files": "This work already has 100 files.",
     "work_order_timer_running": "Your timer is already running for other work. Pause that first.",
+    "work_order_inspection_open": "The inspection of this work is still open. Hand it in first.",
     "asset_code_taken": "This code is already in use.",
     "asset_has_children": "This asset has active parts. Take them out of use first.",
     "asset_inactive": "This asset is out of use. Its status cannot change.",
@@ -853,7 +854,14 @@
     "invitation_early_limit": "A new organization may write to only a few addresses in its first days. Try again later.",
     "member_handover_not_possible": "Choose another member whose access is open.",
     "member_already_administrator": "This person is already an administrator.",
-    "member_handover_needs_password": "This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down."
+    "member_handover_needs_password": "This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down.",
+    "inspection_already_open": "This work already has an open inspection.",
+    "inspection_hidden_field": "This question does not apply with the present answers. Load the inspection again.",
+    "inspection_incomplete": "Something is still missing. Complete the marked questions first.",
+    "inspection_no_procedure": "This work has no procedure to fill in.",
+    "inspection_too_many_files": "This inspection already has 200 files.",
+    "inspection_wrong_answer": "This answer does not fit the question.",
+    "inspection_wrong_status": "This inspection does not take changes now. Load it again."
   },
   "assets": {
     "title": "Assets",
@@ -2065,7 +2073,9 @@
       "ConditionDoesNotFit": "A condition does not fit the kind of its field.",
       "UnknownComparison": "Choose how a condition compares.",
       "ConditionNeverHolds": "A condition can never hold.",
-      "PictureNotStored": "Pictures cannot be published yet. Remove this field."
+      "PictureNotStored": "Pictures cannot be published yet. Remove this field.",
+      "MisplacedMark": "This kind of field cannot have this setting.",
+      "WrongWeight": "The weight has to be between 1 and 100."
     },
     "conflict": {
       "title": "Somebody else has saved this draft",
@@ -2106,7 +2116,8 @@
       "UnknownOption": "This option is not in the form.",
       "TooManyOptions": "Too many options are chosen.",
       "WrongContentType": "A file of this type is not allowed.",
-      "WrongFileSize": "The file is empty or too large."
+      "WrongFileSize": "The file is empty or too large.",
+      "PhotoMissing": "This item failed, so it needs a photo."
     },
     "printedHelp": "As on the printed form. It does not set the order.",
     "draftChanged": "Somebody else has changed the draft. This is the new one. Check it before you publish it.",
