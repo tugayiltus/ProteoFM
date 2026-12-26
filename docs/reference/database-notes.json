@@ -350,7 +350,7 @@
   "org.meters.kind": "A counter only rises, a gauge shows a value of the moment. Never changes.",
   "org.meters.interval_days": "So many days after a present reading the next one is due.",
   "org.meters.reading_title": "The title of the work that asks for a reading.",
-  "org.meters.ask_at": "When the worker asks for a reading. Empty while one is asked for and for a meter out of use.",
+  "org.meters.ask_at": "When the worker looks whether it has to ask for a reading. Empty for a meter out of use.",
   "org.meters.epoch": "How often the counter was reset.",
   "org.meters.changed_by": "The work that asks for a reading names this person.",
   "org.meter_readings": "The history of a meter. A line is only added.",

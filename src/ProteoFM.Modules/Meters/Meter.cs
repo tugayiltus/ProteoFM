@@ -40,7 +40,7 @@ public sealed class Meter : ITenantOwned
 
     public required DateTimeOffset NextReadingAt { get; set; }
 
-    /// <summary>When the worker asks for a reading. Empty while one is asked for and for a meter out of use.</summary>
+    /// <summary>When the worker looks whether it has to ask for a reading. Empty for a meter out of use.</summary>
     public DateTimeOffset? AskAt { get; set; }
 
     /// <summary>How often the counter was reset.</summary>
@@ -192,5 +192,6 @@ public sealed class MeterReadingTask : ITenantOwned
 
     public required DateTimeOffset AskedAt { get; init; }
 
+    /// <summary>When a present reading came, or when the work turned out to have ended without one.</summary>
     public DateTimeOffset? AnsweredAt { get; set; }
 }

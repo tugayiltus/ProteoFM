@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Meters;
 
@@ -9,6 +11,20 @@ internal static class MeterQueries
     public static IQueryable<MeterReading> CountingReadings(this ProteoDbContext context, Guid meterId) =>
         context.MeterReadings.Where(row => row.MeterId == meterId
             && !context.MeterReadings.Any(other => other.CorrectsId == row.Id));
+
+    /// <summary>The work of the sites in this scope, without the work of sensitive categories that others handle.</summary>
+    public static IQueryable<WorkOrder> SeenWork(this ProteoDbContext context, AccessScope scope, Guid userId)
+    {
+        var seesAll = scope.IsWholeOrganization;
+        var sites = scope.FacilityIds ?? [];
+        return context.WorkOrders.Where(row => seesAll || sites.Contains(row.FacilityId))
+            .WithoutForeignSensitive(context, userId);
+    }
+
+    /// <summary>The work during which somebody can still read a meter.</summary>
+    public static IQueryable<WorkOrder> Unfinished(this IQueryable<WorkOrder> rows) => rows.Where(row =>
+        row.Status != WorkOrderStatus.Closed && row.Status != WorkOrderStatus.Cancelled
+        && row.Status != WorkOrderStatus.Rejected);
 
     /// <summary>
     /// The latest one first, by the time at which it was read. Two readings of one moment: the higher one of a counter,

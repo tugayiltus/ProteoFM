@@ -269,4 +269,48 @@ public sealed class MeterRuleTests(DatabaseFixture database) : MeterTestBase(dat
         Task<Answer> AddAsync(string condition, RuleBody terms) =>
             Planner.PostAsync($"meters/{counter}/rules", new { condition, terms });
     }
+
+    [Fact]
+    public async Task ARuleThatGoesOutOfUseKeepsItsTargets()
+    {
+        var closed = await AddCategoryAsync("Staff matters");
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(closed, Team)).Status);
+        var elsewhere = await Admin.PostAsync(
+            "teams", new { facilityId = await Admin.AddFacilityAsync("NORTH"), name = "North" });
+        var meter = await AddMeterAsync();
+        var rule = await AddRuleAsync(meter, "Above", Rule(400));
+
+        var stopped = await ChangeRuleAsync(meter, rule, isActive: false, Rule(500) with
+        {
+            CategoryId = closed,
+            TeamId = elsewhere.Id,
+            WorkTypeId = Guid.CreateVersion7(),
+        });
+
+        Assert.False(stopped.GetProperty("isActive").GetBoolean());
+        Assert.Equal(500, stopped.GetProperty("threshold").GetDecimal());
+        Assert.Equal(Category, stopped.GetProperty("category").GetProperty("id").GetGuid());
+        Assert.Equal(Team, stopped.GetProperty("team").GetProperty("id").GetGuid());
+        Assert.Equal(WorkType, stopped.GetProperty("workType").GetProperty("id").GetGuid());
+    }
+
+    [Fact]
+    public async Task ARuleThatComesBackMakesNoSecondWorkWhileTheFirstIsOpen()
+    {
+        var meter = await AddMeterAsync("Gauge", Celsius);
+        var rule = await AddRuleAsync(meter, "Above", Rule(250));
+        await RecordAsync(meter, 260, unit: Celsius);
+        var first = Assert.Single(await RuleWorkAsync(rule));
+
+        await ChangeRuleAsync(meter, rule, isActive: false, Rule(250));
+        await ChangeRuleAsync(meter, rule, isActive: true, Rule(250));
+        await RecordAsync(meter, 270, unit: Celsius);
+        Assert.Equal([first], await RuleWorkAsync(rule));
+
+        // The work was finished while nobody looked at the value, which is still bad.
+        await ChangeRuleAsync(meter, rule, isActive: false, Rule(250));
+        await FinishAsync(first);
+        await ChangeRuleAsync(meter, rule, isActive: true, Rule(250));
+        Assert.Equal(2, (await RuleWorkAsync(rule)).Count);
+    }
 }

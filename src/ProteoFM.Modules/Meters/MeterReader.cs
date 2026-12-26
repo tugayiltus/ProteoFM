@@ -119,7 +119,7 @@ public sealed class MeterReader(
         ArgumentNullException.ThrowIfNull(active);
         return access.ExecuteAsync(
             active, Permission.ViewAssets,
-            async (scope, token) => await DescribeAsync(active.UserId, await FindAsync(scope, id, token), token),
+            async (scope, token) => await DescribeAsync(active.UserId, scope, await FindAsync(scope, id, token), token),
             cancellationToken);
     }
 
@@ -140,7 +140,7 @@ public sealed class MeterReader(
                 .Where(row => row.CorrectsId != null && ids.Contains(row.CorrectsId.Value))
                 .ToDictionaryAsync(row => row.CorrectsId!.Value, row => row.Id, token);
             var users = await names.ReadUsersAsync(rows.Select(row => (Guid?)row.RecordedBy), token);
-            var works = await ReadWorksAsync(active.UserId, rows.Select(row => row.WorkOrderId), token);
+            var works = await ReadWorksAsync(scope, active.UserId, rows.Select(row => row.WorkOrderId), token);
             return new Page<MeterHistoryItem>(
                 rows.ConvertAll(row => new MeterHistoryItem(
                     row.Id, row.Kind, row.Epoch, row.Value, row.ObservedAt, row.RecordedAt,
@@ -159,19 +159,22 @@ public sealed class MeterReader(
         return context.Meters.AsNoTracking().Where(row => places.Any(asset => asset.Id == row.AssetId));
     }
 
-    internal async Task<MeterDetails> DescribeAsync(Guid userId, Meter meter, CancellationToken cancellationToken)
+    internal async Task<MeterDetails> DescribeAsync(
+        Guid userId, AccessScope scope, Meter meter, CancellationToken cancellationToken)
     {
         var place = (await names.ReadAssetsAsync([meter.AssetId], cancellationToken))[meter.AssetId];
         var present = await context.FindPresentAsync(meter, cancellationToken);
         var rules = await context.MeterRules.AsNoTracking().Where(row => row.MeterId == meter.Id)
             .OrderBy(row => row.CreatedAt).ThenBy(row => row.Id).ToListAsync(cancellationToken);
         var crossings = await context.ReadCrossingsAsync(rules.ConvertAll(row => row.Id), cancellationToken);
+        var unfinished = context.WorkOrders.Unfinished();
         var asked = await context.MeterReadingTasks.AsNoTracking()
-            .Where(row => row.MeterId == meter.Id && row.AnsweredAt == null)
+            .Where(row => row.MeterId == meter.Id && row.AnsweredAt == null
+                && unfinished.Any(work => work.Id == row.WorkOrderId))
             .Select(row => (Guid?)row.WorkOrderId).SingleOrDefaultAsync(cancellationToken);
         var open = rules.ToDictionary(
             row => row.Id, row => MeterProgress.Of(row.StartSetAt, [.. crossings[row.Id]]).Open?.WorkOrderId);
-        var works = await ReadWorksAsync(userId, open.Values.Append(asked), cancellationToken);
+        var works = await ReadWorksAsync(scope, userId, open.Values.Append(asked), cancellationToken);
         var types = await ReadWorkTypesAsync(
             [meter.ReadingWorkTypeId, .. rules.Select(row => row.WorkTypeId)], cancellationToken);
         var teams = await ReadTeamsAsync([meter.ReadingTeamId, .. rules.Select(row => row.TeamId)], cancellationToken);
@@ -230,12 +233,15 @@ public sealed class MeterReader(
         }).ToListAsync(cancellationToken))
         .Where(row => row.Present is not null).ToDictionary(row => row.Id, row => row.Present!);
 
-    /// <summary>Work can get a sensitive category later. Then only the people who handle it see it here.</summary>
+    /// <summary>
+    /// Work can get a sensitive category later. Then only the people who handle it see it here. It also stays in its site
+    /// when the asset moves.
+    /// </summary>
     private async Task<Dictionary<Guid, MeterWork>> ReadWorksAsync(
-        Guid userId, IEnumerable<Guid?> workOrderIds, CancellationToken cancellationToken)
+        AccessScope scope, Guid userId, IEnumerable<Guid?> workOrderIds, CancellationToken cancellationToken)
     {
         var ids = workOrderIds.OfType<Guid>().Distinct().ToList();
-        return (await context.WorkOrders.AsNoTracking().WithoutForeignSensitive(context, userId)
+        return (await context.SeenWork(scope, userId).AsNoTracking()
             .Where(row => ids.Contains(row.Id)).ToListAsync(cancellationToken))
             .ToDictionary(row => row.Id, row => new MeterWork(row.Id, row.Number, row.Status));
     }

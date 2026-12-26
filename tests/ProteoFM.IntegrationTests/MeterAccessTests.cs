@@ -116,4 +116,55 @@ public sealed class MeterAccessTests(DatabaseFixture database) : MeterTestBase(d
         Assert.Equal("required", CodeOf(refused, "readingTitle"));
         Assert.Equal("too_long", CodeOf(refused, "unit"));
     }
+
+    [Fact]
+    public async Task WorkOfASensitiveCategoryIsNoWorkOfTheMeterForOthers()
+    {
+        var meter = await AddMeterAsync();
+        var rule = await AddRuleAsync(meter, "Above", Rule(1));
+        await RecordAsync(meter, 2);
+        var work = Assert.Single(await RuleWorkAsync(rule));
+        await RecordAsync(meter, 3, work: work);
+        await Organization.ExecuteAsync("UPDATE org.request_categories SET is_sensitive = true WHERE id = $1", Category);
+
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "meter.wrong_work"), (await ReadingAsync(meter, 4, work: work)).Refusal);
+        await AssertHiddenAsync(Technician, meter);
+    }
+
+    [Fact]
+    public async Task WorkInTheOldSiteOfAnAssetIsHiddenFromThePeopleOfTheNewOne()
+    {
+        var site = await Admin.AddFacilityAsync("NORTH");
+        var asset = await AddAssetAsync("P-2", site);
+        var team = (await Admin.PostAsync("teams", new { facilityId = site, name = "North" })).Id;
+        var created = await Planner.PostAsync("meters", new
+        {
+            assetId = asset,
+            unit = Hours,
+            kind = "Counter",
+            terms = ReadingTerms() with { ReadingTeamId = team },
+        });
+        var meter = MeterOf(created.Body).GetProperty("id").GetGuid();
+        var rule = await AddRuleAsync(meter, "Above", Rule(1) with { TeamId = team });
+        Assert.Equal(HttpStatusCode.OK, (await ReadingAsync(meter, 2, person: Planner)).Status);
+        var work = Assert.Single(await RuleWorkAsync(rule));
+        Assert.Equal(HttpStatusCode.OK, (await ReadingAsync(meter, 3, work: work, person: Planner)).Status);
+
+        await MoveAssetAsync(asset, Organization.FacilityId);
+
+        await AssertHiddenAsync(Technician, meter);
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "meter.wrong_work"), (await ReadingAsync(meter, 4, work: work)).Refusal);
+        Assert.Equal(work, (await ReadRuleAsync(meter, rule)).GetProperty("openWork").GetProperty("id").GetGuid());
+    }
+
+    private static async Task AssertHiddenAsync(OrganizationClient person, Guid meter)
+    {
+        var rule = Assert.Single((await person.ReadAsync($"meters/{meter}")).GetProperty("rules").EnumerateArray());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, rule.GetProperty("openWork").ValueKind);
+        Assert.All(
+            ItemsOf(await person.ReadAsync($"meters/{meter}/history")),
+            line => Assert.Equal(System.Text.Json.JsonValueKind.Null, line.GetProperty("work").ValueKind));
+    }
 }

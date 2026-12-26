@@ -1264,7 +1264,7 @@ internal static class RowLevelSecurity
         CREATE POLICY tenant_rows ON org.meter_reading_tasks USING (tenant_id = platform.current_tenant_id())
             WITH CHECK (tenant_id = platform.current_tenant_id());
         GRANT SELECT, UPDATE (answered_at) ON org.meter_reading_tasks TO proteofm_api;
-        GRANT SELECT, INSERT ON org.meter_reading_tasks TO proteofm_worker;
+        GRANT SELECT, INSERT, UPDATE (answered_at) ON org.meter_reading_tasks TO proteofm_worker;
         """;
 
     /// <summary>

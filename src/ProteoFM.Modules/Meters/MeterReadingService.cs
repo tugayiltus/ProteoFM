@@ -20,7 +20,7 @@ public sealed class MeterReadingService(
         var now = clock.GetUtcNow();
         var observedAt = TimeOf(request.ObservedAt, now, []);
         return writer.ChangeAsync(
-            active, Permission.ViewAssets, id, version: null, key, location, async (meter, _, token) =>
+            active, Permission.ViewAssets, id, version: null, key, location, async (meter, scope, token) =>
             {
                 await RequireInUseAsync(meter, token);
                 if (!string.Equals(request.Unit?.Trim(), meter.Unit, StringComparison.Ordinal))
@@ -32,7 +32,7 @@ public sealed class MeterReadingService(
                 }
 
                 RequireValue(meter, request.Value);
-                await RequireWorkAsync(id, request.WorkOrderId, token);
+                await RequireWorkAsync(context.SeenWork(scope, active.UserId), id, request.WorkOrderId, token);
                 var epoch = await context.CountingReadings(id)
                     .Where(row => row.Kind == MeterReadingKind.Reset && row.ObservedAt <= observedAt)
                     .Select(row => (int?)row.Epoch).MaxAsync(token) ?? 0;
@@ -123,6 +123,11 @@ public sealed class MeterReadingService(
                 RequireValue(meter, request.Value);
                 var present = await context.FindPresentAsync(meter, token)
                     ?? throw new RejectedException(RejectionKind.Conflict, "meter.nothing_to_reset");
+                if (IsMinuteOf(observedAt, present.ObservedAt))
+                {
+                    observedAt = present.ObservedAt;
+                }
+
                 if (observedAt < present.ObservedAt)
                 {
                     RejectedException.ThrowIfAny(
@@ -168,7 +173,7 @@ public sealed class MeterReadingService(
             asked.AnsweredAt = reading.RecordedAt;
         }
 
-        meter.AskAt = asked is null || asked.AnsweredAt is not null ? meter.NextReadingAt : null;
+        meter.AskAt = meter.NextReadingAt;
     }
 
     private static DateTimeOffset TimeOf(DateTimeOffset? observedAt, DateTimeOffset now, Dictionary<string, string[]> errors)
@@ -181,6 +186,10 @@ public sealed class MeterReadingService(
         RejectedException.ThrowIfAny(errors);
         return (observedAt ?? now).ToUniversalTime();
     }
+
+    /// <summary>A form names no seconds, so its time can lie a little before a reading of the same minute.</summary>
+    private static bool IsMinuteOf(DateTimeOffset minute, DateTimeOffset moment) =>
+        minute.Ticks % TimeSpan.TicksPerMinute == 0 && moment > minute && moment - minute < TimeSpan.FromMinutes(1);
 
     private static void RequireValue(Meter meter, decimal value)
     {
@@ -200,17 +209,16 @@ public sealed class MeterReadingService(
     }
 
     /// <summary>Only open work of this meter, because a reading of finished work would move its period afterwards.</summary>
-    private async Task RequireWorkAsync(Guid meterId, Guid? workOrderId, CancellationToken cancellationToken)
+    private async Task RequireWorkAsync(
+        IQueryable<WorkOrder> seen, Guid meterId, Guid? workOrderId, CancellationToken cancellationToken)
     {
         if (workOrderId is null)
         {
             return;
         }
 
-        var isKnown = await context.WorkOrders.AnyAsync(
+        var isKnown = await seen.Unfinished().AnyAsync(
             work => work.Id == workOrderId
-                && work.Status != WorkOrderStatus.Closed && work.Status != WorkOrderStatus.Cancelled
-                && work.Status != WorkOrderStatus.Rejected
                 && (context.MeterReadingTasks.Any(row => row.WorkOrderId == work.Id && row.MeterId == meterId)
                     || context.MeterCrossings.Any(row => row.WorkOrderId == work.Id
                         && context.MeterRules.Any(rule => rule.Id == row.RuleId && rule.MeterId == meterId))),

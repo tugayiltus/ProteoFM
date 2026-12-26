@@ -158,4 +158,22 @@ public sealed class MeterReadingTests(DatabaseFixture database) : MeterTestBase(
 
         Assert.False((bool)(await command.ExecuteScalarAsync(Token))!);
     }
+
+    [Fact]
+    public async Task AResetInTheMinuteOfTheLastReadingCounts()
+    {
+        // A form names no seconds.
+        var minute = new DateTimeOffset(Now.UtcDateTime.Date, TimeSpan.Zero).AddHours(-2);
+        var meter = await AddMeterAsync();
+        await RecordAsync(meter, 900, minute.AddSeconds(40));
+
+        var early = await ResetAsync(meter, 0, at: minute.AddMinutes(-1));
+        Assert.Equal("meter.reset_late", CodeOf(early, "observedAt"));
+        Assert.Equal("meter.reset_late", CodeOf(await ResetAsync(meter, 0, at: minute.AddSeconds(20)), "observedAt"));
+
+        Assert.Equal(HttpStatusCode.OK, (await ResetAsync(meter, 0, at: minute)).Status);
+        Assert.Equal(0, await PresentAsync(meter));
+        Assert.All(await HistoryAsync(meter), line => Assert.Equal(
+            minute.AddSeconds(40), line.GetProperty("observedAt").GetDateTimeOffset()));
+    }
 }

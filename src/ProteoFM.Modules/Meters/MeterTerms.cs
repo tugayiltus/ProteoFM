@@ -116,9 +116,14 @@ public sealed record MeterRuleTerms(
         row.Threshold = Threshold;
         row.Title = Title.Trim();
         row.Description = Description.Trim();
+        row.Priority = Priority;
+    }
+
+    /// <summary>Only after the targets were checked.</summary>
+    internal void WriteTargetsTo(MeterRule row)
+    {
         row.WorkTypeId = WorkTypeId;
         row.CategoryId = CategoryId;
-        row.Priority = Priority;
         row.TeamId = TeamId;
     }
 }
@@ -129,7 +134,9 @@ public sealed record NewMeterRule(
     [property: JsonRequired] MeterCondition Condition, [property: JsonRequired] MeterRuleTerms Terms);
 
 /// <param name="Version">The version that the person saw.</param>
-/// <param name="IsActive">False stops new work. The work that exists stays.</param>
+/// <param name="IsActive">
+/// False stops new work. The work that exists stays, and the rule keeps the work type, the category and the team that it had.
+/// </param>
 /// <param name="Terms">What the rule says from now on.</param>
 public sealed record MeterRuleChange(
     [property: JsonRequired] int Version, [property: JsonRequired] bool IsActive,

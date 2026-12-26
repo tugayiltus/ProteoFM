@@ -62,6 +62,14 @@ public abstract class MeterTestBase(DatabaseFixture database) : MaintenanceTestB
         return added.Body.GetProperty("rules").EnumerateArray().Last().GetProperty("id").GetGuid();
     }
 
+    protected async Task<JsonElement> ChangeRuleAsync(Guid meter, Guid rule, bool isActive, RuleBody terms)
+    {
+        var version = (await ReadRuleAsync(meter, rule)).GetProperty("version").GetInt32();
+        var changed = await Planner.PutAsync($"meters/{meter}/rules/{rule}", new { version, isActive, terms });
+        Assert.True(changed.Status == HttpStatusCode.OK, $"{changed.Status} {changed.Body}");
+        return await ReadRuleAsync(meter, rule);
+    }
+
     protected async Task<JsonElement> ReadRuleAsync(Guid meter, Guid rule) =>
         (await ReadMeterAsync(meter)).GetProperty("rules").EnumerateArray()
         .Single(row => row.GetProperty("id").GetGuid() == rule);
@@ -93,6 +101,10 @@ public abstract class MeterTestBase(DatabaseFixture database) : MaintenanceTestB
     protected async Task<IReadOnlyList<Guid>> ReadingWorkAsync(Guid meter) => (Guid[])(await Organization.ExecuteAsync(
         "SELECT coalesce(array_agg(work_order_id ORDER BY asked_at), '{}') FROM org.meter_reading_tasks WHERE meter_id = $1",
         meter))!;
+
+    /// <summary>The asset gets another site. The work that exists stays where it is.</summary>
+    protected Task MoveAssetAsync(Guid asset, Guid site) =>
+        Organization.ExecuteAsync("UPDATE org.assets SET facility_id = $2 WHERE id = $1", asset, site);
 
     protected Task<long> CountWorkAsync() => CountAsync("SELECT count(*) FROM org.work_orders WHERE tenant_id = $1");
 

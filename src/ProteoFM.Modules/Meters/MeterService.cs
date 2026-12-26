@@ -53,7 +53,7 @@ public sealed class MeterService(
             events.Audit("meter.created", MeterSettlement.Subject, meter.Id, active.UserId);
             idempotency.Complete(key, $"{collection}/{meter.Id}");
             await context.SaveChangesAsync(token);
-            return await reader.DescribeAsync(active.UserId, meter, token);
+            return await reader.DescribeAsync(active.UserId, scope, meter, token);
         }, cancellationToken);
     }
 
@@ -81,9 +81,7 @@ public sealed class MeterService(
                 meter.NextReadingAt = change.Terms.NextReadingAt.ToUniversalTime();
                 meter.IsActive = change.IsActive;
                 meter.ChangedBy = active.UserId;
-                var isAsked = await context.MeterReadingTasks.AnyAsync(
-                    row => row.MeterId == id && row.AnsweredAt == null, token);
-                meter.AskAt = change.IsActive && !isAsked ? meter.NextReadingAt : null;
+                meter.AskAt = change.IsActive ? meter.NextReadingAt : null;
                 events.Audit("meter.changed", MeterSettlement.Subject, id, active.UserId);
             }, cancellationToken);
     }
@@ -127,6 +125,7 @@ public sealed class MeterService(
                     ChangedBy = active.UserId,
                 };
                 request.Terms.WriteTo(rule);
+                request.Terms.WriteTargetsTo(rule);
                 context.Add(rule);
                 events.Audit("meter.rule_added", MeterSettlement.Subject, id, active.UserId, new { ruleId = rule.Id });
             }, cancellationToken);
@@ -154,10 +153,11 @@ public sealed class MeterService(
                 {
                     RequireInUse(meter);
                     await RequireTargetsAsync(change.Terms, await RequireAssetAsync(scope, meter.AssetId, token), token);
-                }
-                else
-                {
-                    await settlement.EndLevelAsync(rule, token);
+                    change.Terms.WriteTargetsTo(rule);
+                    if (!rule.IsActive)
+                    {
+                        await settlement.EndFinishedAsync(rule, token);
+                    }
                 }
 
                 if (change.Terms.StartValue is { } start)

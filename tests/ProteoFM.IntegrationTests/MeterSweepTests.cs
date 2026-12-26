@@ -81,4 +81,52 @@ public sealed class MeterSweepTests(DatabaseFixture database) : MeterTestBase(da
         Assert.Empty(await ReadingWorkAsync(meter));
         Assert.Equal((HttpStatusCode.Conflict, "meter.out_of_use"), (await ReadingAsync(meter, 1)).Refusal);
     }
+
+    [Theory]
+    [InlineData("cancel")]
+    [InlineData("close")]
+    public async Task WorkThatEndsWithoutAReadingIsNotOfferedAndAnotherOneAsksAgain(string end)
+    {
+        var meter = await AddMeterAsync(nextAt: Now);
+        await AskForReadingsAsync();
+        var first = Assert.Single(await ReadingWorkAsync(meter));
+        if (end == "cancel")
+        {
+            await ActAsync(Planner, first, "cancel", version => new { version, reason = "Nobody was there." });
+        }
+        else
+        {
+            await FinishAsync(first);
+        }
+
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, (await ReadMeterAsync(meter)).GetProperty("readingWork").ValueKind);
+        Assert.Equal(
+            (HttpStatusCode.UnprocessableEntity, "meter.wrong_work"), (await ReadingAsync(meter, 5, work: first)).Refusal);
+
+        await GoToAsync(Now.AddHours(1).AddMinutes(1));
+        await Task.WhenAll(AskForReadingsAsync(), AskForReadingsAsync());
+        var works = await ReadingWorkAsync(meter);
+        Assert.Equal(2, works.Count);
+        Assert.Equal(works[1], (await ReadMeterAsync(meter)).GetProperty("readingWork").GetProperty("id").GetGuid());
+
+        // Work that goes on is not asked for again, however often the worker looks.
+        await GoToAsync(Now.AddHours(1).AddMinutes(1));
+        await AskForReadingsAsync();
+        Assert.Equal(2, (await ReadingWorkAsync(meter)).Count);
+    }
+
+    [Fact]
+    public async Task NobodyIsAskedWhenAReadingCameAfterTheWorkWasCancelled()
+    {
+        var meter = await AddMeterAsync(nextAt: Now);
+        await AskForReadingsAsync();
+        var work = Assert.Single(await ReadingWorkAsync(meter));
+        await ActAsync(Planner, work, "cancel", version => new { version, reason = "Nobody was there." });
+        await RecordAsync(meter, 5);
+
+        await GoToAsync(Now.AddHours(2));
+        await AskForReadingsAsync();
+
+        Assert.Single(await ReadingWorkAsync(meter));
+    }
 }

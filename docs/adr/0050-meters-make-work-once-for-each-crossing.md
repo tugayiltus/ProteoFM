@@ -30,15 +30,19 @@ ADR-0035 know days only. Commit 0441c15 adds the meters, commit f459ed0 their ta
 - `org.meter_crossings` has one row for each time that a rule was met, with its work order. A unique index over the rule and
   the number of the period is the last guard against a second work order. Changes of one meter wait for each other.
 - A crossing of a limit lasts until the present value is good again. Only then the next violation is a new crossing. Its
-  work goes on, and nobody skips its acceptance.
+  work goes on, and nobody skips its acceptance. A rule that goes out of use and comes back makes no second work while its
+  first one is open. Out of use it keeps its work type, category and team, because nobody checks them then.
 - The period of use is not stored. It follows from the last closed work of the rule: the last reading that names this work,
   or the last one before the work was delivered. Work that is opened again takes its new period back with it, and no
   other kind of work can begin one.
 - Maintenance that was cancelled or refused is not done. One interval is passed over, so the same value does not make the
   same work again.
 - A planner names the counter at the last maintenance when a rule by use is made, and can name it again.
-- When a reading is overdue, the worker makes one work order that asks for it, and no second one before a present reading
-  came. `org.meter_reading_tasks` holds this work apart from the crossings, so it never begins a period of use.
+- When a reading is overdue, the worker makes one work order that asks for it, and no second one while that work goes on and
+  no present reading came. Work that was cancelled, refused or closed without a present reading answered nothing. The worker
+  looks once an hour, and then asks again. Finished work is not offered for a reading. `org.meter_reading_tasks` holds this work apart from the crossings, so it never begins a period of use.
+- A meter has no site, so it needs no guard for the site of its asset. When the asset moves, its work stays in the old site,
+  and the meter shows work only to people who may see that site and its category.
 - Whoever sees an asset reads its meters and adds readings. Whoever plans work at its site makes meters and rules, corrects
   and resets.
 
@@ -52,7 +56,7 @@ ADR-0035 know days only. Commit 0441c15 adds the meters, commit f459ed0 their ta
 | A26-T: every 30,000 cycles, 29,999 makes nothing and 30,001 one maintenance | `MeterRuleTests.TheRangeOfUseMakesOneMaintenance` |
 | A26-T: closed work that only takes a reading keeps the period | `MeterSweepTests.FinishedReadingWorkKeepsThePeriodOfUse` |
 | A26: last maintenance reading, next target, what is left | `MeterRuleTests.TheNextPeriodBeginsWithTheValueAtTheRealCompletion`, `meters.test.tsx` |
-| A26: without a present value a reading is asked for | `MeterSweepTests.AnOverdueReadingIsAskedForOnce` |
+| A26: without a present value a reading is asked for | `MeterSweepTests.AnOverdueReadingIsAskedForOnce`, `MeterSweepTests.WorkThatEndsWithoutAReadingIsNotOfferedAndAnotherOneAsksAgain` |
 | U09: planned maintenance by calendar, use and condition | `MaintenanceSweepTests`, `MeterRuleTests`, `meters.spec.ts` |
 
 ## Alternatives Considered
@@ -82,6 +86,7 @@ ADR-0035 know days only. Commit 0441c15 adds the meters, commit f459ed0 their ta
 ### Negative
 - A late reading that breaks the order of the counter is refused, although the older reading may be the wrong one. A planner
   corrects that one first.
+- A form names no seconds. A reset in the minute of the present reading takes the time of that reading.
 - Use between the last reading before a reset and the reset itself is not counted.
 
 ### Risks

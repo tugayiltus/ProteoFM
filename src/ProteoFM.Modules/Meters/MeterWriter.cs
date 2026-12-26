@@ -46,6 +46,6 @@ public sealed class MeterWriter(
                 await context.SaveOrRejectAsync("version.conflict", token);
             }
 
-            return await reader.DescribeAsync(active.UserId, meter, token);
+            return await reader.DescribeAsync(active.UserId, scope, meter, token);
         }, cancellationToken);
 }

@@ -10,6 +10,9 @@ public sealed class MeterSettlement(ProteoDbContext context, ScheduledWork work,
 {
     internal const string Subject = "meter";
 
+    /// <summary>How long the worker leaves work that asks for a reading, before it looks whether it still goes on.</summary>
+    private static readonly TimeSpan LookAgain = TimeSpan.FromHours(1);
+
     /// <summary>
     /// Compares the present value with every active rule. It can run again at any time: a rule that is met already, or
     /// whose maintenance is not finished, makes nothing. The changes before it have to be saved.
@@ -55,31 +58,60 @@ public sealed class MeterSettlement(ProteoDbContext context, ScheduledWork work,
     }
 
     /// <summary>
-    /// The value is good again, or nobody looks at it any more. Its work goes on, because somebody has to finish and accept
-    /// it. The period of a rule by use ends only with its maintenance.
+    /// The value is good again. Its work goes on, because somebody has to finish and accept it. The period of a rule by use
+    /// ends only with its maintenance.
     /// </summary>
-    internal async Task EndLevelAsync(MeterRule rule, CancellationToken cancellationToken)
-    {
-        if (rule.Condition is MeterCondition.EveryUse)
-        {
-            return;
-        }
+    private Task EndLevelAsync(MeterRule rule, CancellationToken cancellationToken) =>
+        EndAsync(context.MeterCrossings.Where(row => row.RuleId == rule.Id), cancellationToken);
 
+    /// <summary>
+    /// A rule comes back into use. The work that it made and that still goes on also answers a value that is bad now, so only
+    /// the crossings of finished work end.
+    /// </summary>
+    internal async Task EndFinishedAsync(MeterRule rule, CancellationToken cancellationToken)
+    {
+        if (rule.Condition is not MeterCondition.EveryUse)
+        {
+            var unfinished = context.WorkOrders.Unfinished();
+            await EndAsync(
+                context.MeterCrossings.Where(row => row.RuleId == rule.Id
+                    && !unfinished.Any(work => work.Id == row.WorkOrderId)),
+                cancellationToken);
+        }
+    }
+
+    private async Task EndAsync(IQueryable<MeterCrossing> crossings, CancellationToken cancellationToken)
+    {
         var now = clock.GetUtcNow();
-        foreach (var row in await context.MeterCrossings.Where(row => row.RuleId == rule.Id && row.EndedAt == null)
-            .ToListAsync(cancellationToken))
+        foreach (var row in await crossings.Where(row => row.EndedAt == null).ToListAsync(cancellationToken))
         {
             row.EndedAt = now;
         }
     }
 
-    /// <summary>Asks for a reading, unless one is asked for already or the asset is out of use.</summary>
+    /// <summary>
+    /// Asks for a reading, unless one is asked for already or the asset is out of use. Work that ended without a present
+    /// reading answered nothing, so another one asks again.
+    /// </summary>
     internal async Task AskAsync(Meter meter, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        if (await context.MeterReadingTasks.AnyAsync(
-            row => row.MeterId == meter.Id && row.AnsweredAt == null, cancellationToken))
+        if (await context.MeterReadingTasks.SingleOrDefaultAsync(
+            row => row.MeterId == meter.Id && row.AnsweredAt == null, cancellationToken) is { } asked)
         {
-            meter.AskAt = null;
+            if (await context.WorkOrders.Unfinished().AnyAsync(row => row.Id == asked.WorkOrderId, cancellationToken))
+            {
+                meter.AskAt = now + LookAgain;
+                return;
+            }
+
+            // The index allows one open question for each meter, so this one ends before the next begins.
+            asked.AnsweredAt = now;
+            await context.SaveChangesAsync(cancellationToken);
+        }
+
+        if (meter.NextReadingAt > now)
+        {
+            meter.AskAt = meter.NextReadingAt;
             return;
         }
 
@@ -104,7 +136,7 @@ public sealed class MeterSettlement(ProteoDbContext context, ScheduledWork work,
             WorkOrderId = made.Id,
             AskedAt = now,
         });
-        meter.AskAt = null;
+        meter.AskAt = now + LookAgain;
         events.Audit("work_order.metered", WorkOrder.Subject, made.Id, null, new { meterId = meter.Id });
     }
 
