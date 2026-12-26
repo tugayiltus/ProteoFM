@@ -98,6 +98,7 @@ export const routePaths = [
   '/forms',
   '/admin/templates',
   '/admin/work-types',
+  '/admin/work-types/:id/rules',
   '/admin/teams',
   '/trial',
   '/profile/security',

@@ -211,7 +211,9 @@ connection shows.
 - **Unsaved text:** leaving the page or the section asks first. A new state keeps the text. When another person changed
   the location meanwhile, saving is refused instead of overwriting.
 - **Without the right to change:** the values stand as text.
-- **Tests:** `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
+- **Center:** with `ManageLocations` a site has a center, typed or taken from the device. The device is asked for its place only
+  at the press of the button. Field rules about the place measure from here.
+- **Tests:** `fieldRules.test.tsx`, `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
 
 ## `/admin/members` and `/admin/roles`
 
@@ -270,7 +272,8 @@ connection shows.
   `ManageAssets` in the site.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
   an asset out of use cannot change.
-- **Tests:** `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+- **Center:** with `ManageAssets` an asset has a center for field rules, like a site.
+- **Tests:** `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/locations/:id/label` Label of a location
@@ -467,7 +470,22 @@ connection shows.
 - **Built in:** eight types that every organization has. The interface translates their names, so the search sends the
   keys of the matching ones with the text. They cannot be renamed.
 - **Refused:** a name in use, and deactivating the type that every request starts with.
-- **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
+- **Field rules:** the menu of an active type leads to `/admin/work-types/:id/rules`. A banner names each type whose
+  published rules do not fit any more, because a category, a team or a person changed later. The page of the request
+  categories shows the same banner.
+- **Tests:** `workCatalog.test.tsx`, `fieldRules.test.tsx`, `screens.spec.ts`.
+
+## `/admin/work-types/:id/rules` Field rules of a work type
+
+- **Who:** `ManageCategories` for the whole organization.
+- **Use:** what work of the type asks for at each stage: new work, start, each step and hand-in. Each stage offers only the
+  conditions that it can have (ADR-0046).
+- **Draft:** every change is saved at once in the draft. A draft can be incomplete. The faults stand at the condition that
+  they belong to, and publishing stays off until they are gone.
+- **Versions:** work keeps the version that it was created with. Each published version can be read.
+- **Refused:** publishing with a fault, or against a category that takes any photo while the rules want the camera. Somebody
+  else's change of the draft first: the page offers to load it.
+- **Tests:** `fieldRules.test.tsx`, `screens.spec.ts`.
 
 ## `/procedures`
 
@@ -709,6 +727,10 @@ connection shows.
   `/portal/requests/new?location=<id>` takes the place the same way, and the request then has no asset. An inactive place, or
   one the person may not use, is named as closed, and the form stays open for another place.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
+- **Field rules:** the form shows what the type for requests asks for: a confirmation, the place, or who may create the work.
+  The place is measured only when the person presses the button. The server checks everything when the form is sent.
+- **Unsaved:** leaving a filled form asks first.
+- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`, `FieldRulePlaceTests`.
 - **Catalog:** as soon as a service is open to the person, the page asks for the place, then for a service by category or
   search, then for its form, and shows a summary before sending. "None of these fits" leads to the simple form.
 - **Form:** hidden fields are not sent. A photo of the form is sent once, and the request once, however often it is tried.
@@ -766,6 +788,7 @@ connection shows.
 - Whoever manages work can cancel an open inspection with a reason.
 - "Download the PDF" gives the inspection as it is now, with its photos and signatures, in the chosen language.
 - An inspection of a round has a link back to the round.
+- A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
 - **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
   `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
 
@@ -817,15 +840,18 @@ connection shows.
   verification, findings closed in time, closed findings, forms without a signature, forms without a proof.
 - **Filters:** site and program for every queue. Severity and "only my corrections" for findings, because a form has neither.
 - **One finding:** state, severity, responsible person, due time in the time zone of the site, the work in which it was found
-  and the corrective work.
+  and the corrective work. Work that the person may not open shows only its number, its state and its team. The page links
+  to the inspection when the person may see it.
+- **Sensitive work:** its findings show only to the teams of its category, to the responsible person and to whoever has the
+  corrective work. An administrator outside the teams does not see them either.
 - **Buttons:** each one shows only when the server allows it. Assigning asks for a person, a due time and a severity; the
   severity of a critical question stays. Corrective work is created once, also after a lost answer.
 - **Second person:** whoever had a part in the correction cannot verify it, and the page says so. A decision is chosen by
   hand and always needs a reason.
 - **Corrections:** all of them stay on the page, each with the decisions about it.
-- **Limit:** an inspection has no page of its own yet, so forms stand here without a link.
+- **Forms:** each one has a link to its inspection.
 - **Tests:** `findings.test.tsx`, `findings.spec.ts`, `screens.spec.ts`, `FindingVerificationTests`, `FindingQueueTests`,
-  `FindingProgramTests`.
+  `FindingProgramTests`, `SensitiveFindingTests`.
 
 ## `/work-orders` Work orders, `/work-orders/:id` One work order
 
@@ -876,7 +902,9 @@ connection shows.
 - **Maintenance records:** one PDF for each approved closing of maintenance work, the newest first. Earlier ones stay. The
   page calls it an internal record. When a record holds forms or findings that the person may not see, the page gives this
   reason instead of the download. A planner asks again for a record that could not be made.
-- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+- **Field rules:** the page shows what each stage still asks for and what was recorded. A planner who does not do the work can
+  accept or refuse an uncertain place and release one condition, each with a reason. Nobody decides about work of their own.
+- **Tests:** `conditions.test.tsx`, `workOrders.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 - Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
@@ -897,6 +925,7 @@ connection shows.
   nobody.
 - **Fixed:** the site of an existing work order. Who does the work is not part of this form.
 - **Conflict:** if somebody else has changed the work, the page offers the current version.
+- **Field rules:** a chosen type shows its conditions for new work, as in the form for a request. Changing work asks for none.
 - **Unsaved:** leaving a filled form asks first.
 - **Tests:** as above.
 
@@ -1013,11 +1042,18 @@ connection shows.
 - **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
   that the person added after the start, a return or a reopening. A closed dialog keeps what was written.
 - **Time and files:** time by hand uses the clock of the site. A time at which the clocks change is refused at the field. A photo or a document is added while the work is unfinished.
+- **Field rules:** each condition says whether it is open, fulfilled, not certain or released, and offers its action: measure
+  the place, open the camera, record a sound, confirm reading or watching, get a signature, enter a measurement.
+- **Camera:** a refused or missing camera is named and records nothing. Only then a picture from the gallery can be added. It
+  stays with the work, and the condition stays open. The page says that the source of a picture is not proven.
+- **Place:** measured once, when the button is pressed, and shown with its distance and accuracy. An uncertain place asks for
+  another measurement or for a planner.
+- **Measurement:** the unit is never filled in. The value counts only with the unit of the rule.
 - **Lost connection:** the page says that the change is not confirmed. The next try sends the same key, so the server
   records it once. "Saved" shows only after an answer of the server. Recorded time cannot be deleted, so an entry without an
   answer stays, also in a closed dialog, until it is confirmed or the person decides to enter other time. Loading the page
   again forgets it. Without a connection the pages say so and offer another try.
-- **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
+- **Tests:** `field.test.tsx`, `conditions.test.tsx`, `field.spec.ts`, `fieldRules.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
 
 ## `/trial` Free trial
 

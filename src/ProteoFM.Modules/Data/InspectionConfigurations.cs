@@ -37,6 +37,7 @@ internal sealed class InspectionConfiguration : IEntityTypeConfiguration<Inspect
                 + "AND (status = 'Cancelled') = (cancel_reason IS NOT NULL)");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
         builder.Property(row => row.Score).HasPrecision(5, 2);
         builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Heading).HasColumnType("jsonb").HasConversion(

@@ -38,11 +38,11 @@ export const OPEN: Item = {
   id: id('a1'), status: 'Open', isLate: false, procedure: { procedureId: PUMP_ROUND.id, number: 2, title: 'Pump round' },
   work: { id: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title }, facilityId: SITE.id, path: ['Main site', 'Laboratory'], asset: null,
   assigneeName: CAN.name, dueAt: '2027-01-05T09:00:00Z', timeZone: 'Europe/Istanbul', startedAt: '2027-01-04T09:00:00Z', handedInAt: null,
-  score: null, isNonconforming: null, roundId: null, version: 1,
+  score: null, isNonconforming: null, isConforming: null, roundId: null, version: 1,
 };
 /** Stands alone, and nobody has begun it in time. */
 export const LATE: Item = { ...OPEN, id: id('a2'), isLate: true, work: null, startedAt: null };
-export const FAILED: Item = { ...OPEN, id: id('a3'), status: 'HandedIn', handedInAt: '2027-01-04T10:00:00Z', score: 66.67, isNonconforming: true };
+export const FAILED: Item = { ...OPEN, id: id('a3'), status: 'HandedIn', handedInAt: '2027-01-04T10:00:00Z', score: 66.67, isNonconforming: true, isConforming: false };
 
 export const evidence = (index: number, more: Partial<Evidence> = {}): Evidence => ({
   id: EVIDENCE_IDS[index] ?? '', fieldId: PICTURES, version: 1, category: 'Photo', originalId: null, isShown: true, file: PHOTO, note: null,
@@ -107,6 +107,8 @@ export function inspectionServer({ item = OPEN, answers = [], pieces = [], defin
     [`GET ${INSPECTIONS}`]: () => ({ items: [state.item], total: 1 }),
     [`GET ${INSPECTIONS}/procedures`]: () => ({ items: [{ id: PUMP_ROUND.id, code: PUMP_ROUND.code, title: PUMP_ROUND.title, number: 2 }], total: 1 }),
     [`GET ${one}`]: details,
+    [`GET /orgs/${NORTH.id}/findings`]: () => ({ items: [], total: 0 }),
+    [`GET /orgs/${NORTH.id}/compliance-documents`]: () => ({ items: [], total: 0 }),
     [`GET ${one}/procedure`]: { number: 2, title: 'Pump round', description: '', publishedAt: '2026-12-01T08:00:00Z', definition, files: [] },
     [`POST ${one}/start`]: (body) => guarded(body, () => {
       state.item = { ...state.item, startedAt: NOW };

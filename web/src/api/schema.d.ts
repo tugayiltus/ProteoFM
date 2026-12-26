@@ -1092,14 +1092,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/orgs/{orgId}/inspection-queues/{queue}": {
+    "/api/v1/orgs/{orgId}/field-rules/conflicts": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["ListInspectionQueue"];
+        get: operations["ListFieldRuleConflicts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1108,15 +1108,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/orgs/{orgId}/finding-rule": {
+    "/api/v1/orgs/{orgId}/field-rules/creation": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["GetFindingRule"];
-        put: operations["ChangeFindingRule"];
+        get: operations["ReadCreationConditions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/center": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadFacilityCenter"];
+        put: operations["SetFacilityCenter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/assets/{id}/center": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadAssetCenter"];
+        put: operations["SetAssetCenter"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3540,54 +3572,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/orgs/{orgId}/work-orders/{id}/dependents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GetWorkOrderDependents"];
-        put?: never;
-        post: operations["OpenDependentWorkOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/work-orders/{id}/dependents/teams": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListWorkOrderDependentTeams"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/work-orders/{id}/dependents/link": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["LinkDependentWorkOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/template-difference": {
         parameters: {
             query?: never;
@@ -4116,6 +4100,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadFieldRules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SaveFieldRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublishFieldRules"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListFieldRuleVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-types/{typeId}/field-rules/versions/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadFieldRuleVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListFieldConditions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecordFieldProof"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/position": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CheckFieldPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewFieldPlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/field-conditions/{conditionId}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReleaseFieldCondition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/inspection-programs": {
         parameters: {
             query?: never;
@@ -4222,182 +4366,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["SettleRoundCheckpoint"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/findings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListFindings"];
-        put?: never;
-        post: operations["CreateFinding"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/findings/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GetFinding"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/findings/{id}/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GetFindingHistory"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/findings/{id}/assign": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AssignFinding"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/findings/{id}/correct": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CorrectFinding"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/findings/{id}/create-order": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CreateFindingOrder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/findings/{id}/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["VerifyFinding"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/findings/{id}/reopen": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ReopenFinding"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/compliance-documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ListComplianceDocuments"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/compliance-documents/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["DownloadComplianceDocument"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{orgId}/compliance-documents/{id}/retry": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["RetryComplianceDocument"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5275,8 +5243,6 @@ export interface components {
         };
         /** @enum {unknown} */
         AuthProviderKind: "Ldap" | "Oidc";
-        /** @enum {unknown} */
-        AutomaticWork: "Never" | "CriticalOnly" | "EveryFailure";
         BoundProcedure: {
             /** Format: uuid */
             procedureId: string;
@@ -5437,28 +5403,11 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
-        ComplianceDocumentItem: {
-            /** Format: uuid */
-            id: string;
-            source: components["schemas"]["ComplianceSource"];
-            /** Format: uuid */
-            sourceId: string;
+        ConditionRelease: {
             /** Format: int32 */
-            number: number;
-            /** Format: uuid */
-            previousId: null | string;
-            /** Format: date-time */
-            approvedAt: string;
-            approvedByName: null | string;
-            /** Format: int64 */
-            size: null | number;
-            /** Format: date-time */
-            storedAt: null | string;
-            canOpen: boolean;
-            canRetry: boolean;
+            version: number;
+            reason: string;
         };
-        /** @enum {unknown} */
-        ComplianceSource: "WorkOrder" | "Inspection";
         ConfirmEmailRequest: {
             organization: string;
             /** Format: uuid */
@@ -5479,6 +5428,19 @@ export interface components {
             kind: null | components["schemas"]["PersonalDataRequestKind"];
             details: null | string;
             confirmation: null | components["schemas"]["IdentityConfirmationRequest"];
+        };
+        CreationCondition: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["FieldConditionKind"];
+            subject: null | string;
+            target: null | components["schemas"]["PlaceTarget"];
+            /** Format: int32 */
+            radiusMeters: null | number;
+        };
+        CreationProof: {
+            declared?: null | string[];
+            position?: null | components["schemas"]["Position"];
         };
         Credentials: {
             password: string;
@@ -5545,15 +5507,6 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             version: number;
-        };
-        DependentWorkLink: {
-            /** Format: int32 */
-            version: number;
-            /** Format: uuid */
-            workOrderId: string;
-            diagnosis: string;
-            reason: string;
-            isRequired: boolean;
         };
         DirectorySignInRequest: {
             login: string;
@@ -5633,6 +5586,108 @@ export interface components {
         };
         /** @enum {unknown} */
         ExportFormat: "Csv" | "Xlsx";
+        FieldCondition: {
+            /** Format: uuid */
+            id: string;
+            stage: components["schemas"]["FieldStage"];
+            kind: components["schemas"]["FieldConditionKind"];
+            teamIds?: null | string[];
+            departmentIds?: null | string[];
+            /** Format: uuid */
+            memberId?: null | string;
+            target?: null | components["schemas"]["PlaceTarget"];
+            /** Format: int32 */
+            radiusMeters?: null | number;
+            /** Format: int32 */
+            keepDays?: null | number;
+            subject?: null | string;
+            quantity?: null | components["schemas"]["MeasuredQuantity"];
+            unit?: null | components["schemas"]["MeasuredUnit"];
+            /** Format: double */
+            least?: null | number;
+            /** Format: double */
+            most?: null | number;
+            /** Format: int32 */
+            leastCharacters?: null | number;
+        };
+        FieldConditionItem: {
+            /** Format: uuid */
+            id: string;
+            stage: components["schemas"]["FieldStage"];
+            kind: components["schemas"]["FieldConditionKind"];
+            subject: null | string;
+            target: null | components["schemas"]["PlaceTarget"];
+            /** Format: int32 */
+            radiusMeters: null | number;
+            quantity: null | components["schemas"]["MeasuredQuantity"];
+            unit: null | components["schemas"]["MeasuredUnit"];
+            /** Format: double */
+            least: null | number;
+            /** Format: double */
+            most: null | number;
+            /** Format: int32 */
+            leastCharacters: null | number;
+            isMet: boolean;
+            refusal: null | string;
+            source: null | components["schemas"]["PictureSource"];
+            place: null | components["schemas"]["PlaceState"];
+            isReleased: boolean;
+            releaseReason: null | string;
+        };
+        /** @enum {unknown} */
+        FieldConditionKind: "AllowedGroups" | "AuthorizedPerson" | "Place" | "LivePicture" | "Evidence" | "DocumentRead" | "VideoWatched" | "SoundRecording" | "ReporterSignature" | "FinalMeasurement" | "SolutionNote";
+        FieldRuleConflictItem: {
+            /** Format: uuid */
+            workTypeId: string;
+            workTypeKey: null | string;
+            workTypeName: null | string;
+            /** Format: int32 */
+            number: number;
+            faults: components["schemas"]["FieldRuleFault"][];
+        };
+        FieldRuleDraft: {
+            /** Format: int32 */
+            version: number;
+            conditions: components["schemas"]["FieldCondition"][];
+        };
+        FieldRuleFault: {
+            kind: components["schemas"]["FieldRuleFaultKind"];
+            /** Format: uuid */
+            conditionId: string;
+            field?: null | string;
+            /** Format: uuid */
+            categoryId?: null | string;
+            categoryName?: null | string;
+        };
+        /** @enum {unknown} */
+        FieldRuleFaultKind: "DuplicateId" | "Twice" | "WrongStage" | "MissingField" | "UnusedField" | "WrongValue" | "UnknownTarget" | "CategoryConflict";
+        FieldRuleItem: {
+            /** Format: uuid */
+            workTypeId: string;
+            /** Format: int32 */
+            version: number;
+            conditions: components["schemas"]["FieldCondition"][];
+            faults: components["schemas"]["FieldRuleFault"][];
+            /** Format: int32 */
+            publishedNumber: null | number;
+        };
+        FieldRuleVersionDetails: {
+            /** Format: int32 */
+            number: number;
+            /** Format: date-time */
+            publishedAt: string;
+            publishedByName: null | string;
+            conditions: components["schemas"]["FieldCondition"][];
+        };
+        FieldRuleVersionItem: {
+            /** Format: int32 */
+            number: number;
+            /** Format: date-time */
+            publishedAt: string;
+            publishedByName: null | string;
+        };
+        /** @enum {unknown} */
+        FieldStage: "Create" | "Start" | "Step" | "HandIn";
         FieldState: {
             /** Format: uuid */
             fieldId: string;
@@ -5658,121 +5713,6 @@ export interface components {
         };
         /** @enum {unknown} */
         FileScanState: "Waiting" | "Clean" | "Refused" | "Failed" | "Uncheckable";
-        FindingAssignment: {
-            /** Format: int32 */
-            version: number;
-            severity: components["schemas"]["FindingSeverity"];
-            /** Format: uuid */
-            responsibleId: string;
-            /** Format: date-time */
-            dueAt: string;
-        };
-        FindingCorrectionItem: {
-            /** Format: uuid */
-            id: string;
-            rootCause: string;
-            correction: string;
-            prevention: null | string;
-            correctedByName: null | string;
-            /** Format: date-time */
-            correctedAt: string;
-        };
-        FindingDetails: {
-            /** Format: uuid */
-            id: string;
-            /** Format: int32 */
-            version: number;
-            item: components["schemas"]["FindingItem"];
-            description: null | string;
-            createdByName: null | string;
-            corrections: components["schemas"]["FindingCorrectionItem"][];
-            verifications: components["schemas"]["FindingVerificationItem"][];
-            canSeeInspection: boolean;
-            canAssign: boolean;
-            canCreateOrder: boolean;
-            canCorrect: boolean;
-            canVerify: boolean;
-            canReopen: boolean;
-        };
-        FindingHistoryItem: {
-            /** Format: uuid */
-            id: string;
-            action: string;
-            actorName: null | string;
-            /** Format: date-time */
-            occurredAt: string;
-            fromName: null | string;
-            toName: null | string;
-        };
-        FindingItem: {
-            /** Format: uuid */
-            id: string;
-            state: components["schemas"]["FindingState"];
-            severity: components["schemas"]["FindingSeverity"];
-            isCriticalQuestion: boolean;
-            isOverdue: boolean;
-            title: string;
-            /** Format: uuid */
-            facilityId: string;
-            path: string[];
-            asset: null | components["schemas"]["AssetReference"];
-            /** Format: uuid */
-            inspectionId: null | string;
-            work: null | components["schemas"]["InspectedWork"];
-            correctiveWork: null | components["schemas"]["InspectedWork"];
-            /** Format: uuid */
-            responsibleId: null | string;
-            responsibleName: null | string;
-            /** Format: date-time */
-            dueAt: null | string;
-            timeZone: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            correctedAt: null | string;
-            /** Format: date-time */
-            closedAt: null | string;
-            /** Format: int32 */
-            version: number;
-        };
-        /** @enum {unknown} */
-        FindingListState: "Open" | "Overdue" | "AwaitingVerification" | "Closed" | "ClosedInTime" | null;
-        FindingReopening: {
-            /** Format: int32 */
-            version: number;
-            reason: string;
-        };
-        FindingRuleChange: {
-            /** Format: int32 */
-            version: number;
-            automaticWork: components["schemas"]["AutomaticWork"];
-        };
-        FindingRuleItem: {
-            automaticWork: components["schemas"]["AutomaticWork"];
-            /** Format: int32 */
-            version: number;
-        };
-        /** @enum {unknown} */
-        FindingSeverity: "Low" | "Medium" | "High" | "Critical";
-        /** @enum {unknown} */
-        FindingState: "Open" | "InCorrection" | "AwaitingVerification" | "Closed" | "Reopened";
-        FindingVerdict: {
-            /** Format: int32 */
-            version: number;
-            passed: boolean;
-            reason: string;
-        };
-        FindingVerificationItem: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            correctionId: string;
-            outcome: components["schemas"]["VerificationOutcome"];
-            reason: string;
-            decidedByName: null | string;
-            /** Format: date-time */
-            decidedAt: string;
-        };
         FollowUpChoice: {
             /** Format: uuid */
             fieldId: string;
@@ -6016,8 +5956,6 @@ export interface components {
             note: null | string;
             marks?: null | components["schemas"]["PhotoMark"][];
         };
-        /** @enum {unknown} */
-        InspectionGap: "WaitingSignature" | "MissingEvidence";
         InspectionHistory: {
             /** Format: date-time */
             asOf: string;
@@ -6080,7 +6018,6 @@ export interface components {
             /** Format: double */
             score: null | number;
             isNonconforming: null | boolean;
-            isConforming: null | boolean;
             /** Format: int32 */
             version: number;
             /** Format: uuid */
@@ -6386,25 +6323,6 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
-        LinkedWork: {
-            number: string;
-            status: components["schemas"]["WorkOrderStatus"];
-            teamName: null | string;
-            details: null | components["schemas"]["LinkedWorkDetails"];
-        };
-        LinkedWorkDetails: {
-            /** Format: uuid */
-            workOrderId: string;
-            title: string;
-            assigneeName: null | string;
-            /** Format: date-time */
-            dueAt: null | string;
-            isRequired: boolean;
-            diagnosis: string;
-            reason: string;
-            /** Format: date-time */
-            linkedAt: string;
-        };
         LinkRedirectResponse: {
             redirectUrl: string;
         };
@@ -6687,6 +6605,10 @@ export interface components {
             /** Format: uuid */
             procedureId: null | string;
         };
+        /** @enum {unknown} */
+        MeasuredQuantity: "Pressure" | "Temperature" | "Acidity" | null;
+        /** @enum {unknown} */
+        MeasuredUnit: "Bar" | "Kilopascal" | "Megapascal" | "PoundPerSquareInch" | "Celsius" | "Fahrenheit" | "Kelvin" | "Ph" | null;
         MemberIdentity: {
             /** Format: uuid */
             id: string;
@@ -6777,13 +6699,6 @@ export interface components {
             text: string;
             mentions: null | string[];
         };
-        NewCorrection: {
-            /** Format: int32 */
-            version: number;
-            rootCause: string;
-            correction: string;
-            prevention: null | string;
-        };
         NewDepartment: {
             code: string;
             name: string;
@@ -6792,35 +6707,18 @@ export interface components {
             /** Format: uuid */
             managerId?: null | string;
         };
-        NewDependentWork: {
-            /** Format: int32 */
-            version: number;
-            title: string;
-            /** Format: uuid */
-            workTypeId: string;
-            priority: components["schemas"]["WorkPriority"];
-            assignment: null | components["schemas"]["Assignment"];
-            /** Format: date-time */
-            dueAt: null | string;
-            diagnosis: string;
-            reason: string;
-            isRequired: boolean;
-        };
         NewEscalationRuleSet: {
             /** Format: uuid */
             facilityId: null | string;
             levels: components["schemas"]["EscalationLevel"][];
         };
-        NewFinding: {
-            title: string;
-            description: null | string;
-            severity: components["schemas"]["FindingSeverity"];
+        NewFieldProof: {
             /** Format: uuid */
-            workOrderId?: null | string;
-            /** Format: uuid */
-            assetId?: null | string;
-            /** Format: uuid */
-            locationId?: null | string;
+            fileId?: null | string;
+            /** Format: double */
+            value?: null | number;
+            unit?: null | components["schemas"]["MeasuredUnit"];
+            origin?: null | components["schemas"]["PictureOrigin"];
         };
         NewGuestLink: {
             /** Format: uuid */
@@ -6933,6 +6831,7 @@ export interface components {
             /** Format: uuid */
             definitionVersionId?: null | string;
             answers?: null | components["schemas"]["RequestAnswer"][];
+            proof?: null | components["schemas"]["CreationProof"];
         };
         NewRequestCategory: {
             name: string;
@@ -6994,6 +6893,7 @@ export interface components {
             /** Format: uuid */
             templateId?: null | string;
             procedure?: null | components["schemas"]["ProcedureChoice"];
+            proof?: null | components["schemas"]["CreationProof"];
         };
         NewWorkOrderTemplate: {
             name: string;
@@ -7026,11 +6926,9 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             readAt: null | string;
-            /** Format: uuid */
-            findingId?: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "FindingAssigned" | "FindingDue" | "FindingOverdue" | "FindingEscalated" | "FindingReopened" | "ApprovalRequested";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable" | "ApprovalRequested";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -7157,11 +7055,6 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
-        PageOfComplianceDocumentItem: {
-            items: components["schemas"]["ComplianceDocumentItem"][];
-            /** Format: int32 */
-            total: number;
-        };
         PageOfDepartmentItem: {
             items: components["schemas"]["DepartmentItem"][];
             /** Format: int32 */
@@ -7172,18 +7065,13 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfFieldRuleVersionItem: {
+            items: components["schemas"]["FieldRuleVersionItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfFileItem: {
             items: components["schemas"]["FileItem"][];
-            /** Format: int32 */
-            total: number;
-        };
-        PageOfFindingHistoryItem: {
-            items: components["schemas"]["FindingHistoryItem"][];
-            /** Format: int32 */
-            total: number;
-        };
-        PageOfFindingItem: {
-            items: components["schemas"]["FindingItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -7259,11 +7147,6 @@ export interface components {
         };
         PageOfMemberItem: {
             items: components["schemas"]["MemberItem"][];
-            /** Format: int32 */
-            total: number;
-        };
-        PageOfNamedReference: {
-            items: components["schemas"]["NamedReference"][];
             /** Format: int32 */
             total: number;
         };
@@ -7453,6 +7336,52 @@ export interface components {
         PhotoMarkColor: "Red" | "Yellow" | "Blue" | "White";
         /** @enum {unknown} */
         PhotoMarkKind: "Arrow" | "Line" | "Text";
+        /** @enum {unknown} */
+        PictureOrigin: "Camera" | "Gallery" | "PermissionRefused" | null;
+        /** @enum {unknown} */
+        PictureSource: "NotProven" | null;
+        PlaceCenterDetails: {
+            /** Format: double */
+            latitude: null | number;
+            /** Format: double */
+            longitude: null | number;
+            /** Format: int32 */
+            version: number;
+        };
+        PlaceCenterInput: {
+            /** Format: int32 */
+            version: number;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+        };
+        /** @enum {unknown} */
+        PlaceOutcome: "Inside" | "Outside" | "Uncertain";
+        PlaceReview: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            checkId: string;
+            accept: boolean;
+            reason: string;
+        };
+        PlaceState: {
+            /** Format: uuid */
+            id: string;
+            outcome: components["schemas"]["PlaceOutcome"];
+            /** Format: date-time */
+            checkedAt: string;
+            isAccepted: null | boolean;
+            /** Format: double */
+            distanceMeters: null | number;
+            /** Format: double */
+            accuracyMeters: null | number;
+            /** Format: date-time */
+            measuredAt: null | string;
+        };
+        /** @enum {unknown} */
+        PlaceTarget: "Facility" | "Asset" | null;
         PolicyDraftChange: {
             /** Format: int32 */
             version: number;
@@ -7518,6 +7447,16 @@ export interface components {
         };
         /** @enum {unknown} */
         PortalStatus: "Waiting" | "Accepted" | "InProgress" | "Done" | "Rejected" | "Cancelled";
+        Position: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** Format: double */
+            accuracyMeters: number;
+            /** Format: date-time */
+            measuredAt: string;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -8873,8 +8812,6 @@ export interface components {
         UpstreamLogoutResponse: {
             logoutUrl: null | string;
         };
-        /** @enum {unknown} */
-        VerificationOutcome: "Passed" | "Failed" | "Reopened";
         VersionBody: {
             /** Format: int32 */
             version: number;
@@ -8885,16 +8822,6 @@ export interface components {
             fromMinute: number;
             /** Format: int32 */
             toMinute: number;
-        };
-        WorkLinks: {
-            /** Format: uuid */
-            workOrderId: string;
-            /** Format: int32 */
-            version: number;
-            main: null | components["schemas"]["LinkedWork"];
-            dependents: components["schemas"]["LinkedWork"][];
-            canAdd: boolean;
-            canLink: boolean;
         };
         /** @enum {unknown} */
         WorkMeasure: "Open" | "Unassigned" | "Overdue" | "DueToday" | "WaitingForApproval" | "Completed" | "Cancelled" | null;
@@ -10940,38 +10867,33 @@ export interface operations {
             };
         };
     };
-    ListInspectionQueue: {
+    ListFieldRuleConflicts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldRuleConflictItem"][];
+                };
+            };
+        };
+    };
+    ReadCreationConditions: {
         parameters: {
             query?: {
-                facilityId?: string;
-                procedureId?: string;
-                programId?: string;
-                page?: number;
-                pageSize?: number;
+                workTypeId?: string;
             };
-            header?: never;
-            path: {
-                orgId: string;
-                queue: components["schemas"]["InspectionGap"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfInspectionItem"];
-                };
-            };
-        };
-    };
-    GetFindingRule: {
-        parameters: {
-            query?: never;
             header?: never;
             path: {
                 orgId: string;
@@ -10986,23 +10908,47 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FindingRuleItem"];
+                    "application/json": components["schemas"]["CreationCondition"][];
                 };
             };
         };
     };
-    ChangeFindingRule: {
+    ReadFacilityCenter: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceCenterDetails"];
+                };
+            };
+        };
+    };
+    SetFacilityCenter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["FindingRuleChange"];
+                "application/json": components["schemas"]["PlaceCenterInput"];
             };
         };
         responses: {
@@ -11012,7 +10958,57 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FindingRuleItem"];
+                    "application/json": components["schemas"]["PlaceCenterDetails"];
+                };
+            };
+        };
+    };
+    ReadAssetCenter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceCenterDetails"];
+                };
+            };
+        };
+    };
+    SetAssetCenter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceCenterInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceCenterDetails"];
                 };
             };
         };
@@ -15916,110 +15912,6 @@ export interface operations {
             };
         };
     };
-    GetWorkOrderDependents: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkLinks"];
-                };
-            };
-        };
-    };
-    OpenDependentWorkOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewDependentWork"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkLinks"];
-                };
-            };
-        };
-    };
-    ListWorkOrderDependentTeams: {
-        parameters: {
-            query?: {
-                search?: string;
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfNamedReference"];
-                };
-            };
-        };
-    };
-    LinkDependentWorkOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DependentWorkLink"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkLinks"];
-                };
-            };
-        };
-    };
     CompareWorkOrderTemplate: {
         parameters: {
             query: {
@@ -17003,6 +16895,268 @@ export interface operations {
             };
         };
     };
+    ReadFieldRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldRuleItem"];
+                };
+            };
+        };
+    };
+    SaveFieldRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldRuleDraft"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldRuleItem"];
+                };
+            };
+        };
+    };
+    PublishFieldRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldRuleItem"];
+                };
+            };
+        };
+    };
+    ListFieldRuleVersions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                typeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFieldRuleVersionItem"];
+                };
+            };
+        };
+    };
+    ReadFieldRuleVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                typeId: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldRuleVersionDetails"];
+                };
+            };
+        };
+    };
+    ListFieldConditions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldConditionItem"][];
+                };
+            };
+        };
+    };
+    RecordFieldProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                conditionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewFieldProof"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldConditionItem"][];
+                };
+            };
+        };
+    };
+    CheckFieldPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                conditionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Position"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldConditionItem"][];
+                };
+            };
+        };
+    };
+    ReviewFieldPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                conditionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceReview"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    ReleaseFieldCondition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                conditionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConditionRelease"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
     ListInspectionPrograms: {
         parameters: {
             query?: {
@@ -17229,316 +17383,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["InspectionRoundDetails"];
                 };
-            };
-        };
-    };
-    ListFindings: {
-        parameters: {
-            query?: {
-                mine?: boolean;
-                facilityId?: string;
-                inspectionId?: string;
-                workOrderId?: string;
-                severity?: components["schemas"]["FindingSeverity"];
-                state?: components["schemas"]["FindingListState"];
-                procedureId?: string;
-                programId?: string;
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfFindingItem"];
-                };
-            };
-        };
-    };
-    CreateFinding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewFinding"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FindingDetails"];
-                };
-            };
-        };
-    };
-    GetFinding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FindingDetails"];
-                };
-            };
-        };
-    };
-    GetFindingHistory: {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfFindingHistoryItem"];
-                };
-            };
-        };
-    };
-    AssignFinding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FindingAssignment"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FindingDetails"];
-                };
-            };
-        };
-    };
-    CorrectFinding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewCorrection"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FindingDetails"];
-                };
-            };
-        };
-    };
-    CreateFindingOrder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FindingDetails"];
-                };
-            };
-        };
-    };
-    VerifyFinding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FindingVerdict"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FindingDetails"];
-                };
-            };
-        };
-    };
-    ReopenFinding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FindingReopening"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FindingDetails"];
-                };
-            };
-        };
-    };
-    ListComplianceDocuments: {
-        parameters: {
-            query?: {
-                inspectionId?: string;
-                workOrderId?: string;
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path: {
-                orgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageOfComplianceDocumentItem"];
-                };
-            };
-        };
-    };
-    DownloadComplianceDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/pdf": string;
-                };
-            };
-        };
-    };
-    RetryComplianceDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                orgId: string;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

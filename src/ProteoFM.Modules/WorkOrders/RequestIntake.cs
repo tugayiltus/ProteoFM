@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 
@@ -11,7 +12,7 @@ namespace ProteoFM.Modules.WorkOrders;
 /// </summary>
 public sealed class RequestIntake(
     ProteoDbContext context, PlaceRules places, WorkOrderNumbers numbers, EventRecorder events, SlaClock slaClock,
-    RequestForms forms, RequestRouter router, TimeProvider clock)
+    RequestForms forms, RequestRouter router, FieldRuleGate fieldRules, TimeProvider clock)
 {
     /// <summary>Checks what can be checked without the database.</summary>
     /// <exception cref="RejectedException">A text is empty or too long, or there are too many answers.</exception>
@@ -48,12 +49,19 @@ public sealed class RequestIntake(
         var route = await router.DecideAsync(sender.PersonId, request, form, cancellationToken);
         var type = await context.WorkTypes.Where(row => row.Key == WorkType.ServiceRequest)
             .Select(row => row.Id).SingleAsync(cancellationToken);
+        var id = Guid.CreateVersion7();
+
+        // A guest has no account that could prove something. The conditions of the later steps hold for the work all the same.
+        var fieldRuleVersionId = sender.AccountId is { } userId
+            ? await fieldRules.CreateAsync(
+                new(id, sender.TenantId, request.FacilityId, request.AssetId, type, userId, request.Proof), cancellationToken)
+            : await context.NewestFieldRulesAsync(type, cancellationToken);
 
         // Last, because everybody else who needs a number waits from here on.
         var (year, sequence) = await numbers.TakeAsync(sender.TenantId, cancellationToken);
         var created = new WorkOrder
         {
-            Id = Guid.CreateVersion7(),
+            Id = id,
             TenantId = sender.TenantId,
             Year = year,
             Sequence = sequence,
@@ -64,6 +72,7 @@ public sealed class RequestIntake(
             AssetId = request.AssetId,
             CategoryId = category.Id,
             WorkTypeId = type,
+            FieldRuleVersionId = fieldRuleVersionId,
             Priority = category.Priority,
             Title = request.Title.Trim(),
             Description = request.Description.Trim(),

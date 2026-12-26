@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -11,8 +12,11 @@ import { api, ApiError, unwrap } from '../../api/client';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { useCreateOnce } from '../../shell/useCreateOnce';
 import { useForm } from '../../shell/useForm';
 import { useOrgId, type Entry } from '../assets/assets';
+import { CreationConditions } from '../fieldRules/CreationConditions';
+import { useCreationConditions } from '../fieldRules/creation';
 import { RequestCategoryPicker } from '../workCatalog/CatalogPickers';
 import { RequestPlace } from './RequestPlace';
 import { useCategoriesWithoutService } from './catalog';
@@ -38,22 +42,28 @@ export function SimpleRequest({ draft, isCatalogOn, onServices }: Props) {
   const [place, setPlace] = useState(draft.place);
   const [category, setCategory] = useState<Entry | null>(null);
   const offered = useCategoriesWithoutService(isCatalogOn ? place?.facilityId ?? null : null);
+  const creation = useCreationConditions(null);
+  const { isAlreadySent, create } = useCreateOnce();
   const form = useForm({
     initial: { place: place?.id ?? '', categoryId: '', title: draft.title, description: draft.description },
     required: ['place', 'categoryId', 'title', 'description'],
     serverNames: { place: 'locationId' },
     submit: async (values) => {
-      const { id } = await unwrap(api.POST('/api/v1/orgs/{orgId}/requests', {
+      const id = await create((headers) => unwrap(api.POST('/api/v1/orgs/{orgId}/requests', {
         params: { path: { orgId } },
+        headers,
         body: {
           ...whereOf(asset, place),
           categoryId: values.categoryId,
           title: values.title.trim(),
           description: values.description.trim(),
+          ...creation.body,
         },
-      }));
+      })));
       await refresh();
-      await navigate(requestAddress(id), { replace: true });
+      if (id) {
+        await navigate(requestAddress(id), { replace: true });
+      }
     },
   });
   const chooseCategory = (next: Entry | null) => {
@@ -65,6 +75,10 @@ export function SimpleRequest({ draft, isCatalogOn, onServices }: Props) {
   const hasServices = isCatalogOn || (form.error instanceof ApiError && form.error.code === NEEDS_SERVICE);
   const isEmpty = isCatalogOn && offered.data?.length === 0;
   const isReady = !isCatalogOn || Boolean(offered.data?.length);
+  if (isAlreadySent) {
+    return <Banner role="status" status="success" container="card" title={t('requests.alreadySent')} />;
+  }
+
   return (
     <>
       <UnsavedChanges isUnsaved={form.isUnsaved || isCarried} subjects={SUBJECTS} />
@@ -103,6 +117,7 @@ export function SimpleRequest({ draft, isCatalogOn, onServices }: Props) {
               <Text type="supporting" color="secondary">{t('requests.photosLater')}</Text>
             </SettingsGroup>
           )}
+          {isReady && <CreationConditions creation={creation} error={form.error} />}
           <HStack gap={2} wrap="wrap">
             {!isEmpty && <Button type="submit" variant="primary" label={t('requests.send')} isLoading={form.isPending} />}
             {hasServices && (

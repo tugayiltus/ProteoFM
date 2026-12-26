@@ -455,6 +455,7 @@
     "files": "Dosyalar",
     "history": "Geçmiş",
     "changed": "Bilgiler değişti",
+    "centerSet": "Merkez belirlendi",
     "deactivated": "Pasif yapıldı",
     "activated": "Etkinleştirildi",
     "closed": "Bu konum pasif. Geçmişi durur, ama burası için yeni talep veya iş emri açılamaz.",
@@ -979,7 +980,26 @@
     "inspection_original_in_use": "Bu fotoğrafın düzenlenmiş kopyası hâlâ denetimde. Önce kopyayı kaldırın.",
     "inspection_round_missed": "Bu tura zamanında başlanmadı. Elle yeni bir tur başlatın.",
     "inspection_round_not_next": "Kontrol noktalarını sırasıyla tamamlayın. Turu yeniden yükleyin.",
-    "inspection_wrong_status": "Bu denetim şu an değiştirilemez. Yeniden yükleyin."
+    "inspection_wrong_status": "Bu denetim şu an değiştirilemez. Yeniden yükleyin.",
+    "field_rule_conflicts": "Kurallar bir kategoriyle çelişiyor. Önce işaretli koşulları veya kategoriyi değiştirin.",
+    "field_rule_document_required": "Önce belgeyi okuyun ve onaylayın.",
+    "field_rule_evidence_required": "Önce kanıt olarak bir dosya ekleyin.",
+    "field_rule_has_faults": "Kurallarda hâlâ hatalar var. Önce taslağı düzeltin.",
+    "field_rule_live_picture_required": "Önce kamerayla bir fotoğraf çekin. Galeriden seçilen dosya sayılmaz.",
+    "field_rule_measurement_required": "Önce son ölçümü girin.",
+    "field_rule_own_exception": "Bu kararı başka biri vermeli. Bu sizin kendi işiniz.",
+    "field_rule_place_no_center": "Bu yerin henüz bir merkezi yok. Bir yöneticiden belirlemesini isteyin.",
+    "field_rule_place_outside": "Bu iş için çok uzaktasınız.",
+    "field_rule_place_required": "Önce bulunduğunuz yeri doğrulayın.",
+    "field_rule_place_uncertain": "Yeriniz kesin değil. Yeniden ölçün veya inceleme isteyin.",
+    "field_rule_position_time": "Ölçülen yer çok eski veya saati yanlış. Yeniden ölçün.",
+    "field_rule_signature_required": "Önce talebi bildiren kişinin imzasını alın.",
+    "field_rule_solution_too_short": "Çözümü daha ayrıntılı anlatın.",
+    "field_rule_sound_required": "Önce bir ses kaydı ekleyin.",
+    "field_rule_unit_not_confirmed": "İstenen birimi onaylayın.",
+    "field_rule_video_required": "Önce videoyu izleyin ve izlediğinizi bildirin.",
+    "field_rule_wrong_group": "Ekibiniz veya bölümünüz bu işi yapamaz.",
+    "field_rule_wrong_person": "Bunun için başka bir kişi yetkili."
   },
   "assets": {
     "title": "Varlıklar",
@@ -1056,6 +1076,7 @@
     "created": "Oluşturuldu",
     "updated": "Kart değişti",
     "statusChanged": "Durum değişti",
+    "centerSet": "Merkez belirlendi",
     "deactivated": "Kullanım dışı bırakıldı",
     "files": "Dosyalar",
     "fileAdded": "Dosya eklendi",
@@ -1470,7 +1491,8 @@
     "toServices": "Hizmetlere dön",
     "onlyServices": "Burada isteyebileceğiniz her şeyin kendi hizmeti var. Geri dönüp birini seçin.",
     "maybeSent": "Yanıt gelmemiş olsa da ilk talebiniz ulaşmış olabilir. Önce taleplerinize bakın. Talep oradaysa yeniden göndermek ikinci bir talep oluşturur.",
-    "sendChanged": "Değişen talebi gönder"
+    "sendChanged": "Değişen talebi gönder",
+    "alreadySent": "Bu talep zaten gönderildi. Taleplerinizde bulabilirsiniz."
   },
   "approvals": {
     "title": "Onaylar",
@@ -1609,6 +1631,11 @@
     "recurred": "Tekrar kuralıyla oluştu",
     "planned": "Bakım planıyla oluştu",
     "rescheduled": "Hedef tarih bakım planıyla değişti",
+    "conditionRecorded": "Koşul kanıtlandı",
+    "placeChecked": "Yer karşılaştırıldı",
+    "placeReviewed": "Belirsiz yer incelendi",
+    "conditionReleased": "Bir koşul için istisna",
+    "thresholdExceeded": "Ölçüm sınırların dışında",
     "closed": "İş kapatıldı",
     "returned": "İş geri gönderildi",
     "reopened": "İş yeniden açıldı",
@@ -1635,6 +1662,8 @@
     "stepApproved": "Onay adımı onaylandı",
     "stepPassedOn": "Onay adımı aktarıldı",
     "stepEscalated": "Onay adımı çok uzun sürdü",
+    "fieldRulesChanged": "Saha kuralları değişti",
+    "alreadySent": "Bu iş emri zaten oluşturuldu. İş emirleri listesinde bulabilirsiniz.",
     "dependentAdded": "Başka bir ekip için iş eklendi"
   },
   "fieldWork": {
@@ -3230,6 +3259,217 @@
       "Team": "Ekipsiz",
       "Program": "Programsız"
     }
+  },
+  "fieldRules": {
+    "title": "Saha kuralları",
+    "titleOf": "Saha kuralları: {{type}}",
+    "stage": {
+      "Create": "Yeni iş",
+      "Start": "Başlama",
+      "Step": "Her adım",
+      "HandIn": "Teslim"
+    },
+    "stageHelp": {
+      "Create": "Bu tipte iş oluşturmak için gerekenler.",
+      "Start": "Teknisyen başlamadan önce hazır olması gerekenler.",
+      "Step": "Prosedürün her adımı için gerekenler. Bu yalnızca denetimle çalışır: denetimi olmayan iş bunu hiç istemez.",
+      "HandIn": "Biten iş teslim edilmeden önce hazır olması gerekenler."
+    },
+    "kind": {
+      "AllowedGroups": "İzin verilen ekipler ve bölümler",
+      "AuthorizedPerson": "Tek yetkili kişi",
+      "Place": "Yerinde bulunma",
+      "LivePicture": "Kamerayla çekilen fotoğraf",
+      "Evidence": "Kanıt olarak dosya",
+      "DocumentRead": "Belge okundu",
+      "VideoWatched": "Video izlendi",
+      "SoundRecording": "Ses kaydı",
+      "ReporterSignature": "Bildiren kişinin imzası",
+      "FinalMeasurement": "Son ölçüm",
+      "SolutionNote": "Çözümün açıklaması"
+    },
+    "help": {
+      "LivePicture": "Teknisyen fotoğrafı uygulamada çeker. Galeriden seçilen dosya sayılmaz. Sunucu fotoğrafın yeni olduğunu kanıtlayamaz ve iş bunu belirtir.",
+      "Evidence": "İşe eklenen her fotoğraf veya belge sayılır.",
+      "SoundRecording": "Uygulamada yapılan kayıt da ses dosyası da sayılır.",
+      "ReporterSignature": "Sorunu bildiren kişi teknisyenin cihazında imza atar."
+    },
+    "field": {
+      "teamIds": "Ekipler",
+      "departmentIds": "Bölümler",
+      "memberId": "Kişi",
+      "target": "Ölçüm noktası",
+      "radiusMeters": "Yarıçap",
+      "keepDays": "Konumun saklanacağı gün sayısı",
+      "subject": "Ad",
+      "quantity": "Ölçülen büyüklük",
+      "unit": "Birim",
+      "least": "En düşük normal değer",
+      "most": "En yüksek normal değer",
+      "leastCharacters": "En az karakter sayısı"
+    },
+    "target": {
+      "Facility": "Tesisin merkezi",
+      "Asset": "Varlık"
+    },
+    "quantity": {
+      "Pressure": "Basınç",
+      "Temperature": "Sıcaklık",
+      "Acidity": "Asitlik"
+    },
+    "unit": {
+      "Bar": "bar",
+      "Kilopascal": "kPa",
+      "Megapascal": "MPa",
+      "PoundPerSquareInch": "psi",
+      "Celsius": "°C",
+      "Fahrenheit": "°F",
+      "Kelvin": "K",
+      "Ph": "pH"
+    },
+    "within": {
+      "Facility": "Tesisin merkezine en fazla {{radius}} m uzaklıkta",
+      "Asset": "Varlığa en fazla {{radius}} m uzaklıkta"
+    },
+    "atLeastCharacters": "En az {{characters}} karakter",
+    "measuredIn": "{{quantity}}, birim {{unit}}",
+    "from": "en az {{value}}",
+    "upTo": "en çok {{value}}",
+    "keptFor_one": "Konum {{count}} gün saklanır.",
+    "keptFor_other": "Konum {{count}} gün saklanır.",
+    "find": "Ada göre ara",
+    "nothingFound": "Bu adda bir şey yok.",
+    "groupsHelp": "Bu ekiplerden veya bölümlerden birinde olan herkes yapabilir.",
+    "unknownPerson": "Artık etkin olmayan bir kişi",
+    "unknownGroup": "Bilinmiyor",
+    "targetHelp": "Merkez, tesisin veya varlığın sayfasında belirlenir. Merkez yoksa kimse yerini doğrulayamaz.",
+    "radiusHelp": "Bir cihaz yerini çoğu zaman ancak 20 m veya daha kötü bir doğrulukla bilir. Sınıra yakınken sonuç kesin değildir.",
+    "keepHelp": "Bu günlerden sonra uzaklık ve doğruluk silinir. Sonuç kalır.",
+    "measuredThing": "Ne ölçülüyor",
+    "limitsHelp": "Bu sınırların dışındaki değer kaydedilir ve iş takip için işaretlenir. Teslimi durdurmaz.",
+    "subjectOf": {
+      "DocumentRead": "Okunacak belge",
+      "VideoWatched": "İzlenecek video"
+    },
+    "subjectHelp": "İnsanların bildiği ad. Onaylamadan önce bunu okurlar.",
+    "add": "Koşul ekle",
+    "addTo": "Koşul ekle: {{stage}}",
+    "condition": "Koşul",
+    "empty": "Hiçbir şey istenmiyor.",
+    "conflictsTitle": "Yayımlanan saha kuralları artık uymuyor",
+    "conflictsHelp": "Yayımlandıktan sonra bir şey değişti. Biri düzeltene kadar yeni işler için hâlâ geçerliler.",
+    "contradicts": "Bu kategoriler başka türde fotoğraf istiyor: {{categories}}",
+    "targetGone": "İçlerindeki bir ekip, bölüm veya kişi artık etkin değil.",
+    "version": "Sürüm {{number}}",
+    "showVersion": "Sürüm {{number}} göster",
+    "versions": "Yayımlanan sürümler",
+    "versionsHelp": "İş, oluşturulduğu andaki sürümü korur.",
+    "noVersions": "Henüz bir şey yayımlanmadı.",
+    "fault": {
+      "DuplicateId": "Bu koşul iki kez var. Birini kaldırın.",
+      "Twice": "Bu aşama aynı şeyi zaten istiyor.",
+      "WrongStage": "Bu, bu aşamada istenemez.",
+      "MissingField": "Bir şey eksik. Koşulu açın ve tamamlayın.",
+      "UnusedField": "Bu koşulda kullanılmayan bir değer var. Kaldırın ve yeniden ekleyin.",
+      "WrongValue": "Bir değer mümkün değil. Koşulu açın ve düzeltin.",
+      "UnknownTarget": "Bir ekip, bölüm veya kişi artık etkin değil. Yeniden seçin.",
+      "CategoryConflict": "{{category}} kategorisi aynı teslim için her fotoğrafı kabul ediyor. Kategoriyi değiştirin veya bu koşulu kaldırın."
+    },
+    "fieldFault": {
+      "MissingField": "Eksik: {{field}}",
+      "WrongValue": "Geçersiz: {{field}}"
+    },
+    "faults_one": "Kurallar yayımlanmadan önce {{count}} şey düzeltilmeli.",
+    "faults_other": "Kurallar yayımlanmadan önce {{count}} şey düzeltilmeli.",
+    "neverPublished": "Taslak. Bu kurallar yayımlanana kadar hiçbir şey istenmez.",
+    "isPublished": "Yeni işler için sürüm {{number}} geçerli.",
+    "isChanged": "Taslakta değişiklikler var. Yeni işler için hâlâ sürüm {{number}} geçerli.",
+    "published": "Kurallar yayımlandı. Bundan sonra oluşturulan işler için geçerlidir.",
+    "publish": "Kuralları yayımla",
+    "removeTitle": "{{name}} kaldırılsın mı?",
+    "removeQuestion": "Taslak bunu artık istemez. Yayımlanan sürümler olduğu gibi kalır.",
+    "center": "Saha kuralları için merkez",
+    "centerHelp": {
+      "Facility": "Yerle ilgili kurallar uzaklığı buradan ölçer. Yarıçap, iş tipinin kurallarında durur.",
+      "Asset": "Varlığı isteyen kurallar uzaklığı buradan ölçer. Yarıçap, iş tipinin kurallarında durur."
+    },
+    "centerAt": "Enlem {{latitude}}, boylam {{longitude}}",
+    "noCenter": "Merkez belirlenmedi. Bu yerle ilgili kuralı olan işler ilerleyemez.",
+    "setCenter": "Merkezi belirle",
+    "latitude": "Enlem",
+    "longitude": "Boylam",
+    "useMyPosition": "Konumumu kullan",
+    "measuredHere": "Cihaz bu yeri {{accuracy}} m doğrulukla ölçtü.",
+    "position": {
+      "unsupported": "Bu cihaz yerini ölçemiyor.",
+      "denied": "Tarayıcının konumu kullanma izni yok. Tarayıcı ayarlarında izin verin ve yeniden ölçün. Hiçbir şey doğrulanmadı.",
+      "timeout": "Cihaz yerini bulmakta çok gecikti. Pencereye yaklaşın veya dışarı çıkın ve yeniden ölçün.",
+      "unavailable": "Cihaz yerini bulamadı. Yeniden ölçün."
+    },
+    "conditionsFor": "Kurallar: {{stage}}",
+    "state": {
+      "open": "Eksik",
+      "met": "Tamam",
+      "uncertain": "Kesin değil",
+      "released": "Muaf tutuldu"
+    },
+    "stillOpen": "Teslim etmeden önce eksik olanlar: {{conditions}}",
+    "solutionLater": "Bunu işi teslim ederken yazarsınız.",
+    "evidenceBelow": "İşin dosyaları bölümüne bir resim veya belge ekleyin.",
+    "confirmPlace": "Konumumu doğrula",
+    "measurePlace": "Konumumu ölç",
+    "measureAgain": "Yeniden ölç",
+    "placeOnce": "Cihaz, düğmeye bastığınızda konumunu bir kez ölçer. Konumunuz takip edilmez.",
+    "placeConfirmed": "Konumunuz doğrulandı.",
+    "placeMeasured": "Ölçüldü, doğruluk yaklaşık {{accuracy}} m. Formu gönderdiğinizde sunucu mesafeyi kontrol eder.",
+    "measuredAt": "Ölçüm {{time}}: {{distance}} m uzakta, doğruluk ±{{accuracy}} m",
+    "placeAccepted": "Bu konumu bir planlamacı kabul etti.",
+    "haveRead": "Okudum",
+    "haveWatched": "İzledim",
+    "openCamera": "Kamerayı aç",
+    "closeCamera": "Kamerayı kapat",
+    "takePicture": "Resmi çek",
+    "cameraPicture": "Kameranın gösterdiği",
+    "sendPictureAgain": "Resmi yeniden gönder",
+    "device": {
+      "camera": {
+        "denied": "Tarayıcının kamerayı kullanma izni yok. Tarayıcı ayarlarından izin verip yeniden deneyin. Hiçbir şey kaydedilmedi.",
+        "missing": "Burada kullanılabilecek bir kamera yok. Hiçbir şey kaydedilmedi."
+      },
+      "microphone": {
+        "denied": "Tarayıcının mikrofonu kullanma izni yok. Tarayıcı ayarlarından izin verip yeniden deneyin. Hiçbir şey kaydedilmedi.",
+        "missing": "Burada kullanılabilecek bir mikrofon yok. Hiçbir şey kaydedilmedi."
+      }
+    },
+    "fromGallery": "Cihazdan resim ekle",
+    "fromGalleryHelp": "İşin dosyalarına eklenir ama kamerayla çekilen resmin yerine geçmez. Bir planlamacı sizi bu kuraldan muaf tutabilir.",
+    "galleryNotProven": "Resim eklendi ama yeni olduğu kanıtlı değil. Bu kural hâlâ yerine getirilmedi.",
+    "sourceNotProven": "Resim, kamerayla çekilmiş olarak gönderildi. Uygulama resmin nereden geldiğini kanıtlayamaz.",
+    "startRecording": "Kaydı başlat",
+    "stopRecording": "Kaydı durdur ve gönder",
+    "recording": "Mikrofon kaydediyor. {{minutes}} dakika sonra durur.",
+    "sendSoundAgain": "Kaydı yeniden gönder",
+    "soundFile": "Ses dosyası ekle",
+    "soundFileHelp": "MP3, M4A, OGG veya WAV",
+    "takeSignature": "İmza al",
+    "signedText": "Bu sorunu ben bildirdim ve biten işi gördüm: {{number}}, {{title}}",
+    "enterMeasurement": "Ölçümü gir",
+    "unitShown": "Ölçü aletindeki birim",
+    "unitShownHelp": "Ölçü aletinin gösterdiği birimi seçin. Değer dönüştürülmez.",
+    "decision": {
+      "accept": "Konumu kabul et",
+      "refuse": "Konumu reddet",
+      "release": "Bu kuraldan muaf tut"
+    },
+    "decisionHelp": {
+      "accept": "Ölçüm kesin olmasa da konum doğrulanmış sayılır.",
+      "refuse": "Teknisyen yeniden ölçmek zorunda.",
+      "release": "Yalnızca bu kural, yalnızca bu iş için geçersiz olur."
+    },
+    "reasonHelp": "İşle birlikte saklanır.",
+    "releasedBecause": "Muafiyet nedeni: {{reason}}",
+    "creationHelp": "Sunucu, işi oluşturmadan önce bunları kontrol eder.",
+    "checkedOnSend": "Formu gönderdiğinizde kontrol edilir."
   },
   "findings": {
     "title": "Bulgular",

@@ -63,10 +63,41 @@ public sealed class FindingReminderTests(DatabaseFixture database, MailFixture m
     }
 
     [Fact]
+    public async Task NobodyOutsideTheTeamsHearsOfAFindingOfSensitiveWork()
+    {
+        const string Title = "The safe stands open.";
+        var handler = await SignInAsync("handler", Role.Planner);
+        var outsider = await SignInAsync("outsider", Role.Technician);
+        var superior = await SignInAsync("superior", Role.FacilityAdmin);
+        await EscalateAtAsync(200, "FacilityAdmin");
+        var id = await WriteAtWorkAsync(handler.Client, await SensitiveWorkAsync(handler), Title);
+        Done(await TryAssignFindingAsync(handler.Client, id, outsider.Member));
+
+        await DeliverAsync();
+        foreach (var hours in new[] { 49, 24, 72 })
+        {
+            await PassAsync(TimeSpan.FromHours(hours));
+            await SweepAsync();
+            await DeliverAsync();
+        }
+
+        // The responsible person still hears of it, because the correction is theirs.
+        Assert.Equal(["FindingAssigned", "FindingDue", "FindingOverdue"], await KindsAsync(outsider));
+        Assert.Contains("FindingOverdue", await KindsAsync(handler));
+        Assert.DoesNotContain("FindingOverdue", await KindsAsync(Planner));
+        Assert.DoesNotContain("FindingEscalated", await KindsAsync(superior));
+        Assert.DoesNotContain(
+            Title, (await Admin.ReadAsync("notifications")).GetRawText(), StringComparison.Ordinal);
+        await mail.WaitAsync(Planner.Email, 0);
+        await mail.WaitAsync(superior.Email, 0);
+    }
+
+    [Fact]
     public async Task TheSameReminderGoesOnce()
     {
         var id = await WrittenAsync();
         await AssignFindingAsync(id, Technician.Member);
+        await DeliverAsync();
         await PassAsync(TimeSpan.FromHours(49));
 
         await Task.WhenAll(SweepAsync(), SweepAsync());

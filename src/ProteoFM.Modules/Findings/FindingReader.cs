@@ -13,7 +13,7 @@ namespace ProteoFM.Modules.Findings;
 /// <summary>Reads findings. What a person sees is decided in <see cref="Visible"/> and nowhere else.</summary>
 public sealed class FindingReader(
     ProteoDbContext context, OrganizationAccess access, InspectionReader inspections, LocationReader locations,
-    PersonDirectory people, TimeProvider clock)
+    PersonDirectory people, WorkOrderReader workOrders, TimeProvider clock)
 {
     public Task<FindingDetails> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
     {
@@ -37,7 +37,7 @@ public sealed class FindingReader(
             var rows = Matching(Visible(grants, active.UserId), filter, active.UserId).AsNoTracking();
             var total = await rows.CountAsync(token);
             var found = await rows.OrderByDescending(row => row.Id).Skip(page.Offset).Take(page.Size).ToListAsync(token);
-            return new Page<FindingItem>(await ToItemsAsync(found, token), total);
+            return new Page<FindingItem>(await ToItemsAsync(found, grants, active.UserId, token), total);
         }, cancellationToken);
     }
 
@@ -76,8 +76,8 @@ public sealed class FindingReader(
 
     /// <summary>
     /// All findings of the facilities that a person plans for. Elsewhere those that name them, whose corrective work they
-    /// have, or that they wrote down or handed in, and those of the inspections that they see. A rule for a sensitive
-    /// category belongs here.
+    /// have, or that they wrote down or handed in, and those of the inspections that they see. Those of
+    /// sensitive work are left out, see <see cref="SensitiveFindings"/>.
     /// </summary>
     internal IQueryable<Finding> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
@@ -89,7 +89,7 @@ public sealed class FindingReader(
         var seenIds = seen.FacilityIds ?? [];
         var mine = MembershipsOf(userId);
         var inspected = inspections.Visible(grants, userId);
-        return context.Findings.Where(row => plansAll || plannedIds.Contains(row.FacilityId)
+        return context.Findings.WithoutForeignSensitive(context, userId).Where(row => plansAll || plannedIds.Contains(row.FacilityId)
             || ((seesAll || seenIds.Contains(row.FacilityId))
                 && (mine.Any(id => id == row.ResponsibleId) || row.CreatedBy == userId
                     || context.WorkOrders.Any(
@@ -125,7 +125,7 @@ public sealed class FindingReader(
     internal async Task<FindingDetails> DescribeAsync(
         Finding row, IReadOnlyCollection<Grant> grants, Guid userId, CancellationToken cancellationToken)
     {
-        var item = (await ToItemsAsync([row], cancellationToken)).Single();
+        var item = (await ToItemsAsync([row], grants, userId, cancellationToken)).Single();
         var corrections = await context.FindingCorrections.AsNoTracking().Where(entry => entry.FindingId == row.Id)
             .OrderByDescending(entry => entry.CorrectedAt).ThenByDescending(entry => entry.Id).ToListAsync(cancellationToken);
         var verifications = await context.FindingVerifications.AsNoTracking().Where(entry => entry.FindingId == row.Id)
@@ -220,12 +220,17 @@ public sealed class FindingReader(
     }
 
     private async Task<IReadOnlyList<FindingItem>> ToItemsAsync(
-        IReadOnlyCollection<Finding> rows, CancellationToken cancellationToken)
+        IReadOnlyCollection<Finding> rows, IReadOnlyCollection<Grant> grants, Guid userId,
+        CancellationToken cancellationToken)
     {
         var workIds = rows.SelectMany(row => new[] { row.WorkOrderId, row.CorrectiveWorkOrderId }).OfType<Guid>().ToList();
         var works = (await context.WorkOrders.AsNoTracking().Where(work => workIds.Contains(work.Id))
-            .ToListAsync(cancellationToken))
-            .ToDictionary(work => work.Id, work => new InspectedWork(work.Id, work.Number, work.Title));
+            .ToListAsync(cancellationToken)).ToDictionary(work => work.Id);
+        var openable = await workOrders.Visible(grants, userId).Where(work => workIds.Contains(work.Id))
+            .Select(work => work.Id).ToListAsync(cancellationToken);
+        var teamIds = works.Values.Select(work => work.TeamId).ToList();
+        var teams = await context.Teams.Where(team => teamIds.Contains(team.Id))
+            .ToDictionaryAsync(team => team.Id, team => team.Name, cancellationToken);
         var facilityIds = rows.Select(row => row.FacilityId).ToList();
         var zones = await context.Facilities.Where(facility => facilityIds.Contains(facility.Id))
             .ToDictionaryAsync(facility => facility.Id, facility => facility.TimeZone, cancellationToken);
@@ -243,10 +248,14 @@ public sealed class FindingReader(
                 row.Id, row.State, row.Severity, row.IsCriticalQuestion, FindingRules.IsOverdue(row, now), row.Title,
                 row.FacilityId, [.. paths[row.LocationId ?? row.FacilityId].Select(step => step.Name)],
                 row.AssetId is { } assetId ? assets[assetId] : null, row.InspectionId,
-                row.WorkOrderId is { } workId ? works[workId] : null,
-                row.CorrectiveWorkOrderId is { } orderId ? works[orderId] : null, row.ResponsibleId,
+                row.WorkOrderId is { } workId ? Describe(works[workId]) : null,
+                row.CorrectiveWorkOrderId is { } orderId ? Describe(works[orderId]) : null, row.ResponsibleId,
                 NameOf(names, row.ResponsibleId), row.DueAt, zones[row.FacilityId], row.CreatedAt, row.CorrectedAt, row.ClosedAt, row.Version)),
         ];
+
+        FindingWork Describe(WorkOrder work) => new(
+            work.Number, work.Status, work.TeamId is { } team ? teams[team] : null,
+            openable.Contains(work.Id) ? new FindingWorkDetails(work.Id, work.Title) : null);
     }
 
     private IQueryable<Guid> MembershipsOf(Guid userId) =>

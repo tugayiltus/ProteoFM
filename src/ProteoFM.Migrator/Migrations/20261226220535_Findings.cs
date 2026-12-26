@@ -25,6 +25,12 @@ namespace ProteoFM.Migrator.Migrations
                 type: "uuid",
                 nullable: true);
 
+            migrationBuilder.AddUniqueConstraint(
+                name: "ak_inspections_tenant_id_facility_id_id",
+                schema: "org",
+                table: "inspections",
+                columns: new[] { "tenant_id", "facility_id", "id" });
+
             migrationBuilder.CreateTable(
                 name: "compliance_documents",
                 schema: "org",
@@ -160,11 +166,11 @@ namespace ProteoFM.Migrator.Migrations
                         principalColumns: new[] { "tenant_id", "id" },
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "fk_findings_inspections_tenant_id_inspection_id",
-                        columns: x => new { x.tenant_id, x.inspection_id },
+                        name: "fk_findings_inspections_tenant_id_facility_id_inspection_id",
+                        columns: x => new { x.tenant_id, x.facility_id, x.inspection_id },
                         principalSchema: "org",
                         principalTable: "inspections",
-                        principalColumns: new[] { "tenant_id", "id" },
+                        principalColumns: new[] { "tenant_id", "facility_id", "id" },
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "fk_findings_locations_tenant_id_facility_id_location_id",
@@ -213,6 +219,7 @@ namespace ProteoFM.Migrator.Migrations
                     main_work_order_id = table.Column<Guid>(type: "uuid", nullable: false),
                     facility_id = table.Column<Guid>(type: "uuid", nullable: false),
                     is_required = table.Column<bool>(type: "boolean", nullable: false),
+                    is_opened = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     diagnosis = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
                     reason = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
                     created_by = table.Column<Guid>(type: "uuid", nullable: false),
@@ -378,6 +385,12 @@ namespace ProteoFM.Migrator.Migrations
                 columns: new[] { "tenant_id", "facility_id", "corrective_work_order_id" });
 
             migrationBuilder.CreateIndex(
+                name: "ix_findings_tenant_id_facility_id_inspection_id",
+                schema: "org",
+                table: "findings",
+                columns: new[] { "tenant_id", "facility_id", "inspection_id" });
+
+            migrationBuilder.CreateIndex(
                 name: "ix_findings_tenant_id_facility_id_location_id",
                 schema: "org",
                 table: "findings",
@@ -476,6 +489,11 @@ namespace ProteoFM.Migrator.Migrations
                 name: "ck_notifications_subject",
                 schema: "org",
                 table: "notifications");
+
+            migrationBuilder.DropUniqueConstraint(
+                name: "ak_inspections_tenant_id_facility_id_id",
+                schema: "org",
+                table: "inspections");
 
             migrationBuilder.DropColumn(
                 name: "finding_id",

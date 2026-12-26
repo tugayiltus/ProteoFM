@@ -73,7 +73,10 @@ public sealed class DependentWork(
                 throw Forbidden();
             }
 
-            var rows = context.Teams.Where(team => team.FacilityId == main.FacilityId && team.IsActive);
+            var categoryId = await context.SensitiveCategoryOfAsync(main, token);
+            var rows = context.Teams.Where(team => team.FacilityId == main.FacilityId && team.IsActive
+                && (categoryId == null || context.RequestCategoryTeams.Any(
+                    link => link.CategoryId == categoryId && link.TeamId == team.Id)));
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var pattern = SearchPattern.Containing(search);
@@ -130,15 +133,16 @@ public sealed class DependentWork(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
-            await assignments.RequireAsync(assignment, main.FacilityId, categoryId: null, token);
+            await context.ShareCategoryAsync(main.CategoryId, token);
+            await assignments.RequireAsync(assignment, main.FacilityId, main.CategoryId, token);
             var made = await works.MakeAsync(
                 new WorkTemplate(
-                    main.TenantId, main.AssetId, CategoryId: null, request.WorkTypeId, request.Priority, request.Title.Trim(),
+                    main.TenantId, main.AssetId, main.CategoryId, request.WorkTypeId, request.Priority, request.Title.Trim(),
                     request.Diagnosis.Trim(), EstimateMinutes: null, request.DueAt?.ToUniversalTime(), assignment.AssigneeId,
-                    assignment.TeamId, assignment.DepartmentId, RecursFromId: null, active.UserId),
+                    assignment.TeamId, assignment.DepartmentId, RecursFromId: null, active.UserId, KeepsCategory: true),
                 new WorkPlace(main.FacilityId, place), token);
             events.Audit("work_order.created", WorkOrder.Subject, made.Id, active.UserId, assignment);
-            Link(main, made.Id, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
+            Link(main, made.Id, isOpened: true, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
             idempotency.Complete(key, $"{collection}/{made.Id}");
             return made.Id;
         }, cancellationToken);
@@ -163,7 +167,7 @@ public sealed class DependentWork(
             }
 
             WorkOrderRefusals.RefuseSample(main);
-            var other = await context.WorkOrders.AsNoTracking().SingleOrDefaultAsync(
+            var other = await context.WorkOrders.AsNoTracking().WithoutForeignSensitive(context, active.UserId).SingleOrDefaultAsync(
                 work => work.Id == request.WorkOrderId && work.FacilityId == main.FacilityId, token);
             if (other is null || !WorkOrderRules.Allows(other.Status, WorkOrderAction.AddDependent))
             {
@@ -177,7 +181,7 @@ public sealed class DependentWork(
                 throw new RejectedException(RejectionKind.Conflict, "work_order.has_main");
             }
 
-            Link(main, other.Id, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
+            Link(main, other.Id, isOpened: false, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
             idempotency.Complete(key, $"{collection}/{main.Id}");
             return other.Id;
         }, cancellationToken);
@@ -215,7 +219,8 @@ public sealed class DependentWork(
             return (id, await DescribeAsync(main, grants, active.UserId, token));
         }, cancellationToken);
 
-    private void Link(WorkOrder main, Guid dependentId, bool isRequired, string diagnosis, string reason, Guid userId)
+    private void Link(
+        WorkOrder main, Guid dependentId, bool isOpened, bool isRequired, string diagnosis, string reason, Guid userId)
     {
         context.Add(new WorkOrderDependency
         {
@@ -224,6 +229,7 @@ public sealed class DependentWork(
             MainWorkOrderId = main.Id,
             FacilityId = main.FacilityId,
             IsRequired = isRequired,
+            IsOpened = isOpened,
             Diagnosis = diagnosis.Trim(),
             Reason = reason.Trim(),
             CreatedBy = userId,
