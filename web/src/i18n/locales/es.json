@@ -65,6 +65,8 @@
     "work_order_pdf_recipient_count": "Elija de una a diez personas.",
     "work_order_pdf_recipient_access": "Una de estas personas no puede abrir este trabajo o no tiene correo electrónico.",
     "recurrence_every_range": "Introduzca de 1 a 365.",
+    "control_in_the_future": "Este día está en el futuro.",
+    "control_one_inspector": "Elija un miembro o indique un organismo externo.",
     "recurrence_local_minute": "Una regla por calendario necesita una hora. Una regla tras el cierre no la tiene.",
     "recurrence_ends_too_early": "No se crearía ningún trabajo antes de esta fecha. Elija una posterior.",
     "maintenance_maintainer_required": "Elija una persona, un equipo o un departamento.",
@@ -959,6 +961,8 @@
     "finding_order_open": "El trabajo correctivo sigue abierto. Termínelo primero.",
     "finding_wrong_state": "Este hallazgo ya ha cambiado de estado. Vuelva a cargarlo.",
     "finding_wrong_target": "Esta selección no es posible aquí. Elija otra opción.",
+    "control_inactive": "Este plan de control está fuera de uso. Actívelo primero.",
+    "control_wrong_target": "Esta selección no es posible aquí. Elija otra opción.",
     "work_order_dependency_circle": "Este trabajo dependería de sí mismo. Elija otro.",
     "work_order_dependent_open": "Antes hace falta el trabajo de otro equipo, que aún no ha terminado.",
     "work_order_has_main": "Este trabajo ya pertenece a otro.",
@@ -1801,6 +1805,7 @@
       "ApprovalRequested": "Una solicitud espera su decisión",
       "FindingAssigned": "Se le ha asignado una corrección",
       "FindingDue": "Una corrección vence pronto",
+      "ControlDue": "Un control vence pronto",
       "FindingOverdue": "Una corrección está vencida",
       "FindingEscalated": "Una corrección necesita atención",
       "FindingReopened": "Una corrección no fue suficiente y se necesita de nuevo"
@@ -3370,5 +3375,8 @@
     "diagnosisHelp": "Lo que usted encontró, para que el otro equipo pueda empezar.",
     "reasonHelp": "Por qué este trabajo no puede seguir sin él.",
     "mustBeDone": "Este trabajo tiene que terminarse antes"
+  },
+  "complianceNotice": {
+    "no_guarantee": "Este registro no garantiza que se cumpla una ley o una norma."
   }
 }

@@ -6,7 +6,7 @@ using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Notifications;
 
-/// <summary>Decides whether the worker may tell somebody about a piece of work, a finding or a file now.</summary>
+/// <summary>Decides whether the worker may tell somebody about a piece of work, a finding, a control or a file now.</summary>
 public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess people)
 {
     private static readonly List<Role> Planners = AccessRules.RolesWith(Permission.ManageWorkOrders);
@@ -18,8 +18,14 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
         kind is NotificationKind.RequestApproved or NotificationKind.RequestRejected;
 
     internal async Task<bool> MayReadAsync(
-        Guid userId, Guid? workOrderId, Guid? findingId, NotificationKind kind, CancellationToken cancellationToken)
+        Guid userId, Guid? workOrderId, Guid? findingId, Guid? controlPlanId, NotificationKind kind,
+        CancellationToken cancellationToken)
     {
+        if (controlPlanId is { } plan)
+        {
+            return await MayHearOfControlAsync(userId, plan, cancellationToken);
+        }
+
         if (findingId is { } finding)
         {
             return await MayHearOfFindingAsync(userId, finding, cancellationToken);
@@ -27,7 +33,7 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
 
         var membership = context.Memberships.Where(row => row.UserId == userId && row.IsActive);
 
-        // Without a finding, only a notification about a file is about no work. It is for the person who added the file.
+        // Without a finding or a control, only a notification about a file is about no work. It is for the person who added the file.
         if (workOrderId is not { } id)
         {
             return await membership.AnyAsync(cancellationToken);
@@ -42,6 +48,21 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
         await context.NotificationPreferences.Where(row => row.UserId == userId)
             .Select(row => new NotificationPreferences(row.Comments, row.Mentions, row.Overdue, row.Status, row.Email))
             .SingleOrDefaultAsync(cancellationToken) ?? NotificationPreferences.Default;
+
+    /// <summary>
+    /// A reminder of a control is for the inspector and for whoever plans at the site of the asset. Once the due day moved,
+    /// the next reminder waits, so one that is still on its way says nothing true any more.
+    /// </summary>
+    private async Task<bool> MayHearOfControlAsync(Guid userId, Guid planId, CancellationToken cancellationToken) =>
+        await context.ControlPlans.AnyAsync(
+            row => row.Id == planId && row.IsActive && row.NextNoticeAt == null
+                && context.Memberships.Any(member => member.UserId == userId && member.IsActive
+                    && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id
+                        && (grant.FacilityId == null
+                            || context.Assets.Any(asset => asset.Id == row.AssetId && asset.FacilityId == grant.FacilityId))
+                        && (Planners.Contains(grant.Role)
+                            || (member.Id == row.InspectorId && Viewers.Contains(grant.Role))))),
+            cancellationToken);
 
     /// <summary>
     /// Everything that people hear about a finding asks for its correction. So nobody hears it once the correction was

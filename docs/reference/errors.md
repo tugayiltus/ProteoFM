@@ -163,6 +163,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
 | `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
+| `control.inactive` | 409 | This control plan is out of use. Put it into use first. | The control plan is out of use, so nobody records a control for it. |
+| `control.wrong_target` | 422 | This choice is not possible here. Choose something else. | The asset or the inspector does not exist, is inactive or does not fit the facility. `errors` names the field. |
 | `finding.critical_question` | 422 | The procedure calls this question critical, so its severity stays critical. | The procedure calls the question critical, so nobody lowers the severity. |
 | `finding.no_work_type` | 409 | No work type is in use. Activate one first. | Corrective work needs a type. The type `corrective` comes first, then the oldest one in use. |
 | `finding.not_independent` | 403 | Another person has to verify this, because you had a part in the correction. | Whoever is responsible, handed over a correction or did the corrective work cannot verify it. |

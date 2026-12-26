@@ -377,6 +377,17 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), id, 1, '{}', '{}', '{}', {{Person}}, now(), now() FROM org.inspections WHERE tenant_id = $1
         """,
 
+        $$"""
+        WITH plan AS (
+            INSERT INTO org.control_plans (tenant_id, id, asset_id, title, type, inspector_id, unit, every, next_due_on,
+                reminder_days, is_active, next_notice_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1), 'C', 'Other',
+                {{Member}}, 'Month', 1, '2099-02-01', 1, true, '2099-01-31Z', {{Person}}, now(), 1 RETURNING id)
+        INSERT INTO org.control_records (tenant_id, id, plan_id, due_on, performed_on, outcome, outside_body, recorded_by,
+            recorded_at)
+        SELECT $1, gen_random_uuid(), id, '2025-01-01', '2025-01-01', 'Passed', 'O', {{Person}}, now() FROM plan
+        """,
+
         // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
         // statements above find the facility by being the only one.
         """

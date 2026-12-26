@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
@@ -15,18 +16,19 @@ namespace ProteoFM.Modules.Notifications;
 /// Who caused it. Null for the system, for somebody who is not a member any more, and for a decision about a request.
 /// </param>
 /// <param name="WorkOrderId">The work, or the request in the portal when the kind is a decision about a request.</param>
-/// <param name="Title">The title of the work or the finding, or the name of a refused file as long as its record exists.</param>
+/// <param name="Title">The title of the work, the finding or the control, or the name of a refused file as long as its record exists.</param>
 /// <param name="FindingId">The finding, when the notification is about one that the person may see.</param>
+/// <param name="ControlPlanId">The same for a control plan.</param>
 public sealed record NotificationItem(
     Guid Id, NotificationKind Kind, string? ActorName, Guid? WorkOrderId, string? Number, string? Title,
-    DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null);
+    DateTimeOffset CreatedAt, DateTimeOffset? ReadAt, Guid? FindingId = null, Guid? ControlPlanId = null);
 
 public sealed record UnreadCount(int Count);
 
 /// <summary>Reads and marks the notifications of the signed-in person, and keeps their preferences.</summary>
 public sealed class NotificationService(
     ProteoDbContext context, OrganizationAccess organization, WorkOrderReader workOrders, NotificationAccess access,
-    FindingReader findings, TimeProvider clock)
+    FindingReader findings, ControlPlanReader reminders, TimeProvider clock)
 {
     /// <summary>The latest first.</summary>
     public Task<Page<NotificationItem>> ListAsync(
@@ -132,6 +134,11 @@ public sealed class NotificationService(
             ? []
             : await findings.Visible(grants, userId).Where(row => findingIds.Contains(row.Id))
                 .ToDictionaryAsync(row => row.Id, row => row.Title, cancellationToken);
+        var planIds = rows.Select(row => row.ControlPlanId).ToList();
+        var controls = AccessRules.ScopeOf(grants, Permission.ViewAssets) is not { } scope
+            ? []
+            : await reminders.Within(scope).Where(row => planIds.Contains(row.Id))
+                .ToDictionaryAsync(row => row.Id, row => row.Title, cancellationToken);
         var actorIds = rows.Select(row => row.ActorId).ToList();
         var actors = await context.MemberProfiles.Where(profile => actorIds.Contains(profile.UserId))
             .ToDictionaryAsync(profile => profile.UserId, profile => profile.DisplayName, cancellationToken);
@@ -144,15 +151,17 @@ public sealed class NotificationService(
                     ? (isForRequester ? requests : work).GetValueOrDefault(workId)
                     : null;
                 var findingId = row.FindingId is { } id && found.ContainsKey(id) ? row.FindingId : null;
+                var controlPlanId = row.ControlPlanId is { } plan && controls.ContainsKey(plan) ? row.ControlPlanId : null;
                 var title = row.FileId is { } fileId ? files.GetValueOrDefault(fileId)
-                    : findingId is { } known ? found[known] : subject?.Title;
+                    : findingId is { } known ? found[known]
+                    : controlPlanId is { } control ? controls[control] : subject?.Title;
 
                 // The portal does not say who decided, so the notification does not either.
                 var actor = (subject is not null || findingId is not null) && !isForRequester && row.ActorId is { } actorId
                     ? actors.GetValueOrDefault(actorId) : null;
                 return new NotificationItem(
                     row.Id, row.Kind, actor, subject?.Id, subject?.Number, title, row.CreatedAt, row.ReadAt,
-                    findingId);
+                    findingId, controlPlanId);
             }),
         ];
     }

@@ -52,3 +52,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0047](0047-prints-show-pictures-as-pixels-from-the-image-service.md) | Prints show pictures as pixels from the image service | accepted | 2026-12-26 |
 | [0048](0048-each-approval-leaves-a-record-that-the-worker-prints.md) | Each approval leaves a record, and the worker prints it | accepted | 2026-12-26 |
 | [0049](0049-a-guest-follows-a-request-with-a-random-key.md) | A guest sends a request through an opened link and follows it with a random key | accepted | 2026-12-26 |
+| [0055](0055-controls-certificates-calibrations-and-the-last-control.md) | A control runs beside maintenance, and only a new control changes a failed one | accepted | 2026-12-26 |

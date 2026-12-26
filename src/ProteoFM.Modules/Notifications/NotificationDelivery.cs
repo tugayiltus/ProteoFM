@@ -43,7 +43,7 @@ public sealed class NotificationDelivery(
             var preferences = await access.PreferencesOfAsync(user, cancellationToken);
             foreach (var kind in reasons.Where(preferences.Allows))
             {
-                if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, kind, cancellationToken))
+                if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, request.ControlPlanId, kind, cancellationToken))
                 {
                     Add(message, request, user, kind, preferences.Email);
                     break;
@@ -79,6 +79,7 @@ public sealed class NotificationDelivery(
             WorkOrderId = request.WorkOrderId,
             FileId = request.FileId,
             FindingId = request.FindingId,
+            ControlPlanId = request.ControlPlanId,
             Kind = kind,
             EventKey = request.EventKey,
             ActorId = request.ActorId,

@@ -65,6 +65,8 @@
     "work_order_pdf_recipient_count": "Choose one to ten people.",
     "work_order_pdf_recipient_access": "One of these people cannot open this work or has no email address.",
     "recurrence_every_range": "Enter 1 to 365.",
+    "control_in_the_future": "This day is in the future.",
+    "control_one_inspector": "Choose one member or name one outside body.",
     "recurrence_local_minute": "A rule by calendar needs a time of the day. A rule by closing has none.",
     "recurrence_ends_too_early": "No work would be made before this date. Choose a later one.",
     "maintenance_maintainer_required": "Choose a person, a team or a department.",
@@ -952,6 +954,8 @@
     "finding_order_open": "The corrective work is still open. Finish it first.",
     "finding_wrong_state": "This finding has already moved on. Load it again.",
     "finding_wrong_target": "This choice is not possible here. Choose something else.",
+    "control_inactive": "This control plan is out of use. Put it into use first.",
+    "control_wrong_target": "This choice is not possible here. Choose something else.",
     "work_order_dependency_circle": "This work would depend on itself. Choose other work.",
     "work_order_dependent_open": "Work for another team is needed first and is not finished yet.",
     "work_order_has_main": "This work already belongs to other work.",
@@ -1779,6 +1783,7 @@
       "ApprovalRequested": "A request waits for your decision",
       "FindingAssigned": "A correction was assigned to you",
       "FindingDue": "A correction is due soon",
+      "ControlDue": "A control is due soon",
       "FindingOverdue": "A correction is overdue",
       "FindingEscalated": "A correction needs attention",
       "FindingReopened": "A correction was not enough and is needed again"
@@ -3317,5 +3322,8 @@
     "diagnosisHelp": "What you found, so that the other team can begin.",
     "reasonHelp": "Why this work cannot go on without it.",
     "mustBeDone": "This work has to be finished first"
+  },
+  "complianceNotice": {
+    "no_guarantee": "This record is no guarantee that a law or a standard is met."
   }
 }

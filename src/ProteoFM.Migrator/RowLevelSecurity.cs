@@ -1553,4 +1553,42 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>
+    /// The worker finds the control plans that are due for a reminder before it knows their organization, and works on each
+    /// one inside it. What a control found is only added.
+    /// </summary>
+    public const string Controls =
+        """
+        ALTER TABLE org.control_plans ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.control_plans FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.control_plans USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.control_plans FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (title, type, inspector_id, outside_body, standard, unit, every, next_due_on,
+            reminder_days, is_active, next_notice_at, version) ON org.control_plans TO proteofm_api;
+        GRANT SELECT, UPDATE (next_notice_at) ON org.control_plans TO proteofm_worker;
+
+        ALTER TABLE org.control_records ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.control_records FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.control_records USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.control_records TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows no controls. So the way back stops while there is one, before it takes anything away. A
+    /// notification about a control cannot be there without its plan.
+    /// </summary>
+    public const string ControlsDown =
+        """
+        ALTER TABLE org.control_plans NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.control_plans) THEN
+                RAISE EXCEPTION 'There are control plans. The version before cannot keep them.';
+            END IF;
+        END $$;
+        """;
 }

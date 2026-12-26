@@ -65,6 +65,8 @@
     "work_order_pdf_recipient_count": "Choisissez une à dix personnes.",
     "work_order_pdf_recipient_access": "L’une de ces personnes ne peut pas ouvrir ce travail ou n’a pas d’adresse e-mail.",
     "recurrence_every_range": "Saisissez de 1 à 365.",
+    "control_in_the_future": "Ce jour est dans le futur.",
+    "control_one_inspector": "Choisissez un membre ou indiquez un organisme externe.",
     "recurrence_local_minute": "Une règle par calendrier demande une heure. Une règle après clôture n’en a pas.",
     "recurrence_ends_too_early": "Aucun travail ne serait créé avant cette date. Choisissez-en une plus tardive.",
     "maintenance_maintainer_required": "Choisissez une personne, une équipe ou un service.",
@@ -959,6 +961,8 @@
     "finding_order_open": "Le travail correctif est encore ouvert. Terminez-le d'abord.",
     "finding_wrong_state": "Ce constat a déjà changé d’état. Rechargez-le.",
     "finding_wrong_target": "Ce choix n’est pas possible ici. Choisissez autre chose.",
+    "control_inactive": "Ce plan de contrôle n’est plus utilisé. Remettez-le d’abord en service.",
+    "control_wrong_target": "Ce choix n’est pas possible ici. Choisissez autre chose.",
     "work_order_dependency_circle": "Ce travail dépendrait de lui-même. Choisissez-en un autre.",
     "work_order_dependent_open": "Le travail d'une autre équipe est nécessaire d'abord et n'est pas encore terminé.",
     "work_order_has_main": "Ce travail dépend déjà d’un autre.",
@@ -1801,6 +1805,7 @@
       "ApprovalRequested": "Une demande attend votre décision",
       "FindingAssigned": "Une correction vous a été attribuée",
       "FindingDue": "Une correction arrive bientôt à échéance",
+      "ControlDue": "Un contrôle arrive bientôt à échéance",
       "FindingOverdue": "Une correction est en retard",
       "FindingEscalated": "Une correction demande votre attention",
       "FindingReopened": "Une correction n'a pas suffi et doit être refaite"
@@ -3370,5 +3375,8 @@
     "diagnosisHelp": "Ce que vous avez trouvé, pour que l’autre équipe puisse commencer.",
     "reasonHelp": "Pourquoi ce travail ne peut pas continuer sans lui.",
     "mustBeDone": "Ce travail doit être terminé d’abord"
+  },
+  "complianceNotice": {
+    "no_guarantee": "Cet enregistrement ne garantit pas le respect d’une loi ou d’une norme."
   }
 }
