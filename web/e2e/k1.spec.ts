@@ -24,6 +24,7 @@ test('an answer of the earlier organization never shows after a switch', async (
       return undefined;
     },
     [`GET ${south}/settings/setup-steps`]: () => STEPS,
+    [`GET ${south}/settings/setup-tour`]: () => ({ isOpen: false, steps: [] }),
     [`GET ${south}/assets`]: () => ({ items: [LIFT], total: 1 }),
     [`GET ${south}/asset-categories`]: () => ({ items: [], total: 0 }),
     [`GET ${south}/locations/tree`]: () => [],
