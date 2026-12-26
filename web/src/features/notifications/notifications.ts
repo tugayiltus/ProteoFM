@@ -3,6 +3,7 @@ import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useOrgId } from '../assets/assets';
+import { findingAddress } from '../findings/findings';
 import { requestAddress } from '../requests/requests';
 
 export type NotificationItem = components['schemas']['NotificationItem'];
@@ -12,7 +13,11 @@ const notificationRoot = (orgId: string) => ['orgs', orgId, 'notifications'] as 
 const preferencesKey = (orgId: string) => ['orgs', orgId, 'notification-preferences'] as const;
 
 /** Where a notification leads. A person who asked for the work reads it in the portal. */
-export function notificationAddress({ kind, workOrderId }: NotificationItem): string | null {
+export function notificationAddress({ kind, workOrderId, findingId }: NotificationItem): string | null {
+  if (findingId) {
+    return findingAddress(findingId);
+  }
+
   if (!workOrderId) {
     return null;
   }

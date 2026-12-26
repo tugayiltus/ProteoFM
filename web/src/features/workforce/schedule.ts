@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
-import { clockTime, startOfDay } from '../../shell/zonedTime';
+import { clockTime, onlyInstantOf, startOfDay } from '../../shell/zonedTime';
 import { useOrgId } from '../assets/assets';
 import { addDays, addMonths, firstOfMonth, mondayOf, weeksOfMonth } from '../maintenance/days';
 import { todayIn } from '../maintenance/maintenance';
@@ -172,16 +172,28 @@ export function partIn(hour: string, { startsAt, endsAt }: Pick<CapacityBooking,
   return start < from && end > from ? 'rest' : null;
 }
 
+/** A time on the clocks of the site. In autumn the clocks show one hour twice, so the instant is kept with it where it is known. */
+export interface Start { startsAt: string; instant: string | null }
+
+export const startAt = (instant: string, timeZone: string): Start => ({ startsAt: clockTime(instant, timeZone), instant });
+
+/** The instant of an entered time. A time that nobody changed stays the instant that it was. */
+export const instantFor = (clock: string, known: Start | null, timeZone: string): string | null => (
+  known?.instant && known.startsAt === clock ? known.instant : onlyInstantOf(clock, timeZone)
+);
+
 /** The time that a booking gets on another day: the same time of the day. After midnight it stays in the night of its shift. */
-export function sameTimeOn(day: string, { startsAt, shiftOn }: Pick<CapacityBooking, 'startsAt' | 'shiftOn'>, timeZone: string): string {
-  const [clockDay = '', time = ''] = clockTime(startsAt, timeZone).split('T');
-  return `${clockDay > shiftOn ? addDays(day, 1) : day}T${time}`;
+export function sameTimeOn(day: string, { startsAt, shiftOn }: Pick<CapacityBooking, 'startsAt' | 'shiftOn'>, timeZone: string): Start {
+  const present = startAt(startsAt, timeZone);
+  const [clockDay = '', time = ''] = present.startsAt.split('T');
+  const next = `${clockDay > shiftOn ? addDays(day, 1) : day}T${time}`;
+  return next === present.startsAt ? present : { startsAt: next, instant: null };
 }
 
 /** The first time that is offered for new work on a day: the start of the shift of that day. */
-export function firstTimeOn(day: string, person: Pick<PersonCapacity, 'shifts'> | undefined, timeZone: string): string {
+export function firstTimeOn(day: string, person: Pick<PersonCapacity, 'shifts'> | undefined, timeZone: string): Start {
   const shift = person?.shifts.find(({ on }) => on === day);
-  return shift ? clockTime(shift.startsAt, timeZone) : `${day}T${USUAL_START}`;
+  return shift ? startAt(shift.startsAt, timeZone) : { startsAt: `${day}T${USUAL_START}`, instant: null };
 }
 
 /** The day that it is now at the site. It stays the same while the page is open. */

@@ -18,6 +18,7 @@ export const MAX_FIELDS = 300;
 export const MAX_OPTIONS = 100;
 export const MAX_DEPTH = 5;
 export const MAX_PRECISION = 6;
+export const LARGEST_WEIGHT = 100;
 
 const SOUND_TYPES = 'audio/mpeg,audio/mp4,audio/ogg,audio/wav';
 /** Stands for a file that is not chosen yet. The server names it as a fault. */
@@ -81,6 +82,9 @@ export function move<T extends { id: string }>(items: readonly T[], id: string |
 
 export const replace = <T extends { id: string }>(items: readonly T[], next: T): T[] => items.map((one) => (one.id === next.id ? next : one));
 
+/** The question with its number in the form, as the person reads it. */
+export const labelOf = ({ itemCode, label }: Pick<Field, 'itemCode' | 'label'>) => (itemCode ? `${itemCode} ${label}` : label);
+
 export const allFields = ({ sections }: Definition): Field[] => sections.flatMap(({ fields }) => fields);
 
 export const changeSection = (definition: Definition, next: Section): Definition => ({ ...definition, sections: replace(definition.sections, next) });
@@ -114,3 +118,19 @@ export function fieldsBefore(definition: Definition, field: Field): Field[] {
     index < position && PHASES.indexOf(one.phase) <= PHASES.indexOf(field.phase) && !SILENT_TYPES.has(typeOf(one))
   ));
 }
+
+/** The options of the ready choice between passed and failed. The server knows them by these ids. */
+export const PASSED = '5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01';
+export const FAILED = '5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02';
+
+const isPassFail = ({ options }: FieldOf<'singleChoice'>) => (
+  options.length === 2 && [PASSED, FAILED].every((id) => options.some((option) => option.id === id))
+);
+
+/** Whether an answer can fail in an inspection. Only then can the field be critical or ask for a photo. */
+export const canFail = (field: Field): boolean => isOfType(field, 'yesNo', 'checkbox')
+  || (isOfType(field, 'singleChoice') && isPassFail(field))
+  || (isOfType(field, 'number', 'score') && Boolean(field.expected));
+
+/** Whether a field can count for the score. */
+export const canWeigh = (field: Field): boolean => isOfType(field, 'score') || canFail(field);

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
@@ -42,9 +43,9 @@ public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
     WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences, BookingKeeper bookings,
-    ProcedureVersions versions, TimeProvider clock)
+    ProcedureVersions versions, InspectionService inspections, TimeProvider clock)
 {
-    private const int LongestEstimate = 7 * 24 * 60;
+    internal const int LongestEstimate = 7 * 24 * 60;
 
     public Task<WorkOrderDetails> CreateAsync(
         ActiveSession active, NewWorkOrder work, WriteKey? key, string collection,
@@ -160,6 +161,7 @@ public sealed class WorkOrderService(
             row.CancelReason = cancellation.Reason.Trim();
             row.PostponedUntil = null;
             await timer.StopAsync(id, token);
+            await inspections.CancelForWorkAsync(row, active.UserId, token);
             events.Audit("work_order.cancelled", WorkOrder.Subject, id, active.UserId);
             await notifier.NotifyAssigneeAsync(row, NotificationKind.Cancelled, active.UserId, token);
         }, cancellationToken);
@@ -183,7 +185,8 @@ public sealed class WorkOrderService(
 
     internal Task<WorkOrderDetails> ChangeAsync(
         ActiveSession active, Guid id, int version, WorkOrderAction action, WriteKey? key, string location,
-        Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken)
+        Func<WorkOrder, CancellationToken, Task> change, CancellationToken cancellationToken,
+        Func<WorkOrder, IReadOnlyCollection<Grant>, CancellationToken, Task>? record = null)
     {
         ArgumentNullException.ThrowIfNull(active);
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
@@ -213,6 +216,11 @@ public sealed class WorkOrderService(
             row.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
+            if (record is not null)
+            {
+                await record(row, grants, token);
+            }
+
             return await reader.DescribeAsync(row, grants, active.UserId, token);
         }, cancellationToken);
     }

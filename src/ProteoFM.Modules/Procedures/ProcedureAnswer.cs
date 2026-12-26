@@ -13,6 +13,7 @@ namespace ProteoFM.Modules.Procedures;
 [JsonDerivedType(typeof(DateAnswer), "date")]
 [JsonDerivedType(typeof(PlaceAnswer), "place")]
 [JsonDerivedType(typeof(FileAnswer), "file")]
+[JsonDerivedType(typeof(NotApplicableAnswer), "notApplicable")]
 public abstract record ProcedureAnswer(Guid FieldId);
 
 /// <summary>For a text and for a barcode. Blank text is no answer.</summary>
@@ -30,7 +31,12 @@ public sealed record ChoiceAnswer(Guid FieldId, ImmutableArray<Guid> OptionIds) 
 public sealed record DateAnswer(Guid FieldId, DateOnly Value) : ProcedureAnswer(FieldId);
 
 /// <summary>A position in degrees.</summary>
-public sealed record PlaceAnswer(Guid FieldId, decimal Latitude, decimal Longitude) : ProcedureAnswer(FieldId);
+/// <param name="FieldId">The field.</param>
+/// <param name="Latitude">North is positive.</param>
+/// <param name="Longitude">East is positive.</param>
+/// <param name="AccuracyMeters">How far off the device says that it can be. Empty when it says nothing.</param>
+public sealed record PlaceAnswer(Guid FieldId, decimal Latitude, decimal Longitude, decimal? AccuracyMeters = null)
+    : ProcedureAnswer(FieldId);
 
 /// <summary>For a photo, a signature, a sound and a file.</summary>
 /// <param name="FieldId">The field.</param>
@@ -38,3 +44,11 @@ public sealed record PlaceAnswer(Guid FieldId, decimal Latitude, decimal Longitu
 /// <param name="ContentType">What the server found in the file. Only a preview, which has no file, takes the word of a client.</param>
 /// <param name="Bytes">The size that the server counted, with the same exception.</param>
 public sealed record FileAnswer(Guid FieldId, Guid FileId, string ContentType, long Bytes) : ProcedureAnswer(FieldId);
+
+/// <summary>
+/// The question does not fit here. It fulfils a required field, and no condition holds because of it. A field has to allow
+/// it, only a position always does.
+/// </summary>
+/// <param name="FieldId">The field.</param>
+/// <param name="Reason">Why. Blank text is no answer.</param>
+public sealed record NotApplicableAnswer(Guid FieldId, string Reason) : ProcedureAnswer(FieldId);

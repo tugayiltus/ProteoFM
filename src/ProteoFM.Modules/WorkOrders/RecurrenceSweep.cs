@@ -127,10 +127,14 @@ public sealed partial class RecurrenceSweep(
     }
 
     /// <summary>Copies the fields, but no evidence, comments or times.</summary>
+    /// <summary>
+    /// The copy of the source. It goes without a category that is out of use, and gets it back when that becomes sensitive:
+    /// see <see cref="SensitiveHandover.RestoreAsync"/>.
+    /// </summary>
     private static WorkTemplate Copy(WorkOrder source, Recurrence rule) => new(
         source.TenantId, source.AssetId, source.CategoryId, source.WorkTypeId, source.Priority, source.Title,
         source.Description, source.EstimateMinutes, null, source.AssigneeId, source.TeamId, source.DepartmentId, source.Id,
-        rule.CreatedBy, source.TemplateId, source.ProcedureVersionId);
+        rule.CreatedBy, KeepsCategory: false, source.TemplateId, source.ProcedureVersionId);
 
     [LoggerMessage(LogLevel.Error, "Work of rule {Id} could not be repeated: {Error}\n{StackTrace}")]
     private static partial void LogFailure(ILogger logger, Guid id, string error, string? stackTrace);

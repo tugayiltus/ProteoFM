@@ -8,7 +8,7 @@ namespace ProteoFM.Modules.Notifications;
 internal sealed record NotificationMailRequest(int Schema, Guid NotificationId);
 
 /// <summary>
-/// Turns an event into one notification for each person who may still see the work, or added the file, and wants to know. The mail is an
+/// Turns an event into one notification for each person who may still see the work or the finding, or added the file, and wants to know. The mail is an
 /// event of its own, so a mail server that is down does not hold back the notification.
 /// </summary>
 public sealed class NotificationDelivery(
@@ -43,7 +43,7 @@ public sealed class NotificationDelivery(
             var preferences = await access.PreferencesOfAsync(user, cancellationToken);
             foreach (var kind in reasons.Where(preferences.Allows))
             {
-                if (await access.MayReadAsync(user, request.WorkOrderId, kind, cancellationToken))
+                if (await access.MayReadAsync(user, request.WorkOrderId, request.FindingId, kind, cancellationToken))
                 {
                     Add(message, request, user, kind, preferences.Email);
                     break;
@@ -61,7 +61,13 @@ public sealed class NotificationDelivery(
                 || context.Files.Any(file => file.Id == request.FileId && file.WorkOrderId == row.Id)), cancellationToken)
         || (request.FileId is { } fileId && await context.Assets.AnyAsync(
             row => row.SampleSetId != null
-                && context.Files.Any(file => file.Id == fileId && file.AssetId == row.Id), cancellationToken));
+                && context.Files.Any(file => file.Id == fileId && file.AssetId == row.Id), cancellationToken))
+        || (request.FindingId is { } findingId && await context.Findings.AnyAsync(
+            row => row.Id == findingId
+                && (context.WorkOrders.Any(work => work.Id == row.WorkOrderId && work.SampleSetId != null)
+                    || context.Assets.Any(asset => asset.Id == row.AssetId && asset.SampleSetId != null)
+                    || context.Facilities.Any(facility => facility.Id == row.FacilityId && facility.SampleSetId != null)),
+            cancellationToken));
 
     private void Add(OutboxMessage message, NotificationRequest request, Guid user, NotificationKind kind, bool byMail)
     {
@@ -72,6 +78,7 @@ public sealed class NotificationDelivery(
             UserId = user,
             WorkOrderId = request.WorkOrderId,
             FileId = request.FileId,
+            FindingId = request.FindingId,
             Kind = kind,
             EventKey = request.EventKey,
             ActorId = request.ActorId,

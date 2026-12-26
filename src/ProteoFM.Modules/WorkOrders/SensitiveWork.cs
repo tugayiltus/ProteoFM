@@ -32,6 +32,11 @@ internal static class SensitiveWork
         this ProteoDbContext context, Guid? categoryId, CancellationToken cancellationToken) =>
         context.RequestCategories.AnyAsync(row => row.Id == categoryId && row.IsSensitive, cancellationToken);
 
+    /// <summary>The category of the work when it is sensitive, and null when it is not.</summary>
+    public static async Task<Guid?> SensitiveCategoryOfAsync(
+        this ProteoDbContext context, WorkOrder work, CancellationToken cancellationToken) =>
+        await context.IsSensitiveAsync(work.CategoryId, cancellationToken) ? work.CategoryId : null;
+
     /// <summary>The teams that take requests of a sensitive category. A team out of use takes none.</summary>
     public static IQueryable<RequestCategoryTeam> HandlingTeams(this ProteoDbContext context) =>
         context.RequestCategoryTeams.Where(link => context.Teams.Any(team => team.Id == link.TeamId && team.IsActive));

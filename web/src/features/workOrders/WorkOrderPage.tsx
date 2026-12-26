@@ -19,13 +19,18 @@ import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { assetAddress, assetEntry, placeName } from '../assets/assets';
+import { ComplianceDocuments } from '../compliance/ComplianceDocuments';
+import { WorkFindings } from '../findings/WorkFindings';
+import { WorkInspection } from '../inspections/WorkInspection';
 import { FormAnswers } from '../requestCatalog/FormAnswers';
+import { ApprovalSteps } from '../requests/ApprovalSteps';
 import { Photos } from '../requests/Photos';
 import { typeName } from '../workCatalog/workCatalog';
 import { AssignDialog } from './AssignDialog';
 import { CancelDialog } from './CancelDialog';
 import { ClaimButton } from './ClaimButton';
 import { Comments } from './Comments';
+import { DependentWork } from './DependentWork';
 import { Recurrence } from './Recurrence';
 import { ReviewActions } from './ReviewActions';
 import { WorkPdf } from './WorkPdf';
@@ -38,10 +43,10 @@ import {
 } from './workOrders';
 
 const CELL_WIDTH = 140;
-/** Steps that can give the work to another person. */
+/** The events that can take something from one person to another. */
 const MOVES = new Set([
   'work_order.assigned', 'work_order.scheduled', 'work_order.booking_moved', 'work_order.handed_over',
-  'work_order.assigned_automatically',
+  'work_order.assigned_automatically', 'request.step_passed_on',
 ]);
 
 /** Who had the work and who got it. Whoever took it out of a queue already stands beside it. */
@@ -55,7 +60,7 @@ function Move({ item: { action, fromName, toName } }: { item: WorkOrderHistoryIt
   return <Text color="secondary">{t(`workOrders.${text}`, { from: fromName, to: toName })}</Text>;
 }
 
-function History({ id }: { id: string }) {
+function History({ id, isGuest }: { id: string; isGuest: boolean }) {
   const { t } = useTranslation();
   const { dateTime } = useDates();
   const { page, change } = useAddressFilter();
@@ -81,7 +86,7 @@ function History({ id }: { id: string }) {
             },
             {
               key: 'actorName', header: t('members.person'), width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ actorName }) => <Text>{actorName ?? '–'}</Text>,
+              renderCell: ({ action, actorName }) => <Text>{actorName ?? (isGuest && action === 'request.created' ? t('approvals.guest') : '–')}</Text>,
             },
             {
               key: 'occurredAt', header: t('assets.when'), width: proportional(1, { minWidth: CELL_WIDTH }),
@@ -139,7 +144,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           <MetadataListItem label={t('approvals.workType')}>{typeName(t, workOrder.workType)}</MetadataListItem>
           {category && <MetadataListItem label={t('requests.category')}>{category.name}</MetadataListItem>}
           <MetadataListItem label={t(workOrder.isRequest ? 'approvals.requester' : 'workOrders.enteredBy')}>
-            {workOrder.createdByName ?? '–'}
+            {workOrder.isGuest ? t('approvals.guest') : workOrder.createdByName ?? '–'}
           </MetadataListItem>
           <MetadataListItem label={t('workOrders.enteredAt')}>{dateTime(workOrder.createdAt)}</MetadataListItem>
           {workOrder.requesterMessage && <MetadataListItem label={t('workOrders.toRequester')}>{workOrder.requesterMessage}</MetadataListItem>}
@@ -149,13 +154,20 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       {workOrder.form && (
         <SettingsGroup title={workOrder.form.title}><FormAnswers fields={workOrder.form.fields} /></SettingsGroup>
       )}
+      {workOrder.steps.length > 0 && (
+        <SettingsGroup title={t('approvals.steps')}><ApprovalSteps steps={workOrder.steps} /></SettingsGroup>
+      )}
       <WorkProcedure workOrder={workOrder} />
+      <WorkInspection workOrder={workOrder} />
       <WorkProgress workOrder={workOrder} />
+      <DependentWork workOrder={workOrder} />
+      <WorkFindings workOrder={workOrder} />
       <Comments workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
       <Recurrence workOrder={workOrder} />
       <WorkPdf workOrder={workOrder} />
-      <History id={workOrder.id} />
+      <ComplianceDocuments source={{ workOrderId: workOrder.id }} />
+      <History id={workOrder.id} isGuest={workOrder.isGuest} />
     </VStack>
   );
 }

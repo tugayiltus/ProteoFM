@@ -53,8 +53,8 @@ public sealed record ShiftHandoverItem(
     string? Note, string? ActorName, DateTimeOffset CreatedAt);
 
 /// <summary>
-/// Books the time of people for work, moves it and hands it to another shift. The state of work that a person already
-/// has does not change by that (ADR-0052).
+/// Books the time of people for work, moves it and hands it to another shift. A move and a handover do not change the
+/// state of work that a person already has (ADR-0052).
 /// </summary>
 public sealed class BookingService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, AssignmentRules assignments,
@@ -122,7 +122,7 @@ public sealed class BookingService(
         var shift = await RequireSlotAsync(work, request.MembershipId, slot, null, cancellationToken);
         var booking = NewRow(work, request.MembershipId, slot, shift, actorUserId);
         context.Add(booking);
-        var move = await GiveAsync(work, request.MembershipId, actorUserId, cancellationToken);
+        var move = await GiveAsync(work, request.MembershipId, actorUserId, cancellationToken, isFirst: true);
         await keeper.FollowAsync(work, cancellationToken);
         Record("work_order.scheduled", work, booking, move, actorUserId);
         return booking;
@@ -441,19 +441,19 @@ public sealed class BookingService(
         };
 
     /// <summary>
-    /// Gives the work to the person of the booking and tells them. Only open work gets another state, because it had
-    /// nobody before.
+    /// Gives the work to the person of the booking and tells them. The first booking is an assignment like every other:
+    /// the new person has not seen the work yet. After a move or a handover only open work gets another state.
     /// </summary>
     private async Task<AssignmentRecord> GiveAsync(
         WorkOrder work, Guid membershipId, Guid actorUserId, CancellationToken cancellationToken,
-        bool isQueueChanged = false)
+        bool isQueueChanged = false, bool isFirst = false)
     {
         var move = new AssignmentRecord(null, null);
         if (work.AssigneeId != membershipId)
         {
             move = new AssignmentRecord(work.AssigneeId, membershipId);
             work.AssigneeId = membershipId;
-            work.Status = work.Status is WorkOrderStatus.Open ? WorkOrderStatus.Assigned : work.Status;
+            work.Status = isFirst || work.Status is WorkOrderStatus.Open ? WorkOrderRules.StatusFor(membershipId) : work.Status;
             await timer.StopAsync(work.Id, cancellationToken);
             await notifier.NotifyAssigneeAsync(work, NotificationKind.Assigned, actorUserId, cancellationToken);
             await slaClock.FollowAsync(work, cancellationToken);

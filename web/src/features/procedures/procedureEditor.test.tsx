@@ -100,6 +100,53 @@ test('instructions, stage, required, limits and the expected range are saved', a
   });
 });
 
+test('a field that can fail takes the marks of an inspection', async () => {
+  const { user, saved } = await openEditor();
+  await openField(user, /^Does the pump leak/);
+  await user.type(screen.getByRole('spinbutton', { name: /^Weight for the score/ }), '3');
+  await user.tab();
+  await user.click(screen.getByRole('checkbox', { name: /^Critical/ }));
+  await user.click(screen.getByRole('checkbox', { name: /^Needs a photo when it fails/ }));
+  await user.click(screen.getByRole('checkbox', { name: /^May be marked as not applicable/ }));
+  await save(user);
+  await waitFor(() => expect(saved()).toHaveLength(1));
+  expect(saved()[0]?.definition.sections[0]?.fields[0]).toMatchObject({ weight: 3, isCritical: true, needsPhotoOnFailure: true, mayBeNotApplicable: true });
+});
+
+test('a field offers only the marks that the server takes', async () => {
+  const { user } = await openEditor();
+  await openField(user, /^Where does it leak/);
+  expect(screen.getByRole('checkbox', { name: /^May be marked as not applicable/ })).toBeInTheDocument();
+  expect(screen.queryByRole('spinbutton', { name: /^Weight for the score/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('checkbox', { name: /^Critical/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('checkbox', { name: /^Needs a photo when it fails/ })).not.toBeInTheDocument();
+});
+
+test('a mark that no longer fits stays, with its fault, until it is taken away', async () => {
+  const definition = { sections: FORM.sections.map((section) => ({
+    ...section, fields: section.fields.map((field) => (field.id === PRESSURE ? { ...field, isCritical: true } : field)),
+  })) };
+  const { user, saved } = await openEditor({
+    definition,
+    check: ({ sections }) => {
+      const pressure = sections.flatMap(({ fields: all }) => all).find(({ id }) => id === PRESSURE);
+      const isMisplaced = pressure?.isCritical != null && pressure.type === 'number' && !pressure.expected;
+      return isMisplaced ? [{ kind: 'MisplacedMark', fieldId: PRESSURE, sectionId: null }] : [];
+    },
+  });
+  await openField(user, /^Pressure/);
+  await user.click(screen.getByRole('checkbox', { name: /^Mark values outside an expected range/ }));
+  await save(user);
+  expect((await screen.findAllByText('This kind of field cannot have this setting.')).length).toBeGreaterThan(0);
+  const critical = screen.getByRole('checkbox', { name: /^Critical/ });
+  expect(critical).toBeChecked();
+  await user.click(critical);
+  expect(critical).not.toBeInTheDocument();
+  await save(user);
+  await waitFor(() => expect(saved()).toHaveLength(2));
+  expect(saved()[1]?.definition.sections[0]?.fields[2]).toMatchObject({ isCritical: null });
+});
+
 test('a section keeps the number and the code of the printed form', async () => {
   const { user, saved } = await openEditor();
   await write(user, /^Number of the section/, '3.1');

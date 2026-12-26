@@ -1,0 +1,60 @@
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Http.Metadata;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using ProteoFM.IntegrationTests.Support;
+
+namespace ProteoFM.IntegrationTests;
+
+/// <summary>The gateway stops a large body before the API sees it, so it has to know every address that takes one.</summary>
+public sealed partial class GatewayTests(DatabaseFixture database) : IDisposable
+{
+    /// <summary>What the gateway lets through to every other address.</summary>
+    private const long OrdinaryBody = 1_000_000;
+
+    private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
+
+    public void Dispose() => Directory.Delete(keys, recursive: true);
+
+    [Fact]
+    public async Task TheGatewayKnowsEveryAddressThatTakesALargeBody()
+    {
+        await using var api = new ApiHost(database, keys);
+        var gateway = await File.ReadAllTextAsync(
+            RepositoryFile.Locate("deploy/Caddyfile"), TestContext.Current.CancellationToken);
+        var endpoints = api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToList();
+        var files = AddressesOf(endpoints, endpoint =>
+            endpoint.Metadata.GetMetadata<IAcceptsMetadata>()?.RequestType == typeof(Stream));
+        var drafts = AddressesOf(endpoints, endpoint =>
+            endpoint.Metadata.GetMetadata<IRequestSizeLimitMetadata>()?.MaxRequestBodySize > OrdinaryBody);
+
+        Assert.Contains("/api/v1/guest/requests/photos", files);
+        Assert.NotEmpty(drafts);
+        Assert.All(files, address => Assert.True(Matches(gateway, "@upload", address), address));
+        Assert.All(drafts, address => Assert.True(Matches(gateway, "@draft", address), address));
+        Assert.All(files.Concat(drafts), address => Assert.True(Matches(gateway, "@other", address), address));
+    }
+
+    private static List<string> AddressesOf(IEnumerable<RouteEndpoint> endpoints, Func<RouteEndpoint, bool> isChosen) =>
+    [
+        .. endpoints.Where(isChosen).Select(endpoint => "/" + Parameter().Replace(endpoint.RoutePattern.RawText!, "x").Trim('/')),
+    ];
+
+    /// <summary>The block of a name goes on until the next name. For "@other" the addresses are the ones that it leaves out.</summary>
+    private static bool Matches(string gateway, string name, string address)
+    {
+        var start = gateway.IndexOf($"{name} {{", StringComparison.Ordinal);
+        Assert.True(start >= 0, $"{name} is missing.");
+        var end = gateway.IndexOf("request_body", start, StringComparison.Ordinal);
+        var next = gateway.IndexOf('@', start + 1);
+        var block = gateway[start..Math.Min(end, next)];
+        return Expression().Matches(block)
+            .Any(found => Regex.IsMatch(address, found.Groups[1].Value, RegexOptions.None, TimeSpan.FromSeconds(1)));
+    }
+
+    [GeneratedRegex(@"\{[^}]*\}")]
+    private static partial Regex Parameter();
+
+    [GeneratedRegex(@"path_regexp (\S+(?: \S+)*)")]
+    private static partial Regex Expression();
+}

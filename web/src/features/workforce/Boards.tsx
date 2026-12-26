@@ -4,7 +4,6 @@ import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { clockTime } from '../../shell/zonedTime';
 import { weekFrom, weeksOfMonth } from '../maintenance/days';
 import { timeAt } from '../maintenance/maintenance';
 import { useDayNames } from '../maintenance/useDayNames';
@@ -71,7 +70,7 @@ export function DayBoard({ people, day, timeZone, actions }: Props) {
         const starting = bookings.filter((booking) => partIn(hour, booking) === 'start');
         const going = bookings.filter((booking) => partIn(hour, booking) === 'rest');
         return (
-          <DropZone onDrop={() => actions.drop({ day, membershipId: person.id, startsAt: clockTime(hour, timeZone) })}>
+          <DropZone onDrop={() => actions.drop({ day, membershipId: person.id, instant: hour })}>
             {going.map(({ id, work }) => (
               <Text key={id} color="secondary">{t('schedule.goesOn', { work: work?.title ?? t('schedule.otherWork') })}</Text>
             ))}

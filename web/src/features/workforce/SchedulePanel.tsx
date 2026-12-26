@@ -15,8 +15,9 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { PAGE_SIZE, type useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
+import { useFocusAfter } from '../../shell/useFocusAfter';
 import { useSignedIn } from '../../shell/useSignedIn';
-import { clockTime, dayOf } from '../../shell/zonedTime';
+import { dayOf } from '../../shell/zonedTime';
 import { oneOf } from '../assets/assets';
 import { fullName } from '../departments/departments';
 import { useAllTeams } from '../teams/teams';
@@ -30,7 +31,7 @@ import { ReleaseDialog } from './ReleaseDialog';
 import { SitePicker } from './SitePicker';
 import { placedAt, type OpenBooking, type Target } from './booking';
 import {
-  daysOf, firstTimeOn, placeBooking, POOL_KINDS, sameTimeOn, SCHEDULE_VIEWS, stepFrom, useAllDepartments, useCapacity, useToday,
+  daysOf, firstTimeOn, placeBooking, POOL_KINDS, sameTimeOn, SCHEDULE_VIEWS, startAt, stepFrom, useAllDepartments, useCapacity, useToday,
   type Placed, type PoolItem, type ScheduleFilter,
 } from './schedule';
 import type { Held, Place, ScheduleActions } from './scheduleActions';
@@ -69,6 +70,8 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
   const [placed, place] = useState<Placed | null>(null);
   const [asked, ask] = useState<Asked | null>(null);
   const [done, setDone] = useState<{ text: string } | { outcome: Outcome } | null>(null);
+  // Planned work leaves the list and a released booking the board, and their buttons go with them.
+  useFocusAfter(asked !== null);
   const timeZone = data?.timeZone ?? siteZone;
   const people = placeBooking(data?.items ?? [], placed, timeZone);
   const open = (next: Asked) => {
@@ -83,18 +86,21 @@ export function SchedulePanel({ sites, site: { id: site, timeZone: siteZone }, a
   const personOf = (id: string | undefined) => data?.items.find((person) => person.id === id);
   const plan = (item: PoolItem, at: Place) => {
     const membershipId = at.membershipId ?? item.assigneeId ?? '';
-    open({ what: 'book', item, target: { membershipId, startsAt: at.startsAt ?? firstTimeOn(at.day, personOf(membershipId), timeZone) } });
+    open({ what: 'book', item, target: { membershipId, ...(at.instant ? startAt(at.instant, timeZone) : firstTimeOn(at.day, personOf(membershipId), timeZone)) } });
   };
   const actions: ScheduleActions = {
     hold,
-    change: (what, booking, membershipId) => open({ what, booking, target: { membershipId, startsAt: clockTime(booking.startsAt, timeZone) } }),
+    change: (what, booking, membershipId) => open({ what, booking, target: { membershipId, ...startAt(booking.startsAt, timeZone) } }),
     drop: (at) => {
       hold(null);
       if (held && 'item' in held) {
         plan(held.item, at);
       } else if (held) {
         const { booking } = held;
-        const target = { membershipId: at.membershipId ?? held.membershipId, startsAt: at.startsAt ?? sameTimeOn(at.day, booking, timeZone) };
+        const target = {
+          membershipId: at.membershipId ?? held.membershipId,
+          ...(at.instant ? startAt(at.instant, timeZone) : sameTimeOn(at.day, booking, timeZone)),
+        };
         place(placedAt(booking, target, timeZone));
         open({ what: 'move', booking, target });
       }

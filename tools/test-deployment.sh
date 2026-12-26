@@ -69,7 +69,7 @@ check "the scripts of the web client can be read" contains "/profile/security" "
 check "trial pages are not published" lacks "/trial/" "$scripts"
 headers="$(call --head "$url/")"
 for header in "content-security-policy: default-src 'none'; script-src 'self';" "x-content-type-options: nosniff" "frame-ancestors 'none'" \
-  "referrer-policy: strict-origin-when-cross-origin" "permissions-policy: camera=(self)" "cache-control: no-cache"; do
+  "referrer-policy: strict-origin-when-cross-origin" "permissions-policy: camera=(self), geolocation=(self)" "cache-control: no-cache"; do
   check "header $header" contains "$header" "$headers"
 done
 answer="$(call --output /dev/null --dump-header - "$url/api/v1/antiforgery")"

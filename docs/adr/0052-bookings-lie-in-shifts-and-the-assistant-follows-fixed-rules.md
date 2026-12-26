@@ -22,6 +22,8 @@ pass midnight, and the clock changes twice a year. Work already has a person, a 
 - An absence is a period of a person, without a reason: the reason can be health data, and nobody needs it to plan.
 - Skills and allowed kinds of work stand in the profile of a person. A profile that names no kind of work allows all of
   them. A skill names the kinds of work that need it.
+- Skills, allowed kinds of work and absences belong to the person and not to a site. They count in every site where the
+  person works, because a person who is away or cannot do something is so everywhere.
 
 ### Bookings
 
@@ -33,10 +35,16 @@ pass midnight, and the clock changes twice a year. Work already has a person, a 
 - What is left of a shift is its length without the absences and the bookings. It is calculated when somebody reads it and
   is stored nowhere. Whatever takes the person away from the work, postpones, cancels, delivers or closes it releases the
   booking in the same transaction.
+- Whoever loses the role of a technician in a site, or the access to the organization, also loses the bookings there that
+  have not ended, in the same transaction. The work keeps its person and stands among the work without a time, where a
+  planner finds it. Bookings in sites where the person is still a technician stay.
 - A move changes the person, the time or both, and never the state of the work. The version of the booking comes from the
   server and has to come back. A handover is a move to another shift with a reason. It ends the first booking, stores the
   reason, the note and the former person, and tells the new person. The record of the work and its times stay.
-- A booking of open work makes it assigned, as every other assignment does.
+- The first booking is an assignment. When it changes the person, the work becomes assigned and a running timer stops, as
+  with every other assignment. When the person already has the work, its state stays.
+- An entered time that the clocks show twice is refused, because nobody knows which one is meant. A time that the page
+  offered and nobody changed keeps its instant.
 
 ### Order of candidates
 
@@ -74,6 +82,8 @@ candidate the work stays without a person, and the pool shows the reason.
 | A08-T: a handover to a team that does not fit is refused | `ShiftHandoverTests.ATeamThatDoesNotFitIsRefused` |
 | A08-T: the record of the work and its times stay | `ShiftHandoverTests.TheRecordAndItsTimesStay` |
 | A32-T: of two moves of the same card the first stays, and the other person sees the present row | `BookingTests.OfTwoMovesTheFirstStays`, the browser test of the page |
+| Work of a person who is no longer a technician goes back to the pool | `CapacityTests.WorkOfAPersonWhoIsNoLongerATechnicianGoesBackToThePool`, `CapacityTests.ARoleThatEndsInOneSiteLeavesTheTimeInTheOther` |
+| The first booking for another person is an assignment | `BookingTests.AFirstBookingForAnotherPersonStartsLikeAnAssignment` |
 | A32-T: a failed move goes back | the test of the page |
 | E04-T: of three works one conflicts and two are assigned | `DispatchTests.OneConflictDoesNotStopTheOthers` |
 | E04-T: a repeat doubles neither the notification nor the assignment | `DispatchTests.ARepeatChangesNothingTwice` |
@@ -103,6 +113,8 @@ candidate the work stays without a person, and the pool shows the reason.
 
 ### Negative
 - Work that is longer than a shift needs a booking for each part, one after another.
+- A planner of one site changes the skills, the kinds of work and the absences of a person for all sites of that person. The
+  planners of the other sites see the change and are not asked.
 - A migration needs the right to create a trusted extension. The owner of the database has it.
 
 ### Risks

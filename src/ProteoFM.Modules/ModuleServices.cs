@@ -8,11 +8,14 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.Compliance;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Findings;
+using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
@@ -32,6 +35,7 @@ using ProteoFM.Modules.Sms;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
 using ProteoFM.Modules.Workforce;
+using ProteoFM.Modules.WorkOrders.Guests;
 
 namespace ProteoFM.Modules;
 
@@ -58,7 +62,9 @@ public static class ModuleServices
         services.AddScoped<ITenantSession, TenantSession>();
         services.AddScoped<EventRecorder>();
         services.AddScoped<Notifier>();
+        services.AddScoped<FindingNotifier>();
         services.AddScoped<WorkOrderAccess>();
+        services.AddScoped<ApprovalSteps>();
         services.AddScoped<NotificationAccess>();
         services.AddScoped<IdempotencyGuard>();
         services.AddScoped<DeadLetterService>();
@@ -91,6 +97,8 @@ public static class ModuleServices
         services.AddOptions<FieldServiceOptions>().BindConfiguration(FieldServiceOptions.Section)
             .ValidateOnStart();
         services.AddOptions<TrialOptions>().BindConfiguration(TrialOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<GuestOptions>().BindConfiguration(GuestOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
@@ -132,7 +140,7 @@ public static class ModuleServices
     {
         services.AddOptions<ImageServiceOptions>().BindConfiguration(ImageServiceOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
-        services.AddSingleton<ImageTurns>();
+        services.AddSingleton<ImageTurns>().AddSingleton<PrintTurns>();
         services.AddHttpClient<ImageServiceClient>((provider, client) =>
             {
                 var options = provider.GetRequiredService<IOptions<ImageServiceOptions>>().Value;
@@ -182,7 +190,7 @@ public static class ModuleServices
             .AddScoped<LocationService>()
             .AddScoped<MemberService>()
             .AddScoped<PersonalDataClearing>()
-            .AddScoped<MembershipEnd>()
+            .AddScoped<MembershipEnd>().AddScoped<MemberAccessNotice>()
             .AddScoped<IdentityProof>()
             .AddScoped<PersonalDataRequestService>()
             .AddScoped<AccountExit>()
@@ -215,6 +223,8 @@ public static class ModuleServices
             .AddScoped<RequestDefinitionService>()
             .AddScoped<RequestCatalogService>()
             .AddScoped<RequestForms>()
+            .AddScoped<RequestRoutingService>()
+            .AddScoped<RequestRouter>()
             .AddScoped<ClosureCodeService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()
@@ -227,18 +237,26 @@ public static class ModuleServices
             .AddScoped<SlaClock>()
             .AddScoped<WorkTypeService>()
             .AddScoped<WorkOrderNumbers>()
+            .AddScoped<RequestIntake>()
             .AddScoped<RequestService>()
+            .AddScoped<GuestServices>()
+            .AddScoped<GuestLimits>()
+            .AddScoped<GuestLinkService>()
+            .AddScoped<GuestRequestService>()
             .AddScoped<AssignmentRules>()
             .AddScoped<ApprovalService>()
             .AddScoped<PlaceRules>()
             .AddScoped<WorkMeasures>()
+            .AddScoped<ApprovalStepReader>()
             .AddScoped<WorkOrderReader>()
             .AddScoped<DashboardService>()
             .AddScoped<ActivityService>()
             .AddScoped<WorkOrderReportService>()
+            .AddScoped<InspectionHistoryService>()
             .AddScoped<ReportExportService>()
             .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
+            .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<BookingKeeper>())
             .AddScoped<ExecutionService>()
             .AddScoped<RecurrenceService>()
             .AddScoped<ScheduledWork>()
@@ -250,6 +268,7 @@ public static class ModuleServices
             .AddScoped<MaintenancePlanService>()
             .AddScoped<MaintenanceRescheduling>()
             .AddScoped<WorkOrderService>()
+            .AddScoped<DependentWork>()
             .AddScoped<AssignmentService>()
             .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
             .AddScoped<AssignmentAssistant>()
@@ -275,6 +294,32 @@ public static class ModuleServices
             .AddScoped<TemplateFilling>()
             .AddScoped<ProcedureVersions>()
             .AddScoped<ProcedureBinding>()
+            .AddScoped<InspectionReader>()
+            .AddScoped<InspectionService>()
+            .AddScoped<InspectionForms>()
+            .AddScoped<InspectionWriter>()
+            .AddScoped<InspectionAnswerService>()
+            .AddScoped<InspectionEvidenceService>()
+            .AddScoped<InspectionHandIn>()
+            .AddScoped<InspectionPdfService>()
+            .AddScoped<PrintPictures>()
+            .AddScoped<InspectionStops>()
+            .AddScoped<InspectionProgramReader>()
+            .AddScoped<InspectionProgramService>()
+            .AddScoped<InspectionRoundReader>()
+            .AddScoped<InspectionRoundMaker>()
+            .AddScoped<InspectionRoundClosing>()
+            .AddScoped<InspectionRoundService>()
+            .AddScoped<InspectionQueues>()
+            .AddScoped<InspectionFindings>()
+            .AddScoped<FindingReader>()
+            .AddScoped<ComplianceRecorder>()
+            .AddScoped<ComplianceDocumentReader>()
+            .AddScoped<FindingWriter>()
+            .AddScoped<FindingService>()
+            .AddScoped<FindingVerifier>()
+            .AddScoped<FindingRuleService>()
+            .AddScoped<CorrectiveWork>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
@@ -293,11 +338,12 @@ public static class ModuleServices
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
         services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
-            .AddSingleton<ReminderSweep>().AddSingleton<RegistrationMailSweep>()
+            .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
             .AddScoped<PersonTimeReader>().AddScoped<BookingRules>().AddScoped<BookingKeeper>()
-            .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>();
+            .AddScoped<AssignmentAssistant>().AddSingleton<AssignmentSweep>()
+            .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)
@@ -340,11 +386,13 @@ public static class ModuleServices
             .AddScoped<PersonDirectory>()
             .AddScoped<AssignmentRules>()
             .AddScoped<WorkMeasures>()
+            .AddScoped<ApprovalStepReader>()
             .AddScoped<WorkOrderReader>()
             .AddScoped<RequestForms>()
             .AddScoped<ProcedureVersions>()
             .AddScoped<WorkOrderPdfService>()
             .AddScoped<IOutboxConsumer, WorkOrderPdfMail>()
+            .AddScoped<IOutboxConsumer, ComplianceDocumentMaker>()
             .AddScoped<IOutboxConsumer, FileContentRemoval>();
     }
 

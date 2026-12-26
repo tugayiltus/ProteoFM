@@ -95,7 +95,8 @@ public sealed class AssignmentAssistant(
             : people;
     }
 
-    private static DateTimeOffset NextMinute(DateTimeOffset time)
+    /// <summary>The full minute that begins at this time or comes next.</summary>
+    internal static DateTimeOffset NextMinute(DateTimeOffset time)
     {
         var rest = time.Ticks % TimeSpan.TicksPerMinute;
         return rest == 0 ? time : time.AddTicks(TimeSpan.TicksPerMinute - rest);

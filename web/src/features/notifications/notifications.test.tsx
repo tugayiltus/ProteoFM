@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { APPROVED, COMMENTED, HIDDEN, NOTIFICATIONS, PREFERENCES, REFUSED_FILE } from '../../../test/notifications';
+import { APPROVED, COMMENTED, HIDDEN, LATE_CORRECTION, NOTIFICATIONS, PREFERENCES, REFUSED_FILE } from '../../../test/notifications';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 
@@ -32,6 +32,13 @@ test('a notification leads to the work, and a decision leads to the request in t
   const decision = await row('Your request was approved');
   expect(decision.getByRole('link')).toHaveAttribute('href', `/portal/requests/${APPROVED.workOrderId}`);
   expect(decision.queryByRole('button', { name: /Mark as read/ })).not.toBeInTheDocument();
+});
+
+test('a late correction leads to its finding', async () => {
+  await openApp('/notifications', signedIn({ [LIST]: { items: [LATE_CORRECTION], total: 1 } }));
+
+  const late = await row('A correction is overdue');
+  expect(late.getByRole('link', { name: 'The seal leaks' })).toHaveAttribute('href', `/findings/${LATE_CORRECTION.findingId}`);
 });
 
 test('work that the person may not see any more has no link', async () => {

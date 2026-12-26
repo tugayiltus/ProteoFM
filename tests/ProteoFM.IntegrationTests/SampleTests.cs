@@ -107,6 +107,25 @@ public sealed class SampleTests(DatabaseFixture database) : TrialTestBase(databa
     }
 
     [Fact]
+    public async Task AFindingAboutASampleMakesNoWorkAndKeepsTheSample()
+    {
+        await AddSamplesAsync();
+        var sample = await SampleWorkAsync();
+        var works = await CountAsync("org.work_orders");
+        var finding = await Admin.PostAsync("findings", new { title = "It leaks.", severity = "Low", workOrderId = sample });
+        Assert.Equal(HttpStatusCode.Created, finding.Status);
+
+        var refused = await Admin.PostAsync($"findings/{finding.Id}/create-order", new { });
+        Assert.Equal((HttpStatusCode.Conflict, "sample.not_allowed"), refused.Refusal);
+        Assert.Equal(works, await CountAsync("org.work_orders"));
+
+        var kept = (await Admin.DeleteAsync("samples")).Body.GetProperty("kept").EnumerateArray()
+            .Where(item => TextOf(item, "kind") == "WorkOrder");
+        Assert.Equal(sample, Assert.Single(kept).GetProperty("id").GetGuid());
+        Assert.Equal(1, await CountAsync("org.findings"));
+    }
+
+    [Fact]
     public async Task ASampleLocationWithALabelStays()
     {
         var added = await AddSamplesAsync();

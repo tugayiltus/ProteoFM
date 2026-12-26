@@ -8,7 +8,7 @@ import { account, NORTH } from '../../../test/people';
 import { chooseAction, rowOf } from '../../../test/queries';
 import { INSPECTION, WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, ECE } from '../../../test/workOrders';
-import { ABSENCE, ELECTRICAL, NIGHT_SHIFT, onWorkforce, PEOPLE, POLICY, SHIFTS, SKILLS } from '../../../test/workforce';
+import { ABSENCE, CAN_AT_WORK, ELECTRICAL, NIGHT_SHIFT, onWorkforce, PEOPLE, POLICY, SHIFTS, SKILLS } from '../../../test/workforce';
 import type { Permission } from '../../api/session';
 
 const may = (...permissions: Permission[]) => account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) });
@@ -52,6 +52,33 @@ test('an absence can be removed after a question', async () => {
   expect(server.asked(route)).toEqual([]);
   await app.user.click(within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name }));
   await waitFor(() => expect(server.asked(route)).toHaveLength(1));
+});
+
+test('after an absence is removed, the focus goes to the absences that are left', async () => {
+  let isRemoved = false;
+  let letGo = () => {};
+  // The dialog moves the focus when it stops waiting, so it has to wait first.
+  const gate = new Promise<void>((resolve) => { letGo = resolve; });
+  const server = workforce({
+    [`GET ${PEOPLE}`]: () => ({ items: [isRemoved ? { ...CAN_AT_WORK, absences: [] } : CAN_AT_WORK], total: 1 }),
+    [`DELETE ${PEOPLE}/${CAN.id}/absences/${ABSENCE.id}`]: async () => {
+      await gate;
+      isRemoved = true;
+    },
+  });
+  const app = await openApp('/workforce', server);
+  await rowOf(CAN.name);
+  await chooseAction(app.user, CAN.name, 'Absences');
+  const name = /^Remove the absence from Jan 22, 2027/;
+  const dialog = within(await screen.findByRole('dialog', { name: 'Absences' }));
+  await app.user.click(dialog.getByRole('button', { name }));
+  const confirm = within(await screen.findByRole('alertdialog', { name })).getByRole('button', { name });
+  await app.user.click(confirm);
+  await waitFor(() => expect(confirm).toHaveAttribute('aria-busy', 'true'));
+  letGo();
+  expect(await dialog.findByText('No absence')).toBeInTheDocument();
+  expect(dialog.queryByRole('button', { name })).not.toBeInTheDocument();
+  await waitFor(() => expect(dialog.getByRole('group', { name: 'Absences' })).toHaveFocus());
 });
 
 test('an absence needs a start and an end', async () => {

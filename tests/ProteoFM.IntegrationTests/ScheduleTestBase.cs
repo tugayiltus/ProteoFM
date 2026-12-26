@@ -27,11 +27,14 @@ public abstract class ScheduleTestBase(DatabaseFixture database) : MaintenanceTe
     protected static (HttpStatusCode, string) Refused(string code) => (HttpStatusCode.Conflict, code);
 
     /// <summary>A shift of every day with these people.</summary>
-    protected async Task<Guid> AddShiftAsync(string name, int start, int end, params Guid[] members)
+    protected Task<Guid> AddShiftAsync(string name, int start, int end, params Guid[] members) =>
+        AddShiftAsync(Organization.FacilityId, name, start, end, members);
+
+    protected async Task<Guid> AddShiftAsync(Guid facility, string name, int start, int end, params Guid[] members)
     {
         var shift = await Planner.PostAsync("shifts", new
         {
-            facilityId = Organization.FacilityId,
+            facilityId = facility,
             name,
             startMinute = start,
             endMinute = end,
@@ -60,11 +63,11 @@ public abstract class ScheduleTestBase(DatabaseFixture database) : MaintenanceTe
         Assert.True(saved.Status == HttpStatusCode.OK, $"profile: {saved.Status} {saved.Body}");
     }
 
-    protected async Task<Guid> AddWorkAsync(Guid? team = null, int? minutes = Length, Guid? assignee = null)
+    protected async Task<Guid> AddWorkAsync(Guid? team = null, int? minutes = Length, Guid? assignee = null, Guid? facility = null)
     {
         var created = await Planner.PostAsync("work-orders", new
         {
-            facilityId = Organization.FacilityId,
+            facilityId = facility ?? Organization.FacilityId,
             workTypeId = WorkType,
             priority = "Medium",
             title = "Pump leaks",

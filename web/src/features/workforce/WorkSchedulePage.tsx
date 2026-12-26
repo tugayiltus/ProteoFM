@@ -20,7 +20,7 @@ export default function WorkSchedulePage() {
     <Page title={t('schedule.title')} actions={<Link href={inSite(WORKFORCE_ADDRESS, site?.id ?? null)}>{t('workforce.title')}</Link>}>
       <ProblemBanner error={error} />
       {!sites && !error && <Spinner label={t('common.loading')} />}
-      {sites?.length === 0 && <EmptyState title={t('schedule.noSite')} />}
+      {sites?.length === 0 && <EmptyState title={t('schedule.noSite')} headingLevel={2} />}
       {sites && site && <SchedulePanel key={site.id} sites={sites} site={{ ...site, timeZone: site.timeZone ?? timeZone }} address={address} />}
     </Page>
   );

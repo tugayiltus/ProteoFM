@@ -61,12 +61,12 @@ export function HandoverDialog({ booking: opened, site, timeZone, target, onPlac
   const { data: teams, error: teamsError } = useAllTeams(canSeeTeams);
   const { handOver } = useScheduleChanges();
   const refresh = useRefreshWorkforce();
-  const { watch, read } = useMoments(['startsAt'], timeZone);
+  const { watch, read } = useMoments(['startsAt'], timeZone, { startsAt: target });
   const [booking] = useState(opened);
   const { work } = booking;
   const length = minutesBetween(booking.startsAt, booking.endsAt);
   const form = useForm({
-    initial: { ...target, minutes: String(length), teamId: '', reason: '', note: '' },
+    initial: { membershipId: target.membershipId, startsAt: target.startsAt, minutes: String(length), teamId: '', reason: '', note: '' },
     required: ['membershipId', 'startsAt', 'reason'],
     submit: async (values) => {
       const { startsAt } = read({ startsAt: values.startsAt });
@@ -104,7 +104,7 @@ export function HandoverDialog({ booking: opened, site, timeZone, target, onPlac
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
           <BookingFields site={site} timeZone={timeZone} field={form.field} watch={watch} />
-          <LoadPreview question={questionOf(work.id, form.values, timeZone)} timeZone={timeZone} />
+          <LoadPreview question={questionOf(work.id, form.values, target, timeZone)} timeZone={timeZone} />
           {canSeeTeams && (
             <Selector
               {...form.field('teamId')}

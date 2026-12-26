@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
@@ -1001,7 +1002,8 @@ internal sealed class PublishedProcedureConfiguration : IEntityTypeConfiguration
     {
         builder.ToTable("procedure_versions", Schemas.Organization, table =>
             table.HasCheckConstraint("ck_procedure_versions_number", "number > 0"));
-        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        // Named here, because a configuration that runs earlier and refers to this key would name it after the class.
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id }).HasName("ak_procedure_versions_tenant_id_id");
         builder.Property(row => row.Title).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
         builder.Property(row => row.Definition).HasColumnType("jsonb");
@@ -1211,14 +1213,18 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
     {
         builder.ToTable("notifications", Schemas.Organization, table => table.HasCheckConstraint(
             "ck_notifications_subject",
-            "(kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
-            + "AND (work_order_id IS NULL) = (file_id IS NOT NULL)"));
+            "num_nonnulls(work_order_id, file_id, finding_id) = 1 "
+            + "AND (kind IN ('FileRefused', 'FileUncheckable')) = (file_id IS NOT NULL) "
+            + "AND (kind LIKE 'Finding%') = (finding_id IS NOT NULL)"));
         builder.Property(row => row.Kind).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.EventKey).HasMaxLength(Lengths.Key);
         builder.HasIndex(row => new { row.TenantId, row.EventKey, row.UserId }).IsUnique();
         builder.HasIndex(row => new { row.TenantId, row.UserId, row.CreatedAt });
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FindingId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
     }
