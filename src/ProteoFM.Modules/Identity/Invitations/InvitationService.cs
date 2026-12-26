@@ -21,10 +21,10 @@ public sealed record InvitationOptions(bool ByPhone);
 /// <param name="Status">Only invitations in this state.</param>
 public sealed record InvitationFilter(string? Search, InvitationStatus? Status);
 
-/// <param name="Email">The address, or null for an invitation by phone.</param>
+/// <param name="Email">The address, or an empty text for an invitation by phone.</param>
 /// <param name="Grants">The roles that the person gets by accepting.</param>
 /// <param name="Phone">The number with its country instead of an address.</param>
-public sealed record NewInvitation(string? Email, IReadOnlyList<Grant> Grants, string? Phone = null);
+public sealed record NewInvitation(string Email, IReadOnlyList<Grant> Grants, string? Phone = null);
 
 /// <summary>Asks the worker to write the message. An older version of the invitation gets no message.</summary>
 public sealed record InvitationEvent(Guid InvitationId, int Version);

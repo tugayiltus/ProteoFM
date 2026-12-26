@@ -264,7 +264,7 @@ test('a browser without a list of contacts takes a typed number', async () => {
   await app.user.type(dialog.getByRole('textbox', { name: /^Phone number/ }), ' +44 20 7946 0001 ');
   await savePlanner(app, dialog);
   expect(await screen.findByText(`A text message with the link is on its way to ${PHONE}.`)).toBeInTheDocument();
-  expect(server.sent(ADD)).toEqual([{ email: null, phone: '+44 20 7946 0001', grants: GRANTS }]);
+  expect(server.sent(ADD)).toEqual([{ email: '', phone: '+44 20 7946 0001', grants: GRANTS }]);
 });
 
 test('a number without its country is explained at its field', async () => {
@@ -286,7 +286,7 @@ test('only the number of the chosen contact is asked for, and nothing is sent be
   expect(select.mock.calls).toEqual([[['tel'], { multiple: false }]]);
   expect(server.sent(ADD)).toEqual([]);
   await savePlanner(app, dialog);
-  await waitFor(() => expect(server.sent(ADD)).toEqual([{ email: null, phone: PHONE, grants: GRANTS }]));
+  await waitFor(() => expect(server.sent(ADD)).toEqual([{ email: '', phone: PHONE, grants: GRANTS }]));
 });
 
 test('of a contact with several numbers one is chosen', async () => {
@@ -294,7 +294,7 @@ test('of a contact with several numbers one is chosen', async () => {
   const app = await openApp('/admin/invitations', byPhone());
   const dialog = await openPhoneDialog(app);
   await app.user.click(dialog.getByRole('button', { name: 'Choose from my contacts' }));
-  const numbers = await dialog.findByRole('button', { name: /^Number of this contact/ });
+  const numbers = await dialog.findByRole('combobox', { name: /^Number of this contact/ });
   expect(dialog.getByRole('textbox', { name: /^Phone number/ })).toHaveValue('');
   await app.user.click(numbers);
   await app.user.click(await listOf(numbers).findByRole('option', { name: PHONE, hidden: true }));
@@ -314,7 +314,7 @@ test.each([
   await expectAlert(told);
   await app.user.type(dialog.getByRole('textbox', { name: /^Phone number/ }), PHONE);
   await savePlanner(app, dialog);
-  await waitFor(() => expect(server.sent(ADD)).toEqual([{ email: null, phone: PHONE, grants: GRANTS }]));
+  await waitFor(() => expect(server.sent(ADD)).toEqual([{ email: '', phone: PHONE, grants: GRANTS }]));
 });
 
 test('after the contacts were refused an invitation by email goes out as always', async () => {

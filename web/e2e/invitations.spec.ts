@@ -68,5 +68,5 @@ test('a person is invited by a typed number after the contacts of the phone were
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(`A text message with the link is on its way to ${PHONE}.`)).toBeVisible();
-  expect(api.sent(ADD)).toEqual([{ email: null, phone: PHONE, grants: [{ role: 'Planner', facilityId: SITE.id }] }]);
+  expect(api.sent(ADD)).toEqual([{ email: '', phone: PHONE, grants: [{ role: 'Planner', facilityId: SITE.id }] }]);
 });

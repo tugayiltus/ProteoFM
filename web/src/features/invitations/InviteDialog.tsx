@@ -41,7 +41,7 @@ export function InviteDialog({ locations, onSent, onClose }: Props) {
       }
 
       // Only the way that is chosen counts, also when something stands in the other field.
-      const receiver = way === 'phone' ? { email: null, phone: values.phone.trim() } : { email: values.email.trim() };
+      const receiver = way === 'phone' ? { email: '', phone: values.phone.trim() } : { email: values.email.trim() };
       const { email, phone } = await unwrap(api.POST('/api/v1/orgs/{orgId}/invitations', {
         params: { path: { orgId } }, body: { ...receiver, grants },
       }));
