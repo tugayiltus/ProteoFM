@@ -132,40 +132,40 @@ internal static partial class ProviderValidation
     private static void CheckLdap(
         LdapSettings settings, ApprovedDestinations destinations, Dictionary<string, string[]> errors)
     {
-        const string prefix = "settings.ldap.";
+        const string Prefix = "settings.ldap.";
         var servers = (settings.Servers ?? []).Select(ParseServer).ToList();
         if (servers.Count is 0 or > MaxServers || servers.Contains(null))
         {
-            errors[$"{prefix}servers"] = [Invalid];
+            errors[$"{Prefix}servers"] = [Invalid];
         }
         else if (!servers.TrueForAll(server => destinations.Allows(server!.Value.Host, server.Value.Port)))
         {
-            errors[$"{prefix}servers"] = ["destination_not_approved"];
+            errors[$"{Prefix}servers"] = ["destination_not_approved"];
         }
 
         if (!Enum.IsDefined(settings.Security))
         {
-            errors[$"{prefix}security"] = [Invalid];
+            errors[$"{Prefix}security"] = [Invalid];
         }
 
         if (!Enum.IsDefined(settings.SubjectAttribute))
         {
-            errors[$"{prefix}subjectAttribute"] = [Invalid];
+            errors[$"{Prefix}subjectAttribute"] = [Invalid];
         }
 
         if (string.IsNullOrWhiteSpace(settings.BindDn) || settings.BindDn.Length > MaxDnLength)
         {
-            errors[$"{prefix}bindDn"] = [Invalid];
+            errors[$"{Prefix}bindDn"] = [Invalid];
         }
 
         if (string.IsNullOrWhiteSpace(settings.BaseDn) || settings.BaseDn.Length > MaxDnLength)
         {
-            errors[$"{prefix}baseDn"] = [Invalid];
+            errors[$"{Prefix}baseDn"] = [Invalid];
         }
 
         if (settings.LoginAttribute is null || !AttributeName().IsMatch(settings.LoginAttribute))
         {
-            errors[$"{prefix}loginAttribute"] = [Invalid];
+            errors[$"{Prefix}loginAttribute"] = [Invalid];
         }
     }
 
