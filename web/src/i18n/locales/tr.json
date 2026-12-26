@@ -2061,7 +2061,15 @@
       "ConditionDoesNotFit": "Bir koşul, alanının türüne uymuyor.",
       "UnknownComparison": "Koşulun nasıl karşılaştıracağını seçin.",
       "ConditionNeverHolds": "Bir koşul hiçbir zaman sağlanamaz.",
-      "PictureNotStored": "Resimler henüz yayımlanamıyor. Bu alanı kaldırın."
+      "PictureNotStored": "Seçilen bir dosya artık yok. Başka bir dosya seçin.",
+      "TwoResponsible": "Sorumlu olarak ya bir rol ya da bir kişi seçin, ikisini birden değil.",
+      "UnknownRole": "Bu rol yok. Başka bir rol seçin.",
+      "WrongAddress": "Web adresi tam olmalı ve https:// ile başlamalıdır. İçinde kullanıcı adı veya parola olamaz.",
+      "FileNotStored": "Seçilen bir dosya artık yok. Başka bir dosya seçin.",
+      "WrongFileKind": "Seçilen bir dosya uygun değil. Resim bir görsel, belge PDF, video ise MP4 olmalıdır.",
+      "FileNotClean": "Seçilen bir dosya henüz denetlenmedi veya denetim onu kapattı. Denetimi bekleyin ya da başka bir dosya seçin.",
+      "UnknownPerson": "Sorumlu kişi artık etkin bir üye değil. Başka birini seçin.",
+      "UnknownAsset": "Seçilen varlık artık yok. Başka bir varlık seçin."
     },
     "conflict": {
       "title": "Bu taslağı başka biri kaydetti",

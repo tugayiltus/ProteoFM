@@ -2061,7 +2061,15 @@
       "ConditionDoesNotFit": "Eine Bedingung passt nicht zur Art ihres Feldes.",
       "UnknownComparison": "Wählen Sie, wie eine Bedingung vergleicht.",
       "ConditionNeverHolds": "Eine Bedingung kann nie zutreffen.",
-      "PictureNotStored": "Bilder können noch nicht veröffentlicht werden. Entfernen Sie dieses Feld."
+      "PictureNotStored": "Eine gewählte Datei ist nicht mehr vorhanden. Wählen Sie eine andere.",
+      "TwoResponsible": "Wählen Sie entweder eine Rolle oder eine Person als verantwortlich, nicht beides.",
+      "UnknownRole": "Diese Rolle gibt es nicht. Wählen Sie eine andere.",
+      "WrongAddress": "Die Webadresse muss vollständig sein und mit https:// beginnen. Sie darf keinen Benutzernamen und kein Passwort enthalten.",
+      "FileNotStored": "Eine gewählte Datei ist nicht mehr vorhanden. Wählen Sie eine andere.",
+      "WrongFileKind": "Eine gewählte Datei passt nicht. Ein Bild muss eine Bilddatei sein, ein Dokument ein PDF und ein Video ein MP4.",
+      "FileNotClean": "Eine gewählte Datei ist noch nicht geprüft, oder die Prüfung hat sie gesperrt. Warten Sie auf die Prüfung oder wählen Sie eine andere Datei.",
+      "UnknownPerson": "Die verantwortliche Person ist kein aktives Mitglied mehr. Wählen Sie jemand anderen.",
+      "UnknownAsset": "Die gewählte Anlage ist nicht mehr vorhanden. Wählen Sie eine andere."
     },
     "conflict": {
       "title": "Jemand anderes hat diesen Entwurf gespeichert",
