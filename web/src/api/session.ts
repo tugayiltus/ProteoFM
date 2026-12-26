@@ -42,28 +42,28 @@ export const isAllowedSomewhere = (account: Account, permission: Permission) =>
 export function useSession() {
   const client = useQueryClient();
   const navigate = useNavigate();
-  const end = async () => {
+  /** Every exit on purpose. Unsaved work stays in the tab only when a session ends by itself. */
+  const leave = async () => {
+    keptWork.forgetAll();
     forgetToken();
     openChoice.forget();
     await navigate('/sign-in');
     client.clear();
   };
   return {
-    /** The server has already ended the session. Unsaved work stays in this tab for the same person. */
-    end,
+    /** The person has left on purpose, and the server has already ended the session. */
+    leave,
     enter: async (address: string) => {
       forgetToken();
       client.removeQueries({ type: 'inactive' });
       await client.resetQueries();
       await navigate(address);
     },
-    /** The person leaves on purpose, so nothing of the unsaved work stays either. */
     signOut: async (account: Account) => {
       const answer = account.provider?.kind === 'Oidc'
         ? await unwrap(api.POST('/api/v1/auth/oidc/{providerId}/logout', { params: { path: { providerId: account.provider.id } } }))
         : await unwrap(api.POST('/api/v1/auth/sign-out'));
-      keptWork.forgetAll();
-      await end();
+      await leave();
       if (answer?.logoutUrl) {
         leaveTo(answer.logoutUrl);
       }
