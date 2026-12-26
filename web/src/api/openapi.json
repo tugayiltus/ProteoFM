@@ -4441,6 +4441,56 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/locations/{id}/copy": {
+      "post": {
+        "tags": [
+          "LocationEndpoints"
+        ],
+        "operationId": "CopyLocation",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationCopy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/locations/{id}/deactivate": {
       "post": {
         "tags": [
@@ -21207,6 +21257,29 @@
           }
         }
       },
+      "LocationCopy": {
+        "required": [
+          "parentId",
+          "code",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "parentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "LocationDetails": {
         "required": [
           "id",
@@ -31440,8 +31513,7 @@
           "PendingReview",
           "Closed",
           "Rejected",
-          "Cancelled",
-          null
+          "Cancelled"
         ]
       },
       "WorkOrderStep": {
@@ -31759,8 +31831,7 @@
           "Low",
           "Medium",
           "High",
-          "VeryHigh",
-          null
+          "VeryHigh"
         ]
       },
       "WorkSource": {

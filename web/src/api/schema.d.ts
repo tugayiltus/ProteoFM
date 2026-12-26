@@ -1588,6 +1588,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/locations/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopyLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/locations/{id}/deactivate": {
         parameters: {
             query?: never;
@@ -5899,6 +5915,12 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        LocationCopy: {
+            /** Format: uuid */
+            parentId: null | string;
+            code: string;
+            name: string;
+        };
         LocationDetails: {
             /** Format: uuid */
             id: string;
@@ -8396,7 +8418,7 @@ export interface components {
             version: number;
         };
         /** @enum {unknown} */
-        WorkOrderStatus: "PendingApproval" | "Open" | "Assigned" | "Viewed" | "InProgress" | "OnHold" | "Postponed" | "PendingReview" | "Closed" | "Rejected" | "Cancelled" | null;
+        WorkOrderStatus: "PendingApproval" | "Open" | "Assigned" | "Viewed" | "InProgress" | "OnHold" | "Postponed" | "PendingReview" | "Closed" | "Rejected" | "Cancelled";
         WorkOrderStep: {
             /** Format: int32 */
             version: number;
@@ -8479,7 +8501,7 @@ export interface components {
             criticalAssets: components["schemas"]["AssetFault"][];
         };
         /** @enum {unknown} */
-        WorkPriority: "None" | "Low" | "Medium" | "High" | "VeryHigh" | null;
+        WorkPriority: "None" | "Low" | "Medium" | "High" | "VeryHigh";
         /** @enum {unknown} */
         WorkSource: "AutomaticAlarm" | "Event" | "StockThreshold" | "Template" | "AiFaultDetection" | "AiPrediction" | "AiAnomaly" | null;
         /** @enum {unknown} */
@@ -11264,6 +11286,33 @@ export interface operations {
         responses: {
             /** @description OK */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationDetails"];
+                };
+            };
+        };
+    };
+    CopyLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationCopy"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
