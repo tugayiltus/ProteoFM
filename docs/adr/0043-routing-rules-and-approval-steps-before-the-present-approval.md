@@ -24,6 +24,10 @@ to approve or to assign would soon differ from the first one.
 | `request_routes` | For one request: which version and which rule decided | Never |
 | `request_approval_steps` | For one request: position, approver, times, decision, reason | By the approver, by passing on, by the escalation |
 
+The policy `only_open_steps_change` lets the API and the worker change a step only while it has no decision. So a decided step
+cannot be rewritten, whatever the application asks for. Passing a step on changes the approver, and the history keeps who
+passed it on, from whom, to whom, when and why.
+
 The work order itself stays as it is. While the request waits, it carries no proposed person or queue, because the lists
 show work to the person whose name it carries.
 
@@ -36,7 +40,13 @@ All conditions of a rule must hold. The rule with the most conditions wins, then
 hold for the same request, and have different results. Publishing is refused then, and the fault names both rules. Whether
 two rules can hold together is read from the rules alone. An asset can move and a service can change its category after the
 publication, so a rule for an asset and a rule for another facility count as possible together. A different order settles
-it. Two departments count as possible together too, because a person can belong to both.
+it. Two departments count as possible together too, because a person can belong to both. Two options of one question count
+as possible together as well: the next version of a form can turn a single choice into a multiple choice under the same
+field, and nothing in the publication of a form refuses that. Yes and no exclude each other.
+
+**The check of people.** An approver of a rule with a facility has to be able to decide there. An approver of a rule without
+one has to be able to decide in at least one facility. When the rule names a service and no category, the category of that
+service counts, so the check of a sensitive category works too.
 
 **The decision.** One function without a database gets the rules and the facts and returns the rule. The preview and the
 creation of a request load the facts with the same checks and call the same function. A request takes the newest version
@@ -53,7 +63,17 @@ raises the version, like the present approval does. Of two decisions at the same
 **Who may approve.** An approver needs the right to decide requests in that facility and, in a sensitive category,
 membership in a team of it. The right counts at the moment of the decision and not at the moment of the publication. The
 approver can pass the step on, with a reason, to another person with that right. Somebody else with that right can do so
-when the approver has lost the right or has left, or when the time of the step has passed.
+when the approver has lost the right or has left, or when the time of the step has passed. Nobody gets a step who is the
+approver of another step of the same request, just as a rule names each approver once.
+
+**Who is asked.** The approver of a step hears of it when it opens, also when the approver made the request. When the approver
+cannot decide the request at that moment, everybody who can is asked, because one of them has to pass the step on. When the
+approver loses the right later, "waiting for me" shows the request to the same people. A question for a decision is work and
+not a status message, so nobody can turn it off. The choice about mails stays.
+
+**Who reads the steps.** The list of the approvals and the details of the work show the steps with the approver, the times,
+the decision, the reason and each passing on, to those who may manage work in that facility. The details keep them after the
+last approval. A sensitive category stays closed to everybody outside its teams.
 
 **The last approval.** An approval without a person and without a queue takes the target of the rule. An approval with a
 target takes that one. Both go through `AssignmentRules` with the state of that moment, so a team that was closed since
@@ -83,7 +103,8 @@ people who may decide this request. Whoever may not see the request gets nothing
 
 - A category in a rule means that category and not the ones below it.
 - The department, in a rule and in the filter of the list, is a department of the requester.
-- "Waiting for me" holds the requests whose open step is mine and the requests that wait only for the last approval.
+- "Waiting for me" holds the requests whose open step is mine, those whose approver cannot decide any more, and those that
+  wait only for the last approval. A step whose time has passed stays with its approver there; the escalation tells the others.
 - A named approver is a person. Roles and teams are not approvers yet.
 
 ### Proof
@@ -95,6 +116,10 @@ people who may decide this request. Whoever may not see the request gets nothing
 | A technician cannot start while a step is open | `ApprovalStepTests.NobodyWorksBeforeTheLastApproval` |
 | The steps of an approver who left can be passed on | `ApprovalStepTests.AStepOfSomebodyWhoLeftCanBePassedOn` |
 | A device of another facility tells nothing | `RequestRoutingTests.AnAssetOfAnotherFacilityTellsNothing` |
+| A step whose approver lost the right reaches those who can pass it on | `ApprovalStepTests.AStepWhoseApproverLostTheRightBeforeItOpensAsksThoseWhoCanPassItOn` and `AStepWhoseApproverLosesTheRightLaterWaitsForThoseWhoCanPassItOn` |
+| Nobody gets two steps of one request | `ApprovalStepTests.NobodyGetsTwoStepsOfOneRequest` |
+| The steps stay readable after the decision | `ApprovalStepTests.TheDetailsKeepTheStepsForThePlanners` |
+| An approver of a rule without a facility can decide somewhere | `RequestRoutingTests.AnApproverOfARuleWithoutAFacilityCanDecideSomewhere` |
 | Contradicting rules cannot be published | `RequestRoutingTests.ContradictingRulesAreNotPublished` and `RoutingDecisionTests` |
 | Preview and request agree | `RequestRoutingTests.ThePreviewAndTheRequestPickTheSameRule` |
 | A rule published while a request is sent | `RequestRoutingTests.ARulePublishedMeanwhileDoesNotChangeTheRequest` |
@@ -128,9 +153,12 @@ people who may decide this request. Whoever may not see the request gets nothing
 
 ### Negative
 - A request with one named approver needs two decisions.
-- Some rules that never meet in practice need a different order before they can be published.
+- Some rules that never meet in practice need a different order before they can be published. That holds for each pair of
+  rules that differ only in the option of one question.
 
 ### Risks
 - An approver can approve a step of a request that he sent himself, like a planner can today.
+- A step can wait without a way on when the only other person with the right already has a step of the same request. Somebody
+  has to get the right then, or the requester takes the request back.
 - The way back of the migration removes routes and steps. A request with an open step can then be approved at once by any
   planner. Decide the open steps before you go back.
