@@ -2071,7 +2071,6 @@
       "ConditionDoesNotFit": "A condition does not fit the kind of its field.",
       "UnknownComparison": "Choose how a condition compares.",
       "ConditionNeverHolds": "A condition can never hold.",
-      "PictureNotStored": "A chosen file is no longer there. Choose another one.",
       "TwoResponsible": "Choose either a role or a person as responsible, not both.",
       "UnknownRole": "This role does not exist. Choose another one.",
       "WrongAddress": "The web address must be complete and start with https://. It must not contain a name or a password.",
@@ -2142,6 +2141,7 @@
       "title": "Contents of the step",
       "noteHelp": "Stands below the question, for example a warning.",
       "addressHelp": "Starts with https://. Letters that an address cannot hold are written in their technical form, as you see it here afterwards.",
+      "addressLength": "The web address has {{number}} characters. At most {{most}} are possible.",
       "pictureHelp": "The label of this field is also read to people who cannot see the picture, so say what it shows.",
       "noFile": "No file",
       "lostFile": "The file is no longer there",
@@ -2162,6 +2162,7 @@
       "help": "Pictures, documents and videos for the steps. Upload them here, then choose them in a field.",
       "choose": "Picture, document or video",
       "uploadHelp": "JPEG, PNG, WebP, PDF or MP4, at most {{size}}. Places and other hidden details are removed from pictures.",
+      "wrongType": "This file cannot be used. Choose a JPEG, PNG or WebP image, a PDF document or an MP4 video.",
       "room": "Files: {{number}} of at most {{most}}. The files of published versions count too.",
       "full": "No more files fit. Delete one that neither the draft nor a published version uses.",
       "usedIn": "Used in: {{names}}"

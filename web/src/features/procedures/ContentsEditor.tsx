@@ -37,7 +37,12 @@ export function ContentsEditor({ field, files, onChange }: Props) {
         type="url"
         label={t('procedures.part.webAddress')}
         description={t('procedures.contents.addressHelp')}
-        {...limited({ value: address, onChange: (webAddress) => onChange({ ...field, webAddress: webAddress || null }) }, LONGEST.webAddress)}
+        value={address}
+        // A part of an address leads somewhere else, so a long one is not cut.
+        onChange={(webAddress) => onChange({ ...field, webAddress: webAddress || null })}
+        {...(address.length > LONGEST.webAddress && {
+          status: { type: 'error', message: t('procedures.contents.addressLength', { number: address.length, most: LONGEST.webAddress }) },
+        })}
         onBlur={() => {
           const plain = plainAddress(address);
           if (plain !== address) {

@@ -2098,7 +2098,6 @@
       "ConditionDoesNotFit": "Une condition ne convient pas au type de son champ.",
       "UnknownComparison": "Choisissez comment une condition compare.",
       "ConditionNeverHolds": "Une condition ne peut jamais être remplie.",
-      "PictureNotStored": "Un fichier choisi n’existe plus. Choisissez-en un autre.",
       "TwoResponsible": "Choisissez soit un rôle, soit une personne comme responsable, pas les deux.",
       "UnknownRole": "Ce rôle n’existe pas. Choisissez-en un autre.",
       "WrongAddress": "L’adresse web doit être complète et commencer par https://. Elle ne doit contenir ni nom d’utilisateur ni mot de passe.",
@@ -2172,6 +2171,7 @@
       "title": "Contenu de l’étape",
       "noteHelp": "S’affiche sous la question, par exemple un avertissement.",
       "addressHelp": "Commence par https://. Les lettres qu’une adresse ne peut pas contenir sont écrites sous leur forme technique, que vous voyez ensuite ici.",
+      "addressLength": "L’adresse web compte {{number}} caractères. {{most}} au maximum sont possibles.",
       "pictureHelp": "Le libellé de ce champ est aussi lu aux personnes qui ne voient pas l’image. Écrivez donc ce qu’elle montre.",
       "noFile": "Aucun fichier",
       "lostFile": "Le fichier n’existe plus",
@@ -2192,6 +2192,7 @@
       "help": "Images, documents et vidéos pour les étapes. Envoyez-les ici, puis choisissez-les dans un champ.",
       "choose": "Image, document ou vidéo",
       "uploadHelp": "JPEG, PNG, WebP, PDF ou MP4, {{size}} au maximum. Les lieux et les autres informations cachées sont retirés des images.",
+      "wrongType": "Ce fichier ne peut pas être utilisé. Choisissez une image JPEG, PNG ou WebP, un document PDF ou une vidéo MP4.",
       "room": "Fichiers : {{number}} sur {{most}} au maximum. Les fichiers des versions publiées comptent aussi.",
       "full": "Il n’y a plus de place. Supprimez un fichier que ni le brouillon ni une version publiée n’utilise.",
       "usedIn": "Utilisé dans : {{names}}"

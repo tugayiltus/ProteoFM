@@ -2098,7 +2098,6 @@
       "ConditionDoesNotFit": "Una condición no encaja con el tipo de su campo.",
       "UnknownComparison": "Elija cómo compara una condición.",
       "ConditionNeverHolds": "Una condición no se puede cumplir nunca.",
-      "PictureNotStored": "Un archivo elegido ya no existe. Elija otro.",
       "TwoResponsible": "Elija como responsable un rol o una persona, no ambos.",
       "UnknownRole": "Este rol no existe. Elija otro.",
       "WrongAddress": "La dirección web debe estar completa y empezar por https://. No puede contener un nombre de usuario ni una contraseña.",
@@ -2172,6 +2171,7 @@
       "title": "Contenido del paso",
       "noteHelp": "Aparece debajo de la pregunta, por ejemplo una advertencia.",
       "addressHelp": "Empieza por https://. Las letras que una dirección no puede contener se escriben en su forma técnica, que verá después aquí.",
+      "addressLength": "La dirección web tiene {{number}} caracteres. Se permiten como máximo {{most}}.",
       "pictureHelp": "El nombre de este campo también se lee a quienes no ven la imagen. Escriba por eso qué muestra.",
       "noFile": "Ningún archivo",
       "lostFile": "El archivo ya no existe",
@@ -2192,6 +2192,7 @@
       "help": "Imágenes, documentos y vídeos para los pasos. Súbalos aquí y elíjalos después en un campo.",
       "choose": "Imagen, documento o vídeo",
       "uploadHelp": "JPEG, PNG, WebP, PDF o MP4, como máximo {{size}}. Los lugares y otros datos ocultos se eliminan de las imágenes.",
+      "wrongType": "Este archivo no se puede usar. Elija una imagen JPEG, PNG o WebP, un documento PDF o un vídeo MP4.",
       "room": "Archivos: {{number}} de {{most}} como máximo. Los archivos de las versiones publicadas también cuentan.",
       "full": "No caben más archivos. Elimine uno que no usen ni el borrador ni una versión publicada.",
       "usedIn": "Se usa en: {{names}}"

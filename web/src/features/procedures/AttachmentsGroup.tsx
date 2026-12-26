@@ -80,6 +80,7 @@ export function AttachmentsGroup({ id, files, error, definition, canChange }: Pr
         label={t('procedures.attachments.choose')}
         help={t('procedures.attachments.uploadHelp', { size: writeSize(MAX_FILE_SIZE) })}
         accept={PROCEDURE_FILE_TYPES}
+        wrongType={t('procedures.attachments.wrongType')}
         send={upload}
         isRepeatable
         isOffered={canChange && files !== undefined && !isFull}

@@ -2071,7 +2071,6 @@
       "ConditionDoesNotFit": "Bir koşul, alanının türüne uymuyor.",
       "UnknownComparison": "Koşulun nasıl karşılaştıracağını seçin.",
       "ConditionNeverHolds": "Bir koşul hiçbir zaman sağlanamaz.",
-      "PictureNotStored": "Seçilen bir dosya artık yok. Başka bir dosya seçin.",
       "TwoResponsible": "Sorumlu olarak ya bir rol ya da bir kişi seçin, ikisini birden değil.",
       "UnknownRole": "Bu rol yok. Başka bir rol seçin.",
       "WrongAddress": "Web adresi tam olmalı ve https:// ile başlamalıdır. İçinde kullanıcı adı veya parola olamaz.",
@@ -2142,6 +2141,7 @@
       "title": "Adımın içeriği",
       "noteHelp": "Sorunun altında görünür, örneğin bir uyarı.",
       "addressHelp": "https:// ile başlar. Bir adreste yer alamayan harfler teknik biçimleriyle yazılır; sonra burada öyle görünür.",
+      "addressLength": "Web adresi {{number}} karakter. En fazla {{most}} karakter olabilir.",
       "pictureHelp": "Bu alanın adı, resmi göremeyen kişilere de okunur. Bu yüzden resimde ne olduğunu yazın.",
       "noFile": "Dosya yok",
       "lostFile": "Dosya artık yok",
@@ -2162,6 +2162,7 @@
       "help": "Adımlar için resimler, belgeler ve videolar. Burada yükleyin, sonra bir alanda seçin.",
       "choose": "Resim, belge veya video",
       "uploadHelp": "JPEG, PNG, WebP, PDF veya MP4, en çok {{size}}. Konum ve diğer gizli bilgiler resimlerden silinir.",
+      "wrongType": "Bu dosya kullanılamaz. JPEG, PNG veya WebP görsel, PDF belge ya da MP4 video seçin.",
       "room": "Dosya: {{number}}, en çok {{most}}. Yayımlanmış sürümlerin dosyaları da sayılır.",
       "full": "Başka dosya sığmaz. Ne taslağın ne de yayımlanmış bir sürümün kullandığı bir dosyayı silin.",
       "usedIn": "Kullanıldığı yer: {{names}}"

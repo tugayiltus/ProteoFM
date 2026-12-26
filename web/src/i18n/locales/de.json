@@ -2071,7 +2071,6 @@
       "ConditionDoesNotFit": "Eine Bedingung passt nicht zur Art ihres Feldes.",
       "UnknownComparison": "Wählen Sie, wie eine Bedingung vergleicht.",
       "ConditionNeverHolds": "Eine Bedingung kann nie zutreffen.",
-      "PictureNotStored": "Eine gewählte Datei ist nicht mehr vorhanden. Wählen Sie eine andere.",
       "TwoResponsible": "Wählen Sie entweder eine Rolle oder eine Person als verantwortlich, nicht beides.",
       "UnknownRole": "Diese Rolle gibt es nicht. Wählen Sie eine andere.",
       "WrongAddress": "Die Webadresse muss vollständig sein und mit https:// beginnen. Sie darf keinen Benutzernamen und kein Passwort enthalten.",
@@ -2142,6 +2141,7 @@
       "title": "Inhalte des Schritts",
       "noteHelp": "Steht unter der Frage, zum Beispiel eine Warnung.",
       "addressHelp": "Beginnt mit https://. Buchstaben, die in einer Adresse nicht stehen können, werden in ihrer technischen Form geschrieben, wie Sie sie danach hier sehen.",
+      "addressLength": "Die Webadresse hat {{number}} Zeichen. Höchstens {{most}} sind möglich.",
       "pictureHelp": "Die Bezeichnung dieses Felds wird auch Menschen vorgelesen, die das Bild nicht sehen. Schreiben Sie deshalb, was es zeigt.",
       "noFile": "Keine Datei",
       "lostFile": "Die Datei ist nicht mehr vorhanden",
@@ -2162,6 +2162,7 @@
       "help": "Bilder, Dokumente und Videos für die Schritte. Laden Sie sie hier hoch und wählen Sie sie dann in einem Feld aus.",
       "choose": "Bild, Dokument oder Video",
       "uploadHelp": "JPEG, PNG, WebP, PDF oder MP4, höchstens {{size}}. Orte und andere verborgene Angaben werden aus Bildern entfernt.",
+      "wrongType": "Diese Datei kann nicht verwendet werden. Wählen Sie ein JPEG-, PNG- oder WebP-Bild, ein PDF-Dokument oder ein MP4-Video.",
       "room": "Dateien: {{number}} von höchstens {{most}}. Die Dateien veröffentlichter Fassungen zählen mit.",
       "full": "Es passen keine weiteren Dateien. Löschen Sie eine, die weder der Entwurf noch eine veröffentlichte Fassung verwendet.",
       "usedIn": "Verwendet in: {{names}}"
