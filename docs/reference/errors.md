@@ -112,6 +112,12 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `calendar.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
 | `closure_code.name_taken` | 409 | This name is already in use. | A name is unique among the closure codes, also the inactive ones. |
 | `request_category.name_taken` | 409 | This name is already in use. | A name is unique among the categories, also the inactive ones. |
+| `request_category.stays_sensitive` | 409 | A sensitive category stays sensitive. | Its requests were written for a small group, so nobody can open them to others later. |
+| `request_category.wrong_parent` | 409 | The category cannot be placed there. Choose another parent category. | The parent is the category itself or below it, or the tree would be deeper than five levels. |
+| `request_definition.archived` | 409 | This service is archived. Activate it first. | An archived service is not changed and not published. |
+| `request_definition.changed` | 409 | This form has changed. Open the service again and check your answers. | A newer version was published while the person filled in the form. |
+| `request_definition.faulty` | 409 | The form still has faults. Correct them before you publish. | The draft lists its faults and the fields that a request form does not support. |
+| `request_definition.required` | 409 | Choose a service of this category for your request. | The category offers this person at least one service, so a request without a form is refused. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |

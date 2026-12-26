@@ -337,7 +337,9 @@ public sealed class MaintenancePlanService(
 
     private async Task RequireTargetsAsync(MaintenanceTerms terms, Guid facilityId, CancellationToken cancellationToken)
     {
-        if (!await context.RequestCategories.AnyAsync(row => row.Id == terms.CategoryId && row.IsActive, cancellationToken))
+        // Everybody with the maintenance rights reads a plan, so it never carries a sensitive category.
+        if (!await context.RequestCategories.AnyAsync(
+            row => row.Id == terms.CategoryId && row.IsActive && !row.IsSensitive, cancellationToken))
         {
             throw WorkOrderRefusals.WrongTarget("categoryId");
         }
@@ -347,6 +349,6 @@ public sealed class MaintenancePlanService(
             throw WorkOrderRefusals.WrongTarget("workTypeId");
         }
 
-        await assignments.RequireAsync(terms.Maintainer, facilityId, categoryId: null, cancellationToken);
+        await assignments.RequireAsync(terms.Maintainer, facilityId, terms.CategoryId, cancellationToken);
     }
 }
