@@ -218,9 +218,9 @@ public abstract class MaintenanceTestBase(DatabaseFixture database) : WorkOrderT
         int LocalMinute, string TimeZone, IReadOnlyList<int> Months, IReadOnlyList<string> SkippedDays, int WarningDays,
         Guid? ProcedureId = null);
 
-    private ServiceProvider CreateWorker() => new ServiceCollection()
+    protected ServiceProvider CreateWorker() => new ServiceCollection()
         .AddSingleton<IConfiguration>(
-            new ConfigurationBuilder().AddInMemoryCollection(Database.WorkerSettings).Build())
+            new ConfigurationBuilder().AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(Settings).Build())
         .AddLogging()
         .AddSingleton<TimeProvider>(Api.Clock)
         .AddProteoModules()

@@ -330,7 +330,7 @@ test('a planner enters follow-up work from the template that the work suggests',
 
 test('new work from a template names its procedure and gets its department', async () => {
   const api = server(PUMP_CHECK, { [CREATE]: () => Response.json(SAVED, { status: 201 }) });
-  const { user } = await openApp(`/work-orders/new?template=${PUMP_TEMPLATE.id}&place=${SITE.id}`, api);
+  const { user } = await openApp(`/work-orders/new?template=${PUMP_TEMPLATE.id}&location=${SITE.id}`, api);
   expect(await screen.findByText('The template brings the procedure Pump round, version 2.')).toBeInTheDocument();
   expect(screen.queryByRole('combobox', { name: /^Procedure/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Create the work order' }));
@@ -342,7 +342,7 @@ test('new work from a template names its procedure and gets its department', asy
 
 test('a refused procedure of a template is told at the template', async () => {
   const api = server(PUMP_CHECK, { [CREATE]: () => problem(409, 'work_order.wrong_target', { errors: { procedure: ['work_order.wrong_target'] } }) });
-  const { user } = await openApp(`/work-orders/new?template=${PUMP_TEMPLATE.id}&place=${SITE.id}`, api);
+  const { user } = await openApp(`/work-orders/new?template=${PUMP_TEMPLATE.id}&location=${SITE.id}`, api);
   await user.click(await screen.findByRole('button', { name: 'Create the work order' }));
   await waitFor(() => expect(document.querySelector('[role="combobox"][aria-invalid="true"]')).toHaveAccessibleName(/^Template/));
   expect(screen.getByRole('textbox', { name: /^Subject/ })).toHaveValue(PUMP_TEMPLATE.title);
@@ -355,7 +355,7 @@ test('new work gets a chosen procedure, and a template with an archived one says
   const api = server(PUMP_CHECK, {
     [`GET ${TEMPLATES}/${PUMP_TEMPLATE.id}`]: archived, [CREATE]: () => problem(409, 'procedure.archived'),
   });
-  const { user } = await openApp(`/work-orders/new?template=${PUMP_TEMPLATE.id}&place=${SITE.id}`, api);
+  const { user } = await openApp(`/work-orders/new?template=${PUMP_TEMPLATE.id}&location=${SITE.id}`, api);
   expect(await screen.findByText(/^The procedure Old round of this template is archived/)).toBeInTheDocument();
   screen.getByRole('button', { name: /Pump template/ }).focus();
   await user.keyboard('{Backspace}');

@@ -43,8 +43,8 @@ interface Props {
   edited?: WorkOrderDetails;
   /** The asset that new work starts with. */
   asset?: { id: string; code: string; name: string; facilityId: string } | null;
-  /** The place that new work starts with when it has no asset. */
-  place?: LocationItem | null;
+  /** The place that new work without an asset starts with. */
+  place?: Pick<LocationItem, 'id' | 'kind' | 'facilityId'> | null;
   /** The template that new work starts with. */
   template?: WorkOrderTemplateItem | null;
   onSave: (input: NewWorkOrder) => Promise<unknown>;
@@ -88,11 +88,11 @@ export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = 
   const shownProcedure = template?.procedure
     ? { procedureId: template.procedure.id, number: template.procedure.publishedNumber }
     : procedure && { procedureId: procedure.id, number: procedure.number };
-  const placeSite = place && (place.kind === 'Facility' ? place.id : place.facilityId);
   const form = useForm({
     initial: {
-      facilityId: edited?.facilityId ?? firstAsset?.facilityId ?? placeSite ?? '',
-      locationId: edited?.locationId ?? (!firstAsset && place && place.kind !== 'Facility' ? place.id : ''),
+      facilityId: edited?.facilityId ?? firstAsset?.facilityId ?? place?.facilityId ?? '',
+      // A site has a field of its own.
+      locationId: edited?.locationId ?? (place && place.kind !== 'Facility' ? place.id : ''),
       assetId: startAsset?.id ?? '',
       title: edited?.title ?? '',
       description: edited?.description ?? '',

@@ -9,6 +9,7 @@ type Field = Schemas['ProcedureField'];
 type FieldState = Schemas['FieldState'];
 type Fault = Schemas['ProcedureFault'];
 type Definition = Schemas['ProcedureDefinition'];
+type FileItem = Schemas['FileItem'];
 type PublishedProcedureItem = Schemas['PublishedProcedureItem'];
 
 const id = (last: string) => `0199b3a0-0000-7000-8000-0000000001${last}`;
@@ -51,7 +52,7 @@ export const VERSIONS: PublishedProcedureItem[] = [
 ];
 
 /** Stands for the evaluation of the server: a leak asks for its place, and a high pressure is marked. */
-export function evaluate({ answers }: { answers: Schemas['ProcedureAnswer'][] }): Schemas['ProcedureEvaluation'] {
+export function evaluate({ answers }: { answers: Schemas['ProcedureAnswer'][] }, definition = FORM): Schemas['ProcedureEvaluation'] {
   const given = new Map(answers.map((answer) => [answer.fieldId, answer]));
   const leaks = given.get(LEAKS);
   const pressure = given.get(PRESSURE);
@@ -59,22 +60,25 @@ export function evaluate({ answers }: { answers: Schemas['ProcedureAnswer'][] })
     fieldId, phase: 'Work', isVisible: true, isRequired: false, fault: null, isOutsideExpected: false, ...more,
   });
   const isLeaking = leaks?.type === 'boolean' && leaks.value;
+  const known = [LEAKS, CAUSE, PRESSURE, HANDED_OVER];
+  const others = definition.sections.flatMap(({ fields }) => fields).filter(({ id: field }) => !known.includes(field));
   return {
     fields: [
       state(LEAKS, { isRequired: true, fault: leaks ? null : 'Missing' }),
       state(CAUSE, { isVisible: isLeaking, isRequired: isLeaking, fault: isLeaking && !given.has(CAUSE) ? 'Missing' : null }),
       state(PRESSURE, { isOutsideExpected: pressure?.type === 'number' && pressure.value > 6 }),
       state(HANDED_OVER, { phase: 'HandOver' }),
+      ...others.map(({ id: field, phase }) => state(field, { phase })),
     ],
     unknownFieldIds: [],
   };
 }
 
-interface Start { item?: ProcedureItem; definition?: Definition; check?: (definition: Definition) => Fault[] }
+interface Start { files?: FileItem[]; item?: ProcedureItem; definition?: Definition; check?: (definition: Definition) => Fault[] }
 
 /** A small library that keeps what was saved, published and copied, with the version check of the server. */
-export function procedureServer({ item = PUMP_ROUND, definition = FORM, check = () => [] }: Start = {}) {
-  const state = { item, definition, versions: item.publishedNumber === null ? [] : VERSIONS };
+export function procedureServer({ item = PUMP_ROUND, definition = FORM, files = [], check = () => [] }: Start = {}) {
+  const state = { item, definition, files, versions: item.publishedNumber === null ? [] : VERSIONS };
   const one = `${PROCEDURES}/${item.id}`;
   const guarded = (body: unknown, change: () => Reply): Reply => {
     if ((body as { version: number }).version !== state.item.version) {
@@ -93,7 +97,8 @@ export function procedureServer({ item = PUMP_ROUND, definition = FORM, check = 
       state.definition = (body as Schemas['ProcedureDraftChange']).definition;
       return draft();
     }),
-    [`POST ${one}/draft/preview`]: (body) => evaluate(body as Schemas['ProcedurePreview']),
+    [`POST ${one}/draft/preview`]: (body) => evaluate(body as Schemas['ProcedurePreview'], state.definition),
+    [`GET ${one}/files`]: () => ({ items: state.files, total: state.files.length }),
     [`GET ${one}/versions`]: () => ({ items: state.versions, total: state.versions.length }),
     [`POST ${one}/publish`]: (body) => guarded(body, () => {
       const number = (state.item.publishedNumber ?? 0) + 1;
@@ -105,8 +110,8 @@ export function procedureServer({ item = PUMP_ROUND, definition = FORM, check = 
     [`POST ${one}/activate`]: (body) => guarded(body, () => (state.item = { ...state.item, isActive: true })),
   };
   for (const { number, title, description, publishedAt } of VERSIONS) {
-    routes[`GET ${one}/versions/${number}`] = { number, title, description, publishedAt, definition: FORM };
-    routes[`POST ${one}/versions/${number}/preview`] = (body) => evaluate(body as Schemas['ProcedurePreview']);
+    routes[`GET ${one}/versions/${number}`] = { number, title, description, publishedAt, definition, files };
+    routes[`POST ${one}/versions/${number}/preview`] = (body) => evaluate(body as Schemas['ProcedurePreview'], definition);
   }
 
   return {

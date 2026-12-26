@@ -4,7 +4,7 @@ import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import type { Ref } from 'react';
+import { useRef, type Ref, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { oneOf } from '../assets/assets';
 import { conditionOf, groupOf, isGroup, keyOf, replaceCondition, ruleFor, testOf, testsFor, TESTS, type Group, type GroupMode, type Rule } from './conditions';
@@ -81,11 +81,20 @@ function RuleEditor({ rule, number, known: { fields, all }, ref, onChange, onRem
   );
 }
 
-function GroupEditor({ group, known, depth, onChange }: { group: Group; known: Known; depth: number; onChange: (group: Group) => void }) {
+interface GroupProps {
+  group: Group;
+  known: Known;
+  /** Takes the focus when the last condition is gone and none can be added. */
+  home: RefObject<HTMLElement | null>;
+  depth: number;
+  onChange: (group: Group) => void;
+}
+
+function GroupEditor({ group, known, home, depth, onChange }: GroupProps) {
   const { t } = useTranslation();
   const { conditions } = group;
   const [first] = known.fields;
-  const { partOf, addButton, onRemoved } = useFocusAfterRemoval();
+  const { partOf, addButton, onRemoved } = useFocusAfterRemoval(home);
   const put = (old: Condition, next: Condition) => onChange({ ...group, conditions: replaceCondition(conditions, old, next) });
   const remove = (index: number) => {
     onChange({ ...group, conditions: conditions.filter((_, at) => at !== index) });
@@ -108,6 +117,7 @@ function GroupEditor({ group, known, depth, onChange }: { group: Group; known: K
               <GroupEditor
                 group={groupOf(condition)}
                 known={known}
+                home={home}
                 depth={depth + 1}
                 onChange={(next) => (next.conditions.length > 0 ? put(condition, next) : remove(index))}
               />
@@ -162,11 +172,12 @@ interface Props extends Known {
 /** When a field is shown or required. The conditions ask only for answers that are given before the field. */
 export function ConditionEditor({ label, none, condition, fields, all, onChange }: Props) {
   const { t } = useTranslation();
+  const home = useRef<HTMLElement>(null);
   return (
-    <VStack gap={2} role="group" aria-label={label}>
+    <VStack gap={2} ref={home} tabIndex={-1} role="group" aria-label={label}>
       <Text type="label">{label}</Text>
       {!condition && <Text type="supporting" color="secondary">{fields.length > 0 ? none : `${none} ${t('procedures.rule.noFields')}`}</Text>}
-      <GroupEditor group={groupOf(condition)} known={{ fields, all }} depth={1} onChange={(group) => onChange(conditionOf(group))} />
+      <GroupEditor group={groupOf(condition)} known={{ fields, all }} home={home} depth={1} onChange={(group) => onChange(conditionOf(group))} />
     </VStack>
   );
 }

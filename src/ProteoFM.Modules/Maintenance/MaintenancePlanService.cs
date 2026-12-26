@@ -331,10 +331,15 @@ public sealed class MaintenancePlanService(
         return Task.CompletedTask;
     }
 
+    /// <summary>A sample is refused: the work of its plan would be real, tell people and keep the sample (ADR-0039).</summary>
     /// <returns>The site of the asset.</returns>
-    private async Task<Guid> RequireAssetAsync(AccessScope scope, Guid assetId, CancellationToken cancellationToken) =>
-        await assets.Within(scope).Where(row => row.Id == assetId && row.IsActive).Select(row => (Guid?)row.FacilityId)
+    private async Task<Guid> RequireAssetAsync(AccessScope scope, Guid assetId, CancellationToken cancellationToken)
+    {
+        var asset = await assets.Within(scope).Where(row => row.Id == assetId && row.IsActive)
+            .Select(row => new { row.FacilityId, IsSample = row.SampleSetId != null })
             .SingleOrDefaultAsync(cancellationToken) ?? throw WorkOrderRefusals.WrongTarget("assetId");
+        return asset.IsSample ? throw WorkOrderRefusals.SampleNotAllowed() : asset.FacilityId;
+    }
 
     /// <param name="planId">The plan that changes. Null for a new one and for a preview.</param>
     private async Task RequireTargetsAsync(

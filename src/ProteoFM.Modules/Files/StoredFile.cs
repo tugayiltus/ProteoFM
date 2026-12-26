@@ -9,6 +9,7 @@ public enum FilePurpose
     Logo,
     Request,
     Work,
+    Location,
 
     /// <summary>Explains the work of a procedure. Which procedures have it stands in <see cref="Procedures.ProcedureFile"/>.</summary>
     Procedure,
@@ -49,6 +50,12 @@ public sealed class StoredFile : ITenantOwned
 
     /// <summary>Set exactly when the purpose is a request or work.</summary>
     public Guid? WorkOrderId { get; init; }
+
+    /// <summary>The building, floor or area. For the purpose location exactly this or the facility is set.</summary>
+    public Guid? LocationId { get; init; }
+
+    /// <summary>The facility that has the file itself, when it belongs to no location inside.</summary>
+    public Guid? OwnerFacilityId { get; init; }
 
     public required string Name { get; init; }
 
