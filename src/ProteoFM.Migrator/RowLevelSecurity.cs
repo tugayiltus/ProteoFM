@@ -1671,4 +1671,55 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>
+    /// The limits, the alarms and the decisions about readings are history: rows are added, and an alarm only gets its end. The worker
+    /// asks for a reading like for every other meter, so it needs none of these tables.
+    /// </summary>
+    public const string Measurements =
+        """
+        ALTER TABLE org.measurement_definitions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_definitions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_definitions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (decimals, device_id, reviews_invalid_device) ON org.measurement_definitions TO proteofm_api;
+
+        ALTER TABLE org.measurement_limits ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_limits FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_limits USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.measurement_limits TO proteofm_api;
+
+        ALTER TABLE org.measurement_alarms ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_alarms FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_alarms USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (ending_reading_id, ended_at) ON org.measurement_alarms TO proteofm_api;
+
+        ALTER TABLE org.measurement_reviews ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.measurement_reviews FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.measurement_reviews USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.measurement_reviews TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows only meters of an asset, and takes every reading as a good one of its meter. So the way back stops while
+    /// there is a measurement or a reading that another system sent, before it takes anything away.
+    /// </summary>
+    public const string MeasurementsDown =
+        """
+        ALTER TABLE org.measurement_definitions NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.meter_readings NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.measurement_definitions) THEN
+                RAISE EXCEPTION 'There are measurements. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.meter_readings WHERE origin IS NOT NULL) THEN
+                RAISE EXCEPTION 'There are readings of another system. The version before cannot keep their names.';
+            END IF;
+        END $$;
+        ALTER TABLE org.meter_readings FORCE ROW LEVEL SECURITY;
+        """;
 }

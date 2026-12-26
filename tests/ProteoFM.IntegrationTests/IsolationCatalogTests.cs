@@ -86,6 +86,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.maintenance_plan_revisions.published_by", // History.
         "org.maintenance_plans.created_by", // History.
         "org.maintenance_plans.suspended_by", // History. Only the name is shown.
+        "org.measurement_limits.created_by", // History. Only the name is shown.
+        "org.measurement_reviews.decided_by", // The same.
         "org.meter_readings.recorded_by", // History. Only the name is shown.
         "org.meter_rules.changed_by", // The work of the rule names this person.
         "org.meter_rules.created_by", // History.

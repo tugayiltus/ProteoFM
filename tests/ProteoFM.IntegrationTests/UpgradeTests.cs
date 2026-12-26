@@ -70,6 +70,10 @@ public sealed class UpgradeTests(DatabaseFixture database)
         GoForthAndBackAsync("Findings", "Meters");
 
     [Fact]
+    public Task TheMeasurementsMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Meters", "Measurements");
+
+    [Fact]
     public async Task TheWayBackStopsWhileALocationHasFiles()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
@@ -531,6 +535,46 @@ public sealed class UpgradeTests(DatabaseFixture database)
         }
 
         await context.Database.MigrateAsync("Inspections", Token);
+    }
+
+    [Fact]
+    public async Task TheWayBackStopsWhileThereIsAMeasurementOrASentReading()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("Measurements", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection, "SET session_replication_role = replica");
+        var before = await DescribeAsync(connection);
+        const string AddMeasurement =
+            """
+            INSERT INTO org.measurement_definitions (tenant_id, meter_id, kind, decimals, reviews_invalid_device)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 'Voltage', 1, true)
+            """;
+        const string AddReading =
+            """
+            INSERT INTO org.meter_readings (tenant_id, id, meter_id, kind, epoch, value, observed_at, recorded_at,
+                recorded_by, origin, external_id)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Reading', 0, 1, now(), now(),
+                gen_random_uuid(), 'plant', '1')
+            """;
+        (string Table, string Add, string Reason)[] cases =
+        [
+            ("org.measurement_definitions", AddMeasurement, "There are measurements"),
+            ("org.meter_readings", AddReading, "readings of another system"),
+        ];
+        foreach (var (table, add, reason) in cases)
+        {
+            await ExecuteAsync(connection, add);
+
+            var refused = await Assert.ThrowsAsync<PostgresException>(() => context.Database.MigrateAsync("Meters", Token));
+
+            Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
+            Assert.Equal(before, await DescribeAsync(connection));
+            await ExecuteAsync(connection, $"DELETE FROM {table}");
+        }
+
+        await context.Database.MigrateAsync("Meters", Token);
     }
 
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
