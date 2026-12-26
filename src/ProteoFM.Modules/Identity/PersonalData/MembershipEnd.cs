@@ -1,12 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.PersonalData;
 
 /// <summary>Ends the access of a person to one organization, no matter who ends it.</summary>
 public sealed class MembershipEnd(
-    ProteoDbContext context, MemberAccessNotice notice, EventRecorder events, PersonalDataClearing clearing)
+    ProteoDbContext context, MemberAccessNotice notice, EventRecorder events, PersonalDataClearing clearing,
+    VisitCloser visitCloser)
 {
     public const string Subject = "member";
 
@@ -19,6 +21,8 @@ public sealed class MembershipEnd(
     {
         await context.RequireOtherAdministratorsAsync(member, cancellationToken);
         await context.Sessions.Where(row => row.UserId == member.UserId).ExecuteDeleteAsync(cancellationToken);
+        // The notice locks the bookings of the person, and the clearing needs the work, which always comes first.
+        await visitCloser.HoldWorkAsync(member.Id, cancellationToken);
         await notice.AccessChangedAsync(member.UserId, [], cancellationToken);
         member.IsActive = false;
         member.Version++;

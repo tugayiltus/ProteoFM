@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
@@ -175,6 +176,8 @@ public sealed class BookingService(
                 throw ScheduleRefusals.Refuse(ScheduleRefusals.SameShift);
             }
 
+            // Nothing new is written about a person who was cleared.
+            var neutral = await PersonalDataClearing.FindNeutralWordsAsync(context, booking.MembershipId, token);
             // The database allows one booking that counts for each piece of work, so the former one ends first.
             keeper.Release(booking);
             await context.SaveOrRejectAsync("version.conflict", token);
@@ -190,8 +193,8 @@ public sealed class BookingService(
                 ToBookingId = next.Id,
                 FromMembershipId = booking.MembershipId,
                 ToMembershipId = next.MembershipId,
-                Reason = change.Reason.Trim(),
-                Note = string.IsNullOrWhiteSpace(change.Note) ? null : change.Note.Trim(),
+                Reason = neutral ?? change.Reason.Trim(),
+                Note = neutral is not null || string.IsNullOrWhiteSpace(change.Note) ? null : change.Note.Trim(),
                 CreatedBy = active.UserId,
                 CreatedAt = clock.GetUtcNow(),
             });

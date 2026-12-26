@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
@@ -160,11 +161,13 @@ public sealed class VisitService(
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("reason", closure.Reason, Lengths.Reason);
         RejectedException.ThrowIfAny(errors);
-        return ChangeAsync(active, id, closure.Version, key, location, (row, _) =>
+        return ChangeAsync(active, id, closure.Version, key, location, async (row, token) =>
         {
             RequireRunning(row.Visit);
-            closer.Close(row.Visit, row.Booking, VisitClosing.ByPlanner, active.UserId, closure.Reason.Trim());
-            return Task.CompletedTask;
+            // Nothing new is written about a person who was cleared.
+            var neutral = await PersonalDataClearing.FindNeutralWordsAsync(context, row.Booking.MembershipId, token);
+            closer.Close(
+                row.Visit, row.Booking, VisitClosing.ByPlanner, active.UserId, neutral ?? closure.Reason.Trim());
         }, cancellationToken, isByPlanner: true);
     }
 

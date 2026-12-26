@@ -64,6 +64,17 @@ public sealed class PersonalDataClearing(
     /// <summary>The same name as in the view of the members, for the copies that stand in other tables.</summary>
     internal static string NeutralName(Guid id) => $"#{id.ToString()[^NeutralDigits..]}";
 
+    /// <summary>
+    /// What stands in place of words about a person who was cleared, or null for everybody else. The caller holds the work,
+    /// which the clearing locks too.
+    /// </summary>
+    internal static async Task<string?> FindNeutralWordsAsync(
+        ProteoDbContext context, Guid membershipId, CancellationToken cancellationToken) =>
+        await context.Memberships.AnyAsync(
+            row => row.Id == membershipId && row.PersonalDataClearedAt != null, cancellationToken)
+            ? NeutralName(membershipId)
+            : null;
+
     private async Task ClearCopiesAsync(Membership member, Guid actorId, CancellationToken cancellationToken)
     {
         var neutral = NeutralName(member.Id);

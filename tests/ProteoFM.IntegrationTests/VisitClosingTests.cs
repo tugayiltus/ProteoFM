@@ -58,6 +58,19 @@ public sealed class VisitClosingTests(DatabaseFixture database) : FieldServiceTe
         Assert.Equal(0, await CountAsync("org.visits", "closed_at IS NOT NULL"));
     }
 
+    [Fact]
+    public async Task ClosingKeepsNoWordsAboutAPersonWhoWasCleared()
+    {
+        var visit = await ArriveAsync(await PlanVisitAsync(await TakeCallAsync(Telephone)));
+        await Organization.ExecuteAsync(
+            "UPDATE identity.memberships SET is_active = false, personal_data_cleared_at = now() WHERE id = $1", Member);
+
+        var closed = await TryCloseAsync(Planner, visit, "Went home ill.");
+
+        Assert.True(closed.Status == HttpStatusCode.OK, $"close: {closed.Status} {closed.Body}");
+        Assert.Equal(1, await CountAsync("org.visits", "close_reason LIKE '#%'"));
+    }
+
     /// <summary>Somebody is there, so nothing takes the work or its time away until the visit has ended.</summary>
     [Fact]
     public async Task TheWorkStaysWithThePersonWhoIsThere()

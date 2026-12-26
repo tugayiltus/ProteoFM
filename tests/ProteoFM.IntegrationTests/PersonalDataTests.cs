@@ -548,6 +548,47 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             + "AND note = 'Felt dizzy.'", other));
     }
 
+    /// <summary>The time is over, nobody arrived, and nobody gave it back before the person was cleared.</summary>
+    [Fact]
+    public async Task ClearingLeavesNoOldBookingToHandOver()
+    {
+        var member = await leftAdmin.MemberAsync(email);
+        var other = await leftAdmin.MemberAsync(left.AdminEmail);
+        var booking = (Guid)(await left.ExecuteAsync(
+            "WITH shift AS (INSERT INTO org.shifts (id, tenant_id, facility_id, name, start_minute, end_minute, weekdays, "
+            + "is_active, created_at, version) VALUES (gen_random_uuid(), $1, $2, 'Day', 480, 960, ARRAY[1], true, now(), 1) "
+            + "RETURNING tenant_id, id) "
+            + "INSERT INTO org.bookings (id, tenant_id, work_order_id, membership_id, shift_id, shift_on, starts_at, "
+            + "ends_at, is_automatic, created_by, created_at, version) SELECT gen_random_uuid(), tenant_id, $3, $4, id, "
+            + "current_date - 2, now() - interval '2 days', now() - interval '47 hours', false, gen_random_uuid(), now(), 1 "
+            + "FROM shift RETURNING id",
+            left.Id, left.FacilityId, await CreateWorkAsync(member), member))!;
+        var browser = await OpenAsync(left, email);
+        var request = await AskAsync(browser);
+        await SendAsync(browser, Leave, Proof);
+
+        var approved = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        Assert.Equal(1L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.bookings WHERE id = $1 AND released_at IS NOT NULL AND version = 2", booking));
+        foreach (var version in new[] { 1, 2 })
+        {
+            var late = await leftAdmin.PostAsync($"bookings/{booking}/handover", new
+            {
+                version,
+                membershipId = other,
+                startsAt = DateTimeOffset.UtcNow.AddDays(1),
+                reason = "Went home ill.",
+                note = "Felt dizzy.",
+            });
+            Assert.Equal((HttpStatusCode.Conflict, "version.conflict"), late.Refusal);
+        }
+
+        Assert.Equal(0L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.shift_handovers WHERE tenant_id = $1", left.Id));
+    }
+
     [Fact]
     public async Task AFileOfPeopleThatWaitsForItsConfirmationForgetsThePerson()
     {
