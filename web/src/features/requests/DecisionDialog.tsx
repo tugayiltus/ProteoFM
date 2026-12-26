@@ -14,7 +14,7 @@ import { PRIORITIES, typeName } from '../workCatalog/workCatalog';
 import { TargetFields } from '../workOrders/TargetFields';
 import { useTarget } from '../workOrders/useTarget';
 import { RequestFacts } from './RequestFacts';
-import { useRefreshApprovals, type ApprovalItem } from './approvals';
+import { requesterReads, useRefreshApprovals, type ApprovalItem } from './approvals';
 
 /** The last decision, after every approval step: approve with a target, or reject with a reason. */
 export function DecisionDialog({ item, onDone, onReload, onClose }: {
@@ -84,7 +84,7 @@ export function DecisionDialog({ item, onDone, onReload, onClose }: {
             <RadioListItem value="reject" label={t('approvals.reject')} />
           </RadioList>
           {isRejection
-            ? <TextArea {...form.field('reason')} label={t('approvals.reason')} description={t('approvals.requesterReads')} />
+            ? <TextArea {...form.field('reason')} label={t('approvals.reason')} description={t(requesterReads(item))} />
             : (
               <>
                 <Selector
@@ -92,7 +92,7 @@ export function DecisionDialog({ item, onDone, onReload, onClose }: {
                   label={t('requestCategories.priority')}
                   options={PRIORITIES.map((value) => ({ value, label: t(`priority.${value}`) }))}
                 />
-                <TextArea {...form.field('message')} label={t('approvals.message')} description={t('approvals.requesterReads')} />
+                <TextArea {...form.field('message')} label={t('approvals.message')} description={t(requesterReads(item))} />
               </>
             )}
           <TextArea {...form.field('internalNote')} label={t('approvals.note')} description={t('approvals.noteHelp')} />

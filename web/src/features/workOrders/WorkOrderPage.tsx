@@ -54,7 +54,7 @@ function Move({ item: { action, fromName, toName } }: { item: WorkOrderHistoryIt
   return <Text color="secondary">{t(`workOrders.${text}`, { from: fromName, to: toName })}</Text>;
 }
 
-function History({ id }: { id: string }) {
+function History({ id, isGuest }: { id: string; isGuest: boolean }) {
   const { t } = useTranslation();
   const { dateTime } = useDates();
   const { page, change } = useAddressFilter();
@@ -80,7 +80,7 @@ function History({ id }: { id: string }) {
             },
             {
               key: 'actorName', header: t('members.person'), width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ actorName }) => <Text>{actorName ?? '–'}</Text>,
+              renderCell: ({ action, actorName }) => <Text>{actorName ?? (isGuest && action === 'request.created' ? t('approvals.guest') : '–')}</Text>,
             },
             {
               key: 'occurredAt', header: t('assets.when'), width: proportional(1, { minWidth: CELL_WIDTH }),
@@ -138,7 +138,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
           <MetadataListItem label={t('approvals.workType')}>{typeName(t, workOrder.workType)}</MetadataListItem>
           {category && <MetadataListItem label={t('requests.category')}>{category.name}</MetadataListItem>}
           <MetadataListItem label={t(workOrder.isRequest ? 'approvals.requester' : 'workOrders.enteredBy')}>
-            {workOrder.createdByName ?? '–'}
+            {workOrder.isGuest ? t('approvals.guest') : workOrder.createdByName ?? '–'}
           </MetadataListItem>
           <MetadataListItem label={t('workOrders.enteredAt')}>{dateTime(workOrder.createdAt)}</MetadataListItem>
           {workOrder.requesterMessage && <MetadataListItem label={t('workOrders.toRequester')}>{workOrder.requesterMessage}</MetadataListItem>}
@@ -157,7 +157,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}
       <Recurrence workOrder={workOrder} />
       <WorkPdf workOrder={workOrder} />
-      <History id={workOrder.id} />
+      <History id={workOrder.id} isGuest={workOrder.isGuest} />
     </VStack>
   );
 }
