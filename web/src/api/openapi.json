@@ -2136,6 +2136,147 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/reliability": {
+      "get": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "GetAssetReliability",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetReliabilityDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/reports/critical-assets": {
+      "get": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "ListCriticalAssetReliability",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfCriticalAssetReliability"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/approvals": {
       "get": {
         "tags": [
@@ -8770,6 +8911,525 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ClosureCodeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-modes": {
+      "get": {
+        "tags": [
+          "FailureModeEndpoints"
+        ],
+        "operationId": "ListFailureModes",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfFailureModeItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FailureModeEndpoints"
+        ],
+        "operationId": "CreateFailureMode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFailureMode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureModeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-modes/{id}": {
+      "put": {
+        "tags": [
+          "FailureModeEndpoints"
+        ],
+        "operationId": "UpdateFailureMode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FailureModeChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureModeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-modes/{id}/deactivate": {
+      "post": {
+        "tags": [
+          "FailureModeEndpoints"
+        ],
+        "operationId": "DeactivateFailureMode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureModeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/failure-modes/{id}/activate": {
+      "post": {
+        "tags": [
+          "FailureModeEndpoints"
+        ],
+        "operationId": "ActivateFailureMode",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureModeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes": {
+      "get": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "ListDowntimes",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfDowntimeItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "RecordDowntime",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DowntimeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DowntimeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}": {
+      "get": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "GetDowntime",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DowntimeDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "CorrectDowntime",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DowntimeCorrectionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DowntimeItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/assets/{assetId}/downtimes/{id}/end": {
+      "post": {
+        "tags": [
+          "ReliabilityEndpoints"
+        ],
+        "operationId": "EndDowntime",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DowntimeEnd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DowntimeItem"
                 }
               }
             }
@@ -18808,6 +19468,13 @@
           }
         }
       },
+      "AssetCondition": {
+        "enum": [
+          "Running",
+          "PlannedStop",
+          "UnplannedStop"
+        ]
+      },
       "AssetDetails": {
         "required": [
           "id",
@@ -18819,11 +19486,15 @@
           "model",
           "serialNumber",
           "facilityId",
+          "timeZone",
           "locationId",
           "path",
           "parent",
           "criticality",
           "operatingStatus",
+          "operatingStatusSince",
+          "operatingStatusSource",
+          "operatingStatusReason",
           "installedOn",
           "warrantyStartsOn",
           "warrantyEndsOn",
@@ -18879,6 +19550,9 @@
             "type": "string",
             "format": "uuid"
           },
+          "timeZone": {
+            "type": "string"
+          },
           "locationId": {
             "type": [
               "null",
@@ -18907,6 +19581,29 @@
           },
           "operatingStatus": {
             "$ref": "#/components/schemas/OperatingStatus"
+          },
+          "operatingStatusSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "operatingStatusSource": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OperatingStatusSource"
+              }
+            ]
+          },
+          "operatingStatusReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "installedOn": {
             "type": [
@@ -19205,6 +19902,123 @@
           },
           "isSample": {
             "type": "boolean"
+          }
+        }
+      },
+      "AssetReliability": {
+        "required": [
+          "from",
+          "to",
+          "timeZone",
+          "observedFrom",
+          "observedTo",
+          "isRecorded",
+          "standingHours",
+          "unplannedHours",
+          "failures",
+          "hoursBetweenFailures",
+          "maintenance",
+          "commissionedOn",
+          "ageInDays"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "observedFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "observedTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "isRecorded": {
+            "type": "boolean"
+          },
+          "standingHours": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "unplannedHours": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "failures": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "hoursBetweenFailures": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "maintenance": {
+            "$ref": "#/components/schemas/PlannedMaintenance"
+          },
+          "commissionedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "ageInDays": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "AssetReliabilityDetails": {
+        "required": [
+          "figures",
+          "stretches"
+        ],
+        "type": "object",
+        "properties": {
+          "figures": {
+            "$ref": "#/components/schemas/AssetReliability"
+          },
+          "stretches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConditionStretch"
+            }
           }
         }
       },
@@ -20140,6 +20954,27 @@
           }
         }
       },
+      "ConditionStretch": {
+        "required": [
+          "from",
+          "to",
+          "condition"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/AssetCondition"
+          }
+        }
+      },
       "ConfirmEmailRequest": {
         "required": [
           "organization",
@@ -20347,6 +21182,26 @@
           },
           "operatingStatus": {
             "$ref": "#/components/schemas/OperatingStatus"
+          }
+        }
+      },
+      "CriticalAssetReliability": {
+        "required": [
+          "asset",
+          "facilityId",
+          "figures"
+        ],
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/AssetReference"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/AssetReliability"
           }
         }
       },
@@ -20685,6 +21540,339 @@
           }
         }
       },
+      "DowntimeCorrectionInput": {
+        "required": [
+          "version",
+          "correctionReason",
+          "isPlanned",
+          "startedAt",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "correctionReason": {
+            "type": "string"
+          },
+          "isPlanned": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "failureModeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "effect": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rootCause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "workOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "DowntimeCorrectionItem": {
+        "required": [
+          "before",
+          "reason",
+          "correctedByName",
+          "correctedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/DowntimeValues"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "correctedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "correctedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DowntimeDetails": {
+        "required": [
+          "downtime",
+          "corrections"
+        ],
+        "type": "object",
+        "properties": {
+          "downtime": {
+            "$ref": "#/components/schemas/DowntimeItem"
+          },
+          "corrections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DowntimeCorrectionItem"
+            }
+          }
+        }
+      },
+      "DowntimeEnd": {
+        "required": [
+          "version",
+          "endedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failureModeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "effect": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rootCause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DowntimeInput": {
+        "required": [
+          "isPlanned",
+          "startedAt",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "isPlanned": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "failureModeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "effect": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rootCause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "workOrderId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "DowntimeItem": {
+        "required": [
+          "id",
+          "assetId",
+          "values",
+          "recordedByName",
+          "recordedAt",
+          "endedByName",
+          "isCorrected",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "values": {
+            "$ref": "#/components/schemas/DowntimeValues"
+          },
+          "recordedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isCorrected": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DowntimeValues": {
+        "required": [
+          "isPlanned",
+          "startedAt",
+          "endedAt",
+          "failureMode",
+          "reason",
+          "effect",
+          "rootCause",
+          "work"
+        ],
+        "type": "object",
+        "properties": {
+          "isPlanned": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "failureMode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FailureModeReference"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "effect": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rootCause": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "work": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DowntimeWork"
+              }
+            ]
+          }
+        }
+      },
+      "DowntimeWork": {
+        "required": [
+          "id",
+          "number",
+          "title",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          }
+        }
+      },
       "EnableMfaRequest": {
         "required": [
           "code"
@@ -20929,6 +22117,63 @@
           "Csv",
           "Xlsx"
         ]
+      },
+      "FailureModeChange": {
+        "required": [
+          "version",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "FailureModeItem": {
+        "required": [
+          "id",
+          "name",
+          "isActive",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "FailureModeReference": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
       },
       "FieldCondition": {
         "required": [
@@ -25898,6 +27143,17 @@
           }
         }
       },
+      "NewFailureMode": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "NewFieldProof": {
         "type": "object",
         "properties": {
@@ -26979,8 +28235,39 @@
           },
           "status": {
             "$ref": "#/components/schemas/OperatingStatus"
+          },
+          "since": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OperatingStatusSource"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
+      },
+      "OperatingStatusSource": {
+        "enum": [
+          "Observed",
+          "Reported",
+          "Measured",
+          null
+        ]
       },
       "OrganizationSettings": {
         "required": [
@@ -27374,6 +28661,25 @@
           }
         }
       },
+      "PageOfCriticalAssetReliability": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CriticalAssetReliability"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfDepartmentItem": {
         "required": [
           "items",
@@ -27393,6 +28699,25 @@
           }
         }
       },
+      "PageOfDowntimeItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DowntimeItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfEscalationRuleSetItem": {
         "required": [
           "items",
@@ -27404,6 +28729,25 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EscalationRuleSetItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfFailureModeItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FailureModeItem"
             }
           },
           "total": {
@@ -28691,6 +30035,31 @@
           "Asset",
           null
         ]
+      },
+      "PlannedMaintenance": {
+        "required": [
+          "due",
+          "done",
+          "share"
+        ],
+        "type": "object",
+        "properties": {
+          "due": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "share": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
       },
       "PolicyDraftChange": {
         "required": [
@@ -36083,6 +37452,9 @@
       "name": "OrganizationEndpoints"
     },
     {
+      "name": "ReliabilityEndpoints"
+    },
+    {
       "name": "ApprovalEndpoints"
     },
     {
@@ -36144,6 +37516,9 @@
     },
     {
       "name": "ClosureCodeEndpoints"
+    },
+    {
+      "name": "FailureModeEndpoints"
     },
     {
       "name": "CalendarEndpoints"
