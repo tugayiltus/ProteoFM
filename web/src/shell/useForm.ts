@@ -16,7 +16,7 @@ interface Options<K extends string> {
   submit: (values: Record<K, string>) => Promise<unknown>;
 }
 
-const isFieldError = (code: string | undefined): code is FieldError => code !== undefined && code in en.fieldError;
+export const isFieldError = (code: string | undefined): code is FieldError => code !== undefined && code in en.fieldError;
 
 const textOf = <K extends string>(source: Partial<Record<K, string>>, name: K): string => source[name] ?? '';
 
