@@ -17990,6 +17990,7 @@
           "createdByName",
           "corrections",
           "verifications",
+          "canSeeInspection",
           "canAssign",
           "canCreateOrder",
           "canCorrect",
@@ -18032,6 +18033,9 @@
             "items": {
               "$ref": "#/components/schemas/FindingVerificationItem"
             }
+          },
+          "canSeeInspection": {
+            "type": "boolean"
           },
           "canAssign": {
             "type": "boolean"
@@ -20364,12 +20368,42 @@
       },
       "LinkedWork": {
         "required": [
-          "workOrderId",
           "number",
-          "title",
           "status",
-          "assigneeName",
           "teamName",
+          "details"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          },
+          "teamName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinkedWorkDetails"
+              }
+            ]
+          }
+        }
+      },
+      "LinkedWorkDetails": {
+        "required": [
+          "workOrderId",
+          "title",
+          "assigneeName",
           "dueAt",
           "isRequired",
           "diagnosis",
@@ -20382,22 +20416,10 @@
             "type": "string",
             "format": "uuid"
           },
-          "number": {
-            "type": "string"
-          },
           "title": {
             "type": "string"
           },
-          "status": {
-            "$ref": "#/components/schemas/WorkOrderStatus"
-          },
           "assigneeName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "teamName": {
             "type": [
               "null",
               "string"

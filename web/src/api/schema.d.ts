@@ -5086,6 +5086,7 @@ export interface components {
             createdByName: null | string;
             corrections: components["schemas"]["FindingCorrectionItem"][];
             verifications: components["schemas"]["FindingVerificationItem"][];
+            canSeeInspection: boolean;
             canAssign: boolean;
             canCreateOrder: boolean;
             canCorrect: boolean;
@@ -5714,13 +5715,16 @@ export interface components {
             createdAt: string;
         };
         LinkedWork: {
+            number: string;
+            status: components["schemas"]["WorkOrderStatus"];
+            teamName: null | string;
+            details: null | components["schemas"]["LinkedWorkDetails"];
+        };
+        LinkedWorkDetails: {
             /** Format: uuid */
             workOrderId: string;
-            number: string;
             title: string;
-            status: components["schemas"]["WorkOrderStatus"];
             assigneeName: null | string;
-            teamName: null | string;
             /** Format: date-time */
             dueAt: null | string;
             isRequired: boolean;
