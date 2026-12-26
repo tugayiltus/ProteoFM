@@ -823,6 +823,7 @@
     "file_type": "Este archivo no se puede usar. Elija una imagen JPEG, PNG o WebP o un documento PDF.",
     "images_unavailable": "Las imágenes no se pueden preparar en este momento. Inténtelo más tarde.",
     "storage_unavailable": "Los archivos no están disponibles en este momento. Inténtelo más tarde.",
+    "label_location_inactive": "Esta ubicación está inactiva. Actívela primero.",
     "label_revoked": "Esta etiqueta ya no es válida. Pida una nueva.",
     "comment_too_many_mentions": "Mencione a 20 personas como máximo.",
     "comment_wrong_mention": "Solo se puede mencionar a personas que pueden ver este trabajo. Elija de nuevo.",

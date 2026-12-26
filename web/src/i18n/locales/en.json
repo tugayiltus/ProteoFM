@@ -817,6 +817,7 @@
     "file_type": "This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document.",
     "images_unavailable": "Images cannot be prepared at the moment. Try again later.",
     "storage_unavailable": "Files are not available at the moment. Try again later.",
+    "label_location_inactive": "This location is inactive. Activate it first.",
     "label_revoked": "This label is no longer valid. Ask for a new one.",
     "comment_too_many_mentions": "Mention at most 20 people.",
     "comment_wrong_mention": "Only people who can see this work can be mentioned. Choose again.",

@@ -817,6 +817,7 @@
     "file_type": "Diese Datei kann nicht verwendet werden. Wählen Sie ein JPEG-, PNG- oder WebP-Bild oder ein PDF-Dokument.",
     "images_unavailable": "Bilder können im Moment nicht vorbereitet werden. Versuchen Sie es später erneut.",
     "storage_unavailable": "Dateien sind im Moment nicht verfügbar. Versuchen Sie es später erneut.",
+    "label_location_inactive": "Dieser Standort ist inaktiv. Aktivieren Sie ihn zuerst.",
     "label_revoked": "Dieses Etikett ist nicht mehr gültig. Bitten Sie um ein neues.",
     "comment_too_many_mentions": "Erwähnen Sie höchstens 20 Personen.",
     "comment_wrong_mention": "Nur Personen, die diese Arbeit sehen können, können erwähnt werden. Wählen Sie neu.",

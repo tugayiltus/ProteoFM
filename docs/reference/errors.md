@@ -76,6 +76,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `join.invalid` | 400 | This link is not valid any more. Ask for a new one. | The answer is the same for an unknown, used, expired, withdrawn or full code, and for an inactive site. |
 | `join.not_found` | 404 | This does not exist, or you may not see it. | Also the answer for a link or a request outside of the own sites. |
 | `join.pending` | 409 | You have already asked to join. An administrator will decide. | One person has one open request in an organization. |
+| `label.location_inactive` | 409 | This location is inactive. Activate it first. | An inactive location gets no new label. Its present one stays valid and still opens its history. |
 | `label.revoked` | 409 | This label is no longer valid. Ask for a new one. | Only people who see the asset learn it. Others get `not_found`. |
 | `location.code_taken` | 409 | This code is already in use. | A code is unique in its site, the code of a site in the organization. |
 | `location.cycle` | 409 | A location cannot be below itself. | The new parent is the location or something below it. |

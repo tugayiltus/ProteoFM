@@ -105,6 +105,50 @@ public sealed class LocationLabelTests(DatabaseFixture database) : WorkOrderTest
     }
 
     [Fact]
+    public async Task AnInactiveLocationStillOpensButTakesNothingNew()
+    {
+        var (_, kitchen, _) = await CreateAreasAsync();
+        var work = await CreateWorkAtAsync(kitchen, "Tap drips");
+        var code = await LabelAsync(kitchen);
+        await SignInAsync("guest", Role.Requester);
+        using var browser = await Api.SignInAsync(Organization);
+        using var guestBrowser = await Api.SignInAsync(Organization, EmailOf("guest"));
+        var guest = new OrganizationClient(guestBrowser, Organization);
+        var category = (await Admin.PostAsync("request-categories", new { name = "Water", priority = "High" })).Id;
+        var before = await ResolveAsync(guestBrowser, code);
+        var offered = await guest.GetAsync($"requests/locations/{kitchen}");
+        var version = (await Admin.ReadAsync($"locations/{kitchen}")).GetProperty("version").GetInt32();
+        var deactivated = await Admin.PostAsync($"locations/{kitchen}/deactivate", new { version });
+
+        var seen = await ResolveAsync(browser, code);
+        var seenByGuest = await ResolveAsync(guestBrowser, code);
+        var renewed = await Admin.PostAsync($"locations/{kitchen}/labels", new { });
+        var request = await guest.PostAsync("requests", new
+        {
+            facilityId = Organization.FacilityId,
+            locationId = kitchen,
+            categoryId = category,
+            title = "Leak",
+            description = "Water below the sink.",
+        });
+
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (offered.Status, deactivated.Status));
+        Assert.True(before.Body.GetProperty("isActive").GetBoolean());
+        Assert.False(seen.Body.GetProperty("isActive").GetBoolean());
+        Assert.False(seenByGuest.Body.GetProperty("isActive").GetBoolean());
+        Assert.Equal((kitchen, kitchen), (seen.Id, seenByGuest.Id));
+        Assert.Equal((HttpStatusCode.Conflict, "label.location_inactive"), renewed.Refusal);
+        Assert.Equal(NotFound, (await guest.GetAsync($"requests/locations/{kitchen}")).Refusal);
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), request.Refusal);
+
+        // The label is not replaced, and what happened there stays readable.
+        Assert.Equal(code, CodeOf(await Admin.GetAsync($"locations/{kitchen}/labels/current")));
+        Assert.Equal([work], await WorkAtAsync(Admin, kitchen));
+        Assert.Equal(
+            "location.deactivated", TextOf(ItemsOf(await Admin.ReadAsync($"locations/{kitchen}/history"))[0], "action"));
+    }
+
+    [Fact]
     public async Task ACodeGivesNoRightAndTellsNothing()
     {
         var west = await Admin.AddFacilityAsync("WEST");

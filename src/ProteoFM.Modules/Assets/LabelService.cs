@@ -17,7 +17,8 @@ public sealed record LabelTarget(Guid AssetId);
 /// <summary>Where a label leads.</summary>
 /// <param name="Kind">What the code belongs to.</param>
 /// <param name="Id">The asset or the location.</param>
-public sealed record LabelDestination(LabelKind Kind, Guid Id);
+/// <param name="IsActive">An inactive location still opens because of its history, but nothing new is recorded there.</param>
+public sealed record LabelDestination(LabelKind Kind, Guid Id, bool IsActive);
 
 /// <summary>Creates, revokes and reads the labels of assets and locations.</summary>
 public sealed class LabelService(
@@ -35,6 +36,11 @@ public sealed class LabelService(
             await idempotency.EnterAsync(key, token);
             var scope = await access.LockAsync(active, Permission.ManageLabels, token);
             var target = await FindTargetAsync(kind, scope, targetId, token);
+            if (kind == LabelKind.Location && !target.IsActive)
+            {
+                throw new RejectedException(RejectionKind.Conflict, "label.location_inactive");
+            }
+
             if (await FindCurrentAsync(target, token) is { } old)
             {
                 Revoke(old, active);
@@ -111,7 +117,7 @@ public sealed class LabelService(
         return access.ExecuteAsync(
             active, Permission.ViewAssetNames,
             async (scope, token) => new LabelTarget(
-                await FindAssetAsync(scope, LabelCode.Read(code), token) ?? throw NotFound()),
+                (await FindAssetAsync(scope, LabelCode.Read(code), token) ?? throw NotFound()).Id),
             cancellationToken);
     }
 
@@ -125,15 +131,15 @@ public sealed class LabelService(
         return access.ExecuteAsync(active, Permission.ViewAssetNames, async (scope, token) =>
         {
             var wanted = LabelCode.Read(code);
-            if (await FindAssetAsync(scope, wanted, token) is { } assetId)
+            if (await FindAssetAsync(scope, wanted, token) is { } asset)
             {
-                return new LabelDestination(LabelKind.Asset, assetId);
+                return new LabelDestination(LabelKind.Asset, asset.Id, asset.IsActive);
             }
 
             var label = await context.LocationLabels.AsNoTracking()
                 .SingleOrDefaultAsync(row => row.Code == wanted && row.RevokedAt == null, token) ?? throw NotFound();
             var location = await locations.FindAsync(scope, label.LocationId ?? label.FacilityId, token);
-            return new LabelDestination(LabelKind.Location, location.Id);
+            return new LabelDestination(LabelKind.Location, location.Id, location.IsActive);
         }, cancellationToken);
     }
 
@@ -151,11 +157,11 @@ public sealed class LabelService(
         if (kind == LabelKind.Asset)
         {
             var asset = await assets.FindAsync(scope, id, cancellationToken);
-            return new Target(kind, asset.Id, asset.FacilityId, asset.Code);
+            return new Target(kind, asset.Id, asset.FacilityId, asset.Code, asset.IsActive);
         }
 
         var location = await locations.FindAsync(scope, id, cancellationToken);
-        return new Target(kind, location.Id, location.FacilityId, location.Code);
+        return new Target(kind, location.Id, location.FacilityId, location.Code, location.IsActive);
     }
 
     private async Task<IPrintedLabel?> FindCurrentAsync(Target target, CancellationToken cancellationToken)
@@ -173,7 +179,7 @@ public sealed class LabelService(
     }
 
     /// <returns>The asset, or null when no label of an asset has the code.</returns>
-    private async Task<Guid?> FindAssetAsync(AccessScope scope, string? code, CancellationToken cancellationToken)
+    private async Task<Asset?> FindAssetAsync(AccessScope scope, string? code, CancellationToken cancellationToken)
     {
         if (await context.AssetLabels.AsNoTracking()
             .SingleOrDefaultAsync(row => row.Code == code, cancellationToken) is not { } label)
@@ -183,7 +189,7 @@ public sealed class LabelService(
 
         var asset = await assets.FindAsync(scope, label.AssetId, cancellationToken);
         return label.RevokedAt is null
-            ? asset.Id
+            ? asset
             : throw new RejectedException(RejectionKind.Conflict, "label.revoked");
     }
 
@@ -221,7 +227,7 @@ public sealed class LabelService(
     }
 
     /// <summary>What a label is created for.</summary>
-    private sealed record Target(LabelKind Kind, Guid Id, Guid FacilityId, string Code)
+    private sealed record Target(LabelKind Kind, Guid Id, Guid FacilityId, string Code, bool IsActive)
     {
         /// <summary>Null for a facility itself.</summary>
         public Guid? LocationId => Id == FacilityId ? null : Id;
