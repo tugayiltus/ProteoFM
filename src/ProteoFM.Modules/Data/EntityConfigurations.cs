@@ -955,7 +955,8 @@ internal sealed class PublishedProcedureConfiguration : IEntityTypeConfiguration
     {
         builder.ToTable("procedure_versions", Schemas.Organization, table =>
             table.HasCheckConstraint("ck_procedure_versions_number", "number > 0"));
-        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        // Named here, because a configuration that runs earlier and refers to this key would name it after the class.
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id }).HasName("ak_procedure_versions_tenant_id_id");
         builder.Property(row => row.Title).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
         builder.Property(row => row.Definition).HasColumnType("jsonb");
