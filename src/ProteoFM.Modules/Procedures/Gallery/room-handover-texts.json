@@ -299,7 +299,7 @@
       "description": "Bir oda el değiştirirken durumunu, anahtarları ve açık konuları kaydeder.",
       "labels": {
         "sectionOccasion": "Neden",
-        "directionIn": "Biri taşınıyor",
+        "directionIn": "Biri yerleşiyor",
         "directionOut": "Biri çıkıyor",
         "direction": "Odaya ne oluyor?",
         "sectionState": "Durum",

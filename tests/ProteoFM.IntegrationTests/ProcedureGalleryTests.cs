@@ -338,9 +338,12 @@ public sealed class ProcedureGalleryTests(DatabaseFixture database) : IAsyncLife
         Assert.All([library, list, form, preview], answer => Assert.Equal(expected, answer.Status));
     }
 
-    /// <summary>A person without the right learns neither whether a form exists nor whether the body was right.</summary>
+    /// <summary>
+    /// A person without the right does not learn whether a form exists, or whether the answers of a preview could be read. The
+    /// body of a copy is different: the framework reads it before the right is checked, as for every other procedure.
+    /// </summary>
     [Fact]
-    public async Task TheRightIsCheckedBeforeTheBodyAndTheForm()
+    public async Task TheRightIsCheckedBeforeTheFormAndTheAnswersOfAPreview()
     {
         var requester = await SignInAsync("requester", Role.Requester);
 

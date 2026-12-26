@@ -84,90 +84,11 @@
                 "label": "failed"
               }
             ]
-          }
-        ]
-      },
-      {
-        "id": "4b3d0d1b-68f8-5028-8508-1e530fe5b95c",
-        "title": "sectionMoving",
-        "number": "2",
-        "fields": [
-          {
-            "type": "singleChoice",
-            "id": "9f8ca7c3-429e-53f5-89ce-3bd27ca94a14",
-            "itemCode": "2.1",
-            "phase": "start",
-            "label": "brakes",
-            "isRequired": true,
-            "options": [
-              {
-                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
-                "label": "passed"
-              },
-              {
-                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
-                "label": "failed"
-              }
-            ]
-          },
-          {
-            "type": "singleChoice",
-            "id": "b105ca3c-ebc9-5bbe-a6bc-91412b8438e2",
-            "itemCode": "2.2",
-            "phase": "start",
-            "label": "steering",
-            "isRequired": true,
-            "options": [
-              {
-                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
-                "label": "passed"
-              },
-              {
-                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
-                "label": "failed"
-              }
-            ]
-          },
-          {
-            "type": "singleChoice",
-            "id": "4f17ef33-8959-511d-8dea-0cfa59d86035",
-            "itemCode": "2.3",
-            "phase": "start",
-            "label": "mast",
-            "isRequired": true,
-            "options": [
-              {
-                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
-                "label": "passed"
-              },
-              {
-                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
-                "label": "failed"
-              }
-            ]
-          },
-          {
-            "type": "singleChoice",
-            "id": "55330d23-1528-5323-baa2-8d02b939dbf2",
-            "itemCode": "2.4",
-            "phase": "start",
-            "label": "warnings",
-            "isRequired": true,
-            "options": [
-              {
-                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
-                "label": "passed"
-              },
-              {
-                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
-                "label": "failed"
-              }
-            ]
           },
           {
             "type": "yesNo",
             "id": "59ff93bc-0833-5b03-94f8-1f23b4bc8a65",
-            "itemCode": "2.5",
+            "itemCode": "1.5",
             "phase": "start",
             "label": "isLocked",
             "isRequired": true,
@@ -193,6 +114,156 @@
                   "type": "option",
                   "fieldId": "bcb9f70e-0100-5d5e-9852-9cc09ece603d",
                   "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "4b3d0d1b-68f8-5028-8508-1e530fe5b95c",
+        "title": "sectionMoving",
+        "number": "2",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+            "itemCode": "2.1",
+            "phase": "start",
+            "label": "starts",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "option",
+                  "fieldId": "e9339fc9-3ff9-5af1-81cc-59dfc32e3369",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "b8755857-441b-59b7-ae60-170edc074596",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "ccaa8fe2-3a26-5f96-8dd5-bf49e68fcdb7",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "bcb9f70e-0100-5d5e-9852-9cc09ece603d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01"
+                }
+              ]
+            }
+          },
+          {
+            "type": "singleChoice",
+            "id": "9f8ca7c3-429e-53f5-89ce-3bd27ca94a14",
+            "itemCode": "2.2",
+            "phase": "start",
+            "label": "brakes",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "b105ca3c-ebc9-5bbe-a6bc-91412b8438e2",
+            "itemCode": "2.3",
+            "phase": "start",
+            "label": "steering",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "4f17ef33-8959-511d-8dea-0cfa59d86035",
+            "itemCode": "2.4",
+            "phase": "start",
+            "label": "mast",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "55330d23-1528-5323-baa2-8d02b939dbf2",
+            "itemCode": "2.5",
+            "phase": "start",
+            "label": "warnings",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "yesNo",
+            "id": "561c90b9-a9c8-5ce0-b080-c678fe5a7db7",
+            "itemCode": "2.6",
+            "phase": "start",
+            "label": "isLockedAfterDrive",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+                  "value": false
                 },
                 {
                   "type": "option",
@@ -208,6 +279,11 @@
                   "type": "option",
                   "fieldId": "4f17ef33-8959-511d-8dea-0cfa59d86035",
                   "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "55330d23-1528-5323-baa2-8d02b939dbf2",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
                 }
               ]
             }
@@ -215,7 +291,7 @@
           {
             "type": "number",
             "id": "3fe46511-b6f7-503f-a0e4-1e4d9b12492b",
-            "itemCode": "2.6",
+            "itemCode": "2.7",
             "phase": "work",
             "label": "hours",
             "isRequired": false,
@@ -260,6 +336,11 @@
                   "type": "option",
                   "fieldId": "bcb9f70e-0100-5d5e-9852-9cc09ece603d",
                   "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+                  "value": false
                 },
                 {
                   "type": "option",
@@ -313,6 +394,11 @@
                   "type": "option",
                   "fieldId": "bcb9f70e-0100-5d5e-9852-9cc09ece603d",
                   "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "e49c5965-64e4-5c48-93e6-fa8cba4014b0",
+                  "value": false
                 },
                 {
                   "type": "option",
@@ -378,12 +464,14 @@
         "tyres": "Tyres and wheels",
         "fluids": "No leaks under the truck",
         "seat": "Seat belt and protective roof",
+        "isLocked": "Is the truck out of use and the key removed?",
         "sectionMoving": "Moving",
+        "starts": "Does the truck start?",
         "brakes": "Brake and parking brake",
         "steering": "Steering",
         "mast": "Mast lifts, lowers and tilts evenly",
         "warnings": "Horn, lights and warning signals",
-        "isLocked": "Is the truck out of use and the key removed?",
+        "isLockedAfterDrive": "Is the truck out of use and the key removed?",
         "hours": "Reading of the hour meter",
         "sectionClose": "Completion",
         "defect": "What is not in order?",
@@ -403,12 +491,14 @@
         "tyres": "Lastikler ve tekerlekler",
         "fluids": "Aracın altında sızıntı yok",
         "seat": "Emniyet kemeri ve koruyucu çatı",
+        "isLocked": "Araç kullanım dışı bırakıldı ve anahtarı alındı mı?",
         "sectionMoving": "Hareket hâlinde",
+        "starts": "Araç çalışıyor mu?",
         "brakes": "Fren ve el freni",
         "steering": "Direksiyon",
         "mast": "Direk düzgün kalkıyor, iniyor ve eğiliyor",
         "warnings": "Korna, ışıklar ve uyarı sinyalleri",
-        "isLocked": "Araç kullanım dışı bırakıldı ve anahtarı alındı mı?",
+        "isLockedAfterDrive": "Araç kullanım dışı bırakıldı ve anahtarı alındı mı?",
         "hours": "Çalışma saati sayacının değeri",
         "sectionClose": "Tamamlama",
         "defect": "Uygun olmayan nedir?",
@@ -428,12 +518,14 @@
         "tyres": "Reifen und Räder",
         "fluids": "Keine Lecks unter dem Stapler",
         "seat": "Sicherheitsgurt und Schutzdach",
+        "isLocked": "Ist der Stapler gesperrt und der Schlüssel abgezogen?",
         "sectionMoving": "In Bewegung",
+        "starts": "Springt der Stapler an?",
         "brakes": "Bremse und Feststellbremse",
         "steering": "Lenkung",
         "mast": "Mast hebt, senkt und neigt gleichmäßig",
         "warnings": "Hupe, Licht und Warnsignale",
-        "isLocked": "Ist der Stapler gesperrt und der Schlüssel abgezogen?",
+        "isLockedAfterDrive": "Ist der Stapler gesperrt und der Schlüssel abgezogen?",
         "hours": "Stand des Betriebsstundenzählers",
         "sectionClose": "Abschluss",
         "defect": "Was ist nicht in Ordnung?",
@@ -453,12 +545,14 @@
         "tyres": "Pneus et roues",
         "fluids": "Pas de fuite sous le chariot",
         "seat": "Ceinture et toit de protection",
+        "isLocked": "Le chariot est-il hors service et la clé retirée ?",
         "sectionMoving": "En mouvement",
+        "starts": "Le chariot démarre-t-il ?",
         "brakes": "Frein et frein de stationnement",
         "steering": "Direction",
         "mast": "Le mât monte, descend et s’incline régulièrement",
         "warnings": "Klaxon, feux et signaux d’avertissement",
-        "isLocked": "Le chariot est-il hors service et la clé retirée ?",
+        "isLockedAfterDrive": "Le chariot est-il hors service et la clé retirée ?",
         "hours": "Relevé du compteur horaire",
         "sectionClose": "Clôture",
         "defect": "Qu’est-ce qui n’est pas conforme ?",
@@ -478,12 +572,14 @@
         "tyres": "Neumáticos y ruedas",
         "fluids": "Sin fugas debajo de la carretilla",
         "seat": "Cinturón y techo protector",
+        "isLocked": "¿Está la carretilla fuera de servicio y la llave retirada?",
         "sectionMoving": "En movimiento",
+        "starts": "¿Arranca la carretilla?",
         "brakes": "Freno y freno de estacionamiento",
         "steering": "Dirección",
         "mast": "El mástil sube, baja y se inclina de forma uniforme",
         "warnings": "Bocina, luces y señales de aviso",
-        "isLocked": "¿Está la carretilla fuera de servicio y la llave retirada?",
+        "isLockedAfterDrive": "¿Está la carretilla fuera de servicio y la llave retirada?",
         "hours": "Lectura del contador de horas",
         "sectionClose": "Cierre",
         "defect": "¿Qué es lo que no está correcto?",

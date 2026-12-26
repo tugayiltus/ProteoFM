@@ -19,8 +19,8 @@ for ready forms. All texts are written for this project. No form claims to fulfi
 
 **One definition, five languages.** A file holds the definition once, in the format of the library (ADR-0036), with keys in
 the place of texts. Each language brings a text for each key. A missing text, an unused text and a definition with faults
-stop the loading, and a unit test takes every form in every language through the check of the publishing. The fields have the
-same ids in all languages.
+stop the start of the API, so no request meets a faulty file. A unit test takes every form in every language through the
+check of the publishing. The fields have the same ids in all languages.
 
 **Code and version.** The code of a form never changes and is never given to another form. The version counts up with each
 change of the file. The code, the sub sector, the kind of equipment and the description tell forms with the same title apart.
@@ -66,7 +66,7 @@ matches a longer one that starts with it, and a word that few forms have counts 
 ### Negative
 - A change of one text needs a release.
 - Nobody is told that a newer version of a copied form exists. The origin only makes it possible to show that later.
-- All forms are read once when the gallery is used for the first time, and they stay in memory.
+- All forms are read when the application starts, and they stay in memory.
 
 ### Risks
 - A form that is removed from the application leaves origins behind that name nothing. The copies work on, but the code must

@@ -14,12 +14,25 @@
         "number": "1",
         "fields": [
           {
+            "type": "yesNo",
+            "id": "105bbffd-a14b-5713-a5ae-eebd84a77569",
+            "itemCode": "1.1",
+            "phase": "work",
+            "label": "runs",
+            "isRequired": true
+          },
+          {
             "type": "singleChoice",
             "id": "781f7740-934e-5f14-8b8a-327dd079d6be",
-            "itemCode": "1.1",
+            "itemCode": "1.2",
             "phase": "work",
             "label": "doors",
             "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "105bbffd-a14b-5713-a5ae-eebd84a77569",
+              "value": true
+            },
             "options": [
               {
                 "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
@@ -34,10 +47,15 @@
           {
             "type": "singleChoice",
             "id": "20467a5c-7736-5da2-aaa9-cb519f001392",
-            "itemCode": "1.2",
+            "itemCode": "1.3",
             "phase": "work",
             "label": "doorReversal",
             "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "105bbffd-a14b-5713-a5ae-eebd84a77569",
+              "value": true
+            },
             "options": [
               {
                 "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
@@ -52,10 +70,15 @@
           {
             "type": "number",
             "id": "b79370d0-0f12-5641-a4d5-b70a9f794144",
-            "itemCode": "1.3",
+            "itemCode": "1.4",
             "phase": "work",
             "label": "step",
             "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "105bbffd-a14b-5713-a5ae-eebd84a77569",
+              "value": true
+            },
             "unit": "mm",
             "precision": 0,
             "minimum": 0,
@@ -68,10 +91,15 @@
           {
             "type": "singleChoice",
             "id": "f6a82ddd-7ba2-5ebc-a74c-af22cfcd9d45",
-            "itemCode": "1.4",
+            "itemCode": "1.5",
             "phase": "work",
             "label": "lighting",
             "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "105bbffd-a14b-5713-a5ae-eebd84a77569",
+              "value": true
+            },
             "options": [
               {
                 "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
@@ -97,6 +125,11 @@
             "phase": "work",
             "label": "ride",
             "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "105bbffd-a14b-5713-a5ae-eebd84a77569",
+              "value": true
+            },
             "options": [
               {
                 "id": "d7f608d6-7697-554c-959b-fc7f472612e9",
@@ -123,7 +156,12 @@
             "phase": "work",
             "label": "callAnswered",
             "instructions": "callAnsweredHelp",
-            "isRequired": true
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "105bbffd-a14b-5713-a5ae-eebd84a77569",
+              "value": true
+            }
           },
           {
             "type": "yesNo",
@@ -135,6 +173,11 @@
             "visibleWhen": {
               "type": "any",
               "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "105bbffd-a14b-5713-a5ae-eebd84a77569",
+                  "value": false
+                },
                 {
                   "type": "option",
                   "fieldId": "781f7740-934e-5f14-8b8a-327dd079d6be",
@@ -148,6 +191,16 @@
                 {
                   "type": "outsideExpected",
                   "fieldId": "b79370d0-0f12-5641-a4d5-b70a9f794144"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "2dafe3db-a09e-58be-8718-6ed3591a3edf",
+                  "optionId": "1fcca63e-7fed-5e3b-899e-3a0f0c4d4480"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "2dafe3db-a09e-58be-8718-6ed3591a3edf",
+                  "optionId": "292eada2-ccca-5892-9d8d-718f89f0f26d"
                 },
                 {
                   "type": "boolean",
@@ -174,6 +227,11 @@
             "visibleWhen": {
               "type": "any",
               "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "105bbffd-a14b-5713-a5ae-eebd84a77569",
+                  "value": false
+                },
                 {
                   "type": "option",
                   "fieldId": "781f7740-934e-5f14-8b8a-327dd079d6be",
@@ -226,6 +284,11 @@
             "visibleWhen": {
               "type": "any",
               "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "105bbffd-a14b-5713-a5ae-eebd84a77569",
+                  "value": false
+                },
                 {
                   "type": "option",
                   "fieldId": "781f7740-934e-5f14-8b8a-327dd079d6be",
@@ -303,6 +366,7 @@
       "description": "What a caretaker can see and hear while riding along. It does not replace the inspection or the service by a specialist company.",
       "labels": {
         "sectionCar": "Car and doors",
+        "runs": "Does the lift run?",
         "passed": "In order",
         "failed": "Not in order",
         "doors": "Doors open and close without a jerk",
@@ -330,6 +394,7 @@
       "description": "Bina görevlisinin asansörle giderken görüp duyabilecekleri. Uzman firmanın muayenesinin veya bakımının yerine geçmez.",
       "labels": {
         "sectionCar": "Kabin ve kapılar",
+        "runs": "Asansör çalışıyor mu?",
         "passed": "Uygun",
         "failed": "Uygun değil",
         "doors": "Kapılar sarsılmadan açılıp kapanıyor",
@@ -357,6 +422,7 @@
       "description": "Was ein Hausmeister bei einer Mitfahrt sehen und hören kann. Ersetzt weder die Prüfung noch die Wartung durch eine Fachfirma.",
       "labels": {
         "sectionCar": "Kabine und Türen",
+        "runs": "Fährt der Aufzug?",
         "passed": "In Ordnung",
         "failed": "Nicht in Ordnung",
         "doors": "Türen öffnen und schließen ruckfrei",
@@ -384,6 +450,7 @@
       "description": "Ce qu’un gardien peut voir et entendre pendant un trajet. Ne remplace ni l’inspection ni l’entretien par une société spécialisée.",
       "labels": {
         "sectionCar": "Cabine et portes",
+        "runs": "L’ascenseur fonctionne-t-il ?",
         "passed": "Conforme",
         "failed": "Non conforme",
         "doors": "Les portes s’ouvrent et se ferment sans à-coup",
@@ -411,6 +478,7 @@
       "description": "Lo que un conserje puede ver y oír durante un viaje. No sustituye la inspección ni el mantenimiento por una empresa especializada.",
       "labels": {
         "sectionCar": "Cabina y puertas",
+        "runs": "¿Funciona el ascensor?",
         "passed": "Correcto",
         "failed": "Incorrecto",
         "doors": "Las puertas abren y cierran sin tirones",
