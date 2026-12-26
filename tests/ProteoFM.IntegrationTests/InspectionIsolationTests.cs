@@ -81,6 +81,23 @@ public sealed class InspectionIsolationTests(DatabaseFixture database) : IAsyncL
         Assert.Equal(1, await RunAsync(database.ApiConnection, Copy, (await own.ExecuteAsync(Find, own.Id))!));
     }
 
+    [Theory]
+    [InlineData("'HandedIn', now(), created_by, false, NULL, NULL")]
+    [InlineData("'Cancelled', NULL, NULL, NULL, now(), 'X'")]
+    public async Task TheApiBeginsOnlyOpenOnes(string state)
+    {
+        const string Columns = "status, handed_in_at, handed_in_by, is_nonconforming, cancelled_at, cancel_reason";
+        string Copy(string values) =>
+            $"INSERT INTO org.inspections (tenant_id, id, facility_id, procedure_version_id, assignee_id, started_at, {Columns}, "
+            + "created_by, created_at, answers_version, version) SELECT tenant_id, gen_random_uuid(), facility_id, "
+            + $"procedure_version_id, assignee_id, now(), {values}, created_by, now(), 0, 1 FROM org.inspections";
+
+        var refusal = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(database.ApiConnection, Copy(state)));
+
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refusal.SqlState);
+        Assert.Equal(1, await RunAsync(database.ApiConnection, Copy("'Open', NULL, NULL, NULL, NULL, NULL")));
+    }
+
     /// <summary>Runs a statement for the own organization with the given role.</summary>
     private async Task<int> RunAsync(string role, string sql, params object[] values)
     {

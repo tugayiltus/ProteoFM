@@ -70,7 +70,9 @@ highest value, everything else gives 0 or 1. The score is the sum of these share
 items that were not marked as not applicable, in percent with two places. A visible item without an answer gives nothing and
 stays in the divisor. Without any weight there is no score. A failed critical item is a nonconformity, whatever the score.
 
-**Data.** `org.inspections`, `org.inspection_answers` (only added to) and `org.inspection_evidence`.
+**Data.** `org.inspections`, `org.inspection_answers` (only added to) and `org.inspection_evidence`. The migration does
+not go back while there is an inspection, a file of one, or a procedure with one of these marks, because the version before cannot
+read them.
 
 **Routes**, below `/api/v1/orgs/{tenant}/inspections`: `GET` with `mine`, `state`, `facilityId`, `workOrderId` and pages,
 `POST`, `GET {id}`, `GET {id}/procedure`, `POST {id}/start`, `PUT {id}/answers/{field}`, `POST {id}/evidence`,

@@ -269,6 +269,9 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | M2-E: two or more templates cannot open each other in a circle, also with two saves at the same moment | `TemplateFollowUpTests.TwoTemplatesCannotOpenEachOther`, `TemplateFollowUpTests.ACircleOverSeveralTemplatesIsRefusedAlsoWhenOneOfThemIsInactive`, `TemplateFollowUpTests.TwoSavesAtTheSameMomentCannotCloseACircleTogether` | Written, not run yet |
 | M3: an inspection keeps its version, and work has one open inspection | `InspectionTests.ANewerVersionChangesNothing`, `InspectionTests.WorkHasOneOpenInspection` | Written, not run yet |
 | M3-T: a request that is repeated makes one answer and one piece of evidence | `InspectionAnswerTests.TheSameRequestTwiceMakesOneAnswer`, `InspectionEvidenceTests.ARepeatMakesNoSecondPiece` | Written, not run yet |
+| M3-T: the hand-in waits for the scan of its evidence | `InspectionHandInTests.ItWaitsForTheScan` | Written, not run yet |
+| M3-T: work is inspected once in a round | `InspectionHandInTests.ARoundHasOneHandIn` | Written, not run yet |
+| M3-T: refused evidence ends the signature that covered it | `InspectionEvidenceTests.ASignatureEndsWhenTheScanRefusesWhatItCovered` | Written, not run yet |
 | M3-T: a failed item without its photo is refused | `InspectionHandInTests.AFailedItemNeedsItsPhoto` | Written, not run yet |
 | M3-E: an item that is not applicable leaves the divisor, and a divisor of zero gives no score | `InspectionResultTests.NotApplicableLeavesTheDivisor`, `InspectionResultTests.WithoutADivisorThereIsNoScore` | Written, not run yet |
 | M3-E: a form with a missing signature stays open | `InspectionHandInTests.AMissingSignatureKeepsItOpen` | Written, not run yet |

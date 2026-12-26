@@ -1164,7 +1164,7 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
-    /// An inspection changes only while it is open, and so do its answers and its evidence. An answer is only added. The worker
+    /// An inspection begins open and changes only while it is, and so do its answers and its evidence. An answer is only added. The worker
     /// takes the name of a refused file out of the evidence.
     /// </summary>
     public const string Inspections =
@@ -1173,6 +1173,8 @@ internal static class RowLevelSecurity
         ALTER TABLE org.inspections FORCE ROW LEVEL SECURITY;
         CREATE POLICY tenant_rows ON org.inspections USING (tenant_id = platform.current_tenant_id())
             WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.inspections AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (status = 'Open');
         CREATE POLICY only_open_ones_change ON org.inspections AS RESTRICTIVE FOR UPDATE TO proteofm_api
             USING (status = 'Open') WITH CHECK (true);
         GRANT SELECT, INSERT, UPDATE (status, started_at, handed_in_at, handed_in_by, score, is_nonconforming, location_id,
@@ -1203,12 +1205,32 @@ internal static class RowLevelSecurity
         GRANT SELECT (tenant_id, id, file_id), UPDATE (file_id) ON org.inspection_evidence TO proteofm_worker;
         """;
 
-    /// <summary>Takes back <see cref="Inspections"/>. The tables go with their own rules.</summary>
+    /// <summary>
+    /// The version before knows neither inspections nor their files, and cannot read a procedure with marks for them. So the way
+    /// back stops while there is one, before it takes anything away. The tables go with their own rules. The owner sees the
+    /// rows only while the rules do not bind it.
+    /// </summary>
     public const string InspectionsDown =
         """
-        -- The version before does not know this purpose. The owner sees rows only while the rules do not bind it.
         ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
-        DELETE FROM org.files WHERE purpose = 'Inspection';
+        ALTER TABLE org.inspections NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        DECLARE
+            marked CONSTANT jsonpath := '$.sections[*].fields[*] ? (exists(@.weight) || exists(@.isCritical)
+                || exists(@.needsPhotoOnFailure) || exists(@.mayBeNotApplicable))';
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.inspections) OR EXISTS (SELECT 1 FROM org.files WHERE purpose = 'Inspection') THEN
+                RAISE EXCEPTION 'There are inspections or their files. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.procedures WHERE draft @? marked)
+                OR EXISTS (SELECT 1 FROM org.procedure_versions WHERE definition @? marked) THEN
+                RAISE EXCEPTION 'There are procedures with marks for inspections. The version before cannot read them.';
+            END IF;
+        END $$;
         ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
         """;
 }

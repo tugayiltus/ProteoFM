@@ -199,6 +199,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             proteofm_api USING (EXISTS (SELECT 1 FROM org.inspections i WHERE i.tenant_id =
             inspection_evidence.tenant_id AND i.id = inspection_evidence.inspection_id AND i.status =
             'Open')) WITH CHECK (true);
+        CREATE POLICY new_ones_are_open ON org.inspections AS RESTRICTIVE FOR INSERT TO proteofm_api WITH
+            CHECK (status = 'Open');
         CREATE POLICY only_open_ones_change ON org.inspections AS RESTRICTIVE FOR UPDATE TO proteofm_api
             USING (status = 'Open') WITH CHECK (true);
         CREATE POLICY only_samples_go ON org.locations AS RESTRICTIVE FOR DELETE TO proteofm_api
