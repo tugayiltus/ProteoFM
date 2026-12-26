@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Controls;
+using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Organizations;
 
@@ -48,6 +49,38 @@ internal sealed class ControlRecordConfiguration : IEntityTypeConfiguration<Cont
         builder.HasOne<ControlPlan>().WithMany().HasForeignKey(row => new { row.TenantId, row.PlanId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.InspectorId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class CertificateConfiguration : IEntityTypeConfiguration<Certificate>
+{
+    public void Configure(EntityTypeBuilder<Certificate> builder)
+    {
+        builder.ToTable("certificates", Schemas.Organization);
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class CertificateVersionConfiguration : IEntityTypeConfiguration<CertificateVersion>
+{
+    public void Configure(EntityTypeBuilder<CertificateVersion> builder)
+    {
+        builder.ToTable("certificate_versions", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_certificate_versions_validity", "valid_from <= valid_until"));
+        builder.Property(row => row.DocumentNumber).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Issuer).HasMaxLength(Lengths.Name);
+        builder.HasIndex(row => new { row.TenantId, row.CertificateId, row.Number }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.FileId }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Certificate>().WithMany().HasForeignKey(row => new { row.TenantId, row.CertificateId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<StoredFile>().WithMany().HasForeignKey(row => new { row.TenantId, row.FileId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

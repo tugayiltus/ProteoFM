@@ -54,6 +54,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
         "org.compliance_documents.approved_by", // History.
+        "org.certificate_versions.created_by", // History.
+        "org.certificates.created_by", // History.
         "org.control_plans.created_by", // History.
         "org.control_records.recorded_by", // History.
         "org.escalations.actor_user_id", // History. It outlives the person.
@@ -190,6 +192,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY only_samples_go ON org.assets AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (sample_set_id IS NOT NULL);
+        CREATE POLICY only_without_a_file ON org.certificate_versions AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (file_id IS NULL) WITH CHECK (true);
         CREATE POLICY new_ones_have_no_file ON org.compliance_documents AS RESTRICTIVE FOR INSERT TO proteofm_api
             WITH CHECK (stored_at IS NULL);
         CREATE POLICY worker_due ON org.control_plans FOR SELECT TO proteofm_worker USING

@@ -303,6 +303,8 @@ public static class ModuleServices
             .AddScoped<ControlAssets>()
             .AddScoped<ControlPlanReader>()
             .AddScoped<ControlPlanService>()
+            .AddScoped<CertificateReader>()
+            .AddScoped<CertificateService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()

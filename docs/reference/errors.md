@@ -165,6 +165,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
 | `control.inactive` | 409 | This control plan is out of use. Put it into use first. | The control plan is out of use, so nobody records a control for it. |
 | `control.wrong_target` | 422 | This choice is not possible here. Choose something else. | The asset or the inspector does not exist, is inactive or does not fit the facility. `errors` names the field. |
+| `certificate.has_file` | 409 | This version already has a file. Renew the certificate to add another one. | A version of a certificate takes one file, because nothing of it changes later. |
 | `finding.critical_question` | 422 | The procedure calls this question critical, so its severity stays critical. | The procedure calls the question critical, so nobody lowers the severity. |
 | `finding.no_work_type` | 409 | No work type is in use. Activate one first. | Corrective work needs a type. The type `corrective` comes first, then the oldest one in use. |
 | `finding.not_independent` | 403 | Another person has to verify this, because you had a part in the correction. | Whoever is responsible, handed over a correction or did the corrective work cannot verify it. |

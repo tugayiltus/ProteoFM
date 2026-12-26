@@ -1575,19 +1575,39 @@ internal static class RowLevelSecurity
         CREATE POLICY tenant_rows ON org.control_records USING (tenant_id = platform.current_tenant_id())
             WITH CHECK (tenant_id = platform.current_tenant_id());
         GRANT SELECT, INSERT ON org.control_records TO proteofm_api;
+
+        ALTER TABLE org.certificates ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.certificates FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.certificates USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (version) ON org.certificates TO proteofm_api;
+
+        ALTER TABLE org.certificate_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.certificate_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.certificate_versions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_without_a_file ON org.certificate_versions AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (file_id IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (file_id) ON org.certificate_versions TO proteofm_api;
+        GRANT SELECT (tenant_id, id, file_id), UPDATE (file_id) ON org.certificate_versions TO proteofm_worker;
         """;
 
     /// <summary>
-    /// The version before knows no controls. So the way back stops while there is one, before it takes anything away. A
-    /// notification about a control cannot be there without its plan.
+    /// The version before knows no controls and no certificates. So the way back stops while there is one, before it takes
+    /// anything away. A notification about a control cannot be there without its plan, and a file of a certificate not
+    /// without the certificate.
     /// </summary>
     public const string ControlsDown =
         """
         ALTER TABLE org.control_plans NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.certificates NO FORCE ROW LEVEL SECURITY;
         DO $$
         BEGIN
             IF EXISTS (SELECT 1 FROM org.control_plans) THEN
                 RAISE EXCEPTION 'There are control plans. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.certificates) THEN
+                RAISE EXCEPTION 'There are certificates. The version before cannot keep them.';
             END IF;
         END $$;
         """;

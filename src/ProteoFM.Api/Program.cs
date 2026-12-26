@@ -162,6 +162,7 @@ organization.MapInspections();
 organization.MapInspectionRounds();
 organization.MapFindings();
 organization.MapControls();
+organization.MapCertificates();
 organization.MapComplianceDocuments();
 organization.MapReports();
 organization.MapNotifications();
