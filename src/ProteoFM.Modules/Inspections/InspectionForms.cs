@@ -54,6 +54,27 @@ internal sealed record InspectionForm(
     public bool IsSigned(PresentEvidence piece, Inspection inspection) =>
         SignaturesCount && piece.CountsIn(inspection) && piece.Row.Covers(inspection);
 
+    /// <summary>The newest marked copy stands for its photo, and the original when no copy counts.</summary>
+    public bool IsShown(PresentEvidence piece, Inspection inspection)
+    {
+        var originalId = piece.Row.OriginalId ?? piece.Row.Id;
+        var counting = Evidence.Where(other => other.CountsIn(inspection)).ToList();
+        var shown = counting.LastOrDefault(other => other.Row.OriginalId == originalId)
+            ?? counting.SingleOrDefault(other => other.Row.Id == originalId);
+        return shown?.Row.Id == piece.Row.Id;
+    }
+
+    /// <summary>The server decides it, so nobody can call a marked photo an original.</summary>
+    public EvidenceCategory CategoryOf(PresentEvidence piece) => (Find(piece.Row.FieldId), piece.File) switch
+    {
+        (SignatureField, _) => EvidenceCategory.Signature,
+        _ when piece.Row.OriginalId is not null => EvidenceCategory.MarkedPhoto,
+        (SoundField, _) => EvidenceCategory.Sound,
+        (PhotoField, _) => EvidenceCategory.Photo,
+        (_, { } file) when FileKinds.IsImage(file.ContentType) => EvidenceCategory.Photo,
+        _ => EvidenceCategory.File,
+    };
+
     private Guid[] FieldsOf(Func<PresentEvidence, bool> isMeant) =>
         [.. Evidence.Where(isMeant).Select(piece => piece.Row.FieldId).Distinct().Where(IsVisible)];
 }

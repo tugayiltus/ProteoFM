@@ -77,12 +77,28 @@ public sealed record InspectionAnswerChange(int Version, ProcedureAnswer? Answer
 public sealed record InspectionSignature(
     string Role, string Declaration, int AnswersVersion, DateTimeOffset SignedAt, bool IsCurrent);
 
-/// <param name="OriginalId">The piece that this one is an edited copy of.</param>
+/// <summary>What a piece of evidence is.</summary>
+public enum EvidenceCategory
+{
+    /// <summary>As it was taken.</summary>
+    Photo,
+
+    /// <summary>A copy of a photo with arrows, lines or words on it. Its original stays as it is.</summary>
+    MarkedPhoto,
+    Sound,
+    File,
+    Signature,
+}
+
+/// <param name="OriginalId">The piece that this one is a marked copy of.</param>
+/// <param name="IsShown">
+/// It counts, and it is the copy that stands for its photo: the newest marked one, or the original when there is none.
+/// </param>
 /// <param name="File">Empty when the scan refused the file and it is gone.</param>
 /// <param name="RemovedAt">When it was taken away. It then counts for nothing and stays readable.</param>
 /// <param name="Signature">Only with a question for a signature, and only when it was declared.</param>
 public sealed record InspectionEvidenceItem(
-    Guid Id, Guid FieldId, int Version, Guid? OriginalId, FileItem? File, string? Note, string? CreatedByName,
+    Guid Id, Guid FieldId, int Version, EvidenceCategory Category, Guid? OriginalId, bool IsShown, FileItem? File, string? Note, string? CreatedByName,
     DateTimeOffset CreatedAt, DateTimeOffset? RemovedAt, InspectionSignature? Signature);
 
 /// <param name="Version">The version of the piece that the person has seen.</param>

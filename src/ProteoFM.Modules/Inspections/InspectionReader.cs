@@ -228,7 +228,8 @@ public sealed class InspectionReader(
             {
                 var piece = present.Row;
                 return new InspectionEvidenceItem(
-                    piece.Id, piece.FieldId, piece.Version, piece.OriginalId,
+                    piece.Id, piece.FieldId, piece.Version, form.CategoryOf(present), piece.OriginalId,
+                    form.IsShown(present, row),
                     piece.FileId is { } fileId ? files.GetValueOrDefault(fileId) : null, piece.Note,
                     names.GetValueOrDefault(piece.CreatedBy), piece.CreatedAt, piece.RemovedAt,
                     piece.SignedAt is { } signedAt

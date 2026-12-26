@@ -48,6 +48,13 @@ row and its file, and no longer counts. All of it has the access rule of its ins
 only until the hand-in. A file that the scan refuses does not count, and after its quarantine the row stays without the file.
 An inspection has at most 200 pieces that count, and at most 1,000 with those that were taken away and old signatures.
 
+**Marked photos.** Arrows, lines and words are drawn on a copy, and the copy is a file of its own with its author, its time and
+its type. The server names the category of each piece: a photo, a marked photo, a sound, a file or a signature. Nobody can send
+one, so a marked photo never passes as an original. The newest marked copy that counts stands for its photo. Taking it away
+brings back the copy before it, and in the end the original. An original cannot be taken away while a marked copy of it stands
+(`inspection.original_in_use`), because a drawing without the photo below it proves nothing. The two files have the same
+readers, and nothing of this is possible after the hand-in.
+
 **Signature.** It is a picture with a role, a declaration, a time and the number of the state that it covers. This number goes
 up with every answer and every other piece of evidence. When it has moved on, the signature stays and no longer counts, and a
 new one is needed. The same happens when the scan refuses evidence that was there at its time: a person has to look again
@@ -91,6 +98,8 @@ read them.
 | A repeated send makes no second evidence | `InspectionEvidenceTests.ARepeatMakesNoSecondPiece` |
 | An answer after the signature needs a new declaration | `InspectionEvidenceTests.ALaterAnswerEndsTheSignature` |
 | Taking the markings away leaves the original | `InspectionEvidenceTests.AnEditedPhotoLeavesItsOriginal` |
+| Each marking is a copy with its author and type, and the original stays | `InspectionEvidenceTests.AMarkedPhotoNeverChangesItsOriginal` |
+| No marking after the hand-in | `InspectionHandInTests.NothingChangesAfterwards` |
 | Refused evidence ends the signature that covered it | `InspectionEvidenceTests.ASignatureEndsWhenTheScanRefusesWhatItCovered` |
 | The hand-in waits for the scan | `InspectionHandInTests.ItWaitsForTheScan` |
 | Work is inspected once in a round | `InspectionHandInTests.ARoundHasOneHandIn` |
@@ -133,6 +142,5 @@ read them.
 - A yes/no question that asks for something bad cannot be judged. It has to be turned around, or use passed/failed.
 
 ### Risks
-- A file can be handed in before its scan is done, as with other work. When the scan refuses it later, the evidence stays without
-  the file, and the inspection stays handed in.
+- The hand-in waits for the scan of the evidence. When the scanner stands still, nobody can hand in a form with photos.
 - The role in a signature is what the person writes. Who drew it stands beside it as the account that sent it.

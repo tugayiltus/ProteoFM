@@ -43,6 +43,9 @@ internal static class InspectionRefusals
             Errors = fieldIds.ToDictionary(fieldId => fieldId.ToString(), _ => new[] { fault.ToString() }),
         };
 
+    /// <summary>A marked copy still points to it.</summary>
+    public static RejectedException OriginalInUse() => new(RejectionKind.Conflict, "inspection.original_in_use");
+
     public static RejectedException TooManyFiles() => new(RejectionKind.Conflict, "inspection.too_many_files");
 
     /// <summary>Nobody began the round in its window. A new one can be started by hand.</summary>

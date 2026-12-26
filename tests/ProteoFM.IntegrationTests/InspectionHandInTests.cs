@@ -66,6 +66,7 @@ public sealed class InspectionHandInTests(DatabaseFixture database, StorageFixtu
 
         Assert.Equal(NotOpen, (await AnswerAsync(Technician.Client, id, Seal, 1, YesNo(Seal, false))).Refusal);
         Assert.Equal(NotOpen, (await SendAsync(Technician.Client, id, Seal, TestImages.Photo())).Refusal);
+        Assert.Equal(NotOpen, (await SendAsync(Technician.Client, id, Seal, TestImages.Photo(), original: piece)).Refusal);
         Assert.Equal(NotOpen, (await Technician.Client.DeleteAsync($"{Inspections}/{id}/evidence/{piece}")).Refusal);
         Assert.Equal(NotOpen, (await StepAsync(Technician.Client, id, "submit")).Refusal);
         Assert.Equal(NotOpen, (await CancelAsync(Admin, id)).Refusal);
