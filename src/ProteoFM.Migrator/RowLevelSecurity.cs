@@ -1264,6 +1264,25 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT, UPDATE (note, marks, signer_role, declaration, signed_answers_version, signed_at, removed_at,
             removed_by, version) ON org.inspection_evidence TO proteofm_api;
         GRANT SELECT (tenant_id, id, file_id), UPDATE (file_id) ON org.inspection_evidence TO proteofm_worker;
+
+        -- An asset can move later, so only writing the relation is checked. An inspection of work takes the asset of the
+        -- work, which has its own check and may have moved since.
+        CREATE FUNCTION org.check_inspection_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.assets a WHERE a.tenant_id = NEW.tenant_id AND a.id = NEW.asset_id
+                AND a.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The asset stands in another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_' || TG_TABLE_NAME || '_asset_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.inspections FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL AND NEW.work_order_id IS NULL)
+            EXECUTE FUNCTION org.check_inspection_asset();
+        CREATE TRIGGER check_asset_on_update BEFORE UPDATE ON org.inspections FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL AND NEW.work_order_id IS NULL AND (NEW.asset_id, NEW.facility_id)
+                IS DISTINCT FROM (OLD.asset_id, OLD.facility_id))
+            EXECUTE FUNCTION org.check_inspection_asset();
         """;
 
     /// <summary>
@@ -1293,6 +1312,9 @@ internal static class RowLevelSecurity
         ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
         ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
         ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
+        DROP TRIGGER check_asset_on_insert ON org.inspections;
+        DROP TRIGGER check_asset_on_update ON org.inspections;
+        DROP FUNCTION org.check_inspection_asset();
         """;
 
     /// <summary>
@@ -1343,6 +1365,24 @@ internal static class RowLevelSecurity
         GRANT SELECT, INSERT ON org.inspection_round_checkpoints TO proteofm_worker;
 
         GRANT UPDATE (heading) ON org.inspections TO proteofm_api;
+
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.inspection_program_checkpoints FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL) EXECUTE FUNCTION org.check_inspection_asset();
+
+        -- A round copies its program. An asset that has moved since must not stop the rounds, so the copy is checked
+        -- against the program and not against the asset.
+        CREATE FUNCTION org.check_round_checkpoint_asset() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM org.inspection_rounds r JOIN org.inspection_program_checkpoints p
+                ON p.tenant_id = r.tenant_id AND p.program_id = r.program_id
+                WHERE r.tenant_id = NEW.tenant_id AND r.id = NEW.round_id AND p.asset_id = NEW.asset_id) THEN
+                RAISE EXCEPTION 'The program of the round does not name the asset.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_inspection_round_checkpoints_asset_program';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_asset_on_insert BEFORE INSERT ON org.inspection_round_checkpoints FOR EACH ROW
+            WHEN (NEW.asset_id IS NOT NULL) EXECUTE FUNCTION org.check_round_checkpoint_asset();
         """;
 
     /// <summary>
@@ -1359,6 +1399,9 @@ internal static class RowLevelSecurity
                 RAISE EXCEPTION 'There are rounds of inspections or their programs. The version before cannot keep them.';
             END IF;
         END $$;
+        DROP TRIGGER check_asset_on_insert ON org.inspection_program_checkpoints;
+        DROP TRIGGER check_asset_on_insert ON org.inspection_round_checkpoints;
+        DROP FUNCTION org.check_round_checkpoint_asset();
         """;
 
     /// <summary>

@@ -91,6 +91,7 @@ public sealed class InspectionHistoryTests(DatabaseFixture database) : Inspectio
     {
         var site = (await Admin.PostAsync(
             "locations", new { kind = "Facility", code = "FAR", name = "FAR", timeZone = "Pacific/Kiritimati" })).Id;
+        await Organization.GrantAsync(Technician.Member, site, Role.Technician);
         var procedure = await WeighedAsync();
         var monday = LastMonday.AddDays(7);
         var midnight = At(monday, -14 * Hour);
@@ -135,6 +136,7 @@ public sealed class InspectionHistoryTests(DatabaseFixture database) : Inspectio
         var site = await Admin.AddFacilityAsync("OTHER");
         var manager = await SignInAsync("manager", Role.Requester);
         await Organization.GrantAsync(manager.Member, site, Role.FacilityAdmin);
+        await Organization.GrantAsync(Technician.Member, site, Role.Technician);
         var procedure = await WeighedAsync();
         await SetDueAsync(await OwnAsync(procedure), Wednesday);
         await SetDueAsync((await BeginAsync(Admin, Alone(procedure, Technician.Member, site))).Id, Wednesday);

@@ -24,6 +24,8 @@ public sealed class GuestRequestTests(DatabaseFixture database) : GuestTestBase(
         var link = await OpenLinkAsync();
         var key = NewSendKey();
 
+        // A browser has its cookie from the first answer. Without it, requests at the same moment get a cookie each.
+        await Guest.GetJsonAsync("/api/v1/antiforgery");
         var sent = await Task.WhenAll(
             SendAsGuestAsync(link.Code, key), SendAsGuestAsync(link.Code, key), SendAsGuestAsync(link.Code, key));
         var changed = await SendAsGuestAsync(link.Code, key, title: "Another title");

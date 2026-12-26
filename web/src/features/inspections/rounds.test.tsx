@@ -38,7 +38,7 @@ test('the list shows the state, the progress and the result, and keeps its filte
   expect(table.getAllByRole('link', { name: 'Morning round' })[0]).toHaveAttribute('href', PAGE);
   expect(screen.getByText('Program: Morning round')).toBeInTheDocument();
 
-  const status = screen.getByRole('combobox', { name: /^Status/ });
+  const status = screen.getByRole('combobox', { name: /^State/ });
   await user.click(status);
   await user.click(listOf(status).getByRole('option', { name: 'Missed', hidden: true }));
   await waitFor(() => expect(address()).toBe(`/inspection-rounds?program=${MORNING.id}&status=Missed`));

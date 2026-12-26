@@ -176,9 +176,9 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
         var requester = await SignInAsync("req", Role.Requester);
         foreach (var file in files)
         {
-            Assert.Equal(HttpStatusCode.OK, await OpenAsync(Technician.Client, file));
-            Assert.Equal(HttpStatusCode.OK, await OpenAsync(Admin, file));
-            Assert.Equal(HttpStatusCode.NotFound, await OpenAsync(requester.Client, file));
+            var address = $"files/{file}/content";
+            Assert.Equal(await Technician.Client.ReadBytesAsync(address), await Admin.ReadBytesAsync(address));
+            Assert.Equal(HttpStatusCode.NotFound, (await requester.Client.GetAsync(address)).Status);
         }
     }
 
@@ -284,7 +284,4 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
 
     private static (string?, bool) ShownAs(JsonElement piece) =>
         (TextOf(piece, "category"), piece.GetProperty("isShown").GetBoolean());
-
-    private static async Task<HttpStatusCode> OpenAsync(OrganizationClient person, Guid file) =>
-        (await person.GetAsync($"files/{file}/content")).Status;
 }

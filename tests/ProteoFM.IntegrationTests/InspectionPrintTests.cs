@@ -122,7 +122,9 @@ public sealed class InspectionPrintTests(DatabaseFixture database, StorageFixtur
         var id = await OwnAsync(await PublishedWithAsync(
             MediaField("photo", Photo), MediaField("signature", Signature)));
         await AddAsync(id, Photo, IdOf(await AddAsync(id, Photo)));
-        await AddAsync(id, Signature);
+        var signature = IdOf(await AddAsync(id, Signature));
+        var version = (await ReadInspectionAsync(id)).GetProperty("answersVersion").GetInt32();
+        Assert.Equal(HttpStatusCode.OK, (await SignAsync(Technician.Client, id, signature, version)).Status);
         return id;
     }
 

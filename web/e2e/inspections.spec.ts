@@ -137,8 +137,8 @@ test('on a phone a round goes from checkpoint to checkpoint with the keyboard', 
   await expect(dialog).toBeHidden();
   await expect(page.getByText('2 of 2 settled')).toBeVisible();
   await expect(page.getByText('The floor is closed.')).toBeVisible();
-  // The buttons have gone with the last checkpoint, and the focus is not lost.
-  await expect(page.getByRole('heading', { level: 1, name: 'Morning round' })).toBeFocused();
+  // The buttons have gone with the last checkpoint, and the focus goes to what follows them, not to the top of the page.
+  await expect(page.getByRole('link', { name: 'Morning round' })).toBeFocused();
   expect(api.sent(`POST ${ROUNDS}/${WAITING_ROUND.id}/checkpoints/${SECOND_STOP.id}/settle`)).toEqual([
     { outcome: 'NotApplicable', reason: 'The floor is closed.' },
   ]);

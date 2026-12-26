@@ -60,7 +60,6 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.inspection_answers.answered_by", // History.
         "org.inspection_answers.field_id", // Stands inside the version that the inspection asks.
         "org.inspection_evidence.created_by", // History.
-        "org.inspection_evidence.field_id", // Stands inside the version that the inspection asks.
         "org.inspection_evidence.removed_by", // History.
         "org.inspection_programs.created_by", // History.
         "org.inspection_round_checkpoints.outcome_by", // History.
@@ -480,7 +479,10 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// </summary>
     [Theory]
     [InlineData("tenant_id")]
-    [InlineData("facility_id", "fk_work_orders_assets_tenant_id_asset_id")]
+    [InlineData(
+        "facility_id", "fk_inspection_program_checkpoints_assets_tenant_id_asset_id",
+        "fk_inspection_round_checkpoints_assets_tenant_id_asset_id", "fk_inspections_assets_tenant_id_asset_id",
+        "fk_work_orders_assets_tenant_id_asset_id")]
     public async Task ARelationKeepsTheOrganizationAndTheSite(string column, params string[] guardedByATrigger)
     {
         await using var connection = await DatabaseFixture.OpenAsync(database.OwnerConnection);

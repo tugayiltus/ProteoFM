@@ -37,7 +37,7 @@ test('the list shows work, state and result, and keeps its filters in the addres
   expect(table.getByText('Failed')).toBeInTheDocument();
   expect(table.getAllByRole('link', { name: 'Pump round' })[0]).toHaveAttribute('href', `/inspections/${OPEN.id}`);
 
-  const status = screen.getByRole('combobox', { name: /^Status/ });
+  const status = screen.getByRole('combobox', { name: /^State/ });
   await user.click(status);
   await user.click(listOf(status).getByRole('option', { name: 'Late', hidden: true }));
   // Another filter begins with the first page.
