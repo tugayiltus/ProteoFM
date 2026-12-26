@@ -200,6 +200,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `field_rule.wrong_person` | 422 | Another person is authorized for this. | The rules of the type of work name one person. |
 | `inspection_round.missed` | 409 | Nobody began this round in time. Start a new one by hand. | The window of a round that was not begun is over. |
 | `inspection_round.not_next` | 409 | Settle the checkpoints in their order. Load the round again. | An earlier checkpoint is not settled, or this one is. |
+| `measurement.not_waiting` | 409 | This reading does not wait for a decision. Load the page again. | The reading counts already, or a planner decided about it before. |
+| `measurement.out_of_use` | 409 | This measurement or its place is out of use. | The measurement, its asset or its location is not active. |
+| `measurement.reading_differs` | 409 | A reading with this identifier was stored with another value or time. | The origin and the identifier name one reading of the meter or the measurement. The same value and time are answered with the stored reading. |
+| `measurement.wrong_work` | 422 | This work does not belong to the measurement, or it is finished. | A reading names only open work that asked for a reading of this measurement. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
 | `meter.already_corrected` | 409 | This reading was corrected before. Load the page again. | The wrong line stays in the history, and only one line replaces it. Correct the newer line. |
 | `meter.category_in_use` | 409 | A rule of a meter uses this category. Take another category for sensitive requests. | Everybody who sees an asset reads the rules of its meters, so a rule names no sensitive category. |
