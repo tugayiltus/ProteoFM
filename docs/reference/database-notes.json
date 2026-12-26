@@ -471,6 +471,8 @@
   "org.service_calls.latitude": "The place of the fault as the call centre entered it. It never comes from a device.",
   "org.visits": "The visit of a person for a piece of work. The booking holds the person, the work and the planned time.",
   "org.visits.finished_at": "The end of the visit. It says nothing about the work, which keeps its own state and review.",
+  "org.visits.closed_at": "When somebody else ended the visit. The time when the person left is not known, and finished_at stays empty.",
+  "org.visits.close_reason": "The words of the planner. Empty when the person lost access to the work.",
   "org.visit_positions": "Where a person was when they arrived or finished, if they allowed it. One row for each action, and no row without consent.",
   "org.visit_positions.measured_at": "When the device measured the position. The age that people see is counted from here."
 }

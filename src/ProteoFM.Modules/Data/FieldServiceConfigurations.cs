@@ -40,10 +40,21 @@ internal sealed class VisitConfiguration : IEntityTypeConfiguration<Visit>
 {
     public void Configure(EntityTypeBuilder<Visit> builder)
     {
-        builder.ToTable("visits", Schemas.Organization, table => table.HasCheckConstraint(
-            "ck_visits_steps", "finished_at IS NULL OR (arrived_at IS NOT NULL AND arrived_at <= finished_at)"));
+        builder.ToTable("visits", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint(
+                "ck_visits_steps", "finished_at IS NULL OR (arrived_at IS NOT NULL AND arrived_at <= finished_at)");
+            table.HasCheckConstraint(
+                "ck_visits_closed",
+                "(closed_at IS NULL AND closed_by IS NULL AND closing IS NULL AND close_reason IS NULL) OR "
+                + "(finished_at IS NULL AND arrived_at IS NOT NULL AND closed_at IS NOT NULL AND arrived_at <= closed_at "
+                + "AND closed_by IS NOT NULL AND closing IS NOT NULL "
+                + "AND (closing = 'ByPlanner') = (close_reason IS NOT NULL))");
+        });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
         builder.Property(row => row.Note).HasMaxLength(Lengths.Comment);
+        builder.Property(row => row.Closing).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.CloseReason).HasMaxLength(Lengths.Reason);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.BookingId }).IsUnique();
         builder.HasOne<Booking>().WithMany().HasForeignKey(row => new { row.TenantId, row.BookingId })

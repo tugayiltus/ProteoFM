@@ -60,6 +60,7 @@ test.each([
   ['work_order.visit_planned', 'Visit planned'],
   ['work_order.visit_arrived', 'Arrived on site'],
   ['work_order.visit_finished', 'Visit finished'],
+  ['work_order.visit_closed', 'Visit ended by somebody else'],
 ])('%s has a text of its own', async (action, text) => {
   await openApp('/activity', activity({ [LIST]: () => ({ items: ACTIVITIES.map((item) => ({ ...item, action })), total: ACTIVITIES.length }) }));
   expect((await rowOf(PUMP_CHECK.title)).getByText(text)).toBeInTheDocument();

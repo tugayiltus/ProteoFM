@@ -34,6 +34,7 @@ internal static class FieldServiceEndpoints
         visits.MapGet("/{id:guid}", ReadVisitAsync).WithName("GetVisit");
         visits.MapPost("/{id:guid}/arrive", ArriveAsync).WithName("ArriveAtVisit");
         visits.MapPost("/{id:guid}/finish", FinishAsync).WithName("FinishVisit");
+        visits.MapPost("/{id:guid}/close", CloseVisitAsync).WithName("CloseVisit");
     }
 
     private static async Task<Ok<Page<ServiceCallItem>>> ListCallsAsync(
@@ -166,6 +167,12 @@ internal static class FieldServiceEndpoints
         Guid id, VisitEnd end, HttpContext http, VisitService service, CancellationToken cancellationToken) =>
         TypedResults.Ok(await service.FinishAsync(
             http.GetSession(), id, end, WriteKeys.Read(http.Request, $"FinishVisit:{id}", end),
+            $"{Visits(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<VisitItem>> CloseVisitAsync(
+        Guid id, VisitClosure closure, HttpContext http, VisitService service, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await service.CloseAsync(
+            http.GetSession(), id, closure, WriteKeys.Read(http.Request, $"CloseVisit:{id}", closure),
             $"{Visits(http)}/{id}", cancellationToken));
 
     private static string Calls(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/service-calls";

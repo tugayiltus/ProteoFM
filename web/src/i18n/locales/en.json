@@ -1007,10 +1007,12 @@
     "schedule_wrong_team": "This person is not in the team or department of the work.",
     "service_call_wrong_point": "This place is not on the map. Check the two numbers.",
     "visit_already_planned": "This time already belongs to a visit.",
-    "visit_has_arrived": "The arrival is already recorded.",
+    "visit_has_arrived": "This visit has already begun. It has to end first.",
     "visit_has_finished": "This visit is already finished.",
     "visit_is_cancelled": "This visit was taken back.",
+    "visit_is_closed": "Somebody else has ended this visit.",
     "visit_not_arrived": "Record the arrival first.",
+    "visit_too_early": "The day of this visit has not come yet.",
     "visit_wrong_position": "This position cannot be right. Continue without it."
   },
   "assets": {
@@ -1657,6 +1659,7 @@
     "visitPlanned": "Visit planned",
     "visitArrived": "Arrived on site",
     "visitFinished": "Visit finished",
+    "visitClosed": "Visit ended by somebody else",
     "closed": "Work closed",
     "returned": "Work returned",
     "reopened": "Work reopened",

@@ -1732,7 +1732,9 @@ internal static class RowLevelSecurity
             WITH CHECK (tenant_id = platform.current_tenant_id());
 
         GRANT SELECT, INSERT, UPDATE (caller_name, caller_phone) ON org.service_calls TO proteofm_api;
-        GRANT SELECT, INSERT, UPDATE (booking_id, arrived_at, finished_at, note, version) ON org.visits TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (
+            booking_id, arrived_at, finished_at, note, closed_at, closed_by, closing, close_reason, version)
+            ON org.visits TO proteofm_api;
         GRANT SELECT, INSERT, DELETE ON org.visit_positions TO proteofm_api;
         """;
 }

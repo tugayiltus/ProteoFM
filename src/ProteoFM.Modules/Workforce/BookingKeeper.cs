@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldService;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.WorkOrders;
 
@@ -13,7 +14,8 @@ public sealed class BookingKeeper(ProteoDbContext context, BookingRules rules, T
 {
     /// <summary>
     /// Gives the time back that has not ended yet, in every site where the person is no longer a technician. The person
-    /// keeps the work, and a planner finds it among the work without a time.
+    /// keeps the work, and a planner finds it among the work without a time. Whoever is there at the moment keeps the time
+    /// until the visit ends.
     /// </summary>
     public async Task AccessChangedAsync(
         Guid userId, IReadOnlyCollection<Grant> grants, CancellationToken cancellationToken)
@@ -30,9 +32,11 @@ public sealed class BookingKeeper(ProteoDbContext context, BookingRules rules, T
         await rules.HoldPersonAsync(membershipId, cancellationToken);
         var sites = technician.ConvertAll(grant => grant.FacilityId);
         var now = clock.GetUtcNow();
+        var running = context.Visits.Where(Visit.IsRunning);
         // One statement and not a read before a write: a move at the same moment cannot stop the change of the roles.
         await context.Bookings
             .Where(row => row.MembershipId == membershipId && row.ReleasedAt == null && row.EndsAt > now
+                && !running.Any(visit => visit.BookingId == row.Id)
                 && context.WorkOrders.Any(work => work.Id == row.WorkOrderId && !sites.Contains(work.FacilityId)))
             .ExecuteUpdateAsync(
                 row => row.SetProperty(one => one.ReleasedAt, now).SetProperty(one => one.Version, one => one.Version + 1),
@@ -41,7 +45,8 @@ public sealed class BookingKeeper(ProteoDbContext context, BookingRules rules, T
 
     /// <summary>
     /// Gives the time back when the work is no longer to be done by that person, for example when it is postponed,
-    /// cancelled or delivered. Forgets why nobody was found as soon as somebody has the work.
+    /// cancelled or delivered. Forgets why nobody was found as soon as somebody has the work. While somebody is there, the
+    /// work goes to nobody else and is not postponed, and the end of their visit gives the time back.
     /// </summary>
     internal async Task FollowAsync(WorkOrder work, CancellationToken cancellationToken)
     {
@@ -52,10 +57,21 @@ public sealed class BookingKeeper(ProteoDbContext context, BookingRules rules, T
 
         var booking = await context.Bookings
             .SingleOrDefaultAsync(row => row.WorkOrderId == work.Id && row.ReleasedAt == null, cancellationToken);
-        if (booking is not null
-            && (booking.MembershipId != work.AssigneeId || !WorkOrderRules.Allows(work.Status, WorkOrderAction.Assign)))
+        var isWithPerson = booking?.MembershipId == work.AssigneeId;
+        // A visit that was ended in this step has given its time back already, and nothing is stored yet.
+        if (booking is not { ReleasedAt: null }
+            || (isWithPerson && WorkOrderRules.Allows(work.Status, WorkOrderAction.Assign)))
+        {
+            return;
+        }
+
+        if (!await context.Visits.Where(Visit.IsRunning).AnyAsync(row => row.BookingId == booking.Id, cancellationToken))
         {
             Release(booking);
+        }
+        else if (!isWithPerson || work.Status is WorkOrderStatus.Postponed)
+        {
+            throw VisitRefusals.Refuse(VisitRefusals.HasArrived);
         }
     }
 

@@ -1014,10 +1014,12 @@
     "schedule_wrong_team": "Cette personne n’est pas dans l’équipe ou le service de ce travail.",
     "service_call_wrong_point": "Ce lieu n’est pas sur la carte. Vérifiez les deux nombres.",
     "visit_already_planned": "Ce créneau appartient déjà à une visite.",
-    "visit_has_arrived": "L’arrivée est déjà enregistrée.",
+    "visit_has_arrived": "Cette visite a déjà commencé. Elle doit d’abord se terminer.",
     "visit_has_finished": "Cette visite est déjà terminée.",
     "visit_is_cancelled": "Cette visite a été annulée.",
+    "visit_is_closed": "Une autre personne a mis fin à cette visite.",
     "visit_not_arrived": "Enregistrez d’abord l’arrivée.",
+    "visit_too_early": "Le jour de cette visite n’est pas encore arrivé.",
     "visit_wrong_position": "Cette position ne peut pas être juste. Continuez sans elle."
   },
   "assets": {
@@ -1671,6 +1673,7 @@
     "visitPlanned": "Visite planifiée",
     "visitArrived": "Arrivée sur place",
     "visitFinished": "Visite terminée",
+    "visitClosed": "Visite terminée par une autre personne",
     "closed": "Travail clôturé",
     "returned": "Travail renvoyé",
     "reopened": "Travail rouvert",

@@ -101,6 +101,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.shift_handovers.created_by", // History.
         "org.skills.work_type_ids", // Checked when the skill is saved. A type that is gone needs nothing.
         "org.time_entries.user_id", // History.
+        "org.visits.closed_by", // History.
         "org.visits.created_by", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
         "org.work_order_comments.author_id", // History.

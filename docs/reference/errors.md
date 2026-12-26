@@ -233,8 +233,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |
 | `service_call.wrong_point` | 400 | This place is not on the map. Check the two numbers. | `errors.point` holds it. Latitude is from -90 to 90 and longitude from -180 to 180. |
 | `visit.already_planned` | 409 | This time already belongs to a visit. | A booking has one visit. |
-| `visit.has_arrived` | 409 | The arrival is already recorded. | Nobody arrives twice at one visit. |
+| `visit.has_arrived` | 409 | This visit has already begun. It has to end first. | Nobody arrives twice at one visit. While somebody is there, the work is not moved, handed over, given to somebody else or postponed. The person finishes the visit, or a planner ends it with a reason. |
 | `visit.has_finished` | 409 | This visit is already finished. | A finished visit does not change. More work needs another visit. |
 | `visit.is_cancelled` | 409 | This visit was taken back. | The booked time was given back before the arrival. |
+| `visit.is_closed` | 409 | Somebody else has ended this visit. | A planner ended it, or the person may not see the work any more. It does not change after that. |
 | `visit.not_arrived` | 409 | Record the arrival first. | A visit ends only after the arrival. |
-| `visit.wrong_position` | 400 | This position cannot be right. Continue without it. | `errors.position` holds it. The point is not on the earth, or the accuracy or the time is impossible. The visit goes on without a position. |
+| `visit.too_early` | 409 | The day of this visit has not come yet. | Nobody arrives before the day of the booking, counted in the time zone of the site. |
+| `visit.wrong_position` | 400 | This position cannot be right. Continue without it. | `errors.position` holds it. The point is not on the earth, or the accuracy is impossible. The visit goes on without a position. |

@@ -31,7 +31,9 @@ public sealed record FieldPerson(
 
 /// <param name="ReadAt">The time to which the ages belong.</param>
 /// <param name="MapProvider">Without one there is no map, and the list of the visits is complete all the same.</param>
-/// <param name="Visits">The visits of the people of this page.</param>
+/// <param name="Visits">
+/// The visits of the people of this page. Today also every visit of the site that has begun and not ended, whoever is there.
+/// </param>
 /// <param name="Total">How many people the filter finds.</param>
 public sealed record FieldDay(
     string TimeZone, DateOnly On, DateTimeOffset ReadAt, MapProvider MapProvider, IReadOnlyList<FieldPerson> People,
@@ -59,14 +61,17 @@ public sealed class FieldDayReader(
             var ids = capacity.Items.Select(row => row.Id).ToList();
             var now = clock.GetUtcNow();
             var seen = works.Visible(grants, active.UserId).Where(row => row.FacilityId == filter.FacilityId);
+            var isToday = begin <= now && now < end;
             var rows = context.Visits.AsNoTracking().Join(
-                context.Bookings.Where(row => ids.Contains(row.MembershipId)
-                    && seen.Any(work => work.Id == row.WorkOrderId)),
+                context.Bookings.Where(row => seen.Any(work => work.Id == row.WorkOrderId)),
                 visit => visit.BookingId, booking => booking.Id, (visit, booking) => new { Visit = visit, booking });
             var found = await rows
-                .Where(row => (row.booking.StartsAt < end && row.booking.EndsAt > begin
-                        && (row.booking.ReleasedAt == null || row.Visit.ArrivedAt != null))
-                    || (row.Visit.ArrivedAt >= begin && row.Visit.ArrivedAt < end))
+                .Where(row => (ids.Contains(row.booking.MembershipId)
+                        && ((row.booking.StartsAt < end && row.booking.EndsAt > begin
+                                && (row.booking.ReleasedAt == null || row.Visit.ArrivedAt != null))
+                            || (row.Visit.ArrivedAt >= begin && row.Visit.ArrivedAt < end)))
+                    || (isToday && row.Visit.ArrivedAt != null && row.Visit.FinishedAt == null
+                        && row.Visit.ClosedAt == null))
                 .OrderBy(row => row.booking.StartsAt).ThenBy(row => row.Visit.Id)
                 .Select(row => row.Visit).ToListAsync(token);
             var positions = await PositionsAsync(

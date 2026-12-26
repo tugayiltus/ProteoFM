@@ -24,7 +24,7 @@ internal sealed record WorkToCreate(
 
 /// <summary>
 /// The only place that decides whether work may be created, started, passed a step or handed in under the field rules of its
-/// type. Work without rules passes, and so do samples.
+/// type, and whether a visit for it may begin. Work without rules passes, and so do samples.
 /// </summary>
 public sealed class FieldRuleGate(
     ProteoDbContext context, TenantContext current, PlaceChecker places, EventRecorder events, TimeProvider clock)
@@ -140,6 +140,25 @@ public sealed class FieldRuleGate(
         if (conditions.Count > 0)
         {
             ThrowIfAny(conditions, await FactsAsync(work, userId, solution, cancellationToken));
+        }
+    }
+
+    /// <summary>
+    /// Refuses the arrival of a visit while the place that the start asks for is not proven. Pictures and measurements are
+    /// made after the arrival, so they wait for the start, the steps and the hand-in. Begun work has passed this already.
+    /// </summary>
+    internal async Task RequireArrivalAsync(WorkOrder work, Guid userId, CancellationToken cancellationToken)
+    {
+        if (work.RoundStartedAt is not null)
+        {
+            return;
+        }
+
+        var conditions = (await ConditionsOfAsync(work, cancellationToken))
+            .Where(condition => condition is { Stage: FieldStage.Start, Kind: FieldConditionKind.Place }).ToList();
+        if (conditions.Count > 0)
+        {
+            ThrowIfAny(conditions, await FactsAsync(work, userId, solution: null, cancellationToken));
         }
     }
 

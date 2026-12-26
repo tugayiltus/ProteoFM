@@ -166,6 +166,7 @@ public sealed class BookingService(
         return ChangeAsync(active, id, change.Version, key, collection, async (booking, work, token) =>
         {
             RequireOpen(work);
+            await RequireNobodyThereAsync(booking, token);
             await RequireTeamAsync(work, change, token);
             var slot = rules.SlotOf(work, change.StartsAt, change.Minutes ?? LengthOf(booking));
             var shift = await RequireSlotAsync(work, change.MembershipId, slot, booking.Id, token);

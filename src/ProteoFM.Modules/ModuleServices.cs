@@ -285,6 +285,7 @@ public static class ModuleServices
             .AddScoped<CallExportService>()
             .AddScoped<VisitReader>()
             .AddScoped<VisitService>()
+            .AddScoped<VisitCloser>()
             .AddScoped<FieldDayReader>()
             .AddScoped<VisitCandidates>()
             .AddScoped<BulkService>()

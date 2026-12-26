@@ -25,12 +25,19 @@ public sealed record VisitWork(WorkOrderItem Work, string? PlaceNote, MapPoint? 
 /// <param name="Work">Null when the person may not see the work. The time is taken all the same.</param>
 /// <param name="PersonName">Null when the person is not a member any more.</param>
 /// <param name="Minutes">How long the person was there. It is not working time.</param>
+/// <param name="ClosedAt">When somebody else ended the visit. Nobody knows when the person left, so there is no duration.</param>
+/// <param name="ClosedByName">Null when nobody else ended it, or when that person is not a member any more.</param>
+/// <param name="CloseReason">The words of the planner who ended it.</param>
+/// <param name="KeptPositions">
+/// The actions whose position was kept. Only for the person of the visit. A position with an impossible time is not kept.
+/// </param>
 /// <param name="IsMine">True when this person arrives and finishes.</param>
 /// <param name="Version">Has to come back with an arrival or an end.</param>
 public sealed record VisitItem(
     Guid Id, VisitWork? Work, Guid MembershipId, string? PersonName, DateTimeOffset PlannedStartAt,
     DateTimeOffset PlannedEndAt, VisitState State, DateTimeOffset? ArrivedAt, DateTimeOffset? FinishedAt, int? Minutes,
-    string? Note, bool IsMine, Guid BookingId, int BookingVersion, int Version);
+    string? Note, DateTimeOffset? ClosedAt, string? ClosedByName, VisitClosing? Closing, string? CloseReason,
+    IReadOnlyList<VisitStep>? KeptPositions, bool IsMine, Guid BookingId, int BookingVersion, int Version);
 
 /// <summary>Reads visits. What a person sees of the work is decided by <see cref="WorkOrderReader"/>.</summary>
 public sealed class VisitReader(
@@ -62,7 +69,8 @@ public sealed class VisitReader(
                 .Join(OwnBookings(active.UserId), visit => visit.BookingId, booking => booking.Id,
                     (visit, booking) => new { Visit = visit, booking.StartsAt, booking.ReleasedAt })
                 .Where(row => isOpen
-                    == (row.Visit.FinishedAt == null && (row.Visit.ArrivedAt != null || row.ReleasedAt == null)));
+                    == (row.Visit.FinishedAt == null && row.Visit.ClosedAt == null
+                        && (row.Visit.ArrivedAt != null || row.ReleasedAt == null)));
             var sorted = isOpen
                 ? rows.OrderBy(row => row.StartsAt).ThenBy(row => row.Visit.Id)
                 : rows.OrderByDescending(row => row.StartsAt).ThenByDescending(row => row.Visit.Id);
@@ -103,7 +111,7 @@ public sealed class VisitReader(
         var bookings = await context.Bookings.AsNoTracking().Where(row => bookingIds.Contains(row.Id))
             .ToDictionaryAsync(row => row.Id, cancellationToken);
         var workIds = bookings.Values.Select(row => row.WorkOrderId).Distinct().ToList();
-        var seen = await works.Visible(grants, userId).AsNoTracking().Where(row => workIds.Contains(row.Id))
+        var seen = await works.VisibleOrNone(grants, userId).AsNoTracking().Where(row => workIds.Contains(row.Id))
             .ToListAsync(cancellationToken);
         var items = (await works.ToItemsAsync(seen, cancellationToken)).ToDictionary(row => row.Id);
         var calls = await context.ServiceCalls.AsNoTracking().Where(row => workIds.Contains(row.WorkOrderId))
@@ -112,6 +120,13 @@ public sealed class VisitReader(
         var personIds = bookings.Values.Select(row => row.MembershipId).Distinct().ToList();
         var names = (await people.ReadAsync(personIds, cancellationToken))
             .ToDictionary(person => person.Id, person => person.Name);
+        var closerIds = rows.Where(row => row.ClosedBy is not null).Select(row => row.ClosedBy!.Value).Distinct().ToList();
+        var closers = await context.MemberProfiles.Where(row => closerIds.Contains(row.UserId))
+            .ToDictionaryAsync(row => row.UserId, row => row.DisplayName, cancellationToken);
+        var visitIds = rows.ConvertAll(row => row.Id);
+        var kept = (await context.VisitPositions.Where(row => visitIds.Contains(row.VisitId))
+            .Select(row => new { row.VisitId, row.Step }).ToListAsync(cancellationToken))
+            .ToLookup(row => row.VisitId, row => row.Step);
         var own = await context.Memberships.Where(row => row.UserId == userId).Select(row => row.Id)
             .ToListAsync(cancellationToken);
         return [.. rows.Select(row =>
@@ -122,12 +137,15 @@ public sealed class VisitReader(
                 ? new VisitWork(item, call?.PlaceNote, MapPoint.From(call?.Latitude, call?.Longitude))
                 : null;
             var isMine = own.Contains(booking.MembershipId);
+            var isSilent = work is null && !isMine;
             return new VisitItem(
                 row.Id, work, booking.MembershipId, names.GetValueOrDefault(booking.MembershipId), booking.StartsAt,
-                booking.EndsAt, Visit.StateOf(row.ArrivedAt, row.FinishedAt, booking.ReleasedAt is not null),
+                booking.EndsAt, row.StateOf(booking.ReleasedAt is not null),
                 row.ArrivedAt, row.FinishedAt,
                 row.ArrivedAt is { } from && row.FinishedAt is { } to ? WorkTimer.MinutesBetween(from, to) : null,
-                work is null && !isMine ? null : row.Note, isMine, booking.Id, booking.Version, row.Version);
+                isSilent ? null : row.Note, row.ClosedAt,
+                row.ClosedBy is { } closer ? closers.GetValueOrDefault(closer) : null, row.Closing,
+                isSilent ? null : row.CloseReason, isMine ? [.. kept[row.Id].Order()] : null, isMine, booking.Id, booking.Version, row.Version);
         })];
     }
 }

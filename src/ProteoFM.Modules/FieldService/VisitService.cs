@@ -1,8 +1,10 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
 using ProteoFM.Modules.Workforce;
 
@@ -24,11 +26,20 @@ public sealed record VisitArrival([property: JsonRequired] int Version, ActionPo
 /// <param name="Position">Left out when the person does not allow it.</param>
 public sealed record VisitEnd([property: JsonRequired] int Version, string? Note, ActionPosition? Position);
 
+/// <summary>The end of a visit by a planner, for somebody who is gone or cannot do it.</summary>
+/// <param name="Version">The version of the visit that the planner has seen.</param>
+/// <param name="Reason">It is shown together with the name of the planner.</param>
+public sealed record VisitClosure([property: JsonRequired] int Version, [property: JsonRequired] string Reason);
+
 /// <summary>Plans visits and records the arrival and the end. The state of the work never changes by the last two.</summary>
 public sealed class VisitService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader works, BookingService bookings,
-    BookingKeeper keeper, VisitReader visits, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    BookingKeeper keeper, VisitReader visits, VisitCloser closer, PersonTimeReader times, FieldRuleGate fieldRules,
+    IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
+    /// <summary>How far the clock of a device may run ahead. A position from later on is not kept.</summary>
+    private static readonly TimeSpan MostClockLead = TimeSpan.FromMinutes(5);
+
     /// <summary>
     /// Books the time and plans the visit in one step. Work that already has exactly this booking keeps it.
     /// </summary>
@@ -78,27 +89,39 @@ public sealed class VisitService(
     {
         ArgumentNullException.ThrowIfNull(arrival);
         Check(arrival.Position, []);
-        return ChangeAsync(active, id, arrival.Version, key, location, (visit, booking, now) =>
+        return ChangeAsync(active, id, arrival.Version, key, location, async (row, token) =>
         {
-            if (visit.ArrivedAt is not null)
+            if (row.Visit.ArrivedAt is not null)
             {
                 throw VisitRefusals.Refuse(VisitRefusals.HasArrived);
             }
 
-            if (booking.ReleasedAt is not null)
+            if (row.Booking.ReleasedAt is not null)
             {
                 throw VisitRefusals.Refuse(VisitRefusals.IsCancelled);
             }
 
-            visit.ArrivedAt = now;
-            Keep(visit, VisitStep.Arrive, arrival.Position, now);
-            Record("work_order.visit_arrived", booking, visit, active.UserId);
-        }, cancellationToken, isForTechnician: true);
+            if (row.Now < row.DayBegin)
+            {
+                throw VisitRefusals.Refuse(VisitRefusals.TooEarly);
+            }
+
+            // The keeper gives back only time that has not ended, so a late arrival of a former technician is refused here.
+            if (!AssignmentRules.IsTechnician(row.Grants, row.Work.FacilityId))
+            {
+                throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+            }
+
+            await fieldRules.RequireArrivalAsync(row.Work, active.UserId, token);
+            row.Visit.ArrivedAt = row.Now;
+            Keep(row, VisitStep.Arrive, arrival.Position);
+            Record("work_order.visit_arrived", row.Booking, row.Visit, active.UserId);
+        }, cancellationToken);
     }
 
     /// <summary>
     /// The person leaves. It works also when the work was delivered or given to somebody else in the meantime. Whether
-    /// the work is done is decided by its own steps and its review.
+    /// the work is done is decided by its own steps, its field rules and its review.
     /// </summary>
     public Task<VisitItem> FinishAsync(
         ActiveSession active, Guid id, VisitEnd end, WriteKey? key, string location,
@@ -108,29 +131,59 @@ public sealed class VisitService(
         var errors = new Dictionary<string, string[]>();
         errors.CheckOptionalText("note", end.Note, Lengths.Comment);
         Check(end.Position, errors);
-        return ChangeAsync(active, id, end.Version, key, location, (visit, booking, now) =>
+        return ChangeAsync(active, id, end.Version, key, location, (row, _) =>
         {
-            if (visit.FinishedAt is not null)
-            {
-                throw VisitRefusals.Refuse(VisitRefusals.HasFinished);
-            }
-
-            if (visit.ArrivedAt is null)
-            {
-                throw VisitRefusals.Refuse(VisitRefusals.NotArrived);
-            }
-
-            visit.FinishedAt = now;
-            visit.Note = string.IsNullOrWhiteSpace(end.Note) ? null : end.Note.Trim();
-            Keep(visit, VisitStep.Finish, end.Position, now);
-            if (booking.ReleasedAt is null)
+            RequireRunning(row.Visit);
+            row.Visit.FinishedAt = row.Now;
+            row.Visit.Note = string.IsNullOrWhiteSpace(end.Note) ? null : end.Note.Trim();
+            Keep(row, VisitStep.Finish, end.Position);
+            if (row.Booking.ReleasedAt is null)
             {
                 // The work allows one booking that counts, so that the next visit can be planned now.
-                keeper.Release(booking);
+                keeper.Release(row.Booking);
             }
 
-            Record("work_order.visit_finished", booking, visit, active.UserId);
+            Record("work_order.visit_finished", row.Booking, row.Visit, active.UserId);
+            return Task.CompletedTask;
         }, cancellationToken);
+    }
+
+    /// <summary>
+    /// A planner of the site ends a visit that has begun, for example of somebody who does not work here any more. When the
+    /// person left stays unknown.
+    /// </summary>
+    public Task<VisitItem> CloseAsync(
+        ActiveSession active, Guid id, VisitClosure closure, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(closure);
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("reason", closure.Reason, Lengths.Reason);
+        RejectedException.ThrowIfAny(errors);
+        return ChangeAsync(active, id, closure.Version, key, location, (row, _) =>
+        {
+            RequireRunning(row.Visit);
+            closer.Close(row.Visit, row.Booking, VisitClosing.ByPlanner, active.UserId, closure.Reason.Trim());
+            return Task.CompletedTask;
+        }, cancellationToken, isByPlanner: true);
+    }
+
+    private static void RequireRunning(Visit visit)
+    {
+        if (visit.ClosedAt is not null)
+        {
+            throw VisitRefusals.Refuse(VisitRefusals.IsClosed);
+        }
+
+        if (visit.FinishedAt is not null)
+        {
+            throw VisitRefusals.Refuse(VisitRefusals.HasFinished);
+        }
+
+        if (visit.ArrivedAt is null)
+        {
+            throw VisitRefusals.Refuse(VisitRefusals.NotArrived);
+        }
     }
 
     private static void Check(ActionPosition? position, Dictionary<string, string[]> errors)
@@ -144,13 +197,10 @@ public sealed class VisitService(
         RejectedException.ThrowIfAny(errors);
     }
 
-    /// <param name="isForTechnician">
-    /// True when the person still has to be a technician of the site. The keeper gives back only time that has not ended,
-    /// so a late arrival is refused here.
-    /// </param>
+    /// <param name="isByPlanner">True for a step of the planners of the site. The others belong to the person of the visit.</param>
     private Task<VisitItem> ChangeAsync(
         ActiveSession active, Guid id, int version, WriteKey? key, string location,
-        Action<Visit, Booking, DateTimeOffset> change, CancellationToken cancellationToken, bool isForTechnician = false)
+        Func<OpenVisit, CancellationToken, Task> change, CancellationToken cancellationToken, bool isByPlanner = false)
     {
         ArgumentNullException.ThrowIfNull(active);
         return access.ExecuteForMemberAsync(active, async (_, token) =>
@@ -162,7 +212,11 @@ public sealed class VisitService(
             // Read after the lock, so that a parallel handover is visible here.
             var visit = await context.Visits.SingleAsync(row => row.Id == id, token);
             var booking = await context.Bookings.SingleAsync(row => row.Id == visit.BookingId, token);
-            if (!await visits.OwnBookings(active.UserId).AnyAsync(row => row.Id == booking.Id, token))
+            var work = await context.WorkOrders.SingleAsync(row => row.Id == workOrderId, token);
+            var mayChange = isByPlanner
+                ? AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId)
+                : await visits.OwnBookings(active.UserId).AnyAsync(row => row.Id == booking.Id, token);
+            if (!mayChange)
             {
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
@@ -172,14 +226,10 @@ public sealed class VisitService(
                 throw new RejectedException(RejectionKind.Conflict, "version.conflict");
             }
 
-            change(visit, booking, clock.GetUtcNow());
-            if (isForTechnician && !AssignmentRules.IsTechnician(
-                grants, await context.WorkOrders.Where(row => row.Id == workOrderId).Select(row => row.FacilityId)
-                    .SingleAsync(token)))
-            {
-                throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
-            }
-
+            var zone = await times.ZoneOfAsync(work.FacilityId, token);
+            var on = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(booking.StartsAt, zone).DateTime);
+            await change(
+                new OpenVisit(visit, booking, work, grants, WorkingTime.ToUtc(on, 0, zone), clock.GetUtcNow()), token);
             visit.Version++;
             idempotency.Complete(key, location);
             await context.SaveOrRejectAsync("version.conflict", token);
@@ -191,7 +241,7 @@ public sealed class VisitService(
     private async Task<Guid> FindWorkOrderAsync(
         Guid userId, IReadOnlyCollection<Grant> grants, Guid id, CancellationToken cancellationToken)
     {
-        var seen = works.Visible(grants, userId);
+        var seen = works.VisibleOrNone(grants, userId);
         var own = visits.OwnBookings(userId);
         return await context.Visits.Where(row => row.Id == id)
             .Join(
@@ -202,10 +252,14 @@ public sealed class VisitService(
             ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
     }
 
-    /// <summary>Keeps the position of this action. A clock of the device that runs ahead does not make it younger.</summary>
-    private void Keep(Visit visit, VisitStep step, ActionPosition? position, DateTimeOffset now)
+    /// <summary>
+    /// Keeps the position of this action. One from before the day of the visit or from the future says nothing about the
+    /// action and is left out, and the action counts all the same. A small lead of the clock makes no position younger.
+    /// </summary>
+    private void Keep(OpenVisit row, VisitStep step, ActionPosition? position)
     {
-        if (position is null)
+        var (visit, now) = (row.Visit, row.Now);
+        if (position is null || position.MeasuredAt < row.DayBegin || position.MeasuredAt > now + MostClockLead)
         {
             return;
         }
@@ -224,4 +278,9 @@ public sealed class VisitService(
 
     private void Record(string action, Booking booking, Visit visit, Guid actorUserId) =>
         events.Audit(action, WorkOrder.Subject, booking.WorkOrderId, actorUserId, new { VisitId = visit.Id });
+
+    /// <param name="DayBegin">When the day of the booking begins at the site. Nobody arrives before it.</param>
+    private sealed record OpenVisit(
+        Visit Visit, Booking Booking, WorkOrder Work, IReadOnlyCollection<Grant> Grants, DateTimeOffset DayBegin,
+        DateTimeOffset Now);
 }
