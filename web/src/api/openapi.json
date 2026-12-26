@@ -566,6 +566,203 @@
         }
       }
     },
+    "/api/v1/registration": {
+      "get": {
+        "tags": [
+          "OnboardingEndpoints"
+        ],
+        "operationId": "GetRegistration",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "OnboardingEndpoints"
+        ],
+        "operationId": "Register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/registration/preview": {
+      "post": {
+        "tags": [
+          "OnboardingEndpoints"
+        ],
+        "operationId": "PreviewRegistration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/registration/confirm": {
+      "post": {
+        "tags": [
+          "OnboardingEndpoints"
+        ],
+        "operationId": "ConfirmRegistration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding": {
+      "get": {
+        "tags": [
+          "OnboardingEndpoints"
+        ],
+        "operationId": "GetOnboarding",
+        "parameters": [
+          {
+            "name": "attempt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/end": {
+      "post": {
+        "tags": [
+          "OnboardingEndpoints"
+        ],
+        "operationId": "EndOnboarding",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/organizations": {
+      "post": {
+        "tags": [
+          "OnboardingEndpoints"
+        ],
+        "operationId": "OpenOrganization",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewOrganization"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedOrganization"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/onboarding/invitations/{id}/accept": {
+      "post": {
+        "tags": [
+          "OnboardingEndpoints"
+        ],
+        "operationId": "AcceptOwnInvitation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedOrganization"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profile/security": {
       "get": {
         "tags": [
@@ -3350,6 +3547,49 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/members/{id}/hand-over": {
+      "post": {
+        "tags": [
+          "MemberEndpoints"
+        ],
+        "operationId": "HandOverAdministration",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/invitations": {
       "get": {
         "tags": [
@@ -3629,6 +3869,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreatedJoinLink"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/join-links/mail-limit": {
+      "get": {
+        "tags": [
+          "JoinEndpoints"
+        ],
+        "operationId": "GetJoinMailLimit",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinMailLimit"
                 }
               }
             }
@@ -9782,6 +10053,76 @@
           }
         }
       }
+    },
+    "/api/v1/orgs/{orgId}/settings/setup-tour": {
+      "get": {
+        "tags": [
+          "SettingsEndpoints"
+        ],
+        "operationId": "GetSetupTour",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupTour"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "SettingsEndpoints"
+        ],
+        "operationId": "ChangeSetupTour",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupTourChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupTour"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10947,6 +11288,20 @@
             ]
           }
         }
+      },
+      "BusinessSector": {
+        "enum": [
+          "Offices",
+          "Healthcare",
+          "Education",
+          "Hospitality",
+          "Retail",
+          "Industry",
+          "Housing",
+          "PublicSector",
+          "Other",
+          null
+        ]
       },
       "CalendarDraftChange": {
         "required": [
@@ -12179,6 +12534,17 @@
           "Revoked"
         ]
       },
+      "JoinMailLimit": {
+        "required": [
+          "isReached"
+        ],
+        "type": "object",
+        "properties": {
+          "isReached": {
+            "type": "boolean"
+          }
+        }
+      },
       "JoinPreview": {
         "required": [
           "organization",
@@ -13150,6 +13516,36 @@
           }
         }
       },
+      "NewOrganization": {
+        "required": [
+          "name",
+          "sector",
+          "timeZone",
+          "facilityName"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sector": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BusinessSector"
+              }
+            ]
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "facilityName": {
+            "type": "string"
+          }
+        }
+      },
       "NewPolicyDraft": {
         "required": [
           "facilityId",
@@ -13572,6 +13968,59 @@
           }
         }
       },
+      "OnboardingState": {
+        "required": [
+          "email",
+          "displayName",
+          "invitations",
+          "opened"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnInvitation"
+            }
+          },
+          "opened": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpenedOrganization"
+              }
+            ]
+          }
+        }
+      },
+      "OpenedOrganization": {
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "OperatingStatus": {
         "enum": [
           "NotTracked",
@@ -13663,6 +14112,27 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "OwnInvitation": {
+        "required": [
+          "id",
+          "organization",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -15086,6 +15556,95 @@
           "Month"
         ]
       },
+      "RegistrationCode": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "RegistrationConfirmation": {
+        "required": [
+          "code",
+          "displayName",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mfaCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recoveryCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RegistrationPreview": {
+        "required": [
+          "email",
+          "hasAccount"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "hasAccount": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RegistrationRequest": {
+        "required": [
+          "email",
+          "locale"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          }
+        }
+      },
+      "RegistrationStatus": {
+        "required": [
+          "isOpen"
+        ],
+        "type": "object",
+        "properties": {
+          "isOpen": {
+            "type": "boolean"
+          }
+        }
+      },
       "Rejection": {
         "required": [
           "version",
@@ -15361,6 +15920,35 @@
             "$ref": "#/components/schemas/SetupStep"
           },
           "isDone": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SetupTour": {
+        "required": [
+          "isOpen",
+          "steps"
+        ],
+        "type": "object",
+        "properties": {
+          "isOpen": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TourStepItem"
+            }
+          }
+        }
+      },
+      "SetupTourChange": {
+        "required": [
+          "isOpen"
+        ],
+        "type": "object",
+        "properties": {
+          "isOpen": {
             "type": "boolean"
           }
         }
@@ -15647,6 +16235,29 @@
           "Timer",
           "Manual"
         ]
+      },
+      "TourStep": {
+        "enum": [
+          "Locations",
+          "People",
+          "Import",
+          "Labels"
+        ]
+      },
+      "TourStepItem": {
+        "required": [
+          "step",
+          "isDone"
+        ],
+        "type": "object",
+        "properties": {
+          "step": {
+            "$ref": "#/components/schemas/TourStep"
+          },
+          "isDone": {
+            "type": "boolean"
+          }
+        }
       },
       "UnreadCount": {
         "required": [
@@ -16915,6 +17526,9 @@
     },
     {
       "name": "JoinEndpoints"
+    },
+    {
+      "name": "OnboardingEndpoints"
     },
     {
       "name": "AccountSecurityEndpoints"
