@@ -1923,6 +1923,10 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("handed_in_by");
 
+                    b.Property<string>("Heading")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("heading");
+
                     b.Property<bool?>("IsNonconforming")
                         .HasColumnType("boolean")
                         .HasColumnName("is_nonconforming");
@@ -1934,6 +1938,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.Property<Guid>("ProcedureVersionId")
                         .HasColumnType("uuid")
                         .HasColumnName("procedure_version_id");
+
+                    b.Property<Guid?>("RoundCheckpointId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("round_checkpoint_id");
 
                     b.Property<decimal?>("Score")
                         .HasPrecision(5, 2)
@@ -1984,11 +1992,19 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "FacilityId", "LocationId")
                         .HasDatabaseName("ix_inspections_tenant_id_facility_id_location_id");
 
+                    b.HasIndex("TenantId", "FacilityId", "RoundCheckpointId")
+                        .HasDatabaseName("ix_inspections_tenant_id_facility_id_round_checkpoint_id");
+
                     b.HasIndex("TenantId", "FacilityId", "Status")
                         .HasDatabaseName("ix_inspections_tenant_id_facility_id_status");
 
                     b.HasIndex("TenantId", "FacilityId", "WorkOrderId")
                         .HasDatabaseName("ix_inspections_tenant_id_facility_id_work_order_id");
+
+                    b.HasIndex(new[] { "RoundCheckpointId" }, "ix_inspections_one_of_checkpoint")
+                        .IsUnique()
+                        .HasDatabaseName("ix_inspections_round_checkpoint_id")
+                        .HasFilter("status <> 'Cancelled'");
 
                     b.HasIndex(new[] { "WorkOrderId" }, "ix_inspections_open_of_work")
                         .IsUnique()
@@ -2001,7 +2017,11 @@ namespace ProteoFM.Migrator.Migrations
 
                             t.HasCheckConstraint("ck_inspections_handed_in", "(status = 'HandedIn') = (handed_in_at IS NOT NULL) AND (status = 'HandedIn') = (handed_in_by IS NOT NULL) AND (status = 'HandedIn') = (is_nonconforming IS NOT NULL) AND (status = 'HandedIn' OR score IS NULL) AND (status <> 'HandedIn' OR (started_at IS NOT NULL AND handed_in_at >= started_at))");
 
+                            t.HasCheckConstraint("ck_inspections_heading", "heading IS NULL OR status = 'HandedIn'");
+
                             t.HasCheckConstraint("ck_inspections_owner", "CASE WHEN work_order_id IS NULL THEN assignee_id IS NOT NULL ELSE assignee_id IS NULL AND due_at IS NULL AND started_at IS NOT NULL AND (status = 'HandedIn' OR (location_id IS NULL AND asset_id IS NULL)) END");
+
+                            t.HasCheckConstraint("ck_inspections_round", "round_checkpoint_id IS NULL OR work_order_id IS NULL");
                         });
                 });
 
@@ -2133,6 +2153,374 @@ namespace ProteoFM.Migrator.Migrations
                             t.HasCheckConstraint("ck_inspection_evidence_removed", "(removed_at IS NULL) = (removed_by IS NULL)");
 
                             t.HasCheckConstraint("ck_inspection_evidence_signature", "(signed_at IS NULL) = (signer_role IS NULL) AND (signed_at IS NULL) = (declaration IS NULL) AND (signed_at IS NULL) = (signed_answers_version IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.InspectionProgram", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("ends_on");
+
+                    b.Property<int>("Every")
+                        .HasColumnType("integer")
+                        .HasColumnName("every");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<DateOnly>("LastOn")
+                        .HasColumnType("date")
+                        .HasColumnName("last_on");
+
+                    b.Property<int>("LocalMinute")
+                        .HasColumnType("integer")
+                        .HasColumnName("local_minute");
+
+                    b.PrimitiveCollection<List<int>>("Months")
+                        .IsRequired()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("months");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset?>("NextAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_at");
+
+                    b.PrimitiveCollection<List<DateOnly>>("SkippedDays")
+                        .IsRequired()
+                        .HasColumnType("date[]")
+                        .HasColumnName("skipped_days");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("starts_on");
+
+                    b.Property<Guid?>("TeamId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("team_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("time_zone");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("unit");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<int>("WindowMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("window_minutes");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inspection_programs");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_inspection_programs_tenant_id_facility_id_id");
+
+                    b.HasIndex("NextAt")
+                        .HasDatabaseName("ix_inspection_programs_next_at")
+                        .HasFilter("next_at IS NOT NULL");
+
+                    b.HasIndex("TenantId", "FacilityId", "TeamId")
+                        .HasDatabaseName("ix_inspection_programs_tenant_id_facility_id_team_id");
+
+                    b.ToTable("inspection_programs", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_inspection_programs_every", "every BETWEEN 1 AND 365");
+
+                            t.HasCheckConstraint("ck_inspection_programs_minute", "local_minute BETWEEN 0 AND 1439");
+
+                            t.HasCheckConstraint("ck_inspection_programs_next", "is_active OR next_at IS NULL");
+
+                            t.HasCheckConstraint("ck_inspection_programs_window", "window_minutes > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.InspectionProgramCheckpoint", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("ProgramId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("program_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<Guid?>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<Guid>("AssigneeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assignee_id");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<string>("Hint")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("hint");
+
+                    b.Property<Guid?>("LocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("location_id");
+
+                    b.Property<Guid>("ProcedureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_id");
+
+                    b.HasKey("TenantId", "ProgramId", "Position")
+                        .HasName("pk_inspection_program_checkpoints");
+
+                    b.HasIndex("TenantId", "AssetId")
+                        .HasDatabaseName("ix_inspection_program_checkpoints_tenant_id_asset_id");
+
+                    b.HasIndex("TenantId", "AssigneeId")
+                        .HasDatabaseName("ix_inspection_program_checkpoints_tenant_id_assignee_id");
+
+                    b.HasIndex("TenantId", "ProcedureId")
+                        .HasDatabaseName("ix_inspection_program_checkpoints_tenant_id_procedure_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "LocationId")
+                        .HasDatabaseName("ix_inspection_program_checkpoints_tenant_id_facility_id_locati");
+
+                    b.HasIndex("TenantId", "FacilityId", "ProgramId")
+                        .HasDatabaseName("ix_inspection_program_checkpoints_tenant_id_facility_id_progra");
+
+                    b.ToTable("inspection_program_checkpoints", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_inspection_program_checkpoints_place", "COALESCE(location_id, asset_id) IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_inspection_program_checkpoints_position", "position > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.InspectionRound", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<bool?>("IsNonconforming")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_nonconforming");
+
+                    b.Property<DateOnly?>("PeriodOn")
+                        .HasColumnType("date")
+                        .HasColumnName("period_on");
+
+                    b.Property<Guid>("ProgramId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("program_id");
+
+                    b.Property<decimal?>("Score")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("score");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<Guid?>("TeamId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("team_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inspection_rounds");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_inspection_rounds_tenant_id_facility_id_id");
+
+                    b.HasIndex("ProgramId", "PeriodOn")
+                        .IsUnique()
+                        .HasDatabaseName("ix_inspection_rounds_program_id_period_on");
+
+                    b.HasIndex("TenantId", "FacilityId", "ProgramId")
+                        .HasDatabaseName("ix_inspection_rounds_tenant_id_facility_id_program_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "StartsAt")
+                        .HasDatabaseName("ix_inspection_rounds_tenant_id_facility_id_starts_at");
+
+                    b.HasIndex("TenantId", "FacilityId", "TeamId")
+                        .HasDatabaseName("ix_inspection_rounds_tenant_id_facility_id_team_id");
+
+                    b.ToTable("inspection_rounds", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_inspection_rounds_finished", "(finished_at IS NULL) = (is_nonconforming IS NULL) AND (finished_at IS NOT NULL OR score IS NULL) AND (finished_at IS NULL OR (started_at IS NOT NULL AND finished_at >= started_at))");
+
+                            t.HasCheckConstraint("ck_inspection_rounds_origin", "(period_on IS NULL) = (created_by IS NOT NULL) AND (created_by IS NULL OR started_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_inspection_rounds_window", "due_at > starts_at");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.InspectionRoundCheckpoint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<Guid>("AssigneeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assignee_id");
+
+                    b.Property<Guid>("FacilityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("facility_id");
+
+                    b.Property<string>("Hint")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("hint");
+
+                    b.Property<Guid?>("LocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("location_id");
+
+                    b.Property<string>("Outcome")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("outcome");
+
+                    b.Property<DateTimeOffset?>("OutcomeAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("outcome_at");
+
+                    b.Property<Guid?>("OutcomeBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("outcome_by");
+
+                    b.Property<string>("OutcomeReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("outcome_reason");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<Guid>("ProcedureVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_version_id");
+
+                    b.Property<Guid>("RoundId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("round_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_inspection_round_checkpoints");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_inspection_round_checkpoints_tenant_id_facility_id_id");
+
+                    b.HasIndex("TenantId", "AssetId")
+                        .HasDatabaseName("ix_inspection_round_checkpoints_tenant_id_asset_id");
+
+                    b.HasIndex("TenantId", "AssigneeId")
+                        .HasDatabaseName("ix_inspection_round_checkpoints_tenant_id_assignee_id");
+
+                    b.HasIndex("TenantId", "ProcedureVersionId")
+                        .HasDatabaseName("ix_inspection_round_checkpoints_tenant_id_procedure_version_id");
+
+                    b.HasIndex("TenantId", "FacilityId", "LocationId")
+                        .HasDatabaseName("ix_inspection_round_checkpoints_tenant_id_facility_id_location");
+
+                    b.HasIndex("TenantId", "FacilityId", "RoundId")
+                        .HasDatabaseName("ix_inspection_round_checkpoints_tenant_id_facility_id_round_id");
+
+                    b.HasIndex("TenantId", "RoundId", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ix_inspection_round_checkpoints_tenant_id_round_id_position");
+
+                    b.ToTable("inspection_round_checkpoints", "org", t =>
+                        {
+                            t.HasCheckConstraint("ck_inspection_round_checkpoints_outcome", "(outcome IS NULL) = (outcome_reason IS NULL) AND (outcome IS NULL) = (outcome_by IS NULL) AND (outcome IS NULL) = (outcome_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_inspection_round_checkpoints_place", "COALESCE(location_id, asset_id) IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_inspection_round_checkpoints_position", "position > 0");
                         });
                 });
 
@@ -5410,6 +5798,13 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_inspections_locations_tenant_id_facility_id_location_id");
 
+                    b.HasOne("ProteoFM.Modules.Inspections.InspectionRoundCheckpoint", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "RoundCheckpointId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_inspections_inspection_round_checkpoints_tenant_id_facility");
+
                     b.HasOne("ProteoFM.Modules.WorkOrders.WorkOrder", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "FacilityId", "WorkOrderId")
@@ -5466,6 +5861,152 @@ namespace ProteoFM.Migrator.Migrations
                         .HasPrincipalKey("TenantId", "InspectionId", "FieldId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_inspection_evidence_inspection_evidence_tenant_id_inspectio");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.InspectionProgram", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_programs_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_programs_facilities_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "TeamId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_inspection_programs_teams_tenant_id_facility_id_team_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.InspectionProgramCheckpoint", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_program_checkpoints_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_inspection_program_checkpoints_assets_tenant_id_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssigneeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_program_checkpoints_memberships_tenant_id_assign");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.Procedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_program_checkpoints_procedures_tenant_id_procedu");
+
+                    b.HasOne("ProteoFM.Modules.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "LocationId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_inspection_program_checkpoints_locations_tenant_id_facility");
+
+                    b.HasOne("ProteoFM.Modules.Inspections.InspectionProgram", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ProgramId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_program_checkpoints_inspection_programs_tenant_i");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.InspectionRound", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_rounds_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Inspections.InspectionProgram", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "ProgramId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_rounds_inspection_programs_tenant_id_facility_id");
+
+                    b.HasOne("ProteoFM.Modules.Organizations.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "TeamId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_inspection_rounds_teams_tenant_id_facility_id_team_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Inspections.InspectionRoundCheckpoint", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_round_checkpoints_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Assets.Asset", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssetId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_inspection_round_checkpoints_assets_tenant_id_asset_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Membership", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AssigneeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_round_checkpoints_memberships_tenant_id_assignee");
+
+                    b.HasOne("ProteoFM.Modules.Procedures.PublishedProcedure", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProcedureVersionId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_round_checkpoints_published_procedures_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Locations.Location", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "LocationId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_inspection_round_checkpoints_locations_tenant_id_facility_i");
+
+                    b.HasOne("ProteoFM.Modules.Inspections.InspectionRound", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "RoundId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_inspection_round_checkpoints_inspection_rounds_tenant_id_fa");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Locations.Location", b =>
