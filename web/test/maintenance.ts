@@ -3,6 +3,7 @@ import { BOOSTER, MOTOR } from './assets';
 import type { FakeApi } from './fakeApi';
 import { BUILDING, SITE } from './locations';
 import { NORTH } from './people';
+import { OLD_ROUND } from './procedures';
 import { NIGHT } from './teams';
 import { INSPECTION, WATER } from './workCatalog';
 import { CAN, PUMP_CHECK } from './workOrders';
@@ -22,11 +23,11 @@ export const PERIODS = `/orgs/${NORTH.id}/maintenance-occurrences`;
 export const TERMS: Schemas['MaintenanceTerms'] = {
   title: 'Check the pump', description: 'Listen for noise and check the seal.', workTypeId: INSPECTION.id, categoryId: WATER.id, priority: 'High',
   estimateMinutes: 90, assigneeId: CAN.id, teamId: null, departmentId: null, unit: 'Week', every: 1, startsOn: '2027-01-04', endsOn: null,
-  localMinute: 480, timeZone: 'Europe/Istanbul', months: [1, 2], skippedDays: [], warningDays: 2,
+  localMinute: 480, timeZone: 'Europe/Istanbul', months: [1, 2], skippedDays: [], warningDays: 2, procedureId: null,
 };
 export const REVISION: Schemas['MaintenanceRevisionDetails'] = {
   number: 1, terms: TERMS, category: { id: WATER.id, name: WATER.name }, workType: { id: INSPECTION.id, key: INSPECTION.key, name: null },
-  maintainer: person, reason: null, publishedAt: '2027-01-02T09:00:00Z', createdBy: 'Ada Yılmaz', createdAt: '2027-01-01T09:00:00Z',
+  maintainer: person, procedure: null, reason: null, publishedAt: '2027-01-02T09:00:00Z', createdBy: 'Ada Yılmaz', createdAt: '2027-01-01T09:00:00Z',
 };
 
 export const ACTIVE_PLAN: Plan = {
@@ -43,6 +44,14 @@ const waiting = { ...REVISION, terms: { ...TERMS, title: 'Clean the pump' }, pub
 export const DRAFT_PLAN: Plan = {
   ...ACTIVE_PLAN, id: id('c00003'), version: 1, state: 'Draft', nextDueAt: null, current: null, draft: waiting, revisions: [waiting],
 };
+/** A draft whose procedure was archived after somebody wrote it. */
+const withArchived: Schemas['MaintenanceRevisionDetails'] = {
+  ...waiting, terms: { ...waiting.terms, procedureId: OLD_ROUND.id }, procedure: { id: OLD_ROUND.id, code: OLD_ROUND.code, title: OLD_ROUND.title },
+};
+export const STALE_PLAN: Plan = { ...DRAFT_PLAN, draft: withArchived, revisions: [withArchived] };
+/** A published plan whose procedure was archived later. */
+const kept: Schemas['MaintenanceRevisionDetails'] = { ...REVISION, terms: withArchived.terms, procedure: withArchived.procedure };
+export const KEPT_PLAN: Plan = { ...ACTIVE_PLAN, current: kept, revisions: [kept] };
 export const ALL_PLANS = [ACTIVE_PLAN, SUSPENDED_PLAN, DRAFT_PLAN];
 
 export function planItem({ id: planId, asset, facilityId, state, draft, current, nextDueAt }: Plan): Schemas['MaintenancePlanItem'] {

@@ -20,6 +20,8 @@ interface Props {
   filters?: ReactNode;
   /** The text when nothing matches. */
   none: string;
+  /** What the person can do when nothing matches. */
+  noneActions?: ReactNode;
   error: Error | null;
   data: { items: readonly unknown[]; total: number } | undefined;
   /** The table. It is shown only when there are rows. */
@@ -27,7 +29,7 @@ interface Props {
 }
 
 /** A list with search, filters and pages that stand in the address. */
-export function ListFrame({ address, searchLabel, state, filters, none, error, data, children }: Props) {
+export function ListFrame({ address, searchLabel, state, filters, none, noneActions, error, data, children }: Props) {
   const { t } = useTranslation();
   // A page without rows although something matches lies behind the last one.
   const isBeyond = data !== undefined && data.items.length === 0 && data.total > 0;
@@ -53,7 +55,7 @@ export function ListFrame({ address, searchLabel, state, filters, none, error, d
       </VStack>
       {isBeyond && address.page > lastPage && <Navigate to={address.linkWith({ page: String(lastPage) })} replace />}
       {(!data || isBeyond) && !error && <Spinner label={t('common.loading')} />}
-      {data?.total === 0 && <EmptyState title={none} />}
+      {data?.total === 0 && <EmptyState title={none} actions={noneActions} />}
       {data && data.items.length > 0 && children}
       {data && data.total > PAGE_SIZE && (
         <Pagination page={address.page} onChange={(page) => address.change('page', String(page))} totalItems={data.total} pageSize={PAGE_SIZE} />

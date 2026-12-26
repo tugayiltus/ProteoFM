@@ -95,6 +95,83 @@ public sealed class MaintenanceProcedureTests(DatabaseFixture database) : Mainte
         Assert.Equal(JsonValueKind.Null, work.GetProperty("procedure").ValueKind);
     }
 
+    /// <summary>A planner has to be able to move a date without losing the questions.</summary>
+    [Fact]
+    public async Task APublishedPlanKeepsItsProcedureThroughAChangeAfterItWasArchived()
+    {
+        var procedure = await AddProcedureAsync(Code, versions: 2);
+        var plan = await PlanAsync(Daily() with { ProcedureId = procedure });
+        await ArchiveAsync(procedure);
+        var later = Daily() with { ProcedureId = procedure, LocalMinute = Noon };
+
+        Assert.Equal(HttpStatusCode.OK, (await ChangeAsync(plan, later)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await StepAsync(plan, "publish")).Status);
+
+        Assert.Equal(procedure, IdOf(ProcedureIn(await ReadPlanAsync(plan), "current")));
+        await GoToAsync(At(Today.AddDays(1), Noon));
+        await SweepAsync();
+        Assert.Equal(2, await NumberAsync(Assert.Single(await WorkOfAsync(plan))));
+    }
+
+    [Fact]
+    public async Task AnArchivedProcedureCannotComeBackAfterItWasReplaced()
+    {
+        var archived = await AddProcedureAsync(Code, versions: 1);
+        var terms = Daily() with { ProcedureId = archived };
+        var plan = await PlanAsync(terms);
+        await ArchiveAsync(archived);
+        Assert.Equal(HttpStatusCode.OK, (await ChangeAsync(plan, Daily())).Status);
+        // The published revision still has it, so the draft may take it back.
+        Assert.Equal(HttpStatusCode.OK, (await ChangeAsync(plan, terms)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await ChangeAsync(plan, Daily())).Status);
+        Assert.Equal(HttpStatusCode.OK, (await StepAsync(plan, "publish")).Status);
+
+        AssertRefused(await ChangeAsync(plan, terms));
+
+        var other = await PlanAsync(Daily() with { LocalMinute = Noon });
+        AssertRefused(await ChangeAsync(other, terms));
+    }
+
+    /// <summary>A client from before the field must not take the procedure away without knowing it.</summary>
+    [Fact]
+    public async Task TermsThatDoNotNameTheFieldAreRefused()
+    {
+        var procedure = await AddProcedureAsync(Code, versions: 1);
+        var plan = await PlanAsync(Daily() with { ProcedureId = procedure });
+        var version = (await ReadPlanAsync(plan)).GetProperty("version").GetInt32();
+        var old = JsonSerializer.SerializeToNode(Daily(), JsonSerializerOptions.Web)!.AsObject();
+        Assert.True(old.Remove("procedureId"));
+
+        var changed = await Planner.PutAsync($"maintenance-plans/{plan}", new { version, reason = "Later.", terms = old });
+        var made = await Planner.PostAsync("maintenance-plans", new { assetId = Pump, terms = old });
+
+        Assert.Equal((HttpStatusCode.BadRequest, "request.invalid"), changed.Refusal);
+        Assert.Equal((HttpStatusCode.BadRequest, "request.invalid"), made.Refusal);
+        var kept = await ReadPlanAsync(plan);
+        Assert.Equal(procedure, IdOf(ProcedureIn(kept, "current")));
+        Assert.Equal(JsonValueKind.Null, kept.GetProperty("draft").ValueKind);
+    }
+
+    /// <summary>The procedure is being archived while a plan chooses it. The plan waits and then sees it.</summary>
+    [Fact]
+    public async Task AChoiceWaitsForAnArchiveThatIsNotFinished()
+    {
+        var procedure = await AddProcedureAsync(Code, versions: 1);
+        await using var blocker = await DatabaseFixture.OpenAsync(Database.SuperuserConnection);
+        await using var transaction = await blocker.BeginTransactionAsync(Token);
+        await using var archive = new Npgsql.NpgsqlCommand(
+            "UPDATE org.procedures SET is_active = false WHERE id = $1", blocker);
+        archive.Parameters.AddWithValue(procedure);
+        Assert.Equal(1, await archive.ExecuteNonQueryAsync(Token));
+
+        var choice = Planner.PostAsync(
+            "maintenance-plans", new { assetId = Pump, terms = Daily() with { ProcedureId = procedure } });
+        await WaitForAsync(blocker);
+        await transaction.CommitAsync(Token);
+
+        AssertRefused(await choice);
+    }
+
     [Fact]
     public async Task AnotherProcedureCountsOnlyAfterThePublicationAndThePublishedRevisionStays()
     {

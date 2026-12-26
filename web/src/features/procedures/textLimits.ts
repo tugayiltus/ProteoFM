@@ -5,6 +5,8 @@ export const LONGEST = {
   /** The code of an item, and the code and the number of a section. */
   itemCode: 50,
   instructions: 4000,
+  note: 1000,
+  webAddress: 2000,
   unit: 20,
   textAnswer: 4000,
   barcode: 500,

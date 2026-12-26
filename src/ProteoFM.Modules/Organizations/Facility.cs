@@ -1,9 +1,10 @@
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Trials;
 
 namespace ProteoFM.Modules.Organizations;
 
 /// <summary>A site of an organization and the root of its location tree.</summary>
-public sealed class Facility : ITenantOwned
+public sealed class Facility : ITenantOwned, ISampleMarked
 {
     public required Guid Id { get; init; }
 
@@ -18,6 +19,9 @@ public sealed class Facility : ITenantOwned
     public bool IsActive { get; set; } = true;
 
     public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <inheritdoc />
+    public Guid? SampleSetId { get; init; }
 
     public int Version { get; set; } = 1;
 }

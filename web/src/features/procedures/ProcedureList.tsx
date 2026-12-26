@@ -18,11 +18,13 @@ interface Props {
   /** Filters that only one of the pages has. */
   filters?: ReactNode;
   none: string;
+  /** What the person can do when nothing matches. */
+  noneActions?: ReactNode;
   children: (items: ProcedureItem[]) => ReactNode;
 }
 
 /** The procedures of the organization with the search and the filters. The library and the forms differ only in the table. */
-export function ProcedureList({ address, state, filters, none, children }: Props) {
+export function ProcedureList({ address, state, filters, none, noneActions, children }: Props) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const canSeeCategories = isAllowedSomewhere(account, 'ViewAssets');
@@ -69,6 +71,7 @@ export function ProcedureList({ address, state, filters, none, children }: Props
         </>
       )}
       none={none}
+      noneActions={noneActions}
       error={error}
       data={data}
     >

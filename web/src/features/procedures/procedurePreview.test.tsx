@@ -38,7 +38,7 @@ test('a value outside the expected range is only marked', async () => {
 test('missing answers are named after the check, and starting over clears the form', async () => {
   const { user } = await openApp(PAGE, library());
   const check = await screen.findByRole('button', { name: 'Check answers' });
-  await waitFor(() => expect(check).toBeEnabled());
+  await waitFor(() => expect(check).not.toHaveAttribute('aria-disabled'));
   expect(screen.queryByText('An answer is required.')).not.toBeInTheDocument();
   await user.click(check);
   expect((await screen.findAllByText('An answer is required.')).length).toBeGreaterThan(0);

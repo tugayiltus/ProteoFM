@@ -41,6 +41,58 @@ public sealed class UpgradeTests(DatabaseFixture database)
     public Task ThePersonalDataMigrationLeavesNothingBehindAndRunsAgain() =>
         GoForthAndBackAsync("Integrity", "PersonalData");
 
+    [Fact]
+    public Task TheTrialMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("MaintenancePlans", "TrialPeriods");
+
+    [Fact]
+    public Task TheLocationLabelsMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("TrialPeriods", "LocationLabels");
+
+    [Fact]
+    public Task TheProceduresMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("LocationLabels", "Procedures");
+
+    [Fact]
+    public Task TheProcedureUseMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Procedures", "ProcedureUse");
+
+    [Fact]
+    public Task TheProcedureOriginsMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("MaintenanceProcedures", "ProcedureOrigins");
+
+    [Fact]
+    public async Task TheWayBackStopsWhileALocationHasFiles()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("LocationLabels", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection,
+            """
+            WITH tenant AS (
+                INSERT INTO platform.tenants (id, slug, name, default_locale, time_zone, created_at, version)
+                VALUES (gen_random_uuid(), 'a', 'A', 'en', 'UTC', now(), 1) RETURNING id),
+            facility AS (
+                INSERT INTO org.facilities (tenant_id, id, code, name, time_zone, is_active, created_at, version)
+                SELECT id, gen_random_uuid(), 'F', 'F', 'UTC', true, now(), 1 FROM tenant RETURNING tenant_id, id)
+            INSERT INTO org.files
+                (tenant_id, id, purpose, owner_facility_id, name, content_type, size, created_by, created_at)
+            SELECT tenant_id, gen_random_uuid(), 'Location', id, 'F', 'application/pdf', 1, gen_random_uuid(), now()
+            FROM facility
+            """);
+        var before = await DescribeAsync(connection);
+
+        var refused = await Assert.ThrowsAsync<PostgresException>(
+            () => context.Database.MigrateAsync("TrialPeriods", Token));
+
+        Assert.Contains("files of locations", refused.MessageText, StringComparison.Ordinal);
+        Assert.Equal(before, await DescribeAsync(connection));
+        await ExecuteAsync(connection, "DELETE FROM org.files");
+        await context.Database.MigrateAsync("TrialPeriods", Token);
+        Assert.NotEqual(before, await DescribeAsync(connection));
+    }
+
     private async Task GoForthAndBackAsync(string earlier, string migration)
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
@@ -161,7 +213,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
         await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
-        await context.Database.MigrateAsync("ProcedureFiles", Token);
+        await context.Database.MigrateAsync("ProcedureUse", Token);
         await using var connection = await DatabaseFixture.OpenAsync(superuser);
         // Only the revision matters here, so the rows that it refers to are left out.
         await ExecuteAsync(connection,
@@ -186,7 +238,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.DoesNotContain("proteofm_worker UPDATE org maintenance_plan_revisions procedure_id", after);
         await ExecuteAsync(connection, "UPDATE org.maintenance_plan_revisions SET procedure_id = gen_random_uuid()");
 
-        await context.Database.MigrateAsync("ProcedureFiles", Token);
+        await context.Database.MigrateAsync("ProcedureUse", Token);
         Assert.Equal(before, await DescribeAsync(connection));
         Assert.Equal(plan, await ReadAsync(connection, Present));
 
@@ -199,7 +251,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
         await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
-        await context.Database.MigrateAsync("MaintenanceProcedures", Token);
+        await context.Database.MigrateAsync("ProcedureOrigins", Token);
         await using var connection = await DatabaseFixture.OpenAsync(superuser);
         // Only the files matter here, so the organization that they belong to is left out.
         const string AddFile =
@@ -219,7 +271,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
         await ExecuteAsync(connection, AddFile.Replace("{0}", "Inspection", StringComparison.Ordinal));
         Assert.Equal("Inspection, Procedure", await ReadAsync(connection, Files));
 
-        await context.Database.MigrateAsync("MaintenanceProcedures", Token);
+        await context.Database.MigrateAsync("ProcedureOrigins", Token);
         Assert.Equal(before, await DescribeAsync(connection));
         Assert.Equal("Procedure", await ReadAsync(connection, Files));
 

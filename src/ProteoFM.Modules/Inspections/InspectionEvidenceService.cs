@@ -35,7 +35,7 @@ public sealed class InspectionEvidenceService(
             return true;
         }, cancellationToken);
         return await files.StoreAsync(
-            active, FilePurpose.Inspection, ownerId: null, evidence.Upload,
+            active, new FileService.FileOwner(FilePurpose.Inspection), evidence.Upload,
             (file, stored) => writer.FillAsync(active, id, key, location, async (row, token) =>
             {
                 var form = await CheckAsync(row, evidence, file.ContentType, key, token);

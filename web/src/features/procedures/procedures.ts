@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, unwrap } from '../../api/client';
+import { api, readAll, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { isAllowed, isAllowedSomewhere, type Account } from '../../api/session';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
-import { useOrgId } from '../assets/assets';
+import { useOrgId, type Entry } from '../assets/assets';
 
 type Schemas = components['schemas'];
 
@@ -56,7 +56,7 @@ export interface ProcedureFilter {
   page: number;
 }
 
-const procedures = (orgId: string) => ['orgs', orgId, 'procedures'] as const;
+export const procedures = (orgId: string) => ['orgs', orgId, 'procedures'] as const;
 const draftKey = (orgId: string, id: string) => [...procedures(orgId), id, 'draft'] as const;
 
 const readDraft = (orgId: string, id: string, signal?: AbortSignal) => (
@@ -113,6 +113,28 @@ export function useVersions(id: string, page: number) {
   });
 }
 
+/** A procedure with the number of its newest published version. */
+export type ProcedureEntry = Entry & { title: string; number: number };
+
+/** Titles can repeat, so the code stands in front. */
+export const procedureLabel = ({ code, title }: { code: string; title: string }) => `${code} ${title}`;
+
+export const procedureEntry = ({ id, code, title }: { id: string; code: string; title: string }, number: number): ProcedureEntry => (
+  { id, label: procedureLabel({ code, title }), title, number }
+);
+
+/** All published versions, for a choice between them. */
+export function useAllVersions(id: string | null) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...procedures(orgId), id, 'all-versions'],
+    queryFn: ({ signal }) => readAll((query) => (
+      unwrap(api.GET('/api/v1/orgs/{orgId}/procedures/{id}/versions', { params: { path: { orgId, id: id ?? '' }, query }, signal }))
+    )),
+    enabled: id !== null,
+  });
+}
+
 /** One published version. It never changes. */
 export function useVersion(id: string, number: number | null) {
   const orgId = useOrgId();
@@ -132,15 +154,26 @@ export function useRefreshProcedures() {
   return () => client.invalidateQueries({ queryKey: procedures(orgId) });
 }
 
+/** What is tried out: the draft of a procedure, one of its versions, or a version of a ready form. */
+export type Tried = { id: string; number: number | null } | { readyForm: string; version: number };
+
 /** The evaluation of the server for some answers. Nothing is stored by it. */
-export function useEvaluation(id: string, number: number | null, answers: Schemas['ProcedureAnswer'][]) {
+export function useEvaluation(tried: Tried, answers: Schemas['ProcedureAnswer'][]) {
   const orgId = useOrgId();
   const body = { answers };
-  return useQuery({
-    queryKey: [...procedures(orgId), id, 'evaluation', number, answers],
-    queryFn: ({ signal }) => unwrap(number === null
+  const evaluate = (signal: AbortSignal) => {
+    if ('readyForm' in tried) {
+      return api.POST('/api/v1/orgs/{orgId}/procedure-gallery/{code}/preview', { params: { path: { orgId, code: tried.readyForm } }, body, signal });
+    }
+
+    const { id, number } = tried;
+    return number === null
       ? api.POST('/api/v1/orgs/{orgId}/procedures/{id}/draft/preview', { params: { path: { orgId, id } }, body, signal })
-      : api.POST('/api/v1/orgs/{orgId}/procedures/{id}/versions/{number}/preview', { params: { path: { orgId, id, number } }, body, signal })),
+      : api.POST('/api/v1/orgs/{orgId}/procedures/{id}/versions/{number}/preview', { params: { path: { orgId, id, number } }, body, signal });
+  };
+  return useQuery({
+    queryKey: [...procedures(orgId), 'evaluation', tried, answers],
+    queryFn: ({ signal }) => unwrap(evaluate(signal)),
     placeholderData: keepPreviousData,
   });
 }

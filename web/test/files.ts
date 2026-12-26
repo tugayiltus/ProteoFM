@@ -13,6 +13,10 @@ export const MANUAL: FileItem = {
   id: id('02'), name: 'manual.pdf', contentType: 'application/pdf', size: 81_000, hasThumbnail: false,
   scanState: 'Clean', createdByName: null, createdAt: '2026-12-20T09:00:00Z',
 };
+export const CLIP: FileItem = {
+  id: id('03'), name: 'bleeding.mp4', contentType: 'video/mp4', size: 12, hasThumbnail: false,
+  scanState: 'Clean', createdByName: 'Ada Yılmaz', createdAt: '2026-12-22T09:00:00Z',
+};
 export const FILES = [PHOTO, MANUAL];
 
 export const SETTINGS: components['schemas']['OrganizationSettings'] = {

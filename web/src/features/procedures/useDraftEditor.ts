@@ -1,11 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { isConflict } from '../../api/queries';
 import { keptWork, type WorkName } from '../../keptWork';
 import type { Definition } from './definition';
 import { differencesOf, textOf } from './differences';
 import { useReadDraft, useRefreshProcedures, type ProcedureDraft } from './procedures';
 import { useProcedureChanges } from './useProcedureChanges';
+import { withPlainAddresses } from './webAddress';
 
 /**
  * The definition as it is being edited, and what the server knows of it. Saving never overwrites the work of somebody else in silence:
@@ -37,6 +38,8 @@ export function useDraftEditor(id: string, start: ProcedureDraft, restored: Defi
       keptWork.forget(name);
     }
   }, [organizationId, personId, what, isUnsaved, saved, savedText, definition]);
+
+  const isNotKept = useSyncExternalStore(keptWork.subscribe, () => keptWork.isLost({ organizationId, personId, what }));
 
   const save = useMutation({
     mutationFn: async ({ mine, version, known }: { mine: Definition; version: number; known: string }) => {
@@ -109,7 +112,11 @@ export function useDraftEditor(id: string, start: ProcedureDraft, restored: Defi
   const send = (version: number) => {
     readAgain.reset();
     setIsReplaced(false);
-    save.mutate({ mine: definition, version, known: savedText });
+    // What is sent is what the person sees from now on.
+    const mine = withPlainAddresses(definition);
+    latest.current = mine;
+    setDefinition(mine);
+    save.mutate({ mine, version, known: savedText });
   };
   return {
     saved,
@@ -125,6 +132,7 @@ export function useDraftEditor(id: string, start: ProcedureDraft, restored: Defi
       setDefinition(next);
     },
     isUnsaved,
+    isNotKept,
     save: () => send(saved.version),
     isSaving: save.isPending,
     isSaved: save.data === true && !isUnsaved,

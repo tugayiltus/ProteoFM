@@ -1,48 +1,32 @@
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, unwrap } from '../../api/client';
-import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
-import { useOrgId, type Entry } from '../assets/assets';
+import type { Form } from '../../shell/useForm';
+import { TemplatePicker, type TemplateEntry } from './TemplatePicker';
 import type { WorkOrderTemplateItem } from './templates';
 
-type Choice = Entry & { template: WorkOrderTemplateItem };
+interface Props {
+  value: WorkOrderTemplateItem | null;
+  isFilled: boolean;
+  /** Fills the form. Without a template the values stay, and only the link to the template goes. */
+  onChange: (template: WorkOrderTemplateItem | null) => void;
+  status: ReturnType<Form<string>['field']>['status'];
+}
 
 /** Fills the form from a template. It asks first when that would replace something. */
-export function TemplateField({ isFilled, onFill }: { isFilled: boolean; onFill: (template: WorkOrderTemplateItem) => void }) {
+export function TemplateField({ value, isFilled, onChange, status }: Props) {
   const { t } = useTranslation();
-  const orgId = useOrgId();
-  const [chosen, setChosen] = useState<Choice | null>(null);
-  const [asked, setAsked] = useState<Choice | null>(null);
-  const find = useCallback(async (search: string): Promise<Choice[]> => {
-    const query = { ...(search.trim() && { search: search.trim() }), active: true, pageSize: LARGEST_ANSWER };
-    const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/work-order-templates', { params: { path: { orgId }, query } }));
-    return items.map((template) => ({ id: template.id, label: template.name, template }));
-  }, [orgId]);
-  const fill = (choice: Choice) => {
-    setChosen(choice);
-    onFill(choice.template);
-  };
-  const choose = (choice: Choice | null) => {
-    if (choice && isFilled) {
-      setAsked(choice);
-    } else if (choice) {
-      fill(choice);
+  const [asked, setAsked] = useState<WorkOrderTemplateItem | null>(null);
+  const choose = (choice: TemplateEntry | null) => {
+    if (choice?.template && isFilled) {
+      setAsked(choice.template);
     } else {
-      setChosen(null);
+      onChange(choice?.template ?? null);
     }
   };
   return (
     <>
-      <RecordPicker
-        label={t('templates.template')}
-        placeholder={t('templates.find')}
-        none={t('templates.none')}
-        find={find}
-        value={chosen}
-        onChange={choose}
-        status={undefined}
-      />
+      <TemplatePicker value={value && { id: value.id, label: value.name, template: value }} onChange={choose} status={status} />
       <AlertDialog
         isOpen={asked !== null}
         onOpenChange={() => setAsked(null)}
@@ -52,7 +36,7 @@ export function TemplateField({ isFilled, onFill }: { isFilled: boolean; onFill:
         cancelLabel={t('common.cancel')}
         onAction={() => {
           if (asked) {
-            fill(asked);
+            onChange(asked);
             setAsked(null);
           }
         }}

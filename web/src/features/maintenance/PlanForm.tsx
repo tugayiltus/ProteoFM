@@ -23,11 +23,14 @@ import { AssetPicker } from '../assets/RecordPicker';
 import { assetEntry, oneOf, useOrgId, type Entry } from '../assets/assets';
 import { readDays } from '../calendars/calendars';
 import type { LocationItem } from '../locations/locations';
+import { ProcedurePicker } from '../procedures/ProcedurePicker';
+import { procedureLabel } from '../procedures/procedures';
 import { RequestCategoryPicker, WorkTypePicker } from '../workCatalog/CatalogPickers';
 import { PRIORITIES, typeName } from '../workCatalog/workCatalog';
 import { TargetFields } from '../workOrders/TargetFields';
 import { minuteOf, RECURRENCE_UNITS, timeOf } from '../workOrders/repetition';
 import { useTarget } from '../workOrders/useTarget';
+import { ArchivedProcedure } from './ArchivedProcedure';
 import { PreviewTable } from './PreviewTable';
 import { newestRevision, type PlanDetails, type PlanPreview, type PlanTerms } from './maintenance';
 
@@ -67,6 +70,7 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
   const [asset, setAsset] = useState<Entry | null>(startAsset && assetEntry(startAsset));
   const [category, setCategory] = useState(entryOf(start?.category));
   const [type, setType] = useState<Entry | null>(start ? { id: start.workType.id, label: typeName(t, start.workType) } : null);
+  const [procedure, setProcedure] = useState<Entry | null>(start?.procedure ? { id: start.procedure.id, label: procedureLabel(start.procedure) } : null);
   const [preview, setPreview] = useState<{ values: object; answer: PlanPreview } | null>(null);
   // Two buttons send the same form. The one that was pressed says what happens with it.
   const isPreview = useRef(false);
@@ -84,6 +88,7 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
       description: terms?.description ?? '',
       workTypeId: terms?.workTypeId ?? '',
       categoryId: terms?.categoryId ?? '',
+      procedureId: terms?.procedureId ?? '',
       priority: terms?.priority ?? 'None',
       estimateMinutes: terms?.estimateMinutes.toString() ?? '',
       assigneeId: terms?.assigneeId ?? '',
@@ -135,9 +140,11 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
         months: values.months ? values.months.split(',').map(Number) : [],
         skippedDays,
         warningDays: Number(values.warningDays),
+        procedureId: values.procedureId || null,
       };
       if (isPreview.current) {
-        const body = { assetId: values.assetId, terms: next };
+        // The days do not depend on the procedure. The server would refuse the archived one that a published plan keeps.
+        const body = { assetId: values.assetId, terms: { ...next, procedureId: null } };
         const answer = await unwrap(api.POST('/api/v1/orgs/{orgId}/maintenance-plans/preview', { params: { path: { orgId } }, body }));
         setPreview({ values, answer });
         return;
@@ -177,6 +184,7 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
       hasClear: true,
     } as const;
   };
+  const { status: procedureStatus } = form.field('procedureId');
   const { htmlName: _name, value: time, onChange: changeTime, ...timeField } = form.field('localMinute');
   return (
     <>
@@ -241,6 +249,17 @@ export function PlanForm({ tree, edited, asset: firstAsset = null, onSave, onRel
             />
             {/* Without limits here: the field would change a number out of range by itself, and the server says what is allowed. */}
             <NumberInput {...number('estimateMinutes')} label={t('workOrders.estimate')} units={t('workOrders.minutes')} />
+          </SettingsGroup>
+          <SettingsGroup title={t('workProcedure.title')} help={t('maintenance.procedureHelp')}>
+            <ProcedurePicker
+              value={procedure}
+              onChange={(next) => {
+                setProcedure(next);
+                form.set('procedureId', next?.id ?? '');
+              }}
+              status={procedureStatus && { ...procedureStatus, message: t('maintenance.procedureGone') }}
+            />
+            {procedure && procedure.id === edited?.current?.procedure?.id && <ArchivedProcedure id={procedure.id} />}
           </SettingsGroup>
           {site && (
             <SettingsGroup title={t('maintenance.maintainer')} help={t('maintenance.maintainerHelp')}>

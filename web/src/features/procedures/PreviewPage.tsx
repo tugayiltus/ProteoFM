@@ -9,6 +9,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { PhoneForm } from './PhoneForm';
+import { useProcedureFiles } from './procedureFiles';
 import { canWriteProcedures, editProcedureAddress, procedureAddress, useDraft, useProcedure, useVersion } from './procedures';
 
 /** Without a number in the address the draft is meant. */
@@ -28,9 +29,11 @@ export default function PreviewPage() {
   const isDraft = number === null;
   const draft = useDraft(id, isDraft && canWrite);
   const version = useVersion(id, number);
-  const error = procedure.error ?? (isDraft ? draft.error : version.error);
+  const draftFiles = useProcedureFiles(id, isDraft && canWrite);
+  const error = procedure.error ?? (isDraft ? draft.error ?? draftFiles.error : version.error);
   const faults = isDraft ? draft.data?.faults.length ?? 0 : 0;
   const definition = isDraft ? draft.data?.definition : version.data?.definition;
+  const files = isDraft ? draftFiles.data : version.data?.files;
   const title = isDraft ? procedure.data?.title : version.data?.title;
   return (
     <Page
@@ -49,9 +52,16 @@ export default function PreviewPage() {
           endContent={<Link href={editProcedureAddress(id)}>{t('procedures.toFaults')}</Link>}
         />
       )}
-      {!error && !definition && <Spinner label={t('common.loading')} />}
-      {definition && title !== undefined && faults === 0 && (
-        <PhoneForm key={`${number} ${round}`} id={id} number={number} title={title} definition={definition} onRestart={() => setRound((last) => last + 1)} />
+      {!error && !(definition && files) && <Spinner label={t('common.loading')} />}
+      {definition && files && title !== undefined && faults === 0 && (
+        <PhoneForm
+          key={`${number} ${round}`}
+          tried={{ id, number }}
+          title={title}
+          definition={definition}
+          files={files}
+          onRestart={() => setRound((last) => last + 1)}
+        />
       )}
     </Page>
   );

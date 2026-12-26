@@ -1,0 +1,463 @@
+{
+  "code": "waste-water-pump-service",
+  "version": 1,
+  "sector": "PublicSector",
+  "subSector": "waste_water_plant",
+  "equipmentKind": "pump",
+  "workKind": "preventive",
+  "definition": {
+    "format": 1,
+    "sections": [
+      {
+        "id": "f00994f7-9c25-5951-9ea5-bbbb4581fb79",
+        "title": "sectionSafety",
+        "number": "1",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
+            "itemCode": "1.1",
+            "phase": "start",
+            "label": "isSecured",
+            "isRequired": true
+          },
+          {
+            "type": "yesNo",
+            "id": "1caff8db-594b-503e-b90f-e8224a9cb911",
+            "itemCode": "1.2",
+            "phase": "start",
+            "label": "isEntered",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
+              "value": true
+            }
+          },
+          {
+            "type": "yesNo",
+            "id": "273d4602-f9a9-5413-b1de-9805d54f70fb",
+            "itemCode": "1.3",
+            "phase": "start",
+            "label": "airMeasured",
+            "instructions": "airMeasuredHelp",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "1caff8db-594b-503e-b90f-e8224a9cb911",
+              "value": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "18baccae-72ea-57c9-9d57-451fe539d09a",
+        "title": "sectionPump",
+        "number": "2",
+        "fields": [
+          {
+            "type": "singleChoice",
+            "id": "7d884ab7-cf1b-5b3f-a12c-b27f4929191d",
+            "itemCode": "2.1",
+            "phase": "work",
+            "label": "impeller",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "58f41d87-1591-542f-9d27-860c09d67bd3",
+            "itemCode": "2.2",
+            "phase": "work",
+            "label": "cable",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "singleChoice",
+            "id": "7ff594af-bd2f-56af-abbd-9e3346114016",
+            "itemCode": "2.3",
+            "phase": "work",
+            "label": "oilChamber",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "7264b163-000f-58ac-92f5-fa94a3c69f66",
+        "title": "sectionRestart",
+        "number": "3",
+        "fields": [
+          {
+            "type": "yesNo",
+            "id": "42712561-a34f-56ad-b90f-43d483b9cda8",
+            "itemCode": "3.1",
+            "phase": "work",
+            "label": "runsAgain",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
+              "value": true
+            }
+          },
+          {
+            "type": "singleChoice",
+            "id": "1b07dd6d-b30a-5a83-ae0e-bc4906b68f09",
+            "itemCode": "3.2",
+            "phase": "work",
+            "label": "floatSwitch",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "42712561-a34f-56ad-b90f-43d483b9cda8",
+              "value": true
+            },
+            "options": [
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a01",
+                "label": "passed"
+              },
+              {
+                "id": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02",
+                "label": "failed"
+              }
+            ]
+          },
+          {
+            "type": "number",
+            "id": "21aee2d1-6575-56a7-a896-41d8f4452a23",
+            "itemCode": "3.3",
+            "phase": "work",
+            "label": "current",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "42712561-a34f-56ad-b90f-43d483b9cda8",
+              "value": true
+            },
+            "unit": "A",
+            "precision": 1,
+            "minimum": 0,
+            "maximum": 500,
+            "expected": {
+              "minimum": 1,
+              "maximum": 16
+            }
+          }
+        ]
+      },
+      {
+        "id": "9a209071-df13-5741-82ae-02ec098afdf7",
+        "title": "sectionClose",
+        "number": "4",
+        "fields": [
+          {
+            "type": "text",
+            "id": "f655dc1f-8940-55f8-aead-bea29b5bc7a1",
+            "itemCode": "4.1",
+            "phase": "work",
+            "label": "defect",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "273d4602-f9a9-5413-b1de-9805d54f70fb",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "42712561-a34f-56ad-b90f-43d483b9cda8",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "7d884ab7-cf1b-5b3f-a12c-b27f4929191d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "58f41d87-1591-542f-9d27-860c09d67bd3",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "7ff594af-bd2f-56af-abbd-9e3346114016",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "1b07dd6d-b30a-5a83-ae0e-bc4906b68f09",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "21aee2d1-6575-56a7-a896-41d8f4452a23"
+                }
+              ]
+            }
+          },
+          {
+            "type": "photo",
+            "id": "f1c1d9a5-2260-5633-87c8-29eaa76d09bb",
+            "itemCode": "4.2",
+            "phase": "work",
+            "label": "defectPhoto",
+            "isRequired": false,
+            "visibleWhen": {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "273d4602-f9a9-5413-b1de-9805d54f70fb",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "42712561-a34f-56ad-b90f-43d483b9cda8",
+                  "value": false
+                },
+                {
+                  "type": "option",
+                  "fieldId": "7d884ab7-cf1b-5b3f-a12c-b27f4929191d",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "58f41d87-1591-542f-9d27-860c09d67bd3",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "7ff594af-bd2f-56af-abbd-9e3346114016",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "option",
+                  "fieldId": "1b07dd6d-b30a-5a83-ae0e-bc4906b68f09",
+                  "optionId": "5a1f0c52-6f0e-4b0b-9a55-0d6b0f6f1a02"
+                },
+                {
+                  "type": "outsideExpected",
+                  "fieldId": "21aee2d1-6575-56a7-a896-41d8f4452a23"
+                }
+              ]
+            },
+            "contentTypes": [
+              "image/jpeg",
+              "image/png"
+            ],
+            "largestBytes": 10000000
+          },
+          {
+            "type": "text",
+            "id": "7772371c-c08f-569d-922d-3b505fc53a02",
+            "itemCode": "4.3",
+            "phase": "handOver",
+            "label": "remarks",
+            "isRequired": false
+          },
+          {
+            "type": "signature",
+            "id": "a138ce6a-f1d2-53d7-b3ea-7df7a87b49d6",
+            "itemCode": "4.4",
+            "phase": "handOver",
+            "label": "signature",
+            "isRequired": true,
+            "contentTypes": [
+              "image/png"
+            ],
+            "largestBytes": 2000000
+          }
+        ]
+      }
+    ]
+  },
+  "texts": {
+    "en": {
+      "title": "Pump service",
+      "description": "For a submersible pump in a waste water pit. Adapt the expected values to your pump.",
+      "labels": {
+        "sectionSafety": "Safety at the pit",
+        "isSecured": "Is the pump switched off and secured against switching on?",
+        "isEntered": "Does somebody enter the pit?",
+        "airMeasured": "Was the air in the pit measured before entering?",
+        "airMeasuredHelp": "Nobody enters the pit without a measurement and a second person outside.",
+        "sectionPump": "Pump",
+        "passed": "In order",
+        "failed": "Not in order",
+        "impeller": "Impeller free of rags and wear",
+        "cable": "Cable and lifting chain",
+        "oilChamber": "Oil chamber without water",
+        "sectionRestart": "Restart",
+        "runsAgain": "Does the pump run again after the service?",
+        "floatSwitch": "Level switch starts and stops the pump",
+        "current": "Current while pumping",
+        "sectionClose": "Completion",
+        "defect": "What is not in order?",
+        "defectPhoto": "Photo of the defect",
+        "remarks": "Remarks",
+        "signature": "Signature of the person who did the work"
+      }
+    },
+    "tr": {
+      "title": "Pompa bakımı",
+      "description": "Atık su çukurundaki dalgıç pompa için. Beklenen değerleri kendi pompanıza göre uyarlayın.",
+      "labels": {
+        "sectionSafety": "Çukurda güvenlik",
+        "isSecured": "Pompa kapatıldı ve yeniden açılmaya karşı kilitlendi mi?",
+        "isEntered": "Çukura biri giriyor mu?",
+        "airMeasured": "Çukura girmeden önce içerideki hava ölçüldü mü?",
+        "airMeasuredHelp": "Ölçüm yapılmadan ve dışarıda ikinci bir kişi olmadan kimse çukura girmez.",
+        "sectionPump": "Pompa",
+        "passed": "Uygun",
+        "failed": "Uygun değil",
+        "impeller": "Çarkta bez parçası ve aşınma yok",
+        "cable": "Kablo ve kaldırma zinciri",
+        "oilChamber": "Yağ haznesinde su yok",
+        "sectionRestart": "Yeniden çalıştırma",
+        "runsAgain": "Pompa bakımdan sonra yeniden çalışıyor mu?",
+        "floatSwitch": "Seviye şalteri pompayı çalıştırıp durduruyor",
+        "current": "Pompalarken çekilen akım",
+        "sectionClose": "Tamamlama",
+        "defect": "Uygun olmayan nedir?",
+        "defectPhoto": "Kusurun fotoğrafı",
+        "remarks": "Notlar",
+        "signature": "İşi yapan kişinin imzası"
+      }
+    },
+    "de": {
+      "title": "Wartung Pumpe",
+      "description": "Für eine Tauchpumpe in einem Abwasserschacht. Passen Sie die erwarteten Werte an Ihre Pumpe an.",
+      "labels": {
+        "sectionSafety": "Sicherheit am Schacht",
+        "isSecured": "Ist die Pumpe ausgeschaltet und gegen Einschalten gesichert?",
+        "isEntered": "Steigt jemand in den Schacht?",
+        "airMeasured": "Wurde die Luft im Schacht vor dem Einstieg gemessen?",
+        "airMeasuredHelp": "Niemand steigt ohne Messung und ohne eine zweite Person draußen in den Schacht.",
+        "sectionPump": "Pumpe",
+        "passed": "In Ordnung",
+        "failed": "Nicht in Ordnung",
+        "impeller": "Laufrad frei von Lappen und Verschleiß",
+        "cable": "Kabel und Hebekette",
+        "oilChamber": "Ölkammer ohne Wasser",
+        "sectionRestart": "Wiederinbetriebnahme",
+        "runsAgain": "Läuft die Pumpe nach der Wartung wieder?",
+        "floatSwitch": "Niveauschalter schaltet die Pumpe ein und aus",
+        "current": "Stromaufnahme beim Pumpen",
+        "sectionClose": "Abschluss",
+        "defect": "Was ist nicht in Ordnung?",
+        "defectPhoto": "Foto des Mangels",
+        "remarks": "Bemerkungen",
+        "signature": "Unterschrift der ausführenden Person"
+      }
+    },
+    "fr": {
+      "title": "Entretien de pompe",
+      "description": "Pour une pompe immergée dans une fosse d’eaux usées. Adaptez les valeurs attendues à votre pompe.",
+      "labels": {
+        "sectionSafety": "Sécurité à la fosse",
+        "isSecured": "La pompe est-elle arrêtée et protégée contre la remise en marche ?",
+        "isEntered": "Quelqu’un entre-t-il dans la fosse ?",
+        "airMeasured": "L’air de la fosse a-t-il été mesuré avant d’y entrer ?",
+        "airMeasuredHelp": "Personne n’entre dans la fosse sans mesure et sans une seconde personne à l’extérieur.",
+        "sectionPump": "Pompe",
+        "passed": "Conforme",
+        "failed": "Non conforme",
+        "impeller": "Roue sans chiffons ni usure",
+        "cable": "Câble et chaîne de levage",
+        "oilChamber": "Chambre à huile sans eau",
+        "sectionRestart": "Remise en marche",
+        "runsAgain": "La pompe fonctionne-t-elle à nouveau après l’entretien ?",
+        "floatSwitch": "Le contacteur de niveau démarre et arrête la pompe",
+        "current": "Courant pendant le pompage",
+        "sectionClose": "Clôture",
+        "defect": "Qu’est-ce qui n’est pas conforme ?",
+        "defectPhoto": "Photo du défaut",
+        "remarks": "Remarques",
+        "signature": "Signature de la personne qui a effectué le travail"
+      }
+    },
+    "es": {
+      "title": "Mantenimiento de bomba",
+      "description": "Para una bomba sumergible en un pozo de aguas residuales. Adapte los valores esperados a su bomba.",
+      "labels": {
+        "sectionSafety": "Seguridad en el pozo",
+        "isSecured": "¿Está la bomba apagada y bloqueada contra la conexión?",
+        "isEntered": "¿Entra alguien en el pozo?",
+        "airMeasured": "¿Se midió el aire del pozo antes de entrar?",
+        "airMeasuredHelp": "Nadie entra en el pozo sin medición y sin una segunda persona fuera.",
+        "sectionPump": "Bomba",
+        "passed": "Correcto",
+        "failed": "Incorrecto",
+        "impeller": "Impulsor sin trapos ni desgaste",
+        "cable": "Cable y cadena de elevación",
+        "oilChamber": "Cámara de aceite sin agua",
+        "sectionRestart": "Puesta en marcha",
+        "runsAgain": "¿Vuelve a funcionar la bomba después del mantenimiento?",
+        "floatSwitch": "El interruptor de nivel arranca y para la bomba",
+        "current": "Corriente durante el bombeo",
+        "sectionClose": "Cierre",
+        "defect": "¿Qué es lo que no está correcto?",
+        "defectPhoto": "Foto del defecto",
+        "remarks": "Observaciones",
+        "signature": "Firma de la persona que realizó el trabajo"
+      }
+    }
+  }
+}

@@ -52,6 +52,10 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         var label = await ownerClient.PostAsync($"assets/{asset}/labels", new { });
         Assert.Equal(HttpStatusCode.Created, label.Status);
         var code = label.Body.GetProperty("code").GetString()!;
+        var site = owner.FacilityId;
+        var siteLabel = await ownerClient.PostAsync($"locations/{site}/labels", new { });
+        Assert.Equal(HttpStatusCode.Created, siteLabel.Status);
+        var siteCode = siteLabel.Body.GetProperty("code").GetString()!;
         using var browser = await SignInStrangerAsync(role);
 
         // Once inside the own organization, and once with the address of the other one.
@@ -69,12 +73,22 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
                 await client.GetAsync($"assets/{asset}/labels/current/svg"),
                 await client.PostAsync($"assets/{asset}/labels", new { }),
                 await client.PostAsync($"labels/{label.Id}/revoke", new { }),
+                await client.GetAsync($"locations/{site}/files"),
+                await client.GetAsync($"locations/{site}/work"),
+                await client.GetAsync($"locations/{site}/history"),
+                await client.GetAsync($"assets?locationId={site}"),
+                await client.GetAsync($"locations/{site}/labels/current"),
+                await client.GetAsync($"locations/{site}/labels/current/svg"),
+                await client.PostAsync($"locations/{site}/labels", new { }),
+                await client.PostAsync($"labels/{siteLabel.Id}/revoke", new { }),
             ];
             Assert.All(answers, answer => AssertRefused(role, answer));
         }
 
         Assert.Equal(NotFound, (await ResolveAsync(browser, code)).Refusal);
         Assert.Equal(HttpStatusCode.OK, (await ResolveAsync(ownerBrowser, code)).Status);
+        Assert.Equal(NotFound, (await ResolveTargetAsync(browser, siteCode)).Refusal);
+        Assert.Equal(HttpStatusCode.OK, (await ResolveTargetAsync(ownerBrowser, siteCode)).Status);
         using var content = await ownerBrowser.GetAsync($"/api/v1/orgs/{owner.Id}/files/{file.Id}/content");
         Assert.Equal(HttpStatusCode.OK, content.StatusCode);
     }
@@ -252,6 +266,29 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
             Assert.All(answers, answer => AssertRefused(role, answer));
         }
 
+        Assert.Equal(before, await StateAsync());
+    }
+
+    /// <summary>The ready forms are the same for everybody, but the way to them leads through the own organization.</summary>
+    [Theory]
+    [InlineData(Role.OrgAdmin)]
+    [InlineData(Role.Planner)]
+    public async Task NobodyReachesTheGalleryThroughAnotherOrganization(Role role)
+    {
+        const string Path = "procedure-gallery/lift-visual-check";
+        var before = await StateAsync();
+        using var browser = await SignInStrangerAsync(role);
+        var client = new OrganizationClient(browser, owner);
+
+        Answer[] answers =
+        [
+            await client.GetAsync("procedure-gallery"),
+            await client.GetAsync(Path),
+            await client.PostAsync($"{Path}/preview", new { answers = Array.Empty<object>() }),
+            await client.PostAsync($"{Path}/copy", new { code = "N", version = 1 }),
+        ];
+
+        Assert.All(answers, answer => AssertRefused(role, answer));
         Assert.Equal(before, await StateAsync());
     }
 
@@ -638,4 +675,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
 
     private static Task<Answer> ResolveAsync(BrowserClient browser, string code) =>
         OrganizationClient.AnswerAsync(browser.GetAsync($"/api/v1/labels/{Uri.EscapeDataString(code)}"));
+
+    private static Task<Answer> ResolveTargetAsync(BrowserClient browser, string code) =>
+        OrganizationClient.AnswerAsync(browser.GetAsync($"/api/v1/labels/{Uri.EscapeDataString(code)}/target"));
 }

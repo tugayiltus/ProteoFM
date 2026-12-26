@@ -18,7 +18,7 @@ public abstract class InspectionFileTestBase(DatabaseFixture database, StorageFi
     protected static readonly (HttpStatusCode, string) Incomplete =
         (HttpStatusCode.UnprocessableEntity, "inspection.incomplete");
 
-    protected override IReadOnlyDictionary<string, string?> ApiSettings => storage.Settings;
+    protected override IReadOnlyDictionary<string, string?> Settings => storage.Settings;
 
     /// <summary>A question that is critical, counts, and wants a photo when it fails.</summary>
     protected static object FilterField() => new

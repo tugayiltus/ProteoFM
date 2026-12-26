@@ -18,6 +18,18 @@ export function useTemplates({ search, state, page }: { search: string; state: S
   });
 }
 
+/** One template, for whoever plans work. */
+export function useTemplate(id: string | null) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...templates(orgId), 'one', id],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/work-order-templates/{id}', {
+      params: { path: { orgId, id: id ?? '' } }, signal,
+    })),
+    enabled: id !== null,
+  });
+}
+
 export function useRefreshTemplates() {
   const orgId = useOrgId();
   const client = useQueryClient();

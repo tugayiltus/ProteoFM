@@ -33,6 +33,7 @@ public sealed class ProcedureIsolationTests(DatabaseFixture database) : IAsyncLi
     [InlineData("DELETE FROM org.procedure_version_files")]
     [InlineData("TRUNCATE org.procedure_version_files")]
     [InlineData("UPDATE org.procedures SET created_at = now()")]
+    [InlineData("UPDATE org.procedures SET gallery_code = 'x', gallery_version = 1")]
     public async Task NoRoleOfTheApplicationHasTheRight(string sql)
     {
         foreach (var role in new[] { database.ApiConnection, database.WorkerConnection })
@@ -117,6 +118,21 @@ public sealed class ProcedureIsolationTests(DatabaseFixture database) : IAsyncLi
 
             Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, refused.SqlState);
         }
+    }
+
+    [Theory]
+    [InlineData("'x', NULL")]
+    [InlineData("NULL, 1")]
+    [InlineData("'x', 0")]
+    public async Task AnOriginNamesAReadyFormAndItsVersion(string origin)
+    {
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => RunAsync(
+            database.ApiConnection,
+            "INSERT INTO org.procedures (tenant_id, id, code, title, description, draft, is_active, created_at, version, "
+            + "gallery_code, gallery_version) VALUES (platform.current_tenant_id(), gen_random_uuid(), 'O', 'O', '', "
+            + $"'{{}}', true, now(), 1, {origin})"));
+
+        Assert.Equal(PostgresErrorCodes.CheckViolation, refused.SqlState);
     }
 
     /// <summary>The seed has one draft of a plan in each organization.</summary>

@@ -20,15 +20,18 @@ export const MAX_DEPTH = 5;
 export const MAX_PRECISION = 6;
 
 const SOUND_TYPES = 'audio/mpeg,audio/mp4,audio/ogg,audio/wav';
+/** Stands for a file that is not chosen yet. The server names it as a fault. */
+export const NO_FILE = '00000000-0000-0000-0000-000000000000';
 const FIRST_MAXIMUM = 100;
 const HIGHEST_SCORE = 5;
 
 /** In the order of the work. */
 export const PHASES = ['Start', 'Work', 'HandOver'] as const satisfies readonly Phase[];
 
-/** The kinds that the editor offers. A picture is missing, because the server does not publish it yet. */
+/** The kinds that the editor offers. */
 export const FIELD_TYPES = [
   'text', 'number', 'checkbox', 'yesNo', 'singleChoice', 'multipleChoice', 'score', 'date', 'photo', 'signature', 'sound', 'file', 'place', 'barcode',
+  'picture',
 ] as const satisfies readonly FieldType[];
 
 /** The file types that the storage takes for a kind of field. */
@@ -62,6 +65,8 @@ export function newField(type: (typeof FIELD_TYPES)[number], phase: Phase): Fiel
     case 'sound':
     case 'file':
       return { type, ...common, contentTypes: [...FILE_TYPES[type]], largestBytes: MAX_FILE_SIZE };
+    case 'picture':
+      return { type, ...common, fileId: NO_FILE };
     default:
       return { type, ...common };
   }
@@ -92,6 +97,11 @@ export function changeField(definition: Definition, next: Field, sectionId: stri
   });
   return { ...definition, sections };
 }
+
+/** Whether a step shows something beside its question. */
+export const hasContents = (field: Field): boolean => isOfType(field, 'picture') || [
+  field.note, field.webAddress, field.documentId, field.videoId, field.responsibleId, field.responsibleRole, field.assetId,
+].some(Boolean);
 
 /** Kinds without an answer. */
 const SILENT_TYPES = new Set<FieldType>(['picture']);

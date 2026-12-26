@@ -2,6 +2,7 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { ApiError } from '../../api/client';
 import { useDates } from '../../shell/useDates';
 import type { RecurrenceRule } from '../workOrders/repetition';
 import { fieldErrorsOf, isMoved, PERIOD_COLORS, PLAN_COLORS, type Period, type PlanItem, type PlanState } from './maintenance';
@@ -47,13 +48,18 @@ export function FieldProblems({ error, shown }: { error: unknown; shown?: readon
   return fieldErrorsOf(error, shown).codes.map((key) => <Text key={key}>{t(`fieldError.${key}`)}</Text>);
 }
 
-/** The same for a plan. A person, a team or a type of it can be gone since it was written. Only its form can name another one. */
-export function PlanProblems({ error, shown }: { error: unknown; shown?: readonly string[] }) {
+const NO_FIELDS: readonly string[] = [];
+
+/** The same for a plan. A person, a procedure or a type of it can be gone since it was written. Only its form can name another one. */
+export function PlanProblems({ error, shown = NO_FIELDS }: { error: unknown; shown?: readonly string[] }) {
   const { t } = useTranslation();
+  const isProcedureGone = error instanceof ApiError && 'procedureId' in error.fields;
+  const known = [...shown, 'procedureId'];
   return (
     <>
-      <FieldProblems error={error} shown={shown} />
-      {fieldErrorsOf(error, shown).isStale && <Text>{t('maintenance.stale')}</Text>}
+      <FieldProblems error={error} shown={known} />
+      {isProcedureGone && <Text>{t('maintenance.procedureGone')}</Text>}
+      {fieldErrorsOf(error, known).isStale && <Text>{t('maintenance.stale')}</Text>}
     </>
   );
 }

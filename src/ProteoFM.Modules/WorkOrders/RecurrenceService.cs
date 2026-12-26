@@ -60,6 +60,7 @@ public sealed class RecurrenceService(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var (row, current) = await LockAsync(active, grants, id, change.Version, token);
+            WorkOrderRefusals.RefuseSample(row);
             if (row.Status is WorkOrderStatus.PendingApproval or WorkOrderStatus.Rejected or WorkOrderStatus.Cancelled)
             {
                 throw WorkOrderRefusals.WrongStatus();
