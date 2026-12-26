@@ -16,6 +16,11 @@ internal static class ProcedureQueries
         context.Database.ExecuteSqlAsync(
             $"SELECT 1 FROM org.procedures WHERE id = {id} FOR UPDATE", cancellationToken);
 
+    /// <summary>Keeps a procedure as it is until the transaction ends, for whoever names it.</summary>
+    public static Task KeepProcedureAsync(this ProteoDbContext context, Guid id, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM org.procedures WHERE id = {id} FOR SHARE", cancellationToken);
+
     /// <summary>The files that a procedure has, those of its draft and of all its versions.</summary>
     public static IQueryable<StoredFile> FilesOfProcedure(this ProteoDbContext context, Guid procedureId) =>
         context.Files.Where(file => context.ProcedureFiles.Any(
