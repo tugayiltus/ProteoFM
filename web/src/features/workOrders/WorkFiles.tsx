@@ -1,4 +1,3 @@
-import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { VStack } from '@astryxdesign/core/Stack';
@@ -8,8 +7,9 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useDates } from '../../shell/useDates';
 import { useOrgId } from '../assets/assets';
+import { FileLink } from '../files/FileLink';
 import { Upload } from '../files/Upload';
-import { contentAddress, DOCUMENT_TYPES, MAX_FILE_SIZE, thumbnailAddress, useFileSize } from '../files/files';
+import { DOCUMENT_TYPES, MAX_FILE_SIZE, thumbnailAddress, useFileSize } from '../files/files';
 import { canAddFile, useSendFile, useWorkFiles } from './fulfilment';
 import type { WorkOrderDetails } from './workOrders';
 
@@ -30,12 +30,12 @@ export function WorkFiles({ workOrder }: { workOrder: WorkOrderDetails }) {
       {data?.length === 0 && <Text color="secondary">{t('files.none')}</Text>}
       {data && data.length > 0 && (
         <List hasDividers aria-label={t('fieldWork.files')}>
-          {data.map(({ id, name, size, hasThumbnail, createdByName, createdAt }) => (
+          {data.map((file) => (
             <ListItem
-              key={id}
-              startContent={hasThumbnail && (
+              key={file.id}
+              startContent={file.hasThumbnail && file.scanState === 'Clean' && (
                 <img
-                  src={thumbnailAddress(orgId, id)}
+                  src={thumbnailAddress(orgId, file.id)}
                   alt=""
                   width={PREVIEW_SIZE}
                   height={PREVIEW_SIZE}
@@ -43,11 +43,11 @@ export function WorkFiles({ workOrder }: { workOrder: WorkOrderDetails }) {
                   style={{ objectFit: 'cover' }}
                 />
               )}
-              label={<Link href={contentAddress(orgId, id)}>{name}</Link>}
+              label={<FileLink file={file} />}
               description={(
                 <VStack>
-                  <Text color="secondary">{`${createdByName ?? '–'} · ${dateTime(createdAt)}`}</Text>
-                  <Text color="secondary">{writeSize(size)}</Text>
+                  <Text color="secondary">{`${file.createdByName ?? '–'} · ${dateTime(file.createdAt)}`}</Text>
+                  <Text color="secondary">{writeSize(file.size)}</Text>
                 </VStack>
               )}
             />

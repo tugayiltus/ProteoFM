@@ -791,7 +791,13 @@
     "size": "Größe",
     "by": "Hinzugefügt von",
     "delete": "{{name}} löschen",
-    "question": "Die Datei wird für alle gelöscht. Das lässt sich nicht rückgängig machen."
+    "question": "Die Datei wird für alle gelöscht. Das lässt sich nicht rückgängig machen.",
+    "state": {
+      "Waiting": "Wird auf schädliche Inhalte geprüft. Danach lässt sie sich öffnen.",
+      "Refused": "Geschlossen, weil etwas Schädliches darin gefunden wurde.",
+      "Failed": "Kann gerade nicht geprüft werden. Die Prüfung wird wiederholt.",
+      "Uncheckable": "Geschlossen, weil sie nicht geprüft werden kann, zum Beispiel wegen eines Passworts. Entfernen Sie das Passwort und laden Sie sie erneut hoch."
+    }
   },
   "organization": {
     "title": "Organisation",
@@ -1297,7 +1303,9 @@
       "Commented": "Es gibt einen neuen Kommentar",
       "Mentioned": "Sie wurden in einem Kommentar erwähnt",
       "Reminder": "Erinnerung",
-      "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit"
+      "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit",
+      "FileRefused": "Eine Datei von Ihnen wurde abgelehnt",
+      "FileUncheckable": "Eine Datei von Ihnen kann nicht geprüft werden"
     }
   },
   "preferences": {

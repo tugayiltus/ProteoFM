@@ -8,7 +8,7 @@ import { administrator, NORTH } from '../../../test/people';
 
 const ROOT = `/orgs/${NORTH.id}/settings`;
 const PAGE = '/admin/organization';
-const LOGO = { ...SETTINGS, logoId: PHOTO.id, version: 4 };
+const LOGO = { ...SETTINGS, logoId: PHOTO.id, logoState: 'Clean' as const, version: 4 };
 
 const server = (more: ConstructorParameters<typeof FakeApi>[0] = {}) => new FakeApi({
   'GET /me': () => administrator(),
@@ -77,6 +77,12 @@ test('a logo is uploaded, shown in the frame and removed', async () => {
   await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remove the logo' }));
   await waitFor(() => expect(logos()).toHaveLength(0));
   expect(api.sent(remove)).toHaveLength(1);
+});
+
+test('a logo that is being checked is not drawn yet', async () => {
+  const { container } = await openApp(PAGE, server({ [`GET ${ROOT}`]: () => ({ ...SETTINGS, logoState: 'Waiting' }) }));
+  expect(await screen.findByText(/^Being checked/)).toBeInTheDocument();
+  expect(container.querySelector('img[src*="/logo"]')).toBeNull();
 });
 
 test('the setup steps lead to their pages and say what is done', async () => {

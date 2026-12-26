@@ -791,7 +791,13 @@
     "size": "Boyut",
     "by": "Ekleyen",
     "delete": "Sil: {{name}}",
-    "question": "Dosya herkes için silinir. Bu işlem geri alınamaz."
+    "question": "Dosya herkes için silinir. Bu işlem geri alınamaz.",
+    "state": {
+      "Waiting": "Zararlı içerik için denetleniyor. Bundan sonra açılır.",
+      "Refused": "İçinde zararlı bir şey bulunduğu için kapalı.",
+      "Failed": "Şu anda denetlenemiyor. Denetim yinelenecek.",
+      "Uncheckable": "Denetlenemediği için kapalı, örneğin parolası olduğu için. Parolayı kaldırın ve yeniden yükleyin."
+    }
   },
   "organization": {
     "title": "Kuruluş",
@@ -1297,7 +1303,9 @@
       "Commented": "Yeni bir yorum var",
       "Mentioned": "Bir yorumda sizden bahsedildi",
       "Reminder": "Hatırlatma",
-      "Escalated": "Söz verilen bir süre ilgi bekliyor"
+      "Escalated": "Söz verilen bir süre ilgi bekliyor",
+      "FileRefused": "Eklediğiniz bir dosya reddedildi",
+      "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor"
     }
   },
   "preferences": {

@@ -798,7 +798,13 @@
     "size": "Tamaño",
     "by": "Añadido por",
     "delete": "Eliminar {{name}}",
-    "question": "El archivo se elimina para todos. Esta acción no se puede deshacer."
+    "question": "El archivo se elimina para todos. Esta acción no se puede deshacer.",
+    "state": {
+      "Waiting": "Se está comprobando si tiene contenido dañino. Después se podrá abrir.",
+      "Refused": "Cerrado, porque se encontró algo dañino en él.",
+      "Failed": "Ahora no se puede comprobar. La comprobación se repetirá.",
+      "Uncheckable": "Cerrado, porque no se puede comprobar, por ejemplo por una contraseña. Quite la contraseña y vuelva a subirlo."
+    }
   },
   "organization": {
     "title": "Organización",
@@ -1315,7 +1321,9 @@
       "Commented": "Hay un comentario nuevo",
       "Mentioned": "Le han mencionado en un comentario",
       "Reminder": "Recordatorio",
-      "Escalated": "Un plazo prometido necesita atención"
+      "Escalated": "Un plazo prometido necesita atención",
+      "FileRefused": "Se rechazó un archivo que usted añadió",
+      "FileUncheckable": "No se puede comprobar un archivo que usted añadió"
     }
   },
   "preferences": {

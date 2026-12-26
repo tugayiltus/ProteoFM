@@ -791,7 +791,13 @@
     "size": "Size",
     "by": "Added by",
     "delete": "Delete {{name}}",
-    "question": "The file is deleted for everybody. This cannot be undone."
+    "question": "The file is deleted for everybody. This cannot be undone.",
+    "state": {
+      "Waiting": "Being checked for harmful content. It opens after that.",
+      "Refused": "Closed, because something harmful was found in it.",
+      "Failed": "It cannot be checked now. The check is repeated.",
+      "Uncheckable": "Closed, because it cannot be checked, for example because of a password. Remove the password and upload it again."
+    }
   },
   "organization": {
     "title": "Organization",
@@ -1297,7 +1303,9 @@
       "Commented": "There is a new comment",
       "Mentioned": "Somebody mentioned you in a comment",
       "Reminder": "Reminder",
-      "Escalated": "A promised time needs attention"
+      "Escalated": "A promised time needs attention",
+      "FileRefused": "A file you added was refused",
+      "FileUncheckable": "A file you added cannot be checked"
     }
   },
   "preferences": {

@@ -798,7 +798,13 @@
     "size": "Taille",
     "by": "Ajouté par",
     "delete": "Supprimer {{name}}",
-    "question": "Le fichier est supprimé pour tout le monde. Cette action est définitive."
+    "question": "Le fichier est supprimé pour tout le monde. Cette action est définitive.",
+    "state": {
+      "Waiting": "Vérification des contenus nuisibles en cours. Il s'ouvrira ensuite.",
+      "Refused": "Fermé, car un contenu nuisible y a été trouvé.",
+      "Failed": "Il ne peut pas être vérifié pour le moment. La vérification sera répétée.",
+      "Uncheckable": "Fermé, car il ne peut pas être vérifié, par exemple à cause d'un mot de passe. Retirez le mot de passe et envoyez-le de nouveau."
+    }
   },
   "organization": {
     "title": "Organisation",
@@ -1315,7 +1321,9 @@
       "Commented": "Il y a un nouveau commentaire",
       "Mentioned": "Vous avez été mentionné dans un commentaire",
       "Reminder": "Rappel",
-      "Escalated": "Un délai promis demande votre attention"
+      "Escalated": "Un délai promis demande votre attention",
+      "FileRefused": "Un fichier que vous avez ajouté a été refusé",
+      "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié"
     }
   },
   "preferences": {
