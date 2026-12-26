@@ -1,0 +1,39 @@
+using ProteoFM.Modules.Files;
+
+namespace ProteoFM.Modules.Procedures;
+
+/// <summary>
+/// How large a procedure and its answers can be. A published version is checked again when it is read, so a limit can grow
+/// but never shrink.
+/// </summary>
+public static class ProcedureLimits
+{
+    public const int MostSections = 50;
+    public const int MostFields = 300;
+    public const int MostOptions = 100;
+    public const int MostContentTypes = 20;
+
+    /// <summary>Levels of groups in one condition, the outermost one included.</summary>
+    public const int DeepestCondition = 5;
+
+    /// <summary>Groups and comparisons in one condition together.</summary>
+    public const int MostConditionParts = 30;
+
+    /// <summary>For the title of a section, the label of a field and the label of an option.</summary>
+    public const int LongestLabel = 300;
+    public const int LongestItemCode = 50;
+    public const int LongestInstructions = 4000;
+    public const int LongestUnit = 20;
+
+    /// <summary>Characters of the whole definition as <see cref="ProcedureJson"/> writes it.</summary>
+    public const int LongestDefinition = 1_000_000;
+
+    /// <summary>Digits after the point.</summary>
+    public const int FinestPrecision = 6;
+
+    /// <summary>The file storage takes no larger file.</summary>
+    public const long LargestFile = FileService.LargestSize;
+
+    public const int LongestTextAnswer = 4000;
+    public const int LongestBarcode = 500;
+}
