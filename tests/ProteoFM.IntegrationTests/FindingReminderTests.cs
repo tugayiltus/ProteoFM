@@ -97,6 +97,7 @@ public sealed class FindingReminderTests(DatabaseFixture database, MailFixture m
     {
         var id = await WrittenAsync();
         await AssignFindingAsync(id, Technician.Member);
+        await DeliverAsync();
         await PassAsync(TimeSpan.FromHours(49));
 
         await Task.WhenAll(SweepAsync(), SweepAsync());

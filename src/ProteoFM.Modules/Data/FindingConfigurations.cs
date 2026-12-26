@@ -43,8 +43,9 @@ internal sealed class FindingConfiguration : IEntityTypeConfiguration<Finding>
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Inspection>().WithMany().HasForeignKey(row => new { row.TenantId, row.InspectionId })
-            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Inspection>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.InspectionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId, row.WorkOrderId })
             .HasPrincipalKey(row => new { row.TenantId, row.FacilityId, row.Id })
             .IsRequired(false).OnDelete(DeleteBehavior.Restrict);

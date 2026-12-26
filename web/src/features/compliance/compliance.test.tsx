@@ -53,9 +53,12 @@ test('a record that is still being made cannot be loaded, and one that failed is
   const waiting = { ...SECOND_RECORD, storedAt: null, size: null };
   const retry = `POST ${DOCUMENTS}/${SECOND_RECORD.id}/retry`;
   let isAsked = false;
+  let answer = () => {};
+  const gate = new Promise<void>((resolve) => { answer = resolve; });
   const api = server([], {
     [`GET ${DOCUMENTS}`]: () => items([{ ...waiting, canRetry: !isAsked }, FIRST_RECORD]),
-    [retry]: () => {
+    [retry]: async () => {
+      await gate;
       isAsked = true;
       return new Response(null, { status: 202 });
     },
@@ -65,6 +68,8 @@ test('a record that is still being made cannot be loaded, and one that failed is
   expect(screen.getByRole('button', { name: 'Download version 1' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Download version 2' })).not.toBeInTheDocument();
   await user.click(again);
+  await waitFor(() => expect(again).toHaveAttribute('aria-busy', 'true'));
+  answer();
   expect(await screen.findByText('The record is being made. This can take a few minutes.')).toBeInTheDocument();
   expect(api.calls.filter(({ route }) => route === retry)).toHaveLength(1);
   // The button is gone, so the focus goes to the title of the page.

@@ -1126,7 +1126,7 @@ API: read, add, change. Worker: read, change.
 
 `tenant_id, facility_id` refers to `org.facilities`.
 
-`tenant_id, inspection_id` refers to `org.inspections`.
+`tenant_id, facility_id, inspection_id` refers to `org.inspections`.
 
 `tenant_id, facility_id, location_id` refers to `org.locations`.
 
