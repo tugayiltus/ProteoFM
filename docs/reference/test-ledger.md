@@ -283,6 +283,14 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | A technician reads the bound version through the own work and never the library | `ProcedureBindingTests.ATechnicianReadsTheVersionThroughOwnWorkAndNeverTheLibrary`, `ProcedureBindingTests.OnlyAPlannerBindsAndOnlyAnAdministratorWritesTemplates` | Written, not run yet |
 | Repeated work takes the newest version | `RecurrenceTests.RepeatedWorkTakesTheNewestVersionOfTheProcedureEvenWhenThatIsArchived` | Written, not run yet |
 | Isolation of the binding | `CrossingRequestTests.TheProcedureOfWorkOfAnotherOrganizationDoesNotExist`, `CrossingRequestTests.NoNewRecordNamesOneOfAnotherOrganization` | Written, not run yet |
+| The work of each period of a plan gets the newest published version and keeps it | `MaintenanceProcedureTests.TheWorkOfAPeriodTakesTheNewestVersionAndKeepsIt`, `MaintenanceProcedureTests.AnotherProcedureCountsOnlyAfterThePublicationAndThePublishedRevisionStays` | Written, not run yet |
+| A plan takes only a published procedure of its organization that is not archived, also when somebody archives it at the same time | `MaintenanceProcedureTests.OnlyAPublishedProcedureOfTheOrganizationThatIsNotArchivedCanBeChosen`, `MaintenanceProcedureTests.AProcedureThatWasArchivedAfterTheDraftStopsThePublicationUntilItIsTakenAway`, `MaintenanceProcedureTests.AChoiceWaitsForAnArchiveThatIsNotFinished` | Written, not run yet |
+| A published plan keeps its archived procedure through a change, and its work goes on with the last version. After it was replaced it does not come back | `MaintenanceProcedureTests.APublishedPlanGoesOnWithTheNewestVersionOfAnArchivedProcedure`, `MaintenanceProcedureTests.APublishedPlanKeepsItsProcedureThroughAChangeAfterItWasArchived`, `MaintenanceProcedureTests.AnArchivedProcedureCannotComeBackAfterItWasReplaced` | Written, not run yet |
+| A client that does not know the field cannot take the procedure of a plan away | `MaintenanceProcedureTests.TermsThatDoNotNameTheFieldAreRefused` | Written, not run yet |
+| A plan shows the code and the title of its procedure and nothing else of it | `MaintenanceProcedureTests.APlanNamesItsProcedureByCodeAndTitleAndShowsNothingElseOfIt` | Written, not run yet |
+| The database refuses a procedure of another organization in a plan, and present plans stay without one | `ProcedureIsolationTests.APlanNamesAProcedureOfItsOwnOrganizationAndOnlyTheServerWritesIt`, `UpgradeTests.APresentPlanStaysWithoutAProcedureAndTheWayBackKeepsIt` | Written, not run yet |
+| Pages: a plan gets a published procedure, its page leads to it, and an archived one is told and can be removed | `plans.test.tsx` | Written, not run yet |
+| Pages: an archived procedure of a draft is replaced with the keyboard only, also on a screen of 320 px | `maintenance.spec.ts` | Written, not run yet |
 
 ## Planned cards
 

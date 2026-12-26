@@ -690,9 +690,14 @@ connection shows.
 ## `/maintenance/plans/new` New maintenance plan, `/maintenance/plans/:id/edit` Change
 
 - **Fields:** asset, subject, description, work type, category, priority, estimated time, person, team or department,
-  first and last day, time at the site, length of the interval, months of the season, days that are left out, days before.
+  first and last day, time at the site, length of the interval, months of the season, days that are left out, days before,
+  procedure.
+- **Procedure:** the picker offers the published procedures that are not archived. No procedure is possible too. The work of
+  each period gets the newest published version. When the procedure was archived after somebody wrote the draft, saving is
+  refused, and the message stands at the field until another one is chosen or the field is empty. A published plan may keep
+  its archived procedure, and the form says so.
 - **Preview:** the coming periods with the site, the place, start, end and the time when the work is made. It saves nothing.
-  After a change the page says that the preview is old.
+  After a change the page says that the preview is old. It does not check the procedure.
 - **Saving:** makes a draft. A published plan goes on unchanged until the draft is published. Other dates of a published plan
   need a reason.
 - **Refused:** the entries stay, and the message stands beside its field.
@@ -700,10 +705,13 @@ connection shows.
 
 ## `/maintenance/plans/:id` One maintenance plan
 
-- **Shows:** the state, the terms, the waiting draft, the periods and all versions.
+- **Shows:** the state, the terms, the waiting draft, the periods and all versions. The terms name the procedure with a link
+  into the library. When the procedure of the published terms is archived, the page says that the work goes on with its last
+  version.
 - **Publish:** a plan that needs the same asset, person or team as another plan at the same time is not published. The page
   lists the conflicts and offers another date, with a reason. A plan of a site that the person does not plan for has no name
-  in this list.
+  in this list. When the draft names a procedure that was archived in the meantime, the page says that another one has to be
+  chosen or none.
 - **Suspend, resume:** suspending needs a reason and leaves open work open. Resuming checks the conflicts again.
 - **Tests:** `plans.test.tsx`, `maintenance.spec.ts`, `screens.spec.ts`.
 
