@@ -147,7 +147,9 @@ public sealed class RequestCatalogIsolationTests(DatabaseFixture database) : IAs
         "identity.memberships",
         """
         INSERT INTO org.request_approval_steps (tenant_id, id, work_order_id, position, approver_id)
-        SELECT $1, gen_random_uuid(), id, 9, $2 FROM org.work_orders WHERE tenant_id = $1 LIMIT 1
+        SELECT $1, gen_random_uuid(), id,
+            (SELECT max(position) + 1 FROM org.request_approval_steps WHERE tenant_id = $1), $2
+        FROM org.work_orders WHERE tenant_id = $1 LIMIT 1
         """,
         "fk_request_approval_steps_memberships_tenant_id_approver_id")]
     public async Task ARelationStaysInsideItsOrganization(string table, string statement, string guard)
