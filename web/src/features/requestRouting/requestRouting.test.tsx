@@ -48,7 +48,7 @@ test('the rules stand in their order, and one of them shows everything that it s
   const rule = await choose(app, POWER_RULE.name);
   expect(rule.getByRole('textbox', { name: /^Name of the rule/ })).toHaveValue(POWER_RULE.name);
   expect(await rule.findByRole('combobox', { name: new RegExp(`^${FAULT_TYPE.label}`) })).toHaveTextContent(NO_POWER.label);
-  expect(rule.getByRole('spinbutton', { name: /^Estimated time/ })).toHaveValue(45);
+  expect(rule.getByRole('spinbutton', { name: /^Estimated time/ })).toHaveValue('45');
   expect(rule.getByRole('list', { name: 'Order of the approvals' })).toHaveTextContent(new RegExp(`${ADA.displayName}.*${BORA.displayName}`));
 });
 
