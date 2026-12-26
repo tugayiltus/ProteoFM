@@ -162,6 +162,7 @@ erDiagram
   platform_tenants ||--o{ org_procedures : ""
   org_work_types ||--o{ org_procedures : ""
   platform_tenants ||--o{ org_request_categories : ""
+  platform_tenants ||--o{ org_saved_filters : ""
   org_sla_policies ||--o{ org_sla_periods : ""
   platform_tenants ||--o{ org_sla_periods : ""
   org_work_calendars ||--o{ org_sla_periods : ""
@@ -175,6 +176,7 @@ erDiagram
   identity_memberships ||--o{ org_teams : ""
   platform_tenants ||--o{ org_time_entries : ""
   org_work_orders ||--o{ org_time_entries : ""
+  platform_tenants ||--o{ org_user_preferences : ""
   platform_tenants ||--o{ org_work_calendars : ""
   platform_tenants ||--o{ org_work_order_comments : ""
   org_work_orders ||--o{ org_work_order_comments : ""
@@ -201,6 +203,8 @@ erDiagram
   org_work_order_templates ||--o{ org_work_orders : ""
   org_work_orders ||--o{ org_work_orders : ""
   org_work_types ||--o{ org_work_orders : ""
+  identity_memberships ||--o{ org_work_type_grants : ""
+  org_work_types ||--o{ org_work_type_grants : ""
   platform_tenants ||--o{ org_work_types : ""
   platform_tenants ||--o{ platform_audit_events : ""
   platform_tenants ||--o{ platform_idempotency_records : ""
@@ -905,7 +909,7 @@ API: read, add, change, delete. Worker: read.
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
 | `facility_id` | uuid | yes | Empty for the set of the whole organization. The set of a site replaces it. |
-| `levels` | jsonb | no | One to three, each with a percentage of the time for the resolution and its recipients. The first one is level 1. |
+| `levels` | jsonb | no | One to three, each with a percentage of the time for the resolution, its recipients and, if chosen, the team or the person that gets the work. The first one is level 1. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 
@@ -1724,6 +1728,24 @@ API: read, add, change. Worker: read.
 
 `tenant_id` refers to `platform.tenants`.
 
+## org.saved_filters
+
+What a person looks for in the list of the work, under a name. A person reads only their own rows.
+
+API: read, add, change, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `name` | character varying(200) | no | Unique for each person. |
+| `filter` | jsonb | no | The choice, never a result. The rights are read again each time it is used. |
+| `created_at` | timestamp with time zone | no |  |
+| `version` | integer | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
 ## org.sla_periods
 
 The clock of one piece of work, from its beginning or its reopening to its end. An ended period never changes.
@@ -1825,7 +1847,7 @@ API: read, add, change. Worker: read.
 
 Time that somebody worked on a work order. The database allows one running timer for each person of an organization.
 
-API: read, add, change, delete. Worker: nothing.
+API: read, add, change, delete. Worker: read, change.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1842,6 +1864,21 @@ API: read, add, change, delete. Worker: nothing.
 `tenant_id` refers to `platform.tenants`.
 
 `tenant_id, work_order_id` refers to `org.work_orders`.
+
+## org.user_preferences
+
+How a person wants to see dates in one organization. Without a row the language decides. A person reads only their own row.
+
+API: read, add, change. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `user_id` (key) | uuid | no |  |
+| `date_format` | character varying(50) | no | Changes what is shown and never a stored time. |
+| `week_start` | character varying(50) | no |  |
+
+`tenant_id` refers to `platform.tenants`.
 
 ## org.work_calendars
 
@@ -2080,9 +2117,26 @@ API: read, add, change, delete. Worker: read, add, change.
 
 `tenant_id, work_type_id` refers to `org.work_types`.
 
+## org.work_type_grants
+
+The kinds of work that a member is limited to. A member without a row sees every kind that the role allows.
+
+API: read, add, delete. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `tenant_id` (key) | uuid | no |  |
+| `membership_id` (key) | uuid | no |  |
+| `work_type_id` (key) | uuid | no |  |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id, membership_id` refers to `identity.memberships`.
+
+`tenant_id, work_type_id` refers to `org.work_types`.
+
 ## org.work_types
 
-The kinds of work: eight of the system and those that the organization added.
+The kinds of work: fifteen of the system and those that the organization added.
 
 API: read, add, change. Worker: read.
 
