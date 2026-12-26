@@ -118,7 +118,8 @@ test.each([
 });
 
 test('the mark speaks the language of the person', async () => {
-  await openApp('/assets', server(), 'de');
+  const who = account({ permissions: EVERYTHING.map((permission) => ({ permission, facilityIds: null })) });
+  await openApp('/assets', server().on({ 'GET /me': { ...who, user: { ...who.user, locale: 'de' } } }), 'de');
   expect((await rowOf(BOOSTER.name)).getByText('Beispiel')).toBeInTheDocument();
 });
 
@@ -261,7 +262,9 @@ test('the choices for site, place, category and asset name the samples', async (
 test('a procedure can be written for a sample category, and the choice says that it is one', async () => {
   const { user } = await openApp('/procedures', server().on({ [`GET ${ORG}/procedures`]: () => list([]) }));
   await user.click(await screen.findByRole('button', { name: 'New procedure' }));
-  await user.click(await screen.findByRole('combobox', { name: /^Category/ }));
+  // The list behind the dialog has a filter with the same name.
+  const dialog = within(await screen.findByRole('dialog', { name: 'New procedure' }));
+  await user.click(await dialog.findByRole('combobox', { name: /^Category/ }));
   expect(await screen.findByRole('option', { name: 'Pumps · Sample', hidden: true })).toBeInTheDocument();
   expect(screen.getByRole('option', { name: 'Fans', hidden: true })).toBeInTheDocument();
 });

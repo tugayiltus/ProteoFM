@@ -64,9 +64,13 @@ test('samples that are still there after the operator turned trials off can only
 
 test('an administrator starts the trial once, and the page then names its last day', async () => {
   let isStarted = false;
+  let letGo = () => {};
+  // The page moves the focus when it stops waiting, so it has to wait first.
+  const gate = new Promise<void>((resolve) => { letGo = resolve; });
   const server = trial(
     () => (isStarted ? forAdministrator(RUNNING, { canAddSamples: true }) : forAdministrator(AVAILABLE, { canStart: true })),
-    { [START]: () => {
+    { [START]: async () => {
+      await gate;
       isStarted = true;
       return forAdministrator(RUNNING, { canAddSamples: true });
     } },
@@ -75,6 +79,8 @@ test('an administrator starts the trial once, and the page then names its last d
   expect(await screen.findByText('The trial takes 30 days.')).toBeInTheDocument();
   expect(screen.getByText('The trial starts at once. An organization can start it only one time.')).toBeInTheDocument();
   await user.click(await button('Start the trial'));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Start the trial' })).toHaveAttribute('aria-busy', 'true'));
+  letGo();
   expect(await screen.findByText('Running')).toBeInTheDocument();
   expect(screen.getByText('Jan 30, 2027')).toBeInTheDocument();
   expect(screen.getByText(/^Jan 30, 2027, 2:37.PM \(Europe\/Istanbul\)$/)).toBeInTheDocument();
