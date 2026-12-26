@@ -2140,6 +2140,7 @@ API: read, add. Worker: nothing.
 | `main_work_order_id` | uuid | no |  |
 | `facility_id` | uuid | no |  |
 | `is_required` | boolean | no | The main work cannot be delivered before this work is finished. |
+| `is_opened` | boolean | no | The dependent work was made for the main work. False when it was there before and was only linked. |
 | `diagnosis` | character varying(4000) | no |  |
 | `reason` | character varying(1000) | no |  |
 | `created_by` | uuid | no |  |

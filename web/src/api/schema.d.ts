@@ -5718,8 +5718,8 @@ export interface components {
             asset: null | components["schemas"]["AssetReference"];
             /** Format: uuid */
             inspectionId: null | string;
-            work: null | components["schemas"]["InspectedWork"];
-            correctiveWork: null | components["schemas"]["InspectedWork"];
+            work: null | components["schemas"]["FindingWork"];
+            correctiveWork: null | components["schemas"]["FindingWork"];
             /** Format: uuid */
             responsibleId: null | string;
             responsibleName: null | string;
@@ -5772,6 +5772,17 @@ export interface components {
             decidedByName: null | string;
             /** Format: date-time */
             decidedAt: string;
+        };
+        FindingWork: {
+            number: string;
+            status: components["schemas"]["WorkOrderStatus"];
+            teamName: null | string;
+            details: null | components["schemas"]["FindingWorkDetails"];
+        };
+        FindingWorkDetails: {
+            /** Format: uuid */
+            workOrderId: string;
+            title: string;
         };
         FollowUpChoice: {
             /** Format: uuid */

@@ -20415,7 +20415,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/InspectedWork"
+                "$ref": "#/components/schemas/FindingWork"
               }
             ]
           },
@@ -20425,7 +20425,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/InspectedWork"
+                "$ref": "#/components/schemas/FindingWork"
               }
             ]
           },
@@ -20605,6 +20605,55 @@
           "decidedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "FindingWork": {
+        "required": [
+          "number",
+          "status",
+          "teamName",
+          "details"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkOrderStatus"
+          },
+          "teamName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FindingWorkDetails"
+              }
+            ]
+          }
+        }
+      },
+      "FindingWorkDetails": {
+        "required": [
+          "workOrderId",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "workOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
           }
         }
       },
