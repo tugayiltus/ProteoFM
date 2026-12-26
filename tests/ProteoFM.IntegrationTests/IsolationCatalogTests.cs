@@ -16,8 +16,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// <summary>What the worker looks over while no organization is chosen: work that waits or is due.</summary>
     private static readonly string[] Discovery =
     [
-        "org.file_deletions", "org.files", "org.import_batches", "org.maintenance_plans", "org.sla_periods",
-        "org.work_order_recurrences", "org.work_orders", "platform.outbox",
+        "org.assignment_policies", "org.file_deletions", "org.files", "org.import_batches", "org.maintenance_plans",
+        "org.sla_periods", "org.work_order_recurrences", "org.work_orders", "platform.outbox",
     ];
 
     /// <summary>Queues of the worker. The API has no right to read them, not even inside the own organization.</summary>
@@ -52,6 +52,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.phone_codes.subject_id", // A person, or a hash of the address of a guest. It is only compared.
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
+        "org.bookings.created_by", // History. Empty when the assistant made the booking.
         "org.escalations.actor_user_id", // History. It outlives the person.
         "org.file_deletions.file_id", // The record is gone. Only a key in the store is made of it.
         "org.files.created_by", // History. It outlives the person.
@@ -67,6 +68,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.notifications.user_id", // The person. The rows open only for that person.
         "org.request_definitions.department_ids", // Checked when they are written, and only compared after that.
         "org.request_definitions.facility_ids", // Checked when they are written, and only compared after that.
+        "org.shift_handovers.created_by", // History.
+        "org.skills.work_type_ids", // Checked when the skill is saved. A type that is gone needs nothing.
         "org.time_entries.user_id", // History.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
         "org.work_order_comments.author_id", // History.
@@ -75,6 +78,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.work_order_template_follow_ups.field_id", // Stands inside the definition of a procedure. It is only compared.
         "org.work_orders.created_by", // History.
         "org.work_orders.submitted_by", // History.
+        "org.workforce_profiles.skill_ids", // Checked when the profile is saved. They are only compared.
+        "org.workforce_profiles.work_type_ids", // The same.
         "platform.audit_events.actor_user_id", // History.
         "platform.audit_events.subject_id", // Names records of every kind, also deleted ones.
         "platform.idempotency_records.user_id", // Lives for a short time.
@@ -169,6 +174,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             USING (sample_set_id IS NOT NULL);
         CREATE POLICY only_samples_go ON org.assets AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (sample_set_id IS NOT NULL);
+        CREATE POLICY worker_due ON org.assignment_policies FOR SELECT TO proteofm_worker USING
+            (platform.current_tenant_id() IS NULL AND mode = 'Automatic');
         CREATE POLICY only_samples_go ON org.escalations AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = escalations.tenant_id
                 AND w.id = escalations.work_order_id AND w.sample_set_id IS NOT NULL));

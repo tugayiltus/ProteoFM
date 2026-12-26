@@ -288,5 +288,41 @@ internal static class IsolationSeed
         INSERT INTO org.import_rows (tenant_id, batch_id, position, status, data, issues)
         SELECT $1, id, 1, 'New', '[]', '[]' FROM batch
         """,
+        $"""
+        WITH shift AS (
+            INSERT INTO org.shifts (tenant_id, id, facility_id, name, start_minute, end_minute, weekdays, is_active,
+                created_at, version)
+            VALUES ($1, gen_random_uuid(), {Site}, 'S', 480, 960, ARRAY[1], true, now(), 1) RETURNING id),
+        shift_member AS (
+            INSERT INTO org.shift_members (tenant_id, shift_id, membership_id) SELECT $1, id, {Member} FROM shift),
+        absence AS (
+            INSERT INTO org.absences (tenant_id, id, membership_id, starts_at, ends_at, created_at)
+            VALUES ($1, gen_random_uuid(), {Member}, '2099-02-01Z', '2099-02-02Z', now())),
+        skill AS (
+            INSERT INTO org.skills (tenant_id, id, name, work_type_ids, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'K', ARRAY[]::uuid[], true, now(), 1) RETURNING id),
+        profile AS (
+            INSERT INTO org.workforce_profiles (tenant_id, membership_id, skill_ids, work_type_ids, version)
+            SELECT $1, {Member}, ARRAY[id], ARRAY[]::uuid[], 1 FROM skill),
+        work AS (SELECT id FROM org.work_orders WHERE tenant_id = $1 LIMIT 1),
+        booking AS (
+            INSERT INTO org.bookings (tenant_id, id, work_order_id, membership_id, starts_at, ends_at, shift_id,
+                shift_on, is_automatic, released_at, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), work.id, {Member}, '2099-01-05 08:00Z', '2099-01-05 09:00Z', shift.id,
+                '2099-01-05', false, taken.at, gen_random_uuid(), now(), 1
+            FROM work, shift, (VALUES (now()), (NULL)) AS taken (at) RETURNING id, released_at),
+        handover AS (
+            INSERT INTO org.shift_handovers (tenant_id, id, work_order_id, from_booking_id, to_booking_id,
+                from_membership_id, to_membership_id, reason, created_by, created_at)
+            SELECT $1, gen_random_uuid(), work.id, former.id, present.id, {Member}, {Member}, 'R', gen_random_uuid(),
+                now()
+            FROM work, booking former, booking present
+            WHERE former.released_at IS NOT NULL AND present.released_at IS NULL),
+        policy AS (
+            INSERT INTO org.assignment_policies (tenant_id, facility_id, mode, next_run_at, version)
+            VALUES ($1, {Site}, 'Automatic', '2099-01-01Z', 1))
+        INSERT INTO org.assignment_checks (tenant_id, work_order_id, code, checked_at)
+        SELECT $1, id, 'schedule.no_time', now() FROM work
+        """,
     ];
 }
