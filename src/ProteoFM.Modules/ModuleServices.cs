@@ -244,6 +244,7 @@ public static class ModuleServices
             .AddScoped<MaintenancePlanService>()
             .AddScoped<MaintenanceRescheduling>()
             .AddScoped<WorkOrderService>()
+            .AddScoped<DependentWork>()
             .AddScoped<AssignmentService>()
             .AddScoped<BulkService>()
             .AddScoped<CommentService>()

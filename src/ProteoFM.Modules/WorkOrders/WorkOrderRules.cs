@@ -24,6 +24,7 @@ public enum WorkOrderAction
     AddFile,
     Escalate,
     BindProcedure,
+    AddDependent,
 }
 
 /// <summary>The only authority about which action is possible in which state.</summary>
@@ -35,7 +36,8 @@ public static class WorkOrderRules
             or WorkOrderAction.AddRequestPhoto =>
             status is WorkOrderStatus.PendingApproval,
         WorkOrderAction.Assign or WorkOrderAction.Escalate => IsAssignable(status),
-        WorkOrderAction.Edit or WorkOrderAction.Cancel or WorkOrderAction.AddFile =>
+        WorkOrderAction.Edit or WorkOrderAction.Cancel or WorkOrderAction.AddFile
+            or WorkOrderAction.AddDependent =>
             IsAssignable(status) || status is WorkOrderStatus.Postponed,
         WorkOrderAction.Claim => status is WorkOrderStatus.Open,
         WorkOrderAction.View => status is WorkOrderStatus.Assigned,
