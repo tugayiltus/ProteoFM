@@ -694,19 +694,25 @@ connection shows.
 ## `/trial` Free trial
 
 - **Off:** without `Trial__Enabled` the page answers like an address that does not exist. No menu entry and no notice show.
-  Samples that are still there can be removed at this address also after the operator has turned trials off.
+  Samples that are still there can be removed at this address also after the operator has turned trials off. The page then stays and
+  shows the result.
 - **Who:** every member sees the state and what the end means. The server gives the start, the samples and the contact address only to an
   administrator of the whole organization, who also has the page in the menu.
 - **State:** not started, running, ended and open, ended and read-only, or continued by the operator. The last day and the
-  exact end are in the time zone of the organization. There is no countdown and no price.
+  exact end are in the time zone of the organization. There is no countdown and no price. While a trial
+  runs, a visible page reads the state again each minute and so notices the end.
 - **End:** nothing is deleted. While the trial runs, the server does not say what the operator chose for the time after it, so the
   page says that the operator decides. The last day of keeping data is shown when the operator set one.
-- **Samples:** the page shows how many records there are and when they were added. The question before the removal names how many of
-  them have recorded time, which is deleted too. Afterwards the page lists what stayed, by kind, and why. A new set can be added
-  only when all samples are gone.
-- **Notice:** one line above every page while the trial runs and after a read-only end. A refused change shows the text of
+  Before the start the page says for how many days data is kept after the end, or that there is no limit.
+- **Samples:** the page shows how many records there are and when they were added. The page reads this again before the question
+  opens. The question names how many samples have recorded time, and says that everything changed or entered on a sample is deleted
+  too. Afterwards the page lists what stayed, by kind, and why. When the answer of the removal is lost, the page says so and offers
+  another try. While the trial runs, a new set can be added when all samples are gone.
+- **Mark:** lists, pages and choices of assets, asset categories, locations, work orders, maintenance and activities show the word
+  "Sample" at each sample. Names of sites and assets without that information from the server, for example in reports, have no mark.
+- **Notice:** one line with the exact end and its time zone above every page while the trial runs and after a read-only end. A refused change shows the text of
   `trial.ended` at its form, which keeps what was typed.
-- **Tests:** `trialPage.test.tsx`, `trial.spec.ts`, `screens.spec.ts`, `TrialTests`, `SampleTests`.
+- **Tests:** `trialPage.test.tsx`, `samples.test.tsx`, `trial.spec.ts`, `screens.spec.ts`, `TrialTests`, `SampleTests`.
 
 ## Not found, not allowed, broken
 
