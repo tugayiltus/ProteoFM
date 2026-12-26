@@ -360,6 +360,24 @@ internal static class RowLevelSecurity
             ON org.work_order_templates TO proteofm_api;
         """;
 
+    /// <summary>Rights and policies of the procedures. Nobody gets the right to change or delete a published version.</summary>
+    public const string Procedures =
+        """
+        ALTER TABLE org.procedures ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.procedures
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT,
+            UPDATE (code, title, description, sector, sub_sector, asset_category_id, work_type_id, draft, is_active,
+                version) ON org.procedures TO proteofm_api;
+
+        ALTER TABLE org.procedure_versions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.procedure_versions
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.procedure_versions TO proteofm_api;
+        """;
+
     /// <summary>Rights and policy of the worked time, and rights on the reason of a pause.</summary>
     public const string TimeEntries =
         """
