@@ -121,7 +121,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `team.name_taken` | 409 | A team of this site already has this name. | A name is unique in its site. |
 | `team.site_inactive` | 409 | The site is inactive. Activate it first. | An inactive site takes no new or activated team. |
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
-| `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
+| `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`, or a copy names another version of a ready form than the application has. Load it again. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
 | `procedure.archived` | 409 | This procedure is archived. Bring it back first. | An archived procedure is changed or published. It can still be read and copied. |
 | `procedure.code_taken` | 409 | This code is already in use. | A code is unique among the procedures, also the archived ones. |

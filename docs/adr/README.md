@@ -40,3 +40,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0034](0034-phone-numbers-and-text-messages.md) | A phone number is confirmed by a code, and an invitation by phone still ends at an email address | accepted | 2026-12-26 |
 | [0035](0035-a-maintenance-plan-names-each-period-by-its-day.md) | A maintenance plan names each period by its day, and a record makes its work once | accepted | 2026-12-26 |
 | [0036](0036-versioned-procedures-with-rules-of-their-own.md) | Versioned procedures with rules of their own | accepted | 2026-12-26 |
+| [0041](0041-ready-forms-ship-with-the-application.md) | Ready forms ship with the application, and a copy goes its own way | accepted | 2026-12-26 |

@@ -260,6 +260,21 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | A day that is no period of the plan is not found, also the earliest and the latest day | `MaintenancePlanTests.ADayThatIsNoPeriodIsNotFound` | Written |
 | Pages: accessible, and usable on a screen of 320 px | `maintenance.spec.ts`, `screens.spec.ts` | Written |
 
+## M2, gallery of ready forms
+
+`Written` means that the tests are written and wait for their first green run. The page of the gallery is not built yet.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| A05-T: a ready form that changes in a later version of the application leaves the copy and its published version as they are | `ProcedureGalleryTests.ALaterVersionOfAReadyFormChangesNoCopy` | Written |
+| A15-T: two forms with the same title can be told apart | `ProcedureGalleryTests.TwoFormsWithTheSameTitleCanBeToldApart`, `ProcedureGalleryTests.FormsWithTheSameTitleDifferInCodeSubSectorAndDescription` | Written |
+| A15-T: a copy carries only the form, no file, signature or person | `ProcedureGalleryTests.ACopyCarriesOnlyTheForm` | Written |
+| Every ready form passes the check of the publishing in every language, with a code of its own and inside the limits | `ProcedureGalleryTests.EveryFormPassesTheCheckOfThePublishing`, `ProcedureGalleryTests.ThereAreFormsWithCodesOfTheirOwn`, `ProcedureGalleryTests.EveryLanguageHasTheSameFields`, `ProcedureGalleryTests.AFileNeedsExactlyTheTextsThatItUses` | Written |
+| Search, marks and suggestions | `ProcedureGalleryTests.TheListIsNarrowedByEveryMark`, `ProcedureGalleryTests.ATitleBringsSuggestions`, `ProcedureGalleryTests.TheSearchIgnoresCaseAndAccents`, `ProcedureGalleryTests.ATitleSuggestsTheBestMatchFirst` | Written |
+| A preview stores nothing | `ProcedureGalleryTests.APreviewFollowsTheRulesAndStoresNothing` | Written |
+| A copy is a draft that can be published and names its origin, and a repeated request makes one | `ProcedureGalleryTests.ACopyIsADraftOfTheOrganizationInTheChosenLanguage`, `ProcedureGalleryTests.ARepeatedRequestMakesOneCopy`, `ProcedureGalleryTests.OnlyADirectCopyNamesTheReadyForm` | Written |
+| Whoever reads the library reads the gallery, whoever writes it copies | `ProcedureGalleryTests.WhoeverReadsTheLibraryReadsTheGallery`, `ProcedureGalleryTests.OnlyWhoeverWritesTheLibraryCopies`, `ProcedureGalleryTests.TheRightIsCheckedBeforeTheBodyAndTheForm`, `CrossingRequestTests.NobodyReachesTheGalleryThroughAnotherOrganization` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
