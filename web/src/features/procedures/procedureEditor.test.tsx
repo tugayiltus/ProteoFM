@@ -5,7 +5,7 @@ import { expect, test, vi } from 'vitest';
 import { FakeApi, problem, type Handler } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, WHOLE_ORGANIZATION } from '../../../test/people';
-import { CAUSE, CHECKS, FORM, LEAKS, OLD_ROUND, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
+import { CAUSE, CHECKS, CLOSING, FORM, LEAKS, OLD_ROUND, PRESSURE, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
 import { listOf } from '../../../test/queries';
 import type { components } from '../../api/schema';
 
@@ -506,4 +506,40 @@ test('each condition and each group has a name, and removing one leaves the othe
 
   await user.click(within(shown.getByRole('group', { name: 'Group 2' })).getAllByRole('button', { name: 'Remove condition' })[1] as HTMLElement);
   expect(within(shown.getByRole('group', { name: 'Group 2' })).getByRole('group', { name: 'Condition 1' })).toHaveFocus();
+});
+
+test('a fault of a field that is gone says so', async () => {
+  const { user } = await openEditor({ check: () => [{ kind: 'NoText', fieldId: PRESSURE }, { kind: 'NoText', sectionId: CLOSING }] });
+  const faults = within(screen.getByRole('list', { name: 'Faults' }));
+  expect(faults.getByText('Pressure')).toBeInTheDocument();
+  await openField(user, /^Pressure/);
+  await user.click(screen.getByRole('button', { name: 'Remove field' }));
+  expect(await faults.findByText('Removed field')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /^Closing/ }));
+  await user.click(screen.getByRole('button', { name: 'Remove section' }));
+  await user.click((await question('Remove “Closing”?')).getByRole('button', { name: 'Remove' }));
+  expect(await faults.findByText('Removed section')).toBeInTheDocument();
+  expect(faults.queryByText('Whole form')).not.toBeInTheDocument();
+});
+
+test('an input takes no more text than the server', async () => {
+  const { user, saved } = await openEditor();
+  const paste = async (name: RegExp, length: number) => {
+    const input = screen.getByRole('textbox', { name });
+    await user.clear(input);
+    await user.click(input);
+    await user.paste('a'.repeat(length));
+  };
+  await paste(/^Title of the section/, 301);
+  await paste(/^Code of the section/, 51);
+  await openField(user, /^Pressure/);
+  await paste(/^Question or label/, 301);
+  await paste(/^Instructions/, 4001);
+  await paste(/^Unit/, 21);
+  await save(user);
+  await waitFor(() => expect(saved()).toHaveLength(1));
+  const section = saved()[0]?.definition.sections[0];
+  const field = section?.fields[2];
+  expect([section?.title, section?.code, field?.label, field?.instructions, field?.type === 'number' ? field.unit : ''].map((text) => text?.length))
+    .toEqual([300, 50, 300, 4000, 20]);
 });

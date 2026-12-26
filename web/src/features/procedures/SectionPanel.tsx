@@ -14,6 +14,7 @@ import { FaultNote } from './FaultNote';
 import { RemoveButton } from './RemoveButton';
 import { allFields, FIELD_TYPES, MAX_FIELDS, move, newField, typeOf, type Definition, type Section } from './definition';
 import type { ProcedureFault } from './faults';
+import { limited, LONGEST } from './textLimits';
 import { useFocusOnVisit } from './useFocusOnVisit';
 import { useRemovalQuestion } from './useRemovalQuestion';
 
@@ -52,15 +53,18 @@ export function SectionPanel({ section, definition, chosen, faults, visit, addVi
         {t('procedures.sectionTitle', { name: section.title.trim() || t('procedures.unnamedSection') })}
       </Heading>
       <FaultNote faults={faults.filter(({ sectionId, fieldId }) => sectionId === section.id && !fieldId)} />
-      <TextInput label={t('procedures.part.title')} value={section.title} onChange={(title) => onChange({ ...section, title })} isRequired />
+      <TextInput
+        label={t('procedures.part.title')}
+        {...limited({ value: section.title, onChange: (title) => onChange({ ...section, title }) }, LONGEST.label)}
+        isRequired
+      />
       <HStack gap={3} wrap="wrap">
         {(['number', 'code'] as const).map((part) => (
           <TextInput
             key={part}
             label={t(`procedures.part.${part}`)}
             description={t('procedures.printedHelp')}
-            value={section[part] ?? ''}
-            onChange={(text) => onChange({ ...section, [part]: text || null })}
+            {...limited({ value: section[part] ?? '', onChange: (text) => onChange({ ...section, [part]: text || null }) }, LONGEST.itemCode)}
           />
         ))}
       </HStack>

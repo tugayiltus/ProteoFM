@@ -27,13 +27,26 @@ export function FaultList({ definition, faults, isUnsaved, onChoose }: Props) {
       <List aria-label={t('procedures.faultsList')} hasDividers>
         {faults.map((fault) => {
           const { section, field } = placeOfFault(definition, fault);
-          const name = field
-            ? field.label.trim() || t('procedures.unnamedField')
-            : section && (section.title.trim() || t('procedures.unnamedSection'));
+          const nameOf = () => {
+            if (field) {
+              return field.label.trim() || t('procedures.unnamedField');
+            }
+
+            if (fault.fieldId) {
+              return t('procedures.removedField');
+            }
+
+            if (section) {
+              return section.title.trim() || t('procedures.unnamedSection');
+            }
+
+            // The faults come from the last save, and their place can be gone since then.
+            return t(fault.sectionId ? 'procedures.removedSection' : 'procedures.wholeForm');
+          };
           return (
             <ListItem
               key={`${fault.kind} ${fault.sectionId} ${fault.fieldId}`}
-              label={name ?? t('procedures.wholeForm')}
+              label={nameOf()}
               description={t(`procedures.faults.${fault.kind}`)}
               {...(section && { onClick: () => onChoose(section.id, field?.id ?? null) })}
             />

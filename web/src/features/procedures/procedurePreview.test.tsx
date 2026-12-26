@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { FakeApi } from '../../../test/fakeApi';
 import { openApp } from '../../../test/openApp';
 import { account, WHOLE_ORGANIZATION } from '../../../test/people';
-import { CHECKS, LEAKS, PRESSURE, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
+import { CHECKS, evaluate, FORM, LEAKS, PRESSURE, PROCEDURES, procedureServer, PUMP_ROUND } from '../../../test/procedures';
 
 const ONE = `${PROCEDURES}/${PUMP_ROUND.id}`;
 const PAGE = `/procedures/${PUMP_ROUND.id}/preview`;
@@ -72,4 +72,29 @@ test('a draft with faults leads to the editor instead', async () => {
   expect(await screen.findByText('The draft has 1 fault. Put it right to try the form out.')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Show the faults' })).toHaveAttribute('href', `/procedures/${PUMP_ROUND.id}/edit`);
   expect(server.sent(`POST ${ONE}/draft/preview`)).toEqual([]);
+});
+
+test('a chosen file and a half-filled place are still there when their field was hidden for a while', async () => {
+  const more = ['photo', 'place'] as const;
+  const definition: typeof FORM = { sections: [...FORM.sections, { id: 'more', title: 'More', fields: [
+    { type: 'photo', id: 'photo', phase: 'Work', label: 'Photo of the leak', contentTypes: ['image/jpeg'], largestBytes: 1000 },
+    { type: 'place', id: 'place', phase: 'Work', label: 'Place of the leak' },
+  ] }] };
+  const server = library(WRITER, { definition }).on({
+    [`POST ${ONE}/draft/preview`]: (body) => {
+      const known = evaluate(body as Parameters<typeof evaluate>[0]);
+      const [leaks, cause] = known.fields;
+      return { ...known, fields: [...known.fields, ...more.map((fieldId) => ({ ...leaks, fieldId, isRequired: false, fault: null, isVisible: cause?.isVisible }))] };
+    },
+  });
+  const { user } = await openApp(PAGE, server);
+  await user.click(await screen.findByRole('radio', { name: 'Yes' }));
+  await user.upload(await screen.findByLabelText(/^Photo of the leak/, { selector: 'input[type=file]' }), new File(['x'], 'leak.jpg', { type: 'image/jpeg' }));
+  await user.type(screen.getByRole('spinbutton', { name: /^Latitude/ }), '41');
+  await user.tab();
+  await user.click(screen.getByRole('radio', { name: 'No' }));
+  await waitFor(() => expect(screen.queryByRole('spinbutton', { name: /^Latitude/ })).not.toBeInTheDocument());
+  await user.click(screen.getByRole('radio', { name: 'Yes' }));
+  expect(await screen.findByRole('spinbutton', { name: /^Latitude/ })).toHaveValue('41');
+  expect(screen.getByText('leak.jpg')).toBeInTheDocument();
 });

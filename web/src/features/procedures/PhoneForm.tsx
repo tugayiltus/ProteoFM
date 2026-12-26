@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useDebounced } from '../../shell/useDebounced';
-import { AnswerField } from './AnswerField';
+import { AnswerField, type Entry } from './AnswerField';
 import { stepsOf, withAnswer, type Answers } from './answers';
 import type { Definition } from './definition';
 import { useEvaluation } from './procedures';
@@ -23,6 +23,7 @@ interface Props { id: string; number: number | null; title: string; definition: 
 export function PhoneForm({ id, number, title, definition, onRestart }: Props) {
   const { t } = useTranslation();
   const [answers, setAnswers] = useState<Answers>({});
+  const [entries, setEntries] = useState<Readonly<Record<string, Entry>>>({});
   const [isChecked, setIsChecked] = useState(false);
   const { data, error, isPlaceholderData } = useEvaluation(id, number, Object.values(useDebounced(answers)));
   const states = new Map(data?.fields.map((state) => [state.fieldId, state]));
@@ -48,6 +49,8 @@ export function PhoneForm({ id, number, title, definition, onRestart }: Props) {
                       state={state}
                       answer={answers[field.id]}
                       isChecked={isChecked}
+                      entry={entries[field.id] ?? {}}
+                      onEntry={(entry) => setEntries((current) => ({ ...current, [field.id]: entry }))}
                       onAnswer={(answer) => setAnswers((current) => withAnswer(current, field.id, answer))}
                     />
                   );

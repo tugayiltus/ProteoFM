@@ -8,6 +8,7 @@ import { EditDialog } from '../../shell/EditDialog';
 import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
 import { procedureAddress, type ProcedureItem } from './procedures';
+import { limited, LONGEST } from './textLimits';
 import { useProcedureChanges } from './useProcedureChanges';
 
 /** Makes a new procedure from the draft or from a published version. Later changes of the original do not reach the copy. */
@@ -44,8 +45,8 @@ export function CopyDialog({ procedure, number, onClose }: { procedure: Procedur
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
           <Text>{t('procedures.copyHelp')}</Text>
-          <TextInput {...form.field('code')} label={t('locations.code')} hasAutoCorrect={false} />
-          <TextInput {...form.field('title')} label={t('procedures.name')} />
+          <TextInput {...limited(form.field('code'), LONGEST.code)} label={t('locations.code')} hasAutoCorrect={false} />
+          <TextInput {...limited(form.field('title'), LONGEST.title)} label={t('procedures.name')} />
         </VStack>
       </form>
     </EditDialog>

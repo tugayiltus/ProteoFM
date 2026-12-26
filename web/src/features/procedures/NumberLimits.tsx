@@ -4,6 +4,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { isOfType, MAX_PRECISION, type FieldOf } from './definition';
+import { limited, LONGEST } from './textLimits';
 
 type Measured = FieldOf<'number'> | FieldOf<'score'>;
 
@@ -16,7 +17,7 @@ export function NumberLimits({ field, onChange }: { field: Measured; onChange: (
     <VStack gap={4}>
       {isOfType(field, 'number') && (
         <HStack gap={3} wrap="wrap">
-          <TextInput label={t('categories.unit')} value={field.unit} onChange={(unit) => onChange({ ...field, unit })} />
+          <TextInput label={t('categories.unit')} {...limited({ value: field.unit, onChange: (unit) => onChange({ ...field, unit }) }, LONGEST.unit)} />
           <NumberInput
             label={t('procedures.precision')}
             value={field.precision}

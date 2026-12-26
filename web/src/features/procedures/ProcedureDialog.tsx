@@ -16,6 +16,7 @@ import { oneOf, useOrgId, type Entry } from '../assets/assets';
 import { WorkTypePicker } from '../workCatalog/CatalogPickers';
 import { typeName } from '../workCatalog/workCatalog';
 import { editProcedureAddress, PROCEDURES_ADDRESS, SECTORS, type ProcedureItem } from './procedures';
+import { limited, LONGEST } from './textLimits';
 import { useNewProcedure, useProcedureChanges } from './useProcedureChanges';
 
 interface PickerProps { value: Entry | null; onChange: (entry: Entry | null) => void; status: ReturnType<Form<string>['field']>['status'] }
@@ -86,9 +87,9 @@ export function ProcedureDialog({ procedure, onClose }: { procedure: ProcedureIt
       <Unconfirmed error={form.error} />
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
-          <TextInput {...form.field('title')} label={t('procedures.name')} />
-          <TextInput {...form.field('code')} label={t('locations.code')} description={t('procedures.codeHelp')} hasAutoCorrect={false} />
-          <TextArea {...form.field('description')} label={t('requests.description')} />
+          <TextInput {...limited(form.field('title'), LONGEST.title)} label={t('procedures.name')} />
+          <TextInput {...limited(form.field('code'), LONGEST.code)} label={t('locations.code')} description={t('procedures.codeHelp')} hasAutoCorrect={false} />
+          <TextArea {...limited(form.field('description'), LONGEST.description)} label={t('requests.description')} maxLength={LONGEST.description} />
           <Selector
             label={t('procedures.sector')}
             value={sector || null}
@@ -98,7 +99,7 @@ export function ProcedureDialog({ procedure, onClose }: { procedure: ProcedureIt
             hasClear
             {...(sectorStatus && { status: sectorStatus })}
           />
-          <TextInput {...form.field('subSector')} label={t('procedures.subSector')} />
+          <TextInput {...limited(form.field('subSector'), LONGEST.subSector)} label={t('procedures.subSector')} />
           {isAllowedSomewhere(account, 'ViewAssets') && (
             <EquipmentPicker
               value={category}

@@ -6,11 +6,14 @@ import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DayInput } from '../assets/DayInput';
 import { isAnswer, type Answer, type FieldState } from './answers';
 import { isOfType, type Field, type FieldOf } from './definition';
+import { limited, LONGEST } from './textLimits';
+
+/** What stands in the inputs of a place or a file. The form keeps it, because it is more than the answer and a hidden field comes back with it. */
+export interface Entry { latitude?: number | null; longitude?: number | null; file?: File | null }
 
 interface Props<F extends Field = Field> {
   field: F;
@@ -18,7 +21,9 @@ interface Props<F extends Field = Field> {
   answer: Answer | undefined;
   /** Whether a missing answer is already named. */
   isChecked: boolean;
+  entry: Entry;
   onAnswer: (answer: Answer | null) => void;
+  onEntry: (entry: Entry) => void;
 }
 
 const HIGHEST_LATITUDE = 90;
@@ -27,12 +32,11 @@ const HIGHEST_LONGITUDE = 180;
 interface Common { label: string; description?: string; isRequired: boolean; status?: { type: 'error' | 'warning'; message: string } }
 
 /** A place counts as an answer when both of its numbers are there. */
-function PlaceField({ field, answer, onAnswer, common }: Props & { common: Common }) {
+function PlaceField({ field, entry, onAnswer, onEntry, common }: Props & { common: Common }) {
   const { t } = useTranslation();
-  const start = isAnswer(answer, 'place') ? answer : null;
-  const [place, setPlace] = useState<{ latitude: number | null; longitude: number | null }>({ latitude: start?.latitude ?? null, longitude: start?.longitude ?? null });
+  const place = { latitude: entry.latitude ?? null, longitude: entry.longitude ?? null };
   const put = (next: typeof place) => {
-    setPlace(next);
+    onEntry(next);
     const { latitude, longitude } = next;
     onAnswer(latitude === null || longitude === null ? null : { type: 'place', fieldId: field.id, latitude, longitude });
   };
@@ -54,10 +58,9 @@ function PlaceField({ field, answer, onAnswer, common }: Props & { common: Commo
 }
 
 /** A file of the preview stays on the device. The server gets only its kind and its size. */
-function FileField({ field, onAnswer, common }: Props<FieldOf<'photo'> | FieldOf<'signature'> | FieldOf<'sound'> | FieldOf<'file'>> & { common: Common }) {
-  const [file, setFile] = useState<File | null>(null);
+function FileField({ field, entry, onAnswer, onEntry, common }: Props<FieldOf<'photo'> | FieldOf<'signature'> | FieldOf<'sound'> | FieldOf<'file'>> & { common: Common }) {
   const choose = (next: File | null) => {
-    setFile(next);
+    onEntry({ file: next });
     onAnswer(next && { type: 'file', fieldId: field.id, fileId: crypto.randomUUID(), contentType: next.type, bytes: next.size });
   };
   return (
@@ -65,14 +68,15 @@ function FileField({ field, onAnswer, common }: Props<FieldOf<'photo'> | FieldOf
       {...common}
       mode="input"
       accept={field.contentTypes.join(',')}
-      value={file}
+      value={entry.file ?? null}
       onChange={(next) => choose(Array.isArray(next) ? next[0] ?? null : next)}
     />
   );
 }
 
 /** One question of the form. Whether it is shown, required or wrong comes from the server alone. */
-export function AnswerField({ field, state, answer, isChecked, onAnswer }: Props) {
+export function AnswerField(props: Props) {
+  const { field, state, answer, isChecked, onAnswer } = props;
   const { t } = useTranslation();
   const statusOf = (): Common['status'] => {
     if (state.fault && (state.fault !== 'Missing' || isChecked)) {
@@ -159,11 +163,11 @@ export function AnswerField({ field, state, answer, isChecked, onAnswer }: Props
   }
 
   if (isOfType(field, 'place')) {
-    return <PlaceField field={field} state={state} answer={answer} isChecked={isChecked} onAnswer={onAnswer} common={common} />;
+    return <PlaceField {...props} common={common} />;
   }
 
   if (isOfType(field, 'photo', 'signature', 'sound', 'file')) {
-    return <FileField field={field} state={state} answer={answer} isChecked={isChecked} onAnswer={onAnswer} common={common} />;
+    return <FileField {...props} field={field} common={common} />;
   }
 
   if (isOfType(field, 'picture')) {
@@ -173,8 +177,10 @@ export function AnswerField({ field, state, answer, isChecked, onAnswer }: Props
   return (
     <TextInput
       {...common}
-      value={isAnswer(answer, 'text') ? answer.value : ''}
-      onChange={(value) => onAnswer(value ? { type: 'text', fieldId, value } : null)}
+      {...limited({
+        value: isAnswer(answer, 'text') ? answer.value : '',
+        onChange: (value) => onAnswer(value ? { type: 'text', fieldId, value } : null),
+      }, isOfType(field, 'barcode') ? LONGEST.barcode : LONGEST.textAnswer)}
     />
   );
 }

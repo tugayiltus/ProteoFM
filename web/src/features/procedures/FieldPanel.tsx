@@ -15,6 +15,7 @@ import { OptionsEditor } from './OptionsEditor';
 import { RemoveButton } from './RemoveButton';
 import { fieldsBefore, isOfType, PHASES, typeOf, type Definition, type Field, type Section } from './definition';
 import type { ProcedureFault } from './faults';
+import { limited, LONGEST } from './textLimits';
 import { useFocusOnVisit } from './useFocusOnVisit';
 import { useRemovalQuestion } from './useRemovalQuestion';
 
@@ -43,17 +44,19 @@ export function FieldPanel({ field, section, definition, faults, visit, onChange
       <Text type="supporting" color="secondary">{t(`procedures.type.${typeOf(field)}`)}</Text>
       {isOfType(field, 'picture') && <Text>{t('procedures.noPictures')}</Text>}
       <FaultNote faults={faults} />
-      <TextInput label={t('procedures.part.label')} value={field.label} onChange={(label) => onChange({ ...field, label })} isRequired />
+      <TextInput label={t('procedures.part.label')} {...limited({ value: field.label, onChange: (label) => onChange({ ...field, label }) }, LONGEST.label)} isRequired />
       <TextInput
         label={t('procedures.part.itemCode')}
         description={t('procedures.itemCodeHelp')}
-        value={field.itemCode ?? ''}
-        onChange={(itemCode) => onChange({ ...field, itemCode: itemCode || null })}
+        {...limited({ value: field.itemCode ?? '', onChange: (itemCode) => onChange({ ...field, itemCode: itemCode || null }) }, LONGEST.itemCode)}
       />
       <TextArea
         label={t('procedures.part.instructions')}
-        value={field.instructions ?? ''}
-        onChange={(instructions) => onChange({ ...field, instructions: instructions || null })}
+        maxLength={LONGEST.instructions}
+        {...limited({
+          value: field.instructions ?? '',
+          onChange: (instructions) => onChange({ ...field, instructions: instructions || null }),
+        }, LONGEST.instructions)}
       />
       <Selector
         label={t('procedures.part.phase')}

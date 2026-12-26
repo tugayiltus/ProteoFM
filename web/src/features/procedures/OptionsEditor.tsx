@@ -7,6 +7,7 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { useTranslation } from 'react-i18next';
 import { RemoveButton } from './RemoveButton';
 import { MAX_OPTIONS, move, newOption, replace, type ChoiceOption } from './definition';
+import { limited, LONGEST } from './textLimits';
 import { useFocusAfterRemoval } from './useFocusAfterRemoval';
 
 interface Props {
@@ -28,8 +29,7 @@ export function OptionsEditor({ options, questionOf, onChange }: Props) {
           <TextInput
             ref={partOf(option.id)}
             label={t('procedures.option', { number: index + 1 })}
-            value={option.label}
-            onChange={(label) => onChange(replace(options, { ...option, label }))}
+            {...limited({ value: option.label, onChange: (label) => onChange(replace(options, { ...option, label })) }, LONGEST.label)}
             isRequired
           />
           <RemoveButton
