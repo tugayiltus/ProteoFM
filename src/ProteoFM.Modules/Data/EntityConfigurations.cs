@@ -291,6 +291,8 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
                 "preview_size IS NULL OR (preview_size > 0 AND content_type <> 'application/pdf')");
         });
 
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+
         // The defaults close every file from before the scan, and one that an older version adds during an upgrade.
         builder.Property(row => row.ScanState).HasConversion<string>().HasMaxLength(Lengths.Code)
             .HasDefaultValue(FileScanState.Waiting);
@@ -942,6 +944,37 @@ internal sealed class PublishedProcedureConfiguration : IEntityTypeConfiguration
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Procedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ProcedureFileConfiguration : IEntityTypeConfiguration<ProcedureFile>
+{
+    public void Configure(EntityTypeBuilder<ProcedureFile> builder)
+    {
+        builder.ToTable("procedure_files", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.ProcedureId, row.FileId });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Procedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<StoredFile>().WithMany().HasForeignKey(row => new { row.TenantId, row.FileId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class PublishedProcedureFileConfiguration : IEntityTypeConfiguration<PublishedProcedureFile>
+{
+    public void Configure(EntityTypeBuilder<PublishedProcedureFile> builder)
+    {
+        builder.ToTable("procedure_version_files", Schemas.Organization);
+        builder.HasKey(row => new { row.TenantId, row.VersionId, row.FileId });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<PublishedProcedure>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.ProcedureId, row.VersionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.ProcedureId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+
+        // The file belongs to the same procedure as the version.
+        builder.HasOne<ProcedureFile>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.ProcedureId, row.FileId }).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

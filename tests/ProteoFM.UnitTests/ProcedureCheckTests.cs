@@ -1,3 +1,4 @@
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Procedures;
 using static ProteoFM.UnitTests.ProcedureSamples;
 
@@ -225,6 +226,58 @@ public sealed class ProcedureCheckTests
 
         static string? Lengthen(string? text) =>
             text == "<long>" ? new string('a', ProcedureLimits.LongestItemCode + 1) : text;
+    }
+
+    [Theory]
+    [InlineData("https://example.test")]
+    [InlineData("HTTPS://example.test:8443/manual/4?page=2#filter")]
+    [InlineData("https://example.test/şema")]
+    public void AStepCanNameAPageWithHttps(string address) => Assert.Empty(Kinds(Text(1) with { WebAddress = address }));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("example.test")]
+    [InlineData("/manual")]
+    [InlineData("//example.test")]
+    [InlineData("http://example.test")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("data:text/html,hello")]
+    [InlineData("https:example.test")]
+    [InlineData("https://")]
+    [InlineData("https:///manual")]
+    [InlineData("https://person@example.test")]
+    [InlineData("https://:word@example.test")]
+    [InlineData("https://example.test\\@other.test")]
+    [InlineData(" https://example.test")]
+    [InlineData("https://example.test/a b")]
+    [InlineData("https://example.test/a\nb")]
+    [InlineData("https://example.test/\u202Efdp.exe")]
+    public void AnyOtherAddressIsRefused(string address) =>
+        Assert.Equal([ProcedureFaultKind.WrongAddress], Kinds(Text(1) with { WebAddress = address }));
+
+    [Fact]
+    public void TheContentsOfAStepAreChecked()
+    {
+        var note = new string('a', ProcedureLimits.LongestNote);
+        var address = "https://example.test/" + new string('a', ProcedureLimits.LongestAddress);
+
+        Assert.Empty(Kinds(Text(1) with { Note = note }));
+        Assert.Equal([ProcedureFaultKind.TextTooLong], Kinds(Text(1) with { Note = note + "a" }));
+        Assert.Equal([ProcedureFaultKind.ForbiddenCharacter], Kinds(Text(1) with { Note = "a\0b" }));
+        Assert.Equal([ProcedureFaultKind.TextTooLong], Kinds(Text(1) with { WebAddress = address }));
+        Assert.Equal([ProcedureFaultKind.UnknownRole], Kinds(Text(1) with { ResponsibleRole = (Role)99 }));
+        Assert.Equal(
+            [ProcedureFaultKind.TwoResponsible],
+            Kinds(Text(1) with { ResponsibleId = Id(5), ResponsibleRole = Role.Technician }));
+        Assert.All(
+            new ProcedureField[]
+            {
+                Text(1) with { ResponsibleId = Guid.Empty },
+                Text(1) with { DocumentId = Guid.Empty },
+                Text(1) with { VideoId = Guid.Empty },
+                Text(1) with { AssetId = Guid.Empty },
+            },
+            field => Assert.Equal([ProcedureFaultKind.NoId], Kinds(field)));
     }
 
     [Fact]
