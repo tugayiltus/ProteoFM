@@ -546,7 +546,7 @@ The server says for every record whether it is a sample, and the pages show it a
 | M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Tests are written and not run yet, see the table of M4 |
 | G5 (F2) | Cleaning rounds | G5-T | Planned |
 | M5 (F2) | Examination and calibration | M5-T, A16-T | Planned |
-| M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Planned |
+| M6 (F2) | Meters and usage based maintenance | M6-T, A26-T, U09 | Written |
 | D2 (F2) | Measurements, reading tasks and alarms | D2-T | Planned |
 | D3 (F2) | Inspection results and quality records | D3-T, A12-T | Planned |
 | M7 (F2) | Downtime and reliability | M7-T, A17-T | Planned |

@@ -7,6 +7,7 @@ import { FakeApi, problem } from '../../test/fakeApi';
 import { LABEL_CODE } from '../../test/labels';
 import { ROOM } from '../../test/locations';
 import { ACTIVE_PLAN } from '../../test/maintenance';
+import { CYCLES } from '../../test/meters';
 import { openApp } from '../../test/openApp';
 import { administrator, WHOLE_ORGANIZATION } from '../../test/people';
 import { LEAK } from '../../test/requests';
@@ -25,6 +26,7 @@ const PAGES = [
   '/notifications', '/profile/notifications',
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/2027-01-18`, '/maintenance/calendar', '/maintenance/calendar?view=list',
+  '/meters', '/meters/new', `/meters/${CYCLES.meter.id}`, `/meters/${CYCLES.meter.id}/edit`,
 ];
 
 /** The person is signed in, and every other question gets the same answer. */

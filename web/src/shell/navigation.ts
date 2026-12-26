@@ -33,6 +33,7 @@ import {
   MapIcon,
   MapPinIcon,
   PresentationChartBarIcon,
+  PresentationChartLineIcon,
   QrCodeIcon,
   QueueListIcon,
   RectangleGroupIcon,
@@ -114,6 +115,10 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
     groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
     groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
+  }
+
+  if (isAllowedSomewhere(account, 'ViewAssets')) {
+    groups[0]?.items.push({ href: '/meters', text: 'meters', icon: PresentationChartLineIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {

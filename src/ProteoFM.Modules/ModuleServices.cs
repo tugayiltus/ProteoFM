@@ -24,6 +24,7 @@ using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Maintenance;
+using ProteoFM.Modules.Meters;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
@@ -263,6 +264,11 @@ public static class ModuleServices
             .AddScoped<MaintenanceCalendar>()
             .AddScoped<MaintenancePlanService>()
             .AddScoped<MaintenanceRescheduling>()
+            .AddScoped<MeterSettlement>()
+            .AddScoped<MeterReader>()
+            .AddScoped<MeterWriter>()
+            .AddScoped<MeterService>()
+            .AddScoped<MeterReadingService>()
             .AddScoped<WorkOrderService>()
             .AddScoped<DependentWork>()
             .AddScoped<AssignmentService>()
@@ -326,6 +332,7 @@ public static class ModuleServices
             .AddSingleton<ReminderSweep>().AddSingleton<FindingSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
             .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
+            .AddScoped<MeterSettlement>().AddSingleton<MeterSweep>()
             .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
