@@ -27,7 +27,8 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     private const string Registrations = "identity.registrations";
 
     /// <summary>The API reaches only the rows of the signed-in person there. The general rule holds for the worker.</summary>
-    private static readonly string[] Personal = ["org.notification_preferences", "org.notifications"];
+    private static readonly string[] Personal =
+        ["org.notification_preferences", "org.notifications", "org.saved_filters", "org.user_preferences"];
 
     /// <summary>The tables without a tenant_id. Each has a reason; every other table belongs to organizations.</summary>
     private static readonly string[] Shared =
@@ -81,7 +82,9 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.notifications.actor_id", // History. Only the name is shown, and only of a member.
         "org.notifications.file_id", // May outlive the file. Only the name is shown, and only of an own file.
         "org.notifications.user_id", // The person. The rows open only for that person.
+        "org.saved_filters.user_id", // The person. The rows open only for that person.
         "org.time_entries.user_id", // History.
+        "org.user_preferences.user_id", // The person. The rows open only for that person.
         "org.work_calendars.series_id", // Joins the versions of one calendar. There is no table of series.
         "org.work_order_comments.author_id", // History.
         "org.work_order_comments.mentioned_ids", // Checked when the comment is written. Only the notifications use them.
@@ -245,6 +248,12 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
             user_id = platform.current_user_id());
         CREATE POLICY tenant_rows ON org.notifications TO proteofm_worker USING (tenant_id =
             platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY own_rows ON org.saved_filters TO proteofm_api USING (tenant_id = platform.current_tenant_id()
+            AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
+            user_id = platform.current_user_id());
+        CREATE POLICY own_rows ON org.user_preferences TO proteofm_api USING (tenant_id = platform.current_tenant_id()
+            AND user_id = platform.current_user_id()) WITH CHECK (tenant_id = platform.current_tenant_id() AND
+            user_id = platform.current_user_id());
         CREATE POLICY only_samples_go ON org.sla_periods AS RESTRICTIVE FOR DELETE TO proteofm_api
             USING (EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = sla_periods.tenant_id
                 AND w.id = sla_periods.work_order_id AND w.sample_set_id IS NOT NULL));

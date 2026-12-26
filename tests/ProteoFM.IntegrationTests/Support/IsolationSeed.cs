@@ -118,6 +118,15 @@ internal static class IsolationSeed
                 created_at, version)
             SELECT $1, gen_random_uuid(), 1, id, '[]', '{}', now(), 1 FROM calendar RETURNING id),
         counter AS (INSERT INTO org.work_order_counters (tenant_id, year, last) VALUES ($1, 2026, 1)),
+        type_grant AS (
+            INSERT INTO org.work_type_grants (tenant_id, membership_id, work_type_id)
+            SELECT $1, {Member}, id FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'),
+        viewing AS (
+            INSERT INTO org.user_preferences (tenant_id, user_id, date_format, week_start)
+            VALUES ($1, {Person}, 'Language', 'Monday')),
+        saved_filter AS (
+            INSERT INTO org.saved_filters (tenant_id, id, user_id, name, filter, created_at, version)
+            VALUES ($1, gen_random_uuid(), {Person}, 'F', '{}', now(), 1)),
         rules AS (
             INSERT INTO org.escalation_rule_sets (tenant_id, id, levels, created_at, version)
             VALUES ($1, gen_random_uuid(), '[]', now(), 1)),

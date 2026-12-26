@@ -187,7 +187,7 @@
   "org.sla_policies.published_at": "Empty while the version is a draft. A scope has at most one draft.",
   "org.escalation_rule_sets": "The levels at which late work reaches other people. One set for the organization and one for each site that has its own.",
   "org.escalation_rule_sets.facility_id": "Empty for the set of the whole organization. The set of a site replaces it.",
-  "org.escalation_rule_sets.levels": "One to three, each with a percentage of the time for the resolution and its recipients. The first one is level 1.",
+  "org.escalation_rule_sets.levels": "One to three, each with a percentage of the time for the resolution, its recipients and, if chosen, the team or the person that gets the work. The first one is level 1.",
   "org.escalations": "Work that needed attention, by a level or by a person. A record is only added, never changed.",
   "org.escalations.period_id": "The period whose level was reached. Empty when a person escalated.",
   "org.escalations.level": "1 to 3, once in each period. Empty when a person escalated.",
@@ -307,7 +307,7 @@
   "org.compliance_documents.requested_at": "When the file was last asked for. An hour later it can be asked for again.",
   "org.compliance_documents.size": "The bytes of the file. Empty until the file is in the store.",
   "org.compliance_documents.stored_at": "When the worker put the file into the store. Its key is made of the organization and the id.",
-  "org.work_types": "The kinds of work: eight of the system and those that the organization added.",
+  "org.work_types": "The kinds of work: fifteen of the system and those that the organization added.",
   "org.work_types.key": "Names a type of the system, which the client translates. Empty for an added type.",
   "org.work_types.name": "The name of an added type, unique in the organization. Set exactly when there is no key.",
   "org.maintenance_plans": "The planned maintenance of one asset. A plan goes with its asset, so it has no site of its own.",
@@ -388,5 +388,11 @@
   "org.notifications.actor_id": "The user who caused the event. Empty for the system.",
   "org.notification_preferences": "What a person wants to be told in one organization. Without a row everything is on. A person reads only their own row.",
   "org.notification_preferences.overdue": "Reminders, and promised times that come near or are over.",
-  "org.notification_preferences.email": "Whether each notification also goes out by mail."
+  "org.notification_preferences.email": "Whether each notification also goes out by mail.",
+  "org.work_type_grants": "The kinds of work that a member is limited to. A member without a row sees every kind that the role allows.",
+  "org.user_preferences": "How a person wants to see dates in one organization. Without a row the language decides. A person reads only their own row.",
+  "org.user_preferences.date_format": "Changes what is shown and never a stored time.",
+  "org.saved_filters": "What a person looks for in the list of the work, under a name. A person reads only their own rows.",
+  "org.saved_filters.name": "Unique for each person.",
+  "org.saved_filters.filter": "The choice, never a result. The rights are read again each time it is used."
 }

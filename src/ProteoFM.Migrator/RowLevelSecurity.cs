@@ -1376,4 +1376,71 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>
+    /// The saved filters and the way to see dates belong to one person, so the API reaches only the rows of that person.
+    /// The worker reads the limits by work type and moves late work, so it changes nothing but what such a move changes.
+    /// Organizations that are there already get the new kinds of work.
+    /// </summary>
+    public const string Operations =
+        """
+        ALTER TABLE org.work_type_grants ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_type_grants FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_type_grants USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, DELETE ON org.work_type_grants TO proteofm_api;
+        GRANT SELECT ON org.work_type_grants TO proteofm_worker;
+
+        ALTER TABLE org.user_preferences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.user_preferences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.user_preferences TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        GRANT SELECT, INSERT, UPDATE (date_format, week_start) ON org.user_preferences TO proteofm_api;
+
+        ALTER TABLE org.saved_filters ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.saved_filters FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_rows ON org.saved_filters TO proteofm_api
+            USING (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id() AND user_id = platform.current_user_id());
+        GRANT SELECT, INSERT, UPDATE (name, filter, version), DELETE ON org.saved_filters TO proteofm_api;
+
+        GRANT UPDATE (team_id, department_id) ON org.work_orders TO proteofm_worker;
+        GRANT SELECT, UPDATE (ended_at, minutes) ON org.time_entries TO proteofm_worker;
+
+        ALTER TABLE org.work_types NO FORCE ROW LEVEL SECURITY;
+        INSERT INTO org.work_types (tenant_id, id, key, is_active, created_at, version)
+        SELECT tenants.id, gen_random_uuid(), keys.key, true, now(), 1
+        FROM platform.tenants, unnest(ARRAY['project_task', 'order_task', 'general', 'downtime',
+            'condition_monitoring', 'safety_incident', 'periodic']) AS keys(key);
+        ALTER TABLE org.work_types FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
+    /// Without the limits people would see more than they may, so the way back stops while there is one. Work of a new kind
+    /// stops it too, because it keeps its kind.
+    /// </summary>
+    public const string OperationsDown =
+        """
+        ALTER TABLE org.work_type_grants NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.user_preferences NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.saved_filters NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.work_type_grants) THEN
+                RAISE EXCEPTION 'There are limits by work type. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.saved_filters) OR EXISTS (SELECT 1 FROM org.user_preferences) THEN
+                RAISE EXCEPTION 'There are filters or choices of people. The version before cannot keep them.';
+            END IF;
+        END $$;
+
+        ALTER TABLE org.work_types NO FORCE ROW LEVEL SECURITY;
+        DELETE FROM org.work_types WHERE key IN ('project_task', 'order_task', 'general', 'downtime',
+            'condition_monitoring', 'safety_incident', 'periodic');
+        ALTER TABLE org.work_types FORCE ROW LEVEL SECURITY;
+
+        REVOKE UPDATE (team_id, department_id) ON org.work_orders FROM proteofm_worker;
+        REVOKE SELECT, UPDATE (ended_at, minutes) ON org.time_entries FROM proteofm_worker;
+        """;
 }
