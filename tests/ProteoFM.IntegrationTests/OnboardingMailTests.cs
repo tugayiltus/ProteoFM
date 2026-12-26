@@ -64,14 +64,29 @@ public sealed class OnboardingMailTests(DatabaseFixture database, MailFixture ma
         using var late = new Founder(database, api.CreateBrowser(), $"late-{Guid.NewGuid():N}@example.test");
         await late.CreateCodeAsync("2020-01-01");
         using var worker = await StartWorkerAsync();
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
-        limit.CancelAfter(TimeSpan.FromSeconds(20));
 
-        while ((long)(await late.ExecuteAsync(
-            "SELECT count(*) FROM identity.registrations WHERE email = $1", late.Email))! > 0)
-        {
-            await Task.Delay(TimeSpan.FromMilliseconds(100), limit.Token);
-        }
+        await WaitUntilRemovedAsync(late);
+    }
+
+    [Fact]
+    public async Task APausedInstallationSendsNoRegistrationMail()
+    {
+        await using var api = new ApiHost(database, keys) { Settings = Founder.Open };
+        using var waiting = new Founder(database, api.CreateBrowser(), $"waiting-{Guid.NewGuid():N}@example.test");
+        using var late = new Founder(database, api.CreateBrowser(), $"late-{Guid.NewGuid():N}@example.test");
+        Assert.Equal(HttpStatusCode.NoContent, (await RegisterAsync(waiting)).Status);
+        using var worker = await StartWorkerAsync(new KeyValuePair<string, string?>("Outbound:Paused", "true"));
+
+        // The sweep removes before it sends. So the second removal shows that a whole run is over.
+        await late.CreateCodeAsync("2020-01-01");
+        await WaitUntilRemovedAsync(late);
+        await late.CreateCodeAsync("2020-01-01");
+        await WaitUntilRemovedAsync(late);
+
+        Assert.Equal(1L, await waiting.ExecuteAsync(
+            "SELECT count(*) FROM identity.registrations WHERE email = $1 AND code_hash IS NULL AND mail_attempts = 0 "
+            + "AND next_mail_at IS NOT NULL", waiting.Email));
+        await waiting.ExecuteAsync("DELETE FROM identity.registrations WHERE email = $1", waiting.Email);
     }
 
     public void Dispose() => Directory.Delete(keys, recursive: true);
@@ -79,9 +94,21 @@ public sealed class OnboardingMailTests(DatabaseFixture database, MailFixture ma
     private static Task<Answer> RegisterAsync(Founder founder) => OrganizationClient.AnswerAsync(
         founder.Browser.PostAsync("/api/v1/registration", new { email = founder.Email, locale = "de" }));
 
-    private async Task<IHost> StartWorkerAsync()
+    private static async Task WaitUntilRemovedAsync(Founder founder)
     {
-        var settings = database.WorkerSettings.Concat(mail.Settings).Append(new("DataProtection:KeysPath", keys));
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        limit.CancelAfter(TimeSpan.FromSeconds(20));
+        while ((long)(await founder.ExecuteAsync(
+            "SELECT count(*) FROM identity.registrations WHERE email = $1", founder.Email))! > 0)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(100), limit.Token);
+        }
+    }
+
+    private async Task<IHost> StartWorkerAsync(params KeyValuePair<string, string?>[] more)
+    {
+        var settings = database.WorkerSettings.Concat(mail.Settings).Append(new("DataProtection:KeysPath", keys))
+            .Concat(more);
         var worker = WorkerHost.Build([.. settings.Select(setting => $"--{setting.Key}={setting.Value}")]);
         await worker.StartAsync(Token);
         return worker;

@@ -32,6 +32,7 @@ CHECK_NAMES = {
     "web": "Web testleri",
     "browser": "Tarayıcı testleri",
     "deployment": "Temiz kurulum testi",
+    "recovery": "Yedek ve geri yükleme provası",
 }
 
 

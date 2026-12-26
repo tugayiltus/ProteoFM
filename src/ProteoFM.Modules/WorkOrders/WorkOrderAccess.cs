@@ -35,7 +35,7 @@ public sealed class WorkOrderAccess(ProteoDbContext context)
         if (!string.IsNullOrWhiteSpace(search))
         {
             var pattern = SearchPattern.Containing(search);
-            rows = rows.Where(row => EF.Functions.ILike(row.DisplayName, pattern, SearchPattern.Escape));
+            rows = rows.Where(row => EF.Functions.ILike(row.DisplayName.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
         }
 
         var found = await rows.OrderByText(row => row.DisplayName, language).ThenBy(row => row.Id)

@@ -7,6 +7,7 @@ using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Migrator;
 using ProteoFM.Modules;
+using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Worker;
 
@@ -128,6 +129,54 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
     }
 
     [Fact]
+    public async Task PausedInstallationKeepsItsMailWaitingWithoutUsingUpAttempts()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        var inside = await PublishAsync(organization);
+        var mails = new List<Guid>();
+        foreach (var type in OutboundEvents.Types)
+        {
+            mails.Add(await PublishAsync(organization, type));
+        }
+
+        var consumer = new RecordingConsumer("first");
+        await using var worker = CreateWorker(new TestClock(), [new("Outbound:Paused", "true")], consumer);
+        await DrainAsync(worker);
+
+        Assert.Equal(1, consumer.Count(inside));
+        Assert.Equal((long)mails.Count, await organization.ExecuteAsync(
+            "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND processed_at IS NULL "
+            + "AND dead_lettered_at IS NULL AND attempts = 0", organization.Id));
+
+        // Their payload is empty, so the real consumers of a later test could only fail on them.
+        await organization.ExecuteAsync("DELETE FROM platform.outbox WHERE id = ANY ($1)", mails.ToArray());
+    }
+
+    [Fact]
+    public async Task MailSetAsideAfterARestoreIsKeptAndEverythingElseStillRuns()
+    {
+        var organization = await TestOrganization.CreateAsync(database);
+        var other = await TestOrganization.CreateAsync(database);
+        var inside = await PublishAsync(organization);
+        var mail = await PublishAsync(organization, OutboundEvents.Types[0]);
+        var otherMail = await PublishAsync(other, OutboundEvents.Types[0]);
+
+        var (code, output) = await RunCliAsync("set-aside-mail", "--slug", organization.Slug);
+        var (_, list) = await RunCliAsync("dead-letters", "--slug", organization.Slug);
+
+        Assert.Equal(MigratorCli.Success, code);
+        Assert.Contains("set-aside-mail: 1 in 1", output, StringComparison.Ordinal);
+        Assert.Contains($"{mail}", list, StringComparison.Ordinal);
+        Assert.Contains(DeadLetterService.SetAsideReason, list, StringComparison.Ordinal);
+        Assert.DoesNotContain($"{inside}", list, StringComparison.Ordinal);
+        Assert.Equal(true, await other.ExecuteAsync(
+            "SELECT dead_lettered_at IS NULL FROM platform.outbox WHERE id = $1", otherMail));
+
+        // The next test starts without mail that its real consumer cannot read.
+        await other.ExecuteAsync("DELETE FROM platform.outbox WHERE id = $1", otherMail);
+    }
+
+    [Fact]
     public async Task StatusTellsHowOldLateAndFailedEventsAre()
     {
         var organization = await TestOrganization.CreateAsync(database);
@@ -198,13 +247,13 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
 
     public void Dispose() => Directory.Delete(keys, recursive: true);
 
-    private static async Task<Guid> PublishAsync(TestOrganization organization)
+    private static async Task<Guid> PublishAsync(TestOrganization organization, string type = EventType)
     {
         var id = Guid.CreateVersion7();
         await organization.ExecuteAsync(
             "INSERT INTO platform.outbox (id, tenant_id, type, payload, deduplication_key, occurred_at, available_at, "
             + "attempts) VALUES ($1, $2, $3, '{}', $4, now(), now() - interval '1 second', 0)",
-            id, organization.Id, EventType, $"{id}");
+            id, organization.Id, type, $"{id}");
         return id;
     }
 
@@ -224,11 +273,15 @@ public sealed class OutboxTests(DatabaseFixture database) : IDisposable
         }
     }
 
-    private ServiceProvider CreateWorker(TestClock clock, params IOutboxConsumer[] consumers)
+    private ServiceProvider CreateWorker(TestClock clock, params IOutboxConsumer[] consumers) =>
+        CreateWorker(clock, [], consumers);
+
+    private ServiceProvider CreateWorker(
+        TestClock clock, KeyValuePair<string, string?>[] settings, params IOutboxConsumer[] consumers)
     {
         var services = new ServiceCollection()
             .AddSingleton<IConfiguration>(
-                new ConfigurationBuilder().AddInMemoryCollection(database.WorkerSettings).Build())
+                new ConfigurationBuilder().AddInMemoryCollection([.. database.WorkerSettings, .. settings]).Build())
             .AddLogging()
             .AddSingleton<TimeProvider>(clock)
             .AddProteoModules()

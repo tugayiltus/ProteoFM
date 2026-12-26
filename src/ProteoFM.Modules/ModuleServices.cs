@@ -42,6 +42,7 @@ public static class ModuleServices
     {
         services.AddOptions<DatabaseOptions>().BindConfiguration(DatabaseOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<OutboundOptions>().BindConfiguration(OutboundOptions.Section);
         services.TryAddSingleton<TimeProvider, DatabaseClock>();
         services.AddScoped<TenantContext>();
         services.AddDbContext<ProteoDbContext>((provider, options) => ConfigureDatabase(
@@ -56,6 +57,7 @@ public static class ModuleServices
         services.AddScoped<DeadLetterService>();
         services.AddScoped<TenantBootstrapper>();
         services.AddScoped<SessionTerminator>();
+        services.AddScoped<LinkInvalidator>();
         services.AddScoped<SessionService>();
         services.AddScoped<MemberLookup>();
         services.AddScoped<CredentialCheck>();

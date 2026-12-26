@@ -48,7 +48,7 @@ public sealed class TeamService(
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 var pattern = SearchPattern.Containing(filter.Search);
-                rows = rows.Where(row => EF.Functions.ILike(row.Name, pattern, SearchPattern.Escape));
+                rows = rows.Where(row => EF.Functions.ILike(row.Name.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
             }
 
             var found = await rows.OrderByText(row => row.Name, active.Language).ThenBy(row => row.Id)

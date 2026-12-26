@@ -17,6 +17,7 @@ const BINARY = new Set(['.png', '.ttf', '.ico', '.woff2']);
 export const exceptions = [
   { files: ['web/src/oldAddresses.ts'], frees: 'all', oldAddresses: true, reason: 'The table of old addresses.' },
   { files: ['web/src/routes.test.tsx', 'tools/naming-scan.test.mjs', 'tools/test-deployment.sh'], frees: 'texts', oldAddresses: true, reason: 'Tests of the old addresses and of this scan.' },
+  { files: ['tools/test-recovery.sh'], frees: 'texts', reason: 'Test data: a search in Turkish.' },
   { files: ['tools/naming-scan.mjs'], frees: 'all', reason: 'The list of Turkish words.' },
   { files: ['web/src/i18n/locales/*.json', 'branding/brand.json'], frees: 'values', reason: 'Texts of the interface and of the brand.' },
   { files: ['src/ProteoFM.Modules/**/*-{texts,mails,pdf}.json'], frees: 'values', reason: 'Texts of mails, reports, imports and PDF files.' },
