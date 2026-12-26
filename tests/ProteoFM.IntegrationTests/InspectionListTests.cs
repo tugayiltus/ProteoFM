@@ -37,6 +37,32 @@ public sealed class InspectionListTests(DatabaseFixture database) : InspectionTe
         Assert.Equal(HttpStatusCode.BadRequest, (await Admin.GetAsync($"{Inspections}?state=9")).Status);
     }
 
+    /// <summary>The form tells as much as the work does, so it is closed to the same people.</summary>
+    [Fact]
+    public async Task TheFormOfSensitiveWorkShowsOnlyToItsTeam()
+    {
+        var category = (await Admin.PostAsync("request-categories", new { name = "Private", priority = "High" })).Id;
+        var handler = await SignInAsync("handler", Role.Planner);
+        var work = await SaveWorkAsync(
+            ("procedure", new { procedureId = await PublishedAsync(), number = 1 }), ("categoryId", category),
+            ("assignment", new { assigneeId = Technician.Member }));
+        await ActAsync(Technician.Client, work, "start");
+        var id = (await BeginAsync(Technician.Client, new { workOrderId = work })).Id;
+        Assert.Equal([id], await ListAsync(Admin, ""));
+
+        var team = await CreateTeamAsync(handler.Member, Technician.Member);
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(category, team)).Status);
+
+        Assert.Empty(await ListAsync(Admin, ""));
+        foreach (var part in new[] { "", "/procedure", "/pdf" })
+        {
+            Assert.Equal(HttpStatusCode.NotFound, (await Admin.GetAsync($"{Inspections}/{id}{part}")).Status);
+        }
+
+        Assert.Equal([id], await ListAsync(handler.Client, ""));
+        Assert.Equal([id], await ListAsync(Technician.Client, "mine=true"));
+    }
+
     [Fact]
     public async Task OthersSeeNothing()
     {

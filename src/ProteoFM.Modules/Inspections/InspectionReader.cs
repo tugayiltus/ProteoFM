@@ -71,15 +71,20 @@ public sealed class InspectionReader(
         }, cancellationToken);
     }
 
-    /// <summary>All inspections of the facilities that a person plans for, and elsewhere those that they fill.</summary>
+    /// <summary>
+    /// All inspections of the facilities that a person plans for, and elsewhere those that they fill. The form of work in a
+    /// sensitive category is left out for all but its teams, like the work itself.
+    /// </summary>
     internal IQueryable<Inspection> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
         var seen = InspectionSight.Of(grants);
         var mine = context.MembershipsOf(userId);
-        return context.Inspections.Where(row => seen.PlansAll || seen.PlannedIds.Contains(row.FacilityId)
+        var works = context.WorkOrders.WithoutForeignSensitive(context, userId);
+        return context.Inspections.Where(row => (row.WorkOrderId == null || works.Any(work => work.Id == row.WorkOrderId))
+            && (seen.PlansAll || seen.PlannedIds.Contains(row.FacilityId)
             || ((seen.SeesAll || seen.SeenIds.Contains(row.FacilityId))
                 && (mine.Any(id => id == row.AssigneeId) || context.WorkOrders.Any(
-                    work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId)))));
+                    work => work.Id == row.WorkOrderId && mine.Any(id => id == work.AssigneeId))))));
     }
 
     /// <summary>Those that name the person, and those of work that is assigned to them now.</summary>
