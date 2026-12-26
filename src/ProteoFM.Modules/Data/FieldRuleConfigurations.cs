@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Organizations;
@@ -57,6 +58,55 @@ internal sealed class FieldProofConfiguration : IEntityTypeConfiguration<FieldPr
         builder.HasOne<FieldRuleVersion>().WithMany().HasForeignKey(row => new { row.TenantId, row.FieldRuleVersionId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<StoredFile>().WithMany().HasForeignKey(row => new { row.TenantId, row.FileId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class PlaceCenterConfiguration : IEntityTypeConfiguration<PlaceCenter>
+{
+    public void Configure(EntityTypeBuilder<PlaceCenter> builder)
+    {
+        builder.ToTable("place_centers", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_place_centers_target", "(facility_id IS NULL) <> (asset_id IS NULL)");
+            table.HasCheckConstraint(
+                "ck_place_centers_position", "latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180");
+        });
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => new { row.TenantId, row.FacilityId }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.AssetId }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Facility>().WithMany().HasForeignKey(row => new { row.TenantId, row.FacilityId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class PlaceCheckConfiguration : IEntityTypeConfiguration<PlaceCheck>
+{
+    public void Configure(EntityTypeBuilder<PlaceCheck> builder)
+    {
+        builder.ToTable("place_checks", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint(
+                "ck_place_checks_measurement",
+                "(measured_at IS NULL) = (accuracy_meters IS NULL) AND (measured_at IS NULL) = (distance_meters IS NULL)");
+            table.HasCheckConstraint(
+                "ck_place_checks_review",
+                "(reviewed_by IS NULL) = (is_accepted IS NULL) AND (reviewed_by IS NULL) = (reviewed_at IS NULL) "
+                + "AND (reviewed_by IS NULL) = (review_reason IS NULL) "
+                + "AND (reviewed_by IS NULL OR (outcome = 'Uncertain' AND reviewed_by <> checked_by))");
+        });
+        builder.Property(row => row.Outcome).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.ReviewReason).HasMaxLength(Lengths.Reason);
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId, row.ConditionId, row.CheckedAt });
+        builder.HasIndex(row => new { row.TenantId, row.CheckedBy });
+        builder.HasIndex(row => row.KeepUntil).HasFilter("measured_at IS NOT NULL");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<FieldRuleVersion>().WithMany().HasForeignKey(row => new { row.TenantId, row.FieldRuleVersionId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

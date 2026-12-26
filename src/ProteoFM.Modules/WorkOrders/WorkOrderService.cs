@@ -70,7 +70,9 @@ public sealed class WorkOrderService(
             var procedureVersionId = await versions.ForNewWorkAsync(work.TemplateId, work.Procedure, token);
             var id = Guid.CreateVersion7();
             var fieldRuleVersionId = await fieldRules.CreateAsync(
-                new(id, active.TenantId, work.WorkTypeId, active.UserId, work.Proof), token);
+                new(
+                    id, active.TenantId, work.FacilityId, work.AssetId, work.WorkTypeId, active.UserId, work.Proof),
+                token);
 
             // Last, because everybody else who needs a number waits from here on.
             var (year, sequence) = await numbers.TakeAsync(active.TenantId, token);

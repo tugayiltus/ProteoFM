@@ -8,22 +8,49 @@ namespace ProteoFM.Modules.FieldRules;
 /// <param name="HasEvidence">The person added a file to the work in this round.</param>
 /// <param name="HasSound">One of these files is a sound recording.</param>
 /// <param name="Solution">The note about what was done.</param>
+/// <param name="Places">The checks of the place of this person in this round.</param>
+/// <param name="Now">The time at which the condition is judged.</param>
 public sealed record FieldFacts(
     Guid? MemberId, IReadOnlyCollection<Guid> TeamIds, IReadOnlyCollection<Guid> DepartmentIds,
-    IReadOnlyCollection<FieldProof> Proofs, bool HasEvidence = false, bool HasSound = false, string? Solution = null)
+    IReadOnlyCollection<FieldProof> Proofs, bool HasEvidence = false, bool HasSound = false, string? Solution = null,
+    IReadOnlyCollection<PlaceCheck>? Places = null, DateTimeOffset Now = default)
 {
+    /// <summary>So long somebody is believed to be where the check found them.</summary>
+    public static readonly TimeSpan PlaceCounts = TimeSpan.FromMinutes(15);
+
     /// <summary>The code of the refusal, or null when the condition is met.</summary>
     public string? RefusalOf(FieldCondition condition)
     {
         ArgumentNullException.ThrowIfNull(condition);
+        if (condition.Kind == FieldConditionKind.Place)
+        {
+            return RefusalOfPlace(condition);
+        }
+
         return IsMet(condition) ? null : CodeOf(condition.Kind);
     }
+
+    /// <summary>Only the last check counts: whoever left the place does not profit from an earlier one.</summary>
+    public PlaceCheck? LastPlaceOf(FieldCondition condition)
+    {
+        ArgumentNullException.ThrowIfNull(condition);
+        return Places?.Where(check => check.ConditionId == condition.Id).MaxBy(check => (check.CheckedAt, check.Id));
+    }
+
+    private string? RefusalOfPlace(FieldCondition condition) => LastPlaceOf(condition) switch
+    {
+        null => "field_rule.place_required",
+        { IsAccepted: true } => null,
+        { Outcome: PlaceOutcome.Outside } => "field_rule.place_outside",
+        { Outcome: PlaceOutcome.Uncertain } => "field_rule.place_uncertain",
+        var inside when condition.Stage == FieldStage.Step || Now <= inside.CheckedAt + PlaceCounts => null,
+        _ => "field_rule.place_required",
+    };
 
     private static string CodeOf(FieldConditionKind kind) => kind switch
     {
         FieldConditionKind.AllowedGroups => "field_rule.wrong_group",
         FieldConditionKind.AuthorizedPerson => "field_rule.wrong_person",
-        FieldConditionKind.Place => "field_rule.place_required",
         FieldConditionKind.LivePicture => "field_rule.live_picture_required",
         FieldConditionKind.Evidence => "field_rule.evidence_required",
         FieldConditionKind.DocumentRead => "field_rule.document_required",

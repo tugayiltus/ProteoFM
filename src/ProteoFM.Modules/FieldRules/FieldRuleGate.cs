@@ -8,16 +8,19 @@ namespace ProteoFM.Modules.FieldRules;
 
 /// <summary>What the person who creates work brings along for the conditions of the type.</summary>
 /// <param name="Declared">The conditions whose document was read or whose video was watched.</param>
-public sealed record CreationProof(IReadOnlyList<Guid>? Declared = null);
+/// <param name="Position">Where the person is. It is used only when a condition asks for the place.</param>
+public sealed record CreationProof(IReadOnlyList<Guid>? Declared = null, Position? Position = null);
 
 /// <summary>Work that is about to be created.</summary>
-internal sealed record WorkToCreate(Guid Id, Guid TenantId, Guid WorkTypeId, Guid UserId, CreationProof? Proof);
+internal sealed record WorkToCreate(
+    Guid Id, Guid TenantId, Guid FacilityId, Guid? AssetId, Guid WorkTypeId, Guid UserId, CreationProof? Proof);
 
 /// <summary>
 /// The only place that decides whether work may be created, started, passed a step or handed in under the field rules of its
 /// type. Work without rules passes, and so do samples.
 /// </summary>
-public sealed class FieldRuleGate(ProteoDbContext context, TenantContext current, TimeProvider clock)
+public sealed class FieldRuleGate(
+    ProteoDbContext context, TenantContext current, PlaceChecker places, TimeProvider clock)
 {
     /// <summary>Checks the conditions for new work and records what was declared for them.</summary>
     /// <returns>The version that the work keeps. Null when its type has no rules.</returns>
@@ -54,7 +57,19 @@ public sealed class FieldRuleGate(ProteoDbContext context, TenantContext current
                    RecordedAt = now,
                },
         ];
-        ThrowIfAny(conditions, await PersonAsync(work.UserId, cancellationToken) with { Proofs = proofs });
+        var place = new PlaceToCheck(work.Id, work.TenantId, work.FacilityId, work.AssetId, versionId, work.UserId);
+        List<PlaceCheck> checks = [];
+        foreach (var condition in conditions.Where(one => one.Kind == FieldConditionKind.Place))
+        {
+            if (work.Proof?.Position is { } position)
+            {
+                checks.Add(await places.CheckAsync(place, condition, position, cancellationToken));
+            }
+        }
+
+        ThrowIfAny(
+            conditions,
+            await PersonAsync(work.UserId, cancellationToken) with { Proofs = proofs, Places = checks, Now = now });
         context.AddRange(proofs);
         return versionId;
     }
@@ -132,9 +147,15 @@ public sealed class FieldRuleGate(ProteoDbContext context, TenantContext current
                 && row.RecordedBy == userId && row.RecordedAt >= since
                 && (row.FileId == null || usable.Any(file => file.Id == row.FileId)))
             .ToListAsync(cancellationToken);
+        var checks = await context.PlaceChecks.AsNoTracking()
+            .Where(row => row.WorkOrderId == work.Id && row.FieldRuleVersionId == work.FieldRuleVersionId
+                && row.CheckedBy == userId && row.CheckedAt >= since)
+            .ToListAsync(cancellationToken);
         return await PersonAsync(userId, cancellationToken) with
         {
             Proofs = proofs,
+            Places = checks,
+            Now = clock.GetUtcNow(),
             HasEvidence = types.Count > 0,
             HasSound = types.Exists(FileKinds.IsSound),
             Solution = solution,

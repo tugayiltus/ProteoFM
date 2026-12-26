@@ -10,6 +10,12 @@ internal static class FieldRuleRefusals
 
     public static RejectedException HasFaults() => new(RejectionKind.Conflict, "field_rule.has_faults");
 
+    public static RejectedException NoCenter() => new(RejectionKind.Mismatch, "field_rule.place_no_center");
+
+    public static RejectedException WrongPositionTime() => new(RejectionKind.Mismatch, "field_rule.position_time");
+
+    public static RejectedException OwnException() => new(RejectionKind.Conflict, "field_rule.own_exception");
+
     public static RejectedException NoLivePicture() =>
         new(RejectionKind.Mismatch, "field_rule.live_picture_required");
 
@@ -26,6 +32,16 @@ internal static class FieldRuleRefusals
                 ["categories"] = [.. faults.Select(fault => fault.CategoryName!).Distinct()],
             },
         };
+
+    public static void CheckCoordinate(
+        this Dictionary<string, string[]> errors, string field, double value, double largest)
+    {
+        // Not a number is not within the limits either.
+        if (!(Math.Abs(value) <= largest))
+        {
+            errors[field] = ["not_supported"];
+        }
+    }
 
     /// <summary>A field that is missing although the condition needs it, or that says something it does not ask for.</summary>
     public static void CheckGiven(this Dictionary<string, string[]> errors, string field, bool isNeeded, bool isGiven)

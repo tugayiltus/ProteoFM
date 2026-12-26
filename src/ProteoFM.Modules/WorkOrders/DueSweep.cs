@@ -18,7 +18,8 @@ public sealed partial class DueSweep(
     {
         return await HandleAsync(FindPostponedAsync, BringBackAsync, cancellationToken)
             + await HandleAsync(FindEscalationsAsync, EscalateAsync, cancellationToken)
-            + await HandleAsync(FindOldImportsAsync, EndImportAsync, cancellationToken);
+            + await HandleAsync(FindOldImportsAsync, EndImportAsync, cancellationToken)
+            + await HandleAsync(FindOldMeasurementsAsync, EmptyMeasurementAsync, cancellationToken);
     }
 
     private Task<int> HandleAsync(
@@ -48,6 +49,33 @@ public sealed partial class DueSweep(
             .Where(row => row.NextEscalationAt <= now && !passed.Contains(row.WorkOrderId))
             .OrderBy(row => row.NextEscalationAt).ThenBy(row => row.Id).Take(DueRecords.BatchSize)
             .Select(row => new DueRecord(row.TenantId, row.WorkOrderId)).ToListAsync(cancellationToken);
+    }
+
+    /// <summary>Measurements of a place that are kept no longer than the field rule said.</summary>
+    private async Task<List<DueRecord>> FindOldMeasurementsAsync(List<Guid> passed, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        var now = clock.GetUtcNow();
+        return await context.PlaceChecks.IgnoreQueryFilters()
+            .Where(row => row.KeepUntil <= now && row.MeasuredAt != null && !passed.Contains(row.Id))
+            .OrderBy(row => row.KeepUntil).ThenBy(row => row.Id).Take(DueRecords.BatchSize)
+            .Select(row => new DueRecord(row.TenantId, row.Id)).ToListAsync(cancellationToken);
+    }
+
+    private async Task<bool> EmptyMeasurementAsync(DueRecord due, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        return await scope.ServiceProvider.GetRequiredService<ITenantSession>().ExecuteAsync(
+            new TenantScope(due.TenantId, null),
+            async token => await context.PlaceChecks.Where(row => row.Id == due.Id && row.MeasuredAt != null)
+                .ExecuteUpdateAsync(
+                    set => set.SetProperty(row => row.MeasuredAt, (DateTimeOffset?)null)
+                        .SetProperty(row => row.AccuracyMeters, (double?)null)
+                        .SetProperty(row => row.DistanceMeters, (double?)null),
+                    token) > 0,
+            cancellationToken);
     }
 
     private async Task<List<DueRecord>> FindOldImportsAsync(List<Guid> passed, CancellationToken cancellationToken)

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
@@ -15,10 +16,24 @@ public sealed record CreationCondition(
 /// <param name="IsMet">The condition does not stop its stage any more.</param>
 /// <param name="Refusal">The code with which the stage is refused. Null when the condition is met.</param>
 /// <param name="Source">How sure the source of the live picture is. Null without one.</param>
+/// <param name="Place">The last check of the place. Null without one.</param>
 public sealed record FieldConditionItem(
     Guid Id, FieldStage Stage, FieldConditionKind Kind, string? Subject, PlaceTarget? Target, int? RadiusMeters,
     MeasuredQuantity? Quantity, MeasuredUnit? Unit, decimal? Least, decimal? Most, int? LeastCharacters, bool IsMet,
-    string? Refusal, PictureSource? Source);
+    string? Refusal, PictureSource? Source, PlaceState? Place);
+
+/// <summary>The last check of a place. The numbers are shown to the measured person and to planners, and not for ever.</summary>
+/// <param name="IsAccepted">What a planner decided about an uncertain result. Null without a decision.</param>
+public sealed record PlaceState(
+    Guid Id, PlaceOutcome Outcome, DateTimeOffset CheckedAt, bool? IsAccepted, double? DistanceMeters,
+    double? AccuracyMeters, DateTimeOffset? MeasuredAt);
+
+/// <summary>The decision about an uncertain place.</summary>
+/// <param name="Version">The version of the work that the decision is based on.</param>
+/// <param name="CheckId">The check that the planner has seen.</param>
+public sealed record PlaceReview(
+    [property: JsonRequired] int Version, [property: JsonRequired] Guid CheckId, [property: JsonRequired] bool Accept,
+    string Reason);
 
 /// <summary>What the person records for a condition. Which fields are needed depends on its kind.</summary>
 /// <param name="FileId">A picture that the person added to the work: for a signature or a live picture.</param>
@@ -31,7 +46,7 @@ public sealed record NewFieldProof(
 /// <summary>Shows the conditions of work and records what meets them.</summary>
 public sealed class FieldConditionService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
-    WorkOrderReader reader, FieldRuleGate gate, TimeProvider clock)
+    WorkOrderReader reader, WorkOrderService workOrders, FieldRuleGate gate, PlaceChecker places, TimeProvider clock)
 {
     private const decimal LargestValue = 999_999_999_999m;
 
@@ -62,7 +77,7 @@ public sealed class FieldConditionService(
     {
         ArgumentNullException.ThrowIfNull(active);
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
-            await DescribeAsync(await reader.FindAsync(grants, active.UserId, id, token), active.UserId, token),
+            await DescribeAsync(await reader.FindAsync(grants, active.UserId, id, token), grants, active.UserId, token),
             cancellationToken);
     }
 
@@ -100,8 +115,81 @@ public sealed class FieldConditionService(
                 new { conditionId, condition.Kind });
             idempotency.Complete(key, location);
             await context.SaveChangesAsync(token);
-            return await DescribeAsync(work, active.UserId, token);
+            return await DescribeAsync(work, grants, active.UserId, token);
         }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Compares the position of the person with the center. The result is recorded also when it is outside: the start or the
+    /// hand-in is refused then.
+    /// </summary>
+    public Task<IReadOnlyList<FieldConditionItem>> CheckPlaceAsync(
+        ActiveSession active, Guid id, Guid conditionId, Position position, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(position);
+        return access.ExecuteForMemberAsync(active, async (_, token) =>
+        {
+            await idempotency.EnterAsync(key, token);
+            var grants = await context.HoldGrantsAsync(active, token);
+            var (work, condition) = await FindOwnAsync(active, grants, id, conditionId, token);
+            if (condition.Kind != FieldConditionKind.Place)
+            {
+                throw FieldRuleRefusals.NotFound();
+            }
+
+            var check = await places.CheckAsync(
+                new(work.Id, work.TenantId, work.FacilityId, work.AssetId, work.FieldRuleVersionId!.Value, active.UserId),
+                condition, position, token);
+            events.Audit(
+                "work_order.place_checked", WorkOrder.Subject, id, active.UserId, new { conditionId, check.Outcome });
+            idempotency.Complete(key, location);
+            await context.SaveChangesAsync(token);
+            return await DescribeAsync(work, grants, active.UserId, token);
+        }, cancellationToken);
+    }
+
+    /// <summary>A planner of the facility decides about an uncertain place. Nobody decides about their own.</summary>
+    public Task<WorkOrderDetails> ReviewPlaceAsync(
+        ActiveSession active, Guid id, Guid conditionId, PlaceReview review, WriteKey? key, string location,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(review);
+        return workOrders.ChangeAsync(
+            active, id, review.Version, WorkOrderAction.Edit, key, location, async (work, token) =>
+            {
+                RequireReason(review.Reason);
+                var check = await context.PlaceChecks.SingleOrDefaultAsync(
+                    row => row.Id == review.CheckId && row.WorkOrderId == id && row.ConditionId == conditionId
+                        && row.FieldRuleVersionId == work.FieldRuleVersionId && row.Outcome == PlaceOutcome.Uncertain,
+                    token) ?? throw FieldRuleRefusals.NotFound();
+                if (check.CheckedBy == active.UserId)
+                {
+                    throw FieldRuleRefusals.OwnException();
+                }
+
+                if (check.ReviewedBy is not null)
+                {
+                    throw FieldRuleRefusals.Changed();
+                }
+
+                check.ReviewedBy = active.UserId;
+                check.ReviewedAt = clock.GetUtcNow();
+                check.IsAccepted = review.Accept;
+                check.ReviewReason = review.Reason.Trim();
+                events.Audit(
+                    "work_order.place_reviewed", WorkOrder.Subject, id, active.UserId,
+                    new { conditionId, checkId = check.Id, review.Accept });
+            }, cancellationToken);
+    }
+
+    private static void RequireReason(string? reason)
+    {
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("reason", reason, Lengths.Reason);
+        RejectedException.ThrowIfAny(errors);
     }
 
     /// <summary>
@@ -172,7 +260,7 @@ public sealed class FieldConditionService(
     }
 
     private async Task<IReadOnlyList<FieldConditionItem>> DescribeAsync(
-        WorkOrder work, Guid readerId, CancellationToken cancellationToken)
+        WorkOrder work, IReadOnlyCollection<Grant> grants, Guid readerId, CancellationToken cancellationToken)
     {
         var conditions = await gate.ConditionsOfAsync(work, cancellationToken);
         if (conditions.Count == 0)
@@ -182,6 +270,8 @@ public sealed class FieldConditionService(
 
         var workerId = await context.Memberships.Where(row => row.Id == work.AssigneeId)
             .Select(row => (Guid?)row.UserId).SingleOrDefaultAsync(cancellationToken) ?? readerId;
+        var showsNumbers = workerId == readerId
+            || AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, work.FacilityId);
         var facts = await gate.FactsAsync(work, workerId, work.Solution, cancellationToken);
         return
         [
@@ -192,7 +282,14 @@ public sealed class FieldConditionService(
                    condition.Id, condition.Stage, condition.Kind, condition.Subject, condition.Target,
                    condition.RadiusMeters, condition.Quantity, condition.Unit, condition.Least, condition.Most,
                    condition.LeastCharacters, refusal is null, refusal,
-                   facts.Proofs.FirstOrDefault(proof => proof.ConditionId == condition.Id)?.Source),
+                   facts.Proofs.FirstOrDefault(proof => proof.ConditionId == condition.Id)?.Source,
+                   StateOf(facts.LastPlaceOf(condition), showsNumbers)),
         ];
     }
+
+    private static PlaceState? StateOf(PlaceCheck? check, bool showsNumbers) => check is null
+        ? null
+        : new PlaceState(
+            check.Id, check.Outcome, check.CheckedAt, check.IsAccepted, showsNumbers ? check.DistanceMeters : null,
+            showsNumbers ? check.AccuracyMeters : null, showsNumbers ? check.MeasuredAt : null);
 }

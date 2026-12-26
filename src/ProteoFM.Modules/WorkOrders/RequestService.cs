@@ -158,7 +158,9 @@ public sealed class RequestService(
                 .Select(row => row.Id).SingleAsync(token);
             var id = Guid.CreateVersion7();
             var fieldRuleVersionId = await fieldRules.CreateAsync(
-                new(id, active.TenantId, type, active.UserId, request.Proof), token);
+                new(
+                    id, active.TenantId, request.FacilityId, request.AssetId, type, active.UserId, request.Proof),
+                token);
 
             // Last, because everybody else who needs a number waits from here on.
             var (year, sequence) = await numbers.TakeAsync(active.TenantId, token);

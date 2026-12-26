@@ -261,6 +261,8 @@ public static class ModuleServices
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
             .AddScoped<FieldRuleService>()
+            .AddScoped<PlaceChecker>()
+            .AddScoped<PlaceCenterService>()
             .AddScoped<FieldRuleGate>()
             .AddScoped<FieldConditionService>()
             .AddScoped<ProcedureService>()
