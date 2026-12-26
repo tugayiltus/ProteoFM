@@ -1,15 +1,21 @@
 using System.Net;
 using System.Text.Json;
 
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
 using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.IntegrationTests;
 
 /// <summary>
 /// Nothing about work of a sensitive category comes out through its findings or through the work that is made from it, also
-/// not to an administrator outside its teams.
+/// not to an administrator outside its teams. Runs alone, because the sweep takes the due rules of every organization.
 /// </summary>
+[Collection(nameof(RunsAlone))]
 public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTestBase(database)
 {
     private const string Title = "The safe stands open.";
@@ -182,12 +188,17 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
         var category = await CategoryAsync();
         var origin = await SaveWorkAsync(
             ("categoryId", category), ("assignment", new { assigneeId = Technician.Member }));
+        var rule = await Admin.PutAsync(
+            $"work-orders/{origin}/recurrence",
+            new { version = 0, mode = "Calendar", unit = "Day", every = 1, localMinute = 360, endsOn = (DateOnly?)null });
+        Assert.True(rule.Status == HttpStatusCode.OK, $"recurrence: {rule.Status} {rule.Body}");
         await ActAsync(Technician.Client, origin, "start");
         if (isOutOfUse)
         {
             await Organization.ExecuteAsync("UPDATE org.request_categories SET is_active = false WHERE id = $1", category);
         }
 
+        var repeated = await RepeatAsync(origin);
         var finding = await WriteAtWorkAsync(Admin, origin, Title);
         await AssignFindingAsync(finding, Technician.Member);
         var corrective = OrderOf(Done(await CreateOrderAsync(Admin, finding)))!.Value;
@@ -196,7 +207,15 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
         Assert.True(opened.Status == HttpStatusCode.Created, $"dependent: {opened.Status} {opened.Body}");
         var dependent = Assert.Single(opened.Body.GetProperty("dependents").EnumerateArray()).GetProperty("details")
             .GetProperty("workOrderId").GetGuid();
-        string[] all = [$"work-orders/{origin}", $"work-orders/{corrective}", $"work-orders/{dependent}", $"{Findings}/{finding}"];
+        // What was found during the repeated work was made while that had no category.
+        var later = await WriteAtWorkAsync(Admin, repeated, Title);
+        await AssignFindingAsync(later, Technician.Member);
+        var ofRepeated = OrderOf(Done(await CreateOrderAsync(Admin, later)))!.Value;
+        string[] all =
+        [
+            .. new[] { origin, corrective, dependent, repeated, ofRepeated }.Select(id => $"work-orders/{id}"),
+            $"{Findings}/{finding}", $"{Findings}/{later}",
+        ];
         foreach (var address in all)
         {
             Assert.Equal(HttpStatusCode.OK, (await Planner.Client.GetAsync(address)).Status);
@@ -228,6 +247,24 @@ public sealed class SensitiveFindingTests(DatabaseFixture database) : FindingTes
         var seen = Assert.Single(
             (await Admin.ReadAsync($"work-orders/{other}/dependents")).GetProperty("dependents").EnumerateArray());
         Assert.Equal(JsonValueKind.Null, seen.GetProperty("details").ValueKind);
+    }
+
+    /// <summary>The next work of the rule, as the worker makes it.</summary>
+    private async Task<Guid> RepeatAsync(Guid source)
+    {
+        await PassAsync(TimeSpan.FromDays(2));
+        await using var worker = new ServiceCollection()
+            .AddSingleton<IConfiguration>(
+                new ConfigurationBuilder().AddInMemoryCollection(Database.WorkerSettings).Build())
+            .AddLogging()
+            .AddSingleton<TimeProvider>(Api.Clock)
+            .AddProteoModules()
+            .AddFileStorage()
+            .AddDueSweep()
+            .BuildServiceProvider(validateScopes: true);
+        await worker.GetRequiredService<RecurrenceSweep>().RunAsync(Token);
+        return (Guid)(await Organization.ExecuteAsync(
+            "SELECT id FROM org.work_orders WHERE recurs_from_id = $1", source))!;
     }
 
     private static async Task<int> CountAsync(OrganizationClient person, string filter)

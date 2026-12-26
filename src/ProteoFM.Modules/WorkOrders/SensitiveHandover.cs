@@ -49,6 +49,37 @@ public sealed class SensitiveHandover(
     }
 
     /// <summary>
+    /// Repeated work goes without a category that is out of use. When that category becomes sensitive, the work gets it back,
+    /// and so does the corrective work of its findings: they say the same as the source, which is hidden from now on. The
+    /// caller holds the category, so nothing new comes in between.
+    /// </summary>
+    internal async Task RestoreAsync(Guid categoryId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // Whoever holds one of them may already wait for the category, so do not wait here.
+            await context.Database.ExecuteSqlAsync(
+                $"""
+                WITH copies AS (
+                    SELECT copy.id FROM org.work_orders copy JOIN org.work_orders source ON source.id = copy.recurs_from_id
+                    WHERE source.category_id = {categoryId} AND copy.category_id IS NULL
+                ), held AS (
+                    SELECT id FROM org.work_orders
+                    WHERE category_id IS NULL AND (id IN (SELECT id FROM copies) OR id IN (
+                        SELECT corrective_work_order_id FROM org.findings WHERE work_order_id IN (SELECT id FROM copies)))
+                    ORDER BY id FOR NO KEY UPDATE NOWAIT
+                )
+                UPDATE org.work_orders SET category_id = {categoryId}, version = version + 1
+                WHERE id IN (SELECT id FROM held)
+                """, cancellationToken);
+        }
+        catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.LockNotAvailable)
+        {
+            throw new RejectedException(RejectionKind.Conflict, "version.conflict");
+        }
+    }
+
+    /// <summary>
     /// Refuses a change that leaves unfinished work to nobody, takes the work from everybody who may no longer read it, and
     /// stops their timers. The caller saves.
     /// </summary>

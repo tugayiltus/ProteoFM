@@ -11,17 +11,18 @@ internal sealed record WorkPlace(Guid FacilityId, Guid? LocationId);
 /// <summary>What a rule or a plan says about the work it makes.</summary>
 /// <param name="TeamId">Left out when the team is not active in the site of the work.</param>
 /// <param name="CreatedBy">Who set the rule or published the plan.</param>
+/// <param name="KeepsCategory">
+/// Whether a category out of use stays on the work. Work that is made because of other work says something about it, so it
+/// keeps the category, and both are hidden together when the category becomes sensitive later. A sensitive category always
+/// stays.
+/// </param>
 /// <param name="ProcedureVersionId">Any version of the procedure. The work gets the newest one.</param>
 /// <param name="ProcedureId">The procedure of a plan, which names no version. The work gets the newest one.</param>
-/// <param name="KeepsCategory">
-/// For work that is made from other work. Its text says something about that work, so it has the same category, also one out
-/// of use. When the category becomes sensitive later, both are hidden together.
-/// </param>
 internal sealed record WorkTemplate(
     Guid TenantId, Guid? AssetId, Guid? CategoryId, Guid WorkTypeId, WorkPriority Priority, string Title,
     string Description, int? EstimateMinutes, DateTimeOffset? DueAt, Guid? AssigneeId, Guid? TeamId, Guid? DepartmentId,
-    Guid? RecursFromId, Guid CreatedBy, Guid? TemplateId = null, Guid? ProcedureVersionId = null,
-    Guid? ProcedureId = null, bool KeepsCategory = false);
+    Guid? RecursFromId, Guid CreatedBy, bool KeepsCategory, Guid? TemplateId = null, Guid? ProcedureVersionId = null,
+    Guid? ProcedureId = null);
 
 /// <summary>Makes the work whose time has come, for repeated work and for maintenance.</summary>
 public sealed class ScheduledWork(
