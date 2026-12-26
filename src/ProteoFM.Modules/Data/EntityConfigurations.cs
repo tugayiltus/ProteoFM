@@ -13,6 +13,7 @@ using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
+using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
@@ -969,6 +970,104 @@ internal sealed class RecurrenceConfiguration : IEntityTypeConfiguration<Recurre
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.SourceId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.LatestId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class MaintenancePlanConfiguration : IEntityTypeConfiguration<MaintenancePlan>
+{
+    public void Configure(EntityTypeBuilder<MaintenancePlan> builder)
+    {
+        builder.ToTable("maintenance_plans", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_maintenance_plans_suspension",
+            "(suspended_at IS NULL OR next_at IS NULL) AND (suspended_by IS NULL) = (suspension_reason IS NULL) "
+            + "AND (suspended_at IS NOT NULL OR suspended_by IS NULL)"));
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.SuspensionReason).HasMaxLength(Lengths.Reason);
+        builder.Property(row => row.Version).IsConcurrencyToken();
+        builder.HasIndex(row => row.NextAt).HasFilter("next_at IS NOT NULL");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class MaintenancePlanRevisionConfiguration : IEntityTypeConfiguration<MaintenancePlanRevision>
+{
+    public void Configure(EntityTypeBuilder<MaintenancePlanRevision> builder)
+    {
+        builder.ToTable("maintenance_plan_revisions", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint("ck_maintenance_plan_revisions_every", "every BETWEEN 1 AND 365");
+            table.HasCheckConstraint("ck_maintenance_plan_revisions_minute", "local_minute BETWEEN 0 AND 1439");
+            table.HasCheckConstraint("ck_maintenance_plan_revisions_estimate", "estimate_minutes BETWEEN 1 AND 10080");
+            table.HasCheckConstraint("ck_maintenance_plan_revisions_warning", "warning_days BETWEEN 0 AND 90");
+            table.HasCheckConstraint("ck_maintenance_plan_revisions_queue", "team_id IS NULL OR department_id IS NULL");
+            table.HasCheckConstraint("ck_maintenance_plan_revisions_maintainer",
+                "COALESCE(assignee_id, team_id, department_id) IS NOT NULL");
+            table.HasCheckConstraint("ck_maintenance_plan_revisions_published",
+                "(published_at IS NULL) = (published_by IS NULL)");
+        });
+        builder.HasAlternateKey(row => new { row.TenantId, row.PlanId, row.Id });
+        builder.Property(row => row.Title).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.Priority).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.Unit).HasConversion<string>().HasMaxLength(Lengths.Code);
+        builder.Property(row => row.TimeZone).HasMaxLength(Lengths.TimeZone);
+        builder.PrimitiveCollection(row => row.Months);
+        builder.PrimitiveCollection(row => row.SkippedDays);
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.HasIndex(row => new { row.TenantId, row.PlanId, row.Number }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.PlanId }).IsUnique().HasFilter("published_at IS NULL");
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<MaintenancePlan>().WithMany().HasForeignKey(row => new { row.TenantId, row.PlanId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkTypeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<RequestCategory>().WithMany().HasForeignKey(row => new { row.TenantId, row.CategoryId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Membership>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssigneeId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Team>().WithMany().HasForeignKey(row => new { row.TenantId, row.TeamId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Department>().WithMany().HasForeignKey(row => new { row.TenantId, row.DepartmentId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class MaintenanceOccurrenceConfiguration : IEntityTypeConfiguration<MaintenanceOccurrence>
+{
+    public void Configure(EntityTypeBuilder<MaintenanceOccurrence> builder)
+    {
+        builder.ToTable("maintenance_occurrences", Schemas.Organization, table => table.HasCheckConstraint(
+            "ck_maintenance_occurrences_work", "(state = 'Made') = (work_order_id IS NOT NULL)"));
+        builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.Property(row => row.State).HasConversion<string>().HasMaxLength(Lengths.Code);
+
+        // One record for each period, so that two workers can never make its work twice.
+        builder.HasIndex(row => new { row.TenantId, row.PlanId, row.PeriodOn }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.WorkOrderId }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.DueAt });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<MaintenancePlan>().WithMany().HasForeignKey(row => new { row.TenantId, row.PlanId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<MaintenancePlanRevision>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.PlanId, row.RevisionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.PlanId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class MaintenanceMoveConfiguration : IEntityTypeConfiguration<MaintenanceMove>
+{
+    public void Configure(EntityTypeBuilder<MaintenanceMove> builder)
+    {
+        builder.ToTable("maintenance_moves", Schemas.Organization);
+        builder.Property(row => row.Reason).HasMaxLength(Lengths.Reason);
+        builder.HasIndex(row => new { row.TenantId, row.OccurrenceId });
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<MaintenanceOccurrence>().WithMany().HasForeignKey(row => new { row.TenantId, row.OccurrenceId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }

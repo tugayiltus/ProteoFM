@@ -20,7 +20,7 @@ interface Props {
   saveLabel?: string;
   /** Saves without a form. */
   onSave?: () => void;
-  /** The id of the form that the save button sends. */
+  /** The id of the form that the save button sends. Without a form and `onSave` there is nothing to save, and no button for it. */
   form?: string;
   /** Reads the list again after another person has changed the record. */
   onReload: () => void;
@@ -56,12 +56,14 @@ export function EditDialog({ title, subtitle, error, isUnsaved, isSaving, saveLa
           <LayoutFooter hasDivider>
             <HStack gap={2} hAlign="end">
               <Button label={t('common.cancel')} onClick={onClose} />
-              <Button
-                label={saveLabel ?? t('common.save')}
-                variant="primary"
-                isLoading={isSaving}
-                {...(form ? { type: 'submit' as const, form } : { onClick: onSave })}
-              />
+              {(form ?? onSave) && (
+                <Button
+                  label={saveLabel ?? t('common.save')}
+                  variant="primary"
+                  isLoading={isSaving}
+                  {...(form ? { type: 'submit' as const, form } : { onClick: onSave })}
+                />
+              )}
             </HStack>
           </LayoutFooter>
         )}

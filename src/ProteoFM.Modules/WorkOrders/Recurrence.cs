@@ -21,6 +21,26 @@ public enum RecurrenceUnit
     Month,
 }
 
+/// <summary>The one place that counts from a day to a later one, for repeated work and for maintenance.</summary>
+internal static class RecurrenceDistance
+{
+    private const int DaysOfWeek = 7;
+    private static readonly DateOnly ShortestMonth = new(2001, 2, 1);
+
+    /// <summary>Always counts from the same first day, so a 31st comes back after a short month.</summary>
+    public static DateOnly After(this RecurrenceUnit unit, DateOnly day, int every, int steps) => unit switch
+    {
+        RecurrenceUnit.Day => day.AddDays(every * steps),
+        RecurrenceUnit.Week => day.AddDays(every * steps * DaysOfWeek),
+        RecurrenceUnit.Month => day.AddMonths(every * steps),
+        _ => throw new InvalidOperationException($"Unknown unit {unit}."),
+    };
+
+    /// <summary>The fewest days between two dates of a rule.</summary>
+    public static int ShortestDays(this RecurrenceUnit unit, int every) =>
+        unit.After(ShortestMonth, every, 1).DayNumber - ShortestMonth.DayNumber;
+}
+
 /// <summary>Why a version of a rule no longer counts.</summary>
 public enum RecurrenceOutcome
 {
@@ -44,7 +64,6 @@ public sealed class Recurrence : ITenantOwned
 {
     public const int LongestDistance = 365;
     public const int LastMinute = 1439;
-    private const int DaysOfWeek = 7;
 
     public required Guid Id { get; init; }
 
@@ -166,11 +185,5 @@ public sealed class Recurrence : ITenantOwned
 
     private bool IsMade(DateOnly day) => day <= LastOn;
 
-    private DateOnly After(DateOnly day, int steps) => Unit switch
-    {
-        RecurrenceUnit.Day => day.AddDays(Every * steps),
-        RecurrenceUnit.Week => day.AddDays(Every * steps * DaysOfWeek),
-        RecurrenceUnit.Month => day.AddMonths(Every * steps),
-        _ => throw new InvalidOperationException($"Unknown unit {Unit}."),
-    };
+    private DateOnly After(DateOnly day, int steps) => Unit.After(day, Every, steps);
 }
