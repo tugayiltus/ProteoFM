@@ -39,6 +39,8 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/katil/istek', to: '/join/request' },
   { from: '/katil', to: '/join' },
   { from: '/tara', to: '/scan' },
+  { from: '/bakim/planlar', to: '/maintenance/plans' },
+  { from: '/bakim/takvim', to: '/maintenance/calendar' },
   // The pages of single records, for bookmarks and links in old mails.
   { from: '/is-emirleri/:id', to: '/work-orders/:id' },
   { from: '/lokasyonlar/:id', to: '/locations/:id' },
@@ -57,8 +59,6 @@ export const movedTrialPages: readonly OldAddress<TrialPath>[] = [
  * addresses gets a page, `routes.test.tsx` demands that its line moves up into `movedPages`.
  */
 export const plannedPages: readonly OldAddress[] = [
-  { from: '/bakim/planlar', to: '/maintenance/plans' },
-  { from: '/bakim/takvim', to: '/maintenance/calendar' },
   { from: '/bulgular', to: '/findings' },
   { from: '/butceler', to: '/budgets' },
   { from: '/deneme', to: '/trial' },
