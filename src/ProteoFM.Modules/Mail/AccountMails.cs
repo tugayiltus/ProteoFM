@@ -35,7 +35,7 @@ public sealed class AccountMailer(
 
         var tenant = await context.Tenants.Select(row => new { row.Slug, row.DefaultLocale })
             .SingleAsync(cancellationToken);
-        var texts = AccountMailTexts.In(person.Locale ?? tenant.DefaultLocale);
+        var texts = AccountMailTexts.In(Languages.Choose(person.Locale, tenant.DefaultLocale));
         var text = select(texts);
         var body = text.Body;
         if (page is not null && createToken is not null)

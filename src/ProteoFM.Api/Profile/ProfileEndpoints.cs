@@ -12,6 +12,7 @@ internal static class ProfileEndpoints
     {
         routes.MapGet("/profile", GetAsync).WithName("GetProfile");
         routes.MapPut("/profile", UpdateAsync).WithName("UpdateProfile");
+        routes.MapPut("/profile/language", ChangeLanguageAsync).WithName("ChangeLanguage");
     }
 
     private static async Task<Ok<Modules.Identity.Profile>> GetAsync(
@@ -23,4 +24,8 @@ internal static class ProfileEndpoints
         TypedResults.Ok(await profiles.UpdateAsync(
             http.GetSession(), change, WriteKeys.Read(http.Request, "UpdateProfile", change), Location,
             cancellationToken));
+
+    private static async Task<Ok<Modules.Identity.Profile>> ChangeLanguageAsync(
+        LanguageChange change, HttpContext http, ProfileService profiles, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await profiles.ChangeLanguageAsync(http.GetSession(), change, cancellationToken));
 }

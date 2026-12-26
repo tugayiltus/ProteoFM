@@ -9,7 +9,6 @@ namespace ProteoFM.Api.Reports;
 /// <summary>Figures of the work: the start page, the activity, the report and its files.</summary>
 internal static class ReportEndpoints
 {
-    private const string DefaultLanguage = "en";
 
     public static void MapReports(this IEndpointRouteBuilder organization)
     {
@@ -66,7 +65,7 @@ internal static class ReportEndpoints
         var file = await service.ExportAsync(
             http.GetSession(),
             FilterOf(facilityId, teamId, assigneeId, workTypeId, status, priority, measure, today, from, to), format,
-            language ?? DefaultLanguage, cancellationToken);
+            language, cancellationToken);
         http.Response.Headers.CacheControl = "private, no-store";
         http.Response.Headers.XContentTypeOptions = "nosniff";
         return TypedResults.File(file.Content, file.ContentType, file.Name);

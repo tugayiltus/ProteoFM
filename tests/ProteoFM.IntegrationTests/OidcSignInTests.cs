@@ -613,11 +613,13 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         var seen = (await browser.GetJsonAsync("/api/v1/me")).GetProperty("organizations").EnumerateArray()
             .Select(row => row.GetProperty("id").GetGuid());
         using var changed = await browser.PutAsync("/api/v1/profile", profile with { version = 2 });
+        using var language = await browser.PutAsync("/api/v1/profile/language", new { locale = "de" });
         using var member = await browser.PostAsync("/api/v1/auth/organization", new { organizationId = right.Id });
         using var stranger = await browser.PostAsync(
             "/api/v1/auth/organization", new { organizationId = Guid.NewGuid() });
 
         Assert.Equal([left.Id], seen);
+        Assert.Equal("auth.reauthentication_required", await BrowserClient.ReadCodeAsync(language));
         Assert.Equal(HttpStatusCode.Forbidden, changed.StatusCode);
         Assert.Equal("auth.reauthentication_required", await BrowserClient.ReadCodeAsync(changed));
         Assert.Equal(member.StatusCode, stranger.StatusCode);

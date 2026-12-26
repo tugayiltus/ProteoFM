@@ -16,15 +16,19 @@ public sealed record JoinPreview(string Organization, string Facility, bool? Has
 
 /// <param name="Code">The secret from the link.</param>
 /// <param name="Email">The address that the message goes to.</param>
-public sealed record JoinAccount(string Code, string Email);
+/// <param name="Language">The language that the person chose on the page. Null without a choice.</param>
+public sealed record JoinAccount(string Code, string Email, string? Language = null);
 
 /// <param name="Code">The secret from the message, or from the link for a person who is signed in.</param>
 /// <param name="DisplayName">The name of a person without an account.</param>
 /// <param name="Password">The password of a person without an account. An existing account keeps its own.</param>
-public sealed record JoinApplication(string Code, string? DisplayName, string? Password);
+/// <param name="Language">The choice of a person without an account. An existing account keeps its own.</param>
+public sealed record JoinApplication(string Code, string? DisplayName, string? Password, string? Language = null);
 
 /// <summary>Asks the worker to write the message. A proof that was replaced meanwhile gets none.</summary>
-public sealed record JoinProofEvent(Guid ProofId);
+/// <param name="ProofId">The proof.</param>
+/// <param name="Language">The language of the message. Null means that of the organization.</param>
+public sealed record JoinProofEvent(Guid ProofId, string? Language = null);
 
 /// <summary>
 /// The part of joining that needs no membership: look at a link, prove an address and file the request.
@@ -66,7 +70,7 @@ public sealed class JoinService(
         {
             await context.LockTenantAsync(found.TenantId, token);
             var link = await ReadOpenLinkAsync(found, token);
-            var email = ReadAddress(input.Email);
+            var email = ReadAddress(input);
             var normalized = users.NormalizeEmail(email)!;
             var now = clock.GetUtcNow();
             var quietSince = now - JoinProof.MailInterval;
@@ -89,7 +93,7 @@ public sealed class JoinService(
                 ExpiresAt = now + JoinProof.Lifetime,
             };
             context.Add(proof);
-            events.Publish(ProofRequestedEvent, $"{proof.Id}", new JoinProofEvent(proof.Id));
+            events.Publish(ProofRequestedEvent, $"{proof.Id}", new JoinProofEvent(proof.Id, input.Language));
             await context.SaveChangesAsync(token);
             return true;
         }, cancellationToken);
@@ -148,9 +152,9 @@ public sealed class JoinService(
 
     private static RejectedException Invalid() => new(RejectionKind.Invalid, "join.invalid");
 
-    private static string ReadAddress(string? input)
+    private static string ReadAddress(JoinAccount input)
     {
-        var email = input?.Trim() ?? string.Empty;
+        var email = input.Email?.Trim() ?? string.Empty;
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("email", email, Lengths.Email);
         if (errors.Count == 0 && !(MailAddress.TryCreate(email, out var parsed) && parsed.Address == email))
@@ -158,6 +162,7 @@ public sealed class JoinService(
             errors["email"] = ["not_supported"];
         }
 
+        errors.CheckOptionalLanguage("language", input.Language);
         RejectedException.ThrowIfAny(errors);
         return email;
     }
@@ -198,7 +203,8 @@ public sealed class JoinService(
     {
         var email = await context.JoinProofs.Where(row => row.Id == found.ProofId).Select(row => row.Email)
             .SingleAsync(cancellationToken);
-        return await accounts.CreateAsync(userId, email, input.DisplayName, input.Password, "version.conflict");
+        return await accounts.CreateAsync(
+            userId, email, input.DisplayName, input.Password, "version.conflict", input.Language);
     }
 
     private async Task RequireNewcomerAsync(Guid userId, CancellationToken cancellationToken)

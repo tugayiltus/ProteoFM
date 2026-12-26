@@ -19,7 +19,7 @@ public sealed class JoinProofMail(
     public async Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(message);
-        var id = JsonSerializer.Deserialize<JoinProofEvent>(message.Payload, JsonSerializerOptions.Web)!.ProofId;
+        var (id, language) = JsonSerializer.Deserialize<JoinProofEvent>(message.Payload, JsonSerializerOptions.Web)!;
         var proof = await context.JoinProofs.SingleOrDefaultAsync(row => row.Id == id, cancellationToken);
         if (proof is null)
         {
@@ -33,7 +33,7 @@ public sealed class JoinProofMail(
         var tenant = await context.Tenants.SingleAsync(cancellationToken);
         await sender.SendAsync(
             message.Id, proof.Email,
-            AccountMailTexts.In(tenant.DefaultLocale).JoinProof
+            AccountMailTexts.In(Languages.Choose(language, tenant.DefaultLocale)).JoinProof
                 .Fill(tenant.Name, options.Value.CreateLink("/join/request", $"code={code}")),
             cancellationToken);
     }
@@ -51,12 +51,13 @@ public sealed class JoinApprovedMail(
     {
         ArgumentNullException.ThrowIfNull(message);
         var id = JsonSerializer.Deserialize<JoinApprovedEvent>(message.Payload, JsonSerializerOptions.Web)!.RequestId;
-        var email = await context.JoinRequests.Where(row => row.Id == id).Select(row => row.Email)
-            .SingleAsync(cancellationToken);
+        var person = await context.JoinRequests.Where(row => row.Id == id)
+            .Select(row => new { row.Email, row.UserId }).SingleAsync(cancellationToken);
+        var language = await context.ReadLanguageAsync(person.UserId, cancellationToken);
         var tenant = await context.Tenants.SingleAsync(cancellationToken);
         await sender.SendAsync(
-            message.Id, email,
-            AccountMailTexts.In(tenant.DefaultLocale).JoinApproved
+            message.Id, person.Email,
+            AccountMailTexts.In(language).JoinApproved
                 .Fill(tenant.Name, options.Value.CreateSignInLink(tenant.Slug)),
             cancellationToken);
     }

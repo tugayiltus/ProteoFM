@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -32,7 +33,7 @@ public sealed class WorkOrderPdfMail(
         }
 
         var sheet = await pdf.ReadAsync(work, cancellationToken);
-        var locale = await pdf.ReadLocaleAsync(recipientId, cancellationToken);
+        var locale = await context.ReadLanguageAsync(recipientId, cancellationToken);
         var from = await context.MemberProfiles.Where(profile => profile.UserId == senderId)
             .Select(profile => profile.DisplayName).SingleOrDefaultAsync(cancellationToken);
         var file = pdf.Draw(sheet, locale);

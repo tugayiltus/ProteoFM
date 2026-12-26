@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
@@ -80,7 +81,8 @@ public sealed class WorkOrderReportService(
                     [.. persons.Select(group => group.Id).OfType<Guid>()], token))
                 .ToDictionary(person => person.Id, person => person.Name);
             return new WorkOrderReport(
-                clock.GetUtcNow(), totals, Named(teams, teamNames), Named(persons, personNames),
+                clock.GetUtcNow(), totals, Named(teams, teamNames, active.Language),
+                Named(persons, personNames, active.Language),
                 new Page<WorkOrderReportRow>(
                     await ReadRowsAsync(rows, filter.Period, page.Offset, page.Size, token), total));
         }, cancellationToken);
@@ -191,10 +193,11 @@ public sealed class WorkOrderReportService(
     }
 
     private static IReadOnlyList<WorkOrderReportGroup> Named(
-        List<WorkOrderReportGroup> groups, Dictionary<Guid, string> names) =>
+        List<WorkOrderReportGroup> groups, Dictionary<Guid, string> names, string language) =>
     [
         .. groups.Select(group => group with { Name = group.Id is { } id ? names.GetValueOrDefault(id) : null })
-            .OrderByDescending(group => group.Total).ThenBy(group => group.Name, StringComparer.Ordinal),
+            .OrderByDescending(group => group.Total).ThenBy(
+                group => group.Name, StringComparer.Create(CultureInfo.GetCultureInfo(language), ignoreCase: false)),
     ];
 
     private sealed class KeyCount

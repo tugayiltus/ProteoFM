@@ -20,7 +20,6 @@ internal sealed record ImportForm(IFormFile File, ImportKind Kind, Guid Facility
 internal static class ImportEndpoints
 {
     private const string Csv = "text/csv";
-    private const string DefaultLanguage = "en";
     private const int BodyPartBytes = 64 * 1024;
 
     public static void MapImports(this IEndpointRouteBuilder organization)
@@ -69,7 +68,7 @@ internal static class ImportEndpoints
 
     private static async Task<FileContentHttpResult> GetErrorsAsync(
         Guid id, HttpContext http, ImportService imports, CancellationToken cancellationToken,
-        string language = DefaultLanguage) =>
+        string? language = null) =>
         Send(http, await imports.WriteErrorsAsync(http.GetSession(), id, language, cancellationToken), "errors.csv");
 
     private static async Task<Results<Created<ImportDetails>, Ok<ImportDetails>, ProblemHttpResult>> ApplyAsync(

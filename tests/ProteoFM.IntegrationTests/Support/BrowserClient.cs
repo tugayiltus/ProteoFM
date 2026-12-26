@@ -18,6 +18,9 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
     /// <summary>The client address that the gateway, or an attacker, claims in a header.</summary>
     public string? ForwardedFor { get; set; }
 
+    /// <summary>The languages that the browser asks for, as in the header.</summary>
+    public string? AcceptLanguage { get; set; }
+
     public string? SessionKey
     {
         get => cookies.GetCookies(Origin)[SessionCookie]?.Value;
@@ -79,6 +82,11 @@ public sealed class BrowserClient(HttpMessageHandler handler) : IDisposable
         if (ForwardedFor is not null)
         {
             request.Headers.Add("X-Forwarded-For", ForwardedFor);
+        }
+
+        if (AcceptLanguage is not null)
+        {
+            request.Headers.Add("Accept-Language", AcceptLanguage);
         }
 
         if (token is not null)

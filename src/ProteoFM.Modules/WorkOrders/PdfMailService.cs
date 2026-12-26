@@ -31,7 +31,8 @@ public sealed class PdfMailService(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var work = await FindWorkAsync(grants, active, id, token);
-            return await workOrders.ListAsync(WithAddress(workOrders.PeopleWith(work)), search, page, token);
+            return await workOrders.ListAsync(
+                WithAddress(workOrders.PeopleWith(work)), search, page, active.Language, token);
         }, cancellationToken);
     }
 
