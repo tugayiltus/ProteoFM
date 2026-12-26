@@ -204,6 +204,7 @@ public static class ModuleServices
             .AddScoped<RequestCatalogService>()
             .AddScoped<RequestForms>()
             .AddScoped<RequestRoutingService>()
+            .AddScoped<RequestRouter>()
             .AddScoped<ClosureCodeService>()
             .AddScoped<EvidenceCheck>()
             .AddScoped<ClosureService>()

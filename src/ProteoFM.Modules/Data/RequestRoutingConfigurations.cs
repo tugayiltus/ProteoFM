@@ -31,3 +31,19 @@ internal sealed class RequestRoutingRuleVersionConfiguration : IEntityTypeConfig
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class RequestRouteConfiguration : IEntityTypeConfiguration<RequestRoute>
+{
+    public void Configure(EntityTypeBuilder<RequestRoute> builder)
+    {
+        builder.ToTable("request_routes", Schemas.Organization);
+
+        // One request goes one way.
+        builder.HasKey(row => new { row.TenantId, row.WorkOrderId });
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkOrderId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<RequestRoutingRuleVersion>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.RuleVersionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}

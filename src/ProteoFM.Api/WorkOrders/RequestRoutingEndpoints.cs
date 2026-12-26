@@ -15,6 +15,7 @@ internal static class RequestRoutingEndpoints
         group.MapGet("", GetDraftAsync).WithName("GetRequestRouting");
         group.MapPut("", SaveDraftAsync).WithName("SaveRequestRouting");
         group.MapPost("/publish", PublishAsync).WithName("PublishRequestRouting");
+        group.MapPost("/preview", PreviewAsync).WithName("PreviewRequestRouting");
         group.MapGet("/versions", ListVersionsAsync).WithName("ListRequestRoutingVersions");
         group.MapGet("/versions/{number:int}", GetVersionAsync).WithName("GetRequestRoutingVersion");
     }
@@ -36,6 +37,10 @@ internal static class RequestRoutingEndpoints
         TypedResults.Ok(await routing.PublishAsync(
             http.GetSession(), body.Version, WriteKeys.Read(http.Request, "PublishRequestRouting", body), Address(http),
             cancellationToken));
+
+    private static async Task<Ok<RoutingPreview>> PreviewAsync(
+        RoutingSample sample, HttpContext http, RequestRoutingService routing, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await routing.PreviewAsync(http.GetSession(), sample, cancellationToken));
 
     private static async Task<Ok<Page<PublishedRoutingItem>>> ListVersionsAsync(
         HttpContext http, RequestRoutingService routing, CancellationToken cancellationToken, int? page = null,

@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text.Json;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Modules.Identity;
 
@@ -89,6 +91,126 @@ public sealed class RequestRoutingTests(DatabaseFixture database) : RoutingTestB
     }
 
     [Fact]
+    public async Task ThePreviewAndTheRequestPickTheSameRule()
+    {
+        var team = await CreateTeamAsync();
+        var form = Terminal();
+        var service = await AddServiceAsync("Terminal fault", form.Definition);
+        var version = await VersionOfAsync(service);
+        var department = await AddDepartmentAsync("SALES", Requester.Member);
+        Guid[] rules = [.. Enumerable.Range(0, 4).Select(_ => Guid.NewGuid())];
+        var wanted = new[] { new { fieldId = form.Fault, optionId = form.Paper } };
+        await PublishRulesAsync(
+            Rule(new { }, team, id: rules[0]),
+            Rule(new { categoryId = Category }, team, id: rules[1]),
+            Rule(new { departmentId = department }, team, id: rules[2], order: 0),
+            Rule(new { definitionId = service, answers = wanted }, team, id: rules[3]));
+        object[] paper =
+        [
+            new { fieldId = form.Device, text = "T-1" }, new { fieldId = form.Fault, optionIds = new[] { form.Paper } },
+        ];
+        object[] other =
+        [
+            new { fieldId = form.Device, text = "T-1" }, new { fieldId = form.Fault, optionIds = new[] { form.Other } },
+            new { fieldId = form.Details, text = "Smoke" },
+        ];
+
+        foreach (var (answers, rule) in new[] { (paper, rules[3]), (other, rules[2]) })
+        {
+            var sent = await AskAsync(Requester.Client, version, answers);
+            Assert.True(sent.Status == HttpStatusCode.Created, $"{sent.Status} {sent.Body}");
+            Assert.Equal(rule, await RuleOfAsync(sent.Id));
+            foreach (var number in new int?[] { null, 1 })
+            {
+                var preview = await Admin.PostAsync("request-routing/preview", new
+                {
+                    number,
+                    facilityId = Organization.FacilityId,
+                    categoryId = Category,
+                    definitionId = service,
+                    departmentIds = new[] { department },
+                    answers,
+                });
+                Assert.Equal(rule, preview.Body.GetProperty("rule").GetProperty("id").GetGuid());
+            }
+        }
+    }
+
+    [Fact]
+    public async Task WithoutARuleThatFitsTheRequestWaitsAsBefore()
+    {
+        await PublishRulesAsync(Rule(new { categoryId = await AddCategoryAsync("Cleaning") }, await CreateTeamAsync()));
+
+        var sent = await SendAsync(Requester.Client);
+        var preview = await Admin.PostAsync(
+            "request-routing/preview", new { facilityId = Organization.FacilityId, categoryId = Category });
+
+        Assert.Equal(HttpStatusCode.Created, sent.Status);
+        Assert.Null(await RuleOfAsync(sent.Id));
+        Assert.Equal(JsonValueKind.Null, preview.Body.GetProperty("rule").ValueKind);
+    }
+
+    [Fact]
+    public async Task AnAssetOfAnotherFacilityTellsNothing()
+    {
+        var elsewhere = await AddAssetAsync("POS-9", await Admin.AddFacilityAsync("F-2"));
+        await PublishRulesAsync(Rule(new { assetId = elsewhere }, name: "Till of the other house"));
+
+        foreach (var asset in new[] { elsewhere, Guid.NewGuid() })
+        {
+            var sent = await SendAsync(Requester.Client, asset);
+            var preview = await Admin.PostAsync("request-routing/preview", new
+            {
+                facilityId = Organization.FacilityId,
+                categoryId = Category,
+                assetId = asset,
+            });
+
+            // The same words for a foreign and for an unknown one, without its name or its facility.
+            Assert.All([sent, preview], answer =>
+            {
+                Assert.Equal(WrongTarget, answer.Refusal);
+                Assert.Equal(["assetId"], answer.Fields);
+                Assert.DoesNotContain("POS-9", answer.Body.ToString(), StringComparison.Ordinal);
+                Assert.DoesNotContain("Till", answer.Body.ToString(), StringComparison.Ordinal);
+            });
+        }
+    }
+
+    [Fact]
+    public async Task ARulePublishedMeanwhileDoesNotChangeTheRequest()
+    {
+        Guid[] rules = [Guid.NewGuid(), Guid.NewGuid()];
+        var team = await CreateTeamAsync();
+        await PublishRulesAsync(Rule(new { categoryId = Category }, team, id: rules[0]));
+        await using var publisher = new NpgsqlConnection(Database.SuperuserConnection);
+        await publisher.OpenAsync(Token);
+        await using var publication = await publisher.BeginTransactionAsync(Token);
+        await using (var insert = new NpgsqlCommand(
+            """
+            INSERT INTO org.request_routing_rule_versions (id, tenant_id, number, rules, published_at)
+            SELECT gen_random_uuid(), tenant_id, 2, replace(rules::text, $2, $3)::jsonb, now()
+            FROM org.request_routing_rule_versions WHERE tenant_id = $1
+            """, publisher, publication)
+        {
+            Parameters =
+            {
+                new() { Value = Organization.Id }, new() { Value = rules[0].ToString() }, new() { Value = rules[1].ToString() },
+            },
+        })
+        {
+            Assert.Equal(1, await insert.ExecuteNonQueryAsync(Token));
+        }
+
+        var during = await SendAsync(Requester.Client);
+        await publication.CommitAsync(Token);
+        var after = await SendAsync(Requester.Client);
+
+        Assert.Equal(rules[0], await RuleOfAsync(during.Id));
+        Assert.Equal(rules[1], await RuleOfAsync(after.Id));
+    }
+
+    [Fact]
     public async Task TwoPeopleWhoPublishAtTheSameMomentMakeOneVersion()
     {
         await SaveRulesAsync(Rule(new { categoryId = Category }, await CreateTeamAsync()));
@@ -117,6 +239,8 @@ public sealed class RequestRoutingTests(DatabaseFixture database) : RoutingTestB
             await person.GetAsync("request-routing"),
             await person.PutAsync("request-routing", new { rules = Array.Empty<object>(), version = 2 }),
             await person.PostAsync("request-routing/publish", new { version = 2 }),
+            await person.PostAsync(
+                "request-routing/preview", new { facilityId = Organization.FacilityId, categoryId = Category }),
             await person.GetAsync("request-routing/versions"),
             await person.GetAsync("request-routing/versions/1"),
         ];

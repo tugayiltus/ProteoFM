@@ -87,4 +87,8 @@ public abstract class RoutingTestBase(DatabaseFixture database) : CatalogTestBas
             description = "At the first till.",
         }, key);
     }
+
+    /// <summary>The rule that decided about a request, or null.</summary>
+    protected async Task<Guid?> RuleOfAsync(Guid request) => (Guid?)await Organization.ExecuteAsync(
+        "SELECT rule_id FROM org.request_routes WHERE work_order_id = $1", request);
 }

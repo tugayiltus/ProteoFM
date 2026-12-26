@@ -75,7 +75,7 @@ public sealed record PortalRequest(
 public sealed class RequestService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
     PlaceRules places, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock,
-    RequestForms forms, TimeProvider clock)
+    RequestForms forms, RequestRouter router, TimeProvider clock)
 {
     public Task<Page<RequestLocation>> ListLocationsAsync(
         ActiveSession active, string? search, Guid? facilityId, PageRequest page, CancellationToken cancellationToken)
@@ -152,6 +152,7 @@ public sealed class RequestService(
 
             var form = await forms.CheckAsync(active.UserId, request, token);
             var place = await places.FindAsync(request.FacilityId, request.LocationId, request.AssetId, token);
+            var route = await router.DecideAsync(active.UserId, request, form, token);
             var type = await context.WorkTypes.Where(row => row.Key == WorkType.ServiceRequest)
                 .Select(row => row.Id).SingleAsync(token);
 
@@ -180,6 +181,11 @@ public sealed class RequestService(
             if (form is not null)
             {
                 forms.Add(created, form);
+            }
+
+            if (route is not null)
+            {
+                router.Add(created, route);
             }
 
             await slaClock.StartAsync(created, isReopened: false, token);

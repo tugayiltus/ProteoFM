@@ -67,6 +67,33 @@ public sealed class RoutingDecisionTests
             [Rule(new(), ToOne with { EstimateMinutes = 30 }), Rule(new(), ToOne)], Nothing));
     }
 
+    [Fact]
+    public void TheMostSpecificRuleWinsThenTheOrder()
+    {
+        var facts = new RoutingFacts(One, One, One, null, [One, Other], [new RequestAnswer(Field, OptionIds: [One])]);
+        var general = Rule(new(), ToOne, order: 0);
+        var later = Rule(new(DepartmentId: One), ToOne, order: 3);
+        var earlier = Rule(new(DepartmentId: Other), ToOther, order: 2);
+        var narrow = Rule(WithAnswer(new(Field, OptionId: One)), ToOther, order: 9);
+        var wrongAsset = Rule(new(FacilityId: One, CategoryId: One, AssetId: One), ToOne, order: 0);
+
+        Assert.Equal(narrow, RoutingDecision.Pick([general, later, earlier, narrow, wrongAsset], facts));
+        Assert.Equal(earlier, RoutingDecision.Pick([general, later, earlier, wrongAsset], facts));
+        Assert.Equal(general, RoutingDecision.Pick([wrongAsset, general], facts));
+        Assert.Null(RoutingDecision.Pick([wrongAsset], facts));
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(null, false)]
+    public void AQuestionHasToBeAnsweredAsTheRuleSays(bool? answer, bool fits)
+    {
+        var facts = new RoutingFacts(One, One, One, null, [], [new RequestAnswer(Field, Yes: answer)]);
+
+        Assert.Equal(fits, RoutingDecision.Pick([Rule(WithAnswer(new(Field, Yes: true)), ToOne)], facts) is not null);
+    }
+
     private static RoutingConditions WithAnswer(RoutingAnswer answer) => new(DefinitionId: One, Answers: [answer]);
 
     private static RoutingRule Rule(RoutingConditions conditions, RoutingResult result, int order = 1) =>

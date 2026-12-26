@@ -32,10 +32,27 @@ public sealed record PublishedRoutingItem(Guid Id, int Number, DateTimeOffset Pu
 /// <param name="Rules">The rules.</param>
 public sealed record PublishedRouting(Guid Id, int Number, DateTimeOffset PublishedAt, IReadOnlyList<RoutingRule> Rules);
 
+/// <summary>A request as it could be sent.</summary>
+/// <param name="FacilityId">The facility.</param>
+/// <param name="CategoryId">The category.</param>
+/// <param name="Number">The publication that decides. Empty: the draft.</param>
+/// <param name="DefinitionId">The service. Its newest form counts.</param>
+/// <param name="AssetId">The asset.</param>
+/// <param name="DepartmentIds">The departments of the person who asks.</param>
+/// <param name="Answers">The answers so far. A missing one does not matter here.</param>
+public sealed record RoutingSample(
+    [property: JsonRequired] Guid FacilityId, [property: JsonRequired] Guid CategoryId, int? Number = null,
+    Guid? DefinitionId = null, Guid? AssetId = null, IReadOnlyList<Guid>? DepartmentIds = null,
+    IReadOnlyList<RequestAnswer>? Answers = null);
+
+/// <summary>What would happen with the sample.</summary>
+/// <param name="Rule">The rule that decides. Empty: the request waits for the planners.</param>
+public sealed record RoutingPreview(RoutingRule? Rule);
+
 /// <summary>Keeps the draft of the routing rules and publishes it.</summary>
 public sealed class RequestRoutingService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, WorkOrderAccess people,
-    RequestForms forms, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    RequestForms forms, PlaceRules places, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     private const string Subject = "request_routing";
     private const string VersionConflict = "version.conflict";
@@ -44,6 +61,7 @@ public sealed class RequestRoutingService(
     private const int MostRules = 200;
     private const int MostAnswers = 5;
     private const int MostApprovers = 5;
+    private const int MostDepartments = 500;
     private const int HighestOrder = 10_000;
     private const int LongestDecision = 366 * 24 * 60;
 
@@ -138,6 +156,35 @@ public sealed class RequestRoutingService(
         }, cancellationToken);
     }
 
+    /// <summary>Tells which rule a sample picks. It checks the sample like a request, and it stores nothing.</summary>
+    public Task<RoutingPreview> PreviewAsync(
+        ActiveSession active, RoutingSample sample, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(sample);
+        RequestAnswers.CheckCount(sample.Answers);
+        if (sample.DepartmentIds is { Count: > MostDepartments })
+        {
+            throw FieldChecks.NotSupported("departmentIds");
+        }
+
+        return access.ExecuteAsync(active, Permission.ManageCategories, async token =>
+        {
+            if (!await context.RequestCategories.AnyAsync(row => row.Id == sample.CategoryId && row.IsActive, token))
+            {
+                throw WorkOrderRefusals.WrongTarget("categoryId");
+            }
+
+            await places.FindAsync(sample.FacilityId, locationId: null, sample.AssetId, token);
+            var rules = sample.Number is { } number
+                ? (await FindVersionAsync(number, token)).Rules
+                : (await FindAsync(token))?.Draft;
+            var facts = new RoutingFacts(
+                sample.FacilityId, sample.CategoryId, sample.DefinitionId, sample.AssetId, sample.DepartmentIds ?? [],
+                await FindAnswersAsync(sample, token));
+            return new RoutingPreview(rules is null ? null : RoutingDecision.Pick(RoutingJson.Read(rules), facts));
+        }, cancellationToken);
+    }
+
     public Task<Page<PublishedRoutingItem>> ListVersionsAsync(
         ActiveSession active, PageRequest page, CancellationToken cancellationToken)
     {
@@ -207,6 +254,28 @@ public sealed class RequestRoutingService(
     private static string NameOf(RoutingRule rule) => $"rules.{rule.Id}";
 
     private static RejectedException NotFound() => new(RejectionKind.NotFound, "not_found");
+
+    /// <summary>The answers that a request could carry: they fit the form, and their fields are visible.</summary>
+    private async Task<IReadOnlyList<RequestAnswer>> FindAnswersAsync(RoutingSample sample, CancellationToken cancellationToken)
+    {
+        var answers = sample.Answers ?? [];
+        if (sample.DefinitionId is not { } id)
+        {
+            return answers.Count == 0 ? [] : throw FieldChecks.NotSupported("answers");
+        }
+
+        var version = await forms.NewestOf(context.RequestDefinitions.Where(
+                row => row.Id == id && row.IsActive && row.CategoryId == sample.CategoryId))
+            .SingleOrDefaultAsync(cancellationToken) ?? throw WorkOrderRefusals.WrongTarget("definitionId");
+        var form = RequestForms.ReadForm(version.Definition);
+
+        // A sample has no file, so one that fits stands in for it.
+        var converted = RequestAnswers.Convert(
+            form, answers, (field, fileId) => new FileAnswer(field.Id, fileId, field.ContentTypes[0], 1));
+        var visible = ProcedureEvaluator.Evaluate(form, converted).Fields.Where(state => state.IsVisible)
+            .Select(state => state.FieldId).ToHashSet();
+        return [.. answers.Where(answer => visible.Contains(answer.FieldId))];
+    }
 
     /// <summary>The fields of the newest version of each service that a rule names. A service that is gone is missing.</summary>
     private async Task<Dictionary<Guid, IReadOnlyList<ProcedureField>>> FindFieldsAsync(
