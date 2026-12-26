@@ -28,7 +28,7 @@ builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
 
 InstallationCheck.Require(builder.Configuration, answersRequests: true);
 builder.Services.AddProteoModules().AddSharedKeys(builder.Configuration).AddFileStorage()
-    .AddFederation();
+    .AddImagePreparation().AddFederation();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<OidcSchemes>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiProblem.AddDefaultCode);
@@ -88,6 +88,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+app.UseMiddleware<PeerGuard>();
 app.UseForwardedHeaders();
 app.UseMiddleware<RequestLog>();
 app.UseExceptionHandler();

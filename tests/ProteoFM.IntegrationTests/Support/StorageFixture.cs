@@ -6,7 +6,7 @@ using DotNet.Testcontainers.Containers;
 
 namespace ProteoFM.IntegrationTests.Support;
 
-/// <summary>A real object store, the same one as in an installation.</summary>
+/// <summary>A real object store and a real image service, the same ones as in an installation.</summary>
 public sealed class StorageFixture : IAsyncLifetime
 {
     private const string Image = "chrislusf/seaweedfs:4.57";
@@ -26,6 +26,7 @@ public sealed class StorageFixture : IAsyncLifetime
     private readonly string accessKey = Guid.NewGuid().ToString("N");
     private readonly string secretKey = Guid.NewGuid().ToString("N");
     private readonly IContainer container;
+    private ImageServer? images;
     private AmazonS3Client? client;
 
     public StorageFixture()
@@ -49,12 +50,14 @@ public sealed class StorageFixture : IAsyncLifetime
         ["Storage:Bucket"] = Bucket,
         ["Storage:AccessKey"] = accessKey,
         ["Storage:SecretKey"] = secretKey,
+        [ImageServer.UrlSetting] = images!.Address,
     };
 
     private string Address => $"http://{container.Hostname}:{container.GetMappedPublicPort(Port)}";
 
     public async ValueTask InitializeAsync()
     {
+        images = await ImageServer.StartAsync();
         await container.StartAsync();
         client = new AmazonS3Client(new BasicAWSCredentials(accessKey, secretKey), new AmazonS3Config
         {
@@ -69,6 +72,10 @@ public sealed class StorageFixture : IAsyncLifetime
     {
         client?.Dispose();
         await container.DisposeAsync();
+        if (images is not null)
+        {
+            await images.DisposeAsync();
+        }
     }
 
     /// <summary>Lists the objects of one organization.</summary>

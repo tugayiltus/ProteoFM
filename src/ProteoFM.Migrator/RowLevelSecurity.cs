@@ -657,6 +657,19 @@ internal static class RowLevelSecurity
         """;
 
     /// <summary>
+    /// The version before opened an image without a look at its preview, so every open image is scanned once more. The
+    /// owner sees the rows only while the rules do not bind it.
+    /// </summary>
+    public const string FilePreviews =
+        """
+        ALTER TABLE org.files NO FORCE ROW LEVEL SECURITY;
+        UPDATE org.files
+            SET scan_state = 'Waiting', scan_attempts = 0, scanned_at = NULL, action_due_at = now()
+            WHERE scan_state = 'Clean' AND content_type <> 'application/pdf';
+        ALTER TABLE org.files FORCE ROW LEVEL SECURITY;
+        """;
+
+    /// <summary>
     /// The counts and the content hashes of a file never change. The worker finds open batches of every organization by
     /// their age, marks them as expired and removes their rows. It cannot read the values of a row.
     /// </summary>

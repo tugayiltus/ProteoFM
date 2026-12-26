@@ -93,6 +93,37 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     /// <summary>The policies, triggers, functions, constraints and indexes of the database.</summary>
+    [Fact]
+    public async Task OpenImagesFromBeforeThePreviewsAreScannedOnceMore()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("FileScanning", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection,
+            """
+            WITH tenant AS (
+                INSERT INTO platform.tenants (id, slug, name, default_locale, time_zone, created_at, version)
+                SELECT gen_random_uuid(), slug, slug, 'en', 'UTC', now(), 1
+                FROM (VALUES ('open'), ('harmful'), ('document')) AS organization (slug) RETURNING id, slug)
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at,
+                scan_state, action_due_at)
+            SELECT id, gen_random_uuid(), 'Logo', slug,
+                CASE slug WHEN 'document' THEN 'application/pdf' ELSE 'image/png' END, 1, gen_random_uuid(), now(),
+                CASE slug WHEN 'harmful' THEN 'Refused' ELSE 'Clean' END,
+                CASE slug WHEN 'harmful' THEN now() END
+            FROM tenant
+            """);
+
+        await context.Database.MigrateAsync("FilePreviews", Token);
+
+        Assert.Equal(
+            "document Clean, harmful Refused, open Waiting",
+            await ReadAsync(connection, "SELECT string_agg(name || ' ' || scan_state, ', ' ORDER BY name) FROM org.files"));
+        Assert.Equal(true, await ReadAsync(
+            connection, "SELECT relforcerowsecurity FROM pg_class WHERE oid = 'org.files'::regclass"));
+    }
+
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {
         await using var command = new NpgsqlCommand(

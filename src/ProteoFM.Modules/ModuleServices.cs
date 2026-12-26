@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
@@ -30,6 +31,7 @@ public static class ModuleServices
     private const string ApplicationName = "ProteoFM";
     private const int ProviderResponseLimit = 1024 * 1024;
     private static readonly TimeSpan ProviderTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan ImageServiceConnectTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ConnectionLifetime = TimeSpan.FromMinutes(5);
 
     /// <summary>Registers the services shared by the API, the worker and the migrator.</summary>
@@ -101,6 +103,30 @@ public static class ModuleServices
         services.AddOptions<StorageOptions>().BindConfiguration(StorageOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         return services.AddSingleton<IObjectStorage, S3ObjectStorage>();
+    }
+
+    /// <summary>Registers the client of the image service. Only the API calls this.</summary>
+    public static IServiceCollection AddImagePreparation(this IServiceCollection services)
+    {
+        services.AddOptions<ImageServiceOptions>().BindConfiguration(ImageServiceOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<ImageTurns>();
+        services.AddHttpClient<ImageServiceClient>((provider, client) =>
+            {
+                var options = provider.GetRequiredService<IOptions<ImageServiceOptions>>().Value;
+                client.BaseAddress = new Uri(options.Url);
+                client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+                client.MaxResponseContentBufferSize = ImageProtocol.LargestAnswer;
+            })
+            // The answer comes from a process that reads untrusted bytes. It must not send the API somewhere else.
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+                UseProxy = false,
+                ConnectTimeout = ImageServiceConnectTimeout,
+            });
+        return services;
     }
 
     /// <summary>Registers sign-in through the identity providers of organizations. Only the API calls this.</summary>

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
@@ -22,7 +23,7 @@ public sealed record FileContent(Stream Content, string ContentType, string Name
 /// <summary>Keeps the photos and documents of assets, the photos of requests, the evidence of work and the logo of the organization.</summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, WorkOrderReader workOrders,
-    IObjectStorage storage, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    IObjectStorage storage, ImageServiceClient images, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public const string DeletedEvent = "file.deleted";
     internal const string ThumbnailEnding = "-thumbnail";
@@ -85,20 +86,20 @@ public sealed class FileService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(upload);
-        await access.ExecuteAsync(
-            active, Permission.CreateRequests,
-            (_, token) => context.FindForPhotoAsync(active.UserId, requestId, token), cancellationToken);
+        await access.ExecuteAsync(active, Permission.CreateRequests, async (_, token) =>
+        {
+            await context.FindForPhotoAsync(active.UserId, requestId, token);
+            CheckType(upload, FilePurpose.Request);
+            await RequireRoomForPhotoAsync(requestId, key, token);
+            return true;
+        }, cancellationToken);
         return await StoreAsync(active, FilePurpose.Request, requestId, upload, (file, token) => access.ExecuteAsync(
             active, Permission.CreateRequests, async (_, inner) =>
             {
                 await idempotency.EnterAsync(key, inner);
                 await context.LockWorkOrderAsync(requestId, inner);
                 await context.FindForPhotoAsync(active.UserId, requestId, inner);
-                if (await context.Files.CountAsync(row => row.WorkOrderId == requestId, inner) >= MostRequestPhotos)
-                {
-                    throw new RejectedException(RejectionKind.Conflict, "request.too_many_photos");
-                }
-
+                await RequireRoomForPhotoAsync(requestId, key, inner);
                 context.Add(file);
                 events.Audit(
                     "request.photo_added", WorkOrder.Subject, requestId, active.UserId, new { fileId = file.Id });
@@ -130,20 +131,20 @@ public sealed class FileService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(upload);
-        await access.ExecuteForMemberAsync(
-            active, (grants, token) => FindForFileAsync(active, grants, workOrderId, token), cancellationToken);
+        await access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            await FindForFileAsync(active, grants, workOrderId, token);
+            CheckType(upload, FilePurpose.Work);
+            await RequireRoomForWorkFileAsync(workOrderId, key, token);
+            return true;
+        }, cancellationToken);
         return await StoreAsync(active, FilePurpose.Work, workOrderId, upload, (file, token) =>
             access.ExecuteForMemberAsync(active, async (grants, inner) =>
             {
                 await idempotency.EnterAsync(key, inner);
                 await context.LockWorkOrderAsync(workOrderId, inner);
                 await FindForFileAsync(active, grants, workOrderId, inner);
-                if (await context.Files.CountAsync(
-                    row => row.WorkOrderId == workOrderId && row.Purpose == FilePurpose.Work, inner) >= MostWorkFiles)
-                {
-                    throw new RejectedException(RejectionKind.Conflict, "work_order.too_many_files");
-                }
-
+                await RequireRoomForWorkFileAsync(workOrderId, key, inner);
                 context.Add(file);
                 events.Audit(
                     "work_order.file_added", WorkOrder.Subject, workOrderId, active.UserId, new { fileId = file.Id });
@@ -256,6 +257,39 @@ public sealed class FileService(
 
     private static RejectedException Forbidden() => new(RejectionKind.Forbidden, "auth.forbidden");
 
+    /// <summary>Runs before the image is decoded, and again under the lock of the request.</summary>
+    private async Task RequireRoomForPhotoAsync(Guid requestId, WriteKey? key, CancellationToken cancellationToken)
+    {
+        if (await context.Files.CountAsync(row => row.WorkOrderId == requestId, cancellationToken) >= MostRequestPhotos)
+        {
+            // Whoever repeats the upload of the last photo hears that it is there, and not that there is no room.
+            await idempotency.EnterAsync(key, cancellationToken);
+            throw new RejectedException(RejectionKind.Conflict, "request.too_many_photos");
+        }
+    }
+
+    /// <summary>Runs before the image is decoded, and again under the lock of the work.</summary>
+    private async Task RequireRoomForWorkFileAsync(
+        Guid workOrderId, WriteKey? key, CancellationToken cancellationToken)
+    {
+        if (await context.Files.CountAsync(
+            row => row.WorkOrderId == workOrderId && row.Purpose == FilePurpose.Work, cancellationToken) >= MostWorkFiles)
+        {
+            await idempotency.EnterAsync(key, cancellationToken);
+            throw new RejectedException(RejectionKind.Conflict, "work_order.too_many_files");
+        }
+    }
+
+    /// <summary>A file of a wrong type is refused for that, also when there is no room for another one.</summary>
+    private static string CheckType(Upload upload, FilePurpose purpose)
+    {
+        var contentType = upload.ContentType ?? string.Empty;
+        return Endings.ContainsKey(contentType)
+            && (contentType != Pdf || purpose is FilePurpose.Asset or FilePurpose.Work)
+            ? contentType
+            : throw WrongType();
+    }
+
     private static string CheckName(string? name, string contentType)
     {
         var errors = new Dictionary<string, string[]>();
@@ -298,18 +332,13 @@ public sealed class FileService(
         ActiveSession active, FilePurpose purpose, Guid? ownerId, Upload upload,
         Func<StoredFile, CancellationToken, Task<FileItem>> save, CancellationToken cancellationToken)
     {
-        var contentType = upload.ContentType ?? string.Empty;
-        if (!Endings.ContainsKey(contentType) || (purpose is not (FilePurpose.Asset or FilePurpose.Work) && contentType == Pdf))
-        {
-            throw WrongType();
-        }
-
+        var contentType = CheckType(upload, purpose);
         var name = CheckName(upload.Name, contentType);
         var content = await ReadAsync(upload.Content, cancellationToken);
         byte[]? thumbnail = null;
         if (contentType != Pdf)
         {
-            (content, thumbnail) = await Thumbnails.PrepareAsync(content, contentType, cancellationToken);
+            (content, thumbnail) = await images.PrepareAsync(active.TenantId, content, contentType, cancellationToken);
         }
         else if (!content.AsSpan().StartsWith(PdfStart))
         {
@@ -327,6 +356,7 @@ public sealed class FileService(
             Name = name,
             ContentType = contentType,
             Size = content.Length,
+            PreviewSize = thumbnail?.Length,
             CreatedBy = active.UserId,
             CreatedAt = now,
             ScanState = FileScanState.Waiting,
@@ -342,7 +372,7 @@ public sealed class FileService(
             if (thumbnail is not null)
             {
                 await storage.PutAsync(
-                    ThumbnailKeyOf(file.TenantId, file.Id), thumbnail, Thumbnails.ContentType, cancellationToken);
+                    ThumbnailKeyOf(file.TenantId, file.Id), thumbnail, ImageProtocol.PreviewType, cancellationToken);
             }
 
             return await save(file, cancellationToken);
@@ -378,7 +408,7 @@ public sealed class FileService(
         var key = isThumbnail ? ThumbnailKeyOf(file.TenantId, file.Id) : KeyOf(file.TenantId, file.Id);
         var content = await storage.OpenAsync(key, cancellationToken) ?? throw NotFound();
         return isThumbnail
-            ? new FileContent(content, Thumbnails.ContentType, $"{file.Id}.webp")
+            ? new FileContent(content, ImageProtocol.PreviewType, $"{file.Id}.webp")
             : new FileContent(content, file.ContentType, file.Name);
     }
 

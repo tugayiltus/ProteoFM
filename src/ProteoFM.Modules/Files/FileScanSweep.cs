@@ -21,8 +21,8 @@ public sealed partial class FileScanSweep(
     private const int BatchSize = 20;
     private const int LongestFinding = 200;
 
-    // Longer than one download and one scan can take, so that nobody else starts while this try is still running.
-    private static readonly TimeSpan Lease = TimeSpan.FromMinutes(5);
+    // Longer than the downloads and the scans of a content and its preview can take, so that nobody else starts while this try is still running.
+    private static readonly TimeSpan Lease = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan LongestTrust = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan FirstPause = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan LongestPause = TimeSpan.FromMinutes(5);
@@ -83,7 +83,8 @@ public sealed partial class FileScanSweep(
             .Where(row => row.ActionDueAt <= now
                 && (row.ScanState == FileScanState.Waiting || row.ScanState == FileScanState.Failed))
             .OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id).Take(BatchSize)
-            .Select(row => new DueFile(row.TenantId, row.Id, row.ScanAttempts, row.Size, row.CreatedBy))
+            .Select(row => new DueFile(row.TenantId, row.Id, row.ScanAttempts, row.Size, row.CreatedBy,
+                row.ContentType != FileService.Pdf, row.PreviewSize))
             .ToListAsync(cancellationToken);
     }
 
@@ -101,10 +102,27 @@ public sealed partial class FileScanSweep(
                     token) == 1, cancellationToken);
     }
 
+    /// <summary>A file is as good as the worse one of its content and its preview. Both came from the image service.</summary>
     private async Task<ScanResult> ScanAsync(DueFile file, CancellationToken cancellationToken)
     {
+        var content = await ScanAsync(FileService.KeyOf(file.TenantId, file.Id), file.Size, cancellationToken);
+        if (!file.HasPreview || content.State == FileScanState.Refused)
+        {
+            return content;
+        }
+
+        var preview = await ScanAsync(
+            FileService.ThumbnailKeyOf(file.TenantId, file.Id), file.PreviewSize, cancellationToken);
+        return preview.State == FileScanState.Refused || content.State == FileScanState.Clean ? preview : content;
+    }
+
+    /// <param name="key">What to read from the object store.</param>
+    /// <param name="size">Nothing for a preview from before its size was written down.</param>
+    /// <param name="cancellationToken">Ends the scan.</param>
+    private async Task<ScanResult> ScanAsync(string key, long? size, CancellationToken cancellationToken)
+    {
         using var content = new MemoryStream();
-        await using (var stored = await storage.OpenAsync(FileService.KeyOf(file.TenantId, file.Id), cancellationToken)
+        await using (var stored = await storage.OpenAsync(key, cancellationToken)
             ?? throw new ScanFailedException("The content is missing in the object store."))
         {
             try
@@ -118,7 +136,7 @@ public sealed partial class FileScanSweep(
         }
 
         // A part of a file can be clean while the rest is not.
-        if (content.Length != file.Size)
+        if (content.Length == 0 || (size is not null && content.Length != size))
         {
             throw new ScanFailedException("The stored content has another size than its record.");
         }
@@ -179,5 +197,5 @@ public sealed partial class FileScanSweep(
     [LoggerMessage(LogLevel.Warning, "File {Id} could not be checked at attempt {Attempt} and stays closed: {Reason}")]
     private static partial void LogFailure(ILogger logger, Guid id, int attempt, string reason);
 
-    private sealed record DueFile(Guid TenantId, Guid Id, int Attempts, long Size, Guid CreatedBy);
+    private sealed record DueFile(Guid TenantId, Guid Id, int Attempts, long Size, Guid CreatedBy, bool HasPreview, long? PreviewSize);
 }

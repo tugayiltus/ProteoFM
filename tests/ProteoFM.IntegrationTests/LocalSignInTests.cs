@@ -127,7 +127,7 @@ public sealed class LocalSignInTests(DatabaseFixture database) : IDisposable
 
     [Theory]
     [InlineData(ApiHost.GatewayAddress, HttpStatusCode.Unauthorized)]
-    [InlineData("203.0.113.9", HttpStatusCode.TooManyRequests)]
+    [InlineData("127.0.0.1", HttpStatusCode.TooManyRequests)]
     public async Task OnlyTheGatewayMayNameTheClientAddress(string peer, HttpStatusCode expected)
     {
         await using var api = new ApiHost(database, keys, signInsPerMinute: 1) { PeerAddress = peer };

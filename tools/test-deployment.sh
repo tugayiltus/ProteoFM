@@ -129,7 +129,7 @@ check "only the gateway and the test mailbox have ports" equals "gateway mail" "
 check "the gateway keeps the address of each client" lacks "[::]" "$(docker ps \
   --filter label=com.docker.compose.project=proteofm-test --filter label=com.docker.compose.service=gateway \
   --format '{{.Ports}}')"
-for service in gateway api worker scanner scanner-updates; do
+for service in gateway api worker scanner scanner-updates images; do
   check "$service does not run as root" lacks "uid=0" "$(compose exec -T "$service" id)"
 done
 environment="$(compose ps --all --quiet | xargs docker inspect)"
@@ -138,7 +138,7 @@ for secret in admin owner api worker; do
     lacks "$(cat "$PROTEOFM_STATE/database_$secret")" "$environment"
 done
 for pair in "database-api api database" "database-worker database worker" "storage-api api storage" \
-  "storage-worker storage worker"; do
+  "storage-worker storage worker" "images api images"; do
   network="proteofm-test_${pair%% *}"
   check "only two services share the network ${pair%% *}" equals "${pair#* }" "$(docker ps --filter "network=$network" \
     --format '{{.Label "com.docker.compose.service"}}' | sort | xargs)"
@@ -271,6 +271,14 @@ def pack(content):
 deep = b"harmless"
 for _ in range(40):
     deep = pack(deep)
+def chunk(kind, body):
+    return len(body).to_bytes(4, "big") + kind + body + zlib.crc32(kind + body).to_bytes(4, "big")
+
+# A grey picture, 64 by 64.
+header = (64).to_bytes(4, "big") * 2 + bytes([8, 0, 0, 0, 0])
+pixels = zlib.compress((b"\0" + b"\x80" * 64) * 64)
+(work / "photo.png").write_bytes(
+    b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", pixels) + chunk(b"IEND", b""))
 write_pdf("harmless.pdf", b"harmless")
 write_pdf("harmful.pdf", b"X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-" + b"ANTIVIRUS-TEST-FILE!$H+H*")
 write_pdf("deep.pdf", deep)
@@ -318,6 +326,78 @@ compose start scanner > /dev/null 2>&1
 patience=400
 check "the file opens when the scanner is back" eventually 200 opens "$delayed"
 unset patience
+
+echo "# Images"
+upload_photo() {
+  south --header "X-CSRF-TOKEN: $token" --header "Content-Type: image/png" --data-binary "@$work/photo.png" \
+    "$organization/assets/$asset/files?name=photo.png"
+}
+photo_id() { python3 -c 'import json,sys; print(json.load(sys.stdin).get("id", ""))'; }
+inside() { compose exec -T images "$@"; }
+container="$(compose ps --quiet images)"
+photo="$(upload_photo | photo_id)"
+check "a photo opens after its check" eventually 200 opens "$photo"
+check "the preview of a photo opens too" equals 200 "$(south --output /dev/null --write-out '%{http_code}' \
+  "$organization/files/$photo/thumbnail")"
+
+about="$(docker inspect --format '{{json .Config.Env}} {{json .Mounts}}' "$container")"
+for setting in Database Storage DataProtection Mail /run/secrets '"Source"'; do
+  check "the image service has nothing of: $setting" lacks "$setting" "$about"
+done
+check "the image service has one network" equals proteofm-test_images \
+  "$(docker inspect --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}' "$container" | xargs)"
+for target in "database 5432" "storage 8333" "worker 8080" "scanner 3310" "gateway 8443" "1.1.1.1 443"; do
+  read -r host port <<< "$target"
+  addresses="$host"
+  if [[ "$host" != 1.1.1.1 ]]; then
+    # A name that is not known here proves little, so the addresses are tried too.
+    addresses+=" $(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' \
+      "$(compose ps --quiet "$host")")"
+  fi
+  for address in $addresses; do
+    check "the image service cannot reach $host" equals closed \
+      "$(inside sh -c "nc -z -w 2 $address $port 2> /dev/null && echo open || echo closed")"
+  done
+done
+check "the image service cannot look up a name outside" equals unknown \
+  "$(inside sh -c 'nslookup example.com > /dev/null 2>&1 && echo known || echo unknown')"
+# With a name that the API accepts. Any other name is refused before the address of the caller counts.
+for path in health/ready api/v1/me; do
+  check "the API does not answer to the image service at $path" contains "403 Forbidden" \
+    "$(inside wget -q -O - --header "Host: localhost" --header "X-Forwarded-For: 127.0.0.1" \
+      "http://api:8080/$path" 2>&1 || true)"
+done
+
+limits="$(inside cat /proc/1/status | tr '\t' ' ')"
+for limit in "Seccomp: 2" "NoNewPrivs: 1" "CapEff: 0000000000000000" "CapBnd: 0000000000000000"; do
+  check "the kernel holds the image service: $limit" contains "$limit" "$limits"
+done
+check "the image service cannot write a file" equals refused \
+  "$(inside sh -c '{ touch /x || touch /tmp/x || touch /app/x; } 2> /dev/null && echo written || echo refused')"
+check "nobody in the container reads the memory of the service" equals closed \
+  "$(inside sh -c 'cat /proc/1/environ > /dev/null 2>&1 && echo open || echo closed')"
+started() { docker inspect --format '{{.State.StartedAt}} {{.State.Running}}' "$container"; }
+before="$(started)"
+inside sh -c 'kill -KILL 1; kill -TERM 1; kill -INT 1; kill -QUIT 1; kill -HUP 1' > /dev/null 2>&1 || true
+sleep 3
+check "nobody in the container ends the service" equals "$before" "$(started)"
+
+leftovers() { docker top "$container" -o pid,args | grep -c "sleep 600" || true; }
+compose exec -d images sh -c 'sleep 600 & sleep 600 & wait'
+check "something of an earlier image is still there" eventually 3 leftovers
+upload_photo > /dev/null
+check "nothing of it is left for the next image" equals 0 "$(leftovers)"
+check "the service itself goes on" equals "$before" "$(started)"
+
+compose stop images > /dev/null 2>&1
+stored="$(database "select count(*) from org.files")"
+check "without the image service a photo is refused" contains '"code":"images.unavailable"' "$(upload_photo)"
+check "nothing of it is stored" equals "$stored" "$(database "select count(*) from org.files")"
+check "a document is still taken" eventually 200 opens "$(upload harmless)"
+check "a photo from before still opens" equals 200 "$(opens "$photo")"
+compose start images > /dev/null 2>&1
+check "the image service recovers" eventually healthy health images
+check "a photo is taken again" eventually 200 opens "$(upload_photo | photo_id)"
 
 echo "# Leaving"
 # People join a second organization by invitation, which does not exist yet. Until then the test adds the membership.
