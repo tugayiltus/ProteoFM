@@ -5137,6 +5137,8 @@ export interface components {
         };
         GuestServiceItem: {
             /** Format: uuid */
+            id: string;
+            /** Format: uuid */
             versionId: string;
             title: string;
             description: string;

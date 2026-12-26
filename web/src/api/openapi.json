@@ -18109,6 +18109,7 @@
       },
       "GuestServiceItem": {
         "required": [
+          "id",
           "versionId",
           "title",
           "description",
@@ -18117,6 +18118,10 @@
         ],
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
           "versionId": {
             "type": "string",
             "format": "uuid"
