@@ -1382,7 +1382,8 @@
     "Done": "Erledigt",
     "Rejected": "Abgelehnt",
     "Cancelled": "Storniert",
-    "report": "Problem melden"
+    "report": "Problem melden",
+    "alreadySent": "Diese Meldung wurde bereits gesendet. Sie finden sie in Ihren Meldungen."
   },
   "approvals": {
     "title": "Freigaben",
@@ -1520,7 +1521,9 @@
     "remindHelp": "Wer die Arbeit macht, wird zu dieser Zeit informiert.",
     "commented": "Kommentar geschrieben",
     "escalated": "Eskaliert",
-    "countedBy": "Weitere Filter"
+    "countedBy": "Weitere Filter",
+    "fieldRulesChanged": "Regeln vor Ort geändert",
+    "alreadySent": "Dieser Arbeitsauftrag wurde bereits angelegt. Sie finden ihn in der Liste der Arbeitsaufträge."
   },
   "fieldWork": {
     "title": "Meine Arbeiten",
@@ -2428,7 +2431,7 @@
     "stageHelp": {
       "Create": "Was jemand braucht, um eine Arbeit dieser Art anzulegen.",
       "Start": "Was da sein muss, bevor die Arbeit beginnen kann.",
-      "Step": "Was für jeden Schritt des Verfahrens da sein muss.",
+      "Step": "Was für jeden Schritt des Verfahrens da sein muss. Das wirkt nur mit einer Inspektion: Arbeit ohne Inspektion fragt nie danach.",
       "HandIn": "Was da sein muss, bevor die fertige Arbeit abgegeben werden kann."
     },
     "kind": {

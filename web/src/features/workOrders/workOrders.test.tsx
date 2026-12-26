@@ -623,3 +623,38 @@ test('new work says what the rules of its type ask for, and measures the place o
   });
   Reflect.deleteProperty(navigator, 'geolocation');
 });
+
+test('a second try with a new measurement finds the work of the first one', async () => {
+  const getCurrentPosition = vi.fn((found: PositionCallback) => found({
+    coords: { ...DEVICE_PLACE, accuracy: getCurrentPosition.mock.calls.length * 10 }, timestamp: Date.now(),
+  } as unknown as GeolocationPosition));
+  Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+  let tries = 0;
+  const server = work({
+    [`GET ${ORG}/field-rules/creation`]: () => [CREATE_NEAR],
+    [CREATE]: () => {
+      tries += 1;
+      if (tries === 1) {
+        throw new TypeError('The connection is lost');
+      }
+
+      return problem(409, 'idempotency.replayed');
+    },
+  });
+  const app = await openApp('/work-orders/new', server);
+  await chooseSite(app, 'Main site');
+  await fillIn(app);
+  await app.user.click(await screen.findByRole('button', { name: 'Measure my place' }));
+  await screen.findByText(/accurate to about 10 m\./);
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  await waitFor(() => expect(server.sent(CREATE)).toHaveLength(1));
+  await app.user.click(await screen.findByRole('button', { name: 'Measure again' }));
+  await screen.findByText(/accurate to about 20 m\./);
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  expect(await screen.findByText(/^This work order was already created\./)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Create the work order' })).toBeNull();
+  expect(server.sent(CREATE)).toMatchObject([{ proof: { position: { accuracyMeters: 10 } } }, { proof: { position: { accuracyMeters: 20 } } }]);
+  const keys = server.calls.filter(({ route }) => route === CREATE).map(({ headers }) => headers.get('Idempotency-Key'));
+  expect(keys).toEqual([expect.any(String), keys[0]]);
+  Reflect.deleteProperty(navigator, 'geolocation');
+});

@@ -117,6 +117,29 @@ test('the radius of a place is changed, and another condition is removed after a
   ]);
 });
 
+test('a number that cannot be read is not saved as the number before it', async () => {
+  const server = rulesServer();
+  const { user } = await openApp(PAGE, server);
+  await openCondition(user, 'Being at the place', 'Edit');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Being at the place' }));
+  const radius = dialog.getByRole('spinbutton', { name: /^Radius/ });
+  await user.clear(radius);
+  await user.type(radius, '4x0');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectAlert('Check the marked fields.');
+  expect(radius).toBeInvalid();
+  expect(server.sent(`PUT ${PATH}/draft`)).toEqual([]);
+  await user.clear(radius);
+  await user.type(radius, '400');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect(await screen.findByText('At most 400 m from the center of the site')).toBeInTheDocument();
+});
+
+test('the page says that the rules of a step need an inspection', async () => {
+  await openApp(PAGE, rulesServer());
+  expect(await screen.findByText(/works only with an inspection/)).toBeInTheDocument();
+});
+
 test('a rule that contradicts a category cannot be published, and the page names the category', async () => {
   const published = rulesAnswers(CLEANING.id, [CATEGORY_FAULT]);
   await openApp(PAGE, rulesServer({}, published));
@@ -208,6 +231,23 @@ test('a refused position changes nothing, and the center can be typed', async ()
   await user.type(dialog.getByRole('spinbutton', { name: /^Longitude/ }), '20');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(server.sent(`PUT ${CENTER}`)).toEqual([{ version: 0, latitude: -10.5, longitude: 20 }]));
+});
+
+test('a coordinate that cannot be read is not saved as the one before it', async () => {
+  const server = siteServer({
+    [`GET ${CENTER}`]: () => ({ latitude: 10.5, longitude: 20, version: 1 }),
+    [`PUT ${CENTER}`]: (body) => ({ ...(body as object), version: 2 }),
+  });
+  const { user } = await openApp(`/locations/${SITE.id}`, server);
+  await user.click(await screen.findByRole('button', { name: 'Set the center' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Set the center' }));
+  const latitude = dialog.getByRole('spinbutton', { name: /^Latitude/ });
+  await user.clear(latitude);
+  await user.type(latitude, '11,x');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectAlert('Check the marked fields.');
+  expect(latitude).toBeInvalid();
+  expect(server.sent(`PUT ${CENTER}`)).toEqual([]);
 });
 
 test('who may only read a site sees no center', async () => {

@@ -20,8 +20,10 @@ import {
   KINDS_AT, LARGEST_RADIUS, LEAST_RADIUS, LONGEST_KEEP_DAYS, LONGEST_NOTE, LONGEST_SUBJECT, newCondition, QUANTITIES, TARGETS, UNITS_OF,
   type FieldCondition, type FieldStage,
 } from './fieldRules';
+import { useNumberEntries, type NumberEntries } from './useNumberEntries';
 
 interface PartProps { condition: FieldCondition; onChange: (condition: FieldCondition) => void }
+interface NumberProps extends PartProps { watch: NumberEntries['watch'] }
 
 function GroupFields({ condition, onChange }: PartProps) {
   const { t } = useTranslation();
@@ -81,7 +83,7 @@ function PersonFields({ condition, onChange }: PartProps) {
   );
 }
 
-function PlaceFields({ condition, onChange }: PartProps) {
+function PlaceFields({ condition, onChange, watch }: NumberProps) {
   const { t } = useTranslation();
   return (
     <>
@@ -103,6 +105,7 @@ function PlaceFields({ condition, onChange }: PartProps) {
         isIntegerOnly
         isRequired
         onChange={(radiusMeters) => onChange({ ...condition, radiusMeters })}
+        onEntryErrorChange={watch('radiusMeters')}
       />
       <NumberInput
         label={t('fieldRules.field.keepDays')}
@@ -113,12 +116,13 @@ function PlaceFields({ condition, onChange }: PartProps) {
         isIntegerOnly
         isRequired
         onChange={(keepDays) => onChange({ ...condition, keepDays })}
+        onEntryErrorChange={watch('keepDays')}
       />
     </>
   );
 }
 
-function MeasurementFields({ condition, onChange }: PartProps) {
+function MeasurementFields({ condition, onChange, watch }: NumberProps) {
   const { t } = useTranslation();
   const quantity = condition.quantity ?? QUANTITIES[0];
   return (
@@ -153,17 +157,19 @@ function MeasurementFields({ condition, onChange }: PartProps) {
         <NumberInput
           label={t('fieldRules.field.least')} value={condition.least} step={null} hasClear
           onChange={(least) => onChange({ ...condition, least })}
+          onEntryErrorChange={watch('least')}
         />
         <NumberInput
           label={t('fieldRules.field.most')} value={condition.most} step={null} hasClear
           onChange={(most) => onChange({ ...condition, most })}
+          onEntryErrorChange={watch('most')}
         />
       </HStack>
     </>
   );
 }
 
-function Fields(props: PartProps) {
+function Fields({ watch, ...props }: NumberProps) {
   const { t } = useTranslation();
   const { condition, onChange } = props;
   switch (condition.kind) {
@@ -172,7 +178,7 @@ function Fields(props: PartProps) {
     case 'AuthorizedPerson':
       return <PersonFields {...props} />;
     case 'Place':
-      return <PlaceFields {...props} />;
+      return <PlaceFields {...props} watch={watch} />;
     case 'DocumentRead':
     case 'VideoWatched':
       return (
@@ -184,7 +190,7 @@ function Fields(props: PartProps) {
         />
       );
     case 'FinalMeasurement':
-      return <MeasurementFields {...props} />;
+      return <MeasurementFields {...props} watch={watch} />;
     case 'SolutionNote':
       return (
         <NumberInput
@@ -195,6 +201,7 @@ function Fields(props: PartProps) {
           isIntegerOnly
           isRequired
           onChange={(leastCharacters) => onChange({ ...condition, leastCharacters })}
+          onEntryErrorChange={watch('leastCharacters')}
         />
       );
     default:
@@ -215,7 +222,14 @@ interface Props {
 export function ConditionDialog({ stage, condition: saved, onSave, onReload, onClose }: Props) {
   const { t } = useTranslation();
   const [condition, setCondition] = useState(saved);
-  const save = useMutation({ mutationFn: onSave, onSuccess: onClose });
+  const { watch, requireReadable } = useNumberEntries();
+  const save = useMutation({
+    mutationFn: async (next: FieldCondition) => {
+      requireReadable();
+      await onSave(next);
+    },
+    onSuccess: onClose,
+  });
   const kinds = KINDS_AT[stage];
   return (
     <EditDialog
@@ -242,7 +256,7 @@ export function ConditionDialog({ stage, condition: saved, onSave, onReload, onC
           isRequired
         />
       )}
-      {condition && <Fields condition={condition} onChange={setCondition} />}
+      {condition && <Fields condition={condition} onChange={setCondition} watch={watch} />}
     </EditDialog>
   );
 }

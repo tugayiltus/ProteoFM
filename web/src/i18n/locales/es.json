@@ -1393,7 +1393,8 @@
     "Done": "Terminada",
     "Rejected": "Rechazada",
     "Cancelled": "Cancelada",
-    "report": "Informar de un problema"
+    "report": "Informar de un problema",
+    "alreadySent": "Esta solicitud ya se envió. La encontrará en sus solicitudes."
   },
   "approvals": {
     "title": "Aprobaciones",
@@ -1536,7 +1537,9 @@
     "remindHelp": "Quien hace el trabajo recibe un aviso a esta hora.",
     "commented": "Comentario escrito",
     "escalated": "Escalado",
-    "countedBy": "Otros filtros"
+    "countedBy": "Otros filtros",
+    "fieldRulesChanged": "Reglas en el lugar cambiadas",
+    "alreadySent": "Esta orden de trabajo ya se creó. La encontrará en la lista de órdenes de trabajo."
   },
   "fieldWork": {
     "title": "Mis trabajos",
@@ -2459,7 +2462,7 @@
     "stageHelp": {
       "Create": "Lo que se necesita para crear un trabajo de este tipo.",
       "Start": "Lo que debe estar listo antes de que el técnico pueda empezar.",
-      "Step": "Lo que debe estar listo para cada paso del procedimiento.",
+      "Step": "Lo que debe estar listo para cada paso del procedimiento. Solo funciona con una inspección: un trabajo sin inspección nunca lo pide.",
       "HandIn": "Lo que debe estar listo antes de poder entregar el trabajo terminado."
     },
     "kind": {

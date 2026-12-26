@@ -16,6 +16,7 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useOrgId } from '../assets/assets';
 import { PositionProblemBanner } from './PositionProblemBanner';
 import { measurePosition } from './position';
+import { useNumberEntries } from './useNumberEntries';
 
 type Center = components['schemas']['PlaceCenterDetails'];
 
@@ -41,8 +42,10 @@ function CenterDialog({ target, id, center, onRefresh, onClose }: Place & { cent
     mutationFn: measurePosition,
     onSuccess: (position) => setValues((current) => ({ ...current, latitude: shorten(position.latitude), longitude: shorten(position.longitude) })),
   });
+  const { watch, requireReadable } = useNumberEntries();
   const save = useMutation({
     mutationFn: async (body: { version: number; latitude: number; longitude: number }) => {
+      requireReadable();
       await sendOnce([orgId, target, id, 'center', body], (headers) => unwrap(api.PUT(ADDRESSES[target], { params: { path: { orgId, id } }, body, headers })));
       await onRefresh();
       onClose();
@@ -65,10 +68,12 @@ function CenterDialog({ target, id, center, onRefresh, onClose }: Place & { cent
         <NumberInput
           label={t('fieldRules.latitude')} value={latitude} min={-LARGEST_LATITUDE} max={LARGEST_LATITUDE} step={null} isRequired
           onChange={(value) => setValues((current) => ({ ...current, latitude: value }))}
+          onEntryErrorChange={watch('latitude')}
         />
         <NumberInput
           label={t('fieldRules.longitude')} value={longitude} min={-LARGEST_LONGITUDE} max={LARGEST_LONGITUDE} step={null} isRequired
           onChange={(value) => setValues((current) => ({ ...current, longitude: value }))}
+          onEntryErrorChange={watch('longitude')}
         />
       </HStack>
       <HStack>

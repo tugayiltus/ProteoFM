@@ -1382,7 +1382,8 @@
     "Done": "Done",
     "Rejected": "Rejected",
     "Cancelled": "Cancelled",
-    "report": "Report a problem"
+    "report": "Report a problem",
+    "alreadySent": "This request was already sent. You find it in your requests."
   },
   "approvals": {
     "title": "Approvals",
@@ -1520,7 +1521,9 @@
     "remindHelp": "Whoever does the work is told at this time.",
     "commented": "Comment written",
     "escalated": "Escalated",
-    "countedBy": "Also filtered by"
+    "countedBy": "Also filtered by",
+    "fieldRulesChanged": "Field rules changed",
+    "alreadySent": "This work order was already created. You find it in the list of work orders."
   },
   "fieldWork": {
     "title": "My jobs",
@@ -2428,7 +2431,7 @@
     "stageHelp": {
       "Create": "What somebody needs to create work of this type.",
       "Start": "What has to be there before the technician can start.",
-      "Step": "What has to be there for every step of the procedure.",
+      "Step": "What has to be there for every step of the procedure. This works only with an inspection: work without one never asks for it.",
       "HandIn": "What has to be there before finished work can be handed in."
     },
     "kind": {

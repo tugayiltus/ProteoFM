@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { Blob as NodeBlob, File as NodeFile } from 'node:buffer';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { alertText, expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler } from '../../../test/fakeApi';
@@ -142,6 +142,18 @@ test('a picture with the camera counts, and the page says that its source is not
   expect(stop).toHaveBeenCalled();
 });
 
+test('a camera that is opened again takes no picture before it shows something', async () => {
+  giveStream();
+  const { user } = await openApp(PAGE, field([LIVE_PICTURE]));
+  const picture = await condition('Picture with the camera');
+  await user.click(picture.getByRole('button', { name: 'Open the camera' }));
+  fireEvent.loadedMetadata(await picture.findByLabelText('What the camera shows'));
+  expect(picture.getByRole('button', { name: 'Take the picture' })).toBeEnabled();
+  await user.click(picture.getByRole('button', { name: 'Close the camera' }));
+  await user.click(picture.getByRole('button', { name: 'Open the camera' }));
+  expect(await picture.findByRole('button', { name: 'Take the picture' })).toBeDisabled();
+});
+
 test('a picture whose proof was not saved is sent again without a second upload', async () => {
   giveStream();
   let tries = 0;
@@ -249,6 +261,48 @@ test('a sound is recorded with the microphone and added to the work', async () =
   expect(stop).toHaveBeenCalled();
 });
 
+test.each(['when it is made', 'when it starts', 'while it runs'])('a recorder that fails %s closes the microphone and says so', async (moment) => {
+  const { stop } = giveStream();
+  const made: Recorder[] = [];
+  class Recorder {
+    static isTypeSupported = () => true;
+    ondataavailable: ((event: { data: Blob }) => void) | null = null;
+    onstop: (() => void) | null = null;
+    onerror: ((event: Event) => void) | null = null;
+    constructor() {
+      if (moment === 'when it is made') {
+        throw new DOMException('No encoder', 'NotSupportedError');
+      }
+
+      made.push(this);
+    }
+
+    start = () => {
+      if (moment === 'when it starts') {
+        throw new DOMException('No encoder', 'NotSupportedError');
+      }
+    };
+  }
+  vi.stubGlobal('MediaRecorder', Recorder);
+  const server = field([HEAR_PUMP]);
+  const { user } = await openApp(PAGE, server);
+  const sound = await condition('Sound recording');
+  await user.click(sound.getByRole('button', { name: 'Start the recording' }));
+  if (moment === 'while it runs') {
+    await sound.findByRole('button', { name: 'Stop and send the recording' });
+    // A browser reports the error first and then stops the recorder itself.
+    act(() => {
+      made[0]?.onerror?.(new Event('error'));
+      made[0]?.onstop?.();
+    });
+  }
+
+  await expectAlert('No microphone can be used here. Nothing is recorded.');
+  expect(stop).toHaveBeenCalled();
+  expect(await sound.findByRole('button', { name: 'Start the recording' })).toBeInTheDocument();
+  expect(server.sent(FILES)).toEqual([]);
+});
+
 test('a refused microphone is said, and a browser that cannot record offers a file only', async () => {
   const server = field([HEAR_PUMP]);
   const { unmount } = await openApp(PAGE, server);
@@ -305,10 +359,11 @@ test('a measurement counts only with the unit that the person has confirmed', as
 });
 
 test('the dialog for the hand-in names what is missing and how long the solution has to be', async () => {
-  const { user } = await openApp(PAGE, field([LONG_NOTE, PRESSURE, { ...SIGN, isMet: true, refusal: null }]));
+  const { user } = await openApp(PAGE, field([READ_PLAN, LONG_NOTE, PRESSURE, { ...SIGN, isMet: true, refusal: null }]));
   expect((await condition('Description of the solution')).getByText('You write it when you submit the work.')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Submit for review' }));
   const dialog = within(await screen.findByRole('dialog'));
+  // The step has its own check in the inspection, so it is not named here.
   expect(dialog.getByText('Still missing before you can hand in: Final measurement')).toBeInTheDocument();
   expect(dialog.getByRole('textbox', { name: /^What was done\?/ })).toHaveAccessibleDescription(/At least 40 characters/);
 });

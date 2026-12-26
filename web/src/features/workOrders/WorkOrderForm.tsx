@@ -39,7 +39,7 @@ type TimeField = 'dueAt' | 'remindAt';
 
 const BAD_REQUEST = 400;
 
-interface Props {
+export interface WorkOrderFormProps {
   tree: LocationItem[];
   /** The work order that is being changed. It keeps its site, and whoever has the work keeps it. */
   edited?: WorkOrderDetails;
@@ -66,7 +66,7 @@ const departmentOf = (template: WorkOrderTemplateItem | null): Entry | null => (
 );
 
 /** A new or an existing work order. */
-export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = null, template: firstTemplate = null, onSave, onReload }: Props) {
+export function WorkOrderForm({ tree, edited, asset: firstAsset = null, place = null, template: firstTemplate = null, onSave, onReload }: WorkOrderFormProps) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const startAsset = edited ? edited.asset : firstAsset;

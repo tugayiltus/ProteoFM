@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { closeDevice, openDevice } from './devices';
+import { closeDevice, DeviceError, openDevice } from './devices';
 
 /** One open camera or microphone. It is closed when the part of the page goes away, also while the browser still asks. */
 export function useDevice(wanted: MediaStreamConstraints) {
@@ -38,5 +38,12 @@ export function useDevice(wanted: MediaStreamConstraints) {
     }
   };
 
-  return { stream, error, isOpening, open, close: () => setStream(null) };
+  /** The device was opened but cannot be used. It is closed here too, because a stream that was never shown has no effect to clean up. */
+  const fail = (opened: MediaStream, cause: unknown) => {
+    closeDevice(opened);
+    setStream(null);
+    setError(new DeviceError('missing', { cause }));
+  };
+
+  return { stream, error, isOpening, open, fail, close: () => setStream(null) };
 }

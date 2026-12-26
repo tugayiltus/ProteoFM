@@ -54,6 +54,8 @@ export function LiveCamera({ send, otherwise }: Props) {
     },
   });
   const start = () => {
+    // The new stream has shown nothing yet. A picture of it would be empty.
+    setIsReady(false);
     setPicture(null);
     sending.reset();
     take.reset();

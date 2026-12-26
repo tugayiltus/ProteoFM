@@ -48,7 +48,8 @@ export function SubmitDialog({ workOrder, onClose }: { workOrder: WorkOrderDetai
   });
   const code = form.field('closureCodeId');
   const { data: conditions = NO_CONDITIONS } = useFieldConditions(id);
-  const missing = conditions.filter(({ stage, isMet }) => stage !== 'Start' && !isMet);
+  // A step has its own check in the inspection. The hand-in never asks for it.
+  const missing = conditions.filter(({ stage, isMet }) => stage === 'HandIn' && !isMet);
   const note = missing.find(({ kind }) => kind === 'SolutionNote');
   const others = missing.filter(({ kind }) => kind !== 'SolutionNote').map(({ kind }) => t(`fieldRules.kind.${kind}`));
   return (

@@ -1382,7 +1382,8 @@
     "Done": "Tamamlandı",
     "Rejected": "Reddedildi",
     "Cancelled": "İptal edildi",
-    "report": "Sorun bildir"
+    "report": "Sorun bildir",
+    "alreadySent": "Bu talep zaten gönderildi. Taleplerinizde bulabilirsiniz."
   },
   "approvals": {
     "title": "Onaylar",
@@ -1520,7 +1521,9 @@
     "remindHelp": "İşi yapan kişiye bu saatte haber verilir.",
     "commented": "Yorum yazıldı",
     "escalated": "Yükseltildi",
-    "countedBy": "Diğer filtreler"
+    "countedBy": "Diğer filtreler",
+    "fieldRulesChanged": "Saha kuralları değişti",
+    "alreadySent": "Bu iş emri zaten oluşturuldu. İş emirleri listesinde bulabilirsiniz."
   },
   "fieldWork": {
     "title": "İşlerim",
@@ -2428,7 +2431,7 @@
     "stageHelp": {
       "Create": "Bu tipte iş oluşturmak için gerekenler.",
       "Start": "Teknisyen başlamadan önce hazır olması gerekenler.",
-      "Step": "Prosedürün her adımı için gerekenler.",
+      "Step": "Prosedürün her adımı için gerekenler. Bu yalnızca denetimle çalışır: denetimi olmayan iş bunu hiç istemez.",
       "HandIn": "Biten iş teslim edilmeden önce hazır olması gerekenler."
     },
     "kind": {

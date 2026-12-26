@@ -15,6 +15,7 @@ import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { useCreateOnce } from '../../shell/useCreateOnce';
 import { useForm } from '../../shell/useForm';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { assetEntry, placeName, useOrgId, type Entry } from '../assets/assets';
@@ -39,13 +40,15 @@ function RequestForm({ scanned, startPlace }: { scanned: RequestAsset | null; st
     : startPlace && placeEntry(startPlace));
   const [category, setCategory] = useState<Entry | null>(null);
   const creation = useCreationConditions(null);
+  const { isAlreadySent, create } = useCreateOnce();
   const form = useForm({
     initial: { place: place?.id ?? '', categoryId: '', title: '', description: '' },
     required: ['place', 'categoryId', 'title', 'description'],
     serverNames: { place: 'locationId' },
     submit: async (values) => {
-      const { id } = await unwrap(api.POST('/api/v1/orgs/{orgId}/requests', {
+      const id = await create((headers) => unwrap(api.POST('/api/v1/orgs/{orgId}/requests', {
         params: { path: { orgId } },
+        headers,
         body: {
           facilityId: place?.facilityId ?? '',
           // The place of an asset is known to the server.
@@ -56,9 +59,11 @@ function RequestForm({ scanned, startPlace }: { scanned: RequestAsset | null; st
           description: values.description.trim(),
           ...creation.body,
         },
-      }));
+      })));
       await refresh();
-      await navigate(requestAddress(id), { replace: true });
+      if (id) {
+        await navigate(requestAddress(id), { replace: true });
+      }
     },
   });
   const findPlaces = useMemo(() => async (search: string): Promise<Place[]> => {
@@ -66,6 +71,10 @@ function RequestForm({ scanned, startPlace }: { scanned: RequestAsset | null; st
     const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/requests/locations', { params: { path: { orgId }, query } }));
     return items.map(placeEntry);
   }, [orgId]);
+  if (isAlreadySent) {
+    return <Banner role="status" status="success" container="card" title={t('requests.alreadySent')} />;
+  }
+
   return (
     <>
       <UnsavedChanges isUnsaved={form.isUnsaved} />

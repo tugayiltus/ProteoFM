@@ -57,16 +57,25 @@ export function SoundRecorder({ send }: { send: (sound: File) => Promise<unknown
     }
 
     const parts: Blob[] = [];
-    const next = new MediaRecorder(opened, { mimeType: format.type });
-    next.ondataavailable = ({ data }) => parts.push(data);
-    next.onstop = () => {
-      const recorded = withOwnName(new File(parts, format.name, { type: format.type }));
-      setSound(recorded);
-      microphone.close();
-      sending.mutate(recorded);
-    };
-    next.start();
-    recorder.current = next;
+    try {
+      const next = new MediaRecorder(opened, { mimeType: format.type });
+      next.ondataavailable = ({ data }) => parts.push(data);
+      next.onstop = () => {
+        const recorded = withOwnName(new File(parts, format.name, { type: format.type }));
+        setSound(recorded);
+        microphone.close();
+        sending.mutate(recorded);
+      };
+      next.onerror = (event) => {
+        // The browser stops the recorder itself now. What was recorded until then is not sent as if it were whole.
+        next.onstop = null;
+        microphone.fail(opened, event);
+      };
+      next.start();
+      recorder.current = next;
+    } catch (problem) {
+      microphone.fail(opened, problem);
+    }
   };
   return (
     <VStack gap={3}>
