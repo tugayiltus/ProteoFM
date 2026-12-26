@@ -1,0 +1,128 @@
+using System.Text.Json;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules;
+using ProteoFM.Modules.Cleaning;
+using ProteoFM.Modules.Platform;
+
+namespace ProteoFM.IntegrationTests;
+
+/// <summary>
+/// Who hears of a late round and of a place that was left out. Runs alone, because the worker takes the events and rounds of
+/// every organization.
+/// </summary>
+[Collection(nameof(RunsAlone))]
+public sealed class CleaningNoticeTests(DatabaseFixture database, StorageFixture storage, MailFixture mail)
+    : CleaningTestBase(database, storage), IClassFixture<StorageFixture>, IClassFixture<MailFixture>
+{
+    public override async ValueTask InitializeAsync()
+    {
+        await base.InitializeAsync();
+
+        // What other tests left behind is not looked at here.
+        await Organization.ExecuteAsync("UPDATE platform.outbox SET processed_at = now() WHERE processed_at IS NULL");
+        await Organization.ExecuteAsync("UPDATE org.cleaning_rounds SET notice_at = NULL WHERE notice_at IS NOT NULL");
+    }
+
+    [Fact]
+    public async Task ALateRoundIsToldOnceToThePlannersAndThePeopleOfTheOpenPlaces()
+    {
+        var round = await StartedCleaningAsync(Places[0], Places[1]);
+        await CleanAsync(round, 0);
+        Assert.Equal(0, await RemindAsync());
+        await GoToAsync(Api.Clock.GetUtcNow().AddMinutes(Hour + 1));
+
+        await Task.WhenAll(RemindAsync(), RemindAsync());
+        Assert.Equal(0, await RemindAsync());
+        await DeliverAsync();
+
+        Assert.Equal(["CleaningRoundLate"], await KindsAsync(Walker));
+        var told = Assert.Single(await ListAsync(Planner));
+        Assert.Equal(("CleaningRoundLate", "ZONE"), (TextOf(told, "kind"), TextOf(told, "title")));
+        Assert.Equal(IdOf(round), told.GetProperty("cleaningRoundId").GetGuid());
+        var sent = Assert.Single(await mail.WaitAsync(Technician.Email, 1));
+        Assert.Contains("ZONE", sent.Text, StringComparison.Ordinal);
+        Assert.Contains($"https://fm.example.test/cleaning/rounds/{IdOf(round)}", sent.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ARoundThatEndedInTimeIsNotLate()
+    {
+        var round = await StartedCleaningAsync(Places[0]);
+        await CleanAsync(round, 0);
+        await GoToAsync(Api.Clock.GetUtcNow().AddMinutes(Hour + 1));
+
+        Assert.Equal(0, await RemindAsync());
+        await DeliverAsync();
+
+        Assert.Empty(await KindsAsync(Walker));
+        Assert.Empty(await KindsAsync(Planner));
+    }
+
+    [Fact]
+    public async Task ThePlannersHearOfAPlaceThatWasLeftOut()
+    {
+        var round = await StartedCleaningAsync(Places[0]);
+
+        await LeaveOutAsync(Walker, round, 0);
+        await DeliverAsync();
+
+        var told = Assert.Single(await ListAsync(Planner));
+        Assert.Equal("CleaningPlaceLeftOut", TextOf(told, "kind"));
+        Assert.Equal(IdOf(round), told.GetProperty("cleaningRoundId").GetGuid());
+        Assert.Empty(await KindsAsync(Walker));
+    }
+
+    [Fact]
+    public async Task WhoeverWantsNoRemindersGetsNone()
+    {
+        var saved = await Walker.PutAsync(
+            "notification-preferences",
+            new { comments = true, mentions = true, overdue = false, status = true, email = false });
+        Assert.Equal(System.Net.HttpStatusCode.OK, saved.Status);
+        await StartedCleaningAsync(Places[0]);
+        await GoToAsync(Api.Clock.GetUtcNow().AddMinutes(Hour + 1));
+
+        await RemindAsync();
+        await DeliverAsync();
+
+        Assert.Empty(await KindsAsync(Walker));
+        Assert.Equal(["CleaningRoundLate"], await KindsAsync(Planner));
+    }
+
+    private static async Task<IReadOnlyList<JsonElement>> ListAsync(OrganizationClient person) =>
+        ItemsOf(await person.ReadAsync("notifications"));
+
+    private static async Task<IReadOnlyList<string?>> KindsAsync(OrganizationClient person) =>
+        [.. (await ListAsync(person)).Select(row => TextOf(row, "kind"))];
+
+    private async Task<int> RemindAsync()
+    {
+        await using var worker = CreateWorker();
+        using var logs = new LogRecorder();
+        logs.Listen(worker);
+        var count = await worker.GetRequiredService<CleaningDelaySweep>().RunAsync(Token);
+        Assert.DoesNotContain(logs.Lines, line => line.Contains("could not be sent", StringComparison.Ordinal));
+        return count;
+    }
+
+    private async Task DeliverAsync()
+    {
+        await using var worker = CreateWorker();
+        while (await worker.GetRequiredService<OutboxProcessor>().ProcessBatchAsync(Token) > 0)
+        {
+        }
+    }
+
+    private ServiceProvider CreateWorker() => new ServiceCollection()
+        .AddSingleton<IConfiguration>(new ConfigurationBuilder()
+            .AddInMemoryCollection(Database.WorkerSettings).AddInMemoryCollection(mail.Settings).Build())
+        .AddLogging()
+        .AddSingleton<TimeProvider>(Api.Clock)
+        .AddProteoModules()
+        .AddFileStorage()
+        .AddOutboxProcessing()
+        .AddDueSweep()
+        .BuildServiceProvider(validateScopes: true);
+}
