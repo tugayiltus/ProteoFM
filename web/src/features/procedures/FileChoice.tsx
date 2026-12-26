@@ -18,14 +18,19 @@ export function FileChoice({ place, files, value, onChange }: Props) {
   const { t } = useTranslation();
   const types: readonly string[] = TYPES_OF[place];
   const chosen = files?.find(({ id }) => id === value);
+  const isLost = files !== undefined && value !== null && !chosen;
   const offered = (files ?? []).filter((file) => types.includes(file.contentType) || file === chosen);
   return (
     <VStack gap={2}>
       <Selector
         label={t(`procedures.part.${place}`)}
-        value={chosen?.id ?? null}
-        placeholder={t(files && value ? 'procedures.contents.lostFile' : 'procedures.contents.noFile')}
-        options={offered.map(({ id, name }) => ({ value: id, label: name }))}
+        value={files ? value : null}
+        placeholder={t('procedures.contents.noFile')}
+        options={[
+          // Only what is an option can be cleared.
+          ...(isLost ? [{ value, label: t('procedures.contents.lostFile') }] : []),
+          ...offered.map(({ id, name }) => ({ value: id, label: name })),
+        ]}
         isLoading={!files}
         isRequired={place === 'picture'}
         hasClear
