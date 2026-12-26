@@ -744,6 +744,7 @@ API: read, add, delete. Worker: read, change, delete.
 | `scan_attempts` | integer | no | Counts the tries. A result counts only when it belongs to the last try. |
 | `scan_state` | character varying(50) | no | `Waiting`, `Clean`, `Refused`, `Failed` or `Uncheckable`. The content is given out only when it is `Clean`. A policy lets the API add only waiting files, and it has no right to change one. |
 | `scanned_at` | timestamp with time zone | yes | The time of the result `Clean`, `Refused` or `Uncheckable`. |
+| `preview_size` | bigint | yes | The bytes of the preview of an image. Empty for a document, and for an image from before this was written down. |
 
 `tenant_id, asset_id` refers to `org.assets`.
 

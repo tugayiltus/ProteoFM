@@ -74,10 +74,12 @@ services:
       Gateway__Network: ${PROTEOFM_EDGE_SUBNET:?}
       # "localhost" is the health check inside the container.
       AllowedHosts: ${PROTEOFM_DOMAIN};localhost
+      Images__Url: http://images:8080
       Federation__TrustedCertificatesPath: ${DIRECTORY_CERTIFICATES:-}
     secrets: [database_api, key_ring, storage]
     volumes: ["keys:/keys", "${STATE}/certificates:/certificates:ro"]
-    networks: [edge, database-api, storage-api]
+    # It does not wait for the image service: without it images are refused, and everything else goes on.
+    networks: [edge, database-api, images, storage-api]
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:
@@ -146,6 +148,30 @@ services:
       interval: 10s
       timeout: 5s
       start_period: 60s
+
+  # Decodes every uploaded image, which is native code on untrusted bytes. So it has no settings, no secret, no volume
+  # and nobody to call: whoever takes it over finds nothing and gets nowhere.
+  images:
+    <<: *hardened
+    image: proteofm/images
+    build: { context: .., dockerfile: deploy/app.Dockerfile, target: images }
+    read_only: true
+    # The service itself is process 1, so that a decoder cannot end it, and ignores all signals that could be refused.
+    # The seccomp profile of Docker stays on: nothing here may switch it off.
+    init: false
+    stop_signal: SIGKILL
+    # One image at a time takes up to 400 MB, and encoding a noisy one up to 600 MB.
+    mem_limit: 1g
+    cpus: 1
+    # Threads count too.
+    pids_limit: 64
+    networks: [images]
+    healthcheck:
+      # Decodes a small image in a new process.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 10s
+      start_period: 20s
 
   # Runs before the API and the worker, and for the commands of tools/server.sh migrator.
   migrate:
@@ -253,6 +279,9 @@ networks:
   storage-api:
     internal: true
   storage-worker:
+    internal: true
+  # Between the API and the image service only.
+  images:
     internal: true
   # The way of the worker to the mail server.
   mail: {}

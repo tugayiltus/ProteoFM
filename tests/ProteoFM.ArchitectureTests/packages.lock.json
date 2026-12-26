@@ -610,6 +610,13 @@
           "ProteoFM.Modules": "[1.0.0, )"
         }
       },
+      "proteofm.images": {
+        "type": "Project",
+        "dependencies": {
+          "SkiaSharp": "[4.159.0, )",
+          "SkiaSharp.NativeAssets.Linux.NoDependencies": "[4.159.0, )"
+        }
+      },
       "proteofm.migrator": {
         "type": "Project",
         "dependencies": {

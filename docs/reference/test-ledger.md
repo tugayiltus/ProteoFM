@@ -115,7 +115,14 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | C2-T: a refused file is kept for the quarantine and then deleted, and its uploader is told | `FileScanTests`, `FileCleanupTests`, `NotificationMailTextsTests`, `notifications.test.tsx` | Written |
 | C2-T: a deletion survives a crash, and content in use is never deleted, also with two workers | `FileCleanupTests` | Written |
 | C2-T: an expired session and a withdrawn membership open no file | `FileAccessTests` | Written |
-| C2-T: decoding images has a limit of time and of waiting | `LimitedWorkTests` | Written |
+| C2-T: uploaded images are decoded only in the image service | `ImageDecodingTests`, `DependencyTests` | Written |
+| C2-T: decoding images has a limit of time and of waiting | `ImageDecoderTests` | Written |
+| C2-T: a decoder that hangs, crashes or leaves something behind does not reach the next image | `ImageDecoderTests`, `tools/test-deployment.sh` | Written |
+| C2-T: the image service has no secret, no way out and no use of the API, and a decoder cannot read or end it | `ImageDecoderTests`, `PeerGuardTests`, `tools/test-deployment.sh` | Written |
+| C2-T: a wrong, slow or missing answer of the image service stores nothing and has a clear code | `ImageServiceTests`, `tools/test-deployment.sh` | Written |
+| C2-T: an image whose size can be read in two ways, or with something behind its end, is refused | `ImageHeaderTests`, `ImageServiceTests` | Written |
+| C2-T: one organization has one image in work, others keep their turn, and a full request decodes nothing | `ImageServiceTests`, `RequestTests` | Written |
+| C2-T: no image opens before its preview was scanned, also one from before the upgrade | `FileScanTests`, `UpgradeTests` | Written |
 | C2-T: groups and roles of a provider give no rights, and sign-in asks for no more than the name and the address | `OidcSignInTests` | Written |
 | C2-T: the shared keys are encrypted on the disk, earlier keys go on working, and another certificate stops the start | `KeyRingTests`, `tools/test-deployment.sh` | Written |
 | C2-T: an invitation does not depend on the shared keys, a reset link does | `AccountMailTests` | Written |

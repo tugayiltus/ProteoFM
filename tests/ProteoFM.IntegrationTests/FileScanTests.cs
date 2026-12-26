@@ -11,7 +11,7 @@ public sealed class FileScanTests(DatabaseFixture database, StorageFixture stora
     : FileUpkeepTestBase(database, storage), IClassFixture<StorageFixture>
 {
     private const int BatchSize = 20;
-    private static readonly TimeSpan AfterTheLease = TimeSpan.FromMinutes(6);
+    private static readonly TimeSpan AfterTheLease = TimeSpan.FromMinutes(11);
     private static readonly (HttpStatusCode, string?) Waiting = (HttpStatusCode.Conflict, "file.scan_waiting");
     private static readonly (HttpStatusCode, string?) Refused = (HttpStatusCode.Conflict, "file.scan_refused");
     private static readonly (HttpStatusCode, string?) Uncheckable = (HttpStatusCode.Conflict, "file.scan_uncheckable");
@@ -319,6 +319,74 @@ public sealed class FileScanTests(DatabaseFixture database, StorageFixture stora
     }
 
     [Fact]
+    public async Task AnImageOpensAfterItsPreviewWasScannedToo()
+    {
+        var file = await UploadPhotoAsync();
+
+        await ScanAsync();
+
+        await using var worker = CreateWorker();
+        await using var stored = await worker.GetRequiredService<IObjectStorage>().OpenAsync(PreviewKeyOf(file), Token);
+        using var preview = new MemoryStream();
+        await stored!.CopyToAsync(preview, Token);
+        Assert.Equal(("Clean", 1), await StateAsync(file));
+        Assert.Equal(preview.Length, await ReadAsync("SELECT preview_size FROM org.files WHERE id = $1", file));
+        Assert.Contains(Scanner.Received, content => content.AsSpan().SequenceEqual(preview.ToArray()));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AHarmfulPreviewRefusesTheImage(bool isFromBefore)
+    {
+        var file = await UploadPhotoAsync();
+        await PutPreviewAsync(file, Encoding.ASCII.GetBytes(Harmful));
+        await ReadAsync(
+            "UPDATE org.files SET preview_size = $2 WHERE id = $1", file, (long)Encoding.ASCII.GetByteCount(Harmful));
+        if (isFromBefore)
+        {
+            await ReadAsync("UPDATE org.files SET preview_size = NULL WHERE id = $1", file);
+        }
+
+        await ScanAsync();
+
+        Assert.Equal(("Refused", 1), await StateAsync(file));
+        Assert.Equal(HttpStatusCode.Conflict, await OpenAsync(file));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task APreviewThatIsMissingOrChangedIsNeverClean(bool isFromBefore, bool isMissing)
+    {
+        var file = await UploadPhotoAsync();
+        if (isFromBefore)
+        {
+            await ReadAsync("UPDATE org.files SET preview_size = NULL WHERE id = $1", file);
+        }
+
+        await PutPreviewAsync(file, isMissing ? null : Encoding.ASCII.GetBytes(Harmless));
+
+        await ScanAsync();
+
+        Assert.Equal(("Failed", 1), await StateAsync(file));
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, await OpenAsync(file));
+    }
+
+    [Fact]
+    public async Task AnImageFromBeforeOpensAfterItsPreviewWasScanned()
+    {
+        var file = await UploadPhotoAsync();
+        await ReadAsync("UPDATE org.files SET preview_size = NULL WHERE id = $1", file);
+
+        await ScanAsync();
+
+        Assert.Equal(("Clean", 1), await StateAsync(file));
+        Assert.Equal(HttpStatusCode.OK, await OpenAsync(file));
+    }
+
+    [Fact]
     public async Task FilesFromBeforeAreCheckedStepByStepAndStayClosedMeanwhile()
     {
         var model = await UploadAsync();
@@ -368,5 +436,14 @@ public sealed class FileScanTests(DatabaseFixture database, StorageFixture stora
     {
         var due = (DateTime)(await ReadAsync("SELECT action_due_at FROM org.files WHERE id = $1", file))!;
         return due - Api.Clock.GetUtcNow().UtcDateTime;
+    }
+
+    private async Task PutPreviewAsync(Guid file, byte[]? content)
+    {
+        await using var worker = CreateWorker();
+        var objects = worker.GetRequiredService<IObjectStorage>();
+        await (content is null
+            ? objects.DeleteAsync(PreviewKeyOf(file), Token)
+            : objects.PutAsync(PreviewKeyOf(file), content, "image/webp", Token));
     }
 }

@@ -31,7 +31,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `department.cycle` | 409 | A department cannot be below itself. | The new parent is the department or something below it. |
 | `department.inactive` | 409 | This department or the one above is inactive. Activate it first. | Nothing new can be linked to an inactive department. |
 | `escalation_rule_set.exists` | 409 | There are already rules for this scope. | The organization and each site have at most one set of levels. |
-| `file.busy` | 503 | Another image is being prepared at the moment. Try again shortly. | Images are prepared one at a time. The turn did not come in 15 seconds, or the image took longer than 20 seconds. Nothing was saved. |
+| `file.busy` | 503 | Another image is being prepared at the moment. Try again shortly. | Images are prepared one at a time, and an organization has one in work at a time. Another one of the organization was in work, the turn did not come in 45 seconds, or the image took longer than 20 seconds. Nothing was saved. |
 | `file.dimensions` | 400 | This image is too large. At most 50 megapixels are possible. | Width times height counts, not the size in bytes. |
 | `file.scan_failed` | 503 | This file cannot be checked at the moment, so it stays closed. Try again later. | The scanner does not answer or has broken off. The worker repeats the check on its own. |
 | `file.scan_refused` | 409 | The check found harmful content in this file. It cannot be opened. | The scanner has refused the content. It is deleted at the end of the quarantine. |
@@ -43,6 +43,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
 | `idempotency.mismatch` | 422 | This request was already sent with other content. Load the page again. | The key was used for other content. |
 | `idempotency.replayed` | 409 | This request was already carried out. | The header `Location` has the address of the first result. |
+| `images.unavailable` | 503 | Images cannot be prepared at the moment. Try again later. | The image service does not answer, or its answer is not a proper image. Nothing was saved. Documents are not affected. |
 | `import.closed` | 503 | The import is switched off at the moment. | The operator can switch it off. Finished imports can still be read. |
 | `import.empty` | 400 | The file has no rows. | A row of empty cells does not count. |
 | `import.encoding` | 400 | The file is not in UTF-8. Save it as CSV UTF-8 and choose it again. | |

@@ -122,6 +122,7 @@
   "org.files.asset_id": "Set exactly when the purpose is `Asset`.",
   "org.files.work_order_id": "Set exactly when the purpose is `Request`.",
   "org.files.size": "The bytes that are stored. An image is encoded again, so it differs from the upload.",
+  "org.files.preview_size": "The bytes of the preview of an image. Empty for a document, and for an image from before this was written down.",
   "org.files.created_by": "The user who added the file. It has no foreign key, like in the audit log.",
   "org.files.scan_state": "`Waiting`, `Clean`, `Refused`, `Failed` or `Uncheckable`. The content is given out only when it is `Clean`. A policy lets the API add only waiting files, and it has no right to change one.",
   "org.files.scan_attempts": "Counts the tries. A result counts only when it belongs to the last try.",

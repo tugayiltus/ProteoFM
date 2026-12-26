@@ -723,6 +723,7 @@
     "file_scan_waiting": "Bu dosya henüz denetleniyor. Az sonra yeniden deneyin.",
     "file_too_large": "Bu dosya çok büyük. En fazla 20 MB olabilir.",
     "file_type": "Bu dosya kullanılamaz. JPEG, PNG veya WebP görsel ya da PDF belge seçin.",
+    "images_unavailable": "Görseller şu anda hazırlanamıyor. Daha sonra yeniden deneyin.",
     "storage_unavailable": "Dosyalara şu anda ulaşılamıyor. Daha sonra yeniden deneyin.",
     "label_revoked": "Bu etiket artık geçerli değil. Yenisini isteyin.",
     "comment_too_many_mentions": "En fazla 20 kişiden bahsedin.",

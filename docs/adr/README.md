@@ -33,3 +33,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0027](0027-file-scanning-and-quarantine.md) | Files stay closed until a scanner has passed them | accepted | 2026-12-26 |
 | [0028](0028-english-contract-and-old-links.md) | English technical contract, and old links that keep working | accepted | 2026-12-26 |
 | [0030](0030-encrypted-keys-and-checks-before-the-start.md) | Encrypted keys, and checks before the start | accepted | 2026-12-26 |
+| [0031](0031-images-in-a-container-of-their-own.md) | Images are decoded in a container of their own | accepted | 2026-12-26 |
