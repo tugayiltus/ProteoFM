@@ -63,6 +63,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "org.work_order_comments.author_id", // History.
         "org.work_order_comments.mentioned_ids", // Checked when the comment is written. Only the notifications use them.
         "org.work_order_recurrences.created_by", // History.
+        "org.work_order_template_follow_ups.field_id", // Stands inside the definition of a procedure. It is only compared.
         "org.work_orders.created_by", // History.
         "org.work_orders.submitted_by", // History.
         "platform.audit_events.actor_user_id", // History.

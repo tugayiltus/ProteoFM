@@ -227,6 +227,19 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | The limits of text messages hold and tell nothing about others | `PhoneTests.ANumberAndAPersonGetFiveMessagesADay`, `PhoneTests.ALinkGivesAHundredMessagesADay`, `PhoneTests.AnOrganizationCausesTwoHundredMessagesADay`, `PhoneTests.ANewProofGivesNoNewMessages`, `PhoneTests.AGuestDoesNotLearnAboutALimitOfOthers`, `PhoneTests.AMemberDoesNotLearnThatANumberIsFull` | Passed |
 | The tries to name an address are limited and tell nothing | `PhoneTests.AnAddressThatGetsNoMailCountsAsATry`, `PhoneTests.TheAnswerDoesNotTellWhetherAnAddressIsInvited` | Passed |
 
+## M2, procedures bound to templates and work
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| M2-T: work keeps the questions of version 1 after version 2 was published | `ProcedureBindingTests.OpenWorkKeepsItsQuestionsWhenANewVersionIsPublished` | Written, not run yet |
+| M2-T: a simple template and work without a procedure stay as they were | `ProcedureBindingTests.ASimpleTemplateAndWorkWithoutAProcedureStayAsTheyWere` | Written, not run yet |
+| M2-E: two or more templates cannot open each other in a circle, also with two saves at the same moment | `TemplateFollowUpTests.TwoTemplatesCannotOpenEachOther`, `TemplateFollowUpTests.ACircleOverSeveralTemplatesIsRefusedAlsoWhenOneOfThemIsInactive`, `TemplateFollowUpTests.TwoSavesAtTheSameMomentCannotCloseACircleTogether` | Written, not run yet |
+| A template overwrites no value that was entered by hand without a confirmation | `ProcedureBindingTests.ATemplateFillsWorkAndOverwritesNothingWithoutAYes`, `ProcedureBindingTests.AYesCountsOnlyForTheTemplateAndTheWorkThatWereSeen` | Written, not run yet |
+| Open work keeps an archived procedure and new work cannot get it | `ProcedureBindingTests.AnArchivedProcedureStaysWithOpenWorkAndIsRefusedForNewWork` | Written, not run yet |
+| A technician reads the bound version through the own work and never the library | `ProcedureBindingTests.ATechnicianReadsTheVersionThroughOwnWorkAndNeverTheLibrary`, `ProcedureBindingTests.OnlyAPlannerBindsAndOnlyAnAdministratorWritesTemplates` | Written, not run yet |
+| Repeated work takes the newest version | `RecurrenceTests.RepeatedWorkTakesTheNewestVersionOfTheProcedureEvenWhenThatIsArchived` | Written, not run yet |
+| Isolation of the binding | `CrossingRequestTests.TheProcedureOfWorkOfAnotherOrganizationDoesNotExist`, `CrossingRequestTests.NoNewRecordNamesOneOfAnotherOrganization` | Written, not run yet |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
