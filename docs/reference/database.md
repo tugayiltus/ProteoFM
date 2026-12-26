@@ -81,6 +81,7 @@ erDiagram
   org_departments ||--o{ org_maintenance_plan_revisions : ""
   org_maintenance_plans ||--o{ org_maintenance_plan_revisions : ""
   identity_memberships ||--o{ org_maintenance_plan_revisions : ""
+  org_procedures ||--o{ org_maintenance_plan_revisions : ""
   org_request_categories ||--o{ org_maintenance_plan_revisions : ""
   org_teams ||--o{ org_maintenance_plan_revisions : ""
   platform_tenants ||--o{ org_maintenance_plan_revisions : ""
@@ -1026,12 +1027,15 @@ API: read, add, change. Worker: read.
 | `published_by` | uuid | yes | The work of this revision names this person. Set exactly together with the time. |
 | `created_by` | uuid | no |  |
 | `created_at` | timestamp with time zone | no |  |
+| `procedure_id` | uuid | yes | The procedure, without a version. The work of each period gets the newest one. |
 
 `tenant_id, department_id` refers to `org.departments`.
 
 `tenant_id, plan_id` refers to `org.maintenance_plans`.
 
 `tenant_id, assignee_id` refers to `identity.memberships`.
+
+`tenant_id, procedure_id` refers to `org.procedures`.
 
 `tenant_id, category_id` refers to `org.request_categories`.
 

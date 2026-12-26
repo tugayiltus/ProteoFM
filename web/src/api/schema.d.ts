@@ -1156,6 +1156,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/assets/{id}/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAssetMaintenance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/assets/{id}/labels": {
         parameters: {
             query?: never;
@@ -2772,6 +2788,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/procedure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetWorkOrderProcedure"];
+        put: operations["BindWorkOrderProcedure"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/template-difference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CompareWorkOrderTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/work-orders/{id}/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ApplyWorkOrderTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/claim": {
         parameters: {
             query?: never;
@@ -3102,6 +3166,182 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["StopWorkOrderRecurrence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMaintenancePlans"];
+        put?: never;
+        post: operations["CreateMaintenancePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-plans/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewMaintenancePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMaintenancePlan"];
+        put: operations["ChangeMaintenancePlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-plans/{id}/conflicts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMaintenanceConflicts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-plans/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublishMaintenancePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-plans/{id}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SuspendMaintenancePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-plans/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ResumeMaintenancePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-plans/{id}/occurrences/{periodOn}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMaintenanceOccurrence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-plans/{id}/occurrences/{periodOn}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RescheduleMaintenanceOccurrence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListMaintenanceOccurrences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/maintenance-occurrences/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CountMaintenanceOccurrences"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3598,6 +3838,24 @@ export interface components {
             path: string[];
             isActive: boolean;
         };
+        AssetMaintenance: {
+            /** Format: date-time */
+            lastDoneAt: null | string;
+            /** Format: date-time */
+            nextDueAt: null | string;
+            plans: components["schemas"]["AssetMaintenancePlan"][];
+        };
+        AssetMaintenancePlan: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            state: components["schemas"]["MaintenancePlanState"];
+            timeZone: string;
+            /** Format: date-time */
+            lastDoneAt: null | string;
+            /** Format: date-time */
+            nextDueAt: null | string;
+        };
         AssetName: {
             /** Format: uuid */
             id: string;
@@ -3668,6 +3926,13 @@ export interface components {
         };
         /** @enum {unknown} */
         AuthProviderKind: "Ldap" | "Oidc";
+        BoundProcedure: {
+            /** Format: uuid */
+            procedureId: string;
+            /** Format: int32 */
+            number: number;
+            title: string;
+        };
         BulkAssignment: {
             items: components["schemas"]["BulkItem"][];
             /** Format: uuid */
@@ -3940,6 +4205,20 @@ export interface components {
         };
         /** @enum {unknown} */
         FileScanState: "Waiting" | "Clean" | "Refused" | "Failed" | "Uncheckable";
+        FollowUpChoice: {
+            /** Format: uuid */
+            fieldId: string;
+            /** Format: uuid */
+            templateId: string;
+        };
+        FollowUpItem: {
+            /** Format: uuid */
+            fieldId: string;
+            /** Format: uuid */
+            templateId: string;
+            templateName: string;
+            isActive: boolean;
+        };
         Grant: {
             role: components["schemas"]["Role"];
             /** Format: uuid */
@@ -4218,6 +4497,209 @@ export interface components {
             id: string;
             name: string;
         };
+        MaintenanceConflict: {
+            kind: components["schemas"]["MaintenanceConflictKind"];
+            /** Format: uuid */
+            planId: null | string;
+            title: null | string;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            otherDueAt: string;
+            /** Format: date-time */
+            otherEndsAt: string;
+        };
+        /** @enum {unknown} */
+        MaintenanceConflictKind: "Asset" | "Assignee" | "Team";
+        MaintenanceCount: {
+            category: components["schemas"]["NamedReference"];
+            status: components["schemas"]["MaintenanceStatus"];
+            /** Format: int32 */
+            count: number;
+        };
+        MaintenanceMaintainer: {
+            assignee: null | components["schemas"]["PersonItem"];
+            team: null | components["schemas"]["NamedReference"];
+            department: null | components["schemas"]["NamedReference"];
+        };
+        MaintenanceMoveItem: {
+            /** Format: date-time */
+            fromDueAt: string;
+            /** Format: date-time */
+            toDueAt: string;
+            reason: string;
+            movedBy: null | string;
+            /** Format: date-time */
+            movedAt: string;
+        };
+        MaintenanceOccurrenceDetails: {
+            occurrence: components["schemas"]["MaintenanceOccurrenceItem"];
+            moves: components["schemas"]["MaintenanceMoveItem"][];
+        };
+        MaintenanceOccurrenceItem: {
+            /** Format: uuid */
+            planId: string;
+            /** Format: date */
+            periodOn: string;
+            title: string;
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            category: components["schemas"]["NamedReference"];
+            status: components["schemas"]["MaintenanceStatus"];
+            /** Format: date-time */
+            firstDueAt: string;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            timeZone: string;
+            isFirstDueBroken: boolean;
+            maintainer: components["schemas"]["MaintenanceMaintainer"];
+            /** Format: uuid */
+            workOrderId: null | string;
+            workOrderNumber: null | string;
+        };
+        MaintenancePlanChange: {
+            /** Format: int32 */
+            version: number;
+            reason: null | string;
+            terms: components["schemas"]["MaintenanceTerms"];
+        };
+        MaintenancePlanDetails: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            state: components["schemas"]["MaintenancePlanState"];
+            /** Format: date-time */
+            nextDueAt: null | string;
+            /** Format: date-time */
+            suspendedAt: null | string;
+            suspendedBy: null | string;
+            suspensionReason: null | string;
+            current: null | components["schemas"]["MaintenanceRevisionDetails"];
+            draft: null | components["schemas"]["MaintenanceRevisionDetails"];
+            revisions: components["schemas"]["MaintenanceRevisionDetails"][];
+        };
+        MaintenancePlanItem: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            asset: components["schemas"]["AssetReference"];
+            /** Format: uuid */
+            facilityId: string;
+            state: components["schemas"]["MaintenancePlanState"];
+            hasDraft: boolean;
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: null | string;
+            /** Format: int32 */
+            localMinute: number;
+            timeZone: string;
+            /** Format: int32 */
+            estimateMinutes: number;
+            maintainer: components["schemas"]["MaintenanceMaintainer"];
+            /** Format: date-time */
+            nextDueAt: null | string;
+        };
+        /** @enum {unknown} */
+        MaintenancePlanState: "Draft" | "Active" | "Suspended" | "Finished";
+        MaintenancePlanStep: {
+            /** Format: int32 */
+            version: number;
+        };
+        MaintenancePlanSuspension: {
+            /** Format: int32 */
+            version: number;
+            reason: string;
+        };
+        MaintenancePreview: {
+            asset: components["schemas"]["AssetReference"];
+            facility: components["schemas"]["NamedReference"];
+            location: string[];
+            timeZone: string;
+            /** Format: int32 */
+            estimateMinutes: number;
+            maintainer: components["schemas"]["MaintenanceMaintainer"];
+            periods: components["schemas"]["MaintenancePreviewPeriod"][];
+        };
+        MaintenancePreviewPeriod: {
+            /** Format: date */
+            periodOn: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            workAt: string;
+        };
+        MaintenanceReschedule: {
+            /** Format: int32 */
+            version: number;
+            /** Format: date */
+            dueOn: string;
+            /** Format: int32 */
+            localMinute: number;
+            reason: string;
+        };
+        MaintenanceRevisionDetails: {
+            /** Format: int32 */
+            number: number;
+            terms: components["schemas"]["MaintenanceTerms"];
+            category: components["schemas"]["NamedReference"];
+            workType: components["schemas"]["WorkTypeReference"];
+            maintainer: components["schemas"]["MaintenanceMaintainer"];
+            procedure: null | components["schemas"]["ProcedureReference"];
+            reason: null | string;
+            /** Format: date-time */
+            publishedAt: null | string;
+            createdBy: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        MaintenanceStatus: "Coming" | "Late" | "Done" | "Missed" | "Suspended" | "Cancelled";
+        MaintenanceTerms: {
+            title: string;
+            description: string;
+            /** Format: uuid */
+            workTypeId: string;
+            /** Format: uuid */
+            categoryId: string;
+            priority: components["schemas"]["WorkPriority"];
+            /** Format: int32 */
+            estimateMinutes: number;
+            /** Format: uuid */
+            assigneeId: null | string;
+            /** Format: uuid */
+            teamId: null | string;
+            /** Format: uuid */
+            departmentId: null | string;
+            unit: components["schemas"]["RecurrenceUnit"];
+            /** Format: int32 */
+            every: number;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: null | string;
+            /** Format: int32 */
+            localMinute: number;
+            timeZone: string;
+            months: number[];
+            skippedDays: string[];
+            /** Format: int32 */
+            warningDays: number;
+            /** Format: uuid */
+            procedureId?: null | string;
+        };
         MemberIdentity: {
             /** Format: uuid */
             id: string;
@@ -4343,6 +4825,11 @@ export interface components {
             name: string;
             timeZone: null | string;
         };
+        NewMaintenancePlan: {
+            /** Format: uuid */
+            assetId: string;
+            terms: components["schemas"]["MaintenanceTerms"];
+        };
         NewOrganization: {
             name: string;
             sector: null | components["schemas"]["BusinessSector"];
@@ -4429,6 +4916,9 @@ export interface components {
             /** Format: date-time */
             remindAt: null | string;
             assignment: null | components["schemas"]["Assignment"];
+            /** Format: uuid */
+            templateId?: null | string;
+            procedure?: null | components["schemas"]["ProcedureChoice"];
         };
         NewWorkOrderTemplate: {
             name: string;
@@ -4439,6 +4929,11 @@ export interface components {
             priority: components["schemas"]["WorkPriority"];
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: uuid */
+            departmentId?: null | string;
+            /** Format: uuid */
+            procedureId?: null | string;
+            followUps?: null | components["schemas"]["FollowUpChoice"][];
         };
         NewWorkType: {
             name: string;
@@ -4458,7 +4953,7 @@ export interface components {
             readAt: null | string;
         };
         /** @enum {unknown} */
-        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "FileRefused" | "FileUncheckable";
+        NotificationKind: "Assigned" | "RequestApproved" | "RequestRejected" | "Submitted" | "Returned" | "Closed" | "Reopened" | "Cancelled" | "Commented" | "Mentioned" | "Reminder" | "Escalated" | "Rescheduled" | "FileRefused" | "FileUncheckable";
         NotificationPreferences: {
             comments: boolean;
             mentions: boolean;
@@ -4617,6 +5112,16 @@ export interface components {
         };
         PageOfLocationItem: {
             items: components["schemas"]["LocationItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMaintenanceOccurrenceItem: {
+            items: components["schemas"]["MaintenanceOccurrenceItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfMaintenancePlanItem: {
+            items: components["schemas"]["MaintenancePlanItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -4910,6 +5415,11 @@ export interface components {
             /** Format: uuid */
             fieldId: string;
         };
+        ProcedureBindingChange: {
+            /** Format: int32 */
+            version: number;
+            procedure?: null | components["schemas"]["ProcedureChoice"];
+        };
         ProcedureCategory: {
             /** Format: uuid */
             id: string;
@@ -4928,6 +5438,12 @@ export interface components {
             assetCategoryId: null | string;
             /** Format: uuid */
             workTypeId: null | string;
+        };
+        ProcedureChoice: {
+            /** Format: uuid */
+            procedureId: string;
+            /** Format: int32 */
+            number?: null | number;
         };
         ProcedureCondition: components["schemas"]["ProcedureConditionAllCondition"] | components["schemas"]["ProcedureConditionAnyCondition"] | components["schemas"]["ProcedureConditionAnsweredCondition"] | components["schemas"]["ProcedureConditionBooleanCondition"] | components["schemas"]["ProcedureConditionOptionCondition"] | components["schemas"]["ProcedureConditionNumberCondition"] | components["schemas"]["ProcedureConditionOutsideExpectedCondition"];
         ProcedureConditionAllCondition: {
@@ -5420,6 +5936,12 @@ export interface components {
         ProcedurePreview: {
             answers: components["schemas"]["ProcedureAnswer"][];
         };
+        ProcedureReference: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+        };
         ProcedureSection: {
             /** Format: uuid */
             id: string;
@@ -5731,6 +6253,46 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        TemplateApplication: {
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            templateId: string;
+            /** Format: int32 */
+            templateVersion: number;
+            /** Format: int32 */
+            procedureNumber?: null | number;
+            /** @default false */
+            isConfirmed: boolean;
+        };
+        TemplateDifference: {
+            /** Format: uuid */
+            templateId: string;
+            /** Format: int32 */
+            templateVersion: number;
+            overwrites: string[];
+            current: components["schemas"]["TemplateValues"];
+            proposed: components["schemas"]["TemplateValues"];
+            /** Format: int32 */
+            version: number;
+        };
+        TemplateProcedure: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            /** Format: int32 */
+            publishedNumber: number;
+            isActive: boolean;
+        };
+        TemplateValues: {
+            description: string;
+            /** Format: int32 */
+            estimateMinutes: null | number;
+            team: null | components["schemas"]["NamedReference"];
+            department: null | components["schemas"]["NamedReference"];
+            procedure: null | components["schemas"]["BoundProcedure"];
+        };
         TestProviderRequest: {
             sampleLogin: null | string;
         };
@@ -5855,6 +6417,9 @@ export interface components {
             files: components["schemas"]["PortalFile"][];
             sla: null | components["schemas"]["SlaSummary"];
             escalations: components["schemas"]["EscalationItem"][];
+            template: null | components["schemas"]["NamedReference"];
+            procedure: null | components["schemas"]["BoundProcedure"];
+            canBindProcedure: boolean;
             canEdit: boolean;
             canCancel: boolean;
             canAssign: boolean;
@@ -6032,6 +6597,11 @@ export interface components {
             priority: components["schemas"]["WorkPriority"];
             /** Format: int32 */
             estimateMinutes: null | number;
+            /** Format: uuid */
+            departmentId?: null | string;
+            /** Format: uuid */
+            procedureId?: null | string;
+            followUps?: null | components["schemas"]["FollowUpChoice"][];
         };
         WorkOrderTemplateItem: {
             /** Format: uuid */
@@ -6043,6 +6613,9 @@ export interface components {
             priority: components["schemas"]["WorkPriority"];
             /** Format: int32 */
             estimateMinutes: null | number;
+            department: null | components["schemas"]["NamedReference"];
+            procedure: null | components["schemas"]["TemplateProcedure"];
+            followUps: components["schemas"]["FollowUpItem"][];
             isActive: boolean;
             /** Format: int32 */
             version: number;
@@ -7939,6 +8512,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationPreferences"];
+                };
+            };
+        };
+    };
+    GetAssetMaintenance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMaintenance"];
                 };
             };
         };
@@ -11316,6 +11912,108 @@ export interface operations {
             };
         };
     };
+    GetWorkOrderProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedProcedureDetail"];
+                };
+            };
+        };
+    };
+    BindWorkOrderProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedureBindingChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
+    CompareWorkOrderTemplate: {
+        parameters: {
+            query: {
+                templateId: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDifference"];
+                };
+            };
+        };
+    };
+    ApplyWorkOrderTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateApplication"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderDetails"];
+                };
+            };
+        };
+    };
     ClaimWorkOrder: {
         parameters: {
             query?: never;
@@ -11948,6 +12646,355 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecurrenceState"];
+                };
+            };
+        };
+    };
+    ListMaintenancePlans: {
+        parameters: {
+            query?: {
+                search?: string;
+                facilityId?: string;
+                assetId?: string;
+                state?: components["schemas"]["MaintenancePlanState"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMaintenancePlanItem"];
+                };
+            };
+        };
+    };
+    CreateMaintenancePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMaintenancePlan"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePlanDetails"];
+                };
+            };
+        };
+    };
+    PreviewMaintenancePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMaintenancePlan"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePreview"];
+                };
+            };
+        };
+    };
+    GetMaintenancePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePlanDetails"];
+                };
+            };
+        };
+    };
+    ChangeMaintenancePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenancePlanChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePlanDetails"];
+                };
+            };
+        };
+    };
+    ListMaintenanceConflicts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceConflict"][];
+                };
+            };
+        };
+    };
+    PublishMaintenancePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenancePlanStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePlanDetails"];
+                };
+            };
+        };
+    };
+    SuspendMaintenancePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenancePlanSuspension"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePlanDetails"];
+                };
+            };
+        };
+    };
+    ResumeMaintenancePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenancePlanStep"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePlanDetails"];
+                };
+            };
+        };
+    };
+    GetMaintenanceOccurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                periodOn: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceOccurrenceDetails"];
+                };
+            };
+        };
+    };
+    RescheduleMaintenanceOccurrence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                periodOn: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceReschedule"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePlanDetails"];
+                };
+            };
+        };
+    };
+    ListMaintenanceOccurrences: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                facilityId?: string;
+                assetId?: string;
+                planId?: string;
+                categoryId?: string;
+                status?: components["schemas"]["MaintenanceStatus"];
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfMaintenanceOccurrenceItem"];
+                };
+            };
+        };
+    };
+    CountMaintenanceOccurrences: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                facilityId?: string;
+                assetId?: string;
+                planId?: string;
+                categoryId?: string;
+                status?: components["schemas"]["MaintenanceStatus"];
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceCount"][];
                 };
             };
         };
