@@ -10,17 +10,19 @@ import { useTranslation } from 'react-i18next';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useDebounced } from '../../shell/useDebounced';
 import { AnswerField, type Entry } from './AnswerField';
+import { StepContents } from './StepContents';
 import { stepsOf, withAnswer, type Answers } from './answers';
-import type { Definition } from './definition';
+import { hasContents, type Definition } from './definition';
+import type { FileItem } from './procedureFiles';
 import { useEvaluation } from './procedures';
 
 /** The width of a common phone, in pixels. */
 const PHONE_WIDTH = 390;
 
-interface Props { id: string; number: number | null; title: string; definition: Definition; onRestart: () => void }
+interface Props { id: string; number: number | null; title: string; definition: Definition; files: FileItem[]; onRestart: () => void }
 
 /** The form in one narrow column, as somebody fills it in on site. The server evaluates every answer, and nothing is stored. */
-export function PhoneForm({ id, number, title, definition, onRestart }: Props) {
+export function PhoneForm({ id, number, title, definition, files, onRestart }: Props) {
   const { t } = useTranslation();
   const [answers, setAnswers] = useState<Answers>({});
   const [entries, setEntries] = useState<Readonly<Record<string, Entry>>>({});
@@ -43,16 +45,18 @@ export function PhoneForm({ id, number, title, definition, onRestart }: Props) {
                 {fields.map((field) => {
                   const state = states.get(field.id);
                   return state && (
-                    <AnswerField
-                      key={field.id}
-                      field={field}
-                      state={state}
-                      answer={answers[field.id]}
-                      isChecked={isChecked}
-                      entry={entries[field.id] ?? {}}
-                      onEntry={(entry) => setEntries((current) => ({ ...current, [field.id]: entry }))}
-                      onAnswer={(answer) => setAnswers((current) => withAnswer(current, field.id, answer))}
-                    />
+                    <VStack key={field.id} gap={2}>
+                      <AnswerField
+                        field={field}
+                        state={state}
+                        answer={answers[field.id]}
+                        isChecked={isChecked}
+                        entry={entries[field.id] ?? {}}
+                        onEntry={(entry) => setEntries((current) => ({ ...current, [field.id]: entry }))}
+                        onAnswer={(answer) => setAnswers((current) => withAnswer(current, field.id, answer))}
+                      />
+                      {hasContents(field) && <StepContents field={field} files={files} />}
+                    </VStack>
                   );
                 })}
               </VStack>
