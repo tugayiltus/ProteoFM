@@ -645,8 +645,10 @@ connection shows.
   `/portal/requests/new?location=<id>` takes the place the same way, and the request then has no asset. An inactive place, or
   one the person may not use, is named as closed, and the form stays open for another place.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
+- **Field rules:** the form shows what the type for requests asks for: a confirmation, the place, or who may create the work.
+  The place is measured only when the person presses the button. The server checks everything when the form is sent.
 - **Unsaved:** leaving a filled form asks first.
-- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`.
+- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`, `FieldRulePlaceTests`.
 
 ## `/operations/approvals` Approvals
 
@@ -699,7 +701,9 @@ connection shows.
   arrived, and then offers no second one.
 - **Follow-up work:** a planner sees the work that the template suggests after some answers, each with a link to the form. The
   link brings the template and the asset or the place. The new work has no link back.
-- **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+- **Field rules:** the page shows what each stage still asks for and what was recorded. A planner who does not do the work can
+  accept or refuse an uncertain place and release one condition, each with a reason. Nobody decides about work of their own.
+- **Tests:** `conditions.test.tsx`, `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
@@ -717,6 +721,7 @@ connection shows.
   nobody.
 - **Fixed:** the site of an existing work order. Who does the work is not part of this form.
 - **Conflict:** if somebody else has changed the work, the page offers the current version.
+- **Field rules:** a chosen type shows its conditions for new work, as in the form for a request. Changing work asks for none.
 - **Unsaved:** leaving a filled form asks first.
 - **Tests:** as above.
 
@@ -833,11 +838,18 @@ connection shows.
 - **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
   that the person added after the start, a return or a reopening. A closed dialog keeps what was written.
 - **Time and files:** time by hand uses the clock of the site. A time at which the clocks change is refused at the field. A photo or a document is added while the work is unfinished.
+- **Field rules:** each condition says whether it is open, fulfilled, not certain or released, and offers its action: measure
+  the place, open the camera, record a sound, confirm reading or watching, get a signature, enter a measurement.
+- **Camera:** a refused or missing camera is named and records nothing. Only then a picture from the gallery can be added. It
+  stays with the work, and the condition stays open. The page says that the source of a picture is not proven.
+- **Place:** measured once, when the button is pressed, and shown with its distance and accuracy. An uncertain place asks for
+  another measurement or for a planner.
+- **Measurement:** the unit is never filled in. The value counts only with the unit of the rule.
 - **Lost connection:** the page says that the change is not confirmed. The next try sends the same key, so the server
   records it once. "Saved" shows only after an answer of the server. Recorded time cannot be deleted, so an entry without an
   answer stays, also in a closed dialog, until it is confirmed or the person decides to enter other time. Loading the page
   again forgets it. Without a connection the pages say so and offer another try.
-- **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
+- **Tests:** `field.test.tsx`, `conditions.test.tsx`, `field.spec.ts`, `fieldRules.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
 
 ## Not found, not allowed, broken
 

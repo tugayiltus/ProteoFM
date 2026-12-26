@@ -366,6 +366,32 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | The texts of a form carry its language for a screen reader, and those of the interface do not | `gallery.test.tsx` | Written |
 | A precaution that was not taken needs a reason, and nobody checks a pump in a pit without measured air | `ReadyFormAnswerTests.APrecautionThatWasNotTakenNeedsAReason`, `ReadyFormAnswerTests.NobodyChecksThePumpInAPitWithoutMeasuredAir`, `ReadyFormAnswerTests.ThePersonIsToldToCompareTheDate` | Written |
 
+## WB3, field rules by type of work
+
+`Written` means that the tests are written and wait for their first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| WB3-T: at a border of 300 m, 100 m is accepted, 450 m refused, and 295 m with ±20 m uncertain | `PlaceDistanceTests.TheCircleOfAccuracyDecidesAtTheBorder`, `FieldRulePlaceTests.TheServerDecidesAboutTheBorder`, `conditions.test.tsx`, `fieldRules.spec.ts` | Written |
+| WB3-T: a refused camera is never a success | `FieldRuleEvidenceTests.OnlyAPictureFromTheCameraIsALivePictureAndItsSourceIsNotProven`, `conditions.test.tsx`, `fieldRules.spec.ts` | Written |
+| WB3-T: work is not closed until the unit of pressure, temperature or acidity is confirmed | `FieldRuleMeasurementTests.EveryQuantityWaitsForItsConfirmedUnit`, `FieldRuleStageTests.WorkCannotBeClosedUntilTheUnitIsConfirmed`, `conditions.test.tsx` | Written |
+| WB3-T: a service level of 60 minutes at its limit and one minute later | `SlaTests.WorkOfSixtyMinutesIsLateFromTheFirstExceededMinute`, `SlaTests.ClosingAtTheTargetIsInTimeAndAMinuteLaterIsNot`, `EscalationTests.ALevelComesAtItsShareOfSixtyMinutes` | Reused |
+| Conditions for new work, start, step and hand-in | `FieldRuleStageTests`, `requests.test.tsx`, `workOrders.test.tsx`, `conditions.test.tsx` | Written |
+| Teams, departments or one person | `FieldRuleStageTests.OnlyTheAllowedGroupStarts`, `FieldRuleStageTests.OnlyTheAuthorizedPersonStarts`, `conditions.test.tsx` | Written |
+| Evidence, sound, signature, reading and watching | `FieldRuleEvidenceTests`, `FieldRuleStageTests.ADeclarationOfAnotherPersonDoesNotCount`, `conditions.test.tsx`, `fieldRules.spec.ts` | Written |
+| The solution has its length | `FieldRuleStageTests.TheSolutionNoteHasItsLength`, `conditions.test.tsx` | Written |
+| A picture from the gallery does not count as a live one, and the source of a picture is named as not proven | `FieldRuleEvidenceTests.OnlyAPictureFromTheCameraIsALivePictureAndItsSourceIsNotProven`, `conditions.test.tsx` | Written |
+| Without a rule nothing changes | `FieldRuleStageTests.WithoutARuleNothingChanges`, `conditions.test.tsx`, `field.test.tsx` | Written |
+| The place is measured only at the action, and work without a rule asks for none | `FieldRulePlaceTests.NobodyAsksForAPositionWithoutARule`, `conditions.test.tsx`, `requests.test.tsx`, `workOrders.test.tsx`, `fieldRules.spec.ts` | Written |
+| An uncertain place is measured again or reviewed | `FieldRulePlaceTests.APlannerDecidesAboutAnUncertainPlace`, `FieldRulePlaceTests.ARefusedReviewLeavesOnlyAnotherMeasurement`, `conditions.test.tsx` | Written |
+| A condition is left out only with an exception, a right and a reason, and never by the person who does the work | `FieldRuleExceptionTests`, `FieldRulePlaceTests.NobodyReviewsTheOwnPlaceAndNobodyReviewsAnOutsideOne`, `conditions.test.tsx` | Written |
+| An exceeded limit opens one follow-up | `FieldRuleMeasurementTests.AnExceededLimitOpensOneFollowUpAndNotASecond`, `FieldRuleMeasurementTests.MeasurementsAtTheSameTimeOpenOneFollowUp` | Written. The compliance card takes the work from here. |
+| Rules that contradict a category are not published | `FieldRuleSetTests.AConflictWithACategoryStopsPublishingAndNamesBoth`, `FieldRuleSetTests.ACategoryThatChangesAfterPublishingIsNamed`, `fieldRules.test.tsx` | Written |
+| Draft, versions and the center of a site or an asset | `FieldRuleSetTests`, `FieldRulePlaceTests.ManagersKeepTheCenter`, `fieldRules.test.tsx` | Written |
+| Measured places go away after their days | `FieldRulePlaceTests.TheMeasurementGoesAwayAfterItsDaysAndTheOutcomeStays` | Written |
+| Isolation | `FieldRuleIsolationTests`, `IsolationCatalogTests` | Written |
+| Camera, microphone and place only for the own address | `tools/test-deployment.sh` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -377,7 +403,6 @@ The state changes to Passed with the first green run. The page `/trial` is not b
 | WB2 (F2) | Request approval and conditional routing | WB2-T | Planned |
 | G4 (F2) | Guest requests without an account | G4-T | Planned |
 | M3 (F2) | Inspections and field forms | M3-T, M3-E, A06-T, E07-T, U26, U27, U29, U30 | Planned |
-| WB3 (F2) | Field rules by type of work | WB3-T | Planned |
 | M4 (F2) | Findings and corrective action | M4-T, M4-E, A03-T, E08-T, U12, U28, U31 | Planned |
 | G5 (F2) | Cleaning rounds | G5-T | Planned |
 | M5 (F2) | Examination and calibration | M5-T, A16-T | Planned |
