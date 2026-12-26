@@ -292,5 +292,41 @@ internal static class IsolationSeed
         SELECT $1, gen_random_uuid(), inspection.id, gen_random_uuid(), photo.id, {{Person}}, now(), 1
         FROM inspection, photo
         """,
+        $$"""
+        WITH finding AS (
+            INSERT INTO org.findings (tenant_id, id, facility_id, is_critical_question, title, severity, state,
+                responsible_id, due_at, due_set_at, notices_sent, next_notice_at, created_by, created_at, version)
+            VALUES ($1, gen_random_uuid(), {{Site}}, false, 'F', 'Medium', 'Open', {{Member}}, '2099-01-01Z', now(), 0,
+                '2099-01-01Z', {{Person}}, now(), 1) RETURNING id),
+        correction AS (
+            INSERT INTO org.finding_corrections (tenant_id, id, finding_id, root_cause, correction, corrected_by,
+                corrected_at)
+            SELECT $1, gen_random_uuid(), id, 'R', 'C', {{Person}}, now() FROM finding RETURNING id, finding_id),
+        verification AS (
+            INSERT INTO org.finding_verifications (tenant_id, id, finding_id, correction_id, outcome, reason, decided_by,
+                decided_at)
+            SELECT $1, gen_random_uuid(), finding_id, id, 'Failed', 'R', {{Person}}, now() FROM correction)
+        INSERT INTO org.finding_rules (tenant_id, automatic_work, changed_by, changed_at, version)
+        VALUES ($1, 'Never', {{Person}}, now(), 1)
+        """,
+
+        // At a facility of its own, because other tests expect one work at the first one. It comes last, because the
+        // statements above find the facility by being the only one.
+        """
+        WITH site AS (
+            INSERT INTO org.facilities (tenant_id, id, code, name, time_zone, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'LINKED', 'Linked', 'UTC', now(), 1) RETURNING id),
+        work AS (
+            INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id, work_type_id,
+                priority, title, description, created_by, created_at, version)
+            SELECT $1, gen_random_uuid(), 2025, number, false, 'Open', site.id, type.id, 'Low', 'T', 'D',
+                gen_random_uuid(), now(), 1
+            FROM site, org.work_types type, generate_series(1, 2) number
+            WHERE type.tenant_id = $1 AND type.key = 'inspection' RETURNING id, facility_id, sequence)
+        INSERT INTO org.work_order_dependencies (tenant_id, work_order_id, main_work_order_id, facility_id, is_required,
+            diagnosis, reason, created_by, created_at)
+        SELECT $1, dependent.id, main.id, main.facility_id, true, 'D', 'R', gen_random_uuid(), now()
+        FROM work main JOIN work dependent ON main.sequence = 1 AND dependent.sequence = 2
+        """,
     ];
 }

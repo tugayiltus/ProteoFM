@@ -269,6 +269,52 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         Assert.Equal(before, await StateAsync());
     }
 
+    [Theory]
+    [InlineData(Role.OrgAdmin)]
+    [InlineData(Role.Planner)]
+    [InlineData(Role.Technician)]
+    [InlineData(Role.Requester)]
+    public async Task FindingsAndDependentWorkOfAnotherOrganizationDoNotExist(Role role)
+    {
+        await IsolationSeed.FillAsync(owner);
+        var finding = $"findings/{await FirstAsync(owner, "org.findings")}";
+        var work = await FirstAsync(owner, "org.work_orders");
+        var member = await FirstAsync(owner, "identity.memberships");
+        var type = await FirstAsync(owner, "org.work_types");
+        var before = await StateAsync();
+        using var browser = await SignInStrangerAsync(role);
+
+        foreach (var client in new[] { new OrganizationClient(browser, stranger), new OrganizationClient(browser, owner) })
+        {
+            Answer[] answers =
+            [
+                await client.GetAsync(finding),
+                await client.GetAsync($"{finding}/history"),
+                await client.PostAsync(
+                    $"{finding}/assign",
+                    new { version = 1, severity = "Low", responsibleId = member, dueAt = api.Clock.GetUtcNow().AddDays(2) }),
+                await client.PostAsync($"{finding}/correct", new { version = 1, rootCause = "N", correction = "N" }),
+                await client.PostAsync($"{finding}/create-order", new { }),
+                await client.PostAsync($"{finding}/verify", new { version = 1, passed = true, reason = "N" }),
+                await client.PostAsync($"{finding}/reopen", new { version = 1, reason = "N" }),
+                await client.GetAsync($"work-orders/{work}/dependents"),
+                await client.PostAsync(
+                    $"work-orders/{work}/dependents",
+                    new
+                    {
+                        version = 1, title = "N", workTypeId = type, priority = "Low", diagnosis = "N", reason = "N",
+                        isRequired = true,
+                    }),
+                await client.PostAsync(
+                    $"work-orders/{work}/dependents/link",
+                    new { version = 1, workOrderId = work, diagnosis = "N", reason = "N", isRequired = true }),
+            ];
+            Assert.All(answers, answer => AssertRefused(role, answer));
+        }
+
+        Assert.Equal(before, await StateAsync());
+    }
+
     /// <summary>The ready forms are the same for everybody, but the way to them leads through the own organization.</summary>
     [Theory]
     [InlineData(Role.OrgAdmin)]
@@ -337,6 +383,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
     [InlineData("sla/calendars")]
     [InlineData("sla/policies")]
     [InlineData("escalation-rule-sets")]
+    [InlineData("findings")]
     public async Task AListEndsAtTheOrganization(string path)
     {
         await IsolationSeed.FillAsync(owner);
@@ -635,7 +682,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         (Guid)(await organization.ExecuteAsync(
             $"SELECT id FROM {table} WHERE tenant_id = $1 ORDER BY id LIMIT 1", organization.Id))!;
 
-    /// <summary>All work, service levels, escalations and procedures of the owner as one text.</summary>
+    /// <summary>All work, service levels, escalations, procedures and findings of the owner as one text.</summary>
     private async Task<object?> StateAsync() => await owner.ExecuteAsync(
         """
         SELECT string_agg(line, ' ' ORDER BY line) FROM (
@@ -648,7 +695,11 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
             UNION ALL SELECT t::text FROM org.work_order_templates t WHERE tenant_id = $1
             UNION ALL SELECT l::text FROM org.work_order_template_follow_ups l WHERE tenant_id = $1
             UNION ALL SELECT d::text FROM org.procedures d WHERE tenant_id = $1
-            UNION ALL SELECT v::text FROM org.procedure_versions v WHERE tenant_id = $1) state
+            UNION ALL SELECT v::text FROM org.procedure_versions v WHERE tenant_id = $1
+            UNION ALL SELECT f::text FROM org.findings f WHERE tenant_id = $1
+            UNION ALL SELECT n::text FROM org.finding_corrections n WHERE tenant_id = $1
+            UNION ALL SELECT o::text FROM org.finding_verifications o WHERE tenant_id = $1
+            UNION ALL SELECT x::text FROM org.work_order_dependencies x WHERE tenant_id = $1) state
         """,
         owner.Id);
 

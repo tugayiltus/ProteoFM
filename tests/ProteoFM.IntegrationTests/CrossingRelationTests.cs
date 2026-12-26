@@ -56,6 +56,26 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             FROM org.work_orders work, org.work_calendars calendar WHERE work.facility_id = $2
             """,
             "tr_sla_periods_policy_facility", "fk_sla_periods_sla_policies_tenant_id_policy_id"),
+        ["location of a finding"] = new(
+            "org.locations", NewFinding("location_id"), "fk_findings_locations_tenant_id_facility_id_location_id"),
+        ["work of a finding"] = new(
+            "org.work_orders", NewFinding("work_order_id"), "fk_findings_work_orders_tenant_id_facility_id_work_order_id"),
+        ["corrective work of a finding"] = new(
+            "org.work_orders", NewFinding("corrective_work_order_id"),
+            "fk_findings_work_orders_tenant_id_facility_id_corrective_work_"),
+        ["main work of dependent work"] = new(
+            "org.work_orders",
+            """
+            WITH dependent AS (
+                INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id, work_type_id,
+                    priority, title, description, created_by, created_at, version)
+                SELECT $1, gen_random_uuid(), 2026, 2, false, 'Open', $2, id, 'Low', 'N', 'N', gen_random_uuid(), now(), 1
+                FROM org.work_types WHERE key = 'inspection' RETURNING id)
+            INSERT INTO org.work_order_dependencies (tenant_id, work_order_id, main_work_order_id, facility_id,
+                is_required, diagnosis, reason, created_by, created_at)
+            SELECT $1, id, $3, $2, true, 'N', 'N', gen_random_uuid(), now() FROM dependent
+            """,
+            "fk_work_order_dependencies_work_orders_tenant_id_facility_id_m"),
     };
 
     private sealed record Relation(string Table, string Statement, string SiteGuard, string? OrganizationGuard = null);
@@ -158,6 +178,13 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
 
     private static string ChangedWork(string column) =>
         $"UPDATE org.work_orders SET {column} = $3 WHERE tenant_id = $1 AND facility_id = $2";
+
+    private static string NewFinding(string column) =>
+        $"""
+        INSERT INTO org.findings (tenant_id, id, facility_id, {column}, is_critical_question, title, severity, state,
+            notices_sent, created_by, created_at, version)
+        VALUES ($1, gen_random_uuid(), $2, $3, false, 'N', 'Low', 'Open', 0, gen_random_uuid(), now(), 1)
+        """;
 
     private static string NewAsset(string column) =>
         $"""

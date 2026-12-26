@@ -49,7 +49,7 @@ public sealed class IsolationModelTests(DatabaseFixture database)
             Assert.Equal([own.Id], (await WideAsync(context, both)).Distinct());
             Assert.Empty(await LockAsync(context, foreign, token));
             Assert.Empty(await context.WorkOrders.IgnoreQueryFilters().Where(row => row.Id == foreign).ToListAsync(token));
-            var mine = await context.WorkOrders.Select(row => row.Id).SingleAsync(token);
+            var mine = await context.WorkOrders.Where(row => row.PostponedUntil != null).Select(row => row.Id).SingleAsync(token);
             return Assert.Single(await LockAsync(context, mine, token));
         }, Token);
     }

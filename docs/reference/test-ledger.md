@@ -278,6 +278,15 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | A06-T: an answer after the signature needs a new declaration, and the old evidence stays | `InspectionEvidenceTests.ALaterAnswerEndsTheSignature` | Written, not run yet |
 | E07-T: an edited photo leaves its original, both have the same readers, and nothing changes after the hand-in | `InspectionEvidenceTests.AnEditedPhotoLeavesItsOriginal`, `InspectionHandInTests.NothingChangesAfterwards`, `InspectionHandInTests.TheDatabaseKeepsItToo` | Written, not run yet |
 | U29: a critical failure is a nonconformity, whatever the score is | `InspectionResultTests.ACriticalFailureCountsWhateverTheScore` | Written, not run yet |
+| M4-T: two attempts make one corrective work | `CorrectiveWorkTests.TwoPressesMakeOneWork`, `CorrectiveWorkTests.TheRuleAndTheButtonMakeOneWork` | Written, not run yet |
+| M4-T: whoever corrected cannot verify | `FindingVerificationTests.WhoeverCorrectedCannotVerify` | Written, not run yet |
+| M4-T: a failed verification reopens the finding with a reason, and the record of before stays | `FindingVerificationTests.AFailedVerificationReopensItAndKeepsTheRecord`, `FindingIsolationTests.TheRecordsOfBeforeStay` | Written, not run yet |
+| A03-T: an electrician opens work for a mechanic, and a double click makes one | `DependentWorkTests.AnotherTeamGetsItsOwnWork`, `DependentWorkTests.ADoubleClickMakesOne` | Written, not run yet |
+| A03-T: a circle is refused, also with two links together | `DependentWorkTests.ACircleIsRefused`, `DependentWorkTests.TwoLinksTogetherCloseNoCircle` | Written, not run yet |
+| A03-T: work has one main work, so its cost counts once. Limit: work has no cost yet, so there is no sum to test | `DependentWorkTests.WorkHasOneMainWork` | Written, not run yet |
+| E08-T: a form without its signature does not close as conforming | `InspectionQueueTests.AnUnsignedFormIsNotConforming` | Written, not run yet |
+| E08-T: the same reminder goes once, and a waiting one of a closed finding is dropped | `FindingReminderTests.TheSameReminderGoesOnce`, `FindingReminderTests.AWaitingReminderOfAClosedFindingIsDropped` | Written, not run yet |
+| U31: the responsible person is reminded, and a superior hears of it | `FindingReminderTests.TheResponsiblePersonAndASuperiorHearOfIt` | Written, not run yet |
 | A template overwrites no value that was entered by hand without a confirmation | `ProcedureBindingTests.ATemplateFillsWorkAndOverwritesNothingWithoutAYes`, `ProcedureBindingTests.AYesCountsOnlyForTheTemplateAndTheWorkThatWereSeen` | Written, not run yet |
 | A confirmation does not cover a procedure version that was published after the comparison | `ProcedureBindingTests.AYesDoesNotCountForAProcedureVersionThatWasNotSeen` | Written, not run yet |
 | Comparing and applying refuse a template with an inactive department alike | `ProcedureBindingTests.ComparingAndApplyingRefuseAnInactiveDepartmentAlike` | Written, not run yet |
