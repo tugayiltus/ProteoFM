@@ -64,6 +64,10 @@ namespace ProteoFM.Migrator.Migrations
                     arrived_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     finished_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     note = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                    closed_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    closed_by = table.Column<Guid>(type: "uuid", nullable: true),
+                    closing = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    close_reason = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
                     created_by = table.Column<Guid>(type: "uuid", nullable: false),
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     version = table.Column<int>(type: "integer", nullable: false)
@@ -72,6 +76,7 @@ namespace ProteoFM.Migrator.Migrations
                 {
                     table.PrimaryKey("pk_visits", x => x.id);
                     table.UniqueConstraint("ak_visits_tenant_id_id", x => new { x.tenant_id, x.id });
+                    table.CheckConstraint("ck_visits_closed", "(closed_at IS NULL AND closed_by IS NULL AND closing IS NULL AND close_reason IS NULL) OR (finished_at IS NULL AND arrived_at IS NOT NULL AND closed_at IS NOT NULL AND arrived_at <= closed_at AND closed_by IS NOT NULL AND closing IS NOT NULL AND (closing = 'ByPlanner') = (close_reason IS NOT NULL))");
                     table.CheckConstraint("ck_visits_steps", "finished_at IS NULL OR (arrived_at IS NOT NULL AND arrived_at <= finished_at)");
                     table.ForeignKey(
                         name: "fk_visits_bookings_tenant_id_booking_id",
