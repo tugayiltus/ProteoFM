@@ -49,35 +49,48 @@ public sealed class InvitationService(
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(input);
-        var (email, grants) = Validate(input);
+        Validate(input);
         return access.ExecuteAsync(active, Permission.AssignRoles, async (_, token) =>
         {
             await idempotency.EnterAsync(key, token);
-            var scope = await access.LockAsync(active, Permission.AssignRoles, token);
-            if (!grants.All(scope.Covers))
-            {
-                throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
-            }
+            var added = await AddAsync(active, [(Guid.CreateVersion7(), input)], token);
+            return await SaveAsync(added[0], key, collection, token);
+        }, cancellationToken);
+    }
 
-            await context.RequireActiveFacilitiesAsync(grants, token);
-            var normalized = users.NormalizeEmail(email)!;
-            var same = SearchPattern.Exactly(email);
-            if (await context.MemberProfiles.AnyAsync(
-                row => row.NormalizedUserName == normalized
-                    || EF.Functions.ILike(row.Email!, same, SearchPattern.Escape),
-                token))
-            {
-                throw new RejectedException(RejectionKind.Conflict, "invitation.already_member");
-            }
+    /// <summary>
+    /// Invites people with the rules of a single invitation, inside the work of the caller, who also saves. The rights
+    /// are read again after the lock.
+    /// </summary>
+    internal async Task<List<Invitation>> AddAsync(
+        ActiveSession active, IReadOnlyList<(Guid Id, NewInvitation Input)> items, CancellationToken cancellationToken)
+    {
+        var people = items.Select(item => (item.Id, Input: Validate(item.Input))).ToList();
+        var scope = await access.LockAsync(active, Permission.AssignRoles, cancellationToken);
+        var allGrants = people.SelectMany(person => person.Input.Grants).ToHashSet();
+        if (!allGrants.All(scope.Covers))
+        {
+            throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+        }
 
-            var now = clock.GetUtcNow();
+        await context.RequireActiveFacilitiesAsync(allGrants, cancellationToken);
+        if ((await FindMembersAsync([.. people.Select(person => person.Input.Email)], cancellationToken)).Count > 0)
+        {
+            throw new RejectedException(RejectionKind.Conflict, "invitation.already_member");
+        }
+
+        var membershipId = await ReadMembershipAsync(active, cancellationToken);
+        var now = clock.GetUtcNow();
+        var added = new List<Invitation>();
+        foreach (var (id, (email, grants)) in people)
+        {
             var invitation = new Invitation
             {
-                Id = Guid.CreateVersion7(),
+                Id = id,
                 TenantId = active.TenantId,
                 Email = email,
-                NormalizedEmail = normalized,
-                InvitedByMembershipId = await ReadMembershipAsync(active, token),
+                NormalizedEmail = Normalize(email),
+                InvitedByMembershipId = membershipId,
                 CreatedAt = now,
                 ExpiresAt = now + Invitation.Lifetime,
             };
@@ -86,16 +99,42 @@ public sealed class InvitationService(
             {
                 Id = Guid.CreateVersion7(),
                 TenantId = active.TenantId,
-                InvitationId = invitation.Id,
+                InvitationId = id,
                 FacilityId = grant.FacilityId,
                 Role = grant.Role,
             }));
             RequestMail(invitation);
 
             // The address is personal data, so the audit row names the invitation only.
-            events.Audit("invitation.created", Subject, invitation.Id, active.UserId, new { Grants = grants });
-            return await SaveAsync(invitation, key, collection, token);
-        }, cancellationToken);
+            events.Audit("invitation.created", Subject, id, active.UserId, new { Grants = grants });
+            added.Add(invitation);
+        }
+
+        return added;
+    }
+
+    /// <summary>The form in which two spellings of one address are the same.</summary>
+    internal string Normalize(string email) => users.NormalizeEmail(email)!;
+
+    /// <returns>The normalized addresses and names of the members that one of the addresses belongs to.</returns>
+    internal async Task<HashSet<string>> FindMembersAsync(
+        IReadOnlyCollection<string> emails, CancellationToken cancellationToken)
+    {
+        var normalized = emails.Select(Normalize).ToArray();
+        var same = emails.Select(SearchPattern.Exactly).ToArray();
+        var found = await context.MemberProfiles
+            .Where(row => normalized.Contains(row.NormalizedUserName)
+                || same.Any(pattern => EF.Functions.ILike(row.Email!, pattern)))
+            .Select(row => new { row.NormalizedUserName, row.Email }).ToListAsync(cancellationToken);
+        return [.. found.SelectMany(row => new[] { row.NormalizedUserName, row.Email is { } email ? Normalize(email) : null })
+            .OfType<string>()];
+    }
+
+    /// <summary>Why nobody can be invited at this address, or null.</summary>
+    internal static string? FindEmailProblem(string? email)
+    {
+        var errors = CheckEmail(email?.Trim() ?? string.Empty);
+        return errors.Count == 0 ? null : errors["email"][0];
     }
 
     public Task<InvitationItem> RevokeAsync(
@@ -130,14 +169,8 @@ public sealed class InvitationService(
 
     private static (string Email, HashSet<Grant> Grants) Validate(NewInvitation input)
     {
-        var errors = new Dictionary<string, string[]>();
         var email = input.Email?.Trim() ?? string.Empty;
-        errors.CheckText("email", email, Lengths.Email);
-        if (errors.Count == 0 && !(MailAddress.TryCreate(email, out var parsed) && parsed.Address == email))
-        {
-            errors["email"] = ["not_supported"];
-        }
-
+        var errors = CheckEmail(email);
         if (input.Grants is { Count: 0 })
         {
             errors["grants"] = ["required"];
@@ -145,6 +178,18 @@ public sealed class InvitationService(
 
         RejectedException.ThrowIfAny(errors);
         return (email, GrantRules.Validate(input.Grants));
+    }
+
+    private static Dictionary<string, string[]> CheckEmail(string email)
+    {
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckText("email", email, Lengths.Email);
+        if (errors.Count == 0 && !(MailAddress.TryCreate(email, out var parsed) && parsed.Address == email))
+        {
+            errors["email"] = ["not_supported"];
+        }
+
+        return errors;
     }
 
     private Task<InvitationItem> ChangeAsync(

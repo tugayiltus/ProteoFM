@@ -106,7 +106,7 @@ Side effects: a new password ends all other sessions. Removing a connection asks
 | --- | --- | --- |
 | Confirm who you are | None | Sends the person to the provider again. Shown only after a sign-in at a provider |
 | What the organization says | None | The text that the organization has written about keeping data, if there is one |
-| Ask about your data | Kind (correction or deletion), details (required for a correction, up to 2,000 characters) | Creates a request. Nothing is changed or deleted |
+| Ask about your data | Kind (correction or deletion), details (required for a correction, up to 1,000 characters) | Creates a request. Nothing is changed or deleted |
 | Your requests | None | State, reason, and for an approved deletion each field: cleared, pending or kept, with the cause |
 | Leave the organization | None | Ends this one membership. The account and other memberships stay |
 | Close account | None | Ends every membership, withdraws open requests to join, and makes the account unusable. It deletes no data |
@@ -295,10 +295,11 @@ connection shows.
   **API:** `GET /orgs/{orgId}/personal-data-requests`, `POST .../{id}/approve`, `POST .../{id}/reject`.
 - **List:** person, former member or not, kind, details, time, state, reason, and what was cleared, waits or stays. A filter
   for the state and the page stand in the address.
-- **Actions:** approve or reject an open request, each with a reason (required) that the person reads. The dialog says
+- **Actions:** approve or reject an open request, each with a reason (required, up to 1,000 characters) that the person reads. The dialog says
   first what an approval does.
 - **Approved deletion:** clears the personal fields that this organization holds, at once for a former member, otherwise
   when the membership ends. It cannot be undone. Work history and audit trail stay and show a neutral name.
+  A file of people that waits for its confirmation and names the person has to be checked again.
 - **Approved correction:** changes nothing by itself. The administrator corrects the data where it is kept.
 - **Refused:** the own request, a request that was already decided, a changed version, a request of another organization.
 - **Side effect:** a mail that says that there is an answer, but not which one.
@@ -353,6 +354,21 @@ connection shows.
 - **Running work:** keeps the levels that were in force when it began. The screen says so.
 - **Refused:** percentages that do not rise, a level without recipients, and a second set for the same scope.
 - **Tests:** `escalations.test.tsx`, `screens.spec.ts`.
+
+## `/admin/imports`
+
+- **Who:** `ImportData`, so only an administrator of the organization. Everybody else gets no entry in the navigation,
+  and the page says that it is not allowed.
+- **Use:** a person chooses the type of data, the site and a CSV file. The template has all fields as headers. Known
+  headers are matched, and every other column gets a field or is left out. The preview shows the counts and the faulty
+  and skipped rows with the reason, never with a value of the file (ADR-0026).
+- **Apply:** possible only when no row is faulty and at least one is new. The result leads to the new records.
+- **New preview:** any change of the type, the site, the file or a column takes the preview away. So does the server
+  when the preview is too old or something behind it has changed. The page can then check the same file again.
+- **Lost connection:** the page looks whether the import has finished. If it cannot tell, it says so and shows no
+  success. A new try sends the same `Idempotency-Key`, so no record is created twice.
+- **Private:** nothing of the file stands in the address or stays in the browser. Loading the page again starts anew.
+- **Tests:** `csvHeaders.test.ts`, `imports.test.tsx`, `imports.spec.ts`, `screens.spec.ts`.
 
 ## `/admin/closure-codes`
 

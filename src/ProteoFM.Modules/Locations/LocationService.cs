@@ -44,18 +44,7 @@ public sealed class LocationService(
             if (request.ParentId is { } parentId)
             {
                 var parent = await LockAsync(scope, parentId, token);
-                RequireParent(parent, request.Kind);
-                context.Add(new Location
-                {
-                    Id = id,
-                    TenantId = active.TenantId,
-                    FacilityId = parent.FacilityId,
-                    ParentId = ParentKey(parent),
-                    Kind = request.Kind,
-                    Code = request.Code.Trim(),
-                    Name = request.Name.Trim(),
-                    CreatedAt = clock.GetUtcNow(),
-                });
+                Add(active, id, parent, request);
             }
             else
             {
@@ -71,12 +60,47 @@ public sealed class LocationService(
                 });
             }
 
-            events.Audit("location.created", Subject, id, active.UserId, new { request.Kind, request.ParentId });
+            RecordCreation(active, id, request);
             idempotency.Complete(key, $"{collection}/{id}");
             await context.SaveOrRejectAsync(CodeTaken, token);
             return await reader.DescribeAsync(await reader.FindAsync(scope, id, token), token);
         }, cancellationToken);
     }
+
+    /// <summary>
+    /// Adds locations below one facility with the rules of a single one, inside the work of the caller, who also saves.
+    /// A parent that is new as well stands before its children.
+    /// </summary>
+    internal async Task AddAsync(
+        ActiveSession active, Guid facilityId, IReadOnlyList<(Guid Id, NewLocation Input)> items,
+        CancellationToken cancellationToken)
+    {
+        var scope = await access.LockAsync(active, Permission.ManageLocations, cancellationToken);
+        var facility = await LockAsync(scope, facilityId, cancellationToken);
+        var parentIds = items.Select(item => item.Input.ParentId).Distinct().ToArray();
+        var nodes = await context.LocationNodes.AsNoTracking()
+            .Where(row => row.FacilityId == facility.Id && parentIds.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, cancellationToken);
+        foreach (var (id, input) in items)
+        {
+            RejectedException.ThrowIfAny(Check(input));
+            if (input.ParentId is not { } parentId || !nodes.TryGetValue(parentId, out var parent))
+            {
+                throw FieldChecks.NotSupported("parentId");
+            }
+
+            nodes[id] = Add(active, id, parent, input);
+            RecordCreation(active, id, input);
+        }
+    }
+
+    /// <summary>The fields that nobody can store, whatever else is in the organization.</summary>
+    internal static Dictionary<string, string[]> Check(NewLocation input) =>
+        Check(input.Kind, input.ParentId, input.Code, input.Name, input.TimeZone);
+
+    /// <summary>Why a location cannot stand below another one, or null when it can.</summary>
+    internal static string? FindParentProblem(LocationKind parent, bool isParentActive, LocationKind child) =>
+        !LocationRules.CanContain(parent, child) ? "location.parent_kind" : isParentActive ? null : "location.inactive";
 
     /// <summary>Changes the names, or moves a location inside its facility.</summary>
     public Task<LocationDetails> UpdateAsync(
@@ -197,7 +221,11 @@ public sealed class LocationService(
         }
     }
 
-    private static void Validate(LocationKind kind, Guid? parentId, string? code, string? name, string? timeZone)
+    private static void Validate(LocationKind kind, Guid? parentId, string? code, string? name, string? timeZone) =>
+        RejectedException.ThrowIfAny(Check(kind, parentId, code, name, timeZone));
+
+    private static Dictionary<string, string[]> Check(
+        LocationKind kind, Guid? parentId, string? code, string? name, string? timeZone)
     {
         var errors = new Dictionary<string, string[]>();
         if (!Enum.IsDefined(kind))
@@ -218,8 +246,41 @@ public sealed class LocationService(
             errors["timeZone"] = ["not_supported"];
         }
 
-        RejectedException.ThrowIfAny(errors);
+        return errors;
     }
+
+    /// <returns>The new location as a parent for others.</returns>
+    private LocationNode Add(ActiveSession active, Guid id, LocationNode parent, NewLocation request)
+    {
+        RequireParent(parent, request.Kind);
+        var location = new Location
+        {
+            Id = id,
+            TenantId = active.TenantId,
+            FacilityId = parent.FacilityId,
+            ParentId = ParentKey(parent),
+            Kind = request.Kind,
+            Code = request.Code.Trim(),
+            Name = request.Name.Trim(),
+            CreatedAt = clock.GetUtcNow(),
+        };
+        context.Add(location);
+        return new LocationNode
+        {
+            Id = id,
+            TenantId = location.TenantId,
+            FacilityId = location.FacilityId,
+            ParentId = parent.Id,
+            Kind = location.Kind,
+            Code = location.Code,
+            Name = location.Name,
+            IsActive = location.IsActive,
+            Version = location.Version,
+        };
+    }
+
+    private void RecordCreation(ActiveSession active, Guid id, NewLocation request) =>
+        events.Audit("location.created", Subject, id, active.UserId, new { request.Kind, request.ParentId });
 
     private async Task<LocationNode> FindNewParentAsync(
         AccessScope scope, LocationNode node, Guid parentId, CancellationToken cancellationToken)

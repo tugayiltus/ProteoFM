@@ -42,7 +42,7 @@ const PRIVATE = [
   '/reports/work-orders', `/reports/work-orders?person=${CAN.id}&measure=Overdue&priority=High&from=2027-01-04&to=2027-01-05&page=2`,
   '/activity', `/activity?person=${BORA.id}&today=true&page=2`,
   '/field/my-jobs', `/field/my-jobs/${JOB.id}`, `/field/my-jobs/${PUMP_CHECK.id}`,
-  '/admin/organization',
+  '/admin/organization', '/admin/imports',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
   '/admin/personal-data', '/admin/personal-data?status=Open&page=2',

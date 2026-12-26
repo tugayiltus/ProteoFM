@@ -11,14 +11,15 @@ namespace ProteoFM.Modules.Organizations;
 /// <param name="DefaultLocale">The language of people who have not chosen one.</param>
 /// <param name="TimeZone">An IANA name, for people who have not chosen one.</param>
 /// <param name="LogoId">Changes with the logo. Null means that there is none.</param>
-/// <param name="PersonalDataNote">What the organization says about keeping and deleting personal data, if anything.</param>
 /// <param name="Version">Has to be sent back with a change.</param>
+/// <param name="PersonalDataNote">What the organization says about keeping and deleting personal data, if anything.</param>
 public sealed record OrganizationSettings(
-    string Name, string Slug, string DefaultLocale, string TimeZone, Guid? LogoId, string? PersonalDataNote,
-    int Version);
+    string Name, string Slug, string DefaultLocale, string TimeZone, Guid? LogoId, int Version,
+    string? PersonalDataNote = null);
 
+/// <param name="PersonalDataNote">Without it the text stays, because older clients do not know it. An empty one removes it.</param>
 public sealed record OrganizationSettingsChange(
-    string? Name, string? DefaultLocale, string? TimeZone, string? PersonalDataNote, int Version);
+    string? Name, string? DefaultLocale, string? TimeZone, int Version, string? PersonalDataNote = null);
 
 public enum SetupStep
 {
@@ -66,9 +67,11 @@ public sealed class SettingsService(
             tenant.Name = change.Name!.Trim();
             tenant.DefaultLocale = change.DefaultLocale!;
             tenant.TimeZone = change.TimeZone!;
-            tenant.PersonalDataNote = string.IsNullOrWhiteSpace(change.PersonalDataNote)
-                ? null
-                : change.PersonalDataNote.Trim();
+            if (change.PersonalDataNote is { } note)
+            {
+                tenant.PersonalDataNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+            }
+
             tenant.Version++;
             events.Audit(
                 "organization.settings_changed", "organization", tenant.Id, active.UserId, new { tenant.Version });
@@ -112,5 +115,5 @@ public sealed class SettingsService(
         tenant.Name, tenant.Slug, tenant.DefaultLocale, tenant.TimeZone,
         await context.Files.Where(row => row.Purpose == FilePurpose.Logo).Select(row => (Guid?)row.Id)
             .SingleOrDefaultAsync(cancellationToken),
-        tenant.PersonalDataNote, tenant.Version);
+        tenant.Version, tenant.PersonalDataNote);
 }

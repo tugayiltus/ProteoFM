@@ -11,7 +11,7 @@ type Status = components['schemas']['PersonalDataRequestStatus'];
 
 export const DATA_STATUSES = ['Open', 'Approved', 'Rejected'] as const satisfies readonly Status[];
 /** The longest text that the server takes. */
-export const MAX_TEXT = 2000;
+export const MAX_TEXT = 1000;
 
 const ownKey = ['profile', 'data-requests'] as const;
 const root = (orgId: string) => ['orgs', orgId, 'personal-data-requests'] as const;

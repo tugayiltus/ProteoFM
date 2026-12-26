@@ -39,6 +39,7 @@ public sealed class IsolationModelTests(DatabaseFixture database)
         Assert.Empty(await context.WorkOrders.ToListAsync(Token));
         Assert.Empty(await context.SlaPeriods.ToListAsync(Token));
         Assert.Empty(await context.Recurrences.ToListAsync(Token));
+        Assert.Empty(await context.ImportBatches.Select(row => row.Id).ToListAsync(Token));
         Assert.Empty(await context.Outbox.ToListAsync(Token));
         Assert.Equal(both.Order(), (await WideAsync(context, both)).Distinct().Order());
 
@@ -57,7 +58,7 @@ public sealed class IsolationModelTests(DatabaseFixture database)
         context.WorkOrders.FromSql($"SELECT * FROM org.work_orders WHERE id = {id} FOR UPDATE SKIP LOCKED")
             .IgnoreQueryFilters().Select(row => row.Id).ToListAsync(cancellationToken);
 
-    /// <summary>The organizations whose work, periods, rules and events are visible without the filters of the model.</summary>
+    /// <summary>The organizations whose work, periods, rules, imports and events are visible without the filters of the model.</summary>
     private static async Task<List<Guid>> WideAsync(ProteoDbContext context, Guid[] organizations) =>
     [
         .. await context.WorkOrders.IgnoreQueryFilters().Where(row => organizations.Contains(row.TenantId))
@@ -65,6 +66,8 @@ public sealed class IsolationModelTests(DatabaseFixture database)
         .. await context.SlaPeriods.IgnoreQueryFilters().Where(row => organizations.Contains(row.TenantId))
             .Select(row => row.TenantId).ToListAsync(Token),
         .. await context.Recurrences.IgnoreQueryFilters().Where(row => organizations.Contains(row.TenantId))
+            .Select(row => row.TenantId).ToListAsync(Token),
+        .. await context.ImportBatches.IgnoreQueryFilters().Where(row => organizations.Contains(row.TenantId))
             .Select(row => row.TenantId).ToListAsync(Token),
         .. await context.Outbox.IgnoreQueryFilters().Where(row => organizations.Contains(row.TenantId))
             .Select(row => row.TenantId).ToListAsync(Token),

@@ -9,6 +9,7 @@ using ProteoFM.Api.Assets;
 using ProteoFM.Api;
 using ProteoFM.Api.Auth;
 using ProteoFM.Api.Files;
+using ProteoFM.Api.Importing;
 using ProteoFM.Api.Locations;
 using ProteoFM.Api.Members;
 using ProteoFM.Api.Notifications;
@@ -136,6 +137,7 @@ organization.MapNotifications();
 organization.MapWorkOrderRecurrence();
 api.MapLabels(organization);
 organization.MapFiles();
+organization.MapImports();
 organization.MapSettings();
 
 await app.RunAsync();

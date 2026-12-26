@@ -38,6 +38,21 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
 | `idempotency.mismatch` | 422 | This request was already sent with other content. Load the page again. | The key was used for other content. |
 | `idempotency.replayed` | 409 | This request was already carried out. | The header `Location` has the address of the first result. |
+| `import.closed` | 503 | The import is switched off at the moment. | The operator can switch it off. Finished imports can still be read. |
+| `import.empty` | 400 | The file has no rows. | A row of empty cells does not count. |
+| `import.encoding` | 400 | The file is not in UTF-8. Save it as CSV UTF-8 and choose it again. | |
+| `import.expired` | 409 | This preview is too old. Choose the file again. | The worker removes the rows of a preview after a day. |
+| `import.file_invalid` | 400 | The file cannot be read. Choose a CSV file. | The request is not a form with a file. |
+| `import.file_too_large` | 413 | This file is too large. At most 2 MB are possible. | The gateway answers with it too. |
+| `import.format` | 400 | The file is not a valid CSV file. Check the quotes in the row that is named. | `errors` names the row, such as `rows.3`. The headers are row 0. |
+| `import.has_errors` | 409 | The file has errors. Correct them and choose the file again. | One faulty row stops the whole file. |
+| `import.mapping` | 400 | Choose a field for each column, or leave the column out. | `errors` names columns by their number, such as `columns.2`, and missing fields, such as `fields.code`. |
+| `import.not_found` | 404 | This import does not exist, or you cannot see it. | |
+| `import.outdated` | 409 | Something has changed since the preview. Choose the file again. | A parent, a category, a member or another record that the rows depend on. |
+| `import.people_quota` | 409 | At most 200 people can be imported in 24 hours. Try again later. | It counts for the whole organization. An invitation that was withdrawn still counts. |
+| `import.separator` | 400 | The file uses commas and semicolons in the headers. Use only one of them. | |
+| `import.too_many_columns` | 400 | The file has too many columns. At most 256 are possible. | |
+| `import.too_many_rows` | 400 | The file has too many rows. At most 5,000 are possible, and 200 for people. | |
 | `invitation.already_member` | 409 | This person is already a member. Closed access can be opened again under Members. | The answer does not tell whether the access is closed. |
 | `invitation.closed` | 409 | This invitation has already been accepted or withdrawn. | Only an open or expired invitation can be sent again or withdrawn. |
 | `invitation.facility_inactive` | 409 | A site of this invitation is inactive. Invite the person again for another site. | An inactive site takes no new member. |

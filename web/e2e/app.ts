@@ -7,6 +7,7 @@ import { LDAP, OIDC } from '../test/connections';
 import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
+import { importAnswers } from '../test/imports';
 import { INVITATIONS } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
@@ -56,6 +57,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/escalation-rule-sets`]: () => ({ items: RULE_SETS, total: RULE_SETS.length }),
     [`GET /orgs/${NORTH.id}/closure-codes`]: () => ({ items: CLOSURE_CODES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: WORK_TYPES, total: 60 }),
+    ...importAnswers(),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
     'GET /profile/data-requests': { items: OWN_REQUESTS, total: 60 },
     [`GET /orgs/${NORTH.id}/personal-data-requests`]: () => ({ items: DATA_REQUESTS, total: 60 }),

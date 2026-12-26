@@ -14,6 +14,7 @@ using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Notifications;
@@ -63,6 +64,8 @@ public static class ModuleServices
         services.AddScoped<ProfileService>();
         services.AddScoped<DomainVerifier>();
         services.AddOptions<MailOptions>().BindConfiguration(MailOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<ImportOptions>().BindConfiguration(ImportOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
@@ -130,6 +133,8 @@ public static class ModuleServices
             .AddScoped<IdentityProof>()
             .AddScoped<PersonalDataRequestService>()
             .AddScoped<AccountExit>()
+            .AddSingleton<ImportFileLimit>()
+            .AddScoped<ImportService>()
             .AddScoped<InvitationService>()
             .AddScoped<InvitationAcceptance>()
             .AddScoped<NewAccounts>()

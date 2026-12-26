@@ -2,7 +2,7 @@ using Npgsql;
 
 namespace ProteoFM.IntegrationTests.Support;
 
-/// <summary>Holds the row of an organization, so that a request that needs it has to wait.</summary>
+/// <summary>Holds a row of an organization, so that a request that needs it has to wait.</summary>
 public sealed class HeldOrganization : IAsyncDisposable
 {
     private readonly NpgsqlConnection connection;
@@ -40,8 +40,21 @@ public sealed class HeldOrganization : IAsyncDisposable
         return held;
     }
 
-    /// <summary>Waits until a request is blocked and lets it go on.</summary>
-    public async Task ReleaseAsync()
+    /// <summary>Adds a record that nobody sees yet. A request that adds the same one has to wait for the end.</summary>
+    public static async Task<HeldOrganization> HoldRecordAsync(
+        DatabaseFixture database, TestOrganization organization, string insert, params object[] values)
+    {
+        ArgumentNullException.ThrowIfNull(database);
+        ArgumentNullException.ThrowIfNull(organization);
+        ArgumentNullException.ThrowIfNull(values);
+        var connection = await DatabaseFixture.OpenAsync(database.SuperuserConnection);
+        var held = new HeldOrganization(connection, await connection.BeginTransactionAsync(Token), organization);
+        await held.ExecuteAsync(insert, values);
+        return held;
+    }
+
+    /// <summary>Waits until a request is blocked and makes the held change visible.</summary>
+    public async Task CommitWhenBlockedAsync()
     {
         await WaitForBlockedRequestAsync();
         await transaction.CommitAsync(Token);

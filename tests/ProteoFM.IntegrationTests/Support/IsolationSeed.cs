@@ -180,5 +180,15 @@ internal static class IsolationSeed
         INSERT INTO platform.audit_events (tenant_id, id, action, subject_type, subject_id, details, occurred_at)
         VALUES ($1, gen_random_uuid(), 'isolation.seed', 'seed', $1, '{"{}"}', now())
         """,
+        $"""
+        WITH batch AS (
+            INSERT INTO org.import_batches (tenant_id, id, facility_id, created_by_membership_id, kind, file_hash,
+                mapping_hash, source_hash, status, row_count, valid_count, invalid_count, skipped_count, error_count,
+                created_at, version)
+            VALUES ($1, gen_random_uuid(), {Site}, {Member}, 'Locations', sha256('F'), sha256('M'), sha256('S'),
+                'Ready', 1, 1, 0, 0, 0, now(), 1) RETURNING id)
+        INSERT INTO org.import_rows (tenant_id, batch_id, position, status, data, issues)
+        SELECT $1, id, 1, 'New', '[]', '[]' FROM batch
+        """,
     ];
 }

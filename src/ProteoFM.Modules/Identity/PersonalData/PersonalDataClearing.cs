@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity.Invitations;
+using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.PersonalData;
@@ -76,6 +77,11 @@ public sealed class PersonalDataClearing(ProteoDbContext context, EventRecorder 
                 cancellationToken);
         }
 
+        if (email is not null)
+        {
+            await ClearImportsAsync(email, cancellationToken);
+        }
+
         await context.JoinRequests.Where(row => row.UserId == member.UserId).ExecuteUpdateAsync(
             row => row.SetProperty(item => item.Email, neutral).SetProperty(item => item.DisplayName, neutral)
                 .SetProperty(item => item.Version, item => item.Version + 1),
@@ -88,4 +94,22 @@ public sealed class PersonalDataClearing(ProteoDbContext context, EventRecorder 
             own.Details = null;
         }
     }
+
+    /// <summary>
+    /// A file of people that waits for its confirmation holds their addresses. Without the row the preview is out of
+    /// date, so somebody has to check the file again. The batches are locked first, as the worker and the import do.
+    /// </summary>
+    private Task<int> ClearImportsAsync(string email, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"""
+            WITH open AS MATERIALIZED (
+                SELECT id FROM org.import_batches
+                WHERE tenant_id = platform.current_tenant_id() AND kind = {nameof(ImportKind.People)}
+                    AND status = {nameof(ImportStatus.Ready)}
+                ORDER BY id FOR UPDATE)
+            UPDATE org.import_rows r SET data = '[]'
+            WHERE r.tenant_id = platform.current_tenant_id() AND r.batch_id IN (SELECT id FROM open)
+                AND EXISTS (SELECT 1 FROM jsonb_array_elements(r.data) cell
+                    WHERE cell ->> 'field' = {ImportFields.Email} AND upper(cell ->> 'value') = upper({email}))
+            """, cancellationToken);
 }

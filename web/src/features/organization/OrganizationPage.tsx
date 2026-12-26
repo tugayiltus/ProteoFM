@@ -65,7 +65,7 @@ function SettingsForm({ settings, onSaved }: { settings: Settings; onSaved: () =
     submit: async (values) => {
       await unwrap(api.PUT('/api/v1/orgs/{orgId}/settings', {
         params: { path: { orgId } }, body: {
-          ...values, name: values.name.trim(), personalDataNote: values.personalDataNote.trim() || null, version: settings.version,
+          ...values, name: values.name.trim(), personalDataNote: values.personalDataNote.trim(), version: settings.version,
         },
       }));
       onSaved();

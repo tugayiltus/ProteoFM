@@ -342,6 +342,29 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         Assert.Equal((HttpStatusCode.Conflict, "member.cannot_reopen"), back.Refusal);
     }
 
+    [Fact]
+    public async Task AFileOfPeopleThatWaitsForItsConfirmationForgetsThePerson()
+    {
+        const string Kept =
+            "SELECT count(*) FROM org.import_rows WHERE tenant_id = $1 AND upper(data::text) LIKE '%' || upper($2) || '%'";
+        var newcomer = $"new@{left.Slug}.test";
+        var imports = new ImportClient(browsers[0], left);
+        var preview = await imports.PreviewAsync(
+            "People", $"email,facilityCode,role\n{email.ToUpperInvariant()},HQ,Planner\n{newcomer},HQ,Planner");
+        Assert.Equal((1, 0, 1), ImportClient.CountsOf(preview));
+        Assert.Equal(1L, await left.ExecuteAsync(Kept, left.Id, email));
+        var person = await OpenAsync(left, email);
+        var request = await AskAsync(person);
+        await SendAsync(person, Leave, Proof);
+
+        var approved = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        Assert.Equal(0L, await left.ExecuteAsync(Kept, left.Id, email));
+        Assert.Equal(1L, await left.ExecuteAsync(Kept, left.Id, newcomer));
+        Assert.Equal((HttpStatusCode.Conflict, "import.outdated"), (await imports.ApplyAsync(preview)).Refusal);
+    }
+
     [Theory]
     [InlineData(Leave)]
     [InlineData(Close)]
@@ -438,7 +461,7 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
 
         var approving = admin.PostAsync($"join-requests/{request}/approve", new { version = 1 });
         var closing = SendAsync(person, Close, Proof);
-        await held.ReleaseAsync();
+        await held.CommitWhenBlockedAsync();
         var (approved, closed) = (await approving, await closing);
 
         Assert.Equal(HttpStatusCode.NoContent, closed.Status);
@@ -458,7 +481,7 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         await using var held = await HeldOrganization.HoldClosingAccountAsync(database, third, email);
 
         var approving = admin.PostAsync($"join-requests/{request}/approve", new { version = 1 });
-        await held.ReleaseAsync();
+        await held.CommitWhenBlockedAsync();
 
         Assert.Equal((HttpStatusCode.Conflict, "join.closed"), (await approving).Refusal);
         Assert.Equal(0L, await third.ExecuteAsync(
@@ -513,11 +536,23 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         var tooLong = await leftAdmin.PutAsync(
             "settings", change with { personalDataNote = new string('a', 2001), version = saved.Version });
         var person = new OrganizationClient(await OpenAsync(left, email), left);
+        var older = await leftAdmin.PutAsync("settings", new
+        {
+            change.name,
+            change.defaultLocale,
+            change.timeZone,
+            version = saved.Version,
+        });
+        var kept = Text(await person.ReadAsync("settings"), "personalDataNote");
+        var removed = await leftAdmin.PutAsync(
+            "settings", change with { personalDataNote = " ", version = older.Version });
 
         Assert.Equal(JsonValueKind.Null, settings.GetProperty("personalDataNote").ValueKind);
         Assert.Equal(HttpStatusCode.OK, saved.Status);
         Assert.Equal(["personalDataNote"], tooLong.Fields);
-        Assert.Equal("We answer within a month.", Text(await person.ReadAsync("settings"), "personalDataNote"));
+        Assert.Equal("We answer within a month.", Text(saved.Body, "personalDataNote"));
+        Assert.Equal((HttpStatusCode.OK, "We answer within a month."), (older.Status, kept));
+        Assert.Equal(JsonValueKind.Null, removed.Body.GetProperty("personalDataNote").ValueKind);
         Assert.Equal(
             JsonValueKind.Null, (await rightAdmin.ReadAsync("settings")).GetProperty("personalDataNote").ValueKind);
     }

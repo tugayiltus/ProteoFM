@@ -223,26 +223,6 @@
         }
       }
     },
-    "/api/v1/profile/reauthenticate": {
-      "post": {
-        "tags": [
-          "OidcEndpoints"
-        ],
-        "operationId": "StartReauthentication",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LinkRedirectResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/auth/ldap/{providerId}/sign-in": {
       "post": {
         "tags": [
@@ -3860,160 +3840,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/JoinRequestItem"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/personal-data-requests": {
-      "get": {
-        "tags": [
-          "PersonalDataEndpoints"
-        ],
-        "operationId": "ListPersonalDataRequests",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/PersonalDataRequestStatus"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageOfPersonalDataRequestItem"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/personal-data-requests/{id}/approve": {
-      "post": {
-        "tags": [
-          "PersonalDataEndpoints"
-        ],
-        "operationId": "ApprovePersonalDataRequest",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PersonalDataDecision"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonalDataRequestItem"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/orgs/{orgId}/personal-data-requests/{id}/reject": {
-      "post": {
-        "tags": [
-          "PersonalDataEndpoints"
-        ],
-        "operationId": "RejectPersonalDataRequest",
-        "parameters": [
-          {
-            "name": "orgId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PersonalDataDecision"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonalDataRequestItem"
                 }
               }
             }
@@ -9589,6 +9415,270 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/imports/templates/{kind}": {
+      "get": {
+        "tags": [
+          "ImportEndpoints"
+        ],
+        "operationId": "GetImportTemplate",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ImportKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/imports/preview": {
+      "post": {
+        "tags": [
+          "ImportEndpoints"
+        ],
+        "operationId": "PreviewImport",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/imports/{id}": {
+      "get": {
+        "tags": [
+          "ImportEndpoints"
+        ],
+        "operationId": "GetImport",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/imports/{id}/errors": {
+      "get": {
+        "tags": [
+          "ImportEndpoints"
+        ],
+        "operationId": "GetImportErrors",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/imports/{id}/apply": {
+      "post": {
+        "tags": [
+          "ImportEndpoints"
+        ],
+        "operationId": "ApplyImport",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/settings": {
       "get": {
         "tags": [
@@ -9689,118 +9779,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/api/v1/profile/data-requests": {
-      "get": {
-        "tags": [
-          "PersonalDataEndpoints"
-        ],
-        "operationId": "ListOwnPersonalDataRequests",
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageOfOwnPersonalDataRequest"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "PersonalDataEndpoints"
-        ],
-        "operationId": "CreatePersonalDataRequest",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePersonalDataRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OwnPersonalDataRequest"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/profile/leave": {
-      "post": {
-        "tags": [
-          "PersonalDataEndpoints"
-        ],
-        "operationId": "LeaveOrganization",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/IdentityConfirmationRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v1/profile/close": {
-      "post": {
-        "tags": [
-          "PersonalDataEndpoints"
-        ],
-        "operationId": "CloseAccount",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/IdentityConfirmationRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
           }
         }
       }
@@ -11263,42 +11241,6 @@
           }
         }
       },
-      "CreatePersonalDataRequest": {
-        "required": [
-          "kind",
-          "details",
-          "confirmation"
-        ],
-        "type": "object",
-        "properties": {
-          "kind": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/PersonalDataRequestKind"
-              }
-            ]
-          },
-          "details": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "confirmation": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/IdentityConfirmationRequest"
-              }
-            ]
-          }
-        }
-      },
       "Credentials": {
         "required": [
           "password",
@@ -11892,39 +11834,150 @@
           "Other"
         ]
       },
-      "IdentityConfirmation": {
-        "enum": [
-          "Password",
-          "ProviderSignIn"
-        ]
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
       },
-      "IdentityConfirmationRequest": {
+      "ImportDetails": {
         "required": [
-          "password",
-          "code",
-          "recoveryCode"
+          "id",
+          "kind",
+          "facilityId",
+          "status",
+          "rowCount",
+          "validCount",
+          "invalidCount",
+          "skippedCount",
+          "errorCount",
+          "createdAt",
+          "appliedAt",
+          "version",
+          "issues"
         ],
         "type": "object",
         "properties": {
-          "password": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ImportKind"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportStatus"
+          },
+          "rowCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "validCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "invalidCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skippedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "appliedAt": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "format": "date-time"
           },
-          "code": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "version": {
+            "type": "integer",
+            "format": "int32"
           },
-          "recoveryCode": {
+          "issues": {
+            "$ref": "#/components/schemas/PageOfImportIssue"
+          }
+        }
+      },
+      "ImportForm": {
+        "required": [
+          "file",
+          "kind",
+          "facilityId",
+          "mapping"
+        ],
+        "type": "object",
+        "properties": {
+          "file": {
+            "$ref": "#/components/schemas/IFormFile"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ImportKind"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mapping": {
             "type": [
               "null",
               "string"
             ]
           }
         }
+      },
+      "ImportIssue": {
+        "required": [
+          "row",
+          "column",
+          "code",
+          "isSkipped"
+        ],
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "column": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "isSkipped": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ImportKind": {
+        "enum": [
+          "People",
+          "Locations",
+          "Assets"
+        ]
+      },
+      "ImportStatus": {
+        "enum": [
+          "Ready",
+          "Blocked",
+          "Applied",
+          "Expired"
+        ]
       },
       "InvitationAnswer": {
         "required": [
@@ -12195,8 +12248,7 @@
         "enum": [
           "Pending",
           "Approved",
-          "Rejected",
-          "Withdrawn"
+          "Rejected"
         ]
       },
       "LabelItem": {
@@ -13552,7 +13604,6 @@
           "defaultLocale",
           "timeZone",
           "logoId",
-          "personalDataNote",
           "version"
         ],
         "type": "object",
@@ -13576,12 +13627,6 @@
             ],
             "format": "uuid"
           },
-          "personalDataNote": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
           "version": {
             "type": "integer",
             "format": "int32"
@@ -13593,7 +13638,6 @@
           "name",
           "defaultLocale",
           "timeZone",
-          "personalDataNote",
           "version"
         ],
         "type": "object",
@@ -13616,85 +13660,9 @@
               "string"
             ]
           },
-          "personalDataNote": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
           "version": {
             "type": "integer",
             "format": "int32"
-          }
-        }
-      },
-      "OwnPersonalDataRequest": {
-        "required": [
-          "id",
-          "kind",
-          "details",
-          "organizationName",
-          "isOwnOrganization",
-          "status",
-          "createdAt",
-          "decidedAt",
-          "reason",
-          "clearedAt",
-          "fields"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/PersonalDataRequestKind"
-          },
-          "details": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "organizationName": {
-            "type": "string"
-          },
-          "isOwnOrganization": {
-            "type": "boolean"
-          },
-          "status": {
-            "$ref": "#/components/schemas/PersonalDataRequestStatus"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "decidedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "reason": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "clearedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "fields": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PersonalDataFieldItem"
-            }
           }
         }
       },
@@ -13926,6 +13894,25 @@
           }
         }
       },
+      "PageOfImportIssue": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportIssue"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfInvitationItem": {
         "required": [
           "items",
@@ -14032,44 +14019,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/NotificationItem"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfOwnPersonalDataRequest": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OwnPersonalDataRequest"
-            }
-          },
-          "total": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageOfPersonalDataRequestItem": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PersonalDataRequestItem"
             }
           },
           "total": {
@@ -14341,8 +14290,7 @@
           "ViewWorkOrders",
           "ManageWorkOrders",
           "ManageSla",
-          "ViewReports",
-          "ManagePersonalData"
+          "ViewReports"
         ]
       },
       "PermissionScope": {
@@ -14366,186 +14314,6 @@
             }
           }
         }
-      },
-      "PersonalDataDecision": {
-        "required": [
-          "reason",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PersonalDataField": {
-        "enum": [
-          "Profile",
-          "Copies",
-          "Account",
-          "WorkHistory",
-          "AuditTrail"
-        ]
-      },
-      "PersonalDataFieldItem": {
-        "required": [
-          "field",
-          "state",
-          "reason"
-        ],
-        "type": "object",
-        "properties": {
-          "field": {
-            "$ref": "#/components/schemas/PersonalDataField"
-          },
-          "state": {
-            "$ref": "#/components/schemas/PersonalDataFieldState"
-          },
-          "reason": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/PersonalDataFieldReason"
-              }
-            ]
-          }
-        }
-      },
-      "PersonalDataFieldReason": {
-        "enum": [
-          "StillMember",
-          "AccountInUse",
-          "WorkEvidence",
-          "Traceability",
-          null
-        ]
-      },
-      "PersonalDataFieldState": {
-        "enum": [
-          "Cleared",
-          "Pending",
-          "Kept"
-        ]
-      },
-      "PersonalDataRequestItem": {
-        "required": [
-          "id",
-          "kind",
-          "details",
-          "displayName",
-          "email",
-          "isMember",
-          "isOwn",
-          "confirmation",
-          "status",
-          "createdAt",
-          "decidedAt",
-          "decidedByName",
-          "reason",
-          "clearedAt",
-          "fields",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/PersonalDataRequestKind"
-          },
-          "details": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "email": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "isMember": {
-            "type": "boolean"
-          },
-          "isOwn": {
-            "type": "boolean"
-          },
-          "confirmation": {
-            "$ref": "#/components/schemas/IdentityConfirmation"
-          },
-          "status": {
-            "$ref": "#/components/schemas/PersonalDataRequestStatus"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "decidedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "decidedByName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "reason": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "clearedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "fields": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PersonalDataFieldItem"
-            }
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PersonalDataRequestKind": {
-        "enum": [
-          "Correction",
-          "Deletion"
-        ]
-      },
-      "PersonalDataRequestStatus": {
-        "enum": [
-          "Open",
-          "Approved",
-          "Rejected"
-        ]
       },
       "PersonItem": {
         "required": [
@@ -14807,6 +14575,42 @@
           "Rejected",
           "Cancelled"
         ]
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "Profile": {
         "required": [
@@ -17137,9 +16941,6 @@
       "name": "MemberEndpoints"
     },
     {
-      "name": "PersonalDataEndpoints"
-    },
-    {
       "name": "DepartmentEndpoints"
     },
     {
@@ -17180,6 +16981,9 @@
     },
     {
       "name": "RecurrenceEndpoints"
+    },
+    {
+      "name": "ImportEndpoints"
     },
     {
       "name": "SettingsEndpoints"
