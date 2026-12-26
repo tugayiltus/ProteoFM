@@ -272,6 +272,13 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | Comparing and applying refuse a template with an inactive department alike | `ProcedureBindingTests.ComparingAndApplyingRefuseAnInactiveDepartmentAlike` | Written, not run yet |
 | A template without a procedure leaves work with its procedure and its follow-up links | `ProcedureBindingTests.EmptyFieldsAreFilledWithoutAQuestionAndAnEmptyTemplateTakesNothingAway` | Written, not run yet |
 | The form of a template keeps the department, the procedure and the follow-ups | `templates.test.tsx` | Written, not run yet |
+| Pages: a planner chooses the procedure, the department and the follow-ups of a template, and a circle is explained without losing an entry | `templates.test.tsx`, `workProcedure.spec.ts` | Written, not run yet |
+| Pages: whoever sees the work reads the bound version, and only a planner binds, changes or removes it until the start | `workProcedure.test.tsx`, `workProcedure.spec.ts` | Written, not run yet |
+| Pages: a template is compared before it is applied, and after a conflict the page shows what is new and asks again | `workProcedure.test.tsx`, `workProcedure.spec.ts` | Written, not run yet |
+| Pages: follow-up work is entered by hand from its template | `workProcedure.test.tsx` | Written, not run yet |
+| Pages: after a lost answer a template is not applied a second time, and the page says what became of the first try | `workProcedure.test.tsx` | Written, not run yet |
+| Pages: new work gets the version of the procedure that the person saw, also with a template. Limit: when a template without a procedure gets its first one while the form is open, the work takes its newest version without a word | `workProcedure.test.tsx` | Written, not run yet |
+| Pages: accessible, by keyboard, and usable on a screen of 320 px | `workProcedure.spec.ts`, `screens.spec.ts` | Written, not run yet |
 | Open work keeps an archived procedure and new work cannot get it | `ProcedureBindingTests.AnArchivedProcedureStaysWithOpenWorkAndIsRefusedForNewWork` | Written, not run yet |
 | A technician reads the bound version through the own work and never the library | `ProcedureBindingTests.ATechnicianReadsTheVersionThroughOwnWorkAndNeverTheLibrary`, `ProcedureBindingTests.OnlyAPlannerBindsAndOnlyAnAdministratorWritesTemplates` | Written, not run yet |
 | Repeated work takes the newest version | `RecurrenceTests.RepeatedWorkTakesTheNewestVersionOfTheProcedureEvenWhenThatIsArchived` | Written, not run yet |
