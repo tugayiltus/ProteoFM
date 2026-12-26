@@ -932,7 +932,8 @@
     "inspection_original_in_use": "Eine bearbeitete Kopie dieses Fotos ist noch in der Prüfung. Entfernen Sie zuerst die Kopie.",
     "inspection_round_missed": "Niemand hat diesen Rundgang rechtzeitig begonnen. Starten Sie von Hand einen neuen.",
     "inspection_round_not_next": "Erledigen Sie die Kontrollpunkte der Reihe nach. Laden Sie den Rundgang neu.",
-    "inspection_wrong_status": "Diese Prüfung nimmt jetzt keine Änderungen an. Laden Sie sie neu."
+    "inspection_wrong_status": "Diese Prüfung nimmt jetzt keine Änderungen an. Laden Sie sie neu.",
+    "work_type_grant_own_limit": "Ihre eigene Begrenzung muss jemand anderes aus der Administration ändern."
   },
   "assets": {
     "title": "Anlagen",
@@ -2522,7 +2523,8 @@
     "all": "Keine Grenze: alle Arbeitsarten",
     "allHelp": "Auch neue Arten sind für diese Person offen.",
     "only": "Nur diese Arten",
-    "missing": "Wählen Sie mindestens eine Art."
+    "missing": "Wählen Sie mindestens eine Art.",
+    "own": "Ihre eigene Begrenzung ändert jemand anderes aus der Administration."
   },
   "workStage": {
     "title": "Stufe",

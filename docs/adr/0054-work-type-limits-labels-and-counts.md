@@ -72,3 +72,13 @@ browser draws. Due times and periods of a facility stay on the server and in its
 ### Risks
 - New code can read work without the rule. `WorkTypeGrantTests` walks through the present readers; a new one needs a line there.
 - The names of maintenance plans and procedures are settings and are not limited.
+
+## Amendment 2026-12-27
+
+Nobody changes their own limit, also no administrator. The server refuses it with `work_type_grant.own_limit`, and the page
+shows the own limit without a way to change it. Before, an administrator with a limit could lift it alone, so it held only as
+long as that person wanted.
+
+The consequence: another person who manages all members has to change it. An organization with one administrator cannot limit
+that person. When the only other administrator leaves, a new one has to be appointed before the limit of the first can change.
+The management of members is not limited, so that stays possible.

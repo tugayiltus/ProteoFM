@@ -932,7 +932,8 @@
     "inspection_original_in_use": "An edited copy of this photo is still in the inspection. Remove the copy first.",
     "inspection_round_missed": "Nobody began this round in time. Start a new one by hand.",
     "inspection_round_not_next": "Settle the checkpoints in their order. Load the round again.",
-    "inspection_wrong_status": "This inspection does not take changes now. Load it again."
+    "inspection_wrong_status": "This inspection does not take changes now. Load it again.",
+    "work_type_grant_own_limit": "Another administrator has to change your own limit."
   },
   "assets": {
     "title": "Assets",
@@ -2522,7 +2523,8 @@
     "all": "No limit: all work types",
     "allHelp": "New types are open to this person too.",
     "only": "Only these types",
-    "missing": "Choose at least one type."
+    "missing": "Choose at least one type.",
+    "own": "Another administrator changes your own limit."
   },
   "workStage": {
     "title": "Stage",

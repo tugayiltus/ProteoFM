@@ -932,7 +932,8 @@
     "inspection_original_in_use": "Bu fotoğrafın düzenlenmiş kopyası hâlâ denetimde. Önce kopyayı kaldırın.",
     "inspection_round_missed": "Bu tura zamanında başlanmadı. Elle yeni bir tur başlatın.",
     "inspection_round_not_next": "Kontrol noktalarını sırasıyla tamamlayın. Turu yeniden yükleyin.",
-    "inspection_wrong_status": "Bu denetim şu an değiştirilemez. Yeniden yükleyin."
+    "inspection_wrong_status": "Bu denetim şu an değiştirilemez. Yeniden yükleyin.",
+    "work_type_grant_own_limit": "Kendi sınırınızı başka bir yönetici değiştirmelidir."
   },
   "assets": {
     "title": "Varlıklar",
@@ -2522,7 +2523,8 @@
     "all": "Sınır yok: tüm iş türleri",
     "allHelp": "Yeni türler de bu kişiye açık olur.",
     "only": "Yalnızca bu türler",
-    "missing": "En az bir tür seçin."
+    "missing": "En az bir tür seçin.",
+    "own": "Kendi sınırınızı başka bir yönetici değiştirir."
   },
   "workStage": {
     "title": "Aşama",

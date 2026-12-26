@@ -4,7 +4,8 @@ import type { components } from '../../api/schema';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 
-export type MemberWorkTypes = components['schemas']['MemberWorkTypes'];
+/** `isOwn` marks the row of the signed-in person, whose limit only another administrator changes. */
+export type MemberWorkTypes = components['schemas']['MemberWorkTypes'] & { isOwn?: boolean };
 
 export const LIMITS = ['limited', 'unlimited'] as const;
 interface Filter { search: string; type: string | null; limit: (typeof LIMITS)[number] | null; page: number }

@@ -55,6 +55,15 @@ test('a kind out of use is not offered to somebody who does not have it', async 
   expect(dialog.queryByRole('checkbox', { name: 'Old kind' })).toBeNull();
 });
 
+test('the own limit is shown, but only another administrator changes it', async () => {
+  await openApp('/admin/permissions', limits({ [LIST]: () => ({ items: [OPEN, { ...LIMITED, isOwn: true }], total: 2 }) }));
+  const own = await rowOf(LIMITED.displayName);
+  expect(own.getByText('Inspection, Old kind')).toBeInTheDocument();
+  expect(own.getByText('Another administrator changes your own limit.')).toBeInTheDocument();
+  expect(own.queryByRole('button')).toBeNull();
+  expect(await change(OPEN.displayName)).toBeInTheDocument();
+});
+
 test('a limit without any kind is not sent, and removing the limit is sent as such', async () => {
   const server = limits({ [SAVE]: () => ({ ...LIMITED, workTypes: [] }) });
   const { user } = await openApp('/admin/permissions', server);

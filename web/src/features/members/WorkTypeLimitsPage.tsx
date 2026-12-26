@@ -91,7 +91,7 @@ export default function WorkTypeLimitsPage() {
             },
             {
               key: 'actions', header: t('members.actions'), width: proportional(1, { minWidth: ACTIONS_WIDTH }),
-              renderCell: (member) => (
+              renderCell: (member) => (member.isOwn ? <Text type="supporting">{t('workTypeLimits.own')}</Text> : (
                 <Button
                   label={t('workTypeLimits.changeFor', { name: member.displayName })}
                   variant="ghost"
@@ -100,7 +100,7 @@ export default function WorkTypeLimitsPage() {
                 >
                   {t('workTypeLimits.change')}
                 </Button>
-              ),
+              )),
             },
           ]}
         />

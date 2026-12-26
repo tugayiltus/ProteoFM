@@ -8,8 +8,10 @@ namespace ProteoFM.Modules.WorkOrders;
 
 /// <param name="Id">The membership.</param>
 /// <param name="WorkTypes">Empty for a member without a limit.</param>
+/// <param name="IsOwn">True for the person who asks. Nobody changes their own limit.</param>
 public sealed record MemberWorkTypes(
-    Guid Id, string DisplayName, string? Email, bool IsActive, int Version, IReadOnlyList<WorkTypeReference> WorkTypes);
+    Guid Id, string DisplayName, string? Email, bool IsActive, int Version, IReadOnlyList<WorkTypeReference> WorkTypes,
+    bool IsOwn);
 
 /// <param name="Search">A part of the name or of the email address.</param>
 /// <param name="WorkTypeId">Only people whose limit names this type.</param>
@@ -49,7 +51,10 @@ public sealed class WorkTypeGrantService(
 
             var rows = members.Join(
                 context.MemberProfiles, member => member.UserId, profile => profile.UserId,
-                (member, profile) => new { member.Id, profile.DisplayName, profile.Email, member.IsActive, member.Version });
+                (member, profile) => new
+                {
+                    member.Id, member.UserId, profile.DisplayName, profile.Email, member.IsActive, member.Version,
+                });
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 var pattern = SearchPattern.Containing(filter.Search);
@@ -63,7 +68,8 @@ public sealed class WorkTypeGrantService(
             var types = await ReadTypesAsync([.. found.Select(row => row.Id)], token);
             return new Page<MemberWorkTypes>(
                 [.. found.Select(row => new MemberWorkTypes(
-                    row.Id, row.DisplayName, row.Email, row.IsActive, row.Version, [.. types[row.Id]]))],
+                    row.Id, row.DisplayName, row.Email, row.IsActive, row.Version, [.. types[row.Id]],
+                    row.UserId == active.UserId))],
                 await rows.CountAsync(token));
         }, cancellationToken);
     }
@@ -93,6 +99,12 @@ public sealed class WorkTypeGrantService(
 
             var member = await context.Memberships.SingleOrDefaultAsync(row => row.Id == id, token)
                 ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
+            if (member.UserId == active.UserId)
+            {
+                // Otherwise a limit would hold for administrators only as long as they want it.
+                throw new RejectedException(RejectionKind.Forbidden, "work_type_grant.own_limit");
+            }
+
             if (member.Version != change.Version)
             {
                 throw new RejectedException(RejectionKind.Conflict, "version.conflict");
@@ -129,7 +141,7 @@ public sealed class WorkTypeGrantService(
             var profile = await context.MemberProfiles.AsNoTracking().SingleAsync(row => row.UserId == member.UserId, token);
             return new MemberWorkTypes(
                 id, profile.DisplayName, profile.Email, member.IsActive, member.Version,
-                [.. (await ReadTypesAsync([id], token))[id]]);
+                [.. (await ReadTypesAsync([id], token))[id]], IsOwn: false);
         }, cancellationToken);
     }
 

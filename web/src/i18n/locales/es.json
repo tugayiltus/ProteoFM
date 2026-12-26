@@ -939,7 +939,8 @@
     "inspection_original_in_use": "Una copia editada de esta foto sigue en la inspección. Quite primero la copia.",
     "inspection_round_missed": "Nadie comenzó esta ronda a tiempo. Inicie una nueva a mano.",
     "inspection_round_not_next": "Resuelva los puntos de control en su orden. Vuelva a cargar la ronda.",
-    "inspection_wrong_status": "Esta inspección no admite cambios ahora. Vuelva a cargarla."
+    "inspection_wrong_status": "Esta inspección no admite cambios ahora. Vuelva a cargarla.",
+    "work_type_grant_own_limit": "Otro administrador debe cambiar su propio límite."
   },
   "assets": {
     "title": "Activos",
@@ -2554,7 +2555,8 @@
     "all": "Sin límite: todos los tipos de trabajo",
     "allHelp": "Los tipos nuevos también quedan abiertos para esta persona.",
     "only": "Solo estos tipos",
-    "missing": "Elija al menos un tipo."
+    "missing": "Elija al menos un tipo.",
+    "own": "Otro administrador cambia su propio límite."
   },
   "workStage": {
     "title": "Etapa",

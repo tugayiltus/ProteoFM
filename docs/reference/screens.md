@@ -246,6 +246,7 @@ connection shows.
   the address. Somebody without a limit sees all types.
 - **Change a limit:** one dialog with all kinds of work. A kind that is out of use stays only with whoever has it already.
   When another person changed the limit meanwhile, saving is refused.
+- **Own limit:** it is shown without the button to change it. Another administrator changes it, also on the server.
 - **What it narrows:** list, search, counters, files, PDF and export together. It never adds a right.
 - **Tests:** `workTypeLimits.test.tsx`, `members.spec.ts`, `screens.spec.ts`, `WorkTypeGrantTests`.
 

@@ -123,6 +123,33 @@ public sealed class WorkTypeGrantTests(DatabaseFixture database) : FindingTestBa
         Assert.Equal(HttpStatusCode.OK, (await ChangeTypeAsync(await CreateWorkAsync(), "safety_incident")).Status);
     }
 
+    /// <summary>The rule holds for administrators too, so only another administrator narrows or lifts their limit.</summary>
+    [Fact]
+    public async Task NobodyChangesTheirOwnLimit()
+    {
+        var own = IdOf(Assert.Single(ItemsOf(await Admin.ReadAsync(Grants)), row => row.GetProperty("isOwn").GetBoolean()));
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.work_type_grants (tenant_id, membership_id, work_type_id, created_at) VALUES ($1, $2, $3, now())",
+            Organization.Id, own, await TypeAsync("inspection"));
+        var version = await MemberVersionAsync(own);
+
+        foreach (var types in new[] { null, new[] { await TypeAsync("calibration") } })
+        {
+            Assert.Equal(
+                (HttpStatusCode.Forbidden, "work_type_grant.own_limit"),
+                (await Admin.PutAsync($"{Grants}/{own}", new { version, workTypeIds = types })).Refusal);
+        }
+
+        Assert.Equal(version, await MemberVersionAsync(own));
+        var row = Assert.Single(ItemsOf(await Admin.ReadAsync($"{Grants}?limited=true")));
+        Assert.Equal("inspection", TextOf(Assert.Single(row.GetProperty("workTypes").EnumerateArray()), "key"));
+
+        var second = await SignInAsync("second", Role.OrgAdmin);
+        Assert.Equal(
+            HttpStatusCode.OK,
+            (await second.Client.PutAsync($"{Grants}/{own}", new { version, workTypeIds = (Guid[]?)null })).Status);
+    }
+
     [Fact]
     public async Task ATimerOnHiddenWorkStops()
     {

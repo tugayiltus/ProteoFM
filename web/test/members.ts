@@ -3,7 +3,7 @@ import { OTHER_SITE, SITE } from './locations';
 import { INSPECTION, NO_LONGER_USED } from './workCatalog';
 
 export type MemberItem = components['schemas']['MemberItem'];
-type MemberWorkTypes = components['schemas']['MemberWorkTypes'];
+type MemberWorkTypes = components['schemas']['MemberWorkTypes'] & { isOwn: boolean };
 
 const id = (last: number) => `0199b3a0-0000-7000-8000-0000000000${last}`;
 
@@ -24,6 +24,6 @@ const typeOf = ({ id: typeId, key, name }: components['schemas']['WorkTypeItem']
 
 /** One person without a limit, and one who is limited to a kind of work in use and to one out of use. */
 export const LIMITED_MEMBERS: [MemberWorkTypes, MemberWorkTypes] = [
-  { id: ADA.id, displayName: ADA.displayName, email: ADA.email, isActive: true, version: 1, workTypes: [] },
-  { id: BORA.id, displayName: BORA.displayName, email: BORA.email, isActive: true, version: 4, workTypes: [typeOf(INSPECTION), typeOf(NO_LONGER_USED)] },
+  { id: ADA.id, displayName: ADA.displayName, email: ADA.email, isActive: true, version: 1, workTypes: [], isOwn: false },
+  { id: BORA.id, displayName: BORA.displayName, email: BORA.email, isActive: true, version: 4, workTypes: [typeOf(INSPECTION), typeOf(NO_LONGER_USED)], isOwn: false },
 ];

@@ -939,7 +939,8 @@
     "inspection_original_in_use": "Une copie modifiée de cette photo est encore dans l’inspection. Retirez d’abord la copie.",
     "inspection_round_missed": "Personne n’a commencé cette ronde à temps. Démarrez-en une nouvelle à la main.",
     "inspection_round_not_next": "Traitez les points de contrôle dans l’ordre. Rechargez la ronde.",
-    "inspection_wrong_status": "Cette inspection n’accepte pas de modification pour le moment. Rechargez-la."
+    "inspection_wrong_status": "Cette inspection n’accepte pas de modification pour le moment. Rechargez-la.",
+    "work_type_grant_own_limit": "Un autre administrateur doit modifier votre propre limite."
   },
   "assets": {
     "title": "Équipements",
@@ -2554,7 +2555,8 @@
     "all": "Aucune limite : tous les types de travail",
     "allHelp": "Les nouveaux types sont ouverts à cette personne aussi.",
     "only": "Seulement ces types",
-    "missing": "Choisissez au moins un type."
+    "missing": "Choisissez au moins un type.",
+    "own": "Un autre administrateur modifie votre propre limite."
   },
   "workStage": {
     "title": "Étape",

@@ -180,6 +180,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.has_main` | 409 | This work already belongs to other work. | Work has at most one main work, so that its costs count once. |
 | `work_order.inspection_open` | 422 | The inspection of this work is still open. Hand it in first. | Work is delivered while an inspection of it is open. The inspection is handed in or cancelled first. |
 | `work_type_grant.not_allowed` | 403 | Your access does not include this kind of work. | An administrator limited the person to other kinds (ADR-0054). Work of a hidden kind that is there already answers `not_found`. |
+| `work_type_grant.own_limit` | 403 | Another administrator has to change your own limit. | Nobody narrows or lifts their own limit, also no administrator (ADR-0054). |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |
