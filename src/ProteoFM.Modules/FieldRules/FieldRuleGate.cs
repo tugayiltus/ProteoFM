@@ -9,7 +9,14 @@ namespace ProteoFM.Modules.FieldRules;
 /// <summary>What the person who creates work brings along for the conditions of the type.</summary>
 /// <param name="Declared">The conditions whose document was read or whose video was watched.</param>
 /// <param name="Position">Where the person is. It is used only when a condition asks for the place.</param>
-public sealed record CreationProof(IReadOnlyList<Guid>? Declared = null, Position? Position = null);
+public sealed record CreationProof(IReadOnlyList<Guid>? Declared = null, Position? Position = null)
+{
+    /// <summary>
+    /// The part that names a request. A second try measures again, and it has to find the work of the first one. No
+    /// coordinate reaches the stored fingerprint this way.
+    /// </summary>
+    public CreationProof WithoutPosition() => this with { Position = null };
+}
 
 /// <summary>Work that is about to be created.</summary>
 internal sealed record WorkToCreate(
@@ -161,7 +168,7 @@ public sealed class FieldRuleGate(
             Releases = releases,
             Places = checks,
             Now = clock.GetUtcNow(),
-            HasEvidence = types.Count > 0,
+            HasEvidence = types.Exists(type => !FileKinds.IsSound(type)),
             HasSound = types.Exists(FileKinds.IsSound),
             Solution = solution,
         };

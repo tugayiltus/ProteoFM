@@ -26,8 +26,9 @@ internal static class RequestEndpoints
     private static async Task<Created<PortalRequest>> CreateAsync(
         NewRequest request, HttpContext http, RequestService requests, CancellationToken cancellationToken)
     {
+        var named = request with { Proof = request.Proof?.WithoutPosition() };
         var created = await requests.CreateAsync(
-            http.GetSession(), request, WriteKeys.Read(http.Request, "CreateRequest", request), Collection(http),
+            http.GetSession(), request, WriteKeys.Read(http.Request, "CreateRequest", named), Collection(http),
             cancellationToken);
         return TypedResults.Created($"{Collection(http)}/{created.Id}", created);
     }

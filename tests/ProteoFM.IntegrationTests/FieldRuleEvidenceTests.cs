@@ -21,9 +21,9 @@ public sealed class FieldRuleEvidenceTests(DatabaseFixture database, StorageFixt
         Assert.Equal("field_rule.sound_required", RefusalFor(await HandInAsync(work), Second));
         await UploadAsync(Admin, work, Picture, TestImages.Photo());
         Assert.Equal(Unmet("evidence_required"), (await HandInAsync(work)).Refusal);
-        await UploadAsync(Technician.Client, work, Picture, TestImages.Photo());
-        Assert.Equal(Unmet("sound_required"), (await HandInAsync(work)).Refusal);
         await UploadAsync(Technician.Client, work, "audio/ogg", TestImages.Sound);
+        Assert.Equal(Unmet("evidence_required"), (await HandInAsync(work)).Refusal);
+        await UploadAsync(Technician.Client, work, Picture, TestImages.Photo());
         Assert.Equal(HttpStatusCode.OK, (await HandInAsync(work)).Status);
     }
 

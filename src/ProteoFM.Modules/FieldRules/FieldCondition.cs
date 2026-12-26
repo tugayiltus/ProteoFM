@@ -32,7 +32,7 @@ public enum FieldConditionKind
     /// <summary>A picture that the camera took for this condition. A file from the gallery does not count.</summary>
     LivePicture,
 
-    /// <summary>A picture of the present round of work, from wherever it comes.</summary>
+    /// <summary>A picture or a document of the present round of work. A sound recording has a condition of its own.</summary>
     Evidence,
 
     /// <summary>The person declares to have read a document.</summary>

@@ -17,6 +17,7 @@ internal static class FieldRuleEndpoints
         rules.MapPost("/publish", PublishAsync).WithName("PublishFieldRules");
         rules.MapGet("/versions", ListVersionsAsync).WithName("ListFieldRuleVersions");
         rules.MapGet("/versions/{number:int}", ReadVersionAsync).WithName("ReadFieldRuleVersion");
+        organization.MapGet("/field-rules/conflicts", ListConflictsAsync).WithName("ListFieldRuleConflicts");
         organization.MapGet("/field-rules/creation", ReadCreationAsync).WithName("ReadCreationConditions");
 
         var conditions = organization.MapGroup("/work-orders/{id:guid}/field-conditions");
@@ -62,6 +63,10 @@ internal static class FieldRuleEndpoints
     private static async Task<Ok<FieldRuleVersionDetails>> ReadVersionAsync(
         Guid typeId, int number, HttpContext http, FieldRuleService rules, CancellationToken cancellationToken) =>
         TypedResults.Ok(await rules.ReadVersionAsync(http.GetSession(), typeId, number, cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<FieldRuleConflictItem>>> ListConflictsAsync(
+        HttpContext http, FieldRuleService rules, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await rules.ListConflictsAsync(http.GetSession(), cancellationToken));
 
     private static string ConditionsOf(HttpContext http, Guid id) =>
         $"/api/v1/orgs/{http.GetSession().TenantId}/work-orders/{id}/field-conditions";

@@ -16,7 +16,7 @@ public sealed record CreationCondition(
 /// <param name="IsMet">The condition does not stop its stage any more.</param>
 /// <param name="Refusal">The code with which the stage is refused. Null when the condition is met.</param>
 /// <param name="Source">How sure the source of the live picture is. Null without one.</param>
-/// <param name="Place">The last check of the place. Null without one.</param>
+/// <param name="Place">The last check of the place. Shown to the assigned person and to planners. Null without one.</param>
 /// <param name="IsReleased">A planner gave an exception, so the condition counts as met without its proof.</param>
 /// <param name="ReleaseReason">Shown to the assigned person and to planners.</param>
 public sealed record FieldConditionItem(
@@ -25,7 +25,7 @@ public sealed record FieldConditionItem(
     string? Refusal, PictureSource? Source, PlaceState? Place,
     bool IsReleased, string? ReleaseReason);
 
-/// <summary>The last check of a place. The numbers are shown to the measured person and to planners, and not for ever.</summary>
+/// <summary>The last check of a place. The numbers go away after the days that the rule names.</summary>
 /// <param name="IsAccepted">What a planner decided about an uncertain result. Null without a decision.</param>
 public sealed record PlaceState(
     Guid Id, PlaceOutcome Outcome, DateTimeOffset CheckedAt, bool? IsAccepted, double? DistanceMeters,
@@ -363,21 +363,21 @@ public sealed class FieldConditionService(
         [
             .. from condition in conditions
                where condition.Stage != FieldStage.Create
-               let refusal = facts.RefusalOf(condition)
+               let refusal = showsDetails ? facts.RefusalOf(condition) : facts.NeutralRefusalOf(condition)
                let release = facts.ReleaseOf(condition)
                select new FieldConditionItem(
                    condition.Id, condition.Stage, condition.Kind, condition.Subject, condition.Target,
                    condition.RadiusMeters, condition.Quantity, condition.Unit, condition.Least, condition.Most,
                    condition.LeastCharacters, refusal is null, refusal,
                    facts.Proofs.FirstOrDefault(proof => proof.ConditionId == condition.Id)?.Source,
-                   StateOf(facts.LastPlaceOf(condition), showsDetails), release is not null,
+                   showsDetails ? StateOf(facts.LastPlaceOf(condition)) : null, release is not null,
                    showsDetails ? release?.Reason : null),
         ];
     }
 
-    private static PlaceState? StateOf(PlaceCheck? check, bool showsDetails) => check is null
+    private static PlaceState? StateOf(PlaceCheck? check) => check is null
         ? null
         : new PlaceState(
-            check.Id, check.Outcome, check.CheckedAt, check.IsAccepted, showsDetails ? check.DistanceMeters : null,
-            showsDetails ? check.AccuracyMeters : null, showsDetails ? check.MeasuredAt : null);
+            check.Id, check.Outcome, check.CheckedAt, check.IsAccepted, check.DistanceMeters, check.AccuracyMeters,
+            check.MeasuredAt);
 }

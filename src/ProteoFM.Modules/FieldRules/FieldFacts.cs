@@ -5,8 +5,8 @@ namespace ProteoFM.Modules.FieldRules;
 /// <param name="TeamIds">The teams that the person is in.</param>
 /// <param name="DepartmentIds">The departments that the person is in.</param>
 /// <param name="Proofs">What the person recorded in this round of work.</param>
-/// <param name="HasEvidence">The person added a file to the work in this round.</param>
-/// <param name="HasSound">One of these files is a sound recording.</param>
+/// <param name="HasEvidence">The person added a picture or a document to the work in this round.</param>
+/// <param name="HasSound">The person added a sound recording to the work in this round.</param>
 /// <param name="Solution">The note about what was done.</param>
 /// <param name="Places">The checks of the place of this person in this round.</param>
 /// <param name="Now">The time at which the condition is judged.</param>
@@ -42,6 +42,15 @@ public sealed record FieldFacts(
         ArgumentNullException.ThrowIfNull(condition);
         return Releases?.FirstOrDefault(release => release.ConditionId == condition.Id);
     }
+
+    /// <summary>
+    /// The refusal as people see it who only look at the work. It does not say where the assigned person was.
+    /// </summary>
+    public string? NeutralRefusalOf(FieldCondition condition) => RefusalOf(condition) switch
+    {
+        "field_rule.place_outside" or "field_rule.place_uncertain" => "field_rule.place_required",
+        var refusal => refusal,
+    };
 
     /// <summary>Only the last check counts: whoever left the place does not profit from an earlier one.</summary>
     public PlaceCheck? LastPlaceOf(FieldCondition condition)

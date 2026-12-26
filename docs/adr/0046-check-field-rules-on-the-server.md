@@ -93,3 +93,14 @@ and the category. `FieldRuleConflicts` is the one place for such checks.
 
 - A person can still send a false position or a false statement about the camera. The interface has to say so.
 - A category that asks for a photo from a later day on is not compared with rules that are published already.
+
+## Amendment 2026-12-26
+
+- Published rules are compared with the lists again whenever an administrator opens the rules or the request categories
+  (`GET /field-rules/conflicts`). A category that asks for a photo from a later day on, and a team or a person that is
+  not active any more, are named there. Nothing is changed by itself: work keeps its version.
+- The outcome of a place is shown to the assigned person and to planners only. Everybody else reads that a check of the
+  place is missing.
+- The position of a person who creates work is no part of the fingerprint of the request. A second try measures again and
+  finds the work of the first one.
+- Evidence is a picture or a document. A sound recording has a condition of its own.

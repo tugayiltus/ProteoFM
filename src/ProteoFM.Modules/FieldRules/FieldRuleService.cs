@@ -28,6 +28,15 @@ public sealed record FieldRuleVersionItem(int Number, DateTimeOffset PublishedAt
 public sealed record FieldRuleVersionDetails(
     int Number, DateTimeOffset PublishedAt, string? PublishedByName, IReadOnlyList<FieldCondition> Conditions);
 
+/// <summary>Published rules that something contradicts which was changed after them.</summary>
+/// <param name="WorkTypeId">The type of work.</param>
+/// <param name="WorkTypeKey">Names a type of the system. The client translates it.</param>
+/// <param name="WorkTypeName">Set exactly when there is no key.</param>
+/// <param name="Number">The version that new work gets.</param>
+/// <param name="Faults">What contradicts it now.</param>
+public sealed record FieldRuleConflictItem(
+    Guid WorkTypeId, string? WorkTypeKey, string? WorkTypeName, int Number, IReadOnlyList<FieldRuleFault> Faults);
+
 /// <summary>Drafts and publishes what has to be true before work of a type goes on.</summary>
 public sealed class FieldRuleService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, EventRecorder events,
@@ -108,6 +117,34 @@ public sealed class FieldRuleService(
             events.Audit("field_rule.published", Subject, typeId, active.UserId, new { number = last + 1 });
         }, cancellationToken);
     }
+
+    /// <summary>
+    /// The active types whose published rules do not fit the lists any more: a category asks for another photo since then,
+    /// or a team, a department or a person is not active any more.
+    /// </summary>
+    public Task<IReadOnlyList<FieldRuleConflictItem>> ListConflictsAsync(
+        ActiveSession active, CancellationToken cancellationToken) =>
+        access.ExecuteAsync<IReadOnlyList<FieldRuleConflictItem>>(active, Permission.ManageCategories, async token =>
+        {
+            var published = await context.FieldRuleVersions.AsNoTracking()
+                .Where(row => !context.FieldRuleVersions.Any(
+                    newer => newer.WorkTypeId == row.WorkTypeId && newer.Number > row.Number))
+                .Join(
+                    context.WorkTypes.Where(type => type.IsActive), row => row.WorkTypeId, type => type.Id,
+                    (row, type) => new { type.Id, type.Key, type.Name, row.Number, row.Definition })
+                .OrderBy(row => row.Id).ToListAsync(token);
+            List<FieldRuleConflictItem> found = [];
+            foreach (var row in published)
+            {
+                var faults = await FindFaultsAsync(FieldRuleJson.Read(row.Definition), token);
+                if (faults.Count > 0)
+                {
+                    found.Add(new(row.Id, row.Key, row.Name, row.Number, faults));
+                }
+            }
+
+            return found;
+        }, cancellationToken);
 
     /// <summary>The published versions, the newest first.</summary>
     public Task<Page<FieldRuleVersionItem>> ListVersionsAsync(

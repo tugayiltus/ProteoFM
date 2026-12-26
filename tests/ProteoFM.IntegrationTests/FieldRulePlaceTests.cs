@@ -165,6 +165,35 @@ public sealed class FieldRulePlaceTests(DatabaseFixture database) : FieldRuleTes
     }
 
     [Fact]
+    public async Task ASecondTryWithANewMeasurementFindsTheSameWork()
+    {
+        await SetCenterAsync();
+        await RuleAsync(PlaceAt("Create"));
+        var key = Guid.NewGuid().ToString();
+
+        var first = await CreateAtAsync(100, 10, key);
+        var second = await CreateAtAsync(120, 15, key);
+
+        Assert.Equal(HttpStatusCode.Created, first.Status);
+        Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), second.Refusal);
+        Assert.Equal(1L, await CountAsync("work_orders", "true"));
+    }
+
+    [Fact]
+    public async Task WhoeverOnlyLooksAtTheWorkDoesNotLearnWhereThePersonWas()
+    {
+        var work = await PlacedWorkAsync();
+        await MeasureAsync(work, 450);
+        var viewer = await SignInAsync("colleague", Role.Technician);
+
+        var seen = Assert.Single((await viewer.Client.ReadAsync(ConditionsOf(work))).EnumerateArray());
+
+        Assert.Equal(JsonValueKind.Null, seen.GetProperty("place").ValueKind);
+        Assert.Equal("field_rule.place_required", TextOf(seen, "refusal"));
+        Assert.Equal("Outside", TextOf(PlaceOf(await Admin.GetAsync(ConditionsOf(work))), "outcome"));
+    }
+
+    [Fact]
     public async Task AnOldOrImpossibleMeasurementIsRefused()
     {
         var work = await PlacedWorkAsync();
@@ -253,8 +282,8 @@ public sealed class FieldRulePlaceTests(DatabaseFixture database) : FieldRuleTes
         measuredAt = time ?? Api.Clock.GetUtcNow(),
     };
 
-    private Task<Answer> CreateAtAsync(double meters, double accuracy) =>
-        Admin.PostAsync("work-orders", Work(("proof", new { position = At(meters, accuracy) })));
+    private Task<Answer> CreateAtAsync(double meters, double accuracy, string? key = null) =>
+        Admin.PostAsync("work-orders", Work(("proof", new { position = At(meters, accuracy) })), key);
 
     private Task<Answer> SendAsync(
         Guid work, Guid condition, double meters, double accuracy, DateTimeOffset? time = null,

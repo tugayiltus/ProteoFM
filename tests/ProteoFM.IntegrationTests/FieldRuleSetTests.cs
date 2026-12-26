@@ -72,8 +72,30 @@ public sealed class FieldRuleSetTests(DatabaseFixture database) : FieldRuleTestB
     }
 
     [Fact]
+    public async Task ACategoryThatChangesAfterPublishingIsNamed()
+    {
+        await RuleAsync(Condition(First, "HandIn", "LivePicture"));
+        Assert.Equal(0, (await Admin.ReadAsync("field-rules/conflicts")).GetArrayLength());
+
+        var category = await Admin.PostAsync(
+            "request-categories", new { name = "Damage", priority = "High", requiresPhoto = true });
+        var conflict = Assert.Single((await Admin.ReadAsync("field-rules/conflicts")).EnumerateArray());
+
+        Assert.Equal(HttpStatusCode.Created, category.Status);
+        Assert.Equal(WorkType, conflict.GetProperty("workTypeId").GetGuid());
+        Assert.Equal(1, conflict.GetProperty("number").GetInt32());
+        var fault = Assert.Single(conflict.GetProperty("faults").EnumerateArray());
+        Assert.Equal(("CategoryConflict", "Damage"), (TextOf(fault, "kind"), TextOf(fault, "categoryName")));
+
+        // A new version ends it, because only the newest one is compared.
+        await RuleAsync(Condition(First, "HandIn", "Evidence"));
+        Assert.Equal(0, (await Admin.ReadAsync("field-rules/conflicts")).GetArrayLength());
+    }
+
+    [Fact]
     public async Task OnlyWhoeverManagesTheListsSeesAndChangesRules()
     {
+        Assert.Equal(Forbidden, (await Technician.Client.GetAsync("field-rules/conflicts")).Refusal);
         Assert.Equal(Forbidden, (await Technician.Client.GetAsync(Rules)).Refusal);
         Assert.Equal(
             Forbidden,
