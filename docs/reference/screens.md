@@ -193,14 +193,20 @@ connection shows.
 
 ## `/locations/:id` One location, with `new` as the id a new location
 
+- **Shows:** the open section stands in the address (`?tab=`): the details, the locations directly below, the assets, the
+  open and the past work, the files and the history of the location itself. Assets and work count everything below the
+  location too, and never a neighbor. The work is only what the person may open.
+- **Who:** `ViewLocations` in the site. The section with assets needs `ViewAssets`. Changing the details and adding or
+  deleting files need `ManageLocations`.
+- **Inactive:** the page says so and keeps every section, because the history stays.
 - **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
   location are offered, never the location itself or something below it.
 - **State:** **Deactivate** first tells how many active locations below become inactive too, and how many assets
   there stay in use. **Activate** changes only this location and needs an active one above. A whole site is switched only with rights in the whole organization.
-- **Unsaved text:** leaving the page asks first. A new state keeps the text. When another person changed the location
-  meanwhile, saving is refused instead of overwriting.
+- **Unsaved text:** leaving the page or the section asks first. A new state keeps the text. When another person changed
+  the location meanwhile, saving is refused instead of overwriting.
 - **Without the right to change:** the values stand as text.
 - **Tests:** `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
 

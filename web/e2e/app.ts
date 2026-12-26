@@ -11,7 +11,7 @@ import { importAnswers } from '../test/imports';
 import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
-import { details, SITE, TREE } from '../test/locations';
+import { details, LOCATION_HISTORY, SITE, TREE } from '../test/locations';
 import { MEMBERS } from '../test/members';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
@@ -95,6 +95,9 @@ export function server(locale = 'en') {
     api.on({
       [`GET ${LOCATIONS}/${item.id}`]: () => details(item),
       [`GET ${LOCATIONS}/${item.id}/deactivation-impact`]: () => ({ activeLocations: 2, activeAssets: 1 }),
+      [`GET ${LOCATIONS}/${item.id}/work`]: () => ({ items: [PUMP_CHECK, DRIP].map(workItem), total: 60 }),
+      [`GET ${LOCATIONS}/${item.id}/history`]: () => ({ items: LOCATION_HISTORY, total: 60 }),
+      [`GET ${LOCATIONS}/${item.id}/files`]: () => ({ items: FILES, total: 60 }),
     });
   }
   for (const category of CATEGORIES) {

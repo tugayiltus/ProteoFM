@@ -25,6 +25,7 @@ const PRIVATE = [
   '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/profile/data', '/notifications', '/profile/notifications', '/admin/authentication',
   `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
+  ...['below', 'assets', 'openWork', 'pastWork', 'files', 'history'].map((tab) => `/locations/${BUILDING.id}?tab=${tab}`),
   `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/admin/members', '/admin/members?role=Planner&page=2', '/admin/roles',
   '/admin/departments', '/admin/departments?search=el&state=active', '/admin/teams', '/admin/teams?page=2',
   '/assets', '/assets?search=pump&status=Running&criticality=High&state=active&page=2', '/assets/critical', '/assets/new',

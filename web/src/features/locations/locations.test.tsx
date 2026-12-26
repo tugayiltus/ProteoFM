@@ -2,10 +2,13 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
+import { BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { BUILDING, details, FLOOR, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations';
+import { chosenFile, MANUAL } from '../../../test/files';
+import { BUILDING, details, FLOOR, LOCATION_HISTORY, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
+import { DRIP, PUMP_CHECK, workItem } from '../../../test/workOrders';
 import type { Permission } from '../../api/session';
 
 const ROOT = `/orgs/${NORTH.id}/locations`;
@@ -210,4 +213,99 @@ test('an unknown location is explained', async () => {
   const missing = `${ROOT}/${NORTH.id}`;
   await openApp(`/locations/${NORTH.id}`, locations({ [`GET ${missing}`]: problem(404, 'not_found') }));
   await expectAlert('This item does not exist any more.');
+});
+
+const empty = () => ({ items: [], total: 0 });
+const WORK = `GET ${BUILDING_ROUTE}/work`;
+const ASSETS_HERE = `GET /orgs/${NORTH.id}/assets`;
+
+test('the sections of a location show what is below it, its assets, its work and its history', async () => {
+  const server = locations({
+    [ASSETS_HERE]: () => ({ items: [itemOf(BOOSTER)], total: 1 }),
+    [WORK]: () => ({ items: [workItem(server.asked(WORK).at(-1)?.includes('open=true') ? PUMP_CHECK : DRIP)], total: 1 }),
+    [`GET ${BUILDING_ROUTE}/history`]: () => ({ items: LOCATION_HISTORY, total: 3 }),
+  }, person(null, ['ViewLocations', 'ViewAssets']));
+  const { user, address } = await openApp(at(BUILDING), server);
+  const open = async (name: string) => user.click(await screen.findByRole('tab', { name }));
+
+  await open('Locations below');
+  const below = await screen.findByRole('table', { name: 'Locations below' });
+  expect(within(below).getByRole('link', { name: FLOOR.name })).toHaveAttribute('href', at(FLOOR));
+  expect(within(below).queryByRole('link', { name: ROOM.name })).toBeNull();
+
+  await open('Assets here');
+  expect(await screen.findByRole('link', { name: BOOSTER.name })).toHaveAttribute('href', `/assets/${BOOSTER.id}`);
+  expect(server.asked(ASSETS_HERE)[0]).toContain(`locationId=${BUILDING.id}`);
+
+  await open('Open work');
+  expect(await screen.findByRole('link', { name: PUMP_CHECK.title })).toHaveAttribute('href', `/work-orders/${PUMP_CHECK.id}`);
+  await open('Past work');
+  expect(await screen.findByRole('link', { name: DRIP.title })).toBeInTheDocument();
+  expect(server.asked(WORK).at(-1)).toContain('open=false');
+  expect(screen.queryByRole('link', { name: PUMP_CHECK.title })).toBeNull();
+  expect(address()).toBe(`${at(BUILDING)}?tab=pastWork`);
+
+  await open('History');
+  const history = await screen.findByRole('table', { name: 'History' });
+  expect(within(history).getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0]?.textContent))
+    .toEqual(['Label created', 'Details changed', 'Created']);
+});
+
+test.each([
+  ['below', 'There is no location below this one.'],
+  ['assets', 'There are no assets here.'],
+  ['openWork', 'There is no open work here.'],
+  ['pastWork', 'No work has ended here yet.'],
+  ['files', 'No files yet'],
+])('an empty section says so (%s)', async (tab, text) => {
+  const route = `${ROOT}/${OTHER_SITE.id}`;
+  await openApp(`${at(OTHER_SITE)}?tab=${tab}`, locations(
+    { [ASSETS_HERE]: empty, [`GET ${route}/work`]: empty, [`GET ${route}/files`]: empty }, person(null, ['ViewLocations', 'ViewAssets']),
+  ));
+  expect(await screen.findByText(text)).toBeInTheDocument();
+});
+
+test.each([
+  ['assets', ASSETS_HERE], ['openWork', WORK], ['files', `GET ${BUILDING_ROUTE}/files`], ['history', `GET ${BUILDING_ROUTE}/history`],
+])('a section that cannot be read says so, and the others stay open (%s)', async (tab, route) => {
+  await openApp(`${at(BUILDING)}?tab=${tab}`, locations({ [route]: problem(403, 'auth.forbidden') }, person(null, ['ViewLocations', 'ViewAssets'])));
+  await expectAlert('You are not allowed to do this.');
+  expect(screen.getByRole('tab', { name: 'Details' })).toBeInTheDocument();
+});
+
+test('a person who may not see assets has no section for them', async () => {
+  await openApp(`${at(BUILDING)}?tab=assets`, locations({}, person(null, ['ViewLocations'])));
+  expect(await screen.findByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.queryByRole('tab', { name: 'Assets here' })).toBeNull();
+});
+
+test('a file is added by a person who manages the location, and read by everybody else', async () => {
+  let items: (typeof MANUAL)[] = [];
+  const route = `POST ${BUILDING_ROUTE}/files`;
+  const server = locations({
+    [`GET ${BUILDING_ROUTE}/files`]: () => ({ items, total: items.length }),
+    [route]: () => { items = [MANUAL]; return MANUAL; },
+  });
+  const { user, unmount } = await openApp(`${at(BUILDING)}?tab=files`, server);
+  await screen.findByText('No files yet');
+  await user.upload(screen.getByLabelText(/^Photo or document/, { selector: 'input[type=file]' }), chosenFile('manual.pdf', 'application/pdf'));
+  await user.click(screen.getByRole('button', { name: 'Upload' }));
+  expect(await screen.findByRole('link', { name: /manual\.pdf/ })).toBeInTheDocument();
+  expect(server.asked(route)).toEqual(['name=manual.pdf']);
+  unmount();
+
+  await openApp(`${at(BUILDING)}?tab=files`, locations(
+    { [`GET ${BUILDING_ROUTE}/files`]: () => ({ items, total: 1 }) }, person(null, ['ViewLocations']),
+  ));
+  await screen.findByRole('link', { name: /manual\.pdf/ });
+  expect(screen.queryByLabelText(/^Photo or document/)).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Delete/ })).toBeNull();
+});
+
+test('another section takes unsaved text away only after a question', async () => {
+  const { user } = await openApp(at(BUILDING), locations());
+  await user.type(await nameField(), ' 2');
+  await user.click(screen.getByRole('tab', { name: 'Locations below' }));
+  await user.click(within(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Cancel' }));
+  expect(await nameField()).toHaveValue('Laboratory 2');
 });

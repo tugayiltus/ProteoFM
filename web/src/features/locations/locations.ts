@@ -1,7 +1,9 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { pauseWhileChecked } from '../files/files';
 
 export type LocationItem = components['schemas']['LocationItem'];
 export type LocationDetails = components['schemas']['LocationDetails'];
@@ -18,6 +20,16 @@ export const KINDS_BELOW: Record<LocationKind, readonly LocationKind[]> = {
 export const NEW = 'new';
 export const locationAddress = (id: string) => `/locations/${id}`;
 export const newLocationAddress = (parentId: string) => `/locations/${NEW}?parent=${parentId}`;
+
+const ACTIONS = {
+  'location.created': 'assets.created', 'location.updated': 'locations.changed',
+  'location.deactivated': 'locations.deactivated', 'location.activated': 'locations.activated',
+  'location.file_added': 'assets.fileAdded', 'location.file_deleted': 'assets.fileDeleted',
+  'location.label_created': 'assets.labelCreated', 'location.label_revoked': 'assets.labelRevoked',
+} as const;
+const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
+/** The text of an action. One that this client does not know yet reads as a change. */
+export const locationAction = (action: string) => (isKnownAction(action) ? ACTIONS[action] : 'locations.changed');
 
 const root = (orgId: string) => ['orgs', orgId, 'locations'] as const;
 
@@ -44,6 +56,38 @@ export function useDeactivationImpact(id: string) {
   return useQuery({
     queryKey: [...root(orgId), 'impact', id],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/locations/{id}/deactivation-impact', { params: { path: { orgId, id } } })),
+  });
+}
+
+/** One page of what is still to do at a location and below it, or of what has ended there. */
+export function useLocationWork(id: string, isOpen: boolean, page: number) {
+  const orgId = useOrgId();
+  const query = { open: isOpen, page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'work', id, query],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/locations/{id}/work', { params: { path: { orgId, id }, query }, signal })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useLocationHistory(id: string, page: number) {
+  const orgId = useOrgId();
+  const query = { page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'history', id, page],
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/locations/{id}/history', { params: { path: { orgId, id }, query } })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useLocationFiles(id: string, page: number) {
+  const orgId = useOrgId();
+  const query = { page, pageSize: PAGE_SIZE };
+  return useQuery({
+    queryKey: [...root(orgId), 'files', id, page],
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/locations/{id}/files', { params: { path: { orgId, id }, query } })),
+    refetchInterval: ({ state }) => pauseWhileChecked(state.data?.items.map(({ scanState }) => scanState)),
+    placeholderData: keepPreviousData,
   });
 }
 

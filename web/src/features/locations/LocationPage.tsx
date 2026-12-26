@@ -1,12 +1,14 @@
 import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
 import { BreadcrumbItem, Breadcrumbs } from '@astryxdesign/core/Breadcrumbs';
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { HStack } from '@astryxdesign/core/Stack';
+import { HStack, VStack } from '@astryxdesign/core/Stack';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
@@ -16,12 +18,17 @@ import { Done } from '../../shell/Done';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
+import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { oneOf } from '../assets/assets';
 import { LocationForm, type LocationValues } from './LocationForm';
+import { AssetsHere, Below, History, LocationFiles, WorkHere } from './LocationSections';
 import {
   KINDS_BELOW, locationAddress, NEW, newLocationAddress, useDeactivationImpact, useLocationDetails, useLocationTree, useOrgId, useRefresh, wayTo,
   type LocationDetails, type LocationItem,
 } from './locations';
+
+const TABS = ['details', 'below', 'assets', 'openWork', 'pastWork', 'files', 'history'] as const;
 
 const ListLink = () => <Link href="/locations">{useTranslation().t('locations.all')}</Link>;
 
@@ -157,25 +164,17 @@ function Activate({ location }: { location: LocationDetails }) {
   );
 }
 
-function OneLocation({ location }: { location: LocationDetails }) {
+/** What belongs to the location itself: its facts, and the inputs for people who may change them. */
+function General({ location }: { location: LocationDetails }) {
   const { t } = useTranslation();
   const account = useSignedIn();
   const [isSaved, setIsSaved] = useState(false);
-  const { id, kind, code, name, timeZone, isActive, facilityId } = location;
+  const { kind, code, timeZone, isActive, facilityId } = location;
   const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
   // A site as a whole belongs to the organization, not to the people who run it.
   const maySwitch = kind === 'Facility' ? isAllowed(account, 'ManageLocations') : mayChange;
   return (
-    <Page
-      title={name}
-      actions={(
-        <>
-          {mayChange && isActive && <Button label={t('locations.addBelow')} href={newLocationAddress(id)} />}
-          <ListLink />
-        </>
-      )}
-    >
-      {location.path.length > 1 && <Path steps={location.path.slice(0, -1)} />}
+    <VStack gap={6}>
       {isSaved && <Done text={t('common.saved')} />}
       {mayChange && <Changes location={location} onSaved={() => setIsSaved(true)} />}
       <SettingsGroup title={t('locations.state')} help={t('locations.stateHelp')}>
@@ -189,6 +188,42 @@ function OneLocation({ location }: { location: LocationDetails }) {
         </MetadataList>
         {maySwitch && (isActive ? <Deactivate location={location} /> : <Activate location={location} />)}
       </SettingsGroup>
+    </VStack>
+  );
+}
+
+function OneLocation({ location }: { location: LocationDetails }) {
+  const { t } = useTranslation();
+  const account = useSignedIn();
+  const panelId = useId();
+  const address = useAddressFilter();
+  const { id, name, isActive, facilityId } = location;
+  const mayChange = isAllowedIn(account, 'ManageLocations', facilityId);
+  const tabs = TABS.filter((value) => value !== 'assets' || isAllowedIn(account, 'ViewAssets', facilityId));
+  const tab = oneOf(tabs, address.text('tab')) ?? 'details';
+  return (
+    <Page
+      title={name}
+      actions={(
+        <>
+          {mayChange && isActive && <Button label={t('locations.addBelow')} href={newLocationAddress(id)} />}
+          <ListLink />
+        </>
+      )}
+    >
+      {location.path.length > 1 && <Path steps={location.path.slice(0, -1)} />}
+      {!isActive && <Banner status="warning" container="card" title={t('locations.closed')} />}
+      <TabList role="tablist" aria-label={t('locations.sections')} value={tab} onChange={(value) => address.change('tab', value)} hasDivider>
+        {tabs.map((value) => <Tab key={value} value={value} label={t(`locations.${value}`)} panelId={panelId} />)}
+      </TabList>
+      <VStack id={panelId} role="tabpanel" aria-label={t(`locations.${tab}`)}>
+        {tab === 'details' && <General location={location} />}
+        {tab === 'below' && <Below id={id} />}
+        {tab === 'assets' && <AssetsHere id={id} />}
+        {(tab === 'openWork' || tab === 'pastWork') && <WorkHere key={tab} id={id} isOpen={tab === 'openWork'} />}
+        {tab === 'files' && <LocationFiles id={id} canManage={mayChange} />}
+        {tab === 'history' && <History id={id} />}
+      </VStack>
     </Page>
   );
 }
@@ -198,7 +233,7 @@ function ExistingLocation({ id }: { id: string }) {
   return location ? <OneLocation location={location} /> : <Loading error={error} />;
 }
 
-/** One location: `/locations/:id`, or `/locations/new` with the location above it as `parent`. */
+/** One location: `/locations/:id` with the open section in the address, or `/locations/new` with the location above it as `parent`. */
 export default function LocationPage() {
   const { id = NEW } = useParams();
   const [address] = useSearchParams();
