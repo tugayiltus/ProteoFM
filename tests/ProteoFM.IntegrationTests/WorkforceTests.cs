@@ -20,7 +20,6 @@ public sealed class WorkforceTests(DatabaseFixture database) : ScheduleTestBase(
         var change = new
         {
             version,
-            facilityId = Organization.FacilityId,
             name = "Early",
             startMinute = Morning,
             endMinute = Noon,
@@ -46,12 +45,12 @@ public sealed class WorkforceTests(DatabaseFixture database) : ScheduleTestBase(
         var shift = await Planner.PostAsync("shifts", new
         {
             facilityId = Organization.FacilityId,
-            name = "day",
+            name = "Day",
             startMinute = Eight,
             endMinute = Four,
             weekdays = Monday,
         });
-        var skill = await Planner.PostAsync("skills", new { name = "electrician", workTypeIds = Array.Empty<Guid>() });
+        var skill = await Planner.PostAsync("skills", new { name = "Electrician", workTypeIds = Array.Empty<Guid>() });
 
         Assert.Equal(Refused("schedule.shift_name_taken"), shift.Refusal);
         Assert.Equal(Refused("schedule.skill_name_taken"), skill.Refusal);
