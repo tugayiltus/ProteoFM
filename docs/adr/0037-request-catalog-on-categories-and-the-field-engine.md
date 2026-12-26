@@ -42,7 +42,11 @@ and options are read from the version, which never changes.
 
 **Files.** A file for an answer is uploaded before the request exists. Until then it belongs to nobody but the person who
 uploaded it. Creating the request ties it to the work order in the same transaction, and from then on the rules for the
-photos of a request apply.
+photos of a request apply. A photo that was not sent goes when its owner deletes it, when it is older than a day, or when
+the personal data of its owner is cleared. A person keeps at most ten of them, and an eleventh replaces the oldest one. A
+form can be published with at most ten file fields, because a request takes ten photos. Answers that were sent and their
+photos are treated like the title, the description and the photos of a request: they belong to the record of the work and
+stay when personal data is cleared.
 
 **Sensitive categories.** A category can be sensitive. For each facility it names the teams that may handle its requests.
 The rule only takes away: to read or change such work, a person needs the rights as always and also has to be a member of
@@ -51,6 +55,12 @@ in the query of visible work carries the rule, so lists, search, reports, notifi
 be given only to these teams and their members. A category can become sensitive, but never the other way round, and work does
 not leave it for a category that is not. Only a person with rights for the whole organization changes the members of such a
 team.
+
+When a category becomes sensitive or changes its teams, or when a person leaves such a team, unfinished work follows in the
+same transaction. A person or a team that may not handle it any more is taken off, with an entry in the history, and a
+running timer of such a person stops. The change is refused when a facility with unfinished work or a waiting request would
+have no active team with a member. Whoever gives a category to work holds the category for that moment, so that work cannot
+slip into a category that becomes sensitive at the same time.
 
 ## Alternatives Considered
 
@@ -80,7 +90,10 @@ team.
 - A service cannot be limited to a person or a role, only to facilities and departments.
 - Publishing the first service of a category closes the simple form for that category.
 - A sensitive category needs a team in each facility before anybody can use it there.
+- The last team of a facility cannot be emptied or switched off while work of a sensitive category waits there.
 
 ### Risks
 - A person who may manage the teams of the whole organization can join a sensitive team. The audit trail shows it.
 - A query on work orders that does not use the common one would miss the rule. The tests go through every way of reading.
+- The way back of the migration opens sensitive work to all planners, because the older version does not know the mark. Take
+  a backup and settle who may use the system before you go back.
