@@ -58,7 +58,7 @@ public sealed class Notifier(ProteoDbContext context, EventRecorder events)
 
     /// <summary>Tells the assigned person about a step of the work. The version makes the event unique.</summary>
     internal async Task NotifyAssigneeAsync(
-        WorkOrder work, NotificationKind kind, Guid actorUserId, CancellationToken cancellationToken) =>
+        WorkOrder work, NotificationKind kind, Guid? actorUserId, CancellationToken cancellationToken) =>
         Notify(work, StepKey(work, kind), actorUserId, await AssigneeAsync(work, kind, cancellationToken));
 
     /// <summary>

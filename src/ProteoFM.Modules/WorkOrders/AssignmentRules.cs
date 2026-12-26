@@ -26,23 +26,36 @@ public sealed class AssignmentRules(ProteoDbContext context)
     internal async Task RequireAsync(
         Assignment assignment, Guid facilityId, Guid? workTypeId, CancellationToken cancellationToken)
     {
+        if (await FindRefusedAsync(assignment, facilityId, workTypeId, cancellationToken) is { } field)
+        {
+            throw WorkOrderRefusals.WrongTarget(field);
+        }
+    }
+
+    internal async Task<bool> AllowsAsync(
+        Assignment assignment, Guid facilityId, Guid? workTypeId, CancellationToken cancellationToken) =>
+        await FindRefusedAsync(assignment, facilityId, workTypeId, cancellationToken) is null;
+
+    /// <returns>The field that names somebody who cannot have the work, or null.</returns>
+    private async Task<string?> FindRefusedAsync(
+        Assignment assignment, Guid facilityId, Guid? workTypeId, CancellationToken cancellationToken)
+    {
         if (assignment.AssigneeId is { } assigneeId && !await TechniciansOf(facilityId, workTypeId)
             .AnyAsync(member => member.Id == assigneeId, cancellationToken))
         {
-            throw WorkOrderRefusals.WrongTarget("assigneeId");
+            return "assigneeId";
         }
 
         if (assignment.TeamId is { } teamId && !await context.Teams.AnyAsync(
             team => team.Id == teamId && team.FacilityId == facilityId && team.IsActive, cancellationToken))
         {
-            throw WorkOrderRefusals.WrongTarget("teamId");
+            return "teamId";
         }
 
-        if (assignment.DepartmentId is { } departmentId && (assignment.TeamId is not null
+        return assignment.DepartmentId is { } departmentId && (assignment.TeamId is not null
             || !await context.Departments.AnyAsync(
-                department => department.Id == departmentId && department.IsActive, cancellationToken)))
-        {
-            throw WorkOrderRefusals.WrongTarget("departmentId");
-        }
+                department => department.Id == departmentId && department.IsActive, cancellationToken))
+            ? "departmentId"
+            : null;
     }
 }
