@@ -1376,4 +1376,66 @@ internal static class RowLevelSecurity
             END IF;
         END $$;
         """;
+
+    /// <summary>
+    /// Who was at a place and what the supervisor said is only added. A follow-up that ended stays as it is. The worker finds the
+    /// late rounds of every organization, and looks inside the organization at which places are still open.
+    /// </summary>
+    public const string Cleaning =
+        """
+        ALTER TABLE org.cleaning_programs ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cleaning_programs FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cleaning_programs USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (zone_id, shift, products, equipment) ON org.cleaning_programs TO proteofm_api;
+        GRANT SELECT ON org.cleaning_programs TO proteofm_worker;
+
+        ALTER TABLE org.cleaning_rounds ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cleaning_rounds FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cleaning_rounds USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.cleaning_rounds FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (notice_at) ON org.cleaning_rounds TO proteofm_api, proteofm_worker;
+
+        ALTER TABLE org.cleaning_confirmations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cleaning_confirmations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cleaning_confirmations USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.cleaning_confirmations TO proteofm_api;
+
+        ALTER TABLE org.cleaning_checks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cleaning_checks FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cleaning_checks USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.cleaning_checks TO proteofm_api;
+
+        ALTER TABLE org.cleaning_follow_ups ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.cleaning_follow_ups FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.cleaning_follow_ups USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.cleaning_follow_ups AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (closed_at IS NULL);
+        CREATE POLICY only_open_ones_change ON org.cleaning_follow_ups AS RESTRICTIVE FOR UPDATE TO proteofm_api
+            USING (closed_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (reports, reported_at, closed_at) ON org.cleaning_follow_ups TO proteofm_api;
+
+        GRANT SELECT (tenant_id, round_checkpoint_id, status) ON org.inspections TO proteofm_worker;
+        """;
+
+    /// <summary>
+    /// The version before would show the programs of cleaning as programs of inspections, without the label and the check. So the
+    /// way back stops while there is one. Everything else about cleaning hangs on a program.
+    /// </summary>
+    public const string CleaningDown =
+        """
+        ALTER TABLE org.cleaning_programs NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.cleaning_programs) THEN
+                RAISE EXCEPTION 'There are programs of cleaning. The version before cannot keep them.';
+            END IF;
+        END $$;
+        REVOKE SELECT (tenant_id, round_checkpoint_id, status) ON org.inspections FROM proteofm_worker;
+        """;
 }
