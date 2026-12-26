@@ -30,7 +30,7 @@ const PEOPLE = ['responsible', 'maintainer', 'inspector'] as const;
 type Task = (typeof PEOPLE)[number];
 
 type OperatingState = 'operatingStatus' | 'operatingStatusSince' | 'operatingStatusSource' | 'operatingStatusReason';
-export type AssetStart = Omit<AssetDetails, 'version' | 'isActive' | OperatingState | 'path' | 'categoryName' | 'id' | 'isSample'>;
+export type AssetStart = Omit<AssetDetails, 'version' | 'isActive' | OperatingState | 'path' | 'timeZone' | 'categoryName' | 'id' | 'isSample'>;
 
 type FixedName = 'name' | 'code' | 'categoryId' | 'facilityId' | 'locationId' | 'parentId' | 'brand' | 'model' | 'serialNumber' | 'criticality'
   | 'installedOn' | 'warrantyStartsOn' | 'warrantyEndsOn' | 'departmentId' | `${Task}Id`;

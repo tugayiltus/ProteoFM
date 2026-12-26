@@ -135,6 +135,29 @@ test('a technician records a downtime on the clocks of the site, and cannot corr
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Record a downtime' })).not.toBeInTheDocument());
 });
 
+test('the downtimes stay in reach when the figures cannot be read', async () => {
+  atNoon();
+  const server = reliability({
+    [`GET ${PUMP}/reliability`]: () => problem(400, 'validation.failed'), [RECORD]: () => STANDING, [END]: () => STANDING,
+  }, TECHNICIAN);
+  const { user } = await openApp(`${PAGE}?from=2027-01-04&to=2026-01-01`, server);
+  const menu = await menuOf(user, STANDING.values.reason);
+  expect(screen.queryByText('Standing time')).not.toBeInTheDocument();
+  await user.click(menu.getByRole('menuitem', entry('End the downtime')));
+  const end = await dialogOf('End the downtime');
+  await enterTime(user, end, /^Ran again at time/, '11:15 AM');
+  await save(user, end);
+  await waitFor(() => expect(server.sent(END)).toEqual([expect.objectContaining({ endedAt: '2027-01-04T08:15:00.000Z' })]));
+
+  await user.click(await screen.findByRole('button', { name: 'Record a downtime' }));
+  const dialog = await dialogOf('Record a downtime');
+  await chooseIn(user, dialog, /^Kind/, 'Unplanned downtime');
+  await enterTime(user, dialog, /^Start time/, '8:30 AM');
+  await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Belt broke');
+  await save(user, dialog);
+  await waitFor(() => expect(server.sent(RECORD)).toEqual([expect.objectContaining({ startedAt: '2027-01-04T05:30:00.000Z' })]));
+});
+
 test('a second open downtime is refused with its reason', async () => {
   const server = reliability({ [RECORD]: () => problem(409, 'downtime.already_open') });
   const { user } = await openApp(PAGE, server);
@@ -201,6 +224,40 @@ test('the operating state shows its start, source and reason, and a change sends
   await user.type(page.getByRole('textbox', { name: /^Reason/ }), 'New belt');
   await user.click(page.getByRole('button', { name: 'Save the status' }));
   await waitFor(() => expect(server.sent(change)).toEqual([{ version: 3, status: 'Running', source: 'Observed', reason: 'New belt' }]));
+});
+
+test('a refused operating state keeps what was written, and a saved one empties the form and keeps the focus', async () => {
+  const change = `POST ${PUMP}/operating-status`;
+  let present = BOOSTER;
+  const server = reliability({
+    [`GET ${PUMP}`]: () => present,
+    [change]: () => {
+      if (present.version === BOOSTER.version) {
+        present = { ...BOOSTER, version: BOOSTER.version + 1, operatingStatus: 'InMaintenance' };
+        return problem(409, 'version.conflict');
+      }
+
+      present = { ...present, version: present.version + 1 };
+      return present;
+    },
+  });
+  const { user } = await openApp(`/assets/${BOOSTER.id}`, server);
+  const reason = await screen.findByRole('textbox', { name: /^Reason/ });
+  await user.type(reason, 'New belt');
+  await user.click(screen.getByRole('button', { name: 'Save the status' }));
+  await expectAlert('Someone else has changed this in the meantime.');
+  const status = screen.getByRole('combobox', { name: /^Operating status/ });
+  await waitFor(() => expect(status).toHaveTextContent('In maintenance'));
+  expect(reason).toHaveValue('New belt');
+  await expectAlert('Someone else has changed this in the meantime.');
+
+  const button = screen.getByRole('button', { name: 'Save the status' });
+  await user.click(button);
+  await waitFor(() => expect(reason).toHaveValue(''));
+  expect(server.sent(change)).toEqual([
+    { version: 3, status: 'Running', reason: 'New belt' }, { version: 4, status: 'InMaintenance', reason: 'New belt' },
+  ]);
+  expect(button).toHaveFocus();
 });
 
 test('the critical assets stand side by side, and what is unknown says so', async () => {

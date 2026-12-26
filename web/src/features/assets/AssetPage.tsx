@@ -87,7 +87,7 @@ function Technical({ asset, canManage }: { asset: AssetDetails; canManage: boole
       )}
       {canManage && (
         <SettingsGroup title={t('assets.operation')} help={t(isActive ? 'assets.operationHelp' : 'assets.inactiveHelp')}>
-          <OperatingStatusForm key={asset.version} asset={asset} />
+          <OperatingStatusForm asset={asset} />
           {isActive && <Deactivate asset={asset} />}
         </SettingsGroup>
       )}

@@ -22,7 +22,8 @@ export function OperatingStatusForm({ asset }: { asset: AssetDetails }) {
   const path = { orgId: useOrgId(), id: asset.id };
   const times = useSiteTimes<'since'>(timeZone);
   const form = useForm({
-    initial: { status: asset.operatingStatus, since: '', source: '', reason: '' },
+    // An empty status is the present one, also after somebody else changed it.
+    initial: { status: '', since: '', source: '', reason: '' },
     submit: async (values) => {
       const { since } = times.read({ since: values.since });
       const source = oneOf(SOURCES, values.source);
@@ -32,9 +33,14 @@ export function OperatingStatusForm({ asset }: { asset: AssetDetails }) {
       const body = { version: asset.version, status, ...(since && { since }), ...(source && { source }), ...(reason && { reason }) };
       try {
         await unwrap(api.POST('/api/v1/orgs/{orgId}/assets/{id}/operating-status', { params: { path }, body }));
-      } finally {
+      } catch (error) {
+        // What was written stays, and the next try carries the present version.
         void refresh();
+        throw error;
       }
+
+      await refresh();
+      form.clear();
     },
   });
   const isDisabled = !asset.isActive;
@@ -45,6 +51,7 @@ export function OperatingStatusForm({ asset }: { asset: AssetDetails }) {
         <ProblemBanner error={form.error} />
         <Selector
           {...form.field('status')}
+          value={form.values.status || asset.operatingStatus}
           label={t('assets.operatingStatus')}
           options={STATUSES.map((value) => ({ value, label: t(`assets.${value}`) }))}
           isDisabled={isDisabled}

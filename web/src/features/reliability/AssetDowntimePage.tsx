@@ -40,7 +40,8 @@ const ACTIONS_WIDTH = 90;
 type Row = DowntimeItem & Record<string, unknown>;
 type Open = { what: 'record' } | { what: 'end' | 'correct' | 'details'; item: DowntimeItem } | null;
 
-function Downtimes({ asset, timeZone }: { asset: AssetDetails; timeZone: string }) {
+function Downtimes({ asset }: { asset: AssetDetails }) {
+  const { timeZone } = asset;
   const { t } = useTranslation();
   const { dateTimeIn } = useDates();
   const account = useSignedIn();
@@ -142,14 +143,12 @@ function OneAsset({ asset }: { asset: AssetDetails }) {
         {data && <Figures figures={data.figures} />}
       </VStack>
       {data && (
-        <>
-          <VStack gap={4}>
-            <Heading level={3} accessibilityLevel={2}>{t('reliability.chart')}</Heading>
-            <ConditionChart stretches={data.stretches} timeZone={data.figures.timeZone} />
-          </VStack>
-          <Downtimes asset={asset} timeZone={data.figures.timeZone} />
-        </>
+        <VStack gap={4}>
+          <Heading level={3} accessibilityLevel={2}>{t('reliability.chart')}</Heading>
+          <ConditionChart stretches={data.stretches} timeZone={data.figures.timeZone} />
+        </VStack>
       )}
+      <Downtimes asset={asset} />
     </Page>
   );
 }

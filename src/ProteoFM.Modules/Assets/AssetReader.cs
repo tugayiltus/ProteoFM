@@ -40,6 +40,7 @@ public sealed record AssetAttributeItem(
 /// <param name="Model">The model.</param>
 /// <param name="SerialNumber">The number of the manufacturer.</param>
 /// <param name="FacilityId">Never changes.</param>
+/// <param name="TimeZone">The time zone of the facility, which the times of the asset belong to.</param>
 /// <param name="LocationId">Null means directly in the facility.</param>
 /// <param name="Path">The names from the facility down to the place.</param>
 /// <param name="Parent">The asset that this one is a part of.</param>
@@ -63,8 +64,8 @@ public sealed record AssetAttributeItem(
 /// <param name="IsSample">True for a record that came with the samples of a trial.</param>
 public sealed record AssetDetails(
     Guid Id, string Code, string Name, Guid CategoryId, string CategoryName, string? Brand, string? Model,
-    string? SerialNumber, Guid FacilityId, Guid? LocationId, IReadOnlyList<string> Path, AssetReference? Parent,
-    Criticality Criticality, OperatingStatus OperatingStatus, DateTimeOffset? OperatingStatusSince,
+    string? SerialNumber, Guid FacilityId, string TimeZone, Guid? LocationId, IReadOnlyList<string> Path,
+    AssetReference? Parent, Criticality Criticality, OperatingStatus OperatingStatus, DateTimeOffset? OperatingStatusSince,
     OperatingStatusSource? OperatingStatusSource, string? OperatingStatusReason, DateOnly? InstalledOn,
     DateOnly? WarrantyStartsOn,
     DateOnly? WarrantyEndsOn, Guid? DepartmentId, string? DepartmentName, PersonItem? Responsible,
@@ -192,6 +193,8 @@ public sealed class AssetReader(
             .Select(row => row.Name).SingleAsync(cancellationToken);
         var department = await context.Departments.Where(row => row.Id == asset.DepartmentId)
             .Select(row => row.Name).SingleOrDefaultAsync(cancellationToken);
+        var zone = await context.Facilities.Where(row => row.Id == asset.FacilityId)
+            .Select(row => row.TimeZone).SingleAsync(cancellationToken);
         var parent = await context.Assets.Where(row => row.Id == asset.ParentId)
             .Select(row => new AssetReference(row.Id, row.Code, row.Name, row.SampleSetId != null)).SingleOrDefaultAsync(cancellationToken);
         Guid?[] named = [asset.ResponsibleId, asset.MaintainerId, asset.InspectorId];
@@ -211,7 +214,7 @@ public sealed class AssetReader(
                 row.Value));
         return new AssetDetails(
             asset.Id, asset.Code, asset.Name, asset.CategoryId, category, asset.Brand, asset.Model, asset.SerialNumber,
-            asset.FacilityId, asset.LocationId, (await PathsAsync([asset], cancellationToken))[PlaceOf(asset)], parent,
+            asset.FacilityId, zone, asset.LocationId, (await PathsAsync([asset], cancellationToken))[PlaceOf(asset)], parent,
             asset.Criticality, asset.OperatingStatus, asset.OperatingStatusSince, asset.OperatingStatusSource,
             asset.OperatingStatusReason, asset.InstalledOn, asset.WarrantyStartsOn, asset.WarrantyEndsOn,
             asset.DepartmentId, department, Person(asset.ResponsibleId), Person(asset.MaintainerId),

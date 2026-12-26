@@ -10,7 +10,7 @@ const id = (last: string) => `0199b3a0-0000-7000-8000-0000000000${last}`;
 
 export const BOOSTER: AssetDetails = {
   id: id('f1'), code: 'P-1', name: 'Booster pump', categoryId: PUMP.id, categoryName: PUMP.name, brand: 'Nordwell', model: 'NW 40', serialNumber: 'SN-778',
-  facilityId: SITE.id, locationId: BUILDING.id, path: [SITE.name, BUILDING.name], parent: null, criticality: 'High', operatingStatus: 'Running',
+  facilityId: SITE.id, timeZone: 'Europe/Istanbul', locationId: BUILDING.id, path: [SITE.name, BUILDING.name], parent: null, criticality: 'High', operatingStatus: 'Running',
   operatingStatusSince: '2026-12-20T09:00:00Z', operatingStatusSource: null, operatingStatusReason: null,
   installedOn: '2026-01-01', warrantyStartsOn: '2026-01-01', warrantyEndsOn: '2027-12-31', departmentId: null, departmentName: null,
   responsible: { id: BORA.id, name: BORA.displayName, isActive: true }, maintainer: null, inspector: null,
