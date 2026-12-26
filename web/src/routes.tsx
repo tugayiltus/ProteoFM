@@ -12,6 +12,7 @@ const moved = (addresses: readonly OldAddress[]): RouteObject[] =>
 /** Pages to try components with. The production build leaves them out. `npm run e2e` builds with the mode `trial`. */
 const trialRoutes: RouteObject[] = import.meta.env.DEV || import.meta.env.MODE === 'trial'
   ? [
+    { path: '/trial/evidence', lazy: page(() => import('./trial/EvidencePage')) },
     { path: '/trial/form', lazy: page(() => import('./trial/FormPage')) },
     { path: '/trial/table', lazy: page(() => import('./trial/TablePage')) },
     ...moved(movedTrialPages),
@@ -62,6 +63,16 @@ export const routes: RouteObject[] = [
           { path: '/portal/requests/new', lazy: page(() => import('./features/requests/NewRequestPage')) },
           { path: '/portal/requests/:id', lazy: page(() => import('./features/requests/RequestPage')) },
           { path: '/operations/approvals', lazy: page(() => import('./features/requests/ApprovalsPage')) },
+          { path: '/inspections', lazy: page(() => import('./features/inspections/InspectionsPage')) },
+          { path: '/inspections/new', lazy: page(() => import('./features/inspections/NewInspectionPage')) },
+          { path: '/inspections/:id', lazy: page(() => import('./features/inspections/InspectionPage')) },
+          { path: '/inspection-rounds', lazy: page(() => import('./features/inspections/RoundsPage')) },
+          { path: '/inspection-rounds/:id', lazy: page(() => import('./features/inspections/RoundPage')) },
+          { path: '/inspection-programs', lazy: page(() => import('./features/inspections/ProgramsPage')) },
+          { path: '/inspection-programs/new', lazy: page(() => import('./features/inspections/NewProgramPage')) },
+          { path: '/inspection-programs/:id', lazy: page(() => import('./features/inspections/ProgramPage')) },
+          { path: '/inspection-programs/:id/edit', lazy: page(() => import('./features/inspections/EditProgramPage')) },
+          { path: '/reports/inspections', lazy: page(() => import('./features/inspections/InspectionHistoryPage')) },
           { path: '/work-orders', lazy: page(() => import('./features/workOrders/WorkOrdersPage')) },
           { path: '/work-orders/new', lazy: page(() => import('./features/workOrders/NewWorkOrderPage')) },
           { path: '/work-orders/:id', lazy: page(() => import('./features/workOrders/WorkOrderPage')) },

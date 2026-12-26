@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.WorkOrders;
@@ -19,6 +20,13 @@ public sealed class EvidenceCheck(ProteoDbContext context)
             && !await context.ClosureCodes.AnyAsync(row => row.Id == id && row.IsActive, cancellationToken))
         {
             throw WorkOrderRefusals.WrongTarget("closureCodeId");
+        }
+
+        // A form that nobody began asks for nothing. One that was begun is handed in or cancelled first.
+        if (await context.Inspections.AnyAsync(
+            row => row.WorkOrderId == work.Id && row.Status == InspectionStatus.Open, cancellationToken))
+        {
+            throw Missing("work_order.inspection_open");
         }
 
         var category = await context.RequestCategories.AsNoTracking()

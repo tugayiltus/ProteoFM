@@ -33,7 +33,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `department.cycle` | 409 | A department cannot be below itself. | The new parent is the department or something below it. |
 | `department.inactive` | 409 | This department or the one above is inactive. Activate it first. | Nothing new can be linked to an inactive department. |
 | `escalation_rule_set.exists` | 409 | There are already rules for this scope. | The organization and each site have at most one set of levels. |
-| `file.busy` | 503 | Another image is being prepared at the moment. Try again shortly. | Images are prepared one at a time, and an organization has one in work at a time. Another one of the organization was in work, the turn did not come in 45 seconds, or the image took longer than 20 seconds. Nothing was saved. |
+| `file.busy` | 503 | Another image is being prepared at the moment. Try again shortly. | Images are prepared one at a time, and an organization has one in work at a time. The same counts for prints with pictures. Another one of the organization was in work, the turn did not come in 45 seconds, or the image took longer than 20 seconds. Nothing was saved. |
 | `file.dimensions` | 400 | This image is too large. At most 50 megapixels are possible. | Width times height counts, not the size in bytes. |
 | `file.scan_failed` | 503 | This file cannot be checked at the moment, so it stays closed. Try again later. | The scanner does not answer or has broken off. The worker repeats the check on its own. |
 | `file.scan_refused` | 409 | The check found harmful content in this file. It cannot be opened. | The scanner has refused the content. It is deleted at the end of the quarantine. |
@@ -160,6 +160,18 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
 | `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
+| `inspection.already_handed_in` | 409 | This work was already inspected in this round. | An inspection was handed in since the work was begun, returned or opened again. Another one can begin after the work is returned or opened again. |
+| `inspection.already_open` | 409 | This work already has an open inspection. | Work has at most one open inspection. Another one can begin after the cancellation, or when the work is returned or opened again. |
+| `inspection.evidence_not_clean` | 409 | The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file. | `errors` names each field by its id. `FileWaiting`: the hand-in waits until the scan of the evidence and of the present signature is finished. `FileRefused`: nobody can sign while refused evidence stands there. |
+| `inspection.hidden_field` | 422 | This question does not apply with the present answers. Load the inspection again. | An answer or evidence was sent for a field that the present answers hide. |
+| `inspection.incomplete` | 422 | Something is still missing. Complete the marked questions first. | The hand-in was refused. `errors` names each field by its id, with names of `AnswerFault`: a missing or wrong answer, a missing signature, or a failed item without its photo. |
+| `inspection.no_procedure` | 422 | This work has no procedure to fill in. | An inspection of work needs work that is bound to a version of a procedure. |
+| `inspection.original_in_use` | 409 | An edited copy of this photo is still in the inspection. Remove the copy first. | The original of a marked photo stays as long as a copy of it counts. |
+| `inspection.too_many_files` | 409 | This inspection takes no more files. | An inspection has at most 200 pieces of evidence, without those that were taken away and signatures that no longer count, and at most 1,000 with them. |
+| `inspection.wrong_answer` | 400 | This answer does not fit the question. | `errors.answer` holds the name of the `AnswerFault`. |
+| `inspection.wrong_status` | 409 | This inspection does not take changes now. Load it again. | It is handed in or cancelled, was not begun, its work is not in progress, or the piece of evidence is already signed. |
+| `inspection_round.missed` | 409 | Nobody began this round in time. Start a new one by hand. | The window of a round that was not begun is over. |
+| `inspection_round.not_next` | 409 | Settle the checkpoints in their order. Load the round again. | An earlier checkpoint is not settled, or this one is. |
 | `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
 | `phone.code_invalid` | 400 | This code is not valid any more. Enter the newest one, or ask for another. | The code is wrong, used, replaced by a newer one, older than 10 minutes, for another number, or was tried five times. The answer does not say which. |
 | `phone.limit` | 409 | No more text messages can be sent for now. Try again tomorrow. | One number and one person get 5 messages in 24 hours, one organization causes `Sms__MostMessagesPerDay`. A guest sees it only for the own requests, and nobody learns in the profile that a number is full. |
@@ -168,6 +180,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `personal_data.already_requested` | 409 | You have already sent this request. Its state is in your profile. | One person has one open request of a kind in an organization, and one approved deletion. |
 | `personal_data.closed` | 409 | This request was already decided. | A decision is made once. |
 | `personal_data.own_request` | 403 | Another administrator has to decide your own request. | Nobody decides about the own data. |
+| `work_order.inspection_open` | 422 | The inspection of this work is still open. Hand it in first. | Work is delivered while an inspection of it is open. The inspection is handed in or cancelled first. |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |

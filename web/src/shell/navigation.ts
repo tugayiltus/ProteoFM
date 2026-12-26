@@ -12,6 +12,7 @@ import {
   ChartBarIcon,
   ChatBubbleLeftEllipsisIcon,
   CheckBadgeIcon,
+  CheckCircleIcon,
   ClipboardDocumentCheckIcon,
   ClipboardDocumentListIcon,
   ClockIcon,
@@ -28,8 +29,11 @@ import {
   LinkIcon,
   ListBulletIcon,
   LockClosedIcon,
+  MapIcon,
   MapPinIcon,
+  PresentationChartBarIcon,
   QrCodeIcon,
+  QueueListIcon,
   RectangleGroupIcon,
   ShieldCheckIcon,
   TagIcon,
@@ -40,6 +44,9 @@ import {
 } from '@heroicons/react/24/outline';
 import { isTrialOffered, type Entitlement } from '../api/entitlement';
 import { isAllowed, isAllowedSomewhere, type Account } from '../api/session';
+import { HISTORY_ADDRESS } from '../features/inspections/history';
+import { PROGRAMS_ADDRESS } from '../features/inspections/programs';
+import { ROUNDS_ADDRESS } from '../features/inspections/rounds';
 import { canReadProcedures, FORMS_ADDRESS, PROCEDURES_ADDRESS } from '../features/procedures/procedures';
 import type en from '../i18n/locales/en.json';
 
@@ -77,6 +84,8 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
   if (isAllowedSomewhere(account, 'ViewWorkOrders')) {
     groups[0]?.items.push({ href: '/work-orders', text: 'workOrders', icon: WrenchScrewdriverIcon });
     groups[0]?.items.push({ href: '/field/my-jobs', text: 'myJobs', icon: ClipboardDocumentListIcon });
+    groups[0]?.items.push({ href: '/inspections', text: 'inspections', icon: CheckCircleIcon });
+    groups[0]?.items.push({ href: ROUNDS_ADDRESS, text: 'inspectionRounds', icon: MapIcon });
   }
 
   if (canReadProcedures(account)) {
@@ -95,12 +104,14 @@ export function navigationFor(account: Account, entitlement?: Entitlement): Navi
 
   if (isAllowedSomewhere(account, 'ViewReports')) {
     groups[0]?.items.push({ href: '/reports/work-orders', text: 'reports', icon: DocumentChartBarIcon });
+    groups[0]?.items.push({ href: HISTORY_ADDRESS, text: 'inspectionHistory', icon: PresentationChartBarIcon });
   }
 
   if (isAllowedSomewhere(account, 'ManageWorkOrders')) {
     groups[0]?.items.push({ href: '/operations/approvals', text: 'approvals', icon: ClipboardDocumentCheckIcon });
     groups[0]?.items.push({ href: '/maintenance/plans', text: 'maintenancePlans', icon: ArrowPathIcon });
     groups[0]?.items.push({ href: '/maintenance/calendar', text: 'maintenanceCalendar', icon: CalendarDaysIcon });
+    groups[0]?.items.push({ href: PROGRAMS_ADDRESS, text: 'inspectionPrograms', icon: QueueListIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewWorkOrders') || isAllowedSomewhere(account, 'ViewAssets')) {

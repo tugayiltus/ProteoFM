@@ -12,6 +12,7 @@ using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
@@ -132,7 +133,7 @@ public static class ModuleServices
     {
         services.AddOptions<ImageServiceOptions>().BindConfiguration(ImageServiceOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
-        services.AddSingleton<ImageTurns>();
+        services.AddSingleton<ImageTurns>().AddSingleton<PrintTurns>();
         services.AddHttpClient<ImageServiceClient>((provider, client) =>
             {
                 var options = provider.GetRequiredService<IOptions<ImageServiceOptions>>().Value;
@@ -244,6 +245,7 @@ public static class ModuleServices
             .AddScoped<DashboardService>()
             .AddScoped<ActivityService>()
             .AddScoped<WorkOrderReportService>()
+            .AddScoped<InspectionHistoryService>()
             .AddScoped<ReportExportService>()
             .AddScoped<WorkTimer>().AddScoped<SensitiveHandover>()
             .AddScoped<IMemberAccessObserver>(services => services.GetRequiredService<WorkTimer>())
@@ -267,6 +269,22 @@ public static class ModuleServices
             .AddScoped<TemplateFilling>()
             .AddScoped<ProcedureVersions>()
             .AddScoped<ProcedureBinding>()
+            .AddScoped<InspectionReader>()
+            .AddScoped<InspectionService>()
+            .AddScoped<InspectionForms>()
+            .AddScoped<InspectionWriter>()
+            .AddScoped<InspectionAnswerService>()
+            .AddScoped<InspectionEvidenceService>()
+            .AddScoped<InspectionHandIn>()
+            .AddScoped<InspectionPdfService>()
+            .AddScoped<PrintPictures>()
+            .AddScoped<InspectionStops>()
+            .AddScoped<InspectionProgramReader>()
+            .AddScoped<InspectionProgramService>()
+            .AddScoped<InspectionRoundReader>()
+            .AddScoped<InspectionRoundMaker>()
+            .AddScoped<InspectionRoundClosing>()
+            .AddScoped<InspectionRoundService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()
@@ -287,7 +305,8 @@ public static class ModuleServices
         services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
             .AddSingleton<ReminderSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddScoped<ScheduledWork>().AddSingleton<RecurrenceSweep>()
-            .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>();
+            .AddScoped<MaintenanceSettlement>().AddSingleton<MaintenanceSweep>()
+            .AddScoped<InspectionRoundMaker>().AddSingleton<InspectionRoundSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
     public static IServiceCollection AddFileUpkeep(this IServiceCollection services)

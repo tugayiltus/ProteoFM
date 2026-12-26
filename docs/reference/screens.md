@@ -725,6 +725,84 @@ connection shows.
   list then loads again.
 - **Tests:** `approvals.test.tsx`, `approvalSteps.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
 
+## `/inspections` Inspections
+
+- Lists the inspections that the person may see, newest first. The filters stand in the address: "Mine", the status
+  (open, late, handed in, cancelled), the site and the page.
+- Each line shows the procedure, the status, the place or asset, the person, the due time and the result.
+- "New inspection" is offered to people who plan work, and to technicians for themselves.
+- **Tests:** `inspections.test.tsx`, `screens.spec.ts`.
+
+## `/inspections/new` New inspection
+
+- Starts an inspection that belongs to no work order: site, place or asset, procedure, person and due time.
+- An inspection for oneself starts at once. Another person starts it on its page.
+- A technician who does not plan work at the site is not asked for a person: they fill it in themselves. They find the
+  published procedures here without the library.
+- The same key goes with a repeated attempt, so a lost answer creates no second inspection.
+
+## `/inspections/:id` One inspection
+
+- Shows status, work order, place, asset, person, due time, and the times of start and end in the time zone of the site.
+- The technician fills it in, on a phone in one column. Each answer is saved by itself with its version, and each question
+  says "Saving", "Saved" or why it was not saved. While something is not saved, a notice stays and leaving the page asks.
+- Unsaved answers wait in the memory of the open page, also when the person signs in again. They are sent again when the
+  network returns. Closing the browser loses them.
+- When two people changed one answer, both answers are shown and the person chooses.
+- A question takes files with a note. A photo can get marks: the marked picture is a second file, and the original stays.
+  The marks stand beside the marked picture in words, so nobody has to see the picture to know them.
+- The position is read only after a press on the button. Without it the question can be answered with a reason.
+- A signature is drawn or typed and has a role and a declaration. The page says when a name was typed, and says that this
+  is not a qualified signature. When an answer changes, the signature is shown as no longer valid.
+- Before handing in, the page lists what is missing, and each entry leads to its question.
+- A finished inspection shows passed or failed, points, failed items and critical failures, and is only for reading.
+- Whoever manages work can cancel an open inspection with a reason.
+- "Download the PDF" gives the inspection as it is now, with its photos and signatures, in the chosen language.
+- An inspection of a round has a link back to the round.
+- **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
+  `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
+
+## `/inspection-rounds` Inspection rounds
+
+- Lists the rounds that the person may see, newest first, with state, begin, due time, settled checkpoints and result. The
+  filters stand in the address: "With my checkpoints", the state, the site, the program and the page.
+- **Tests:** `rounds.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
+
+## `/inspection-rounds/:id` One round
+
+- Made for a phone first: the next checkpoint stands on top, with its place, asset, procedure and hint. Only that one can
+  begin, because the checkpoints have an order. Whoever is not named there reads whom the round waits for.
+- "Begin the inspection here" makes the inspection of the checkpoint and opens it. After it is handed in, the next one comes.
+- "Go on without an inspection" asks for a kind and a reason. "Not applicable" does not count in the score, "Left out" counts
+  with no points.
+- Below stand all checkpoints with their result, then the state, the times and the score. Without a counted checkpoint the
+  page says that there is no score.
+- A missed round cannot begin any more, and the page says how to start a new one.
+- **Tests:** `rounds.test.tsx`, `inspections.spec.ts`, `problems.test.tsx`, `screens.spec.ts`.
+
+## `/inspection-programs` Inspection programs, `/inspection-programs/:id` One program
+
+- The list shows how often the rounds of a program come, how many checkpoints they have and when the next one comes.
+- The page shows the checkpoints in their order and the terms, with links to the rounds and the weekly history. People who
+  plan work at the site can change it. Whoever may start a round can start one by hand.
+- **Tests:** `programs.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
+
+## `/inspection-programs/new` New program, `/inspection-programs/:id/edit` Change a program
+
+- Site, name, team, checkpoints, dates and the time in which a round has to begin. The site stays after the first save.
+- A checkpoint has a place or an asset, a procedure, a person and a hint. The list is ordered with a handle, by dragging or
+  with the keyboard. What the server refuses at a checkpoint stands at that checkpoint.
+- A round that exists keeps the checkpoints that it was made with.
+- **Tests:** `programs.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
+
+## `/reports/inspections` Weekly inspections
+
+- One line for each week and each site, team or program: planned, done, late, missed, with a failure, and the average score.
+  The bar beside a score is only for the eye, the table says the same in numbers.
+- Counts whole rounds or single inspections. Without a choice it shows this week and the seven before it. All filters stand in
+  the address.
+- **Tests:** `history.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
+
 ## `/work-orders` Work orders, `/work-orders/:id` One work order
 
 - **Who:** the navigation shows it with `ViewWorkOrders`. Planners see the work of their sites, others the work they are part of.
@@ -769,6 +847,9 @@ connection shows.
   link brings the template and the asset or the place. The new work has no link back.
 - **Tests:** `workOrders.test.tsx`, `comments.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
+
+- Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
+  Whoever manages work is told when the work was handed in without a completed inspection.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 
@@ -936,7 +1017,8 @@ connection shows.
 - **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each
   have a page with a way back.
 
-## `/trial/form` and `/trial/table`
+## `/trial/evidence`, `/trial/form` and `/trial/table`
 
 Only in development and test builds. They try components before features need them. `tools/build.sh` refuses a
-production build that contains them. **Tests:** `trial.test.tsx`, `flows.spec.ts`.
+production build that contains them. The first one shows `PhotoMarks` and `SignatureField`, which inspections take evidence
+with. **Tests:** `trial.test.tsx`, `flows.spec.ts`, `evidence.spec.ts`.

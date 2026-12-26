@@ -76,6 +76,9 @@
     "maintenance_moved_after_end": "A moved period is due after this end. Choose a later end, or give the period an earlier date.",
     "maintenance_too_many_periods": "This is too much for one view. Choose a shorter time or one site.",
     "maintenance_due_range": "Choose a time in the coming 366 days, and not after the end of the plan.",
+    "inspection_history_weeks_range": "A history covers at most 53 weeks. Choose a shorter time.",
+    "inspection_program_checkpoints_range": "A round needs 1 to 100 checkpoints.",
+    "inspection_program_window_range": "The window needs at least one minute and must not be longer than one period.",
     "maintenance_range": "Choose at most 366 days, and no day more than five years ahead.",
     "calendar_no_hours": "Enter hours for at least one day.",
     "calendar_wrong_hours": "Write periods such as 08:00-12:00, 13:00-17:00, without overlaps.",
@@ -144,7 +147,11 @@
     "forms": "Forms",
     "requestCatalog": "Request catalog",
     "trial": "Free trial",
-    "requestRouting": "Request rules"
+    "requestRouting": "Request rules",
+    "inspections": "Inspections",
+    "inspectionRounds": "Inspection rounds",
+    "inspectionPrograms": "Inspection programs",
+    "inspectionHistory": "Weekly inspections"
   },
   "home": {
     "title": "Overview",
@@ -857,6 +864,7 @@
     "work_order_time_required": "Less time is recorded than this category needs. Add the missing time.",
     "work_order_too_many_files": "This work already has 100 files.",
     "work_order_timer_running": "Your timer is already running for other work. Pause that first.",
+    "work_order_inspection_open": "The inspection of this work is still open. Hand it in first.",
     "asset_code_taken": "This code is already in use.",
     "asset_has_children": "This asset has active parts. Take them out of use first.",
     "asset_inactive": "This asset is out of use. Its status cannot change.",
@@ -932,7 +940,19 @@
     "invitation_early_limit": "A new organization may write to only a few addresses in its first days. Try again later.",
     "member_handover_not_possible": "Choose another member whose access is open.",
     "member_already_administrator": "This person is already an administrator.",
-    "member_handover_needs_password": "This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down."
+    "member_handover_needs_password": "This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down.",
+    "inspection_already_handed_in": "This work was already inspected in this round.",
+    "inspection_already_open": "This work already has an open inspection.",
+    "inspection_evidence_not_clean": "The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file.",
+    "inspection_hidden_field": "This question does not apply with the present answers. Load the inspection again.",
+    "inspection_incomplete": "Something is still missing. Complete the marked questions first.",
+    "inspection_no_procedure": "This work has no procedure to fill in.",
+    "inspection_too_many_files": "This inspection takes no more files.",
+    "inspection_wrong_answer": "This answer does not fit the question.",
+    "inspection_original_in_use": "An edited copy of this photo is still in the inspection. Remove the copy first.",
+    "inspection_round_missed": "Nobody began this round in time. Start a new one by hand.",
+    "inspection_round_not_next": "Settle the checkpoints in their order. Load the round again.",
+    "inspection_wrong_status": "This inspection does not take changes now. Load it again."
   },
   "assets": {
     "title": "Assets",
@@ -2206,7 +2226,8 @@
       "document": "Document",
       "video": "Video",
       "responsible": "Responsible",
-      "asset": "Asset"
+      "asset": "Asset",
+      "marks": "Settings for inspections"
     },
     "precision": "Decimal places",
     "minimum": "Lowest value",
@@ -2299,7 +2320,9 @@
       "WrongFileKind": "A chosen file does not fit. A picture must be an image, a document a PDF, and a video an MP4.",
       "FileNotClean": "A chosen file is not checked yet, or the check has closed it. Wait for the check or choose another file.",
       "UnknownPerson": "The responsible person is no longer an active member. Choose somebody else.",
-      "UnknownAsset": "The chosen asset is no longer there. Choose another one."
+      "UnknownAsset": "The chosen asset is no longer there. Choose another one.",
+      "MisplacedMark": "This kind of field cannot have this setting.",
+      "WrongWeight": "The weight has to be between 1 and 100."
     },
     "conflict": {
       "title": "Somebody else has saved this draft",
@@ -2340,7 +2363,10 @@
       "UnknownOption": "This option is not in the form.",
       "TooManyOptions": "Too many options are chosen.",
       "WrongContentType": "A file of this type is not allowed.",
-      "WrongFileSize": "The file is empty or too large."
+      "WrongFileSize": "The file is empty or too large.",
+      "PhotoMissing": "This item failed, so it needs a photo.",
+      "FileWaiting": "The check of this file is not finished yet.",
+      "FileRefused": "This file was refused. Remove it."
     },
     "printedHelp": "As on the printed form. It does not set the order.",
     "draftChanged": "Somebody else has changed the draft. This is the new one. Check it before you publish it.",
@@ -2391,6 +2417,16 @@
     "notKept": {
       "title": "These changes are not kept in this browser tab",
       "text": "The storage of the browser is full or closed. If your session ends now, the changes are lost. Save the draft soon."
+    },
+    "marks": {
+      "notApplicable": "May be marked as not applicable",
+      "notApplicableHelp": "The person has to give a reason.",
+      "weight": "Weight for the score",
+      "weightHelp": "1 to 100. Without a weight, the field does not count for the score.",
+      "critical": "Critical",
+      "criticalHelp": "When this item fails, the whole inspection is nonconforming, whatever the score is.",
+      "photo": "Needs a photo when it fails",
+      "photoHelp": "An answer fails with “no”, an empty checkbox, “failed” or a value outside the expected range."
     }
   },
   "requestCatalog": {
@@ -2553,7 +2589,9 @@
       "UnknownRole": "This role does not exist. Choose another one.",
       "WrongAddress": "The web address must be complete and start with https://. It must not contain a name or a password.",
       "NotForRequests": "A request cannot keep an answer of this kind.",
-      "RefersElsewhere": "A form for requests cannot refer to a file, a person or an asset."
+      "RefersElsewhere": "A form for requests cannot refer to a file, a person or an asset.",
+      "MisplacedMark": "This kind of field cannot have this setting.",
+      "WrongWeight": "The weight has to be between 1 and 100."
     },
     "conflict": {
       "title": "Somebody else has saved this draft",
@@ -2586,7 +2624,10 @@
       "UnknownOption": "This option is not in the form.",
       "TooManyOptions": "Too many options are chosen.",
       "WrongContentType": "A file of this type is not allowed.",
-      "WrongFileSize": "The file is empty or too large."
+      "WrongFileSize": "The file is empty or too large.",
+      "PhotoMissing": "This item failed, so it needs a photo.",
+      "FileWaiting": "The check of this file is not finished yet.",
+      "FileRefused": "This file was refused. Remove it."
     },
     "removal": {
       "title": "Remove “{{name}}”?",
@@ -2837,5 +2878,322 @@
     "noRule": "No rule fits. The request waits for a planner.",
     "why_one": "Its {{count}} condition fits. No other fitting rule has more conditions, or equally many and a higher place.",
     "why_other": "All its {{count}} conditions fit. No other fitting rule has more conditions, or equally many and a higher place."
+  },
+  "evidence": {
+    "photo": "Photo {{name}}",
+    "unreadable": "This browser cannot show the photo. The original file is unchanged.",
+    "original": "The original photo stays unchanged. The marks are kept beside it.",
+    "tool": "Tool",
+    "tools": {
+      "look": "Select",
+      "arrow": "Arrow",
+      "line": "Line",
+      "text": "Text"
+    },
+    "help": {
+      "look": "Drag a mark to move it, or choose it in the list.",
+      "arrow": "Drag across the photo, or place the arrow in the middle.",
+      "line": "Drag across the photo, or place the line in the middle.",
+      "text": "Write the text. Then tap the photo, or place the text in the middle."
+    },
+    "color": "Color",
+    "colors": {
+      "red": "Red",
+      "yellow": "Yellow",
+      "blue": "Blue",
+      "white": "White"
+    },
+    "words": "Text on the photo",
+    "wordsHelp": "At most {{most}} characters.",
+    "wordsMissing": "Write the text first.",
+    "place": "Place in the middle",
+    "undo": "Undo",
+    "redo": "Redo",
+    "undone": "The last step is undone.",
+    "redone": "The step is done again.",
+    "marks": "Marks on the photo",
+    "none": "There are no marks yet.",
+    "names": {
+      "arrow": "Arrow {{number}}",
+      "line": "Line {{number}}",
+      "text": "Text {{number}}"
+    },
+    "atLine": "{{color}}, from {{from}} to {{to}}",
+    "atText": "{{color}}, {{at}}: {{words}}",
+    "spots": {
+      "topLeft": "top left",
+      "top": "top",
+      "topRight": "top right",
+      "left": "left",
+      "middle": "middle",
+      "right": "right",
+      "bottomLeft": "bottom left",
+      "bottom": "bottom",
+      "bottomRight": "bottom right"
+    },
+    "move": "Move",
+    "delete": "Delete",
+    "actionOn": "{{action}}: {{name}}",
+    "part": "What moves",
+    "parts": {
+      "whole": "Whole mark",
+      "from": "Start",
+      "to": "End"
+    },
+    "directions": {
+      "left": "Left",
+      "right": "Right",
+      "up": "Up",
+      "down": "Down"
+    },
+    "directionsHelp": "Use the arrow keys or these buttons.",
+    "added": "Added: {{name}}",
+    "removed": "Deleted: {{name}}",
+    "movedTo": "{{across}} from the left, {{down}} from the top",
+    "signature": {
+      "title": "Signature",
+      "notQualified": "This is not a qualified electronic signature.",
+      "way": "How to sign",
+      "draw": "Draw",
+      "type": "Type the name",
+      "fieldEmpty": "Signature field, empty",
+      "fieldDrawn": "Signature field with a drawing",
+      "drawHelp": "Sign with a finger, a pen or the mouse. If you cannot draw, type your name.",
+      "tooShort": "This is too short for a signature.",
+      "clear": "Clear",
+      "name": "Full name",
+      "nameHelp": "Your typed name stands for your signature under this declaration."
+    }
+  },
+  "inspections": {
+    "title": "Inspections",
+    "one": "Inspection",
+    "new": "New inspection",
+    "all": "All inspections",
+    "none": "No inspections",
+    "show": "Show",
+    "everything": "All inspections",
+    "mine": "My inspections",
+    "anyStatus": "Any status",
+    "states": {
+      "Open": "Open",
+      "Late": "Late",
+      "HandedIn": "Handed in",
+      "Cancelled": "Cancelled"
+    },
+    "filledBy": "Filled in by",
+    "result": "Result",
+    "passed": "Passed",
+    "failed": "Failed",
+    "critical": "Critical failure",
+    "whereHelp": "Choose the site first. Then choose an asset or a place in it, if the inspection is about one.",
+    "whoWhen": "Who and when",
+    "whoWhenHelp": "An inspection for yourself starts at once. Somebody else starts it when they begin.",
+    "create": "Create the inspection",
+    "work": "Work order",
+    "timeIn": "Started",
+    "timeOut": "Finished",
+    "handedInBy": "Handed in by",
+    "cancelledAt": "Cancelled",
+    "start": "Start the inspection",
+    "startHelp": "The start time is recorded when you begin.",
+    "startAgain": "Start another inspection",
+    "startAgainHelp": "Work that came back needs a new inspection.",
+    "onlyInProgress": "Only the technician of the work fills this in, and only while the work is in progress.",
+    "onlyAssignee": "Only the person who is named here fills this in, after starting it.",
+    "closedUnsaved": "The inspection takes no answers now. These answers were not saved: {{questions}}",
+    "cancel": "Cancel the inspection",
+    "cancelHelp": "The reason stays with the inspection. A cancelled inspection has no result.",
+    "points": "Points",
+    "pointsOf": "{{points}} of {{highest}}",
+    "noScore": "This form has no points.",
+    "failedItems": "Failed items",
+    "criticalItems": "Critical failures",
+    "noAnswer": "No answer",
+    "answered": "{{name}}, {{time}}",
+    "required": "{{label}} (required)",
+    "notApplicable": "“{{label}}” does not apply here",
+    "notApplicableHelp": "It is saved when there is a reason.",
+    "notApplicableBecause": "Does not apply: {{reason}}",
+    "placeIs": "Latitude {{latitude}}, longitude {{longitude}}",
+    "accuracy": "(accurate to about {{meters}} m)",
+    "position": {
+      "help": "The position is read only when you press the button. It is stored with the inspection.",
+      "take": "Take the position",
+      "again": "Take the position again",
+      "remove": "Remove the position",
+      "denied": "The browser does not give the position. Allow it in the settings, or say below why it does not apply.",
+      "timeout": "The position was not found in time. Try again, or say below why it does not apply.",
+      "unavailable": "This device gives no position now. Try again, or say below why it does not apply."
+    },
+    "save": {
+      "saving": "Saving",
+      "saved": "Saved",
+      "failed": "Not saved. The connection failed.",
+      "again": "Save again",
+      "giveUp": "Discard my answer",
+      "notSaved_one": "{{count}} answer is not saved",
+      "notSaved_other": "{{count}} answers are not saved",
+      "stay": "Keep this page open until everything is saved.",
+      "allAgain": "Save all again",
+      "waiting": "Something is not saved yet."
+    },
+    "conflict": {
+      "title": "{{name}} has saved another answer in the meantime.",
+      "theirs": "Saved answer: {{answer}}",
+      "mine": "Your answer: {{answer}}",
+      "keepMine": "Keep my answer",
+      "takeTheirs": "Take the saved answer"
+    },
+    "evidence": {
+      "one": "File {{name}}",
+      "photo": "Add a photo or a document",
+      "photoFor": "Add a photo or a document: {{label}}",
+      "addTo": "Add a file: {{label}}",
+      "sendAgain": "Send the same file again",
+      "giveUp": "Do not send this file",
+      "note": "Note about this file",
+      "saveNote": "Save the note",
+      "draw": "Draw on the photo",
+      "saveMarks": "Save the photo with the marks",
+      "withMarks": "With marks. The original is kept.",
+      "added": "Added by {{name}}, {{time}}",
+      "removeQuestion": "The file no longer counts for this inspection. A signature under the answers ends.",
+      "tooManyMarks": "A photo can carry at most {{most}} marks."
+    },
+    "signature": {
+      "declaration": "I confirm that the answers and files of the inspection “{{title}}” are correct.",
+      "role": "Your role",
+      "roleHelp": "For example technician or shift leader",
+      "sign": "Sign",
+      "saveFirst": "You can sign when all answers are saved.",
+      "answersChanged": "An answer has changed in the meantime. Check the answers and sign again.",
+      "current": "Valid for the present answers",
+      "outdated": "No longer valid, because an answer changed",
+      "of": "Signature: {{role}}",
+      "signed": "{{role}}, entered by {{name}}, {{time}}",
+      "typed": "The name was typed, not drawn.",
+      "unfinished": "A picture of a signature is here, but it was not signed. It does not count.",
+      "removeUnfinished": "Remove this picture"
+    },
+    "handIn": {
+      "title": "Hand in",
+      "open_one": "{{count}} question still needs something:",
+      "open_other": "{{count}} questions still need something:",
+      "ready": "Nothing is missing.",
+      "first": "Complete these questions first.",
+      "saveFirst": "You can hand it in when everything is saved.",
+      "send": "Hand in the inspection",
+      "question": "After this the answers cannot change any more."
+    },
+    "ofWork": "Inspection",
+    "missing": "The work was handed in without a completed inspection.",
+    "notStarted": "Nobody has started the inspection yet.",
+    "printHelp": "With the answers, the photos and the signatures, as they are now.",
+    "printLanguage": "Language of the print",
+    "forMyself": "You fill this inspection in yourself. It starts at once."
+  },
+  "inspectionRounds": {
+    "title": "Inspection rounds",
+    "one": "Inspection round",
+    "all": "All rounds",
+    "mine": "With my checkpoints",
+    "none": "There are no rounds here.",
+    "back": "Back to the round",
+    "checkpoints": "Checkpoints",
+    "settled": "{{settled}} of {{all}} settled",
+    "from": "Can begin from",
+    "byHand": "Started by hand by",
+    "noScore": "No checkpoint was scored, so this round has no score.",
+    "missedHelp": "Nobody began this round in time, so it cannot be done any more. A new round can be started on the page of its program.",
+    "next": "Next checkpoint",
+    "nextHelp": "The checkpoints are visited in their order.",
+    "open": "Begin the inspection here",
+    "goOn": "Open the inspection",
+    "waitsFor": "This checkpoint waits for {{name}}.",
+    "settle": "Go on without an inspection",
+    "why": "Why is there no inspection?",
+    "notYet": "Not visited yet",
+    "outcomes": {
+      "NotApplicable": "Not applicable",
+      "LeftOut": "Left out"
+    },
+    "outcomeHelp": {
+      "NotApplicable": "There was nothing to inspect. It does not count in the score.",
+      "LeftOut": "It should have been inspected and was not. It counts with no points."
+    },
+    "states": {
+      "Waiting": "Not begun",
+      "InProgress": "In progress",
+      "Late": "Late",
+      "Finished": "Finished",
+      "Missed": "Missed"
+    }
+  },
+  "inspectionPrograms": {
+    "title": "Inspection programs",
+    "one": "Inspection program",
+    "all": "All programs",
+    "new": "New program",
+    "edit": "Change the program",
+    "back": "Back to the program",
+    "none": "There are no inspection programs here.",
+    "chosen": "Program: {{name}}",
+    "active": "Active",
+    "inactive": "Paused",
+    "next": "Next round",
+    "rounds": "Rounds of this program",
+    "terms": "When the rounds come",
+    "byHand": "A round now",
+    "byHandHelp": "It comes on top of the rounds that the program makes by itself.",
+    "start": "Start a round",
+    "name": "Name",
+    "siteHelp": "The places, the team and the people belong to the site.",
+    "siteStays": "The program keeps its site.",
+    "isActive": "The program makes rounds",
+    "isActiveHelp": "Without this no new round comes. The rounds that are there stay.",
+    "dates": "Dates",
+    "datesHelp": "Each period gets one round.",
+    "startsOnHelp": "The first round is on this day. All others are counted from it.",
+    "exceptionsHelp": "On these days and outside of these months there is no round.",
+    "window": "Time to begin",
+    "windowHelp": "A round that nobody has begun in this time is missed. It is also the time by which the round is due.",
+    "save": "Save the program",
+    "checkpointsHelp": "A round visits them in this order.",
+    "addCheckpoint": "Add a checkpoint",
+    "changeCheckpoint": "Change the checkpoint",
+    "removeCheckpoint": "Remove checkpoint {{number}}: {{name}}",
+    "takeOver": "Use this",
+    "siteFirst": "Choose the site first.",
+    "hint": "Hint for the person",
+    "hintHelp": "What should be known there, for example how to get in."
+  },
+  "inspectionHistory": {
+    "title": "Weekly inspections",
+    "groupBy": "Group by",
+    "counted": "What is counted",
+    "rounds": "Rounds",
+    "inspections": "Single inspections",
+    "week": "Week from",
+    "planned": "Planned",
+    "done": "Done",
+    "late": "Late",
+    "missed": "Missed",
+    "nonconforming": "With a failure",
+    "score": "Average score",
+    "scoreOf": "{{score}} (scored: {{scored}})",
+    "none": "There is nothing in these weeks.",
+    "asOf": "As of {{time}}",
+    "help": "A week begins on Monday in the time zone of the site. Something is late when it was finished after its time, or is still open after it.",
+    "by": {
+      "Facility": "Site",
+      "Team": "Team",
+      "Program": "Program"
+    },
+    "without": {
+      "Facility": "Without a site",
+      "Team": "Without a team",
+      "Program": "Without a program"
+    }
   }
 }

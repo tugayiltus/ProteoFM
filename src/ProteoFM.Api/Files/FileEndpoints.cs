@@ -184,7 +184,7 @@ internal static class FileEndpoints
     }
 
     // The key is checked against the description of the file. Its content is too large to read twice.
-    private static WriteKey? ReadKey(HttpRequest request, string operation, string name) =>
+    internal static WriteKey? ReadKey(HttpRequest request, string operation, string name) =>
         WriteKeys.Read(request, operation, new { name, request.ContentType, request.ContentLength });
 
     /// <summary>

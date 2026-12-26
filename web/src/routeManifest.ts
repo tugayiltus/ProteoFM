@@ -19,6 +19,7 @@ export const routePaths = [
   '/',
   '/dashboard',
   '/reports/work-orders',
+  '/reports/inspections',
   '/activity',
   '/menu',
   '/organizations/select',
@@ -38,6 +39,15 @@ export const routePaths = [
   '/portal/requests/new',
   '/portal/requests/:id',
   '/operations/approvals',
+  '/inspections',
+  '/inspections/new',
+  '/inspections/:id',
+  '/inspection-rounds',
+  '/inspection-rounds/:id',
+  '/inspection-programs',
+  '/inspection-programs/new',
+  '/inspection-programs/:id',
+  '/inspection-programs/:id/edit',
   '/work-orders',
   '/work-orders/new',
   '/work-orders/:id',
@@ -93,6 +103,7 @@ export const routePaths = [
 
 /** Addresses that only the trial build has. */
 export const trialPaths = [
+  '/trial/evidence',
   '/trial/form',
   '/trial/table',
 ] as const;

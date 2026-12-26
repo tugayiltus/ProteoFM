@@ -56,7 +56,29 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
             FROM org.work_orders work, org.work_calendars calendar WHERE work.facility_id = $2
             """,
             "tr_sla_periods_policy_facility", "fk_sla_periods_sla_policies_tenant_id_policy_id"),
+        ["asset of an inspection"] = new(
+            "org.assets",
+            """
+            INSERT INTO org.inspections (tenant_id, id, facility_id, asset_id, procedure_version_id, assignee_id, status,
+                created_by, created_at, answers_version, version)
+            SELECT $1, gen_random_uuid(), $2, $3, version.id, member.id, 'Open', member.user_id, now(), 1, 1
+            FROM org.procedure_versions version, identity.memberships member LIMIT 1
+            """,
+            "tr_inspections_asset_facility", "fk_inspections_assets_tenant_id_asset_id"),
+        ["asset of a checkpoint"] = new(
+            "org.assets", NewCheckpoint, "tr_inspection_program_checkpoints_asset_facility",
+            "fk_inspection_program_checkpoints_assets_tenant_id_asset_id"),
     };
+
+    private const string NewCheckpoint =
+        """
+        INSERT INTO org.inspection_program_checkpoints (tenant_id, program_id, position, facility_id, asset_id,
+            procedure_id, assignee_id)
+        SELECT $1, program.id, 2, $2, $3, procedure.id, member.id
+        FROM org.inspection_programs program, org.procedures procedure, identity.memberships member
+        WHERE program.tenant_id = $1 AND program.facility_id = $2 AND procedure.tenant_id = $1 AND member.tenant_id = $1
+        LIMIT 1
+        """;
 
     private sealed record Relation(string Table, string Statement, string SiteGuard, string? OrganizationGuard = null);
 
@@ -146,6 +168,31 @@ public sealed class CrossingRelationTests(DatabaseFixture database)
         Assert.Equal(
             (PostgresErrorCodes.ForeignKeyViolation, "tr_work_orders_asset_facility"),
             await TryAsync(own, NewWork("asset_id"), asset));
+    }
+
+    /// <summary>A round copies its program, also when an asset has moved since, and nothing that the program does not name.</summary>
+    [Fact]
+    public async Task ARoundHasOnlyTheAssetsOfItsProgram()
+    {
+        const string Copy =
+            """
+            INSERT INTO org.inspection_round_checkpoints (tenant_id, id, round_id, position, facility_id, asset_id,
+                procedure_version_id, assignee_id)
+            SELECT $1, gen_random_uuid(), round.id, 2, $2, $3, version.id, member.id
+            FROM org.inspection_rounds round, org.procedure_versions version, identity.memberships member
+            WHERE round.facility_id = $2 LIMIT 1
+            """;
+        var unnamed = (PostgresErrorCodes.ForeignKeyViolation, "tr_inspection_round_checkpoints_asset_program");
+        var own = await TestOrganization.CreateAsync(database);
+        await FillAsync(own);
+        var asset = await TargetAsync(own, "org.assets", own.FacilityId);
+
+        Assert.Equal(unnamed, await TryAsync(own, Copy, asset));
+
+        await own.ExecuteAsync(NewCheckpoint, own.Id, own.FacilityId, asset);
+        await own.ExecuteAsync("UPDATE org.assets SET facility_id = $2 WHERE id = $1", asset, await SecondSiteAsync(own));
+
+        Assert.Null(await TryAsync(own, Copy, asset));
     }
 
     private static string NewWork(string column) =>

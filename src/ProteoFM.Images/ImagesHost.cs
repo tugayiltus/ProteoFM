@@ -48,7 +48,7 @@ public static class ImagesHost
     private static async Task PrepareAsync(string task, HttpContext context, ImageDecoder decoder)
     {
         var response = context.Response;
-        if (!ImageProtocol.Tasks.Values.Contains(task))
+        if (task != ImageProtocol.PrintTask && !ImageProtocol.Tasks.Values.Contains(task))
         {
             response.StatusCode = StatusCodes.Status404NotFound;
             return;

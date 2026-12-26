@@ -76,6 +76,9 @@
     "maintenance_moved_after_end": "Ein verschobener Termin liegt nach diesem Ende. Wählen Sie ein späteres Ende oder ein früheres Datum für den Termin.",
     "maintenance_too_many_periods": "Das ist zu viel für eine Ansicht. Wählen Sie einen kürzeren Zeitraum oder einen Standort.",
     "maintenance_due_range": "Wählen Sie eine Zeit in den nächsten 366 Tagen und nicht nach dem Ende des Plans.",
+    "inspection_history_weeks_range": "Ein Verlauf umfasst höchstens 53 Wochen. Wählen Sie einen kürzeren Zeitraum.",
+    "inspection_program_checkpoints_range": "Ein Rundgang braucht 1 bis 100 Kontrollpunkte.",
+    "inspection_program_window_range": "Das Zeitfenster braucht mindestens eine Minute und darf nicht länger als ein Zeitraum sein.",
     "maintenance_range": "Wählen Sie höchstens 366 Tage und keinen Tag, der mehr als fünf Jahre in der Zukunft liegt.",
     "calendar_no_hours": "Geben Sie für mindestens einen Tag Zeiten ein.",
     "calendar_wrong_hours": "Schreiben Sie Zeiträume wie 08:00-12:00, 13:00-17:00 ohne Überschneidungen.",
@@ -144,7 +147,11 @@
     "forms": "Formulare",
     "requestCatalog": "Anfragekatalog",
     "trial": "Kostenloser Testzeitraum",
-    "requestRouting": "Regeln für Anfragen"
+    "requestRouting": "Regeln für Anfragen",
+    "inspections": "Prüfungen",
+    "inspectionRounds": "Prüfrunden",
+    "inspectionPrograms": "Prüfprogramme",
+    "inspectionHistory": "Prüfungen je Woche"
   },
   "home": {
     "title": "Übersicht",
@@ -857,6 +864,7 @@
     "work_order_time_required": "Es ist weniger Zeit erfasst, als diese Kategorie verlangt. Tragen Sie die fehlende Zeit nach.",
     "work_order_too_many_files": "Dieser Auftrag hat bereits 100 Dateien.",
     "work_order_timer_running": "Ihre Zeitmessung läuft bereits für eine andere Arbeit. Unterbrechen Sie diese zuerst.",
+    "work_order_inspection_open": "Die Prüfung dieser Arbeit ist noch offen. Geben Sie sie zuerst ab.",
     "asset_code_taken": "Dieser Code wird bereits verwendet.",
     "asset_has_children": "Diese Anlage hat aktive Teile. Deaktivieren Sie zuerst diese Teile.",
     "asset_inactive": "Diese Anlage ist außer Betrieb genommen. Ihr Zustand kann nicht geändert werden.",
@@ -932,7 +940,19 @@
     "invitation_early_limit": "Eine neue Organisation darf in den ersten Tagen nur wenigen Adressen schreiben. Versuchen Sie es später erneut.",
     "member_handover_not_possible": "Wählen Sie ein anderes Mitglied, dessen Zugang offen ist.",
     "member_already_administrator": "Diese Person ist bereits Administrator.",
-    "member_handover_needs_password": "Diese Person hat kein eigenes Passwort. Ein Notfall-Administrator braucht eines, falls der Anmeldeanbieter ausfällt."
+    "member_handover_needs_password": "Diese Person hat kein eigenes Passwort. Ein Notfall-Administrator braucht eines, falls der Anmeldeanbieter ausfällt.",
+    "inspection_already_handed_in": "Diese Arbeit wurde in diesem Durchgang bereits geprüft.",
+    "inspection_already_open": "Diese Arbeit hat bereits eine offene Prüfung.",
+    "inspection_evidence_not_clean": "Die Kontrolle der markierten Dateien ist nicht abgeschlossen, oder eine Datei wurde abgelehnt. Warten Sie einen Moment, oder entfernen Sie die abgelehnte Datei.",
+    "inspection_hidden_field": "Diese Frage gilt mit den jetzigen Antworten nicht. Laden Sie die Prüfung neu.",
+    "inspection_incomplete": "Es fehlt noch etwas. Ergänzen Sie zuerst die markierten Fragen.",
+    "inspection_no_procedure": "Diese Arbeit hat kein Verfahren zum Ausfüllen.",
+    "inspection_too_many_files": "Diese Prüfung nimmt keine weiteren Dateien an.",
+    "inspection_wrong_answer": "Diese Antwort passt nicht zur Frage.",
+    "inspection_original_in_use": "Eine bearbeitete Kopie dieses Fotos ist noch in der Prüfung. Entfernen Sie zuerst die Kopie.",
+    "inspection_round_missed": "Niemand hat diesen Rundgang rechtzeitig begonnen. Starten Sie von Hand einen neuen.",
+    "inspection_round_not_next": "Erledigen Sie die Kontrollpunkte der Reihe nach. Laden Sie den Rundgang neu.",
+    "inspection_wrong_status": "Diese Prüfung nimmt jetzt keine Änderungen an. Laden Sie sie neu."
   },
   "assets": {
     "title": "Anlagen",
@@ -2206,7 +2226,8 @@
       "document": "Dokument",
       "video": "Video",
       "responsible": "Verantwortlich",
-      "asset": "Anlage"
+      "asset": "Anlage",
+      "marks": "Einstellungen für Prüfungen"
     },
     "precision": "Nachkommastellen",
     "minimum": "Kleinster Wert",
@@ -2299,7 +2320,9 @@
       "WrongFileKind": "Eine gewählte Datei passt nicht. Ein Bild muss eine Bilddatei sein, ein Dokument ein PDF und ein Video ein MP4.",
       "FileNotClean": "Eine gewählte Datei ist noch nicht geprüft, oder die Prüfung hat sie gesperrt. Warten Sie auf die Prüfung oder wählen Sie eine andere Datei.",
       "UnknownPerson": "Die verantwortliche Person ist kein aktives Mitglied mehr. Wählen Sie jemand anderen.",
-      "UnknownAsset": "Die gewählte Anlage ist nicht mehr vorhanden. Wählen Sie eine andere."
+      "UnknownAsset": "Die gewählte Anlage ist nicht mehr vorhanden. Wählen Sie eine andere.",
+      "MisplacedMark": "Diese Art von Feld kann diese Einstellung nicht haben.",
+      "WrongWeight": "Das Gewicht muss zwischen 1 und 100 liegen."
     },
     "conflict": {
       "title": "Jemand anderes hat diesen Entwurf gespeichert",
@@ -2340,7 +2363,10 @@
       "UnknownOption": "Diese Option steht nicht im Formular.",
       "TooManyOptions": "Es sind zu viele Optionen gewählt.",
       "WrongContentType": "Eine Datei dieses Typs ist nicht erlaubt.",
-      "WrongFileSize": "Die Datei ist leer oder zu groß."
+      "WrongFileSize": "Die Datei ist leer oder zu groß.",
+      "PhotoMissing": "Dieser Punkt ist nicht bestanden und braucht deshalb ein Foto.",
+      "FileWaiting": "Die Kontrolle dieser Datei ist noch nicht abgeschlossen.",
+      "FileRefused": "Diese Datei wurde abgelehnt. Entfernen Sie sie."
     },
     "printedHelp": "Wie auf dem gedruckten Formular. Bestimmt nicht die Reihenfolge.",
     "draftChanged": "Jemand anderes hat den Entwurf geändert. Das ist der neue. Prüfen Sie ihn, bevor Sie ihn veröffentlichen.",
@@ -2391,6 +2417,16 @@
     "notKept": {
       "title": "Diese Änderungen werden in diesem Browser-Tab nicht aufbewahrt",
       "text": "Der Speicher des Browsers ist voll oder gesperrt. Endet Ihre Sitzung jetzt, gehen die Änderungen verloren. Speichern Sie den Entwurf bald."
+    },
+    "marks": {
+      "notApplicable": "Darf als nicht zutreffend markiert werden",
+      "notApplicableHelp": "Die Person muss einen Grund angeben.",
+      "weight": "Gewicht für die Punktzahl",
+      "weightHelp": "1 bis 100. Ohne Gewicht zählt das Feld nicht für die Punktzahl.",
+      "critical": "Kritisch",
+      "criticalHelp": "Wenn dieser Punkt nicht besteht, gilt die ganze Prüfung als nicht konform, egal wie hoch die Punktzahl ist.",
+      "photo": "Braucht ein Foto, wenn der Punkt nicht besteht",
+      "photoHelp": "Nicht bestanden sind „Nein“, ein leeres Kästchen, „nicht bestanden“ und ein Wert außerhalb des erwarteten Bereichs."
     }
   },
   "requestCatalog": {
@@ -2553,7 +2589,9 @@
       "UnknownRole": "Diese Rolle gibt es nicht. Wählen Sie eine andere.",
       "WrongAddress": "Die Webadresse muss vollständig sein und mit https:// beginnen. Sie darf keinen Benutzernamen und kein Passwort enthalten.",
       "NotForRequests": "Eine Anfrage kann eine solche Antwort nicht speichern.",
-      "RefersElsewhere": "Ein Formular für Anfragen kann nicht auf eine Datei, eine Person oder eine Anlage verweisen."
+      "RefersElsewhere": "Ein Formular für Anfragen kann nicht auf eine Datei, eine Person oder eine Anlage verweisen.",
+      "MisplacedMark": "Diese Art von Feld kann diese Einstellung nicht haben.",
+      "WrongWeight": "Das Gewicht muss zwischen 1 und 100 liegen."
     },
     "conflict": {
       "title": "Jemand anderes hat diesen Entwurf gespeichert",
@@ -2586,7 +2624,10 @@
       "UnknownOption": "Diese Option steht nicht im Formular.",
       "TooManyOptions": "Es sind zu viele Optionen gewählt.",
       "WrongContentType": "Eine Datei dieses Typs ist nicht erlaubt.",
-      "WrongFileSize": "Die Datei ist leer oder zu groß."
+      "WrongFileSize": "Die Datei ist leer oder zu groß.",
+      "PhotoMissing": "Dieser Punkt ist nicht bestanden und braucht deshalb ein Foto.",
+      "FileWaiting": "Die Kontrolle dieser Datei ist noch nicht abgeschlossen.",
+      "FileRefused": "Diese Datei wurde abgelehnt. Entfernen Sie sie."
     },
     "removal": {
       "title": "„{{name}}“ entfernen?",
@@ -2837,5 +2878,322 @@
     "noRule": "Keine Regel passt. Die Anfrage wartet auf die Planung.",
     "why_one": "Ihre {{count}} Bedingung passt. Keine andere passende Regel hat mehr Bedingungen oder gleich viele und einen höheren Platz.",
     "why_other": "Alle {{count}} Bedingungen passen. Keine andere passende Regel hat mehr Bedingungen oder gleich viele und einen höheren Platz."
+  },
+  "evidence": {
+    "photo": "Foto {{name}}",
+    "unreadable": "Dieser Browser kann das Foto nicht anzeigen. Die Originaldatei ist unverändert.",
+    "original": "Das Originalfoto bleibt unverändert. Die Markierungen werden daneben gespeichert.",
+    "tool": "Werkzeug",
+    "tools": {
+      "look": "Auswählen",
+      "arrow": "Pfeil",
+      "line": "Linie",
+      "text": "Text"
+    },
+    "help": {
+      "look": "Ziehen Sie eine Markierung an ihren neuen Platz oder wählen Sie sie in der Liste.",
+      "arrow": "Ziehen Sie über das Foto oder setzen Sie den Pfeil in die Mitte.",
+      "line": "Ziehen Sie über das Foto oder setzen Sie die Linie in die Mitte.",
+      "text": "Schreiben Sie den Text. Tippen Sie dann auf das Foto oder setzen Sie den Text in die Mitte."
+    },
+    "color": "Farbe",
+    "colors": {
+      "red": "Rot",
+      "yellow": "Gelb",
+      "blue": "Blau",
+      "white": "Weiß"
+    },
+    "words": "Text auf dem Foto",
+    "wordsHelp": "Höchstens {{most}} Zeichen.",
+    "wordsMissing": "Schreiben Sie zuerst den Text.",
+    "place": "In die Mitte setzen",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "undone": "Der letzte Schritt ist rückgängig gemacht.",
+    "redone": "Der Schritt ist wiederholt.",
+    "marks": "Markierungen auf dem Foto",
+    "none": "Es gibt noch keine Markierungen.",
+    "names": {
+      "arrow": "Pfeil {{number}}",
+      "line": "Linie {{number}}",
+      "text": "Text {{number}}"
+    },
+    "atLine": "{{color}}, von {{from}} nach {{to}}",
+    "atText": "{{color}}, {{at}}: {{words}}",
+    "spots": {
+      "topLeft": "oben links",
+      "top": "oben",
+      "topRight": "oben rechts",
+      "left": "links",
+      "middle": "Mitte",
+      "right": "rechts",
+      "bottomLeft": "unten links",
+      "bottom": "unten",
+      "bottomRight": "unten rechts"
+    },
+    "move": "Verschieben",
+    "delete": "Löschen",
+    "actionOn": "{{action}}: {{name}}",
+    "part": "Was sich bewegt",
+    "parts": {
+      "whole": "Ganze Markierung",
+      "from": "Anfang",
+      "to": "Ende"
+    },
+    "directions": {
+      "left": "Nach links",
+      "right": "Nach rechts",
+      "up": "Nach oben",
+      "down": "Nach unten"
+    },
+    "directionsHelp": "Nutzen Sie die Pfeiltasten oder diese Schaltflächen.",
+    "added": "Hinzugefügt: {{name}}",
+    "removed": "Gelöscht: {{name}}",
+    "movedTo": "{{across}} von links, {{down}} von oben",
+    "signature": {
+      "title": "Unterschrift",
+      "notQualified": "Dies ist keine qualifizierte elektronische Signatur.",
+      "way": "Art der Unterschrift",
+      "draw": "Zeichnen",
+      "type": "Namen eingeben",
+      "fieldEmpty": "Unterschriftsfeld, leer",
+      "fieldDrawn": "Unterschriftsfeld mit Zeichnung",
+      "drawHelp": "Unterschreiben Sie mit dem Finger, einem Stift oder der Maus. Wenn Sie nicht zeichnen können, geben Sie Ihren Namen ein.",
+      "tooShort": "Das ist für eine Unterschrift zu kurz.",
+      "clear": "Leeren",
+      "name": "Vollständiger Name",
+      "nameHelp": "Ihr eingegebener Name gilt als Ihre Unterschrift unter dieser Erklärung."
+    }
+  },
+  "inspections": {
+    "title": "Prüfungen",
+    "one": "Prüfung",
+    "new": "Neue Prüfung",
+    "all": "Alle Prüfungen",
+    "none": "Keine Prüfungen",
+    "show": "Anzeigen",
+    "everything": "Alle Prüfungen",
+    "mine": "Meine Prüfungen",
+    "anyStatus": "Jeder Status",
+    "states": {
+      "Open": "Offen",
+      "Late": "Überfällig",
+      "HandedIn": "Abgegeben",
+      "Cancelled": "Storniert"
+    },
+    "filledBy": "Ausgefüllt von",
+    "result": "Ergebnis",
+    "passed": "Bestanden",
+    "failed": "Nicht bestanden",
+    "critical": "Kritischer Mangel",
+    "whereHelp": "Wählen Sie zuerst den Standort. Wählen Sie dann eine Anlage oder einen Ort darin, wenn es bei der Prüfung darum geht.",
+    "whoWhen": "Wer und wann",
+    "whoWhenHelp": "Eine Prüfung für Sie selbst beginnt sofort. Bei einer anderen Person beginnt sie, wenn diese sie startet.",
+    "create": "Prüfung anlegen",
+    "work": "Arbeitsauftrag",
+    "timeIn": "Begonnen",
+    "timeOut": "Beendet",
+    "handedInBy": "Abgegeben von",
+    "cancelledAt": "Storniert am",
+    "start": "Prüfung beginnen",
+    "startHelp": "Beim Beginn wird die Startzeit gespeichert.",
+    "startAgain": "Weitere Prüfung beginnen",
+    "startAgainHelp": "Zurückgegebene Arbeit braucht eine neue Prüfung.",
+    "onlyInProgress": "Nur die technische Fachkraft der Arbeit füllt dies aus, und nur solange die Arbeit läuft.",
+    "onlyAssignee": "Nur die hier genannte Person füllt dies aus, nachdem sie begonnen hat.",
+    "closedUnsaved": "Die Prüfung nimmt jetzt keine Antworten an. Diese Antworten wurden nicht gespeichert: {{questions}}",
+    "cancel": "Prüfung stornieren",
+    "cancelHelp": "Der Grund bleibt bei der Prüfung. Eine stornierte Prüfung hat kein Ergebnis.",
+    "points": "Punkte",
+    "pointsOf": "{{points}} von {{highest}}",
+    "noScore": "Dieses Formular hat keine Punkte.",
+    "failedItems": "Nicht bestandene Punkte",
+    "criticalItems": "Kritische Mängel",
+    "noAnswer": "Keine Antwort",
+    "answered": "{{name}}, {{time}}",
+    "required": "{{label}} (Pflicht)",
+    "notApplicable": "„{{label}}“ trifft hier nicht zu",
+    "notApplicableHelp": "Es wird gespeichert, sobald ein Grund da steht.",
+    "notApplicableBecause": "Trifft nicht zu: {{reason}}",
+    "placeIs": "Breite {{latitude}}, Länge {{longitude}}",
+    "accuracy": "(auf etwa {{meters}} m genau)",
+    "position": {
+      "help": "Der Standort wird nur gelesen, wenn Sie die Taste drücken. Er wird mit der Prüfung gespeichert.",
+      "take": "Standort aufnehmen",
+      "again": "Standort neu aufnehmen",
+      "remove": "Standort entfernen",
+      "denied": "Der Browser gibt den Standort nicht heraus. Erlauben Sie es in den Einstellungen, oder schreiben Sie unten, warum er nicht zutrifft.",
+      "timeout": "Der Standort wurde nicht rechtzeitig gefunden. Versuchen Sie es erneut, oder schreiben Sie unten, warum er nicht zutrifft.",
+      "unavailable": "Dieses Gerät gibt jetzt keinen Standort an. Versuchen Sie es erneut, oder schreiben Sie unten, warum er nicht zutrifft."
+    },
+    "save": {
+      "saving": "Wird gespeichert",
+      "saved": "Gespeichert",
+      "failed": "Nicht gespeichert. Die Verbindung ist gescheitert.",
+      "again": "Erneut speichern",
+      "giveUp": "Meine Antwort verwerfen",
+      "notSaved_one": "{{count}} Antwort ist nicht gespeichert",
+      "notSaved_other": "{{count}} Antworten sind nicht gespeichert",
+      "stay": "Lassen Sie diese Seite offen, bis alles gespeichert ist.",
+      "allAgain": "Alles erneut speichern",
+      "waiting": "Etwas ist noch nicht gespeichert."
+    },
+    "conflict": {
+      "title": "{{name}} hat inzwischen eine andere Antwort gespeichert.",
+      "theirs": "Gespeicherte Antwort: {{answer}}",
+      "mine": "Ihre Antwort: {{answer}}",
+      "keepMine": "Meine Antwort behalten",
+      "takeTheirs": "Gespeicherte Antwort nehmen"
+    },
+    "evidence": {
+      "one": "Datei {{name}}",
+      "photo": "Foto oder Dokument hinzufügen",
+      "photoFor": "Foto oder Dokument hinzufügen: {{label}}",
+      "addTo": "Datei hinzufügen: {{label}}",
+      "sendAgain": "Dieselbe Datei erneut senden",
+      "giveUp": "Diese Datei nicht senden",
+      "note": "Notiz zu dieser Datei",
+      "saveNote": "Notiz speichern",
+      "draw": "Auf dem Foto zeichnen",
+      "saveMarks": "Foto mit Markierungen speichern",
+      "withMarks": "Mit Markierungen. Das Original bleibt erhalten.",
+      "added": "Hinzugefügt von {{name}}, {{time}}",
+      "removeQuestion": "Die Datei zählt nicht mehr für diese Prüfung. Eine Unterschrift unter den Antworten endet.",
+      "tooManyMarks": "Ein Foto kann höchstens {{most}} Markierungen tragen."
+    },
+    "signature": {
+      "declaration": "Ich bestätige, dass die Antworten und Dateien der Prüfung „{{title}}“ richtig sind.",
+      "role": "Ihre Funktion",
+      "roleHelp": "Zum Beispiel Techniker oder Schichtleitung",
+      "sign": "Unterschreiben",
+      "saveFirst": "Sie können unterschreiben, wenn alle Antworten gespeichert sind.",
+      "answersChanged": "Eine Antwort hat sich inzwischen geändert. Prüfen Sie die Antworten und unterschreiben Sie erneut.",
+      "current": "Gültig für die jetzigen Antworten",
+      "outdated": "Nicht mehr gültig, weil sich eine Antwort geändert hat",
+      "of": "Unterschrift: {{role}}",
+      "signed": "{{role}}, erfasst von {{name}}, {{time}}",
+      "typed": "Der Name wurde getippt, nicht gezeichnet.",
+      "unfinished": "Hier ist das Bild einer Unterschrift, aber es wurde nicht unterschrieben. Es zählt nicht.",
+      "removeUnfinished": "Dieses Bild entfernen"
+    },
+    "handIn": {
+      "title": "Abgeben",
+      "open_one": "Bei {{count}} Frage fehlt noch etwas:",
+      "open_other": "Bei {{count}} Fragen fehlt noch etwas:",
+      "ready": "Es fehlt nichts.",
+      "first": "Vervollständigen Sie zuerst diese Fragen.",
+      "saveFirst": "Sie können abgeben, wenn alles gespeichert ist.",
+      "send": "Prüfung abgeben",
+      "question": "Danach können die Antworten nicht mehr geändert werden."
+    },
+    "ofWork": "Prüfung",
+    "missing": "Die Arbeit wurde ohne abgeschlossene Prüfung abgegeben.",
+    "notStarted": "Noch niemand hat die Prüfung begonnen.",
+    "printHelp": "Mit den Antworten, den Fotos und den Unterschriften, so wie sie jetzt sind.",
+    "printLanguage": "Sprache des Ausdrucks",
+    "forMyself": "Sie füllen diese Prüfung selbst aus. Sie beginnt sofort."
+  },
+  "inspectionRounds": {
+    "title": "Prüfrunden",
+    "one": "Prüfrunde",
+    "all": "Alle Runden",
+    "mine": "Mit meinen Kontrollpunkten",
+    "none": "Hier gibt es keine Runden.",
+    "back": "Zurück zur Runde",
+    "checkpoints": "Kontrollpunkte",
+    "settled": "{{settled}} von {{all}} erledigt",
+    "from": "Beginn möglich ab",
+    "byHand": "Von Hand begonnen von",
+    "noScore": "Kein Kontrollpunkt wurde bewertet, daher hat diese Runde keine Bewertung.",
+    "missedHelp": "Niemand hat diese Runde rechtzeitig begonnen, sie kann nicht mehr gemacht werden. Eine neue Runde lässt sich auf der Seite ihres Programms beginnen.",
+    "next": "Nächster Kontrollpunkt",
+    "nextHelp": "Die Kontrollpunkte werden der Reihe nach besucht.",
+    "open": "Prüfung hier beginnen",
+    "goOn": "Prüfung öffnen",
+    "waitsFor": "Dieser Kontrollpunkt wartet auf {{name}}.",
+    "settle": "Ohne Prüfung weitergehen",
+    "why": "Warum gibt es keine Prüfung?",
+    "notYet": "Noch nicht besucht",
+    "outcomes": {
+      "NotApplicable": "Trifft nicht zu",
+      "LeftOut": "Ausgelassen"
+    },
+    "outcomeHelp": {
+      "NotApplicable": "Es gab nichts zu prüfen. Es zählt nicht in der Bewertung.",
+      "LeftOut": "Es hätte geprüft werden sollen und wurde es nicht. Es zählt mit null Punkten."
+    },
+    "states": {
+      "Waiting": "Nicht begonnen",
+      "InProgress": "Läuft",
+      "Late": "Überfällig",
+      "Finished": "Beendet",
+      "Missed": "Versäumt"
+    }
+  },
+  "inspectionPrograms": {
+    "title": "Prüfprogramme",
+    "one": "Prüfprogramm",
+    "all": "Alle Programme",
+    "new": "Neues Programm",
+    "edit": "Programm ändern",
+    "back": "Zurück zum Programm",
+    "none": "Hier gibt es keine Prüfprogramme.",
+    "chosen": "Programm: {{name}}",
+    "active": "Aktiv",
+    "inactive": "Pausiert",
+    "next": "Nächste Runde",
+    "rounds": "Runden dieses Programms",
+    "terms": "Wann die Runden kommen",
+    "byHand": "Eine Runde jetzt",
+    "byHandHelp": "Sie kommt zu den Runden hinzu, die das Programm selbst anlegt.",
+    "start": "Runde beginnen",
+    "name": "Name",
+    "siteHelp": "Orte, Team und Personen gehören zum Standort.",
+    "siteStays": "Das Programm behält seinen Standort.",
+    "isActive": "Das Programm legt Runden an",
+    "isActiveHelp": "Ohne dies kommt keine neue Runde. Vorhandene Runden bleiben.",
+    "dates": "Termine",
+    "datesHelp": "Jeder Zeitraum bekommt eine Runde.",
+    "startsOnHelp": "Die erste Runde ist an diesem Tag. Alle anderen werden von ihm aus gezählt.",
+    "exceptionsHelp": "An diesen Tagen und außerhalb dieser Monate gibt es keine Runde.",
+    "window": "Zeit zum Beginnen",
+    "windowHelp": "Eine Runde, die in dieser Zeit niemand begonnen hat, gilt als versäumt. Bis dahin ist die Runde auch fällig.",
+    "save": "Programm speichern",
+    "checkpointsHelp": "Eine Runde besucht sie in dieser Reihenfolge.",
+    "addCheckpoint": "Kontrollpunkt hinzufügen",
+    "changeCheckpoint": "Kontrollpunkt ändern",
+    "removeCheckpoint": "Kontrollpunkt {{number}} entfernen: {{name}}",
+    "takeOver": "Übernehmen",
+    "siteFirst": "Zuerst den Standort wählen.",
+    "hint": "Hinweis für die Person",
+    "hintHelp": "Was man dort wissen sollte, zum Beispiel wie man hineinkommt."
+  },
+  "inspectionHistory": {
+    "title": "Prüfungen je Woche",
+    "groupBy": "Gruppieren nach",
+    "counted": "Was gezählt wird",
+    "rounds": "Runden",
+    "inspections": "Einzelne Prüfungen",
+    "week": "Woche ab",
+    "planned": "Geplant",
+    "done": "Erledigt",
+    "late": "Überfällig",
+    "missed": "Versäumt",
+    "nonconforming": "Mit Mangel",
+    "score": "Mittlere Bewertung",
+    "scoreOf": "{{score}} (bewertet: {{scored}})",
+    "none": "In diesen Wochen gibt es nichts.",
+    "asOf": "Stand: {{time}}",
+    "help": "Eine Woche beginnt am Montag in der Zeitzone des Standorts. Überfällig ist, was nach seiner Zeit fertig wurde oder danach noch offen ist.",
+    "by": {
+      "Facility": "Standort",
+      "Team": "Team",
+      "Program": "Programm"
+    },
+    "without": {
+      "Facility": "Ohne Standort",
+      "Team": "Ohne Team",
+      "Program": "Ohne Programm"
+    }
   }
 }

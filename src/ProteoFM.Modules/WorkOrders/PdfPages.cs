@@ -1,10 +1,11 @@
 using System.Globalization;
 using System.Text;
+using ProteoFM.Modules.Files;
 using SkiaSharp;
 
 namespace ProteoFM.Modules.WorkOrders;
 
-/// <summary>Sets text on A4 pages from top to bottom, and begins a new page when one is full.</summary>
+/// <summary>Sets text and small pictures on A4 pages from top to bottom, and begins a new page when one is full.</summary>
 internal sealed class PdfPages : IDisposable
 {
     // Points: 72 to an inch.
@@ -18,6 +19,10 @@ internal sealed class PdfPages : IDisposable
     private const float FooterSize = 8;
     private const char Space = ' ';
 
+    // Two pixels for a point are 144 to an inch, so that the longest preview fits into the column of the values.
+    private const float PictureScale = 0.5f;
+    private const float PictureGap = 6;
+
     // Never a letter. Normalize refuses a text that has it.
     private const string NoLetter = "\uFFFE";
     private static readonly SKTypeface Regular = LoadFont("NotoSans-Regular");
@@ -25,10 +30,14 @@ internal sealed class PdfPages : IDisposable
     private static readonly SKColor Ink = new(0x1f, 0x29, 0x33);
     private static readonly SKColor Pale = new(0x5b, 0x67, 0x73);
 
-    private readonly List<List<Line>> pages = [[]];
+    private readonly List<Page> pages = [new([], [])];
     private float top = Margin;
 
     private sealed record Line(string Text, float X, float Y, SKFont Font, SKColor Color);
+
+    private sealed record Picture(PicturePixels Content, SKRect Place);
+
+    private sealed record Page(List<Line> Lines, List<Picture> Pictures);
 
     private readonly Dictionary<(float Size, bool IsBold), SKFont> fonts = [];
 
@@ -64,6 +73,16 @@ internal sealed class PdfPages : IDisposable
         }
     }
 
+    /// <summary>A picture below a value. It stays on one page.</summary>
+    public void AddPicture(PicturePixels picture)
+    {
+        var height = picture.Height * PictureScale;
+        Keep(height + (2 * PictureGap));
+        pages[^1].Pictures.Add(new Picture(
+            picture, SKRect.Create(Margin + LabelWidth, top + PictureGap, picture.Width * PictureScale, height)));
+        top += height + (2 * PictureGap);
+    }
+
     public void AddSpace(float height) => top += height;
 
     /// <summary>Begins a new page unless this much room is left, so that a heading does not stand alone.</summary>
@@ -71,7 +90,7 @@ internal sealed class PdfPages : IDisposable
     {
         if (top + height > Height - Margin - FooterHeight)
         {
-            pages.Add([]);
+            pages.Add(new([], []));
             top = Margin;
         }
     }
@@ -87,10 +106,15 @@ internal sealed class PdfPages : IDisposable
             for (var page = 0; page < pages.Count; page++)
             {
                 var canvas = document.BeginPage(Width, Height);
-                foreach (var line in pages[page])
+                foreach (var line in pages[page].Lines)
                 {
                     paint.Color = line.Color;
                     canvas.DrawText(line.Text, line.X, line.Y, SKTextAlign.Left, line.Font, paint);
+                }
+
+                foreach (var picture in pages[page].Pictures)
+                {
+                    Draw(canvas, picture);
                 }
 
                 paint.Color = Pale;
@@ -104,6 +128,15 @@ internal sealed class PdfPages : IDisposable
         }
 
         return stream.ToArray();
+    }
+
+    /// <summary>The image service has decoded the picture (ADR-0031, ADR-0047). Here its pixels are only copied.</summary>
+    private static void Draw(SKCanvas canvas, Picture picture)
+    {
+        var info = new SKImageInfo(
+            picture.Content.Width, picture.Content.Height, SKColorType.Rgba8888, SKAlphaType.Opaque);
+        using var image = SKImage.FromPixelCopy(info, picture.Content.Pixels.Span);
+        canvas.DrawImage(image, picture.Place, SKSamplingOptions.Default);
     }
 
     /// <summary>Breaks at spaces, and inside a word only when the word is wider than the column.</summary>
@@ -176,7 +209,7 @@ internal sealed class PdfPages : IDisposable
         Keep(height);
         foreach (var column in columns)
         {
-            pages[^1].Add(new Line(column.Text, column.X, top + size, column.Font, column.Color));
+            pages[^1].Lines.Add(new Line(column.Text, column.X, top + size, column.Font, column.Color));
         }
 
         top += height;

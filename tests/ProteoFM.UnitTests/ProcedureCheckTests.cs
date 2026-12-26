@@ -149,6 +149,25 @@ public sealed class ProcedureCheckTests
         Assert.Equal([ProcedureFaultKind.RequiredInstruction], Kinds(Picture(1) with { IsRequired = true }));
 
     [Fact]
+    public void APictureThatExplainsTheWorkHasNoAnswerToLeaveOut()
+    {
+        Assert.Equal([ProcedureFaultKind.MisplacedMark], Kinds(Picture(1) with { MayBeNotApplicable = true }));
+        Assert.Empty(Kinds(Photo(1) with { MayBeNotApplicable = true }));
+    }
+
+    [Fact]
+    public void OnlyItemsThatCanFailAreJudged()
+    {
+        Assert.Empty(Kinds(YesNo(1) with { Weight = 100, IsCritical = true, NeedsPhotoOnFailure = true }));
+        Assert.Empty(Kinds(Score(1) with { Weight = 1 }));
+        Assert.Equal([ProcedureFaultKind.MisplacedMark], Kinds(Score(1) with { IsCritical = true }));
+        Assert.Equal([ProcedureFaultKind.MisplacedMark], Kinds(Number(1) with { Weight = 1 }));
+        Assert.Equal([ProcedureFaultKind.MisplacedMark], Kinds(Single(1) with { NeedsPhotoOnFailure = true }));
+        Assert.Equal([ProcedureFaultKind.WrongWeight], Kinds(YesNo(1) with { Weight = 0 }));
+        Assert.Equal([ProcedureFaultKind.WrongWeight], Kinds(YesNo(1) with { Weight = 101 }));
+    }
+
+    [Fact]
     public void OptionsHaveTheirOwnIds() => Assert.Equal(
         [ProcedureFaultKind.RepeatedId, ProcedureFaultKind.NoId],
         Kinds(Single(1) with

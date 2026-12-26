@@ -1,6 +1,7 @@
 import type { components } from '../src/api/schema';
 import { BOOSTER } from './assets';
 import { BUILDING, SITE } from './locations';
+import { NORTH } from './people';
 import { NIGHT } from './teams';
 import { INSPECTION, WATER } from './workCatalog';
 
@@ -100,4 +101,5 @@ export const FORTNIGHTLY: RecurrenceState = {
 export const sideRoutes = (path: string) => ({
   [`GET ${path}/comments`]: () => ({ items: COMMENTS, total: COMMENTS.length }),
   [`GET ${path}/recurrence`]: () => ONCE,
+  [`GET /orgs/${NORTH.id}/inspections`]: () => ({ items: [], total: 0 }),
 });
