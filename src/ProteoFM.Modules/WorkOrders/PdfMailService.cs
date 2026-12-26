@@ -46,7 +46,7 @@ public sealed class PdfMailService(
             active,
             async (grants, token) =>
             {
-                await FindWorkAsync(grants, active, id, token);
+                WorkOrderRefusals.RefuseSample(await FindWorkAsync(grants, active, id, token));
                 await idempotency.EnterAsync(key, token);
                 var members = (recipients.RecipientIds ?? []).Distinct().ToList();
                 if (members.Count is 0 or > MostRecipients)

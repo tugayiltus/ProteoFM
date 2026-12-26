@@ -76,6 +76,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `join.invalid` | 400 | This link is not valid any more. Ask for a new one. | The answer is the same for an unknown, used, expired, withdrawn or full code, and for an inactive site. |
 | `join.not_found` | 404 | This does not exist, or you may not see it. | Also the answer for a link or a request outside of the own sites. |
 | `join.pending` | 409 | You have already asked to join. An administrator will decide. | One person has one open request in an organization. |
+| `label.location_inactive` | 409 | This location is inactive. Activate it first. | An inactive location gets no new label. Its present one stays valid and still opens its history. |
 | `label.revoked` | 409 | This label is no longer valid. Ask for a new one. | Only people who see the asset learn it. Others get `not_found`. |
 | `location.code_taken` | 409 | This code is already in use. | A code is unique in its site, the code of a site in the organization. |
 | `location.cycle` | 409 | A location cannot be below itself. | The new parent is the location or something below it. |
@@ -112,6 +113,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `calendar.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
 | `closure_code.name_taken` | 409 | This name is already in use. | A name is unique among the closure codes, also the inactive ones. |
 | `request_category.name_taken` | 409 | This name is already in use. | A name is unique among the categories, also the inactive ones. |
+| `sample.not_allowed` | 409 | This is a sample. It sends nothing, does not repeat and gets no maintenance plan. | Sample work is sent as a PDF or gets a rule for repeating, or a maintenance plan names a sample asset. |
 | `server.error` | 5xx | The server has a problem. Try again later. | The log has the reason under the trace of the request. |
 | `sla_policy.draft_exists` | 409 | There is already a draft for this scope. | The organization and each site have at most one draft at a time. |
 | `sla_policy.published` | 409 | This version is published and stays as it is. Begin a new version. | A published version is never changed or deleted. |
@@ -120,6 +122,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `team.leader_not_member` | 409 | The leader has to be a member of the team. |  |
 | `team.name_taken` | 409 | A team of this site already has this name. | A name is unique in its site. |
 | `team.site_inactive` | 409 | The site is inactive. Activate it first. | An inactive site takes no new or activated team. |
+| `trial.ended` | 403 | The trial is over. You can still read everything, but not change it. | `Trial__AtEnd` is `ReadOnly`. Reading, signing in, taking away access, deleting a file, suspending a maintenance plan, stopping a repetition, requests about personal data and removing the samples stay possible. A change of roles is refused only when it adds one. Teams and departments do not change, not even to remove somebody. |
+| `trial.not_running` | 409 | Samples can be added only while the trial is running. | The trial has not begun, is over, or the operator ended its limits. |
+| `trial.unavailable` | 503 | This server offers no trial. | The setting `Trial__Enabled` is off, which is the default. |
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
 | `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |

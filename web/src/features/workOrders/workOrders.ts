@@ -56,10 +56,12 @@ export const workOrderAction = (action: string) => (isKnownAction(action) ? ACTI
 export const WORK_ORDERS_ADDRESS = '/work-orders';
 export const workOrderAddress = (id: string) => `${WORK_ORDERS_ADDRESS}/${id}`;
 export const editWorkOrderAddress = (id: string) => `${workOrderAddress(id)}/edit`;
+/** New work at a place. */
+export const newWorkOrderAtAddress = (locationId: string) => `${WORK_ORDERS_ADDRESS}/new?location=${locationId}`;
 export const newWorkOrderAddress = (assetId?: string) => `${WORK_ORDERS_ADDRESS}/new${assetId ? `?asset=${assetId}` : ''}`;
 /** New work from a template, at the place of the work that it follows. The server keeps no link between the two. */
 export const followUpAddress = (templateId: string, { asset, locationId, facilityId }: WorkOrderDetails, canSeeAssets: boolean) => (
-  `${WORK_ORDERS_ADDRESS}/new?${new URLSearchParams({ template: templateId, ...(asset && canSeeAssets ? { asset: asset.id } : { place: locationId ?? facilityId }) })}`
+  `${WORK_ORDERS_ADDRESS}/new?${new URLSearchParams({ template: templateId, ...(asset && canSeeAssets ? { asset: asset.id } : { location: locationId ?? facilityId }) })}`
 );
 
 interface CountedWork { period: Period; site: string | null; measure?: WorkMeasure; type?: string; team?: string }

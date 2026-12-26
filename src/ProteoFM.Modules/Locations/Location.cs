@@ -1,4 +1,5 @@
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Trials;
 
 namespace ProteoFM.Modules.Locations;
 
@@ -11,7 +12,7 @@ public enum LocationKind
 }
 
 /// <summary>A building, floor or area. The root of its tree is a facility and never changes.</summary>
-public sealed class Location : ITenantOwned
+public sealed class Location : ITenantOwned, ISampleMarked
 {
     public required Guid Id { get; init; }
 
@@ -31,6 +32,9 @@ public sealed class Location : ITenantOwned
     public bool IsActive { get; set; } = true;
 
     public required DateTimeOffset CreatedAt { get; init; }
+
+    /// <inheritdoc />
+    public Guid? SampleSetId { get; init; }
 
     public int Version { get; set; } = 1;
 }

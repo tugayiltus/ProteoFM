@@ -22,7 +22,6 @@ public sealed class LocationService(
     ProteoDbContext context, OrganizationAccess access, LocationReader reader, IdempotencyGuard idempotency,
     EventRecorder events, TimeProvider clock)
 {
-    private const string Subject = "location";
     private const string CodeTaken = "location.code_taken";
 
     /// <param name="active">The signed-in person.</param>
@@ -137,7 +136,7 @@ public sealed class LocationService(
             }
 
             events.Audit(
-                "location.updated", Subject, id, active.UserId,
+                "location.updated", LocationReader.Subject, id, active.UserId,
                 new { OldParentId = node.ParentId, change.ParentId, Version = node.Version + 1 });
             idempotency.Complete(key, $"{collection}/{id}");
             await context.SaveOrRejectAsync(CodeTaken, token);
@@ -179,7 +178,7 @@ public sealed class LocationService(
 
                 await StoreActiveAsync(node, isActive, token);
                 events.Audit(
-                    isActive ? "location.activated" : "location.deactivated", Subject, id, active.UserId,
+                    isActive ? "location.activated" : "location.deactivated", LocationReader.Subject, id, active.UserId,
                     new { Others = others });
             }
 
@@ -280,7 +279,7 @@ public sealed class LocationService(
     }
 
     private void RecordCreation(ActiveSession active, Guid id, NewLocation request) =>
-        events.Audit("location.created", Subject, id, active.UserId, new { request.Kind, request.ParentId });
+        events.Audit("location.created", LocationReader.Subject, id, active.UserId, new { request.Kind, request.ParentId });
 
     private async Task<LocationNode> FindNewParentAsync(
         AccessScope scope, LocationNode node, Guid parentId, CancellationToken cancellationToken)

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ProteoFM.Migrator.Migrations
 {
     /// <inheritdoc />
-    public partial class ProcedureBinding : Migration
+    public partial class ProcedureUse : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -46,6 +46,53 @@ namespace ProteoFM.Migrator.Migrations
                 table: "work_order_templates",
                 columns: new[] { "tenant_id", "id" });
 
+            migrationBuilder.AddUniqueConstraint(
+                name: "ak_procedure_versions_tenant_id_procedure_id_id",
+                schema: "org",
+                table: "procedure_versions",
+                columns: new[] { "tenant_id", "procedure_id", "id" });
+
+            migrationBuilder.AddUniqueConstraint(
+                name: "ak_files_tenant_id_id",
+                schema: "org",
+                table: "files",
+                columns: new[] { "tenant_id", "id" });
+
+            migrationBuilder.CreateTable(
+                name: "procedure_files",
+                schema: "org",
+                columns: table => new
+                {
+                    tenant_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    procedure_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    file_id = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_procedure_files", x => new { x.tenant_id, x.procedure_id, x.file_id });
+                    table.ForeignKey(
+                        name: "fk_procedure_files_files_tenant_id_file_id",
+                        columns: x => new { x.tenant_id, x.file_id },
+                        principalSchema: "org",
+                        principalTable: "files",
+                        principalColumns: new[] { "tenant_id", "id" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_procedure_files_procedures_tenant_id_procedure_id",
+                        columns: x => new { x.tenant_id, x.procedure_id },
+                        principalSchema: "org",
+                        principalTable: "procedures",
+                        principalColumns: new[] { "tenant_id", "id" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_procedure_files_tenants_tenant_id",
+                        column: x => x.tenant_id,
+                        principalSchema: "platform",
+                        principalTable: "tenants",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
             migrationBuilder.CreateTable(
                 name: "work_order_template_follow_ups",
                 schema: "org",
@@ -76,6 +123,42 @@ namespace ProteoFM.Migrator.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "procedure_version_files",
+                schema: "org",
+                columns: table => new
+                {
+                    tenant_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    version_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    file_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    procedure_id = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_procedure_version_files", x => new { x.tenant_id, x.version_id, x.file_id });
+                    table.ForeignKey(
+                        name: "fk_procedure_version_files_procedure_files_tenant_id_procedure",
+                        columns: x => new { x.tenant_id, x.procedure_id, x.file_id },
+                        principalSchema: "org",
+                        principalTable: "procedure_files",
+                        principalColumns: new[] { "tenant_id", "procedure_id", "file_id" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_procedure_version_files_procedure_versions_tenant_id_proced",
+                        columns: x => new { x.tenant_id, x.procedure_id, x.version_id },
+                        principalSchema: "org",
+                        principalTable: "procedure_versions",
+                        principalColumns: new[] { "tenant_id", "procedure_id", "id" },
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "fk_procedure_version_files_tenants_tenant_id",
+                        column: x => x.tenant_id,
+                        principalSchema: "platform",
+                        principalTable: "tenants",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
             migrationBuilder.CreateIndex(
                 name: "ix_work_orders_tenant_id_procedure_version_id",
                 schema: "org",
@@ -99,6 +182,24 @@ namespace ProteoFM.Migrator.Migrations
                 schema: "org",
                 table: "work_order_templates",
                 columns: new[] { "tenant_id", "procedure_id" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_procedure_files_tenant_id_file_id",
+                schema: "org",
+                table: "procedure_files",
+                columns: new[] { "tenant_id", "file_id" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_procedure_version_files_tenant_id_procedure_id_file_id",
+                schema: "org",
+                table: "procedure_version_files",
+                columns: new[] { "tenant_id", "procedure_id", "file_id" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_procedure_version_files_tenant_id_procedure_id_version_id",
+                schema: "org",
+                table: "procedure_version_files",
+                columns: new[] { "tenant_id", "procedure_id", "version_id" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_work_order_template_follow_ups_tenant_id_opens_template_id",
@@ -147,6 +248,7 @@ namespace ProteoFM.Migrator.Migrations
                 onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.Sql(RowLevelSecurity.ProcedureBinding);
+            migrationBuilder.Sql(RowLevelSecurity.ProcedureFiles);
         }
 
         /// <inheritdoc />
@@ -175,7 +277,15 @@ namespace ProteoFM.Migrator.Migrations
                 table: "work_orders");
 
             migrationBuilder.DropTable(
+                name: "procedure_version_files",
+                schema: "org");
+
+            migrationBuilder.DropTable(
                 name: "work_order_template_follow_ups",
+                schema: "org");
+
+            migrationBuilder.DropTable(
+                name: "procedure_files",
                 schema: "org");
 
             migrationBuilder.DropIndex(
@@ -203,6 +313,16 @@ namespace ProteoFM.Migrator.Migrations
                 schema: "org",
                 table: "work_order_templates");
 
+            migrationBuilder.DropUniqueConstraint(
+                name: "ak_procedure_versions_tenant_id_procedure_id_id",
+                schema: "org",
+                table: "procedure_versions");
+
+            migrationBuilder.DropUniqueConstraint(
+                name: "ak_files_tenant_id_id",
+                schema: "org",
+                table: "files");
+
             migrationBuilder.DropColumn(
                 name: "procedure_version_id",
                 schema: "org",
@@ -222,6 +342,8 @@ namespace ProteoFM.Migrator.Migrations
                 name: "procedure_id",
                 schema: "org",
                 table: "work_order_templates");
+
+            migrationBuilder.Sql(RowLevelSecurity.ProcedureFilesDown);
         }
     }
 }

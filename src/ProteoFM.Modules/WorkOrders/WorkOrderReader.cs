@@ -132,6 +132,41 @@ public sealed class WorkOrderReader(
         }, cancellationToken);
     }
 
+    /// <summary>
+    /// The work at a location and at everything below it, never that of a neighbor. A person who may see the location
+    /// still sees there only the work that <see cref="Visible"/> gives. The items carry no description.
+    /// </summary>
+    /// <param name="active">The signed-in person.</param>
+    /// <param name="locationId">The location. For a facility it is all work there.</param>
+    /// <param name="isOpen">True for what is still to do, with the requests that wait. False for what has ended.</param>
+    /// <param name="page">The part of the list.</param>
+    /// <param name="cancellationToken">Ends the work early.</param>
+    public Task<Page<WorkOrderItem>> ListAtAsync(
+        ActiveSession active, Guid locationId, bool isOpen, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteForMemberAsync(active, async (grants, token) =>
+        {
+            var scope = AccessRules.ScopeOf(grants, Permission.ViewLocations)
+                ?? throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
+            var node = await locations.FindAsync(scope, locationId, token);
+            var rows = Visible(grants, active.UserId).AsNoTracking().Where(row => row.FacilityId == node.FacilityId);
+            if (node.Kind != LocationKind.Facility)
+            {
+                var below = await locations.Below(node, token);
+                rows = rows.Where(row => row.LocationId == node.Id || below.Any(place => place.Id == row.LocationId));
+            }
+
+            rows = rows.Where(row => isOpen
+                != (row.Status == WorkOrderStatus.Closed || row.Status == WorkOrderStatus.Cancelled
+                    || row.Status == WorkOrderStatus.Rejected));
+            var found = await rows.OrderByDescending(row => row.Year).ThenByDescending(row => row.Sequence)
+                .Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            return new Page<WorkOrderItem>(await ToItemsAsync(found, token), await rows.CountAsync(token));
+        }, cancellationToken);
+    }
+
     public Task<WorkOrderDetails> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);

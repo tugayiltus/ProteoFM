@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Platform;
 
@@ -12,11 +13,11 @@ internal static class NotificationEndpoints
     {
         organization.MapGet("/notifications", ListAsync).WithName("ListNotifications");
         organization.MapGet("/notifications/unread-count", CountAsync).WithName("GetUnreadNotificationCount");
-        organization.MapPost("/notifications/{id:guid}/read", MarkReadAsync).WithName("MarkNotificationRead");
-        organization.MapPost("/notifications/read-all", MarkAllReadAsync).WithName("MarkAllNotificationsRead");
+        organization.MapPost("/notifications/{id:guid}/read", MarkReadAsync).WithName("MarkNotificationRead").AllowAfterTrial();
+        organization.MapPost("/notifications/read-all", MarkAllReadAsync).WithName("MarkAllNotificationsRead").AllowAfterTrial();
         organization.MapGet("/notification-preferences", ReadPreferencesAsync).WithName("GetNotificationPreferences");
         organization.MapPut("/notification-preferences", UpdatePreferencesAsync)
-            .WithName("UpdateNotificationPreferences");
+            .WithName("UpdateNotificationPreferences").AllowAfterTrial();
     }
 
     private static async Task<Ok<Page<NotificationItem>>> ListAsync(

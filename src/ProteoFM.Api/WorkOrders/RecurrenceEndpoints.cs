@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
 
@@ -13,7 +14,7 @@ internal static class RecurrenceEndpoints
         var group = organization.MapGroup("/work-orders/{id:guid}/recurrence");
         group.MapGet("/", ReadAsync).WithName("GetWorkOrderRecurrence");
         group.MapPut("/", SetAsync).WithName("SetWorkOrderRecurrence");
-        group.MapPost("/stop", StopAsync).WithName("StopWorkOrderRecurrence");
+        group.MapPost("/stop", StopAsync).WithName("StopWorkOrderRecurrence").AllowAfterTrial();
     }
 
     private static async Task<Ok<RecurrenceState>> ReadAsync(

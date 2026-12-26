@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
+using ProteoFM.Api.Trials;
 using ProteoFM.Modules.Maintenance;
 using ProteoFM.Modules.Platform;
 
@@ -18,7 +19,7 @@ internal static class MaintenanceEndpoints
         plans.MapPut("/{id:guid}", ChangeAsync).WithName("ChangeMaintenancePlan");
         plans.MapGet("/{id:guid}/conflicts", ReadConflictsAsync).WithName("ListMaintenanceConflicts");
         plans.MapPost("/{id:guid}/publish", PublishAsync).WithName("PublishMaintenancePlan");
-        plans.MapPost("/{id:guid}/suspend", SuspendAsync).WithName("SuspendMaintenancePlan");
+        plans.MapPost("/{id:guid}/suspend", SuspendAsync).WithName("SuspendMaintenancePlan").AllowAfterTrial();
         plans.MapPost("/{id:guid}/resume", ResumeAsync).WithName("ResumeMaintenancePlan");
         plans.MapGet("/{id:guid}/occurrences/{periodOn}", ReadOccurrenceAsync).WithName("GetMaintenanceOccurrence");
         plans.MapPost("/{id:guid}/occurrences/{periodOn}/reschedule", RescheduleAsync)
