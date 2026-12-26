@@ -14,9 +14,9 @@ import { LEAK } from '../../test/requests';
 /** Every page of the organization that reads something when it opens. */
 const PAGES = [
   '/locations', `/locations/${ROOM.id}`, '/assets', '/assets/critical', `/assets/${BOOSTER.id}`, `/assets/${BOOSTER.id}/edit`,
-  `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}/label`, `/q/${LABEL_CODE}`, '/admin/members', '/admin/roles', '/admin/invitations',
+  `/assets/new?copyOf=${BOOSTER.id}`, `/assets/${BOOSTER.id}/label`, `/assets/${BOOSTER.id}/downtime`, `/q/${LABEL_CODE}`, '/admin/members', '/admin/roles', '/admin/invitations',
   '/admin/join-requests', '/admin/departments', '/admin/teams', '/admin/categories', '/admin/request-categories', '/admin/closure-codes', '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/work-types', '/admin/templates', '/admin/organization',
-  '/dashboard', '/reports/work-orders', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
+  '/dashboard', '/reports/work-orders', '/reports/critical-assets', '/admin/failure-modes', '/activity', '/portal/requests', `/portal/requests/${LEAK.id}`, `/portal/requests/new?asset=${BOOSTER.id}`, '/operations/approvals',
   '/notifications', '/profile/notifications',
   '/maintenance/plans', '/maintenance/plans/new', `/maintenance/plans/${ACTIVE_PLAN.id}`, `/maintenance/plans/${ACTIVE_PLAN.id}/edit`,
   `/maintenance/plans/${ACTIVE_PLAN.id}/periods/2027-01-18`, '/maintenance/calendar', '/maintenance/calendar?view=list',

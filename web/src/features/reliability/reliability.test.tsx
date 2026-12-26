@@ -1,0 +1,231 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import { expectAlert } from '../../../test/alerts';
+import { BOOSTER, HISTORY, MOTOR } from '../../../test/assets';
+import { CATEGORIES } from '../../../test/categories';
+import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { TREE } from '../../../test/locations';
+import { openApp } from '../../../test/openApp';
+import { account, NORTH } from '../../../test/people';
+import { chooseAction, listOf } from '../../../test/queries';
+import { BLOCKED, reliabilityAnswers, SEAL_LEAK, SERVICE, STANDING } from '../../../test/reliability';
+import type { Permission } from '../../api/session';
+
+const ORG = `/orgs/${NORTH.id}`;
+const PUMP = `${ORG}/assets/${BOOSTER.id}`;
+const RECORD = `POST ${PUMP}/downtimes`;
+const END = `POST ${PUMP}/downtimes/${STANDING.id}/end`;
+const CORRECT = `PUT ${PUMP}/downtimes/${SERVICE.id}`;
+const MODES = `${ORG}/failure-modes`;
+const PAGE = `/assets/${BOOSTER.id}/downtime`;
+const TECHNICIAN: Permission[] = ['ViewAssets', 'ViewWorkOrders', 'ViewLocations'];
+const PLANNER: Permission[] = [...TECHNICIAN, 'ManageAssets', 'ManageCategories', 'ViewReports'];
+
+function reliability(more: Record<string, Handler | Reply> = {}, permissions = PLANNER) {
+  const server = new FakeApi({
+    'GET /me': account({ permissions: permissions.map((permission) => ({ permission, facilityIds: null })) }),
+    [`GET ${ORG}/locations/tree`]: () => TREE,
+    [`GET ${ORG}/work-orders`]: () => ({ items: [], total: 0 }),
+    ...reliabilityAnswers(),
+  });
+  for (const category of CATEGORIES) {
+    server.on({ [`GET ${ORG}/asset-categories/${category.id}`]: () => category });
+  }
+  for (const asset of [BOOSTER, MOTOR]) {
+    server.on({
+      [`GET ${ORG}/assets/${asset.id}`]: () => asset,
+      [`GET ${ORG}/assets/${asset.id}/children`]: () => [],
+      [`GET ${ORG}/assets/${asset.id}/history`]: () => ({ items: HISTORY, total: HISTORY.length }),
+    });
+  }
+  return server.on(more);
+}
+
+type User = Awaited<ReturnType<typeof openApp>>['user'];
+
+const dialogOf = async (name: string) => within(await screen.findByRole('dialog', { name }));
+type Dialog = Awaited<ReturnType<typeof dialogOf>>;
+
+/** Opens the menu of the downtime with this reason. */
+async function menuOf(user: User, reason: string) {
+  const table = within(await screen.findByRole('table', { name: 'Downtimes' }));
+  const row = (await table.findByText(reason)).closest('tr');
+  if (!row) {
+    throw new Error(`No row for ${reason}`);
+  }
+
+  const trigger = within(row).getByRole('button', { name: /^Actions for/ });
+  await user.click(trigger);
+  return listOf(trigger);
+}
+
+/** jsdom knows no popover, so an open menu still counts as hidden. */
+const entry = (name: string) => ({ name, hidden: true });
+
+async function chooseIn(user: User, dialog: Dialog, name: RegExp, option: string) {
+  const selector = dialog.getByRole('combobox', { name });
+  await user.click(selector);
+  await user.click(await listOf(selector).findByRole('option', entry(option)));
+}
+
+async function enterTime(user: User, dialog: Dialog, name: RegExp, time: string) {
+  const input = dialog.getByRole('textbox', { name });
+  await user.clear(input);
+  await user.type(input, time);
+  await user.tab();
+}
+
+const save = (user: User, dialog: Dialog) => user.click(dialog.getByRole('button', { name: 'Save' }));
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+/** The site stands in Istanbul, three hours before UTC, where it is now noon. */
+const atNoon = () => vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2027-01-04T09:00:00Z') });
+
+test('the figures say what they rest on', async () => {
+  await openApp(PAGE, reliability());
+  for (const [name, value] of [['Standing time', '7 hr'], ['Failures', '1'], ['Mean time between failures', '353 hr'], ['Age', '368 days']] as const) {
+    const label = await screen.findByText(name);
+    expect(label.parentElement).toHaveTextContent(value);
+  }
+
+  expect(screen.getByText('3 of 4 due')).toBeInTheDocument();
+  expect(screen.getByText(/time zone Europe\/Istanbul/)).toBeInTheDocument();
+});
+
+test('an asset without records shows its figures and its age as unknown, and never as zero', async () => {
+  await openApp(`/assets/${MOTOR.id}/downtime`, reliability());
+  expect(await screen.findByText('Unknown: the day of commissioning is missing.')).toBeInTheDocument();
+  expect(screen.getAllByText('Unknown: no downtime was ever recorded for this asset.').length).toBeGreaterThan(1);
+  expect(screen.getByText('Unknown: no planned maintenance was due.')).toBeInTheDocument();
+  expect(screen.getByText(/^There is nothing to draw/)).toBeInTheDocument();
+  expect(screen.queryByText('0')).not.toBeInTheDocument();
+  expect(screen.getByText('No downtime is recorded for this asset.')).toBeInTheDocument();
+});
+
+test('the chart of running and standing is also a table', async () => {
+  await openApp(PAGE, reliability());
+  const table = within(await screen.findByRole('table', { name: 'Times of running and standing' }));
+  expect(table.getAllByText('Running')).toHaveLength(2);
+  expect(table.getByText('Planned downtime')).toBeInTheDocument();
+  expect(table.getByText('Unplanned downtime')).toBeInTheDocument();
+});
+
+test('a technician records a downtime on the clocks of the site, and cannot correct one', async () => {
+  atNoon();
+  const server = reliability({ [RECORD]: () => STANDING }, TECHNICIAN);
+  const { user } = await openApp(PAGE, server);
+  const menu = await menuOf(user, SERVICE.values.reason);
+  expect(menu.queryByRole('menuitem', entry('Correct'))).toBeNull();
+  await user.keyboard('{Escape}');
+
+  await user.click(screen.getByRole('button', { name: 'Record a downtime' }));
+  const dialog = await dialogOf('Record a downtime');
+  await chooseIn(user, dialog, /^Kind/, 'Unplanned downtime');
+  await enterTime(user, dialog, /^Start time/, '8:30 AM');
+  await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), ' Belt broke ');
+  await save(user, dialog);
+  await waitFor(() => expect(server.sent(RECORD)).toEqual([{
+    isPlanned: false, startedAt: '2027-01-04T05:30:00.000Z', endedAt: null, failureModeId: null, reason: 'Belt broke', effect: null, rootCause: null,
+    workOrderId: null,
+  }]));
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Record a downtime' })).not.toBeInTheDocument());
+});
+
+test('a second open downtime is refused with its reason', async () => {
+  const server = reliability({ [RECORD]: () => problem(409, 'downtime.already_open') });
+  const { user } = await openApp(PAGE, server);
+  await user.click(await screen.findByRole('button', { name: 'Record a downtime' }));
+  const dialog = await dialogOf('Record a downtime');
+  await chooseIn(user, dialog, /^Kind/, 'Planned downtime');
+  expect(dialog.queryByRole('button', { name: /^Failure mode/ })).not.toBeInTheDocument();
+  await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'Service');
+  await save(user, dialog);
+  await expectAlert('A downtime of this asset is still going on.');
+});
+
+test('a downtime that goes on is ended with the version that the person saw', async () => {
+  atNoon();
+  const server = reliability({ [END]: () => STANDING }, TECHNICIAN);
+  const { user } = await openApp(PAGE, server);
+  await user.click((await menuOf(user, STANDING.values.reason)).getByRole('menuitem', entry('End the downtime')));
+  const dialog = await dialogOf('End the downtime');
+  await enterTime(user, dialog, /^Ran again at time/, '11:15 AM');
+  await user.type(dialog.getByRole('textbox', { name: /^Root cause/ }), 'Worn seal');
+  await save(user, dialog);
+  await waitFor(() => expect(server.sent(END)).toEqual([{
+    version: 1, endedAt: '2027-01-04T08:15:00.000Z', failureModeId: SEAL_LEAK.id, effect: STANDING.values.effect, rootCause: 'Worn seal',
+  }]));
+});
+
+test('a planner corrects with a reason, and a time that was not touched goes back as it was', async () => {
+  const server = reliability({ [CORRECT]: () => SERVICE });
+  const { user } = await openApp(PAGE, server);
+  await user.click((await menuOf(user, SERVICE.values.reason)).getByRole('menuitem', entry('Correct')));
+  const dialog = await dialogOf('Correct the downtime');
+  await save(user, dialog);
+  expect(server.sent(CORRECT)).toEqual([]);
+  await user.type(dialog.getByRole('textbox', { name: /^Effect/ }), 'No cold water');
+  await user.type(dialog.getByRole('textbox', { name: /^Reason for the correction/ }), 'The effect was missing');
+  await save(user, dialog);
+  await waitFor(() => expect(server.sent(CORRECT)).toEqual([{
+    isPlanned: true, startedAt: SERVICE.values.startedAt, endedAt: SERVICE.values.endedAt, failureModeId: null, reason: 'Yearly service',
+    effect: 'No cold water', rootCause: null, workOrderId: null, version: 3, correctionReason: 'The effect was missing',
+  }]));
+});
+
+test('the details show the values before a correction with its reason', async () => {
+  const { user } = await openApp(PAGE, reliability());
+  await user.click((await menuOf(user, SERVICE.values.reason)).getByRole('menuitem', entry('Details and corrections')));
+  const dialog = await dialogOf('Details and corrections');
+  expect(await dialog.findByText('Corrected by Ada Yılmaz: The end was a typing mistake')).toBeInTheDocument();
+  expect(dialog.getByText('Service')).toBeInTheDocument();
+  expect(dialog.getByText(/^Recorded by a former member/)).toBeInTheDocument();
+});
+
+test('the operating state shows its start, source and reason, and a change sends only what was said', async () => {
+  const change = `POST ${PUMP}/operating-status`;
+  const stopped = { ...BOOSTER, operatingStatus: 'Down' as const, operatingStatusSource: 'Reported' as const, operatingStatusReason: 'Belt broke' };
+  const server = reliability({ [`GET ${PUMP}`]: () => stopped, [change]: () => stopped });
+  const { user } = await openApp(`/assets/${BOOSTER.id}`, server);
+  expect(await screen.findByText(/^Since .* · Told by somebody$/)).toBeInTheDocument();
+  expect(screen.getByText('Belt broke')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Downtimes' })).toHaveAttribute('href', PAGE);
+
+  const page = within(document.body);
+  await chooseIn(user, page, /^Operating status/, 'Running');
+  await chooseIn(user, page, /^How it is known/, 'Seen on site');
+  await user.type(page.getByRole('textbox', { name: /^Reason/ }), 'New belt');
+  await user.click(page.getByRole('button', { name: 'Save the status' }));
+  await waitFor(() => expect(server.sent(change)).toEqual([{ version: 3, status: 'Running', source: 'Observed', reason: 'New belt' }]));
+});
+
+test('the critical assets stand side by side, and what is unknown says so', async () => {
+  await openApp('/reports/critical-assets', reliability());
+  const table = within(await screen.findByRole('table', { name: 'Reliability of critical assets' }));
+  expect(table.getByRole('link', { name: BOOSTER.name })).toHaveAttribute('href', PAGE);
+  expect(table.getByText('75%')).toBeInTheDocument();
+  expect(table.getAllByText('Unknown')).toHaveLength(5);
+});
+
+test('a failure mode is added, and a name in use is told', async () => {
+  const server = reliability({ [`POST ${MODES}`]: () => problem(409, 'downtime.failure_mode_taken') });
+  const { user } = await openApp('/admin/failure-modes', server);
+  await user.click(await screen.findByRole('button', { name: 'Add a failure mode' }));
+  const dialog = await dialogOf('Add a failure mode');
+  await user.type(dialog.getByRole('textbox', { name: /Name/ }), ' Worn belt ');
+  await save(user, dialog);
+  await expectAlert('This name is already in use.');
+  expect(server.sent(`POST ${MODES}`)).toEqual([{ name: 'Worn belt' }]);
+});
+
+test('an inactive failure mode is activated with the version that the person saw', async () => {
+  const activate = `POST ${MODES}/${BLOCKED.id}/activate`;
+  const server = reliability({ [activate]: () => BLOCKED });
+  const { user } = await openApp('/admin/failure-modes', server);
+  await chooseAction(user, BLOCKED.name, 'Activate');
+  await waitFor(() => expect(server.sent(activate)).toEqual([{ version: 2 }]));
+});
