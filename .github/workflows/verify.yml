@@ -18,7 +18,8 @@ jobs:
       # A failure in one part must not hide the result of the others.
       fail-fast: false
       matrix:
-        part: [code, pages, deployment]
+        # The numbered parts share the integration tests. tools/test-parts.mjs checks that none is missing here.
+        part: [code, integration-1, integration-2, integration-3, integration-4, pages, deployment]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
