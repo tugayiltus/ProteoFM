@@ -41,6 +41,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `file.type` | 400 | This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document. | The type is unknown, or the content does not match it. A logo has to be an image. |
 | `idempotency.in_progress` | 409 | The same request is still running. Wait a moment. | Send it again a little later. |
 | `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
+| `idempotency.key_required` | 400 | The request cannot be repeated safely. Load the page again. | Opening an organization needs the header `Idempotency-Key`. |
 | `idempotency.mismatch` | 422 | This request was already sent with other content. Load the page again. | The key was used for other content. |
 | `idempotency.replayed` | 409 | This request was already carried out. | The header `Location` has the address of the first result. |
 | `images.unavailable` | 503 | Images cannot be prepared at the moment. Try again later. | The image service does not answer, or its answer is not a proper image. Nothing was saved. Documents are not affected. |
@@ -61,6 +62,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `import.too_many_rows` | 400 | The file has too many rows. At most 5,000 are possible, and 200 for people. | |
 | `invitation.already_member` | 409 | This person is already a member. Closed access can be opened again under Members. | The answer does not tell whether the access is closed. |
 | `invitation.closed` | 409 | This invitation has already been accepted or withdrawn. | Only an open or expired invitation can be sent again or withdrawn. |
+| `invitation.early_limit` | 409 | A new organization may write to only a few addresses in its first days. Try again later. | Invitations, messages sent again, imported people and the messages of join links count together in the first days. When it is reached, nothing is stored. |
 | `invitation.facility_inactive` | 409 | A site of this invitation is inactive. Invite the person again for another site. | An inactive site takes no new member. |
 | `invitation.invalid` | 400 | This invitation is not valid any more. Ask for a new one. | The answer is the same for an unknown, used, expired, withdrawn or replaced code, and when the inviter has lost the right. |
 | `invitation.not_found` | 404 | This invitation does not exist, or you may not see it. | Also the answer for an invitation outside of the own sites. |
@@ -80,18 +82,26 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `location.facility_fixed` | 400 | A location cannot move to another site. |  |
 | `location.inactive` | 409 | The location above is inactive. Activate it first. |  |
 | `location.parent_kind` | 400 | This kind of location does not fit there. | A building belongs to a site, a floor to a site or building, an area to any location. |
+| `member.already_administrator` | 409 | This person is already an administrator. | The person has the role for the whole organization already. |
 | `member.grant_scope` | 400 | An administrator role belongs to the whole organization, every other role to one site. |  |
+| `member.handover_needs_password` | 409 | This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down. | Handing over replaces an emergency administrator only by a person with a local password. |
+| `member.handover_not_possible` | 409 | Choose another member whose access is open. | The person is the one who asks, or the access is closed. |
 | `member.last_admin` | 409 | The organization needs at least one administrator. | Changing roles or closing the access would leave no active administrator. |
 | `member.last_emergency_admin` | 409 | This is the last emergency administrator. Without them nobody can sign in when the sign-in provider is down. | The person is the last active local administrator for emergencies. |
 | `member.not_found` | 400 | No member has this email address. |  |
 | `mfa.already_enabled` | 409 | Two-step sign-in is already on. |  |
 | `mfa.not_enabled` | 409 | Two-step sign-in is off. |  |
 | `not_found` | 404 | This item does not exist any more. | Also the answer for things of other organizations. |
+| `onboarding.address_required` | 403 | Confirm your email address first. | There is neither a session nor a confirmed address in this browser. |
+| `onboarding.closed` | 503 | New organizations cannot be opened here. Ask the operator of this server. | The setting `Onboarding__Enabled` is off, which is the default. |
+| `onboarding.limit_reached` | 409 | You have opened several organizations recently. Try again in some weeks. | `Onboarding__MostOrganizationsPerPerson` within `Onboarding__PersonWindowDays` is used up. |
+| `onboarding.other_person` | 403 | Another person had started a registration in this browser. It has ended here. Go on with your own account. | The browser held the registration of somebody else beside a session. The answer deletes that registration, so the next request is for the signed-in person. |
 | `organization.not_found` | 404 | This organization does not exist. | Also the answer when the person is not a member. |
 | `provider.domain_has_default` | 409 | Another connection is already the default for this domain. |  |
 | `provider.duplicate` | 409 | A connection with this name already exists. |  |
 | `provider.not_tested` | 409 | Run a successful test first. | The current revision has not passed a test. |
 | `rate_limited` | 429 | Too many attempts. | The header `Retry-After` says how many seconds to wait. |
+| `registration.invalid` | 400 | This link is not valid any more. Ask for a new email. | The answer is the same for an unknown, used or expired code. |
 | `report.export_too_large` | 422 | This report has more than 10,000 records. Choose a shorter period or more filters, then try again. | A file is never cut. |
 | `request.invalid` | 400 | The request is not valid. | The request cannot be read. |
 | `request.rejected` | 4xx | The server has refused the request. | Any other refusal, for example 405 or 415. |
@@ -120,6 +130,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
 | `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
+| `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
+| `personal_data.already_requested` | 409 | You have already sent this request. Its state is in your profile. | One person has one open request of a kind in an organization, and one approved deletion. |
+| `personal_data.closed` | 409 | This request was already decided. | A decision is made once. |
+| `personal_data.own_request` | 403 | Another administrator has to decide your own request. | Nobody decides about the own data. |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |

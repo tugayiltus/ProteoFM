@@ -27,20 +27,12 @@ public sealed class ReportExportService(
     private const string DayFormat = "yyyy-MM-dd";
 
     public Task<ExportedFile> ExportAsync(
-        ActiveSession active, WorkOrderFilter filter, ExportFormat format, string language,
+        ActiveSession active, WorkOrderFilter filter, ExportFormat format, string? language,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(active);
         ArgumentNullException.ThrowIfNull(filter);
-        ArgumentNullException.ThrowIfNull(language);
-        if (!ExportTexts.Languages.TryGetValue(language, out var texts))
-        {
-            throw new RejectedException(RejectionKind.Invalid, "validation.failed")
-            {
-                Errors = new Dictionary<string, string[]> { ["language"] = ["not_supported"] },
-            };
-        }
-
+        var texts = ExportTexts.Languages[active.LanguageFor(language)];
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var rows = await reports.QueryAsync(grants, active.UserId, filter, token);

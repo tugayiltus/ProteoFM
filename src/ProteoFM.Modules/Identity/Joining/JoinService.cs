@@ -2,6 +2,7 @@ using System.Net.Mail;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.Joining;
@@ -16,15 +17,19 @@ public sealed record JoinPreview(string Organization, string Facility, bool? Has
 
 /// <param name="Code">The secret from the link.</param>
 /// <param name="Email">The address that the message goes to.</param>
-public sealed record JoinAccount(string Code, string Email);
+/// <param name="Language">The language of the page. Null means that of the organization.</param>
+public sealed record JoinAccount(string Code, string Email, string? Language = null);
 
 /// <param name="Code">The secret from the message, or from the link for a person who is signed in.</param>
 /// <param name="DisplayName">The name of a person without an account.</param>
 /// <param name="Password">The password of a person without an account. An existing account keeps its own.</param>
-public sealed record JoinApplication(string Code, string? DisplayName, string? Password);
+/// <param name="Language">The choice of a person without an account. An existing account keeps its own.</param>
+public sealed record JoinApplication(string Code, string? DisplayName, string? Password, string? Language = null);
 
 /// <summary>Asks the worker to write the message. A proof that was replaced meanwhile gets none.</summary>
-public sealed record JoinProofEvent(Guid ProofId);
+/// <param name="ProofId">The proof.</param>
+/// <param name="Language">The language of the message. Null means that of the organization.</param>
+public sealed record JoinProofEvent(Guid ProofId, string? Language = null);
 
 /// <summary>
 /// The part of joining that needs no membership: look at a link, prove an address and file the request.
@@ -32,7 +37,7 @@ public sealed record JoinProofEvent(Guid ProofId);
 /// </summary>
 public sealed class JoinService(
     ProteoDbContext context, ITenantSession session, UserManager<User> users, NewAccounts accounts,
-    EventRecorder events, TimeProvider clock)
+    EventRecorder events, EarlyMailLimit earlyMail, TimeProvider clock)
 {
     public const string ProofRequestedEvent = "join.proof_requested";
 
@@ -51,7 +56,7 @@ public sealed class JoinService(
 
     /// <summary>
     /// Mails a link that proves the address. The answer never tells whether a message goes out, so nobody learns
-    /// who asked before.
+    /// who asked before or whether a new organization has used up its messages. Its administrators see the second.
     /// </summary>
     public async Task RequestProofAsync(JoinAccount input, CancellationToken cancellationToken)
     {
@@ -66,12 +71,17 @@ public sealed class JoinService(
         {
             await context.LockTenantAsync(found.TenantId, token);
             var link = await ReadOpenLinkAsync(found, token);
-            var email = ReadAddress(input.Email);
+            var email = ReadAddress(input);
             var normalized = users.NormalizeEmail(email)!;
             var now = clock.GetUtcNow();
             var quietSince = now - JoinProof.MailInterval;
             if (await context.JoinProofs.AnyAsync(
                 row => row.NormalizedEmail == normalized && row.CreatedAt > quietSince, token))
+            {
+                return false;
+            }
+
+            if (!await earlyMail.HasRoomAsync(1, token))
             {
                 return false;
             }
@@ -89,7 +99,8 @@ public sealed class JoinService(
                 ExpiresAt = now + JoinProof.Lifetime,
             };
             context.Add(proof);
-            events.Publish(ProofRequestedEvent, $"{proof.Id}", new JoinProofEvent(proof.Id));
+            events.Audit(EarlyMailLimit.ProofRequested, "join_link", link.Id, actorUserId: null);
+            events.Publish(ProofRequestedEvent, $"{proof.Id}", new JoinProofEvent(proof.Id, input.Language));
             await context.SaveChangesAsync(token);
             return true;
         }, cancellationToken);
@@ -141,16 +152,16 @@ public sealed class JoinService(
             link.Uses++;
             context.Add(request);
             events.Audit("join_request.filed", "join_request", request.Id, userId, new { JoinLinkId = link.Id });
-            await context.SaveChangesAsync(token);
+            await context.SaveForOpenAccountAsync("join.closed", token);
             return true;
         }, cancellationToken);
     }
 
     private static RejectedException Invalid() => new(RejectionKind.Invalid, "join.invalid");
 
-    private static string ReadAddress(string? input)
+    private static string ReadAddress(JoinAccount input)
     {
-        var email = input?.Trim() ?? string.Empty;
+        var email = input.Email?.Trim() ?? string.Empty;
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("email", email, Lengths.Email);
         if (errors.Count == 0 && !(MailAddress.TryCreate(email, out var parsed) && parsed.Address == email))
@@ -158,6 +169,7 @@ public sealed class JoinService(
             errors["email"] = ["not_supported"];
         }
 
+        errors.CheckOptionalLanguage("language", input.Language);
         RejectedException.ThrowIfAny(errors);
         return email;
     }
@@ -198,7 +210,8 @@ public sealed class JoinService(
     {
         var email = await context.JoinProofs.Where(row => row.Id == found.ProofId).Select(row => row.Email)
             .SingleAsync(cancellationToken);
-        return await accounts.CreateAsync(userId, email, input.DisplayName, input.Password, "version.conflict");
+        return await accounts.CreateAsync(
+            userId, email, input.DisplayName, input.Password, "version.conflict", input.Language);
     }
 
     private async Task RequireNewcomerAsync(Guid userId, CancellationToken cancellationToken)

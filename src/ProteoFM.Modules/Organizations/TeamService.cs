@@ -51,9 +51,9 @@ public sealed class TeamService(
                 rows = rows.Where(row => EF.Functions.ILike(row.Name.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
             }
 
-            var found = await rows.OrderBy(row => row.Name).ThenBy(row => row.Id)
+            var found = await rows.OrderByText(row => row.Name, active.Language).ThenBy(row => row.Id)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
-            return new Page<TeamItem>(await DescribeAsync(found, token), await rows.CountAsync(token));
+            return new Page<TeamItem>(await DescribeAsync(found, active.Language, token), await rows.CountAsync(token));
         }, cancellationToken);
     }
 
@@ -86,7 +86,7 @@ public sealed class TeamService(
             };
             context.Add(team);
             events.Audit("team.created", Subject, team.Id, active.UserId, new { request.FacilityId });
-            return await SaveAsync(team, key, collection, token);
+            return await SaveAsync(team, key, collection, active.Language, token);
         }, cancellationToken);
     }
 
@@ -217,7 +217,7 @@ public sealed class TeamService(
 
             await change(team, token);
             team.Version++;
-            return await SaveAsync(team, key, collection, token);
+            return await SaveAsync(team, key, collection, active.Language, token);
         }, cancellationToken);
 
     private IQueryable<Team> Visible(AccessScope scope) => scope.FacilityIds is { } facilities
@@ -246,20 +246,21 @@ public sealed class TeamService(
     }
 
     private async Task<TeamItem> SaveAsync(
-        Team team, WriteKey? key, string collection, CancellationToken cancellationToken)
+        Team team, WriteKey? key, string collection, string language, CancellationToken cancellationToken)
     {
         idempotency.Complete(key, $"{collection}/{team.Id}");
         await context.SaveOrRejectAsync(NameTaken, cancellationToken);
-        return (await DescribeAsync([team], cancellationToken))[0];
+        return (await DescribeAsync([team], language, cancellationToken))[0];
     }
 
-    private async Task<List<TeamItem>> DescribeAsync(List<Team> rows, CancellationToken cancellationToken)
+    private async Task<List<TeamItem>> DescribeAsync(
+        List<Team> rows, string language, CancellationToken cancellationToken)
     {
         var ids = rows.Select(row => row.Id).ToArray();
         var links = await context.TeamMembers.AsNoTracking().Where(row => ids.Contains(row.TeamId))
             .ToListAsync(cancellationToken);
-        var known = await people.ReadAsync(
-            [.. links.Select(row => row.MembershipId).Distinct()], cancellationToken);
+        var known = await people.ReadSortedAsync(
+            [.. links.Select(row => row.MembershipId).Distinct()], language, cancellationToken);
         var members = links.ToLookup(row => row.TeamId, row => row.MembershipId);
         return [.. rows.Select(row => new TeamItem(
             row.Id, row.FacilityId, row.Name, row.LeaderMembershipId,

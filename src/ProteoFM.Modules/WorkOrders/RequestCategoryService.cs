@@ -56,7 +56,7 @@ public sealed class RequestCategoryService(
                 rows = rows.Where(row => EF.Functions.ILike(row.Name.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
             }
 
-            var found = await rows.OrderBy(row => row.Name).ThenBy(row => row.Id)
+            var found = await rows.OrderByText(row => row.Name, active.Language).ThenBy(row => row.Id)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<RequestCategoryItem>([.. found.Select(Describe)], await rows.CountAsync(token));
         }, cancellationToken);

@@ -38,7 +38,7 @@ public sealed class ProviderAdministration(
     private const int EventLimit = 100;
 
     public Task<IReadOnlyList<ProviderView>> ListAsync(ActiveSession active, CancellationToken cancellationToken) =>
-        RunAsync(active, token => ReadAsync(id: null, token), cancellationToken);
+        RunAsync(active, token => ReadAsync(id: null, active.Language, token), cancellationToken);
 
     public Task<ProviderView> GetAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
         RunAsync(active, token => ReadOneAsync(id, token), cancellationToken);
@@ -281,14 +281,16 @@ public sealed class ProviderAdministration(
         await context.AuthProviders.SingleOrDefaultAsync(row => row.Id == id, cancellationToken) ?? throw NotFound();
 
     private async Task<ProviderView> ReadOneAsync(Guid id, CancellationToken cancellationToken) =>
-        (await ReadAsync(id, cancellationToken)).SingleOrDefault() ?? throw NotFound();
+        (await ReadAsync(id, Languages.Default, cancellationToken)).SingleOrDefault() ?? throw NotFound();
 
-    private async Task<IReadOnlyList<ProviderView>> ReadAsync(Guid? id, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ProviderView>> ReadAsync(
+        Guid? id, string language, CancellationToken cancellationToken)
     {
         var domains = await context.AuthProviderDomains.Where(row => id == null || row.ProviderId == id)
             .OrderBy(row => row.Domain).AsNoTracking().ToListAsync(cancellationToken);
         var providers = await context.AuthProviders.Where(row => id == null || row.Id == id)
-            .OrderBy(row => row.Name).ThenBy(row => row.Id).AsNoTracking().ToListAsync(cancellationToken);
+            .OrderByText(row => row.Name, language).ThenBy(row => row.Id).AsNoTracking()
+            .ToListAsync(cancellationToken);
         return [.. providers.Select(row => new ProviderView(
             row.Id, row.Kind, row.Name, ProviderSettings.Parse(row.Settings), row.ProtectedSecret is not null,
             row.IsEnabled, row.TestedRevision == row.Revision, row.Revision, row.LastSuccessAt,

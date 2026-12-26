@@ -17,7 +17,7 @@ import type { WorkOrderDetails } from './workOrders';
 
 /** The work order as a PDF. Whoever sees the work can download it, and whoever plans at the site can send it. */
 export function WorkPdf({ workOrder }: { workOrder: WorkOrderDetails }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const account = useSignedIn();
   const orgId = useOrgId();
   const [isSending, setIsSending] = useState(false);
@@ -25,7 +25,9 @@ export function WorkPdf({ workOrder }: { workOrder: WorkOrderDetails }) {
   const { id, number, facilityId } = workOrder;
   const file = useMutation({
     mutationFn: async () => {
-      const call = api.GET('/api/v1/orgs/{orgId}/work-orders/{id}/pdf', { params: { path: { orgId, id } }, parseAs: 'blob' });
+      const call = api.GET('/api/v1/orgs/{orgId}/work-orders/{id}/pdf', {
+        params: { path: { orgId, id }, query: { language: i18n.language } }, parseAs: 'blob',
+      });
       const content = await unwrap<Blob>(call);
       const name = fileNameOf((await call).response, `${number}.pdf`);
       saveFile(content, name);

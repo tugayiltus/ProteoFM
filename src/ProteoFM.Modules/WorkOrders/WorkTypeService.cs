@@ -45,7 +45,8 @@ public sealed class WorkTypeService(
                     || keys.Contains(row.Key));
             }
 
-            var found = await rows.OrderBy(row => row.Key == null).ThenBy(row => row.Name).ThenBy(row => row.Key)
+            var found = await rows.OrderBy(row => row.Key == null)
+                .ThenByText(row => row.Name, active.Language).ThenBy(row => row.Key)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<WorkTypeItem>([.. found.Select(Describe)], await rows.CountAsync(token));
         }, cancellationToken);

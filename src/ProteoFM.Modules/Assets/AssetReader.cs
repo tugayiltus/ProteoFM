@@ -92,7 +92,7 @@ public sealed class AssetReader(
                 && (filter.OperatingStatus == null || row.OperatingStatus == filter.OperatingStatus)
                 && (filter.Criticality == null || row.Criticality == filter.Criticality)
                 && (filter.Active == null || row.IsActive == filter.Active));
-            var found = await Sorted(rows).Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            var found = await Sorted(rows, active.Language).Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<AssetItem>(await ToItemsAsync(found, token), await rows.CountAsync(token));
         }, cancellationToken);
     }
@@ -112,7 +112,7 @@ public sealed class AssetReader(
                     || EF.Functions.ILike(row.Code.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
             }
 
-            var found = await Sorted(rows).Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            var found = await Sorted(rows, active.Language).Skip(page.Offset).Take(page.Size).ToListAsync(token);
             var paths = await PathsAsync(found, token);
             return new Page<AssetName>(
                 [.. found.Select(row => new AssetName(row.Id, row.Code, row.Name, paths[PlaceOf(row)]))],
@@ -131,7 +131,9 @@ public sealed class AssetReader(
         access.ExecuteAsync(active, Permission.ViewAssets, async (scope, token) =>
         {
             var parent = await FindAsync(scope, id, token);
-            var children = await Sorted(context.Assets.AsNoTracking().Where(row => row.ParentId == parent.Id)).ToListAsync(token);
+            var children = await Sorted(
+                context.Assets.AsNoTracking().Where(row => row.ParentId == parent.Id), active.Language)
+                .ToListAsync(token);
             return await ToItemsAsync(children, token);
         }, cancellationToken);
 
@@ -194,8 +196,8 @@ public sealed class AssetReader(
 
     private static Guid PlaceOf(Asset asset) => asset.LocationId ?? asset.FacilityId;
 
-    private static IOrderedQueryable<Asset> Sorted(IQueryable<Asset> rows) =>
-        rows.OrderBy(row => row.Name).ThenBy(row => row.Code);
+    private static IOrderedQueryable<Asset> Sorted(IQueryable<Asset> rows, string language) =>
+        rows.OrderByText(row => row.Name, language).ThenBy(row => row.Code);
 
     private static IQueryable<Asset> Search(IQueryable<Asset> rows, string? search)
     {

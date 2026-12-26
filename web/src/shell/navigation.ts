@@ -21,6 +21,7 @@ import {
   InboxStackIcon,
   KeyIcon,
   ListBulletIcon,
+  LockClosedIcon,
   MapPinIcon,
   QrCodeIcon,
   RectangleGroupIcon,
@@ -50,6 +51,7 @@ export function navigationFor(account: Account): NavigationGroup[] {
       items: [
         { href: '/profile', text: 'profile', icon: UserCircleIcon },
         { href: '/profile/security', text: 'security', icon: ShieldCheckIcon },
+        { href: '/profile/data', text: 'personalData', icon: LockClosedIcon },
         { href: '/profile/notifications', text: 'preferences', icon: BellAlertIcon },
       ],
     },
@@ -103,6 +105,10 @@ export function navigationFor(account: Account): NavigationGroup[] {
     administration.push({ href: '/admin/roles', text: 'roles', icon: IdentificationIcon });
     administration.push({ href: '/admin/invitations', text: 'invitations', icon: EnvelopeIcon });
     administration.push({ href: '/admin/join-requests', text: 'joinRequests', icon: QrCodeIcon });
+  }
+
+  if (isAllowed(account, 'ManagePersonalData')) {
+    administration.push({ href: '/admin/personal-data', text: 'dataRequests', icon: LockClosedIcon });
   }
 
   if (isAllowedSomewhere(account, 'ViewTeams')) {

@@ -48,7 +48,7 @@ public sealed class CommentService(
         return access.ExecuteForMemberAsync(active, async (grants, token) =>
         {
             var work = await reader.FindAsync(grants, active.UserId, id, token);
-            return await people.ListAsync(CandidatesFor(work, active.UserId), search, page, token);
+            return await people.ListAsync(CandidatesFor(work, active.UserId), search, page, active.Language, token);
         }, cancellationToken);
     }
 

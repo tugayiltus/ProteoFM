@@ -7,6 +7,9 @@ namespace ProteoFM.Modules.Identity;
 /// <summary>A person's own settings. No language or time zone means the choice of browser and organization.</summary>
 public sealed record Profile(string DisplayName, string? Email, string? Locale, string? TimeZone, int Version);
 
+/// <param name="Locale">The new language. Null means the choice of browser and organization.</param>
+public sealed record LanguageChange(string? Locale);
+
 public sealed record ProfileChange(string? DisplayName, string? Locale, string? TimeZone, int Version);
 
 /// <summary>Lets people read and change their own profile.</summary>
@@ -42,13 +45,7 @@ public sealed class ProfileService(
         var name = Validate(change);
         return session.ExecuteAsync(new TenantScope(active.TenantId, active.UserId), async token =>
         {
-            if (active.ProviderId is not null && await context.Memberships.IgnoreQueryFilters()
-                .AnyAsync(row => row.UserId == active.UserId && row.TenantId != active.TenantId && row.IsActive, token))
-            {
-                // The other organizations see the same profile. This one's identity provider has no say there.
-                throw new RejectedException(RejectionKind.Forbidden, "auth.reauthentication_required");
-            }
-
+            await RequireOwnProfileAsync(active, token);
             await idempotency.EnterAsync(key, token);
             var user = await context.LockUserAsync(active.UserId, token);
             if (user.Version != change.Version)
@@ -59,13 +56,58 @@ public sealed class ProfileService(
             user.DisplayName = name;
             user.Locale = change.Locale;
             user.TimeZone = change.TimeZone;
-            user.Version++;
-            events.Audit(UpdatedEvent, "user", user.Id, user.Id, new { user.Version });
-            events.Publish(UpdatedEvent, $"{user.Id}:{user.Version}", new { schema = 1, userId = user.Id, user.Version });
+            Record(user);
             idempotency.Complete(key, location);
             await context.SaveChangesAsync(token);
-            return new Profile(user.DisplayName, user.Email, user.Locale, user.TimeZone, user.Version);
+            return Describe(user);
         }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Keeps a language that the person chose outside the profile form. It needs no version, because it changes nothing
+    /// else and the last choice counts. The same choice again changes nothing.
+    /// </summary>
+    public Task<Profile> ChangeLanguageAsync(
+        ActiveSession active, LanguageChange change, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(active);
+        ArgumentNullException.ThrowIfNull(change);
+        var errors = new Dictionary<string, string[]>();
+        errors.CheckOptionalLanguage("locale", change.Locale);
+        RejectedException.ThrowIfAny(errors);
+        return session.ExecuteAsync(new TenantScope(active.TenantId, active.UserId), async token =>
+        {
+            await RequireOwnProfileAsync(active, token);
+            var user = await context.LockUserAsync(active.UserId, token);
+            if (user.Locale != change.Locale)
+            {
+                user.Locale = change.Locale;
+                Record(user);
+                await context.SaveChangesAsync(token);
+            }
+
+            return Describe(user);
+        }, cancellationToken);
+    }
+
+    private static Profile Describe(User user) =>
+        new(user.DisplayName, user.Email, user.Locale, user.TimeZone, user.Version);
+
+    /// <summary>The other organizations see the same profile. This one's identity provider has no say there.</summary>
+    private async Task RequireOwnProfileAsync(ActiveSession active, CancellationToken cancellationToken)
+    {
+        if (active.ProviderId is not null && await context.Memberships.IgnoreQueryFilters().AnyAsync(
+            row => row.UserId == active.UserId && row.TenantId != active.TenantId && row.IsActive, cancellationToken))
+        {
+            throw new RejectedException(RejectionKind.Forbidden, "auth.reauthentication_required");
+        }
+    }
+
+    private void Record(User user)
+    {
+        user.Version++;
+        events.Audit(UpdatedEvent, "user", user.Id, user.Id, new { user.Version });
+        events.Publish(UpdatedEvent, $"{user.Id}:{user.Version}", new { schema = 1, userId = user.Id, user.Version });
     }
 
     private static string Validate(ProfileChange change)
@@ -81,11 +123,7 @@ public sealed class ProfileService(
             errors["displayName"] = ["too_long"];
         }
 
-        if (change.Locale is not null && !Languages.IsSupported(change.Locale))
-        {
-            errors["locale"] = [NotSupported];
-        }
-
+        errors.CheckOptionalLanguage("locale", change.Locale);
         if (change.TimeZone is not null && !TimeZoneNames.IsSupported(change.TimeZone))
         {
             errors["timeZone"] = [NotSupported];

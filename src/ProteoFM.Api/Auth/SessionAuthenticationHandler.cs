@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
+using ProteoFM.Api.Onboarding;
 using ProteoFM.Modules.Identity;
 
 namespace ProteoFM.Api.Auth;
@@ -24,7 +25,7 @@ internal sealed class SessionAuthenticationHandler(
             return AuthenticateResult.NoResult();
         }
 
-        if (await sessions.FindAsync(key, Context.RequestAborted) is not { } active)
+        if (await sessions.FindAsync(key, BrowserLanguage.Read(Request), Context.RequestAborted) is not { } active)
         {
             return AuthenticateResult.Fail("The session is unknown, expired or revoked.");
         }
@@ -35,16 +36,27 @@ internal sealed class SessionAuthenticationHandler(
     }
 }
 
-/// <summary>The cookie that names a session. The prefix makes browsers refuse a copy from a sibling domain.</summary>
+/// <summary>
+/// The cookie that names a session. The prefix makes browsers refuse a copy from a sibling domain. Each change of the
+/// session also clears the key of a registration, which can belong to somebody else who used this browser.
+/// </summary>
 internal static class SessionCookie
 {
     private const string Name = "__Host-proteofm-session";
 
     public static string? Read(HttpRequest request) => request.Cookies[Name];
 
-    public static void Write(HttpResponse response, string key) => response.Cookies.Append(Name, key, CreateOptions());
+    public static void Write(HttpResponse response, string key)
+    {
+        response.Cookies.Append(Name, key, CreateOptions());
+        OnboardingCookie.Delete(response);
+    }
 
-    public static void Delete(HttpResponse response) => response.Cookies.Delete(Name, CreateOptions());
+    public static void Delete(HttpResponse response)
+    {
+        response.Cookies.Delete(Name, CreateOptions());
+        OnboardingCookie.Delete(response);
+    }
 
     private static CookieOptions CreateOptions() => new()
     {

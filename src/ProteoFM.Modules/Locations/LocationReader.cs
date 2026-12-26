@@ -34,7 +34,8 @@ public sealed class LocationReader(ProteoDbContext context, OrganizationAccess a
         return access.ExecuteAsync(active, Permission.ViewLocations, async (scope, token) =>
         {
             var rows = Apply(filter, Within(scope));
-            var items = await rows.OrderBy(row => row.Name).ThenBy(row => row.Code).ThenBy(row => row.Id)
+            var items = await rows.OrderByText(row => row.Name, active.Language)
+                .ThenBy(row => row.Code).ThenBy(row => row.Id)
                 .Skip(page.Offset).Take(page.Size).Select(row => ToItem(row)).ToListAsync(token);
             return new Page<LocationItem>(items, await rows.CountAsync(token));
         }, cancellationToken);
@@ -45,7 +46,8 @@ public sealed class LocationReader(ProteoDbContext context, OrganizationAccess a
         ActiveSession active, CancellationToken cancellationToken) =>
         access.ExecuteAsync<IReadOnlyList<LocationItem>>(
             active, Permission.ViewLocations,
-            async (scope, token) => await Within(scope).OrderBy(row => row.Name).ThenBy(row => row.Code)
+            async (scope, token) => await Within(scope)
+                .OrderByText(row => row.Name, active.Language).ThenBy(row => row.Code)
                 .ThenBy(row => row.Id).Select(row => ToItem(row)).ToListAsync(token),
             cancellationToken);
 

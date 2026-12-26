@@ -56,7 +56,7 @@ public sealed class AssignmentService(
                 rows = rows.Where(row => EF.Functions.ILike(row.DisplayName.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
             }
 
-            var found = await rows.OrderBy(row => row.DisplayName).ThenBy(row => row.Id)
+            var found = await rows.OrderByText(row => row.DisplayName, active.Language).ThenBy(row => row.Id)
                 .Skip(page.Offset).Take(page.Size)
                 .Select(row => new PersonItem(row.Id, row.DisplayName, true)).ToListAsync(token);
             return new Page<PersonItem>(found, await rows.CountAsync(token));

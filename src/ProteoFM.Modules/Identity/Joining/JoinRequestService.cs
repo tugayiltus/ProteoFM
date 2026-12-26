@@ -136,7 +136,7 @@ public sealed class JoinRequestService(
             Role = request.Role,
             CreatedAt = now,
         });
-        await context.SaveChangesAsync(cancellationToken);
+        await context.SaveForOpenAccountAsync("join.closed", cancellationToken);
     }
 
     private IQueryable<JoinRequest> Visible(AccessScope scope) => scope.FacilityIds is { } facilities

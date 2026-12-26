@@ -656,6 +656,122 @@ internal static class RowLevelSecurity
         ALTER POLICY worker_lease ON platform.outbox USING (true);
         """;
 
+    public const string PersonalData =
+        """
+        ALTER TABLE identity.personal_data_requests ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.personal_data_requests FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.personal_data_requests
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        -- The person still sees the result after leaving the organization.
+        CREATE POLICY own_requests ON identity.personal_data_requests FOR SELECT TO proteofm_api
+            USING (user_id = platform.current_user_id());
+        -- Nobody can ask in the name of somebody else, or store a request that is already decided.
+        CREATE POLICY own_new_request ON identity.personal_data_requests AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (user_id = platform.current_user_id() AND status = 'Open');
+        GRANT SELECT, INSERT, UPDATE (details, status, decided_at, decided_by, reason, cleared_at, version)
+            ON identity.personal_data_requests TO proteofm_api;
+        GRANT SELECT (tenant_id, id, user_id, kind, status) ON identity.personal_data_requests TO proteofm_worker;
+
+        GRANT UPDATE (personal_data_cleared_at) ON identity.memberships TO proteofm_api;
+        -- The copies of a person whose personal data is cleared.
+        GRANT UPDATE (email, display_name) ON identity.join_requests TO proteofm_api;
+        -- Who closes the account withdraws the own requests in every organization. This shows where they are. A
+        -- change still needs the organization to be the current one.
+        CREATE POLICY own_requests ON identity.join_requests FOR SELECT TO proteofm_api
+            USING (user_id = platform.current_user_id());
+
+        -- A closed account gets no new access. The lock makes this wait for a person who is closing the account at the
+        -- same moment. Runs as the owner, because an administrator cannot see the account of a new member.
+        CREATE FUNCTION identity.require_open_account() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+            SET search_path = pg_catalog, pg_temp AS $$
+        DECLARE
+            caller text := current_setting('app.user_id', true);
+            closed timestamptz;
+        BEGIN
+            PERFORM set_config('app.user_id', NEW.user_id::text, true);
+            SELECT u.closed_at INTO closed FROM identity.users u WHERE u.id = NEW.user_id FOR KEY SHARE;
+            PERFORM set_config('app.user_id', coalesce(caller, ''), true);
+            IF closed IS NOT NULL THEN
+                RAISE EXCEPTION 'The account is closed.'
+                    USING ERRCODE = 'check_violation', CONSTRAINT = 'ck_users_account_open';
+            END IF;
+            RETURN NEW;
+        END $$;
+        REVOKE ALL ON FUNCTION identity.require_open_account() FROM PUBLIC;
+        CREATE TRIGGER require_open_account_on_insert BEFORE INSERT ON identity.memberships FOR EACH ROW
+            EXECUTE FUNCTION identity.require_open_account();
+        CREATE TRIGGER require_open_account_on_update BEFORE UPDATE ON identity.memberships FOR EACH ROW
+            WHEN (NEW.is_active AND NOT OLD.is_active) EXECUTE FUNCTION identity.require_open_account();
+        CREATE TRIGGER require_open_account_on_insert BEFORE INSERT ON identity.join_requests FOR EACH ROW
+            EXECUTE FUNCTION identity.require_open_account();
+
+        -- Everything that shows a name reads it here. After the clearing it is a neutral one.
+        CREATE OR REPLACE VIEW identity.member_profiles WITH (security_barrier) AS
+            SELECT m.tenant_id, u.id AS user_id,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.display_name
+                    ELSE '#' || right(m.id::text, 8) END::character varying(200) AS display_name,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.email END::character varying(200) AS email,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.normalized_user_name
+                    END::character varying(200) AS normalized_user_name,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.locale END::character varying(10) AS locale,
+                CASE WHEN m.personal_data_cleared_at IS NULL THEN u.time_zone END::character varying(64) AS time_zone,
+                u.closed_at IS NOT NULL AS is_closed, m.personal_data_cleared_at IS NOT NULL AS is_cleared,
+                u.cleared_at IS NOT NULL AS is_account_cleared
+            FROM identity.users u JOIN identity.memberships m ON m.user_id = u.id
+            WHERE m.tenant_id = platform.current_tenant_id();
+
+        -- Runs as the owner, because no role of the application may see the account or the other memberships of
+        -- somebody else. For that reason it decides alone, tells the caller nothing, and only for a person whom the
+        -- current organization has cleared. A closed account cannot be opened again, so nothing is lost by a call.
+        CREATE FUNCTION identity.clear_closed_account(target uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER
+            SET search_path = pg_catalog, pg_temp AS $$
+        DECLARE caller text := current_setting('app.user_id', true);
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM identity.memberships m WHERE m.tenant_id = platform.current_tenant_id()
+                AND m.user_id = target AND m.personal_data_cleared_at IS NOT NULL) THEN
+                RETURN;
+            END IF;
+
+            PERFORM set_config('app.user_id', target::text, true);
+            -- Two organizations can clear at the same time. The second one waits here, and then sees the first one.
+            PERFORM 1 FROM identity.users u WHERE u.id = target FOR UPDATE;
+            UPDATE identity.users u SET display_name = '#' || right(u.id::text, 8), email = NULL,
+                normalized_email = NULL, email_confirmed = false, phone_number = NULL, phone_number_confirmed = false,
+                locale = NULL, time_zone = NULL, cleared_at = now(), version = u.version + 1
+            WHERE u.id = target AND u.closed_at IS NOT NULL AND u.cleared_at IS NULL
+                AND NOT EXISTS (SELECT 1 FROM identity.memberships m
+                    WHERE m.user_id = target AND m.personal_data_cleared_at IS NULL);
+            PERFORM set_config('app.user_id', coalesce(caller, ''), true);
+        END $$;
+        REVOKE ALL ON FUNCTION identity.clear_closed_account(uuid) FROM PUBLIC;
+        GRANT EXECUTE ON FUNCTION identity.clear_closed_account(uuid) TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// Takes back <see cref="PersonalData"/>, before its table and columns go. Cleared names do not come back: the
+    /// organization would see the account again.
+    /// </summary>
+    public const string PersonalDataDown =
+        """
+        DROP FUNCTION identity.clear_closed_account(uuid);
+        DROP TRIGGER require_open_account_on_insert ON identity.join_requests;
+        DROP TRIGGER require_open_account_on_update ON identity.memberships;
+        DROP TRIGGER require_open_account_on_insert ON identity.memberships;
+        DROP FUNCTION identity.require_open_account();
+        DROP POLICY own_requests ON identity.join_requests;
+        -- The earlier version does not know this status. The owner sees the rows only without the forced policies.
+        ALTER TABLE identity.join_requests NO FORCE ROW LEVEL SECURITY;
+        UPDATE identity.join_requests SET status = 'Rejected' WHERE status = 'Withdrawn';
+        ALTER TABLE identity.join_requests FORCE ROW LEVEL SECURITY;
+        DROP VIEW identity.member_profiles;
+        CREATE VIEW identity.member_profiles WITH (security_barrier) AS
+            SELECT m.tenant_id, u.id AS user_id, u.display_name, u.email, u.normalized_user_name, u.locale, u.time_zone
+            FROM identity.users u JOIN identity.memberships m ON m.user_id = u.id
+            WHERE m.tenant_id = platform.current_tenant_id();
+        GRANT SELECT ON identity.member_profiles TO proteofm_api, proteofm_worker;
+        REVOKE UPDATE (email, display_name) ON identity.join_requests FROM proteofm_api;
+        """;
+
     /// <summary>
     /// The version before opened an image without a look at its preview, so every open image is scanned once more. The
     /// owner sees the rows only while the rules do not bind it.
@@ -691,5 +807,77 @@ internal static class RowLevelSecurity
             USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
         GRANT SELECT, INSERT, UPDATE (data, created_id) ON org.import_rows TO proteofm_api;
         GRANT SELECT (tenant_id, batch_id), DELETE ON org.import_rows TO proteofm_worker;
+        """;
+
+    public const string Onboarding =
+        """
+        -- Before the address is confirmed there is no person and no organization. The caller knows the address or the code.
+        ALTER TABLE identity.registrations ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.registrations FORCE ROW LEVEL SECURITY;
+        CREATE POLICY registration_by_address ON identity.registrations TO proteofm_api
+            USING (normalized_email = nullif(current_setting('app.registration_address', true), ''))
+            WITH CHECK (normalized_email = nullif(current_setting('app.registration_address', true), ''));
+        CREATE POLICY registration_by_code ON identity.registrations FOR SELECT TO proteofm_api
+            USING (code_hash = decode(nullif(current_setting('app.registration_code_hash', true), ''), 'hex'));
+        CREATE POLICY worker_mail ON identity.registrations TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL) WITH CHECK (platform.current_tenant_id() IS NULL);
+        GRANT SELECT, INSERT, DELETE ON identity.registrations TO proteofm_api;
+        GRANT SELECT, UPDATE (code_hash, next_mail_at, mail_attempts), DELETE ON identity.registrations TO proteofm_worker;
+
+        -- Only who holds the code from the message learns whether the address has an account.
+        CREATE POLICY registered_user ON identity.users FOR SELECT TO proteofm_api
+            USING (EXISTS (SELECT 1 FROM identity.registrations r
+                WHERE r.normalized_email = users.normalized_user_name
+                AND r.code_hash = decode(nullif(current_setting('app.registration_code_hash', true), ''), 'hex')));
+
+        ALTER TABLE identity.onboarding_sessions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.onboarding_sessions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY own_onboarding ON identity.onboarding_sessions TO proteofm_api
+            USING (user_id = platform.current_user_id()) WITH CHECK (user_id = platform.current_user_id());
+        CREATE POLICY onboarding_by_key ON identity.onboarding_sessions FOR SELECT TO proteofm_api
+            USING (key_hash = decode(nullif(current_setting('app.onboarding_key_hash', true), ''), 'hex'));
+        GRANT SELECT, INSERT, DELETE ON identity.onboarding_sessions TO proteofm_api;
+
+        ALTER TABLE identity.onboarding_attempts ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE identity.onboarding_attempts FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON identity.onboarding_attempts
+            USING (tenant_id = platform.current_tenant_id()) WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY own_attempts ON identity.onboarding_attempts FOR SELECT TO proteofm_api
+            USING (user_id = platform.current_user_id());
+        -- An organization that has members was opened before. Nobody becomes its administrator with an attempt.
+        CREATE POLICY own_new_attempt ON identity.onboarding_attempts AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (user_id = platform.current_user_id() AND NOT EXISTS (
+                SELECT 1 FROM identity.memberships m WHERE m.tenant_id = onboarding_attempts.tenant_id));
+        GRANT SELECT, INSERT ON identity.onboarding_attempts TO proteofm_api;
+        GRANT INSERT ON platform.tenants TO proteofm_api;
+
+        -- The first administrator of an organization is the person who opened it.
+        DROP POLICY own_new_membership ON identity.memberships;
+        CREATE POLICY own_new_membership ON identity.memberships AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK ((user_id = platform.current_user_id()
+                OR EXISTS (SELECT 1 FROM identity.join_requests r
+                    WHERE r.tenant_id = memberships.tenant_id AND r.user_id = memberships.user_id
+                    AND r.status = 'Pending'))
+                AND (NOT is_emergency_admin OR EXISTS (SELECT 1 FROM identity.onboarding_attempts a
+                    WHERE a.tenant_id = memberships.tenant_id AND a.user_id = memberships.user_id
+                    AND a.user_id = platform.current_user_id())));
+
+        -- A person whose address is confirmed finds the own invitations without the link.
+        CREATE POLICY invitation_by_address ON identity.invitations FOR SELECT TO proteofm_api
+            USING (status = 'Pending'
+                AND normalized_email = nullif(current_setting('app.invited_address', true), ''));
+        """;
+
+    public const string OnboardingDown =
+        """
+        DROP POLICY invitation_by_address ON identity.invitations;
+        DROP POLICY own_new_membership ON identity.memberships;
+        CREATE POLICY own_new_membership ON identity.memberships AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (NOT is_emergency_admin AND (user_id = platform.current_user_id()
+                OR EXISTS (SELECT 1 FROM identity.join_requests r
+                    WHERE r.tenant_id = memberships.tenant_id AND r.user_id = memberships.user_id
+                    AND r.status = 'Pending')));
+        REVOKE INSERT ON platform.tenants FROM proteofm_api;
+        DROP POLICY registered_user ON identity.users;
         """;
 }

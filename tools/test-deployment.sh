@@ -362,7 +362,11 @@ check "the database reports a refused row" contains "duplicate key value" "$logs
 check "the database does not repeat the values of the row" lacks "row-value" "$logs"
 check "the worker reports the state of the outbox" contains "Outbox: " "$logs"
 check "the scanner stops every sample of the worker" lacks "passes samples that it has to stop" "$logs"
-check "the worker reports the state of the files" contains "Files: " "$logs"
+# The worker reports once a minute since its last start, and a report waits for a scanner that is still loading.
+reports_files() { if compose logs --no-color worker 2>&1 | grep -F "Files: " > /dev/null; then echo yes; fi; }
+patience=180
+check "the worker reports the state of the files" eventually yes reports_files
+unset patience
 check "the API reports the time of requests" contains "GET /api/v1/me 200 " "$logs"
 check "the outage is in the logs" contains "worker" "$(grep -iE 'error|fail' <<< "$logs")"
 

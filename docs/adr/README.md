@@ -28,9 +28,12 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0022](0022-a-rule-belongs-to-its-source-work.md) | A recurrence belongs to its source work, and the worker makes one piece at a time | accepted | 2026-12-25 |
 | [0023](0023-pdf-with-skiasharp.md) | PDF files drawn with SkiaSharp and bundled Noto Sans | accepted | 2026-12-25 |
 | [0024](0024-export-files-written-without-a-package.md) | Export files written without a package | accepted | 2026-12-26 |
+| [0025](0025-each-organization-clears-its-own-personal-data.md) | Each organization clears its own personal data, and only the person closes the account | accepted | 2026-12-26 |
 | [0026](0026-csv-import-with-a-stored-preview.md) | CSV import with a stored preview, all rows or none, and only new records | accepted | 2026-12-26 |
 | [0027](0027-file-scanning-and-quarantine.md) | Files stay closed until a scanner has passed them | accepted | 2026-12-26 |
 | [0028](0028-english-contract-and-old-links.md) | English technical contract, and old links that keep working | accepted | 2026-12-26 |
+| [0029](0029-registration-opens-an-organization-once.md) | A person with a confirmed address opens an organization once, and only where the operator allows it | accepted | 2026-12-26 |
 | [0030](0030-encrypted-keys-and-checks-before-the-start.md) | Encrypted keys, and checks before the start | accepted | 2026-12-26 |
 | [0031](0031-images-in-a-container-of-their-own.md) | Images are decoded in a container of their own | accepted | 2026-12-26 |
+| [0032](0032-one-language-for-each-person.md) | One language for each person, chosen in one order everywhere | accepted | 2026-12-26 |
 | [0033](0033-encrypted-signed-backups-and-an-isolated-restore.md) | Encrypted, signed backups and an isolated restore | accepted | 2026-12-26 |

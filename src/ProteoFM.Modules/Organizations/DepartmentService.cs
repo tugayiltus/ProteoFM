@@ -50,13 +50,14 @@ public sealed class DepartmentService(
             }
 
             // The tree stands in memory anyway, so the pages can follow it from the top down.
-            var tree = await ReadTreeAsync(token);
+            var tree = await ReadTreeAsync(active.Language, token);
             var matches = await rows.Select(row => row.Id).ToHashSetAsync(token);
             var shown = tree.InOrder().Where(matches.Contains).Skip(page.Offset).Take(page.Size).ToList();
             var found = await context.Departments.AsNoTracking().Where(row => shown.Contains(row.Id)).ToListAsync(token);
             return new Page<DepartmentItem>(
                 await DescribeAsync(
-                    [.. found.OrderBy(row => shown.IndexOf(row.Id))], tree, scope.IsWholeOrganization, token),
+                    [.. found.OrderBy(row => shown.IndexOf(row.Id))], tree, scope.IsWholeOrganization,
+                    active.Language, token),
                 matches.Count);
         }, cancellationToken);
     }
@@ -88,7 +89,7 @@ public sealed class DepartmentService(
             events.Audit(
                 "department.created", Subject, department.Id, active.UserId,
                 new { request.ParentId, request.ManagerId });
-            return await SaveAsync(department, key, collection, token);
+            return await SaveAsync(department, key, collection, active.Language, token);
         }, cancellationToken);
     }
 
@@ -130,7 +131,7 @@ public sealed class DepartmentService(
             events.Audit(
                 "department.updated", Subject, id, active.UserId,
                 new { Before = before, After = new { change.ParentId, change.ManagerId } });
-            return await SaveAsync(department, key, collection, token);
+            return await SaveAsync(department, key, collection, active.Language, token);
         }, cancellationToken);
     }
 
@@ -165,7 +166,7 @@ public sealed class DepartmentService(
             events.Audit(
                 "department.members_changed", Subject, id, active.UserId,
                 new { Added = added, Removed = removed.Select(row => row.MembershipId) });
-            return await SaveAsync(department, key, collection, token);
+            return await SaveAsync(department, key, collection, active.Language, token);
         }, cancellationToken);
     }
 
@@ -204,7 +205,7 @@ public sealed class DepartmentService(
                     new { Others = others });
             }
 
-            return await SaveAsync(department, key, collection, token);
+            return await SaveAsync(department, key, collection, active.Language, token);
         }, cancellationToken);
     }
 
@@ -248,13 +249,13 @@ public sealed class DepartmentService(
     {
         var scope = await access.LockAsync(active, Permission.ManageTeams, cancellationToken);
         return scope.IsWholeOrganization
-            ? await ReadTreeAsync(cancellationToken)
+            ? await ReadTreeAsync(active.Language, cancellationToken)
             : throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
     }
 
-    private async Task<DepartmentTree> ReadTreeAsync(CancellationToken cancellationToken) =>
+    private async Task<DepartmentTree> ReadTreeAsync(string language, CancellationToken cancellationToken) =>
         new(await context.Departments.AsNoTracking()
-            .OrderBy(row => row.Name).ThenBy(row => row.Id)
+            .OrderByText(row => row.Name, language).ThenBy(row => row.Id)
             .Select(row => new DepartmentNode(row.Id, row.ParentId, row.Name, row.IsActive))
             .ToListAsync(cancellationToken));
 
@@ -268,16 +269,18 @@ public sealed class DepartmentService(
     }
 
     private async Task<DepartmentItem> SaveAsync(
-        Department department, WriteKey? key, string collection, CancellationToken cancellationToken)
+        Department department, WriteKey? key, string collection, string language,
+        CancellationToken cancellationToken)
     {
         idempotency.Complete(key, $"{collection}/{department.Id}");
         await context.SaveOrRejectAsync(CodeTaken, cancellationToken);
-        var tree = await ReadTreeAsync(cancellationToken);
-        return (await DescribeAsync([department], tree, withPeople: true, cancellationToken))[0];
+        var tree = await ReadTreeAsync(language, cancellationToken);
+        return (await DescribeAsync([department], tree, withPeople: true, language, cancellationToken))[0];
     }
 
     private async Task<List<DepartmentItem>> DescribeAsync(
-        List<Department> rows, DepartmentTree tree, bool withPeople, CancellationToken cancellationToken)
+        List<Department> rows, DepartmentTree tree, bool withPeople, string language,
+        CancellationToken cancellationToken)
     {
         var ids = rows.Select(row => row.Id).ToArray();
         var links = withPeople
@@ -285,8 +288,8 @@ public sealed class DepartmentService(
                 .ToListAsync(cancellationToken)
             : [];
         var managers = withPeople ? rows.Select(row => row.ManagerMembershipId).OfType<Guid>() : [];
-        var known = await people.ReadAsync(
-            [.. links.Select(row => row.MembershipId).Concat(managers).Distinct()], cancellationToken);
+        var known = await people.ReadSortedAsync(
+            [.. links.Select(row => row.MembershipId).Concat(managers).Distinct()], language, cancellationToken);
         var members = links.ToLookup(row => row.DepartmentId, row => row.MembershipId);
         return [.. rows.Select(row => new DepartmentItem(
             row.Id, row.ParentId, tree.PathOf(row.ParentId), row.Code, row.Name,

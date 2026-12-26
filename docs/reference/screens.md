@@ -12,6 +12,10 @@ scrolling at 360 px and at 200% text, in Chromium and WebKit.
 - After a move inside the app the focus is on the heading of the new page.
 - Paths below stand under `/api/v1`. Screens for signed-in people send others to `/sign-in?next=…` and back.
 - Lists have no filter or sorting yet, because none of them is long.
+- Every page has a choice of the language: at the head of the side navigation, or below the form before the sign-in. The
+  order is the open choice, the saved choice, the browser, the organization, Turkish (ADR-0032). A change keeps the
+  address and what is typed. For signed-in people it is saved with `PUT /profile/language`; if that fails, the choice stays
+  in this tab and the reason stands below it. **Tests:** `language.test.tsx`, `LanguageTests`.
 
 ## `/sign-in` Sign in
 
@@ -21,7 +25,7 @@ scrolling at 360 px and at 200% text, in Chromium and WebKit.
 
 | Field | Type | Required | Default | Validation | Shown when |
 | --- | --- | --- | --- | --- | --- |
-| Language | Choice of five | Yes | Browser, then the last choice | – | Always |
+| Language | Choice of five | Yes | The last choice on this device, then the browser, then Turkish | One of the list | Always |
 | Organization | Text | Yes | Empty | – | First step |
 | Email address | Email | Yes | Empty | – | First step |
 | User name | Text | Yes | Empty | – | A directory was chosen |
@@ -56,6 +60,10 @@ answer never says whether the account, the password or the organization was wron
 
 - **Actor:** every member. **API:** `GET /me`. **Tests:** `shell.test.tsx`.
 - Links to the pages the person may open. The link to the connections appears with `ManageOrgSettings` only.
+- **Next steps:** after an organization was opened, people with `ManageOrgSettings` see locations, people, import and
+  labels, each with a link and whether it is done. The server derives that from the records. All administrators share the
+  list. Hiding it is no loss: `/admin/organization` brings it back. **API:** `GET` and `PUT settings/setup-tour`.
+  **Tests:** `onboarding.test.tsx`, `OnboardingTests`.
 
 ## `/organizations/select` Choose an organization
 
@@ -73,7 +81,7 @@ answer never says whether the account, the password or the organization was wron
 | --- | --- | --- | --- | --- |
 | Name | Text | Yes | Saved value | 1 to 200 characters |
 | Email address | Text, read only | – | Saved value | – |
-| Language | Choice of five, or that of the organization | Yes | Saved value | One of the list |
+| Language | Choice of five, or as in the browser and else that of the organization | Yes | Saved value | One of the list |
 | Time zone | Choice, or that of the organization | Yes | Saved value | A known time zone |
 
 Side effects: the language changes at once, the audit event `profile.updated` and an outbox event. If somebody else
@@ -94,6 +102,29 @@ has saved in the meantime, nothing is overwritten and the page offers the curren
 | Connected sign-ins | Password and code; user name and password for a directory | Always; connecting needs a provider that is on |
 
 Side effects: a new password ends all other sessions. Removing a connection asks first and ends its sessions.
+
+## `/profile/data` Personal data
+
+- **Who:** every member, only the own requests. **API:** `GET` and `POST /profile/data-requests`, `POST /profile/leave`,
+  `POST /profile/close`, `POST /profile/reauthenticate`, `GET /orgs/{orgId}/settings`.
+- **Tests:** `personalData.test.tsx`, `personalData.spec.ts`, `screens.spec.ts`, `PersonalDataTests`, `OidcSignInTests`,
+  `LdapSignInTests`.
+
+| Part | Fields | What it does |
+| --- | --- | --- |
+| Confirm who you are | None | Sends the person to the provider again. Shown only after a sign-in at a provider |
+| What the organization says | None | The text that the organization has written about keeping data, if there is one |
+| Ask about your data | Kind (correction or deletion), details (required for a correction, up to 1,000 characters) | Creates a request. Nothing is changed or deleted |
+| Your requests | None | State, reason, and for an approved deletion each field: cleared, pending or kept, with the cause |
+| Leave the organization | None | Ends this one membership. The account and other memberships stay |
+| Close account | None | Ends every membership, withdraws open requests to join, and makes the account unusable. It deletes no data |
+
+- **Confirmation:** the password, and the second factor if there is one. After a sign-in at a provider, a sign-in there
+  that is at most ten minutes old counts instead. Closing an account that has a password always needs that password.
+- **History:** a local sign-in sees the requests in every organization, a sign-in at a provider only those in its own.
+- **Refused:** a wrong password, a sign-in that is too old, a second open request of the same kind, and leaving or
+  closing as the last administrator.
+- **Side effects:** leaving and closing end the session. The audit trail and the outbox get an event for each of them.
 
 ## `/notifications` Notifications
 
@@ -179,6 +210,9 @@ connection shows.
   manages are offered. The organization administrator is offered only with rights in the whole organization.
 - **Unsaved choice:** Escape does not close the dialog, and leaving the page asks first. When another person changed the
   roles meanwhile, saving is refused and the list can be read again.
+- **Hand over administration:** asks first and gives another active member the role for the whole organization, with an
+  audit entry and a message to that person. It needs `AssignRoles` for the whole organization. The own role stays, so
+  the last administrator can go afterwards. **Tests:** `members.test.tsx`, `HandoverTests`.
 - **Refused:** removing the last organization administrator or the last emergency administrator.
 - **Tests:** `members.test.tsx`, `members.spec.ts`, `screens.spec.ts`.
 
@@ -261,8 +295,27 @@ connection shows.
 - **Settings:** name, language and time zone. The language and the time zone apply to people who have not chosen their
   own. The short name cannot change. A change by somebody else in the meantime is not overwritten.
 - **Logo:** JPEG, PNG or WebP up to 20 MB. A new one replaces the one before.
+- **Personal data:** a text of up to 2,000 characters about how long and why the organization keeps data. Everybody reads
+  it in `/profile/data`. The product itself promises no period.
 - **First steps:** logo, locations, members, categories and assets, each with a link and whether it is done.
+- **Next steps:** a button brings back the list on the overview after somebody has hidden it.
 - **Tests:** `organization.test.tsx`, `files.spec.ts`, `screens.spec.ts`, and the installation test for the logo.
+
+## `/admin/personal-data` Personal data requests
+
+- **Who:** `ManagePersonalData`, which only an administrator of the organization has.
+  **API:** `GET /orgs/{orgId}/personal-data-requests`, `POST .../{id}/approve`, `POST .../{id}/reject`.
+- **List:** person, former member or not, kind, details, time, state, reason, and what was cleared, waits or stays. A filter
+  for the state and the page stand in the address.
+- **Actions:** approve or reject an open request, each with a reason (required, up to 1,000 characters) that the person reads. The dialog says
+  first what an approval does.
+- **Approved deletion:** clears the personal fields that this organization holds, at once for a former member, otherwise
+  when the membership ends. It cannot be undone. Work history and audit trail stay and show a neutral name.
+  A file of people that waits for its confirmation and names the person has to be checked again.
+- **Approved correction:** changes nothing by itself. The administrator corrects the data where it is kept.
+- **Refused:** the own request, a request that was already decided, a changed version, a request of another organization.
+- **Side effect:** a mail that says that there is an answer, but not which one.
+- **Tests:** `personalData.test.tsx`, `personalData.spec.ts`, `screens.spec.ts`, `PersonalDataTests`.
 
 ## `/admin/categories`
 
@@ -385,6 +438,7 @@ connection shows.
 - **Who:** `AssignRoles`. A site administrator sees and decides only requests and links of the own sites.
   **API:** `GET /orgs/{orgId}/join-requests`, `POST .../{id}/approve`, `POST .../{id}/reject`,
   `GET` and `POST /orgs/{orgId}/join-links`, `POST .../{id}/revoke`.
+- **Withdrawn:** the person has closed the account. The request keeps neither name nor address.
 - **Requests:** name, address and state, the role and site asked for, time. Search by name or address, filter for the
   state, 25 rows on each page. All three stand in the address of the page.
 - **Actions:** approve or reject an open request, each after a question.
@@ -394,7 +448,27 @@ connection shows.
 - Withdrawing a link asks first. Requests that were already sent stay open.
 - Side effect: a mail to the person after an approval, none after a rejection.
 - **Refused:** a request that somebody else has decided, a changed version, an inactive site.
+- **Emails of the links:** a new organization writes to few addresses in its first days. When the limit is reached, only
+  this page says so. The page of the guest answers as always. **API:** `GET join-links/mail-limit`.
 - **Tests:** `join.test.tsx`, `join.spec.ts`, `screens.spec.ts`, `JoinTests`.
+
+## `/register`, `/register/confirm` and `/organizations/new` Open an organization
+
+- **Who:** everybody, when the operator has set `Onboarding__Enabled`. Otherwise `/register` says that it is closed, and
+  the sign-in page and `/organizations/select` have no link to it.
+- **`/register`** takes an email address. The answer is the same for every address.
+- **`/register/confirm`** is what the mail opens. A new person gives name and password. A person with an account proves
+  the password and the second factor, because a mailbox alone must not open an account.
+- **`/organizations/new`** asks for name, field of work, time zone and first site. Open invitations to the confirmed
+  address stand first. The key of the attempt stands in the address, so loading the page again or trying again after a
+  lost connection shows the same organization. The end shows the short name for signing in.
+- **Two people in one browser:** the active session counts. A registration of somebody else is ended and said so. A
+  person without a session ends the registration with a button.
+- **API:** `GET` and `POST /registration`, `POST /registration/preview`, `POST /registration/confirm`,
+  `GET /onboarding`, `POST /onboarding/organizations`, `POST /onboarding/invitations/{id}/accept`,
+  `POST /onboarding/end`.
+- **Refused:** no confirmed address, a used or expired code, too many organizations of one person.
+- **Tests:** `onboarding.test.tsx`, `onboarding.spec.ts`, `screens.spec.ts`, `OnboardingTests`.
 
 ## `/join` and `/join/request` Ask to join
 

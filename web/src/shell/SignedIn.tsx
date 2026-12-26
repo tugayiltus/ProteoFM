@@ -1,25 +1,19 @@
 import { Button } from '@astryxdesign/core/Button';
 import { Center } from '@astryxdesign/core/Center';
 import { Spinner } from '@astryxdesign/core/Spinner';
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAccount } from '../api/session';
-import { chooseLocale } from '../i18n';
 import { AppFrame } from './AppFrame';
 import { ProblemBanner } from './ProblemBanner';
+import { useLanguageOf } from './useLanguage';
 
 /** Lets only a signed-in person through, in the language of that person. */
 export function SignedIn() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { pathname, search } = useLocation();
   const { data: account, error, refetch, isFetching } = useAccount();
-  const locale = account && chooseLocale([account.user.locale ?? account.organization.defaultLocale]);
-  useEffect(() => {
-    if (locale) {
-      void i18n.changeLanguage(locale);
-    }
-  }, [i18n, locale]);
+  const languageError = useLanguageOf(account);
 
   if (account === null) {
     const wanted = pathname + search;
@@ -41,5 +35,5 @@ export function SignedIn() {
     );
   }
 
-  return <AppFrame account={account}><Outlet context={account} /></AppFrame>;
+  return <AppFrame account={account} languageError={languageError}><Outlet context={account} /></AppFrame>;
 }

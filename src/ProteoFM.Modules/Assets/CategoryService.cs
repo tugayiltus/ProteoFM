@@ -73,7 +73,7 @@ public sealed partial class CategoryService(
                     || EF.Functions.ILike(row.Code.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
             }
 
-            var found = await rows.OrderBy(row => row.Name).ThenBy(row => row.Id)
+            var found = await rows.OrderByText(row => row.Name, active.Language).ThenBy(row => row.Id)
                 .Skip(page.Offset).Take(page.Size).ToListAsync(token);
             return new Page<CategoryItem>(await DescribeAsync(found, token), await rows.CountAsync(token));
         }, cancellationToken);

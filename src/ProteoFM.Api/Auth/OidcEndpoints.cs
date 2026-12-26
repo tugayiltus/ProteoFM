@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
@@ -23,7 +25,9 @@ internal static partial class OidcEndpoints
 {
     private const string LogoutEvent = "http://schemas.openid.net/event/backchannel-logout";
     private const string LinkSessionKey = "proteofm.link";
+    private const string ConfirmSessionKey = "proteofm.confirm";
     private const string SecurityPage = "/profile/security";
+    private const string PersonalDataPage = "/profile/data";
     private const string SignInPage = "/sign-in";
     private static readonly TimeSpan LogoutTokenAge = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(1);
@@ -39,6 +43,7 @@ internal static partial class OidcEndpoints
         group.MapPost("/backchannel-logout", LogOutFromProviderAsync).WithName("EndOidcSessions")
             .AllowAnonymous().DisableAntiforgery();
         routes.MapPost("/profile/identities/{providerId:guid}", StartLinkAsync).WithName("LinkIdentity");
+        routes.MapPost("/profile/reauthenticate", StartConfirmationAsync).WithName("StartReauthentication");
     }
 
     /// <summary>Uses the identity that the handler has validated instead of the handler's own sign-in.</summary>
@@ -51,7 +56,8 @@ internal static partial class OidcEndpoints
             principal.FindFirstValue(JwtRegisteredClaimNames.Sub) ?? string.Empty,
             principal.FindFirstValue(JwtRegisteredClaimNames.Email),
             principal.FindFirstValue(JwtRegisteredClaimNames.Name),
-            principal.FindFirstValue(JwtRegisteredClaimNames.Sid));
+            principal.FindFirstValue(JwtRegisteredClaimNames.Sid),
+            ReadTime(principal.FindFirstValue(JwtRegisteredClaimNames.AuthTime)));
         var signIn = http.RequestServices.GetRequiredService<FederatedSignIn>();
         var active = http.Features.Get<ActiveSession>();
         if (context.Properties!.Items.TryGetValue(LinkSessionKey, out var sessionId))
@@ -61,6 +67,15 @@ internal static partial class OidcEndpoints
                 ? await signIn.LinkAsync(active, provider, identity, http.RequestAborted)
                 : FederatedSignIn.Failed;
             http.Response.Redirect(problem is null ? SecurityPage : $"{SecurityPage}?error={problem}");
+            return;
+        }
+
+        if (context.Properties.Items.TryGetValue(ConfirmSessionKey, out var confirmed))
+        {
+            var problem = active is not null && active.Id.ToString() == confirmed
+                ? await signIn.ConfirmAsync(active, provider, identity, http.RequestAborted)
+                : FederatedSignIn.Failed;
+            http.Response.Redirect(problem is null ? PersonalDataPage : $"{PersonalDataPage}?error={problem}");
             return;
         }
 
@@ -85,9 +100,18 @@ internal static partial class OidcEndpoints
     public static Task FailAsync(RemoteFailureContext context)
     {
         context.HandleResponse();
-        context.Response.Redirect(SignInWith(FederatedSignIn.Failed));
+        context.Response.Redirect(context.Properties?.Items.ContainsKey(ConfirmSessionKey) == true
+            ? $"{PersonalDataPage}?error={FederatedSignIn.Failed}"
+            : SignInWith(FederatedSignIn.Failed));
         return Task.CompletedTask;
     }
+
+    /// <returns>The time in the token, or null when there is none that can be read.</returns>
+    private static DateTimeOffset? ReadTime(string? seconds) =>
+        long.TryParse(seconds, NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+        && value <= DateTimeOffset.MaxValue.ToUnixTimeSeconds()
+            ? DateTimeOffset.FromUnixTimeSeconds(value)
+            : null;
 
     private static string SignInWith(string code) => $"{SignInPage}?error={code}";
 
@@ -143,18 +167,53 @@ internal static partial class OidcEndpoints
             return ApiProblem.Create(StatusCodes.Status503ServiceUnavailable, FederatedSignIn.Unavailable);
         }
 
-        var handler = await schemes.CreateHandlerAsync(http, provider);
-        await handler.ChallengeAsync(new AuthenticationProperties
+        return TypedResults.Ok(await ReadChallengeAsync(http, schemes, provider, new AuthenticationProperties
         {
             RedirectUri = SecurityPage,
             Items = { [LinkSessionKey] = active.Id.ToString() },
-        });
+        }));
+    }
+
+    /// <summary>
+    /// Sends the person to the provider of the session, which has to ask again. A live session there is not enough,
+    /// and the time in the answer shows whether the provider did ask.
+    /// </summary>
+    private static async Task<Results<Ok<LinkRedirectResponse>, ProblemHttpResult>> StartConfirmationAsync(
+        HttpContext http, ProviderDirectory providers, OidcSchemes schemes, ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        var active = http.GetSession();
+        if (active.ProviderId is not { } providerId
+            || await FindEnabledAsync(providerId, providers, cancellationToken) is not { } provider)
+        {
+            return ApiProblem.Create(StatusCodes.Status404NotFound, "not_found");
+        }
+
+        if (await ReadMetadataAsync(provider, schemes, loggers, cancellationToken) is null)
+        {
+            return ApiProblem.Create(StatusCodes.Status503ServiceUnavailable, FederatedSignIn.Unavailable);
+        }
+
+        return TypedResults.Ok(await ReadChallengeAsync(http, schemes, provider, new OpenIdConnectChallengeProperties
+        {
+            RedirectUri = PersonalDataPage,
+            Prompt = OpenIdConnectPrompt.Login,
+            MaxAge = TimeSpan.Zero,
+            Items = { [ConfirmSessionKey] = active.Id.ToString() },
+        }));
+    }
+
+    private static async Task<LinkRedirectResponse> ReadChallengeAsync(
+        HttpContext http, OidcSchemes schemes, FederatedProvider provider, AuthenticationProperties properties)
+    {
+        var handler = await schemes.CreateHandlerAsync(http, provider);
+        await handler.ChallengeAsync(properties);
 
         // A script sent this request, so it gets the address instead of a redirect.
         var target = http.Response.Headers.Location.ToString();
         http.Response.Headers.Remove("Location");
         http.Response.StatusCode = StatusCodes.Status200OK;
-        return TypedResults.Ok(new LinkRedirectResponse(target));
+        return new LinkRedirectResponse(target);
     }
 
     /// <summary>

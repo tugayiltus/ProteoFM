@@ -455,6 +455,25 @@ public sealed class LdapSignInTests(DatabaseFixture database, DirectoryFixture d
             await SignInAsync(after, provider, "pat", DirectoryServer.PersonPassword));
     }
 
+    [Fact]
+    public async Task ThePasswordCheckOfADirectoryCountsForTenMinutes()
+    {
+        await using var api = CreateApi();
+        var (organization, admin, provider) = await CreateAsync(api);
+        await LinkAsync(api, admin, organization, provider, $"pat@{organization.Slug}.test");
+        using var browser = api.CreateBrowser();
+        using var signIn = await browser.PostAsync(
+            Endpoint(provider), Login("pat", DirectoryServer.PersonPassword));
+
+        using var fresh = await browser.PostAsync("/api/v1/profile/data-requests", new { kind = "Deletion" });
+        api.Clock.Advance(TimeSpan.FromMinutes(11));
+        using var old = await browser.PostAsync("/api/v1/profile/leave", new { });
+
+        Assert.Equal(HttpStatusCode.Created, fresh.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, old.StatusCode);
+        Assert.Equal("auth.reauthentication_required", await BrowserClient.ReadCodeAsync(old));
+    }
+
     public void Dispose()
     {
         issuer.Dispose();

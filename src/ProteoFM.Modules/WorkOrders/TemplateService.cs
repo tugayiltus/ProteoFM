@@ -45,7 +45,7 @@ public sealed class TemplateService(
                 rows = rows.Where(row => EF.Functions.ILike(row.Name.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
             }
 
-            var found = await Describe(rows.OrderBy(row => row.Name).ThenBy(row => row.Id)
+            var found = await Describe(rows.OrderByText(row => row.Name, active.Language).ThenBy(row => row.Id)
                 .Skip(page.Offset).Take(page.Size)).ToListAsync(token);
             return new Page<WorkOrderTemplateItem>(found, await rows.CountAsync(token));
         }, cancellationToken);

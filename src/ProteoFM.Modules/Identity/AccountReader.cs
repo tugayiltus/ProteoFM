@@ -36,7 +36,7 @@ public sealed class AccountReader(ProteoDbContext context, ITenantSession sessio
                     // An identity provider vouches for the person in its own organization only.
                     && (active.ProviderId == null || row.TenantId == active.TenantId))
                 .Join(context.Tenants, row => row.TenantId, row => row.Id, (_, tenant) => tenant)
-                .OrderBy(row => row.Name).ThenBy(row => row.Id)
+                .OrderByText(row => row.Name, active.Language).ThenBy(row => row.Id)
                 .Select(row => new AccountOrganization(row.Id, row.Slug, row.Name, row.DefaultLocale, row.TimeZone))
                 .ToListAsync(token);
             var grants = await context.ReadGrantsAsync(active.UserId, token);

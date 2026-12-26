@@ -89,6 +89,28 @@ test('the last administrator stays, and the page says why', async () => {
   await expectAlert('The organization needs at least one administrator.');
 });
 
+test('handing over administration asks first and sends the version and a key', async () => {
+  const route = `POST ${ROOT}/${BORA.id}/hand-over`;
+  const server = members({ [route]: () => undefined });
+  const app = await openApp('/admin/members', server);
+  await app.user.click((await rowOf('Bora Kaya')).getByRole('button', { name: 'Hand over administration' }));
+  const question = await screen.findByRole('alertdialog');
+  expect(question).toHaveTextContent('Bora Kaya becomes an administrator of the whole organization');
+  expect(server.sent(route)).toEqual([]);
+  await app.user.click(within(question).getByRole('button', { name: 'Hand over administration' }));
+  expect(await screen.findByText('Bora Kaya is an administrator now.')).toBeInTheDocument();
+  expect(server.sent(route)).toEqual([{ version: BORA.version }]);
+  expect(server.calls.find((call) => call.route === route)?.headers.get('Idempotency-Key')).not.toBeNull();
+});
+
+test('nobody hands over to a closed access or without the right for the whole organization', async () => {
+  const app = await openApp('/admin/members', members());
+  expect((await rowOf('Cem Aksoy')).queryByRole('button', { name: 'Hand over administration' })).toBeNull();
+  app.unmount();
+  await openApp('/admin/members', members({}, siteAdministrator()));
+  expect((await rowOf('Bora Kaya')).queryByRole('button', { name: 'Hand over administration' })).toBeNull();
+});
+
 test('a closed access can be opened again', async () => {
   const route = `POST ${ROOT}/${CEM.id}/activate`;
   const server = members({ [route]: () => ({ ...CEM, isActive: true }) });

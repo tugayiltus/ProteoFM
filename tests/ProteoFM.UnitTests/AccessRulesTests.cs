@@ -30,6 +30,7 @@ public sealed class AccessRulesTests
         { Permission.ManageWorkOrders, "OrgAdmin FacilityAdmin Planner" },
         { Permission.ManageSla, "OrgAdmin" },
         { Permission.ViewReports, "OrgAdmin FacilityAdmin Planner" },
+        { Permission.ManagePersonalData, "OrgAdmin" },
     };
 
     [Fact]

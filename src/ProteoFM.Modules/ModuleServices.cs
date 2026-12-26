@@ -13,11 +13,13 @@ using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
 using ProteoFM.Modules.Mail;
 using ProteoFM.Modules.Notifications;
+using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Reports;
@@ -71,6 +73,8 @@ public static class ModuleServices
         services.AddOptions<SessionOptions>().BindConfiguration(SessionOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<ImportOptions>().BindConfiguration(ImportOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<OnboardingOptions>().BindConfiguration(OnboardingOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddLogging(QuietLibraries);
         services.AddDataProtection().SetApplicationName(ApplicationName);
@@ -161,11 +165,22 @@ public static class ModuleServices
             .AddScoped<LocationReader>()
             .AddScoped<LocationService>()
             .AddScoped<MemberService>()
+            .AddScoped<PersonalDataClearing>()
+            .AddScoped<MembershipEnd>()
+            .AddScoped<IdentityProof>()
+            .AddScoped<PersonalDataRequestService>()
+            .AddScoped<AccountExit>()
             .AddSingleton<ImportFileLimit>()
             .AddScoped<ImportService>()
+            .AddScoped<EarlyMailLimit>()
             .AddScoped<InvitationService>()
             .AddScoped<InvitationAcceptance>()
             .AddScoped<NewAccounts>()
+            .AddScoped<OnboardingAccess>()
+            .AddScoped<RegistrationService>()
+            .AddScoped<OnboardingService>()
+            .AddScoped<AdministrationHandover>()
+            .AddScoped<SetupTourService>()
             .AddScoped<JoinLinkService>()
             .AddScoped<JoinRequestService>()
             .AddScoped<JoinService>()
@@ -221,7 +236,7 @@ public static class ModuleServices
     /// <summary>Registers what the worker needs to handle records whose time has come.</summary>
     public static IServiceCollection AddDueSweep(this IServiceCollection services) =>
         services.AddScoped<AssignmentRules>().AddScoped<SlaClock>().AddSingleton<DueSweep>()
-            .AddSingleton<ReminderSweep>()
+            .AddSingleton<ReminderSweep>().AddSingleton<RegistrationMailSweep>()
             .AddScoped<WorkOrderNumbers>().AddSingleton<RecurrenceSweep>();
 
     /// <summary>Registers the check of new files and the clean-up of the object store. Only the worker calls this.</summary>
@@ -248,6 +263,8 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, InvitationMail>()
             .AddScoped<IOutboxConsumer, JoinProofMail>()
             .AddScoped<IOutboxConsumer, JoinApprovedMail>()
+            .AddScoped<IOutboxConsumer, AdministrationMail>()
+            .AddScoped<IOutboxConsumer, PersonalDataDecidedMail>()
             .AddScoped<IOutboxConsumer, NotificationDelivery>()
             .AddScoped<IOutboxConsumer, NotificationMail>()
             .AddScoped<OrganizationAccess>()

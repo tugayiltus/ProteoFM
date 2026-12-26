@@ -9,7 +9,7 @@ export type JoinLinkItem = components['schemas']['JoinLinkItem'];
 export type CreatedJoinLink = components['schemas']['CreatedJoinLink'];
 type JoinRequestStatus = components['schemas']['JoinRequestStatus'];
 
-export const REQUEST_STATUSES = ['Pending', 'Approved', 'Rejected'] as const satisfies readonly JoinRequestStatus[];
+export const REQUEST_STATUSES = ['Pending', 'Approved', 'Rejected', 'Withdrawn'] as const satisfies readonly JoinRequestStatus[];
 /** The roles that a link can give. */
 export const LINK_ROLES = ['Requester', 'Technician'] as const;
 
@@ -44,6 +44,15 @@ export function useJoinLinks(page: number) {
     queryKey: [...root(orgId), 'links', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/join-links', { params: { path: { orgId }, query }, signal })),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Whether the links send no messages now, because the organization is new and has used up what it may send. */
+export function useJoinMailLimit() {
+  const orgId = useSignedIn().organization.id;
+  return useQuery({
+    queryKey: [...root(orgId), 'mail-limit'],
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/join-links/mail-limit', { params: { path: { orgId } } })),
   });
 }
 

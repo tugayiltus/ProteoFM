@@ -35,19 +35,52 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
-    public async Task TheIntegrityMigrationLeavesNothingBehindAndRunsAgain()
+    public Task TheIntegrityMigrationLeavesNothingBehindAndRunsAgain() => GoForthAndBackAsync("PdfMail", "Integrity");
+
+    [Fact]
+    public Task ThePersonalDataMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("Integrity", "PersonalData");
+
+    private async Task GoForthAndBackAsync(string earlier, string migration)
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
         await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
-        await context.Database.MigrateAsync("PdfMail", Token);
+        await context.Database.MigrateAsync(earlier, Token);
         await using var connection = await DatabaseFixture.OpenAsync(superuser);
         var before = await DescribeAsync(connection);
 
-        await context.Database.MigrateAsync("Integrity", Token);
+        await context.Database.MigrateAsync(migration, Token);
         var after = await DescribeAsync(connection);
-        await context.Database.MigrateAsync("PdfMail", Token);
+        await context.Database.MigrateAsync(earlier, Token);
         Assert.Equal(before, await DescribeAsync(connection));
-        await context.Database.MigrateAsync("Integrity", Token);
+        await context.Database.MigrateAsync(migration, Token);
+
+        Assert.NotEqual(before, after);
+        Assert.Equal(after, await DescribeAsync(connection));
+    }
+
+    [Fact]
+    public async Task TheOnboardingMigrationKeepsPresentOrganizationsAndRunsAgain()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("PersonalData", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection,
+            """
+            INSERT INTO platform.tenants (id, slug, name, default_locale, time_zone, created_at, version)
+            VALUES (gen_random_uuid(), 'a', 'A', 'en', 'UTC', now(), 1)
+            """);
+        var before = await DescribeAsync(connection);
+
+        await context.Database.MigrateAsync("Onboarding", Token);
+        var after = await DescribeAsync(connection);
+        await using var present = new NpgsqlCommand(
+            "SELECT count(*) FROM platform.tenants WHERE slug = 'a' AND sector IS NULL AND NOT is_tour_open", connection);
+        Assert.Equal(1L, await present.ExecuteScalarAsync(Token));
+        await context.Database.MigrateAsync("PersonalData", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        await context.Database.MigrateAsync("Onboarding", Token);
 
         Assert.NotEqual(before, after);
         Assert.Equal(after, await DescribeAsync(connection));
@@ -92,7 +125,6 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Equal(2L, await ReadAsync(connection, "SELECT count(*) FROM org.files"));
     }
 
-    /// <summary>The policies, triggers, functions, constraints and indexes of the database.</summary>
     [Fact]
     public async Task OpenImagesFromBeforeThePreviewsAreScannedOnceMore()
     {
@@ -124,6 +156,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
             connection, "SELECT relforcerowsecurity FROM pg_class WHERE oid = 'org.files'::regclass"));
     }
 
+    /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>
     private static async Task<List<string>> DescribeAsync(NpgsqlConnection connection)
     {
         await using var command = new NpgsqlCommand(
@@ -134,6 +167,10 @@ public sealed class UpgradeTests(DatabaseFixture database)
                 UNION ALL SELECT pg_get_triggerdef(oid) FROM pg_trigger WHERE NOT tgisinternal
                 UNION ALL SELECT pg_get_functiondef(oid) FROM pg_proc
                     WHERE prokind = 'f' AND pronamespace::regnamespace::text IN ('platform', 'identity', 'org')
+                UNION ALL SELECT concat_ws(' ', schemaname, viewname, definition) FROM pg_views
+                    WHERE schemaname IN ('platform', 'identity', 'org')
+                UNION ALL SELECT concat_ws(' ', grantee, privilege_type, table_schema, table_name, column_name)
+                    FROM information_schema.column_privileges WHERE grantee IN ('proteofm_api', 'proteofm_worker')
                 UNION ALL SELECT concat_ws(' ', conrelid::regclass, conname, pg_get_constraintdef(oid)) FROM pg_constraint
                     WHERE connamespace::regnamespace::text IN ('platform', 'identity', 'org')
                 UNION ALL SELECT indexdef FROM pg_indexes WHERE schemaname IN ('platform', 'identity', 'org')) rules

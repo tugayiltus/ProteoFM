@@ -15,7 +15,9 @@ public sealed class NewAccounts(UserManager<User> users, TimeProvider clock)
     /// <param name="displayName">The name that the person typed.</param>
     /// <param name="password">The password that the person typed.</param>
     /// <param name="takenCode">The refusal when the account came into being elsewhere a moment ago.</param>
-    public async Task<User> CreateAsync(Guid id, string email, string? displayName, string? password, string takenCode)
+    /// <param name="language">The language that the person chose on the page, or null without a choice.</param>
+    public async Task<User> CreateAsync(Guid id, string email, string? displayName, string? password, string takenCode,
+        string? language = null)
     {
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("displayName", displayName, Lengths.Name);
@@ -24,6 +26,7 @@ public sealed class NewAccounts(UserManager<User> users, TimeProvider clock)
             errors["password"] = ["required"];
         }
 
+        errors.CheckOptionalLanguage("language", language);
         RejectedException.ThrowIfAny(errors);
         var user = new User
         {
@@ -32,6 +35,7 @@ public sealed class NewAccounts(UserManager<User> users, TimeProvider clock)
             Email = email,
             EmailConfirmed = true,
             DisplayName = displayName!.Trim(),
+            Locale = language,
             CreatedAt = clock.GetUtcNow(),
         };
         try

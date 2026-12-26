@@ -119,9 +119,10 @@ public sealed class CoreRegressionTests(DatabaseFixture database) : IAsyncLifeti
         await StepAsOldAsync(core.Admin, "close");
         await StepAsOldAsync(core.Admin, "reopen", """ "reason":"It hums again", """);
 
+        baseline.AssertUnderstandsAccess(await core.Admin.GetAsync("access"));
         foreach (var list in new[]
         {
-            "access", "locations/tree", "members", "teams", "asset-categories", "assets", "work-types", "request-categories",
+            "locations/tree", "members", "teams", "asset-categories", "assets", "work-types", "request-categories",
             "work-orders", "work-orders/summary", "approvals", "activities", "dashboard", "reports/work-orders",
         })
         {

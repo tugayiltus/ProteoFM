@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Federation;
+using ProteoFM.Modules.Identity.PersonalData;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Mail;
@@ -35,7 +36,7 @@ public sealed class AccountMailer(
 
         var tenant = await context.Tenants.Select(row => new { row.Slug, row.DefaultLocale })
             .SingleAsync(cancellationToken);
-        var texts = AccountMailTexts.In(person.Locale ?? tenant.DefaultLocale);
+        var texts = AccountMailTexts.In(Languages.Choose(person.Locale, tenant.DefaultLocale));
         var text = select(texts);
         var body = text.Body;
         if (page is not null && createToken is not null)
@@ -96,4 +97,15 @@ public sealed class IdentityLinkedMail(AccountMailer mailer) : IOutboxConsumer
 
     public Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken) =>
         mailer.SendAsync(message, texts => texts.IdentityLinked, null, null, cancellationToken);
+}
+
+/// <summary>Says that there is an answer, and not which one: a mailbox is not the place for it.</summary>
+public sealed class PersonalDataDecidedMail(AccountMailer mailer) : IOutboxConsumer
+{
+    public string Name => "personal-data-decided-mail";
+
+    public string EventType => PersonalDataRequestService.DecidedEvent;
+
+    public Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken) =>
+        mailer.SendAsync(message, texts => texts.PersonalDataDecided, null, null, cancellationToken);
 }

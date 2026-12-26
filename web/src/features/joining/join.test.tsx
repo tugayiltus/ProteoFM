@@ -50,7 +50,7 @@ test('a guest sees where the link leads and gets a link by email', async () => {
   await app.user.click(screen.getByRole('button', { name: 'Send me the link' }));
   expect(await screen.findByText('If this address can be used, an email with a link is on its way to it.')).toBeInTheDocument();
   expect(server.sent(PREVIEW)).toEqual([{ code: LINK_CODE }]);
-  expect(server.sent(MAIL)).toEqual([{ code: LINK_CODE, email: 'gul@mail.test' }]);
+  expect(server.sent(MAIL)).toEqual([{ code: LINK_CODE, email: 'gul@mail.test', language: 'en' }]);
 });
 
 test('a guest with an account signs in first, and the code stays behind the #', async () => {
@@ -201,4 +201,10 @@ test('a link is withdrawn after a question, and a used up one has no action', as
   await app.user.click(question.getByRole('button', { name: 'Withdraw' }));
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: OPEN_LINK.version }]));
   await waitFor(() => expect(server.asked(LINK_LIST)).toHaveLength(2));
+});
+
+test('only the administration sees that the links send no emails', async () => {
+  const limit = `GET ${LINK_ROOT}/mail-limit`;
+  await openApp('/admin/join-requests', administration({ [limit]: () => ({ isReached: true }) }));
+  expect(await screen.findByText(/^The links send no emails at the moment/)).toBeInTheDocument();
 });

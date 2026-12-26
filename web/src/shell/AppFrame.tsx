@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { useSession, type Account } from '../api/session';
+import { LanguageMenu } from './LanguageMenu';
 import { OrganizationLogo } from './OrganizationLogo';
 import { ProblemBanner } from './ProblemBanner';
 import { navigationFor } from './navigation';
@@ -17,7 +18,7 @@ import { navigationFor } from './navigation';
 const LOGO_SIZE = 32;
 
 /** The side navigation around every page of a signed-in person. */
-export function AppFrame({ account, children }: { account: Account; children: ReactNode }) {
+export function AppFrame({ account, languageError, children }: { account: Account; languageError: Error | null; children: ReactNode }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { signOut } = useSession();
@@ -37,6 +38,7 @@ export function AppFrame({ account, children }: { account: Account; children: Re
                 : <NavIcon icon={<Icon icon={BuildingOffice2Icon} size="sm" />} />}
             />
           }
+          topContent={<VStack gap={2}><LanguageMenu /><ProblemBanner error={languageError} /></VStack>}
           footer={
             <VStack gap={2}>
               <ProblemBanner error={leaving.error} />

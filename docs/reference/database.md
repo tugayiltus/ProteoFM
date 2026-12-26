@@ -25,6 +25,10 @@ erDiagram
   identity_users ||--o{ identity_join_requests : ""
   platform_tenants ||--o{ identity_memberships : ""
   identity_users ||--o{ identity_memberships : ""
+  platform_tenants ||--o{ identity_onboarding_attempts : ""
+  identity_users ||--o{ identity_onboarding_attempts : ""
+  identity_users ||--o{ identity_onboarding_sessions : ""
+  identity_memberships ||--o{ identity_personal_data_requests : ""
   org_facilities ||--o{ identity_role_assignments : ""
   identity_memberships ||--o{ identity_role_assignments : ""
   identity_auth_providers ||--o{ identity_sessions : ""
@@ -287,7 +291,7 @@ API: read, add, change. Worker: read.
 | `role` | character varying(50) | no |  |
 | `email` | character varying(254) | no | A copy from the account, because the organization cannot read the account of a person who is not a member. |
 | `display_name` | character varying(200) | no | A copy from the account, for the same reason. |
-| `status` | character varying(50) | no |  |
+| `status` | character varying(50) | no | `Pending`, `Approved`, `Rejected` or `Withdrawn`. The last one means that the person closed the account. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
 
@@ -312,10 +316,91 @@ API: read, add, change. Worker: read.
 | `is_emergency_admin` | boolean | no | A local administrator for the case that all providers fail. A trigger keeps the last one. |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `personal_data_cleared_at` | timestamp with time zone | yes | Set after an approved deletion. The organization then sees a neutral name. |
 
 `tenant_id` refers to `platform.tenants`.
 
 `user_id` refers to `identity.users`.
+
+## identity.onboarding_attempts
+
+Which organization a person opened with which `Idempotency-Key`. A repeat gives back the same organization.
+
+API: read, add. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `key` | character varying(200) | no | The key that the browser sent. Unique for each person. |
+| `request_hash` | bytea | no | Shows whether a repeat has the same content. |
+| `created_at` | timestamp with time zone | no |  |
+
+`tenant_id` refers to `platform.tenants`.
+
+`user_id` refers to `identity.users`.
+
+## identity.onboarding_sessions
+
+Browsers of people who confirmed their address and may open an organization. This is no sign-in to an organization.
+
+API: read, add, delete. Worker: nothing.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `key_hash` | bytea | no | The hash of the key in the cookie. The key itself is not stored. |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no |  |
+
+`user_id` refers to `identity.users`.
+
+## identity.personal_data_requests
+
+What people ask an organization about their own data. A row changes nothing by itself. An administrator decides.
+
+API: read, add, change. Worker: read.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `tenant_id` | uuid | no |  |
+| `user_id` | uuid | no |  |
+| `kind` | character varying(50) | no |  |
+| `details` | character varying(1000) | yes |  |
+| `organization_name` | character varying(200) | no | The name at the time of the request. The person can still read it after leaving. |
+| `confirmation` | character varying(50) | no | How the person proved who they are, before the request was stored. |
+| `status` | character varying(50) | no |  |
+| `created_at` | timestamp with time zone | no |  |
+| `decided_at` | timestamp with time zone | yes |  |
+| `decided_by` | uuid | yes |  |
+| `reason` | character varying(1000) | yes | The answer to the person. |
+| `cleared_at` | timestamp with time zone | yes | When an approved deletion was carried out. Empty while the person still belongs to the organization. |
+| `version` | integer | no |  |
+
+`tenant_id, decided_by` refers to `identity.memberships`.
+
+`tenant_id, user_id` refers to `identity.memberships`.
+
+## identity.registrations
+
+Email addresses that a person without an organization wants to confirm. One row for each address. The worker deletes expired rows.
+
+API: read, add, delete. Worker: read, change, delete.
+
+| Column | Type | Empty allowed | Note |
+| --- | --- | --- | --- |
+| `id` (key) | uuid | no |  |
+| `email` | character varying(254) | no |  |
+| `normalized_email` | character varying(254) | no |  |
+| `locale` | character varying(10) | no |  |
+| `code_hash` | bytea | yes | The hash of the code in the mail. The code itself is not stored. Empty until the mail is written. |
+| `mail_attempts` | integer | no | How often the worker tried to send the mail. |
+| `next_mail_at` | timestamp with time zone | yes | When the worker sends the mail. Empty after it was sent. |
+| `created_at` | timestamp with time zone | no |  |
+| `expires_at` | timestamp with time zone | no |  |
 
 ## identity.role_assignments
 
@@ -353,6 +438,7 @@ API: read, add, change, delete. Worker: nothing.
 | `last_seen_at` | timestamp with time zone | no |  |
 | `expires_at` | timestamp with time zone | no |  |
 | `upstream_session_id` | character varying(500) | yes | The session at the provider, for logout from there. |
+| `authenticated_at` | timestamp with time zone | yes | When the provider last asked the person to prove who they are. Empty for a local sign-in, or when the provider does not say it. |
 
 `tenant_id, provider_id` refers to `identity.auth_providers`.
 
@@ -431,6 +517,8 @@ API: read, add, change. Worker: read.
 | `lockout_end` | timestamp with time zone | yes |  |
 | `lockout_enabled` | boolean | no |  |
 | `access_failed_count` | integer | no |  |
+| `cleared_at` | timestamp with time zone | yes | When name and address were cleared, after every organization had cleared its part. |
+| `closed_at` | timestamp with time zone | yes | When the person closed the account. It then has no user name and no password. |
 
 ## org.asset_attribute_definitions
 
@@ -1257,7 +1345,7 @@ API: read. Worker: read, add.
 
 The organizations. Every other row belongs to one of them, directly or through a person.
 
-API: read, change. Worker: read.
+API: read, add, change. Worker: read.
 
 | Column | Type | Empty allowed | Note |
 | --- | --- | --- | --- |
@@ -1268,3 +1356,6 @@ API: read, change. Worker: read.
 | `time_zone` | character varying(64) | no |  |
 | `created_at` | timestamp with time zone | no |  |
 | `version` | integer | no |  |
+| `personal_data_note` | character varying(2000) | yes | What the organization tells people about keeping and deleting their data. |
+| `is_tour_open` | boolean | no | Whether the start page shows the next steps to the administrators. |
+| `sector` | character varying(50) | yes | The field of work that the founder chose. Empty for an organization of the operator. |

@@ -26,7 +26,8 @@ public sealed class WorkOrderAccess(ProteoDbContext context)
 
     /// <summary>One page of these members by name. The search looks into the names.</summary>
     internal async Task<Page<PersonItem>> ListAsync(
-        IQueryable<Membership> members, string? search, PageRequest page, CancellationToken cancellationToken)
+        IQueryable<Membership> members, string? search, PageRequest page, string language,
+        CancellationToken cancellationToken)
     {
         var rows = members.Join(
             context.MemberProfiles, member => member.UserId, profile => profile.UserId,
@@ -37,7 +38,7 @@ public sealed class WorkOrderAccess(ProteoDbContext context)
             rows = rows.Where(row => EF.Functions.ILike(row.DisplayName.Replace(SearchPattern.DotlessI, "i"), pattern, SearchPattern.Escape));
         }
 
-        var found = await rows.OrderBy(row => row.DisplayName).ThenBy(row => row.Id)
+        var found = await rows.OrderByText(row => row.DisplayName, language).ThenBy(row => row.Id)
             .Skip(page.Offset).Take(page.Size)
             .Select(row => new PersonItem(row.Id, row.DisplayName, true)).ToListAsync(cancellationToken);
         return new Page<PersonItem>(found, await rows.CountAsync(cancellationToken));

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
+import { openChoice } from '../i18n';
 import { leaveTo } from '../leave';
 import { api, forgetToken, unwrap } from './client';
 import { accountKey, isSessionEnd } from './queries';
@@ -40,7 +41,15 @@ export const isAllowedSomewhere = (account: Account, permission: Permission) =>
 export function useSession() {
   const client = useQueryClient();
   const navigate = useNavigate();
+  const end = async () => {
+    forgetToken();
+    openChoice.forget();
+    await navigate('/sign-in');
+    client.clear();
+  };
   return {
+    /** The server has already ended the session. */
+    end,
     enter: async (address: string) => {
       forgetToken();
       client.removeQueries({ type: 'inactive' });
@@ -51,9 +60,7 @@ export function useSession() {
       const answer = account.provider?.kind === 'Oidc'
         ? await unwrap(api.POST('/api/v1/auth/oidc/{providerId}/logout', { params: { path: { providerId: account.provider.id } } }))
         : await unwrap(api.POST('/api/v1/auth/sign-out'));
-      forgetToken();
-      await navigate('/sign-in');
-      client.clear();
+      await end();
       if (answer?.logoutUrl) {
         leaveTo(answer.logoutUrl);
       }

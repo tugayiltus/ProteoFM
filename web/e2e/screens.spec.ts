@@ -7,6 +7,7 @@ import { LINK_CODE, PROOF_CODE } from '../test/joining';
 import { REVOKED_CODE } from '../test/labels';
 import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { BORA } from '../test/members';
+import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
 import { LEAK, REFUSED } from '../test/requests';
 import { INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
@@ -17,10 +18,11 @@ const LOCALES = ['en', 'tr', 'de', 'fr', 'es'];
 const PUBLIC = [
   '/sign-in', '/forgot-password', '/reset-password', '/verify-email',
   '/invitations', '/invitations/accept', `/invitations/accept#code=${CODE}`,
+  '/register', `/register/confirm#code=${REGISTRATION_CODE}`, `/organizations/new?attempt=${ATTEMPT}`,
   '/join', `/join#code=${LINK_CODE}`, `/join/request#code=${PROOF_CODE}`,
 ];
 const PRIVATE = [
-  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/notifications', '/profile/notifications', '/admin/authentication',
+  '/', '/menu', '/organizations/select', '/profile', '/profile/security', '/profile/data', '/notifications', '/profile/notifications', '/admin/authentication',
   `/admin/authentication?connection=${OIDC.id}`, `/admin/authentication?connection=${LDAP.id}`,
   '/locations', '/locations?search=R204', '/locations/new', `/locations/new?parent=${BUILDING.id}`, `/locations/${FLOOR.id}`,
   `/locations/${ROOM.id}`, '/admin/authentication?connection=new', '/admin/members', '/admin/members?role=Planner&page=2', '/admin/roles',
@@ -45,6 +47,7 @@ const PRIVATE = [
   '/admin/organization', '/admin/imports',
   '/admin/invitations', '/admin/invitations?status=Pending&page=2',
   '/admin/join-requests', '/admin/join-requests?status=Pending&page=2',
+  '/admin/personal-data', '/admin/personal-data?status=Open&page=2',
   '/trial/form', '/trial/table', '/no-such-page',
 ];
 

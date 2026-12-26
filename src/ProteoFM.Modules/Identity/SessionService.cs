@@ -6,8 +6,16 @@ using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity;
 
-public sealed record ActiveSession(Guid Id, Guid TenantId, Guid UserId, Guid? ProviderId, DateTimeOffset ExpiresAt)
+/// <param name="Language">The language of the person for this one request.</param>
+public sealed record ActiveSession(
+    Guid Id, Guid TenantId, Guid UserId, Guid? ProviderId, DateTimeOffset ExpiresAt, string Language)
 {
+    /// <summary>The language that is open in the app, or that of the session when the call names none.</summary>
+    internal string LanguageFor(string? open) =>
+        open is null ? Language
+        : Languages.IsSupported(open) ? open
+        : throw FieldChecks.NotSupported("language");
+
     /// <summary>One organization's identity provider does not vouch for a person in another organization.</summary>
     internal void RequireVouchedFor(Guid tenantId)
     {
@@ -35,15 +43,23 @@ public sealed class SessionService(
     // Saving every request would turn each read into a write.
     private static readonly TimeSpan ActivityPrecision = TimeSpan.FromMinutes(1);
 
-    /// <summary>Adds a session inside the running tenant session and returns the key for the cookie.</summary>
+    /// <summary>
+    /// Adds a session inside the running tenant session of the person and returns the key for the cookie. It takes the
+    /// place of the short time to open an organization, which ends here.
+    /// </summary>
     /// <param name="tenantId">The organization of the session.</param>
     /// <param name="userId">The signed-in person.</param>
     /// <param name="providerId">The identity provider, or null for a local password.</param>
     /// <param name="expiresAt">The end of an earlier sign-in that this session continues, or an earlier limit.</param>
     /// <param name="upstreamSessionId">The name of the session at the identity provider.</param>
-    public string Start(
-        Guid tenantId, Guid userId, Guid? providerId, DateTimeOffset? expiresAt = null, string? upstreamSessionId = null)
+    /// <param name="authenticatedAt">When the provider asked the person to prove who they are, if it is known.</param>
+    /// <param name="cancellationToken">Ends the call.</param>
+    public async Task<string> StartAsync(
+        Guid tenantId, Guid userId, Guid? providerId, CancellationToken cancellationToken,
+        DateTimeOffset? expiresAt = null, string? upstreamSessionId = null,
+        DateTimeOffset? authenticatedAt = null)
     {
+        await EndOnboardingAsync(userId, cancellationToken);
         var key = RandomNumberGenerator.GetBytes(KeySize);
         var now = clock.GetUtcNow();
         var started = new UserSession
@@ -54,6 +70,7 @@ public sealed class SessionService(
             ProviderId = providerId,
             UpstreamSessionId = upstreamSessionId,
             KeyHash = SHA256.HashData(key),
+            AuthenticatedAt = authenticatedAt,
             CreatedAt = now,
             LastSeenAt = now,
             ExpiresAt = expiresAt ?? now + limits.Value.Absolute,
@@ -64,7 +81,11 @@ public sealed class SessionService(
     }
 
     /// <summary>Finds the session of a cookie while it is valid and its person is still an active member.</summary>
-    public async Task<ActiveSession?> FindAsync(string key, CancellationToken cancellationToken)
+    /// <param name="key">The key in the cookie.</param>
+    /// <param name="browserLanguage">The language of the browser, for a person who has not chosen one.</param>
+    /// <param name="cancellationToken">Stops the request.</param>
+    public async Task<ActiveSession?> FindAsync(
+        string key, string? browserLanguage, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(key);
         var bytes = new byte[KeySize];
@@ -87,7 +108,14 @@ public sealed class SessionService(
 
         return await session.ExecuteAsync(new TenantScope(stored.TenantId, stored.UserId), async token =>
         {
-            if (!await context.Memberships.AnyAsync(row => row.UserId == stored.UserId && row.IsActive, token))
+            var languages = await context.Memberships.Where(row => row.UserId == stored.UserId && row.IsActive)
+                .Select(row => new
+                {
+                    Saved = context.Users.Where(user => user.Id == row.UserId).Select(user => user.Locale).Single(),
+                    Organization = context.Tenants.Where(tenant => tenant.Id == row.TenantId)
+                        .Select(tenant => tenant.DefaultLocale).Single(),
+                }).SingleOrDefaultAsync(token);
+            if (languages is null)
             {
                 return null;
             }
@@ -98,7 +126,9 @@ public sealed class SessionService(
                     .ExecuteUpdateAsync(row => row.SetProperty(item => item.LastSeenAt, now), token);
             }
 
-            return new ActiveSession(stored.Id, stored.TenantId, stored.UserId, stored.ProviderId, stored.ExpiresAt);
+            return new ActiveSession(
+                stored.Id, stored.TenantId, stored.UserId, stored.ProviderId, stored.ExpiresAt,
+                Languages.Choose(languages.Saved, browserLanguage, languages.Organization));
         }, cancellationToken);
     }
 
@@ -107,15 +137,25 @@ public sealed class SessionService(
     {
         ArgumentNullException.ThrowIfNull(active);
         return session.ExecuteAsync(
-            new TenantScope(active.TenantId, active.UserId), token => DeleteAsync(active, token), cancellationToken);
+            new TenantScope(active.TenantId, active.UserId), async token =>
+            {
+                await EndOnboardingAsync(active.UserId, token);
+                return await DeleteAsync(active, token);
+            }, cancellationToken);
     }
 
-    /// <summary>Ends the sessions of a person in every organization, inside the running tenant session.</summary>
+    /// <summary>
+    /// Ends the sessions of a person in every organization, inside the running tenant session, and the short time to
+    /// open an organization with them.
+    /// </summary>
     /// <returns>The number of ended sessions.</returns>
-    public Task<int> EndAllOfAsync(Guid userId, Guid? exceptSessionId, CancellationToken cancellationToken) =>
-        context.Sessions.IgnoreQueryFilters()
+    public async Task<int> EndAllOfAsync(Guid userId, Guid? exceptSessionId, CancellationToken cancellationToken)
+    {
+        await EndOnboardingAsync(userId, cancellationToken);
+        return await context.Sessions.IgnoreQueryFilters()
             .Where(row => row.UserId == userId && row.Id != exceptSessionId)
             .ExecuteDeleteAsync(cancellationToken);
+    }
 
     /// <summary>Exchanges a local session for one in another organization of the same person.</summary>
     public async Task<(SwitchOutcome Outcome, string? Key)> SwitchAsync(
@@ -153,11 +193,14 @@ public sealed class SessionService(
                 }
 
                 await session.MoveToAsync(organizationId, token);
-                var key = Start(organizationId, active.UserId, null, active.ExpiresAt);
+                var key = await StartAsync(organizationId, active.UserId, null, token, active.ExpiresAt);
                 await context.SaveChangesAsync(token);
                 return (SwitchOutcome.Switched, key);
             }, cancellationToken);
     }
+
+    private Task<int> EndOnboardingAsync(Guid userId, CancellationToken cancellationToken) =>
+        context.OnboardingSessions.Where(row => row.UserId == userId).ExecuteDeleteAsync(cancellationToken);
 
     private async Task<bool> DeleteAsync(ActiveSession active, CancellationToken cancellationToken)
     {
