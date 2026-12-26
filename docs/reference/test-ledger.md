@@ -116,6 +116,16 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | C2-T: a deletion survives a crash, and content in use is never deleted, also with two workers | `FileCleanupTests` | Written |
 | C2-T: an expired session and a withdrawn membership open no file | `FileAccessTests` | Written |
 | C2-T: decoding images has a limit of time and of waiting | `LimitedWorkTests` | Written |
+| C2-T: groups and roles of a provider give no rights, and sign-in asks for no more than the name and the address | `OidcSignInTests` | Written |
+| C2-T: the shared keys are encrypted on the disk, earlier keys go on working, and another certificate stops the start | `KeyRingTests`, `tools/test-deployment.sh` | Written |
+| C2-T: an invitation does not depend on the shared keys, a reset link does | `AccountMailTests` | Written |
+| C2-T: the limits of a session are settings with a sensible range, and a provider can only shorten them | `SessionTests`, `OidcSignInTests` | Written |
+| C2-T: a forged address or server name changes neither the limits nor a mailed link | `LocalSignInTests`, `AccountMailTests`, `tools/test-deployment.sh` | Written |
+| C2-T: pages and answers of the API carry the security headers, and no page breaks the content policy | `tools/test-deployment.sh`, `web/live` | Written |
+| C2-T: no password, code, token, address, search text or file name reaches a log, also not in an error | `LogTests`, `AccountMailTests`, `tools/test-deployment.sh` | Written |
+| C2-T: each service reaches only what it calls, and the database and the file storage have no way out | `tools/test-deployment.sh` | Written |
+| C2-T: mail without a trusted encrypted connection is not sent and says why | `MailEncryptionTests` | Written |
+| C2-T: settings of the example stop the start and are named without their value | `InstallationCheckTests`, `MailEncryptionTests`, `tools/test-deployment.sh` | Written |
 
 ## Planned cards
 
