@@ -99,6 +99,10 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `work_order.wrong_target` | 422 | This choice is not possible here. Choose something else. | The place, asset or category does not exist, is inactive or belongs to another facility. `errors` names the field. |
 | `comment.too_many_mentions` | 422 | Mention at most 20 people. | A comment names more than 20 people. |
 | `comment.wrong_mention` | 422 | Only people who can see this work can be mentioned. Choose again. | One of the people does not exist, is inactive, lost the right to see the work or is the author. |
+| `member.cannot_reopen` | 409 | This access cannot be opened again. Invite the person again. | The person has closed the account, or the personal data was cleared. |
+| `personal_data.already_requested` | 409 | You have already sent this request. Its state is in your profile. | One person has one open request of a kind in an organization, and one approved deletion. |
+| `personal_data.closed` | 409 | This request was already decided. | A decision is made once. |
+| `personal_data.own_request` | 403 | Another administrator has to decide your own request. | Nobody decides about the own data. |
 | `work_type.name_taken` | 409 | This name is already in use. | A name is unique among the types, also the inactive ones. |
 | `work_type.needed` | 409 | Requests need this work type, so it stays active. | Every request starts with the type `service_request`. |
 | `work_type.system` | 409 | The name of a built-in work type cannot be changed. | The translations name it. Add a type of your own instead. |

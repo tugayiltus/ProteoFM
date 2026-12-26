@@ -1,0 +1,548 @@
+using System.Net;
+using System.Text.Json;
+using Microsoft.Extensions.Hosting;
+using ProteoFM.IntegrationTests.Support;
+using ProteoFM.Modules.Identity;
+using ProteoFM.Worker;
+
+namespace ProteoFM.IntegrationTests;
+
+[Collection(nameof(SendsMail))]
+public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail) : IAsyncLifetime
+{
+    private const string Requests = "/api/v1/profile/data-requests";
+    private const string Leave = "/api/v1/profile/leave";
+    private const string Close = "/api/v1/profile/close";
+    private const string Admin = "personal-data-requests";
+    private const string PersonRows =
+        "SELECT json_build_array((SELECT row_to_json(u) FROM identity.users u WHERE u.email = $1), "
+        + "(SELECT json_agg(m ORDER BY m.id) FROM identity.memberships m JOIN identity.users u ON u.id = m.user_id "
+        + "WHERE u.email = $1), (SELECT json_agg(a ORDER BY a.id) FROM identity.role_assignments a "
+        + "JOIN identity.memberships m ON m.id = a.membership_id JOIN identity.users u ON u.id = m.user_id "
+        + "WHERE u.email = $1))::text";
+
+    private static readonly Credentials Proof = new(TestOrganization.Password, null, null);
+
+    private readonly string keys = Directory.CreateTempSubdirectory("proteofm-keys-").FullName;
+    private readonly List<BrowserClient> browsers = [];
+    private ApiHost api = null!;
+    private TestOrganization left = null!;
+    private TestOrganization right = null!;
+    private OrganizationClient leftAdmin = null!;
+    private OrganizationClient rightAdmin = null!;
+    private string email = null!;
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    /// <summary>One person who belongs to two organizations.</summary>
+    public async ValueTask InitializeAsync()
+    {
+        api = new ApiHost(database, keys);
+        left = await TestOrganization.CreateAsync(database);
+        right = await TestOrganization.CreateAsync(database);
+        email = $"pat@{left.Slug}.test";
+        await left.AddMemberAsync(email, Role.Technician);
+        await right.AddMemberAsync(email, Role.Planner);
+        leftAdmin = new OrganizationClient(await OpenAsync(left), left);
+        rightAdmin = new OrganizationClient(await OpenAsync(right), right);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        browsers.ForEach(browser => browser.Dispose());
+        await api.DisposeAsync();
+        Directory.Delete(keys, recursive: true);
+    }
+
+    [Fact]
+    public async Task CreatingARequestDeletesNothing()
+    {
+        var person = await OpenAsync(left, email);
+        var before = await left.ExecuteAsync(PersonRows, email);
+
+        var created = await AskAsync(person);
+
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        Assert.Equal(("Open", "Deletion", true), (
+            Text(created.Body, "status"), Text(created.Body, "kind"),
+            created.Body.GetProperty("isOwnOrganization").GetBoolean()));
+        Assert.Empty(created.Body.GetProperty("fields").EnumerateArray());
+        Assert.Equal(before, await left.ExecuteAsync(PersonRows, email));
+        Assert.Equal(email, Text((await FindMemberAsync(leftAdmin))!.Value, "email"));
+        Assert.Equal(0L, await CountAuditAsync(left, "personal_data.cleared"));
+    }
+
+    [Fact]
+    public async Task LeavingOneOrganizationKeepsTheMembershipInTheOther()
+    {
+        var person = await OpenAsync(left, email);
+        var elsewhere = await OpenAsync(right, email);
+
+        var answer = await SendAsync(person, Leave, Proof);
+
+        Assert.Equal(HttpStatusCode.NoContent, answer.Status);
+        Assert.Null(person.SessionKey);
+        Assert.Equal((false, true), (await IsActiveAsync(left), await IsActiveAsync(right)));
+        using var stillOpen = await elsewhere.GetAsync("/api/v1/me");
+        Assert.Equal(HttpStatusCode.OK, stillOpen.StatusCode);
+        using var refused = await person.SignInAsync(left.Slug, email, TestOrganization.Password);
+        Assert.Equal(HttpStatusCode.Unauthorized, refused.StatusCode);
+        using var accepted = await person.SignInAsync(right.Slug, email, TestOrganization.Password);
+        Assert.Equal(HttpStatusCode.NoContent, accepted.StatusCode);
+        Assert.Equal(1L, await CountAuditAsync(left, "member.left"));
+        Assert.Equal(0L, await CountAuditAsync(left, "personal_data.cleared"));
+    }
+
+    [Fact]
+    public async Task AnAdministratorCannotReachTheRequestOfAnotherOrganization()
+    {
+        var request = await AskAsync(await OpenAsync(left, email));
+        var admin = browsers[1];
+
+        var listed = await rightAdmin.ReadAsync(Admin);
+        var through = await DecideAsync(rightAdmin, request.Id, "approve", 1);
+        var reject = await DecideAsync(rightAdmin, request.Id, "reject", 1);
+        using var read = await admin.GetAsync($"/api/v1/orgs/{left.Id}/{Admin}");
+        using var write = await admin.PostAsync(
+            $"/api/v1/orgs/{left.Id}/{Admin}/{request.Id}/approve", new { reason = "No.", version = 1 });
+
+        Assert.Empty(listed.GetProperty("items").EnumerateArray());
+        Assert.Equal((HttpStatusCode.NotFound, "not_found"), through.Refusal);
+        Assert.Equal((HttpStatusCode.NotFound, "not_found"), reject.Refusal);
+        Assert.False(read.IsSuccessStatusCode);
+        Assert.False(write.IsSuccessStatusCode);
+        Assert.Equal("Open", Text(Assert.Single(await ListAsync(leftAdmin)), "status"));
+    }
+
+    [Fact]
+    public async Task OnlyARightInTheOrganizationOpensTheRequests()
+    {
+        var request = await AskAsync(await OpenAsync(left, email));
+        var manager = $"manager@{left.Slug}.test";
+        await left.AddMemberAsync(manager, Role.FacilityAdmin);
+        var client = new OrganizationClient(await OpenAsync(left, manager), left);
+
+        Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), (await client.GetAsync(Admin)).Refusal);
+        Assert.Equal(
+            (HttpStatusCode.Forbidden, "auth.forbidden"),
+            (await DecideAsync(client, request.Id, "approve", 1)).Refusal);
+    }
+
+    [Fact]
+    public async Task NobodyDecidesTheOwnRequest()
+    {
+        var second = $"second@{left.Slug}.test";
+        await left.AddMemberAsync(second, Role.OrgAdmin);
+        var browser = await OpenAsync(left, second);
+        var request = await AskAsync(browser);
+        var client = new OrganizationClient(browser, left);
+
+        var refused = await DecideAsync(client, request.Id, "approve", 1);
+
+        Assert.Equal((HttpStatusCode.Forbidden, "personal_data.own_request"), refused.Refusal);
+        Assert.True(Assert.Single(await ListAsync(client)).GetProperty("isOwn").GetBoolean());
+        Assert.False(Assert.Single(await ListAsync(leftAdmin)).GetProperty("isOwn").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData(Requests)]
+    [InlineData(Leave)]
+    [InlineData(Close)]
+    public async Task NothingHappensBeforeThePersonIsConfirmed(string path)
+    {
+        var person = await OpenAsync(left, email);
+        var before = await left.ExecuteAsync(
+            "SELECT is_active FROM identity.memberships m JOIN identity.users u ON u.id = m.user_id "
+            + "WHERE m.tenant_id = $1 AND u.email = $2", left.Id, email);
+        object wrong = path == Requests
+            ? new { kind = "Deletion", confirmation = new { password = "wrong" } }
+            : new { password = "wrong" };
+        object missing = path == Requests ? new { kind = "Deletion" } : new { };
+
+        var first = await SendAsync(person, path, wrong);
+        var second = await SendAsync(person, path, missing);
+
+        Assert.Equal((HttpStatusCode.BadRequest, "auth.verification_failed"), first.Refusal);
+        Assert.Equal((HttpStatusCode.BadRequest, "auth.verification_failed"), second.Refusal);
+        Assert.Empty(await ListAsync(leftAdmin));
+        Assert.Equal(before, await IsActiveAsync(left));
+        Assert.NotNull(person.SessionKey);
+    }
+
+    [Fact]
+    public async Task ACorrectionNeedsWordsAndChangesNothingByItself()
+    {
+        var person = await OpenAsync(left, email);
+        var empty = await SendAsync(person, Requests, new { kind = "Correction", confirmation = Proof });
+        var unknown = await SendAsync(person, Requests, new { confirmation = Proof });
+        var created = await SendAsync(
+            person, Requests, new { kind = "Correction", details = " The name is wrong. ", confirmation = Proof });
+        var before = await left.ExecuteAsync(PersonRows, email);
+
+        var approved = await DecideAsync(leftAdmin, created.Id, "approve", 1);
+
+        Assert.Equal(["details"], empty.Fields);
+        Assert.Equal(["kind"], unknown.Fields);
+        Assert.Equal("The name is wrong.", Text(created.Body, "details"));
+        Assert.Equal(HttpStatusCode.OK, approved.Status);
+        Assert.Empty(approved.Body.GetProperty("fields").EnumerateArray());
+        Assert.Equal(before, await left.ExecuteAsync(PersonRows, email));
+    }
+
+    [Fact]
+    public async Task ARejectedRequestClearsNothingAndCanBeAskedAgain()
+    {
+        var person = await OpenAsync(left, email);
+        var request = await AskAsync(person);
+
+        var silent = await leftAdmin.PostAsync($"{Admin}/{request.Id}/reject", new { reason = " ", version = 1 });
+        var rejected = await DecideAsync(leftAdmin, request.Id, "reject", 1);
+        await SendAsync(person, Leave, Proof);
+
+        Assert.Equal(["reason"], silent.Fields);
+        Assert.Equal(("Rejected", "Because.", "Admin"), (
+            Text(rejected.Body, "status"), Text(rejected.Body, "reason"), Text(rejected.Body, "decidedByName")));
+        Assert.Equal(email, Text((await FindMemberAsync(leftAdmin))!.Value, "displayName"));
+        Assert.Equal(1L, await CountAuditAsync(left, "personal_data.rejected"));
+        Assert.Equal(0L, await CountAuditAsync(left, "personal_data.cleared"));
+
+        var elsewhere = await OpenAsync(right, email);
+        await DecideAsync(rightAdmin, (await AskAsync(elsewhere)).Id, "reject", 1);
+        Assert.Equal(HttpStatusCode.Created, (await AskAsync(elsewhere)).Status);
+    }
+
+    [Fact]
+    public async Task RepeatingARequestOrADecisionStartsNoSecondDeletion()
+    {
+        var person = await OpenAsync(left, email);
+        var key = Guid.NewGuid().ToString();
+        var body = new { kind = "Deletion", confirmation = Proof };
+        var request = await SendAsync(person, Requests, body, key);
+        var replayed = await SendAsync(person, Requests, body, key);
+        var again = await AskAsync(person);
+        var decision = new { reason = "Because.", version = 1 };
+        var decisionKey = Guid.NewGuid().ToString();
+        await leftAdmin.PostAsync($"{Admin}/{request.Id}/approve", decision, decisionKey);
+        var whileApproved = await AskAsync(person);
+        await SendAsync(person, Leave, Proof);
+        var done = Assert.Single(await ListAsync(leftAdmin));
+
+        var repeated = await leftAdmin.PostAsync($"{Admin}/{request.Id}/approve", decision, decisionKey);
+        var stale = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+        var closed = await DecideAsync(leftAdmin, request.Id, "approve", done.GetProperty("version").GetInt32());
+
+        Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), replayed.Refusal);
+        Assert.Equal((HttpStatusCode.Conflict, "personal_data.already_requested"), again.Refusal);
+        Assert.Equal((HttpStatusCode.Conflict, "personal_data.already_requested"), whileApproved.Refusal);
+        Assert.Equal((HttpStatusCode.Conflict, "idempotency.replayed"), repeated.Refusal);
+        Assert.Equal((HttpStatusCode.Conflict, "version.conflict"), stale.Refusal);
+        Assert.Equal((HttpStatusCode.Conflict, "personal_data.closed"), closed.Refusal);
+        Assert.Equal(done.GetRawText(), Assert.Single(await ListAsync(leftAdmin)).GetRawText());
+        Assert.Equal((1L, 1L), (
+            await CountAuditAsync(left, "personal_data.approved"), await CountAuditAsync(left, "personal_data.cleared")));
+        Assert.Equal(1L, await CountEventsAsync(left));
+    }
+
+    [Fact]
+    public async Task ParallelRequestsAndDecisionsCountOnce()
+    {
+        var person = await OpenAsync(left, email);
+
+        var asked = await Task.WhenAll(AskAsync(person), AskAsync(person));
+        var request = Assert.Single(await ListAsync(leftAdmin));
+        await SendAsync(person, Leave, Proof);
+        var id = request.GetProperty("id").GetGuid();
+        var decided = await Task.WhenAll(
+            DecideAsync(leftAdmin, id, "approve", 1), DecideAsync(leftAdmin, id, "approve", 1));
+
+        Assert.Equal([HttpStatusCode.Created, HttpStatusCode.Conflict], asked.Select(answer => answer.Status).Order());
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.Conflict], decided.Select(answer => answer.Status).Order());
+        Assert.Equal(1L, await CountAuditAsync(left, "personal_data.cleared"));
+        Assert.Equal(1L, await CountEventsAsync(left));
+    }
+
+    [Fact]
+    public async Task ResultAndPendingFieldsAreVisible()
+    {
+        var person = await OpenAsync(left, email);
+        var request = await AskAsync(person);
+
+        var approved = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+        var own = Assert.Single(await ListOwnAsync(person));
+        await SendAsync(person, Leave, Proof);
+        var elsewhere = Assert.Single(await ListOwnAsync(await OpenAsync(right, email)));
+        var after = Assert.Single(await ListAsync(leftAdmin));
+
+        string[] waiting =
+        [
+            "Profile Pending StillMember", "Copies Pending StillMember", "Account Pending AccountInUse",
+            "WorkHistory Kept WorkEvidence", "AuditTrail Kept Traceability",
+        ];
+        string[] cleared =
+        [
+            "Profile Cleared ", "Copies Cleared ", "Account Pending AccountInUse", "WorkHistory Kept WorkEvidence",
+            "AuditTrail Kept Traceability",
+        ];
+        Assert.Equal(waiting, FieldsOf(approved.Body));
+        Assert.Equal(waiting, FieldsOf(own));
+        Assert.Equal(cleared, FieldsOf(elsewhere));
+        Assert.Equal(cleared, FieldsOf(after));
+        Assert.Equal(("Approved", "Because.", "Example", false), (
+            Text(elsewhere, "status"), Text(elsewhere, "reason"), Text(elsewhere, "organizationName"),
+            elsewhere.GetProperty("isOwnOrganization").GetBoolean()));
+        Assert.Equal(JsonValueKind.String, elsewhere.GetProperty("clearedAt").ValueKind);
+    }
+
+    [Fact]
+    public async Task ClearingHidesThePersonHereAndNowhereElse()
+    {
+        var person = await OpenAsync(left, email);
+        var member = await leftAdmin.MemberAsync(email);
+        var userId = await left.ExecuteAsync("SELECT id FROM identity.users WHERE email = $1", email);
+        await left.ExecuteAsync(
+            "WITH admin AS (SELECT id FROM identity.memberships WHERE tenant_id = $1 AND is_emergency_admin) "
+            + "INSERT INTO identity.invitations (tenant_id, id, email, normalized_email, status, "
+            + "invited_by_membership_id, created_at, expires_at, version) SELECT $1, gen_random_uuid(), $2, upper($2), "
+            + "'Accepted', id, now(), now(), 1 FROM admin", left.Id, email);
+        var work = await CreateWorkAsync(member);
+        var comment = await new OrganizationClient(person, left).PostAsync(
+            $"work-orders/{work}/comments", new { text = "The seal is worn.", mentions = Array.Empty<Guid>() });
+        Assert.Equal(HttpStatusCode.Created, comment.Status);
+        var audit = await left.ExecuteAsync(
+            "SELECT count(*) FROM platform.audit_events WHERE tenant_id = $1 AND actor_user_id = $2", left.Id, userId!);
+        var other = await right.ExecuteAsync(
+            "SELECT row_to_json(m)::text FROM identity.memberships m WHERE tenant_id = $1 AND user_id = $2",
+            right.Id, userId!);
+        var request = await SendAsync(
+            person, Requests, new { kind = "Deletion", details = "Call me.", confirmation = Proof });
+        await SendAsync(person, Leave, Proof);
+
+        var approved = await DecideAsync(leftAdmin, request.Id, "approve", 1);
+
+        var neutral = $"#{member.ToString()[^8..]}";
+        Assert.Equal(neutral, Text(approved.Body, "displayName"));
+        Assert.Equal(JsonValueKind.Null, approved.Body.GetProperty("email").ValueKind);
+        Assert.Equal(JsonValueKind.Null, approved.Body.GetProperty("details").ValueKind);
+        var written = Assert.Single(ItemsOf(await leftAdmin.ReadAsync($"work-orders/{work}/comments")));
+        Assert.Equal((neutral, "The seal is worn."), (Text(written, "authorName"), Text(written, "text")));
+        Assert.Equal(0L, await left.ExecuteAsync(
+            "SELECT count(*) FROM identity.invitations WHERE tenant_id = $1 AND (email = $2 OR normalized_email = upper($2))",
+            left.Id, email));
+        Assert.True((long)(await left.ExecuteAsync(
+            "SELECT count(*) FROM platform.audit_events WHERE tenant_id = $1 AND actor_user_id = $2",
+            left.Id, userId!))! > (long)audit!);
+        Assert.Equal(other, await right.ExecuteAsync(
+            "SELECT row_to_json(m)::text FROM identity.memberships m WHERE tenant_id = $1 AND user_id = $2",
+            right.Id, userId!));
+        Assert.Equal(email, Text((await FindMemberAsync(rightAdmin))!.Value, "displayName"));
+        Assert.Equal(email, await right.ExecuteAsync("SELECT email FROM identity.users WHERE id = $1", userId!));
+        Assert.Null(await FindMemberAsync(leftAdmin));
+        var back = await leftAdmin.PostAsync(
+            $"members/{member}/activate", new { version = await VersionAsync(left, member) });
+        Assert.Equal((HttpStatusCode.Conflict, "member.cannot_reopen"), back.Refusal);
+    }
+
+    [Theory]
+    [InlineData(Leave)]
+    [InlineData(Close)]
+    public async Task TheLastAdministratorStays(string path)
+    {
+        var before = await left.ExecuteAsync(PersonRows, left.AdminEmail);
+
+        var refused = await SendAsync(browsers[0], path, Proof);
+
+        Assert.Equal((HttpStatusCode.Conflict, "member.last_admin"), refused.Refusal);
+        Assert.Equal(before, await left.ExecuteAsync(PersonRows, left.AdminEmail));
+        Assert.NotNull(browsers[0].SessionKey);
+    }
+
+    [Fact]
+    public async Task ClosingIsRefusedAsAWholeWhenOneOrganizationNeedsThePerson()
+    {
+        await right.AddMemberAsync(left.AdminEmail, Role.Requester);
+
+        var refused = await SendAsync(await OpenAsync(right, left.AdminEmail), Close, Proof);
+
+        Assert.Equal((HttpStatusCode.Conflict, "member.last_admin"), refused.Refusal);
+        Assert.Equal(1L, await right.ExecuteAsync(
+            "SELECT count(*) FROM identity.memberships m JOIN identity.users u ON u.id = m.user_id "
+            + "WHERE m.tenant_id = $1 AND u.email = $2 AND m.is_active", right.Id, left.AdminEmail));
+    }
+
+    [Fact]
+    public async Task ClosingEndsEveryAccessAndKeepsTheDataUntilItIsDecided()
+    {
+        var person = await OpenAsync(left, email);
+        var elsewhere = await OpenAsync(right, email);
+        var member = await rightAdmin.MemberAsync(email);
+        var (first, second) = ((await AskAsync(person)).Id, (await AskAsync(elsewhere)).Id);
+
+        var closed = await SendAsync(person, Close, Proof);
+
+        Assert.Equal(HttpStatusCode.NoContent, closed.Status);
+        Assert.Equal((false, false), (await IsActiveAsync(left), await IsActiveAsync(right)));
+        using var ended = await elsewhere.GetAsync("/api/v1/me");
+        Assert.Equal(HttpStatusCode.Unauthorized, ended.StatusCode);
+        using var signIn = await person.SignInAsync(right.Slug, email, TestOrganization.Password);
+        Assert.Equal(HttpStatusCode.Unauthorized, signIn.StatusCode);
+        Assert.Equal(email, Text(Assert.Single(await ListAsync(rightAdmin)), "displayName"));
+        var back = await rightAdmin.PostAsync(
+            $"members/{member}/activate", new { version = await VersionAsync(right, member) });
+        Assert.Equal((HttpStatusCode.Conflict, "member.cannot_reopen"), back.Refusal);
+
+        await DecideAsync(leftAdmin, first, "approve", 1);
+        Assert.Equal(1L, await CountAccountsAsync(email));
+        Assert.Equal(
+            "Account Pending AccountInUse", FieldsOf(Assert.Single(await ListAsync(leftAdmin))).ElementAt(2));
+        await DecideAsync(rightAdmin, second, "approve", 1);
+
+        Assert.Equal(0L, await CountAccountsAsync(email));
+        Assert.Equal("Account Cleared ", FieldsOf(Assert.Single(await ListAsync(leftAdmin))).ElementAt(2));
+    }
+
+    [Fact]
+    public async Task TwoOrganizationsCanClearAtTheSameTime()
+    {
+        var person = await OpenAsync(left, email);
+        var (first, second) = ((await AskAsync(person)).Id, (await AskAsync(await OpenAsync(right, email))).Id);
+        await SendAsync(person, Close, Proof);
+
+        var answers = await Task.WhenAll(
+            DecideAsync(leftAdmin, first, "approve", 1), DecideAsync(rightAdmin, second, "approve", 1));
+
+        Assert.All(answers, answer => Assert.Equal(HttpStatusCode.OK, answer.Status));
+        Assert.Equal(0L, await CountAccountsAsync(email));
+    }
+
+    [Fact]
+    public async Task ARightThatEndsWhileTheDecisionWaitsNoLongerCounts()
+    {
+        var second = $"second@{left.Slug}.test";
+        await left.AddMemberAsync(second, Role.OrgAdmin);
+        var client = new OrganizationClient(await OpenAsync(left, second), left);
+        var request = await AskAsync(await OpenAsync(left, email));
+        await using var held = await HeldOrganization.HoldAsync(database, left);
+
+        var decision = DecideAsync(client, request.Id, "approve", 1);
+        await held.EndRolesAsync(second);
+
+        Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), (await decision).Refusal);
+        Assert.Equal("Open", Text(Assert.Single(await ListAsync(leftAdmin)), "status"));
+    }
+
+    [Fact]
+    public async Task TheOrganizationWritesItsOwnTextAboutKeepingData()
+    {
+        var settings = await leftAdmin.ReadAsync("settings");
+        var change = new
+        {
+            name = Text(settings, "name"),
+            defaultLocale = Text(settings, "defaultLocale"),
+            timeZone = Text(settings, "timeZone"),
+            personalDataNote = " We answer within a month. ",
+            version = settings.GetProperty("version").GetInt32(),
+        };
+
+        var saved = await leftAdmin.PutAsync("settings", change);
+        var tooLong = await leftAdmin.PutAsync(
+            "settings", change with { personalDataNote = new string('a', 2001), version = saved.Version });
+        var person = new OrganizationClient(await OpenAsync(left, email), left);
+
+        Assert.Equal(JsonValueKind.Null, settings.GetProperty("personalDataNote").ValueKind);
+        Assert.Equal(HttpStatusCode.OK, saved.Status);
+        Assert.Equal(["personalDataNote"], tooLong.Fields);
+        Assert.Equal("We answer within a month.", Text(await person.ReadAsync("settings"), "personalDataNote"));
+        Assert.Equal(
+            JsonValueKind.Null, (await rightAdmin.ReadAsync("settings")).GetProperty("personalDataNote").ValueKind);
+    }
+
+    [Fact]
+    public async Task TheMailSaysThatThereIsAnAnswerAndNotWhich()
+    {
+        using var worker = WorkerHost.Build([.. database.WorkerSettings.Concat(mail.Settings)
+            .Append(new("DataProtection:KeysPath", keys)).Select(setting => $"--{setting.Key}={setting.Value}")]);
+        await worker.StartAsync(Token);
+        var request = await AskAsync(await OpenAsync(left, email));
+
+        await DecideAsync(leftAdmin, request.Id, "reject", 1);
+        var message = Assert.Single(await mail.WaitAsync(email, 1));
+
+        Assert.DoesNotContain("Because.", message.Text, StringComparison.Ordinal);
+        Assert.Contains("ProteoFM", message.Text, StringComparison.Ordinal);
+        await worker.StopAsync(Token);
+    }
+
+    private static string? Text(JsonElement row, string name) => row.GetProperty(name).GetString();
+
+    private static IReadOnlyList<JsonElement> ItemsOf(JsonElement page) =>
+        [.. page.GetProperty("items").EnumerateArray()];
+
+    private static IEnumerable<string> FieldsOf(JsonElement request) => request.GetProperty("fields").EnumerateArray()
+        .Select(item => $"{Text(item, "field")} {Text(item, "state")} {Text(item, "reason")}");
+
+    private static async Task<IReadOnlyList<JsonElement>> ListAsync(OrganizationClient admin) =>
+        ItemsOf(await admin.ReadAsync(Admin));
+
+    private static async Task<IReadOnlyList<JsonElement>> ListOwnAsync(BrowserClient person) =>
+        ItemsOf(await person.GetJsonAsync(Requests));
+
+    private static Task<Answer> SendAsync(BrowserClient browser, string path, object body, string? key = null) =>
+        OrganizationClient.AnswerAsync(browser.PostAsync(path, body, key));
+
+    private static Task<Answer> AskAsync(BrowserClient person) =>
+        SendAsync(person, Requests, new { kind = "Deletion", confirmation = Proof });
+
+    private static Task<Answer> DecideAsync(OrganizationClient admin, Guid id, string decision, int version) =>
+        admin.PostAsync($"{Admin}/{id}/{decision}", new { reason = "Because.", version });
+
+    private static async Task<long> CountAuditAsync(TestOrganization organization, string action) =>
+        (long)(await organization.ExecuteAsync(
+            "SELECT count(*) FROM platform.audit_events WHERE tenant_id = $1 AND action = $2",
+            organization.Id, action))!;
+
+    private static async Task<long> CountEventsAsync(TestOrganization organization) =>
+        (long)(await organization.ExecuteAsync(
+            "SELECT count(*) FROM platform.outbox WHERE tenant_id = $1 AND type = 'personal_data.decided'",
+            organization.Id))!;
+
+    private static async Task<int> VersionAsync(TestOrganization organization, Guid member) =>
+        (int)(await organization.ExecuteAsync("SELECT version FROM identity.memberships WHERE id = $1", member))!;
+
+    private async Task<BrowserClient> OpenAsync(TestOrganization organization, string? who = null)
+    {
+        var browser = await api.SignInAsync(organization, who);
+        browsers.Add(browser);
+        return browser;
+    }
+
+    private async Task<JsonElement?> FindMemberAsync(OrganizationClient admin)
+    {
+        var found = ItemsOf(await admin.ReadAsync($"members?search={Uri.EscapeDataString(email)}"));
+        return found.Count == 0 ? null : Assert.Single(found);
+    }
+
+    private async Task<bool> IsActiveAsync(TestOrganization organization) => (bool)(await organization.ExecuteAsync(
+        "SELECT m.is_active FROM identity.memberships m JOIN identity.users u ON u.id = m.user_id "
+        + "WHERE m.tenant_id = $1 AND u.email = $2", organization.Id, email))!;
+
+    private async Task<long> CountAccountsAsync(string address) => (long)(await left.ExecuteAsync(
+        "SELECT count(*) FROM identity.users WHERE $1 IN (email, display_name, user_name, normalized_email) "
+        + "OR upper($1) IN (normalized_email, normalized_user_name)", address))!;
+
+    private async Task<Guid> CreateWorkAsync(Guid assignee)
+    {
+        var type = await left.ExecuteAsync(
+            "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'corrective'", left.Id);
+        var created = await leftAdmin.PostAsync("work-orders", new
+        {
+            facilityId = left.FacilityId,
+            workTypeId = type,
+            priority = "Medium",
+            title = "Pump leaks",
+            description = "Water below the pump.",
+            assignment = new { assigneeId = assignee },
+        });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        return created.Id;
+    }
+}

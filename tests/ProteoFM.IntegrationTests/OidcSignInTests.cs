@@ -655,6 +655,33 @@ public sealed class OidcSignInTests(DatabaseFixture database) : IDisposable
         Assert.Equal(NotLinked, await SignInAsync(browser, provider, issuer));
     }
 
+    [Fact]
+    public async Task AFreshSignInTakesThePlaceOfThePasswordForRequestsAboutTheOwnData()
+    {
+        const string requests = "/api/v1/profile/data-requests";
+        await using var api = CreateApi();
+        var (left, right) = (await TestOrganization.CreateAsync(database), await TestOrganization.CreateAsync(database));
+        var email = $"shared@{left.Slug}.test";
+        await right.AddMemberAsync(email, Role.Requester);
+        using var browser = await LinkAsync(api, await ProviderAdmin.SignInAsync(api, left), left, issuer, email);
+
+        using var fresh = await browser.PostAsync(requests, new { kind = "Deletion" });
+        using var close = await browser.PostAsync("/api/v1/profile/close", new { });
+        api.Clock.Advance(TimeSpan.FromMinutes(11));
+        using var old = await browser.PostAsync(requests, new { kind = "Correction", details = "The name." });
+        using var leave = await browser.PostAsync("/api/v1/profile/leave", new { });
+
+        Assert.Equal(HttpStatusCode.Created, fresh.StatusCode);
+        foreach (var refused in new[] { close, old, leave })
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+            Assert.Equal("auth.reauthentication_required", await BrowserClient.ReadCodeAsync(refused));
+        }
+
+        Assert.Equal("ProviderSignIn", await left.ExecuteAsync(
+            "SELECT confirmation FROM identity.personal_data_requests WHERE tenant_id = $1", left.Id));
+    }
+
     public void Dispose()
     {
         issuer.Dispose();
