@@ -54,6 +54,7 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
         "identity.sample_sets.created_by", // History. It outlives the person.
         "identity.trial_periods.started_by", // History. It outlives the person.
         "org.compliance_documents.approved_by", // History.
+        "org.calibrations.created_by", // History.
         "org.certificate_versions.created_by", // History.
         "org.certificates.created_by", // History.
         "org.control_plans.created_by", // History.

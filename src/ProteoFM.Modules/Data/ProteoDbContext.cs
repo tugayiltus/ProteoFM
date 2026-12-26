@@ -141,6 +141,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<CertificateVersion> CertificateVersions => Set<CertificateVersion>();
 
+    public DbSet<Calibration> Calibrations => Set<Calibration>();
+
     public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
 
     public DbSet<WorkOrderDependency> WorkOrderDependencies => Set<WorkOrderDependency>();

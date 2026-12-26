@@ -163,6 +163,7 @@ organization.MapInspectionRounds();
 organization.MapFindings();
 organization.MapControls();
 organization.MapCertificates();
+organization.MapCalibrations();
 organization.MapComplianceDocuments();
 organization.MapReports();
 organization.MapNotifications();

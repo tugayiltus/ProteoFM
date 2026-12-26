@@ -389,6 +389,13 @@ internal static class IsolationSeed
         """,
 
         $$"""
+        INSERT INTO org.calibrations (tenant_id, id, asset_id, name, reference_value, tolerance, measured_value, unit,
+            is_within_tolerance, measured_at, created_by, created_at)
+        SELECT $1, gen_random_uuid(), id, 'C', 10, 1, 10, 'bar', true, now(), {{Person}}, now()
+        FROM org.assets WHERE tenant_id = $1 LIMIT 1
+        """,
+
+        $$"""
         WITH certificate AS (
             INSERT INTO org.certificates (tenant_id, id, asset_id, name, created_by, created_at, version)
             SELECT $1, gen_random_uuid(), (SELECT id FROM org.assets WHERE tenant_id = $1 LIMIT 1), 'C', {{Person}}, now(),

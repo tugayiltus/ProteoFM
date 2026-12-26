@@ -389,6 +389,8 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | M5-T: no record of a control promises official conformity | `ControlPlanTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
 | M5-T: at its end the old certificate stays in the history | `CertificateTests.AnOldVersionStaysAfterItsEnd`, `CertificateTests.AVersionCannotBeChangedOrDeleted` | Written, not run yet |
 | M5-T: no record of a certificate promises official conformity | `CertificateTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
+| M5-T: no record of a calibration promises official conformity | `CalibrationTests.EachAnswerSaysThatItIsNoGuarantee` | Written, not run yet |
+| M5: a wrong measurement opens one finding | `CalibrationTests.AValueOutsideOpensOneFindingAlsoWhenItIsRepeated`, `CalibrationTests.TheSameMeasurementAtTheSameMomentOpensOneFinding` | Written, not run yet |
 | M5: what ends soon looks at the newest version | `CertificateTests.WhatEndsSoonLooksAtTheNewestVersion` | Written, not run yet |
 | M5: only a control that passed moves the due day | `ControlPlanTests.OnlyAControlThatPassedMovesTheDueDay` | Written, not run yet |
 | M5: a control has one inspector, who works at the site | `ControlPlanTests.AControlHasExactlyOneInspector`, `ControlPlanTests.TheInspectorWorksAtTheSiteOfTheAsset` | Written, not run yet |

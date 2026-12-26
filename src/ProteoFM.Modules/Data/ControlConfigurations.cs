@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Controls;
 using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Organizations;
 
@@ -81,6 +82,33 @@ internal sealed class CertificateVersionConfiguration : IEntityTypeConfiguration
         builder.HasOne<Certificate>().WithMany().HasForeignKey(row => new { row.TenantId, row.CertificateId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<StoredFile>().WithMany().HasForeignKey(row => new { row.TenantId, row.FileId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class CalibrationConfiguration : IEntityTypeConfiguration<Calibration>
+{
+    public void Configure(EntityTypeBuilder<Calibration> builder)
+    {
+        builder.ToTable("calibrations", Schemas.Organization, table =>
+        {
+            table.HasCheckConstraint(
+                "ck_calibrations_tolerance",
+                "tolerance >= 0 AND is_within_tolerance = (abs(measured_value - reference_value) <= tolerance)");
+            table.HasCheckConstraint("ck_calibrations_finding", "is_within_tolerance = (finding_id IS NULL)");
+        });
+        builder.Property(row => row.Name).HasMaxLength(Lengths.Name);
+        builder.Property(row => row.Unit).HasMaxLength(Lengths.Code);
+        builder.Property(row => row.ReferenceValue).HasPrecision(NewCalibration.Digits, NewCalibration.Decimals);
+        builder.Property(row => row.Tolerance).HasPrecision(NewCalibration.Digits, NewCalibration.Decimals);
+        builder.Property(row => row.MeasuredValue).HasPrecision(NewCalibration.Digits, NewCalibration.Decimals);
+        builder.Property(row => row.Note).HasMaxLength(Lengths.Description);
+        builder.HasIndex(row => new { row.TenantId, row.AssetId, row.MeasuredAt, row.Name, row.ReferenceValue }).IsUnique();
+        builder.HasIndex(row => new { row.TenantId, row.FindingId }).IsUnique();
+        builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Finding>().WithMany().HasForeignKey(row => new { row.TenantId, row.FindingId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
     }
 }
