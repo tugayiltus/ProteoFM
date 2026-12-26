@@ -82,6 +82,8 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `location.facility_fixed` | 400 | A location cannot move to another site. |  |
 | `location.inactive` | 409 | The location above is inactive. Activate it first. |  |
 | `location.parent_kind` | 400 | This kind of location does not fit there. | A building belongs to a site, a floor to a site or building, an area to any location. |
+| `maintenance.conflict` | 409 | Another plan needs the same asset, person or team at this time. Choose another date. | Nobody can publish over a conflict. The conflicts of a plan have an address of their own. |
+| `maintenance.wrong_state` | 409 | This is not possible in the present state of the plan or the period. Load it again. | For example a period of a suspended plan, or one whose work is closed. |
 | `member.already_administrator` | 409 | This person is already an administrator. | The person has the role for the whole organization already. |
 | `member.grant_scope` | 400 | An administrator role belongs to the whole organization, every other role to one site. |  |
 | `member.handover_needs_password` | 409 | This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down. | Handing over replaces an emergency administrator only by a person with a local password. |
