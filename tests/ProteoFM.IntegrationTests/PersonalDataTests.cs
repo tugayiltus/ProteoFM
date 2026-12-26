@@ -441,12 +441,13 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
             ($"#{row.GetProperty("id").GetString()![^8..]}", Text(row, "email")),
             (Text(row, "displayName"), Text(row, "displayName"))));
         Assert.Equal(1L, await CountAuditAsync(third, "join_request.withdrawn"));
-        var late = await admin.PostAsync($"join-requests/{open}/approve", new { version = 3 });
+        var version = rows.Single(row => Text(row, "id") == $"{open}").GetProperty("version").GetInt32();
+        var late = await admin.PostAsync($"join-requests/{open}/approve", new { version });
         Assert.Equal((HttpStatusCode.Conflict, "join.closed"), late.Refusal);
 
         // The database refuses it alone, even if the request were open again.
         await third.ExecuteAsync("UPDATE identity.join_requests SET status = 'Pending' WHERE id = $1", open);
-        var forced = await admin.PostAsync($"join-requests/{open}/approve", new { version = 3 });
+        var forced = await admin.PostAsync($"join-requests/{open}/approve", new { version });
         Assert.Equal((HttpStatusCode.Conflict, "join.closed"), forced.Refusal);
         Assert.Equal(0L, await CountAccessAsync());
     }
