@@ -23,8 +23,8 @@ public sealed class CorrectiveWorkTests(DatabaseFixture database) : FindingTestB
         var work = Assert.Single(pressed.Append(later).Select(OrderOf).Distinct());
         Assert.Equal(1L, await CountMadeAsync());
         var made = await WorkAsync(work!.Value);
-        Assert.Equal("Is the seal dry?", TextOf(made.GetProperty("item"), "title"));
-        Assert.Equal("VeryHigh", TextOf(made.GetProperty("item"), "priority"));
+        Assert.Equal("Is the seal dry?", TextOf(made, "title"));
+        Assert.Equal("VeryHigh", TextOf(made, "priority"));
     }
 
     [Fact]

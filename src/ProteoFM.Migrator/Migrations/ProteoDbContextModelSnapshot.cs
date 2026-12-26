@@ -857,6 +857,9 @@ namespace ProteoFM.Migrator.Migrations
                     b.HasIndex("TenantId", "FacilityId", "CorrectiveWorkOrderId")
                         .HasDatabaseName("ix_findings_tenant_id_facility_id_corrective_work_order_id");
 
+                    b.HasIndex("TenantId", "FacilityId", "InspectionId")
+                        .HasDatabaseName("ix_findings_tenant_id_facility_id_inspection_id");
+
                     b.HasIndex("TenantId", "FacilityId", "LocationId")
                         .HasDatabaseName("ix_findings_tenant_id_facility_id_location_id");
 
@@ -2362,6 +2365,9 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("ak_inspections_tenant_id_id");
+
+                    b.HasAlternateKey("TenantId", "FacilityId", "Id")
+                        .HasName("ak_inspections_tenant_id_facility_id_id");
 
                     b.HasIndex("TenantId", "AssetId")
                         .HasDatabaseName("ix_inspections_tenant_id_asset_id");
@@ -6525,13 +6531,6 @@ namespace ProteoFM.Migrator.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_findings_facilities_tenant_id_facility_id");
 
-                    b.HasOne("ProteoFM.Modules.Inspections.Inspection", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId", "InspectionId")
-                        .HasPrincipalKey("TenantId", "Id")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_findings_inspections_tenant_id_inspection_id");
-
                     b.HasOne("ProteoFM.Modules.Identity.Membership", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "ResponsibleId")
@@ -6545,6 +6544,13 @@ namespace ProteoFM.Migrator.Migrations
                         .HasPrincipalKey("TenantId", "FacilityId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_findings_work_orders_tenant_id_facility_id_corrective_work_");
+
+                    b.HasOne("ProteoFM.Modules.Inspections.Inspection", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "FacilityId", "InspectionId")
+                        .HasPrincipalKey("TenantId", "FacilityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_findings_inspections_tenant_id_facility_id_inspection_id");
 
                     b.HasOne("ProteoFM.Modules.Locations.Location", null)
                         .WithMany()
