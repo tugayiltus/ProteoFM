@@ -23,9 +23,10 @@ public sealed record ActivityFilter(Guid? ActorId = null, Guid? FacilityId = nul
 /// <param name="Label">The number of the work or the code of the asset.</param>
 /// <param name="TimeZone">The time zone of the facility, in which the time is shown.</param>
 /// <param name="ActorName">Null when the system did it, or a person who is not a member any more.</param>
+/// <param name="IsSample">True for work or an asset that came with the samples of a trial.</param>
 public sealed record ActivityItem(
     Guid Id, string Action, ActivitySubject Subject, Guid SubjectId, string Label, string Title, Guid FacilityId,
-    string TimeZone, string? ActorName, DateTimeOffset OccurredAt);
+    string TimeZone, string? ActorName, DateTimeOffset OccurredAt, bool IsSample);
 
 /// <summary>What happened to the work and the assets that a person may open. It shows nothing beyond their details.</summary>
 public sealed class ActivityService(
@@ -115,10 +116,12 @@ public sealed class ActivityService(
         var ids = found.Select(row => row.SubjectId).Distinct().ToArray();
         var subjects = (await context.WorkOrders.AsNoTracking().Where(row => ids.Contains(row.Id))
                 .ToListAsync(cancellationToken))
-            .Select(row => new Found(ActivitySubject.WorkOrder, row.Id, row.Number, row.Title, row.FacilityId))
+            .Select(row => new Found(
+                ActivitySubject.WorkOrder, row.Id, row.Number, row.Title, row.FacilityId, row.SampleSetId != null))
             .Concat((await context.Assets.AsNoTracking().Where(row => ids.Contains(row.Id))
                     .ToListAsync(cancellationToken))
-                .Select(row => new Found(ActivitySubject.Asset, row.Id, row.Code, row.Name, row.FacilityId)))
+                .Select(row => new Found(
+                    ActivitySubject.Asset, row.Id, row.Code, row.Name, row.FacilityId, row.SampleSetId != null)))
             .ToDictionary(row => row.Id);
         var zones = await context.Facilities.ToDictionaryAsync(
             row => row.Id, row => row.TimeZone, cancellationToken);
@@ -129,10 +132,11 @@ public sealed class ActivityService(
                 var subject = subjects[row.SubjectId];
                 return new ActivityItem(
                     row.Id, row.Action, subject.Subject, subject.Id, subject.Label, subject.Title, subject.FacilityId,
-                    zones[subject.FacilityId], row.ActorName, row.OccurredAt);
+                    zones[subject.FacilityId], row.ActorName, row.OccurredAt, subject.IsSample);
             }),
         ];
     }
 
-    private sealed record Found(ActivitySubject Subject, Guid Id, string Label, string Title, Guid FacilityId);
+    private sealed record Found(
+        ActivitySubject Subject, Guid Id, string Label, string Title, Guid FacilityId, bool IsSample);
 }

@@ -5,16 +5,18 @@ using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Locations;
 
+/// <param name="IsSample">True for a place that came with the samples of a trial.</param>
 public sealed record LocationItem(
     Guid Id, Guid FacilityId, Guid? ParentId, LocationKind Kind, string Code, string Name, string? TimeZone,
-    bool IsActive, int Version);
+    bool IsActive, int Version, bool IsSample);
 
 public sealed record LocationStep(Guid Id, string Name);
 
 /// <summary>One location. The path leads from the facility down to the location itself.</summary>
+/// <param name="IsSample">True for a place that came with the samples of a trial.</param>
 public sealed record LocationDetails(
     Guid Id, Guid FacilityId, Guid? ParentId, LocationKind Kind, string Code, string Name, string? TimeZone,
-    bool IsActive, int Version, IReadOnlyList<LocationStep> Path);
+    bool IsActive, int Version, IReadOnlyList<LocationStep> Path, bool IsSample);
 
 public sealed record LocationFilter(string? Search, Guid? FacilityId, LocationKind? Kind, bool? Active);
 
@@ -34,10 +36,10 @@ public sealed class LocationReader(ProteoDbContext context, OrganizationAccess a
         return access.ExecuteAsync(active, Permission.ViewLocations, async (scope, token) =>
         {
             var rows = Apply(filter, Within(scope));
-            var items = await rows.OrderByText(row => row.Name, active.Language)
+            var found = await rows.OrderByText(row => row.Name, active.Language)
                 .ThenBy(row => row.Code).ThenBy(row => row.Id)
-                .Skip(page.Offset).Take(page.Size).Select(row => ToItem(row)).ToListAsync(token);
-            return new Page<LocationItem>(items, await rows.CountAsync(token));
+                .Skip(page.Offset).Take(page.Size).ToListAsync(token);
+            return new Page<LocationItem>(await ToItemsAsync(found, token), await rows.CountAsync(token));
         }, cancellationToken);
     }
 
@@ -46,9 +48,10 @@ public sealed class LocationReader(ProteoDbContext context, OrganizationAccess a
         ActiveSession active, CancellationToken cancellationToken) =>
         access.ExecuteAsync<IReadOnlyList<LocationItem>>(
             active, Permission.ViewLocations,
-            async (scope, token) => await Within(scope)
-                .OrderByText(row => row.Name, active.Language).ThenBy(row => row.Code)
-                .ThenBy(row => row.Id).Select(row => ToItem(row)).ToListAsync(token),
+            async (scope, token) => await ToItemsAsync(
+                await Within(scope).OrderByText(row => row.Name, active.Language).ThenBy(row => row.Code)
+                    .ThenBy(row => row.Id).ToListAsync(token),
+                token),
             cancellationToken);
 
     public Task<LocationDetails> ReadAsync(ActiveSession active, Guid id, CancellationToken cancellationToken) =>
@@ -102,7 +105,7 @@ public sealed class LocationReader(ProteoDbContext context, OrganizationAccess a
         var paths = await PathAsync([node.Id], cancellationToken);
         return new LocationDetails(
             node.Id, node.FacilityId, node.ParentId, node.Kind, node.Code, node.Name, node.TimeZone, node.IsActive,
-            node.Version, paths[node.Id]);
+            node.Version, paths[node.Id], (await ReadSampleIdsAsync([node.Id], cancellationToken)).Contains(node.Id));
     }
 
     /// <summary>Everything below a location, without the location itself.</summary>
@@ -142,8 +145,23 @@ public sealed class LocationReader(ProteoDbContext context, OrganizationAccess a
             && (filter.Active == null || row.IsActive == filter.Active));
     }
 
-    private static LocationItem ToItem(LocationNode row) => new(
-        row.Id, row.FacilityId, row.ParentId, row.Kind, row.Code, row.Name, row.TimeZone, row.IsActive, row.Version);
+    private async Task<List<LocationItem>> ToItemsAsync(List<LocationNode> rows, CancellationToken cancellationToken)
+    {
+        var samples = await ReadSampleIdsAsync([.. rows.Select(row => row.Id)], cancellationToken);
+        return
+        [
+            .. rows.Select(row => new LocationItem(
+                row.Id, row.FacilityId, row.ParentId, row.Kind, row.Code, row.Name, row.TimeZone, row.IsActive,
+                row.Version, samples.Contains(row.Id))),
+        ];
+    }
+
+    /// <summary>Which of these places are samples. The view over both tables does not carry the mark.</summary>
+    private Task<HashSet<Guid>> ReadSampleIdsAsync(Guid[] ids, CancellationToken cancellationToken) =>
+        context.Locations.Where(row => row.SampleSetId != null && ids.Contains(row.Id)).Select(row => row.Id)
+            .Concat(context.Facilities.Where(row => row.SampleSetId != null && ids.Contains(row.Id))
+                .Select(row => row.Id))
+            .ToHashSetAsync(cancellationToken);
 
     private IQueryable<LocationNode> Within(AccessScope scope)
     {

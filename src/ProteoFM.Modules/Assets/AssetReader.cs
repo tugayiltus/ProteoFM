@@ -17,14 +17,16 @@ namespace ProteoFM.Modules.Assets;
 /// <param name="OperatingStatus">Whether it works.</param>
 /// <param name="Path">The names from the facility down to the place.</param>
 /// <param name="IsActive">False when it is out of use.</param>
+/// <param name="IsSample">True for a record that came with the samples of a trial.</param>
 public sealed record AssetItem(
     Guid Id, string Code, string Name, Guid CategoryId, string CategoryName, string? SerialNumber,
-    Criticality Criticality, OperatingStatus OperatingStatus, IReadOnlyList<string> Path, bool IsActive);
+    Criticality Criticality, OperatingStatus OperatingStatus, IReadOnlyList<string> Path, bool IsActive,
+    bool IsSample);
 
 /// <summary>All that a person sees who may only name an asset.</summary>
-public sealed record AssetName(Guid Id, string Code, string Name, IReadOnlyList<string> Path);
+public sealed record AssetName(Guid Id, string Code, string Name, IReadOnlyList<string> Path, bool IsSample);
 
-public sealed record AssetReference(Guid Id, string Code, string Name);
+public sealed record AssetReference(Guid Id, string Code, string Name, bool IsSample);
 
 public sealed record AssetAttributeItem(
     Guid DefinitionId, AttributeGroup Group, string Label, AttributeType Type, string? Unit, string Value);
@@ -55,13 +57,14 @@ public sealed record AssetAttributeItem(
 /// <param name="OtherAttributes">Values of an earlier category or of removed attributes. They are kept.</param>
 /// <param name="IsActive">False when it is out of use.</param>
 /// <param name="Version">Has to come back with the next change.</param>
+/// <param name="IsSample">True for a record that came with the samples of a trial.</param>
 public sealed record AssetDetails(
     Guid Id, string Code, string Name, Guid CategoryId, string CategoryName, string? Brand, string? Model,
     string? SerialNumber, Guid FacilityId, Guid? LocationId, IReadOnlyList<string> Path, AssetReference? Parent,
     Criticality Criticality, OperatingStatus OperatingStatus, DateOnly? InstalledOn, DateOnly? WarrantyStartsOn,
     DateOnly? WarrantyEndsOn, Guid? DepartmentId, string? DepartmentName, PersonItem? Responsible,
     PersonItem? Maintainer, PersonItem? Inspector, IReadOnlyList<AssetAttributeItem> Attributes,
-    IReadOnlyList<AssetAttributeItem> OtherAttributes, bool IsActive, int Version);
+    IReadOnlyList<AssetAttributeItem> OtherAttributes, bool IsActive, int Version, bool IsSample);
 
 /// <param name="Id">The entry.</param>
 /// <param name="Action">What happened, for example `asset.updated`.</param>
@@ -115,7 +118,7 @@ public sealed class AssetReader(
             var found = await Sorted(rows, active.Language).Skip(page.Offset).Take(page.Size).ToListAsync(token);
             var paths = await PathsAsync(found, token);
             return new Page<AssetName>(
-                [.. found.Select(row => new AssetName(row.Id, row.Code, row.Name, paths[PlaceOf(row)]))],
+                [.. found.Select(row => new AssetName(row.Id, row.Code, row.Name, paths[PlaceOf(row)], row.SampleSetId != null))],
                 await rows.CountAsync(token));
         }, cancellationToken);
     }
@@ -170,7 +173,7 @@ public sealed class AssetReader(
         var department = await context.Departments.Where(row => row.Id == asset.DepartmentId)
             .Select(row => row.Name).SingleOrDefaultAsync(cancellationToken);
         var parent = await context.Assets.Where(row => row.Id == asset.ParentId)
-            .Select(row => new AssetReference(row.Id, row.Code, row.Name)).SingleOrDefaultAsync(cancellationToken);
+            .Select(row => new AssetReference(row.Id, row.Code, row.Name, row.SampleSetId != null)).SingleOrDefaultAsync(cancellationToken);
         Guid?[] named = [asset.ResponsibleId, asset.MaintainerId, asset.InspectorId];
         var members = (await people.ReadAsync([.. named.OfType<Guid>().Distinct()], cancellationToken))
             .ToDictionary(person => person.Id);
@@ -191,7 +194,8 @@ public sealed class AssetReader(
             asset.FacilityId, asset.LocationId, (await PathsAsync([asset], cancellationToken))[PlaceOf(asset)], parent,
             asset.Criticality, asset.OperatingStatus, asset.InstalledOn, asset.WarrantyStartsOn, asset.WarrantyEndsOn,
             asset.DepartmentId, department, Person(asset.ResponsibleId), Person(asset.MaintainerId),
-            Person(asset.InspectorId), [.. fitting[true]], [.. fitting[false]], asset.IsActive, asset.Version);
+            Person(asset.InspectorId), [.. fitting[true]], [.. fitting[false]], asset.IsActive, asset.Version,
+            asset.SampleSetId != null);
     }
 
     private static Guid PlaceOf(Asset asset) => asset.LocationId ?? asset.FacilityId;
@@ -228,7 +232,8 @@ public sealed class AssetReader(
         [
             .. rows.Select(row => new AssetItem(
                 row.Id, row.Code, row.Name, row.CategoryId, categories[row.CategoryId], row.SerialNumber,
-                row.Criticality, row.OperatingStatus, paths[PlaceOf(row)], row.IsActive)),
+                row.Criticality, row.OperatingStatus, paths[PlaceOf(row)], row.IsActive,
+                row.SampleSetId != null)),
         ];
     }
 

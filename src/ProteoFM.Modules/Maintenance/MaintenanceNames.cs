@@ -34,7 +34,8 @@ public sealed class MaintenanceNames(ProteoDbContext context, PersonDirectory pe
     internal async Task<IReadOnlyDictionary<Guid, PlannedAsset>> ReadAssetsAsync(
         IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
         await context.Assets.AsNoTracking().Where(row => ids.Contains(row.Id)).ToDictionaryAsync(
-            row => row.Id, row => new PlannedAsset(new AssetReference(row.Id, row.Code, row.Name), row.FacilityId),
+            row => row.Id, row => new PlannedAsset(
+                new AssetReference(row.Id, row.Code, row.Name, row.SampleSetId != null), row.FacilityId),
             cancellationToken);
 
     /// <summary>The names of accounts, for the history.</summary>
