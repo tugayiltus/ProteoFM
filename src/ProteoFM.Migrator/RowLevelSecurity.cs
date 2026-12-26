@@ -1233,4 +1233,67 @@ internal static class RowLevelSecurity
         ALTER TABLE org.procedures FORCE ROW LEVEL SECURITY;
         ALTER TABLE org.procedure_versions FORCE ROW LEVEL SECURITY;
         """;
+
+    /// <summary>
+    /// A finding begins open. Corrections, verifications and the ties between work are only added. The worker reads the due
+    /// findings of every organization, and counts what it has told inside the organization of the finding.
+    /// </summary>
+    public const string Findings =
+        """
+        ALTER TABLE org.findings ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.findings FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.findings USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY new_ones_are_open ON org.findings AS RESTRICTIVE FOR INSERT TO proteofm_api
+            WITH CHECK (state = 'Open');
+        CREATE POLICY worker_due ON org.findings FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_notice_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (severity, state, corrective_work_order_id, responsible_id, due_at, due_set_at,
+            escalation_levels, notices_sent, next_notice_at, corrected_at, closed_at, version) ON org.findings TO proteofm_api;
+        GRANT SELECT, UPDATE (notices_sent, next_notice_at) ON org.findings TO proteofm_worker;
+
+        ALTER TABLE org.finding_corrections ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_corrections FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.finding_corrections USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.finding_corrections TO proteofm_api;
+
+        ALTER TABLE org.finding_verifications ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_verifications FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.finding_verifications USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.finding_verifications TO proteofm_api;
+
+        ALTER TABLE org.finding_rules ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_rules FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.finding_rules USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (automatic_work, changed_by, changed_at, version) ON org.finding_rules TO proteofm_api;
+
+        ALTER TABLE org.work_order_dependencies ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_dependencies FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.work_order_dependencies USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.work_order_dependencies TO proteofm_api;
+        """;
+
+    /// <summary>
+    /// The version before knows neither findings nor ties between work. So the way back stops while there is one, before it
+    /// takes anything away. A notification about a finding cannot be there without the finding.
+    /// </summary>
+    public const string FindingsDown =
+        """
+        ALTER TABLE org.findings NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.finding_rules NO FORCE ROW LEVEL SECURITY;
+        ALTER TABLE org.work_order_dependencies NO FORCE ROW LEVEL SECURITY;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.findings) OR EXISTS (SELECT 1 FROM org.finding_rules) THEN
+                RAISE EXCEPTION 'There are findings or a rule for them. The version before cannot keep them.';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.work_order_dependencies) THEN
+                RAISE EXCEPTION 'There is work that belongs to other work. The version before cannot keep the tie.';
+            END IF;
+        END $$;
+        """;
 }

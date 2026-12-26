@@ -885,6 +885,15 @@
     "member_handover_not_possible": "Choisissez un autre membre dont l’accès est ouvert.",
     "member_already_administrator": "Cette personne est déjà administrateur.",
     "member_handover_needs_password": "Cette personne n’a pas de mot de passe. Un administrateur d’urgence en a besoin si le fournisseur de connexion est en panne.",
+    "finding_critical_question": "La procédure considère cette question comme critique, la gravité reste donc critique.",
+    "finding_no_work_type": "Aucun type de travail n'est actif. Activez-en un d'abord.",
+    "finding_not_independent": "Une autre personne doit vérifier, car vous avez participé à la correction.",
+    "finding_order_open": "Le travail correctif est encore ouvert. Terminez-le d'abord.",
+    "finding_wrong_state": "Ce constat a déjà changé d’état. Rechargez-le.",
+    "finding_wrong_target": "Ce choix n’est pas possible ici. Choisissez autre chose.",
+    "work_order_dependency_circle": "Ce travail dépendrait de lui-même. Choisissez-en un autre.",
+    "work_order_dependent_open": "Le travail d'une autre équipe est nécessaire d'abord et n'est pas encore terminé.",
+    "work_order_has_main": "Ce travail dépend déjà d’un autre.",
     "inspection_already_handed_in": "Ce travail a déjà été inspecté pendant ce passage.",
     "inspection_already_open": "Ce travail a déjà une inspection ouverte.",
     "inspection_evidence_not_clean": "Le contrôle des fichiers marqués n’est pas terminé, ou un fichier a été refusé. Attendez un instant ou supprimez le fichier refusé.",
@@ -1668,7 +1677,12 @@
       "Escalated": "Un délai promis demande votre attention",
       "Rescheduled": "L'échéance de votre travail a été déplacée",
       "FileRefused": "Un fichier que vous avez ajouté a été refusé",
-      "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié"
+      "FileUncheckable": "Un fichier que vous avez ajouté ne peut pas être vérifié",
+      "FindingAssigned": "Une correction vous a été attribuée",
+      "FindingDue": "Une correction arrive bientôt à échéance",
+      "FindingOverdue": "Une correction est en retard",
+      "FindingEscalated": "Une correction demande votre attention",
+      "FindingReopened": "Une correction n'a pas suffi et doit être refaite"
     }
   },
   "preferences": {

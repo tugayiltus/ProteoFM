@@ -55,8 +55,8 @@ the same version makes none. Costs do not exist yet. When they come, the sum of 
 work has one main work, each amount enters it once.
 
 **Reminders.** The worker reminds the responsible person one day before the due time, and at the due time that person and the
-planners. After that it follows the levels of the present escalation rules of the facility, which it copies when the due time
-is set. Their percentages count from that moment to the due time. Each message has a key of the finding, its
+planners. It also follows the levels of the present escalation rules of the facility, which it copies when the due time is set.
+Their percentages count from that moment to the due time, so a level below 100 comes before it. Each message has a key of the finding, its
 step and the moment at which the due time was set, so the outbox takes it once. Before a message or mail is delivered, the
 finding is read again. A message about a finding that owes no correction any more is dropped.
 

@@ -879,6 +879,15 @@
     "member_handover_not_possible": "Erişimi açık olan başka bir üye seçin.",
     "member_already_administrator": "Bu kişi zaten yönetici.",
     "member_handover_needs_password": "Bu kişinin kendi parolası yok. Giriş sağlayıcısı çalışmadığında kullanmak için acil durum yöneticisinin parolası olmalı.",
+    "finding_critical_question": "Prosedür bu soruyu kritik sayıyor. Önem derecesi kritik kalır.",
+    "finding_no_work_type": "Kullanımda iş türü yok. Önce bir iş türünü etkinleştirin.",
+    "finding_not_independent": "Düzeltmede payınız olduğu için bunu başka biri doğrulamalı.",
+    "finding_order_open": "Düzeltme işi hâlâ açık. Önce onu bitirin.",
+    "finding_wrong_state": "Bu bulgunun durumu değişmiş. Yeniden yükleyin.",
+    "finding_wrong_target": "Bu seçim burada mümkün değil. Başka bir seçim yapın.",
+    "work_order_dependency_circle": "Bu iş kendisine bağlı olurdu. Başka bir iş seçin.",
+    "work_order_dependent_open": "Önce başka bir ekibin işi gerekli ve bu iş henüz bitmedi.",
+    "work_order_has_main": "Bu iş zaten başka bir işe bağlı.",
     "inspection_already_handed_in": "Bu iş bu turda zaten denetlendi.",
     "inspection_already_open": "Bu işin zaten açık bir denetimi var.",
     "inspection_evidence_not_clean": "İşaretli dosyaların kontrolü bitmedi ya da bir dosya reddedildi. Biraz bekleyin veya reddedilen dosyayı kaldırın.",
@@ -1647,7 +1656,12 @@
       "Escalated": "Söz verilen bir süre ilgi bekliyor",
       "Rescheduled": "İşinizin hedef tarihi değişti",
       "FileRefused": "Eklediğiniz bir dosya reddedildi",
-      "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor"
+      "FileUncheckable": "Eklediğiniz bir dosya denetlenemiyor",
+      "FindingAssigned": "Size bir düzeltme atandı",
+      "FindingDue": "Bir düzeltmenin süresi yakında doluyor",
+      "FindingOverdue": "Bir düzeltmenin süresi geçti",
+      "FindingEscalated": "Bir düzeltme ilgi bekliyor",
+      "FindingReopened": "Bir düzeltme yeterli olmadı ve yeniden gerekiyor"
     }
   },
   "preferences": {

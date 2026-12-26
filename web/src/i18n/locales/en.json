@@ -879,6 +879,15 @@
     "member_handover_not_possible": "Choose another member whose access is open.",
     "member_already_administrator": "This person is already an administrator.",
     "member_handover_needs_password": "This person has no password of their own. An emergency administrator needs one, for when the sign-in provider is down.",
+    "finding_critical_question": "The procedure calls this question critical, so its severity stays critical.",
+    "finding_no_work_type": "No work type is in use. Activate one first.",
+    "finding_not_independent": "Another person has to verify this, because you had a part in the correction.",
+    "finding_order_open": "The corrective work is still open. Finish it first.",
+    "finding_wrong_state": "This finding has already moved on. Load it again.",
+    "finding_wrong_target": "This choice is not possible here. Choose something else.",
+    "work_order_dependency_circle": "This work would depend on itself. Choose other work.",
+    "work_order_dependent_open": "Work for another team is needed first and is not finished yet.",
+    "work_order_has_main": "This work already belongs to other work.",
     "inspection_already_handed_in": "This work was already inspected in this round.",
     "inspection_already_open": "This work already has an open inspection.",
     "inspection_evidence_not_clean": "The check of the marked files is not finished, or a file was refused. Wait a moment, or remove the refused file.",
@@ -1647,7 +1656,12 @@
       "Escalated": "A promised time needs attention",
       "Rescheduled": "The target of your work moved",
       "FileRefused": "A file you added was refused",
-      "FileUncheckable": "A file you added cannot be checked"
+      "FileUncheckable": "A file you added cannot be checked",
+      "FindingAssigned": "A correction was assigned to you",
+      "FindingDue": "A correction is due soon",
+      "FindingOverdue": "A correction is overdue",
+      "FindingEscalated": "A correction needs attention",
+      "FindingReopened": "A correction was not enough and is needed again"
     }
   },
   "preferences": {

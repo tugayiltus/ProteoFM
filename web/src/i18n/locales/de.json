@@ -879,6 +879,15 @@
     "member_handover_not_possible": "Wählen Sie ein anderes Mitglied, dessen Zugang offen ist.",
     "member_already_administrator": "Diese Person ist bereits Administrator.",
     "member_handover_needs_password": "Diese Person hat kein eigenes Passwort. Ein Notfall-Administrator braucht eines, falls der Anmeldeanbieter ausfällt.",
+    "finding_critical_question": "Das Verfahren stuft diese Frage als kritisch ein, daher bleibt der Schweregrad kritisch.",
+    "finding_no_work_type": "Es ist keine Auftragsart aktiv. Aktivieren Sie zuerst eine.",
+    "finding_not_independent": "Das muss eine andere Person prüfen, weil Sie an der Korrektur beteiligt waren.",
+    "finding_order_open": "Die Korrekturarbeit ist noch offen. Schließen Sie sie zuerst ab.",
+    "finding_wrong_state": "Diese Feststellung hat inzwischen einen anderen Stand. Bitte laden Sie sie neu.",
+    "finding_wrong_target": "Diese Auswahl ist hier nicht möglich. Bitte wählen Sie etwas anderes.",
+    "work_order_dependency_circle": "Diese Arbeit würde von sich selbst abhängen. Bitte wählen Sie eine andere.",
+    "work_order_dependent_open": "Zuerst ist die Arbeit eines anderen Teams nötig, und sie ist noch nicht fertig.",
+    "work_order_has_main": "Diese Arbeit gehört bereits zu einer anderen.",
     "inspection_already_handed_in": "Diese Arbeit wurde in diesem Durchgang bereits geprüft.",
     "inspection_already_open": "Diese Arbeit hat bereits eine offene Prüfung.",
     "inspection_evidence_not_clean": "Die Kontrolle der markierten Dateien ist nicht abgeschlossen, oder eine Datei wurde abgelehnt. Warten Sie einen Moment, oder entfernen Sie die abgelehnte Datei.",
@@ -1647,7 +1656,12 @@
       "Escalated": "Eine zugesagte Zeit braucht Aufmerksamkeit",
       "Rescheduled": "Der Zieltermin Ihrer Arbeit wurde verschoben",
       "FileRefused": "Eine Datei von Ihnen wurde abgelehnt",
-      "FileUncheckable": "Eine Datei von Ihnen kann nicht geprüft werden"
+      "FileUncheckable": "Eine Datei von Ihnen kann nicht geprüft werden",
+      "FindingAssigned": "Ihnen wurde eine Korrektur zugewiesen",
+      "FindingDue": "Eine Korrektur ist bald fällig",
+      "FindingOverdue": "Eine Korrektur ist überfällig",
+      "FindingEscalated": "Eine Korrektur braucht Aufmerksamkeit",
+      "FindingReopened": "Eine Korrektur war nicht ausreichend und ist erneut nötig"
     }
   },
   "preferences": {

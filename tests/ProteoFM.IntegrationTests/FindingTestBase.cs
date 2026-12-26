@@ -24,6 +24,15 @@ public abstract class FindingTestBase(DatabaseFixture database) : InspectionTest
         Planner = await SignInAsync("plan", Role.Planner);
     }
 
+    /// <summary>Lets time pass. The people stay signed in, because these tests are not about sessions.</summary>
+    protected async Task PassAsync(TimeSpan duration)
+    {
+        Api.Clock.Advance(duration);
+        await Organization.ExecuteAsync(
+            "UPDATE identity.sessions SET last_seen_at = $2, expires_at = $3 WHERE tenant_id = $1", Organization.Id,
+            Api.Clock.GetUtcNow(), Api.Clock.GetUtcNow().AddHours(1));
+    }
+
     /// <summary>A question that is critical and one that is not.</summary>
     protected Task<Guid> TwoQuestionsAsync() => PublishedWithAsync(
         new { type = "yesNo", id = Seal, phase = "Work", label = "Is the seal dry?", isRequired = true, isCritical = true },
