@@ -14,6 +14,7 @@ using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Identity.Invitations;
 using ProteoFM.Modules.Identity.Joining;
 using ProteoFM.Modules.Identity.PersonalData;
+using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Identity.Federation;
 using ProteoFM.Modules.Importing;
 using ProteoFM.Modules.Locations;
@@ -24,6 +25,7 @@ using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.Reports;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Sms;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules;
@@ -70,6 +72,9 @@ public static class ModuleServices
         services.AddScoped<DomainVerifier>();
         services.AddOptions<MailOptions>().BindConfiguration(MailOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<SmsOptions>().BindConfiguration(SmsOptions.Section)
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<PhoneCodeSecrets>();
         services.AddOptions<SessionOptions>().BindConfiguration(SessionOptions.Section)
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddOptions<ImportOptions>().BindConfiguration(ImportOptions.Section)
@@ -173,6 +178,10 @@ public static class ModuleServices
             .AddSingleton<ImportFileLimit>()
             .AddScoped<ImportService>()
             .AddScoped<EarlyMailLimit>()
+            .AddScoped<SmsLimit>()
+            .AddScoped<PhoneCodes>()
+            .AddScoped<PhoneService>()
+            .AddScoped<InvitationAddress>()
             .AddScoped<InvitationService>()
             .AddScoped<InvitationAcceptance>()
             .AddScoped<NewAccounts>()
@@ -254,6 +263,12 @@ public static class ModuleServices
         return services
             .AddSingleton<OutboxProcessor>()
             .AddSingleton<SmtpMailSender>()
+            .AddSingleton<NoSmsSender>()
+            .AddSingleton<TestSmsSender>()
+            .AddSingleton<ISmsSender>(provider =>
+                provider.GetRequiredService<IOptions<SmsOptions>>().Value.Adapter == SmsAdapter.Test
+                    ? provider.GetRequiredService<TestSmsSender>()
+                    : provider.GetRequiredService<NoSmsSender>())
             .AddScoped<AccountMailer>()
             .AddScoped<IOutboxConsumer, ProfileUpdatedConsumer>()
             .AddScoped<IOutboxConsumer, PasswordResetMail>()
@@ -261,6 +276,8 @@ public static class ModuleServices
             .AddScoped<IOutboxConsumer, SecurityChangedMail>()
             .AddScoped<IOutboxConsumer, IdentityLinkedMail>()
             .AddScoped<IOutboxConsumer, InvitationMail>()
+            .AddScoped<IOutboxConsumer, InvitationMessage>()
+            .AddScoped<IOutboxConsumer, PhoneCodeMessage>()
             .AddScoped<IOutboxConsumer, JoinProofMail>()
             .AddScoped<IOutboxConsumer, JoinApprovedMail>()
             .AddScoped<IOutboxConsumer, AdministrationMail>()

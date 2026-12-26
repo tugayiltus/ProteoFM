@@ -16,8 +16,9 @@ public sealed class NewAccounts(UserManager<User> users, TimeProvider clock)
     /// <param name="password">The password that the person typed.</param>
     /// <param name="takenCode">The refusal when the account came into being elsewhere a moment ago.</param>
     /// <param name="language">The language that the person chose on the page, or null without a choice.</param>
+    /// <param name="phone">A number that the person has confirmed with a code, or null.</param>
     public async Task<User> CreateAsync(Guid id, string email, string? displayName, string? password, string takenCode,
-        string? language = null)
+        string? language = null, string? phone = null)
     {
         var errors = new Dictionary<string, string[]>();
         errors.CheckText("displayName", displayName, Lengths.Name);
@@ -36,6 +37,8 @@ public sealed class NewAccounts(UserManager<User> users, TimeProvider clock)
             EmailConfirmed = true,
             DisplayName = displayName!.Trim(),
             Locale = language,
+            PhoneNumber = phone,
+            PhoneNumberConfirmed = phone is not null,
             CreatedAt = clock.GetUtcNow(),
         };
         try

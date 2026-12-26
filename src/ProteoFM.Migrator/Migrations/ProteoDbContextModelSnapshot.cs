@@ -832,7 +832,6 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnName("created_at");
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasMaxLength(254)
                         .HasColumnType("character varying(254)")
                         .HasColumnName("email");
@@ -846,10 +845,19 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnName("invited_by_membership_id");
 
                     b.Property<string>("NormalizedEmail")
-                        .IsRequired()
                         .HasMaxLength(254)
                         .HasColumnType("character varying(254)")
                         .HasColumnName("normalized_email");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("phone");
+
+                    b.Property<byte[]>("PhoneCodeHash")
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("phone_code_hash");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -876,6 +884,10 @@ namespace ProteoFM.Migrator.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_invitations_code_hash");
 
+                    b.HasIndex("PhoneCodeHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_invitations_phone_code_hash");
+
                     b.HasIndex("TenantId", "CreatedAt")
                         .HasDatabaseName("ix_invitations_tenant_id_created_at");
 
@@ -887,9 +899,18 @@ namespace ProteoFM.Migrator.Migrations
                         .HasDatabaseName("ix_invitations_tenant_id_normalized_email")
                         .HasFilter("status = 'Pending'");
 
+                    b.HasIndex("TenantId", "Phone")
+                        .IsUnique()
+                        .HasDatabaseName("ix_invitations_tenant_id_phone")
+                        .HasFilter("status = 'Pending'");
+
                     b.ToTable("invitations", "identity", t =>
                         {
-                            t.HasCheckConstraint("ck_invitations_code", "status = 'Pending' OR code_hash IS NULL");
+                            t.HasCheckConstraint("ck_invitations_code", "status = 'Pending' OR (code_hash IS NULL AND phone_code_hash IS NULL)");
+
+                            t.HasCheckConstraint("ck_invitations_phone", "phone ~ '^\\+[1-9][0-9]{6,14}$'");
+
+                            t.HasCheckConstraint("ck_invitations_receiver", "(email IS NOT NULL OR phone IS NOT NULL) AND (email IS NULL) = (normalized_email IS NULL)");
 
                             t.HasCheckConstraint("ck_invitations_status", "status IN ('Pending', 'Accepted', 'Revoked')");
                         });
@@ -1102,6 +1123,11 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("join_link_id");
 
+                    b.Property<string>("Phone")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("phone");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1146,6 +1172,8 @@ namespace ProteoFM.Migrator.Migrations
 
                     b.ToTable("join_requests", "identity", t =>
                         {
+                            t.HasCheckConstraint("ck_join_requests_phone", "phone ~ '^\\+[1-9][0-9]{6,14}$'");
+
                             t.HasCheckConstraint("ck_join_requests_role", "role IN ('Requester', 'Technician')");
 
                             t.HasCheckConstraint("ck_join_requests_status", "status IN ('Pending', 'Approved', 'Rejected', 'Withdrawn')");
@@ -1190,6 +1218,10 @@ namespace ProteoFM.Migrator.Migrations
                     b.Property<string>("NormalizedUserName")
                         .HasColumnType("text")
                         .HasColumnName("normalized_user_name");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("phone_number");
 
                     b.Property<string>("TimeZone")
                         .HasColumnType("text")
@@ -1351,6 +1383,82 @@ namespace ProteoFM.Migrator.Migrations
                             t.HasCheckConstraint("ck_personal_data_requests_kind", "kind IN ('Correction', 'Deletion')");
 
                             t.HasCheckConstraint("ck_personal_data_requests_status", "status IN ('Open', 'Approved', 'Rejected')");
+                        });
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Identity.Phones.PhoneCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("CodeHash")
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_hash");
+
+                    b.Property<byte[]>("CodeKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_key");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid?>("JoinLinkId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("join_link_id");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("phone");
+
+                    b.Property<Guid?>("ProofId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("proof_id");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("Tries")
+                        .HasColumnType("integer")
+                        .HasColumnName("tries");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_phone_codes");
+
+                    b.HasIndex("TenantId", "JoinLinkId")
+                        .HasDatabaseName("ix_phone_codes_tenant_id_join_link_id");
+
+                    b.HasIndex("TenantId", "Phone", "CreatedAt")
+                        .HasDatabaseName("ix_phone_codes_tenant_id_phone_created_at");
+
+                    b.HasIndex("TenantId", "SubjectId", "CreatedAt")
+                        .HasDatabaseName("ix_phone_codes_tenant_id_subject_id_created_at");
+
+                    b.ToTable("phone_codes", "identity", t =>
+                        {
+                            t.HasCheckConstraint("ck_phone_codes_phone", "phone ~ '^\\+[1-9][0-9]{6,14}$'");
+
+                            t.HasCheckConstraint("ck_phone_codes_tries", "tries BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("ck_phone_codes_used", "used_at IS NULL OR (code_hash IS NULL AND code_key IS NULL)");
                         });
                 });
 
@@ -4047,6 +4155,23 @@ namespace ProteoFM.Migrator.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_personal_data_requests_memberships_tenant_id_user_id");
+                });
+
+            modelBuilder.Entity("ProteoFM.Modules.Identity.Phones.PhoneCode", b =>
+                {
+                    b.HasOne("ProteoFM.Modules.Organizations.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_phone_codes_tenants_tenant_id");
+
+                    b.HasOne("ProteoFM.Modules.Identity.Joining.JoinLink", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "JoinLinkId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_phone_codes_join_links_tenant_id_join_link_id");
                 });
 
             modelBuilder.Entity("ProteoFM.Modules.Identity.RoleAssignment", b =>

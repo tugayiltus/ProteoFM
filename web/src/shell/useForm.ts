@@ -96,6 +96,8 @@ export function useForm<K extends string>({ initial, required = [], serverNames 
     /** Sends the values where the page has no form element. */
     send,
     clear: () => setValues(initial),
+    /** Forgets the last answer, so its error or its success is not shown any more. */
+    reset: mutation.reset,
     /** The properties of an input for one value. */
     field: (name: K) => {
       const error: FieldError | undefined = errors[name];

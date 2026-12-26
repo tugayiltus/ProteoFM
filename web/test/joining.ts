@@ -11,10 +11,10 @@ export const PROOF_CODE = '2B'.repeat(32);
 
 export const GUL: JoinRequestItem = {
   id: id('a1'), email: 'gul@mail.test', displayName: 'Gül Kaya', facilityId: SITE.id, role: 'Technician', status: 'Pending',
-  createdAt: '2026-12-24T09:00:00Z', version: 1,
+  createdAt: '2026-12-24T09:00:00Z', version: 1, phone: '+442079460002',
 };
 export const HAKAN: JoinRequestItem = {
-  ...GUL, id: id('a2'), email: 'hakan@mail.test', displayName: 'Hakan Er', role: 'Requester', status: 'Approved', version: 2,
+  ...GUL, id: id('a2'), email: 'hakan@mail.test', displayName: 'Hakan Er', phone: null, role: 'Requester', status: 'Approved', version: 2,
 };
 export const REQUESTS = [GUL, HAKAN];
 

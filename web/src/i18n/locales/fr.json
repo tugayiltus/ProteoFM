@@ -83,7 +83,8 @@
     "import_other_facility": "Le fichier est destiné à un autre site.",
     "import_wrong_date": "Écrivez la date avec l’année, le mois et le jour, par exemple 2026-12-31.",
     "import_column_duplicate": "Une autre colonne correspond déjà à ce champ.",
-    "import_column_unknown": "Cet en-tête n’est pas connu. Choisissez un champ ou laissez la colonne de côté."
+    "import_column_unknown": "Cet en-tête n’est pas connu. Choisissez un champ ou laissez la colonne de côté.",
+    "phone_number": "Commencez par le pays, par exemple +44 20 7946 0000."
   },
   "nav": {
     "main": "Navigation principale",
@@ -169,7 +170,29 @@
     "personalHelp": "Les autres membres voient votre nom.",
     "regional": "Langue et heure",
     "regionalHelp": "Les textes, les dates et les heures suivent ces réglages.",
-    "emailHelp": "L’adresse e-mail ne peut pas être modifiée ici."
+    "emailHelp": "L’adresse e-mail ne peut pas être modifiée ici.",
+    "phone": "Numéro de téléphone",
+    "phoneHelp": "Vous confirmez le numéro avec un code. Il ne sert pas à se connecter.",
+    "phoneConfirmed": "Confirmé",
+    "phoneOpen": "Pas encore confirmé",
+    "phoneDone": "Votre numéro de téléphone est confirmé.",
+    "phoneConfirm": "Confirmer le numéro",
+    "phoneChange": "Changer le numéro",
+    "phoneRemove": "Retirer le numéro",
+    "phoneRemoveQuestion": "Le numéro est supprimé de votre profil."
+  },
+  "phone": {
+    "number": "Numéro de téléphone",
+    "numberHelp": "Avec l’indicatif du pays, par exemple +44 20 7946 0000.",
+    "sendCode": "M’envoyer un code",
+    "sendAgain": "Envoyer un autre code",
+    "codeSent": "Un code est en route vers {{phone}}. Si aucun n’arrive, réessayez plus tard.",
+    "code": "Code reçu par SMS",
+    "codeHelp": "Le code a 6 chiffres et reste valable 10 minutes.",
+    "pick": "Choisir dans mes contacts",
+    "pickFailed": "Vos contacts ne peuvent pas être ouverts. Saisissez le numéro.",
+    "pickEmpty": "Ce contact n’a pas de numéro de téléphone. Choisissez-en un autre ou saisissez le numéro.",
+    "pickOne": "Numéro de ce contact"
   },
   "security": {
     "title": "Sécurité",
@@ -517,7 +540,7 @@
     "title": "Invitations",
     "add": "Inviter une personne",
     "addHelp": "La personne reçoit un e-mail avec un lien valable une seule fois et pendant 7 jours.",
-    "search": "Rechercher par adresse e-mail",
+    "search": "Rechercher par adresse e-mail ou numéro de téléphone",
     "status": "État",
     "anyStatus": "Toutes",
     "Pending": "Ouverte",
@@ -546,7 +569,17 @@
     "join": "Rejoindre l’organisation",
     "create": "Créer le compte",
     "name": "Votre nom",
-    "sent": "Un e-mail avec le lien est en route vers {{email}}."
+    "sent": "Un e-mail avec le lien est en route vers {{email}}.",
+    "receiver": "Adresse e-mail ou numéro de téléphone",
+    "by": "Envoyer l’invitation par",
+    "byEmail": "E-mail",
+    "byPhone": "SMS",
+    "addByPhoneHelp": "La personne reçoit un SMS avec un lien valable 7 jours et y indique une adresse e-mail.",
+    "sentByPhone": "Un SMS avec le lien est en route vers {{phone}}.",
+    "revokeByPhoneQuestion": "Tous les liens envoyés pour {{phone}} cessent aussitôt de fonctionner.",
+    "phoneIntro": "Saisissez l’adresse e-mail pour votre compte. Nous vous envoyons un lien pour continuer.",
+    "phoneSent": "Si cette adresse peut être utilisée, un e-mail avec un lien est en route. Si rien n’arrive, ouvrez à nouveau le lien du SMS après une minute.",
+    "phoneLinkMissing": "Ce lien est incomplet. Ouvrez à nouveau le lien du SMS."
   },
   "join": {
     "title": "Demandes d’adhésion",
@@ -600,7 +633,8 @@
     "accountIntro": "Indiquez votre nom et choisissez un mot de passe pour votre nouveau compte.",
     "knownIntro": "Votre adresse e-mail est confirmée. Vous pouvez maintenant envoyer votre demande.",
     "Withdrawn": "Retirée",
-    "mailLimit": "Les liens n’envoient pas d’e-mails en ce moment, car une nouvelle organisation ne peut écrire qu’à peu d’adresses pendant ses premiers jours. Retirez un lien utilisé par des inconnus."
+    "mailLimit": "Les liens n’envoient pas d’e-mails en ce moment, car une nouvelle organisation ne peut écrire qu’à peu d’adresses pendant ses premiers jours. Retirez un lien utilisé par des inconnus.",
+    "phoneHelp": "Vous pouvez laisser ce champ vide. La personne qui décide voit le numéro avec votre demande."
   },
   "onboarding": {
     "registerTitle": "Ouvrir une organisation",
@@ -763,7 +797,7 @@
     "invitation_invalid": "Cette invitation n’est plus valable. Demandez-en une nouvelle.",
     "invitation_not_found": "Cette invitation n’existe pas, ou vous ne pouvez pas la voir.",
     "invitation_other_account": "Cette invitation est destinée à une autre personne. Déconnectez-vous et ouvrez à nouveau le lien de l’e-mail.",
-    "invitation_pending": "Il existe déjà une invitation ouverte pour cette adresse. Renvoyez-la.",
+    "invitation_pending": "Il y a déjà une invitation ouverte pour cette adresse ou ce numéro. Renvoyez-la.",
     "invitation_sign_in_required": "Un compte existe déjà avec cette adresse. Connectez-vous pour accepter l’invitation.",
     "join_address_required": "Confirmez d’abord votre adresse e-mail ou connectez-vous.",
     "join_already_member": "Cette personne est déjà membre. Un accès fermé peut être rouvert sous Membres.",
@@ -772,6 +806,10 @@
     "join_invalid": "Ce lien n’est plus valable. Demandez-en un nouveau.",
     "join_not_found": "Cela n’existe pas, ou vous ne pouvez pas le voir.",
     "join_pending": "Vous avez déjà demandé à rejoindre. Un administrateur décidera.",
+    "phone_code_invalid": "Ce code n’est plus valable. Saisissez le plus récent ou demandez-en un autre.",
+    "phone_limit": "Aucun autre SMS ne peut être envoyé pour le moment. Réessayez demain.",
+    "phone_too_soon": "Un message vient d’être envoyé. Attendez une minute avant d’en demander un autre.",
+    "phone_unavailable": "Ce serveur n’envoie pas de SMS. Demandez à son exploitant ou utilisez une adresse e-mail.",
     "personal_data_already_requested": "Vous avez déjà envoyé cette demande. Son état figure dans votre profil.",
     "personal_data_closed": "Cette demande a déjà été traitée.",
     "personal_data_own_request": "Un autre administrateur doit traiter votre propre demande.",

@@ -13,6 +13,9 @@ public sealed class MemberProfile : ITenantOwned
 
     public string? Email { get; init; }
 
+    /// <summary>Only a confirmed number. It serves to find the copies when the personal data is cleared.</summary>
+    public string? PhoneNumber { get; init; }
+
     public string? NormalizedUserName { get; init; }
 
     public string? Locale { get; init; }

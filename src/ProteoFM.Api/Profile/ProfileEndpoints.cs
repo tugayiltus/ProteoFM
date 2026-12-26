@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Modules.Identity;
+using ProteoFM.Modules.Identity.Phones;
 
 namespace ProteoFM.Api.Profile;
 
@@ -13,6 +14,10 @@ internal static class ProfileEndpoints
         routes.MapGet("/profile", GetAsync).WithName("GetProfile");
         routes.MapPut("/profile", UpdateAsync).WithName("UpdateProfile");
         routes.MapPut("/profile/language", ChangeLanguageAsync).WithName("ChangeLanguage");
+        routes.MapGet("/profile/phone", GetPhoneAsync).WithName("GetPhone");
+        routes.MapPut("/profile/phone", ChangePhoneAsync).WithName("ChangePhone");
+        routes.MapPost("/profile/phone/confirm", ConfirmPhoneAsync).WithName("ConfirmPhone");
+        routes.MapDelete("/profile/phone", RemovePhoneAsync).WithName("RemovePhone");
     }
 
     private static async Task<Ok<Modules.Identity.Profile>> GetAsync(
@@ -28,4 +33,21 @@ internal static class ProfileEndpoints
     private static async Task<Ok<Modules.Identity.Profile>> ChangeLanguageAsync(
         LanguageChange change, HttpContext http, ProfileService profiles, CancellationToken cancellationToken) =>
         TypedResults.Ok(await profiles.ChangeLanguageAsync(http.GetSession(), change, cancellationToken));
+
+    private static async Task<Ok<PhoneState>> GetPhoneAsync(
+        HttpContext http, PhoneService phones, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await phones.ReadAsync(http.GetSession(), cancellationToken));
+
+    // Without an Idempotency-Key, because that would keep a hash of the number. A repeat is refused as too soon.
+    private static async Task<Ok<PhoneState>> ChangePhoneAsync(
+        PhoneChange change, HttpContext http, PhoneService phones, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await phones.ChangeAsync(http.GetSession(), change, cancellationToken));
+
+    private static async Task<Ok<PhoneState>> ConfirmPhoneAsync(
+        PhoneConfirmation confirmation, HttpContext http, PhoneService phones, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await phones.ConfirmAsync(http.GetSession(), confirmation, cancellationToken));
+
+    private static async Task<Ok<PhoneState>> RemovePhoneAsync(
+        HttpContext http, PhoneService phones, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await phones.RemoveAsync(http.GetSession(), cancellationToken));
 }

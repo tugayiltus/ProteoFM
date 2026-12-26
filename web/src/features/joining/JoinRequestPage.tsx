@@ -12,18 +12,48 @@ import { ProblemBanner } from '../../shell/ProblemBanner';
 import { MIN_PASSWORD_LENGTH } from '../../shell/passwordPolicy';
 import { useForm } from '../../shell/useForm';
 import { AskButton } from './AskButton';
+import { GuestPhone } from './GuestPhone';
 import { JoinFrame } from './JoinFrame';
 
 interface StepProps { code: string; onAsked: () => void }
 
-function NewPersonForm({ code, onAsked }: StepProps) {
+const NO_PHONE = { phone: '', phoneCode: '' };
+
+/** A number is only sent together with its code. */
+const codeFor = ({ phone }: typeof NO_PHONE) => (phone.trim() === '' ? [] : ['phoneCode' as const]);
+const phoneOf = ({ phone, phoneCode }: typeof NO_PHONE) =>
+  (phone.trim() === '' ? {} : { phone: phone.trim(), phoneCode: phoneCode.trim() });
+
+/** For a person whose account is known already, where a number can be given too. */
+function KnownPersonForm({ code, onAsked }: StepProps) {
   const { t } = useTranslation();
   const form = useForm({
-    initial: { displayName: '', password: '' },
-    required: ['displayName', 'password'],
-    submit: async ({ displayName, password }) => {
+    initial: NO_PHONE,
+    required: codeFor,
+    submit: async (values) => {
+      await unwrap(api.POST('/api/v1/join/request', { body: { code, displayName: null, password: null, ...phoneOf(values) } }));
+      onAsked();
+    },
+  });
+  return (
+    <form {...form.formProps}>
+      <VStack gap={4} hAlign="stretch">
+        <ProblemBanner error={form.error} />
+        <GuestPhone code={code} form={form} />
+        <Button label={t('join.ask')} type="submit" variant="primary" size="lg" isLoading={form.isPending} />
+      </VStack>
+    </form>
+  );
+}
+
+function NewPersonForm({ code, offersPhone, onAsked }: StepProps & { offersPhone: boolean }) {
+  const { t } = useTranslation();
+  const form = useForm({
+    initial: { displayName: '', password: '', ...NO_PHONE },
+    required: (values) => ['displayName', 'password', ...codeFor(values)],
+    submit: async ({ displayName, password, ...values }) => {
       await unwrap(api.POST('/api/v1/join/request', {
-        body: { code, displayName: displayName.trim(), password, language: choiceOfDevice() ?? undefined },
+        body: { code, displayName: displayName.trim(), password, language: choiceOfDevice() ?? undefined, ...phoneOf(values) },
       }));
       onAsked();
     },
@@ -42,13 +72,16 @@ function NewPersonForm({ code, onAsked }: StepProps) {
           autoComplete="new-password"
           size="lg"
         />
+        {offersPhone && <GuestPhone code={code} form={form} />}
         <Button label={t('join.ask')} type="submit" variant="primary" size="lg" isLoading={form.isPending} />
       </VStack>
     </form>
   );
 }
 
-function Step({ code, hasAccount }: { code: string; hasAccount: boolean | null }) {
+interface AskProps { code: string; hasAccount: boolean | null; offersPhone: boolean }
+
+function Step({ code, hasAccount, offersPhone }: AskProps) {
   const { t } = useTranslation();
   const [isAsked, setIsAsked] = useState(false);
   const onAsked = () => setIsAsked(true);
@@ -65,13 +98,17 @@ function Step({ code, hasAccount }: { code: string; hasAccount: boolean | null }
     ? (
       <VStack gap={4} hAlign="stretch">
         <Text type="body">{t('join.knownIntro')}</Text>
-        <AskButton code={code} onAsked={onAsked} />
+        {offersPhone ? <KnownPersonForm code={code} onAsked={onAsked} /> : <AskButton code={code} onAsked={onAsked} />}
       </VStack>
     )
-    : <NewPersonForm code={code} onAsked={onAsked} />;
+    : <NewPersonForm code={code} offersPhone={offersPhone} onAsked={onAsked} />;
 }
 
 /** What the link in the email opens: the address is proven, now the request is sent. */
 export default function JoinRequestPage() {
-  return <JoinFrame renderStep={(code, { hasAccount }) => <Step code={code} hasAccount={hasAccount} />} />;
+  return (
+    <JoinFrame
+      renderStep={(code, { hasAccount, offersPhone }) => <Step code={code} hasAccount={hasAccount} offersPhone={offersPhone} />}
+    />
+  );
 }

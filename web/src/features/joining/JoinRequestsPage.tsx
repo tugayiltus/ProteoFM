@@ -123,6 +123,7 @@ export default function JoinRequestsPage() {
                 <VStack gap={0}>
                   <Text weight="semibold">{item.displayName}</Text>
                   <Text color="secondary">{item.email}</Text>
+                  {item.phone && <Text color="secondary">{item.phone}</Text>}
                   <HStack><Badge label={t(`join.${item.status}`)} /></HStack>
                 </VStack>
               ),

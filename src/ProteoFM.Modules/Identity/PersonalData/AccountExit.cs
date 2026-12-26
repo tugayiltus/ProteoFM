@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity.Joining;
+using ProteoFM.Modules.Identity.Phones;
 using ProteoFM.Modules.Platform;
 
 namespace ProteoFM.Modules.Identity.PersonalData;
@@ -13,7 +14,7 @@ namespace ProteoFM.Modules.Identity.PersonalData;
 public sealed class AccountExit(
     ProteoDbContext context, ITenantSession session, IdentityProof proof, AccountSecurityService security,
     MembershipEnd end, PersonalDataClearing clearing, SessionService sessions, EventRecorder events,
-    TimeProvider clock)
+    PhoneCodes phoneCodes, TimeProvider clock)
 {
     private const string LeftAction = "member.left";
 
@@ -108,13 +109,14 @@ public sealed class AccountExit(
     }
 
     /// <summary>
-    /// Takes the name and the address out of the requests to join the current organization. Where the person never
-    /// became a member, nobody would decide about these copies later.
+    /// Takes the name, the address and the phone number out of the requests to join the current organization.
+    /// Where the person never became a member, nobody would decide about these copies later.
     /// </summary>
     private async Task WithdrawJoinRequestsAsync(Guid userId, CancellationToken cancellationToken)
     {
-        foreach (var request in await context.JoinRequests.Where(row => row.UserId == userId)
-            .ToListAsync(cancellationToken))
+        var requests = await context.JoinRequests.Where(row => row.UserId == userId).ToListAsync(cancellationToken);
+        await phoneCodes.ForgetAsync(userId, [.. requests.Select(row => row.Phone).OfType<string>()], cancellationToken);
+        foreach (var request in requests)
         {
             if (request.Status == JoinRequestStatus.Pending)
             {
@@ -124,6 +126,7 @@ public sealed class AccountExit(
 
             request.Email = PersonalDataClearing.NeutralName(request.Id);
             request.DisplayName = request.Email;
+            request.Phone = null;
             request.Version++;
         }
 

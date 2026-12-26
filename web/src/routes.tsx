@@ -29,6 +29,7 @@ export const routes: RouteObject[] = [
       { path: '/verify-email', lazy: page(() => import('./features/auth/VerifyEmailPage')) },
       { path: '/invitations', lazy: page(() => import('./features/invitations/OpenInvitationPage')) },
       { path: '/invitations/accept', lazy: page(() => import('./features/invitations/AcceptInvitationPage')) },
+      { path: '/invitations/phone', lazy: page(() => import('./features/invitations/PhoneInvitationPage')) },
       { path: '/register', lazy: page(() => import('./features/onboarding/RegisterPage')) },
       { path: '/register/confirm', lazy: page(() => import('./features/onboarding/ConfirmRegistrationPage')) },
       { path: '/organizations/new', lazy: page(() => import('./features/onboarding/NewOrganizationPage')) },

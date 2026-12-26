@@ -73,7 +73,7 @@ test('every link that the server makes leads to a page', () => {
     .flatMap((file) => [...read(file).matchAll(/Page = "([^"]*)"/g)].map(([, link = '']) => link));
   const links = [...inModules, ...inApi];
   expect(links).toEqual(expect.arrayContaining([
-    '/invitations/accept', '/join', '/join/request', '/reset-password', '/verify-email', '/q/{code}', '/work-orders/{id}',
+    '/invitations/accept', '/invitations/phone', '/join', '/join/request', '/reset-password', '/verify-email', '/q/{code}', '/work-orders/{id}',
     '/portal/requests/{id}', '/sign-in', '/profile/security',
   ]));
   expect(links.filter(leadsNowhere)).toEqual([]);

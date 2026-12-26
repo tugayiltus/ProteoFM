@@ -45,7 +45,7 @@ public sealed class ProfileService(
         var name = Validate(change);
         return session.ExecuteAsync(new TenantScope(active.TenantId, active.UserId), async token =>
         {
-            await RequireOwnProfileAsync(active, token);
+            await RequireOwnProfileAsync(context, active, token);
             await idempotency.EnterAsync(key, token);
             var user = await context.LockUserAsync(active.UserId, token);
             if (user.Version != change.Version)
@@ -77,7 +77,7 @@ public sealed class ProfileService(
         RejectedException.ThrowIfAny(errors);
         return session.ExecuteAsync(new TenantScope(active.TenantId, active.UserId), async token =>
         {
-            await RequireOwnProfileAsync(active, token);
+            await RequireOwnProfileAsync(context, active, token);
             var user = await context.LockUserAsync(active.UserId, token);
             if (user.Locale != change.Locale)
             {
@@ -94,7 +94,8 @@ public sealed class ProfileService(
         new(user.DisplayName, user.Email, user.Locale, user.TimeZone, user.Version);
 
     /// <summary>The other organizations see the same profile. This one's identity provider has no say there.</summary>
-    private async Task RequireOwnProfileAsync(ActiveSession active, CancellationToken cancellationToken)
+    internal static async Task RequireOwnProfileAsync(
+        ProteoDbContext context, ActiveSession active, CancellationToken cancellationToken)
     {
         if (active.ProviderId is not null && await context.Memberships.IgnoreQueryFilters().AnyAsync(
             row => row.UserId == active.UserId && row.TenantId != active.TenantId && row.IsActive, cancellationToken))

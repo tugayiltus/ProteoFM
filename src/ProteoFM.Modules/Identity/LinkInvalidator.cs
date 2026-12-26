@@ -5,9 +5,9 @@ using ProteoFM.Modules.Platform;
 namespace ProteoFM.Modules.Identity;
 
 /// <summary>
-/// Stops every mailed one-time link of an organization, for example after a restore. A copy of the data would
-/// otherwise accept a link that was already used in the original. Links that join an organization stay: they work many
-/// times, and an administrator decides about each request.
+/// Stops every one-time link of an organization that was sent by mail or text message, and every code for a phone
+/// number, for example after a restore. A copy of the data would otherwise accept one that was already used in the
+/// original. Links that join an organization stay: they work many times, and an administrator decides about each request.
 /// </summary>
 public sealed class LinkInvalidator(ProteoDbContext context, ITenantSession session, EventRecorder events)
 {
@@ -17,10 +17,19 @@ public sealed class LinkInvalidator(ProteoDbContext context, ITenantSession sess
         var (members, invitations) = await session.ExecuteAsync(new TenantScope(tenantId, null), async token =>
         {
             // The invitation stays open, so an administrator can send it again.
-            var stopped = await context.Invitations.Where(row => row.CodeHash != null)
-                .ExecuteUpdateAsync(row => row.SetProperty(item => item.CodeHash, (byte[]?)null), token);
+            var stopped = await context.Invitations.Where(row => row.CodeHash != null || row.PhoneCodeHash != null)
+                .ExecuteUpdateAsync(
+                    row => row.SetProperty(item => item.CodeHash, (byte[]?)null)
+                        .SetProperty(item => item.PhoneCodeHash, (byte[]?)null),
+                    token);
             await context.JoinProofs.Where(row => row.CodeHash != null)
                 .ExecuteUpdateAsync(row => row.SetProperty(item => item.CodeHash, (byte[]?)null), token);
+            // The rows stay, because the limits of text messages count them.
+            await context.PhoneCodes.Where(row => row.CodeHash != null)
+                .ExecuteUpdateAsync(
+                    row => row.SetProperty(item => item.CodeHash, (byte[]?)null)
+                        .SetProperty(item => item.CodeKey, (byte[]?)null),
+                    token);
             events.Audit("links.invalidated", "tenant", tenantId, actorUserId: null);
             await context.SaveChangesAsync(token);
             return (await context.Memberships.Select(row => row.UserId).ToListAsync(token), stopped);

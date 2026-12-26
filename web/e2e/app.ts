@@ -8,7 +8,7 @@ import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
 import { importAnswers } from '../test/imports';
-import { INVITATIONS } from '../test/invitations';
+import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { details, SITE, TREE } from '../test/locations';
@@ -40,6 +40,7 @@ export function server(locale = 'en') {
   const api = new FakeApi({
     'GET /me': { ...person, user: { ...person.user, locale } },
     'GET /profile': { displayName: person.user.displayName, email: person.user.email, locale, timeZone: null, version: 1 },
+    'GET /profile/phone': { isAvailable: true, number: PHONE, isConfirmed: false },
     'GET /profile/security': { hasPassword: true, emailVerified: false, mfaEnabled: true, recoveryCodesLeft: 4 },
     'GET /profile/identities': () => [],
     [`GET /orgs/${NORTH.id}/notifications`]: () => ({ items: NOTIFICATIONS, total: 60 }),
@@ -59,6 +60,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/closure-codes`]: () => ({ items: CLOSURE_CODES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: WORK_TYPES, total: 60 }),
     ...importAnswers(),
+    [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: true }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
     'GET /profile/data-requests': { items: OWN_REQUESTS, total: 60 },
     [`GET /orgs/${NORTH.id}/personal-data-requests`]: () => ({ items: DATA_REQUESTS, total: 60 }),
@@ -67,7 +69,7 @@ export function server(locale = 'en') {
     'GET /registration': () => ({ isOpen: true }),
     'POST /registration/preview': { email: 'gul@mail.test', hasAccount: false },
     'GET /onboarding': () => founder({ invitations: [INVITED] }),
-    'POST /join/preview': { organization: NORTH.name, facility: SITE.name, hasAccount: false },
+    'POST /join/preview': { organization: NORTH.name, facility: SITE.name, hasAccount: false, offersPhone: true },
     [`GET /orgs/${NORTH.id}/settings`]: () => SETTINGS,
     [`GET /orgs/${NORTH.id}/settings/setup-steps`]: () => STEPS,
     [`GET /orgs/${NORTH.id}/settings/setup-tour`]: () => TOUR,

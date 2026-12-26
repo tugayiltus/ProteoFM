@@ -155,6 +155,10 @@ internal static class IsolationSeed
                 max_uses, uses, version)
             VALUES ($1, gen_random_uuid(), {Site}, 'Requester', sha256(gen_random_uuid()::text::bytea), now(), now(),
                 1, 1, 1) RETURNING id),
+        code AS (
+            INSERT INTO identity.phone_codes (tenant_id, id, subject_id, join_link_id, phone, tries, created_at,
+                expires_at)
+            SELECT $1, gen_random_uuid(), gen_random_uuid(), id, '+12025550123', 0, now(), now() FROM link),
         proof AS (
             INSERT INTO identity.join_proofs (tenant_id, id, join_link_id, email, normalized_email, code_hash,
                 created_at, expires_at)

@@ -1,4 +1,5 @@
 import { Banner } from '@astryxdesign/core/Banner';
+import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { VStack } from '@astryxdesign/core/Stack';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useId, useState } from 'react';
@@ -10,11 +11,14 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import type { LocationItem } from '../locations/locations';
 import { RoleFields } from '../members/RoleFields';
 import { choiceOf, grantsOf, isSameChoice } from '../members/roleChoice';
-import { useRefreshInvitations } from './invitations';
+import { PhoneInput } from '../phones/PhoneInput';
+import { useInvitationByPhone, useRefreshInvitations, type InvitationItem } from './invitations';
+
+type Way = 'email' | 'phone';
 
 const NO_ROLES = choiceOf([]);
 
-interface Props { locations: readonly LocationItem[]; onSent: (email: string) => void; onClose: () => void }
+interface Props { locations: readonly LocationItem[]; onSent: (receiver: Pick<InvitationItem, 'email' | 'phone'>) => void; onClose: () => void }
 
 /** Invites one person with all roles that they will have. */
 export function InviteDialog({ locations, onSent, onClose }: Props) {
@@ -22,11 +26,13 @@ export function InviteDialog({ locations, onSent, onClose }: Props) {
   const orgId = useSignedIn().organization.id;
   const refresh = useRefreshInvitations();
   const formId = useId();
+  const offersPhone = useInvitationByPhone();
+  const [way, setWay] = useState<Way>('email');
   const [choice, setChoice] = useState(NO_ROLES);
   const [isRoleMissing, setIsRoleMissing] = useState(false);
   const form = useForm({
-    initial: { email: '' },
-    required: ['email'],
+    initial: { email: '', phone: '' },
+    required: [way],
     submit: async (values) => {
       const grants = grantsOf(choice);
       setIsRoleMissing(grants.length === 0);
@@ -34,16 +40,19 @@ export function InviteDialog({ locations, onSent, onClose }: Props) {
         return;
       }
 
-      const email = values.email.trim();
-      await unwrap(api.POST('/api/v1/orgs/{orgId}/invitations', { params: { path: { orgId } }, body: { email, grants } }));
+      // Only the way that is chosen counts, also when something stands in the other field.
+      const receiver = way === 'phone' ? { email: '', phone: values.phone.trim() } : { email: values.email.trim() };
+      const { email, phone } = await unwrap(api.POST('/api/v1/orgs/{orgId}/invitations', {
+        params: { path: { orgId } }, body: { ...receiver, grants },
+      }));
       await refresh();
-      onSent(email);
+      onSent({ email, phone });
     },
   });
   return (
     <EditDialog
       title={t('invitations.add')}
-      subtitle={t('invitations.addHelp')}
+      subtitle={t(way === 'phone' ? 'invitations.addByPhoneHelp' : 'invitations.addHelp')}
       error={form.error}
       isUnsaved={form.isUnsaved || (!isSameChoice(choice, NO_ROLES) && !form.isPending)}
       isSaving={form.isPending}
@@ -53,7 +62,20 @@ export function InviteDialog({ locations, onSent, onClose }: Props) {
     >
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
-          <TextInput {...form.field('email')} label={t('invitations.address')} type="email" autoComplete="off" />
+          {offersPhone && (
+            <RadioList
+              label={t('invitations.by')}
+              value={way}
+              orientation="horizontal"
+              onChange={(value) => setWay(value === 'phone' ? 'phone' : 'email')}
+            >
+              <RadioListItem value="email" label={t('invitations.byEmail')} />
+              <RadioListItem value="phone" label={t('invitations.byPhone')} />
+            </RadioList>
+          )}
+          {way === 'phone'
+            ? <PhoneInput {...form.field('phone')} autoComplete="off" hasContacts />
+            : <TextInput {...form.field('email')} label={t('invitations.address')} type="email" autoComplete="off" />}
           {isRoleMissing && <Banner role="alert" status="error" container="card" title={t('invitations.chooseRole')} />}
           <RoleFields
             locations={locations}

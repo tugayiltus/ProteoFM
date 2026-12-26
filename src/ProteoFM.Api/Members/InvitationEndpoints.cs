@@ -16,14 +16,19 @@ internal static class InvitationEndpoints
     {
         var invitations = organization.MapGroup("/invitations");
         invitations.MapGet("", ListAsync).WithName("ListInvitations");
+        invitations.MapGet("/options", ReadOptionsAsync).WithName("GetInvitationOptions");
         invitations.MapPost("", CreateAsync).WithName("CreateInvitation");
         invitations.MapPost("/{id:guid}/revoke", RevokeAsync).WithName("RevokeInvitation");
         invitations.MapPost("/{id:guid}/resend", ResendAsync).WithName("ResendInvitation");
     }
 
-    public static void MapInvitationAcceptance(this IEndpointRouteBuilder routes) =>
+    public static void MapInvitationAcceptance(this IEndpointRouteBuilder routes)
+    {
         routes.MapPost("/invitations/accept", AcceptAsync).WithName("AcceptInvitation").AllowAnonymous()
             .RequireRateLimiting(SignInRateLimit.PolicyName);
+        routes.MapPost("/invitations/address", GiveAddressAsync).WithName("GiveInvitationAddress").AllowAnonymous()
+            .RequireRateLimiting(SignInRateLimit.PolicyName);
+    }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/invitations";
 
@@ -33,6 +38,17 @@ internal static class InvitationEndpoints
         TypedResults.Ok(await invitations.ListAsync(
             http.GetSession(), new InvitationFilter(search, status), new PageRequest(page, pageSize),
             cancellationToken));
+
+    private static async Task<Ok<InvitationOptions>> ReadOptionsAsync(
+        HttpContext http, InvitationService invitations, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await invitations.ReadOptionsAsync(http.GetSession(), cancellationToken));
+
+    private static async Task<NoContent> GiveAddressAsync(
+        InvitationReceiver input, InvitationAddress address, CancellationToken cancellationToken)
+    {
+        await address.GiveAsync(input, cancellationToken);
+        return TypedResults.NoContent();
+    }
 
     private static async Task<Created<InvitationItem>> CreateAsync(
         NewInvitation input, HttpContext http, InvitationService invitations, CancellationToken cancellationToken)
