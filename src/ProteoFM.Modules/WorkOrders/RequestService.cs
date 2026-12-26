@@ -114,6 +114,21 @@ public sealed class RequestService(
             return new RequestAsset(asset.Id, asset.Code, asset.Name, asset.FacilityId, asset.LocationId, paths[place]);
         }, cancellationToken);
 
+    /// <summary>Tells the place of an active location, for a form that starts from its label.</summary>
+    public Task<RequestLocation> ReadLocationAsync(
+        ActiveSession active, Guid id, CancellationToken cancellationToken) =>
+        access.ExecuteAsync(active, Permission.CreateRequests, async (scope, token) =>
+        {
+            var node = await locations.FindAsync(scope, id, token);
+            if (!node.IsActive)
+            {
+                throw new RejectedException(RejectionKind.NotFound, "not_found");
+            }
+
+            var paths = await PathsAsync([node.Id], token);
+            return new RequestLocation(node.Id, node.FacilityId, node.Kind, paths[node.Id]);
+        }, cancellationToken);
+
     public Task<PortalRequest> CreateAsync(
         ActiveSession active, NewRequest request, WriteKey? key, string collection, CancellationToken cancellationToken)
     {

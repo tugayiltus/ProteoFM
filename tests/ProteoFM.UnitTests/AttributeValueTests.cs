@@ -21,6 +21,7 @@ public sealed class AttributeValueTests
     [InlineData(AttributeType.Choice, "Round", null, null)]
     [InlineData(AttributeType.Choice, "round", null, "not_supported")]
     [InlineData(AttributeType.Text, "Steel", "kW", "attribute.unit")]
+    [InlineData(AttributeType.Text, "Ste\0el", null, "not_supported")]
     public void AValueHasToFitItsType(AttributeType type, string value, string? unit, string? error)
     {
         var definition = Define(type);

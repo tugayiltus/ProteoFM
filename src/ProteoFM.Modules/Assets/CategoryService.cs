@@ -250,7 +250,7 @@ public sealed partial class CategoryService(
                 errors[$"{field}.key"] = ["not_supported"];
             }
 
-            if (clean.Unit is { } unit && (clean.Type != AttributeType.Number || unit.Length > Lengths.Code))
+            if (clean.Unit is { } unit && (clean.Type != AttributeType.Number || unit.Length > Lengths.Code || !FieldChecks.CanBeStored(unit)))
             {
                 errors[$"{field}.unit"] = ["not_supported"];
             }
@@ -269,7 +269,7 @@ public sealed partial class CategoryService(
         type != AttributeType.Choice
             ? options.Count == 0
             : options.Count is > 0 and <= MostOptions
-                && options.All(option => option.Length is > 0 and <= Lengths.Name)
+                && options.All(option => option.Length is > 0 and <= Lengths.Name && FieldChecks.CanBeStored(option))
                 && options.Distinct(StringComparer.Ordinal).Count() == options.Count;
 
     private static void Apply(AttributeDefinition definition, AttributeInput input, int position)

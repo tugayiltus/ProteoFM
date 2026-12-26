@@ -193,14 +193,23 @@ connection shows.
 
 ## `/locations/:id` One location, with `new` as the id a new location
 
+- **Shows:** the open section stands in the address (`?tab=`): the details, the locations directly below, the assets, the
+  open and the past work, the files and the history of the location itself. Assets and work count everything below the
+  location too, and never a neighbor. The work is only what the person may open.
+- **Who:** `ViewLocations` in the site. The section with assets needs `ViewAssets`. Changing the details and adding or
+  deleting files need `ManageLocations`.
+- **New work:** a request with `CreateRequests` and a work order with `ManageWorkOrders`, both with this place filled in.
+- **Inactive:** the page says so and keeps every section, because the history stays. It offers no new request or work order.
+- **Not there yet:** maintenance plans (card M1), approved instructions and the binding of procedures to a location (after
+  M1 and M2), and the last measurements (M6). The page shows no empty place for them.
 - **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
   location are offered, never the location itself or something below it.
 - **State:** **Deactivate** first tells how many active locations below become inactive too, and how many assets
   there stay in use. **Activate** changes only this location and needs an active one above. A whole site is switched only with rights in the whole organization.
-- **Unsaved text:** leaving the page asks first. A new state keeps the text. When another person changed the location
-  meanwhile, saving is refused instead of overwriting.
+- **Unsaved text:** leaving the page or the section asks first. A new state keeps the text. When another person changed
+  the location meanwhile, saving is refused instead of overwriting.
 - **Without the right to change:** the values stand as text.
 - **Tests:** `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
 
@@ -264,6 +273,13 @@ connection shows.
 - **Tests:** `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
+## `/locations/:id/label` Label of a location
+
+- **Shows and prints:** the same as the label of an asset. One valid label, and a question before a new one or a revocation.
+- **Who:** everyone who sees the location can print. Creating and revoking need `ManageLabels` in the site.
+- **Inactive location:** the present label still opens it, and can be printed and revoked. It gets no new one.
+- **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
+
 ## `/assets/:id/label` Label of an asset
 
 - **Shows:** the label with its QR code, the code to type and the day it was created. Printing puts only the label on the
@@ -278,10 +294,10 @@ connection shows.
 - **Camera:** it starts only with a button. The pictures stay on the device. Without a camera, or without permission, the
   page says so, and the code can always be typed, in any case and with spaces or hyphens.
 - **Foreign codes:** only a code of a label is taken from what the camera reads. An address in a QR code is never opened.
-- **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset opens.
-  People without `ViewAssets` get a new request about the asset instead.
-- **Refused:** a revoked label is named as such only to people who see the asset. Everyone else gets the answer for an
-  unknown code. The code is looked up in the organization that is open.
+- **`/q/:code`:** the QR code of a label holds this address. Who is not signed in signs in first. Then the asset or
+  the location opens. People without `ViewAssets` or `ViewLocations` in its site get a new request about it instead.
+- **Refused:** a revoked label of an asset is named as such only to people who see the asset. Everyone else, and every revoked
+  label of a location, gets the answer for an unknown code. The code is looked up in the organization that is open.
 - **Tests:** `labels.test.tsx`, `labels.spec.ts`, `screens.spec.ts`.
 
 ## `/assets/new` New asset, `/assets/:id/edit` Edit an asset
@@ -407,6 +423,54 @@ connection shows.
 - **Refused:** a name in use, and deactivating the type that every request starts with.
 - **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
 
+## `/procedures`
+
+- **Who:** `ManageCategories` for the whole organization reads and writes. `ManageWorkOrders` at any place reads, and sees only
+  what is published. The navigation shows the page to both.
+- **Use:** the procedures of the organization by title, code, sector, sub sector, kind of equipment, kind of work and state
+  (draft, published, archived). The code tells two procedures with the same title apart. The menu of a row edits, copies,
+  archives and brings back.
+- **Copy:** a copy is a draft of its own. It takes the steps and questions, never answers, files or people of earlier work.
+- **Refused:** a code in use, and a change of an archived procedure.
+- **Tests:** `procedures.test.tsx`, `procedures.spec.ts`, `screens.spec.ts`.
+
+## `/procedures/:id`
+
+- **Who:** as in the list. Whoever only reads sees the details and the versions, without the draft.
+- **Use:** the details, the faults of the draft, and every published version with its number and time. Each version can be tried
+  out and copied.
+- **Publishing:** asks once and says that a version can no longer be changed. A draft with faults cannot be published.
+- **Tests:** `procedures.test.tsx`, `procedures.spec.ts`.
+
+## `/procedures/:id/edit`
+
+- **Who:** `ManageCategories` for the whole organization. An archived procedure has to be brought back first.
+- **Use:** sections and fields of every kind, their instructions, conditions, limits, expected range and stage. A handle sorts
+  sections, fields and options by dragging, and by keyboard: Space or Enter starts, the arrow keys move, Escape ends. A screen
+  reader hears each step. A field gets into another section through its own form.
+- **Faults:** they come from the check of the server at the last save. They stand at their field and in a list that leads there.
+- **Conflict:** when somebody else has saved the draft, the page shows what is different. Nothing is overwritten before the
+  person decides, and nothing typed is lost. A new title of the procedure alone is no conflict.
+- **Unsaved work:** it is kept in the session storage of the tab, for the same person and organization only. After the end of a
+  session the editor offers it again. A save, discarding it, leaving without saving and every deliberate exit remove it.
+- **Removing:** the page asks first when a section has fields, or when a condition asks for the field or option.
+- **Not offered:** the picture as a field, because it cannot be published yet.
+- **Tests:** `procedureEditor.test.tsx`, `procedureDraft.test.ts`, `procedures.spec.ts`.
+
+## `/procedures/:id/preview`
+
+- **Who:** the draft with `ManageCategories` for the whole organization, a version (`?version=2`) for everybody who reads it.
+- **Use:** the form in one narrow column, as on a phone. The server evaluates every answer: what is shown, what is required and
+  what is wrong. No work, no notification and no file is made.
+- **Refused:** a draft with faults. The page leads to the editor.
+- **Tests:** `procedurePreview.test.tsx`, `procedures.spec.ts`.
+
+## `/forms`
+
+- **Who:** as `/procedures`.
+- **Use:** the published procedures that are in use, to try them out. It shows the same data as `/procedures`.
+- **Tests:** `procedures.test.tsx`, `screens.spec.ts`.
+
 ## `/admin/templates`
 
 - **Who:** the navigation shows it with `ManageCategories`. Whoever plans work reads the active ones in the form.
@@ -518,6 +582,8 @@ connection shows.
 ## `/portal/requests/new` New request
 
 - **Addresses:** `/portal/requests/new?asset=<id>` takes the asset and its place from a label or from the asset page.
+  `/portal/requests/new?location=<id>` takes the place the same way, and the request then has no asset. An inactive place, or
+  one the person may not use, is named as closed, and the form stays open for another place.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
 - **Unsaved:** leaving a filled form asks first.
 - **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`.
@@ -570,6 +636,8 @@ connection shows.
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 
 - **Addresses:** `/work-orders/new?asset=<id>` takes the asset and its site. The page of an active asset has a button for it.
+  `/work-orders/new?location=<id>` takes the place and its site, and the page of an active location has a button for it. An
+  inactive place, or one where the person plans no work, is named as closed, and the form stays open.
 - **Fields:** site, subject, description and type are required. A request that became work also keeps a category.
 - **Place:** a chosen asset gives its own place. Another site clears place, asset and target.
 - **Due date:** entered with the clock of the site. The estimate is 1 to 10,080 minutes, checked by the server.

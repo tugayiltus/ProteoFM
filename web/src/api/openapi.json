@@ -567,6 +567,36 @@
         }
       }
     },
+    "/api/v1/labels/{code}/target": {
+      "get": {
+        "tags": [
+          "LabelEndpoints"
+        ],
+        "operationId": "ResolveLabelTarget",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelDestination"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/password/forgot": {
       "post": {
         "tags": [
@@ -2992,6 +3022,129 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/locations/{id}/labels": {
+      "post": {
+        "tags": [
+          "LabelEndpoints"
+        ],
+        "operationId": "CreateLocationLabel",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/locations/{id}/labels/current": {
+      "get": {
+        "tags": [
+          "LabelEndpoints"
+        ],
+        "operationId": "GetCurrentLocationLabel",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelItem"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/locations/{id}/labels/current/svg": {
+      "get": {
+        "tags": [
+          "LabelEndpoints"
+        ],
+        "operationId": "GetCurrentLocationLabelSvg",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/labels/{id}/revoke": {
       "post": {
         "tags": [
@@ -3660,6 +3813,126 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DeactivationImpact"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/locations/{id}/history": {
+      "get": {
+        "tags": [
+          "LocationEndpoints"
+        ],
+        "operationId": "GetLocationHistory",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfLocationHistoryItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/locations/{id}/work": {
+      "get": {
+        "tags": [
+          "LocationEndpoints"
+        ],
+        "operationId": "ListLocationWork",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfWorkOrderItem"
                 }
               }
             }
@@ -5714,6 +5987,14 @@
             }
           },
           {
+            "name": "locationId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -7617,6 +7898,733 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/procedures": {
+      "get": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "ListProcedures",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sector",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/BusinessSector"
+            }
+          },
+          {
+            "name": "subSector",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetCategoryId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workTypeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "published",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfProcedureItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "CreateProcedure",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewProcedure"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedures/{id}": {
+      "get": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "GetProcedure",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "UpdateProcedure",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedureChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedures/{id}/draft": {
+      "get": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "GetProcedureDraft",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureDraft"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "SaveProcedureDraft",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedureDraftChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureDraft"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedures/{id}/draft/preview": {
+      "post": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "PreviewProcedureDraft",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedurePreview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureEvaluation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedures/{id}/publish": {
+      "post": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "PublishProcedure",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedures/{id}/copy": {
+      "post": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "CopyProcedure",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedureCopy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedures/{id}/archive": {
+      "post": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "ArchiveProcedure",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedures/{id}/activate": {
+      "post": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "ActivateProcedure",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedures/{id}/versions": {
+      "get": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "ListProcedureVersions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfPublishedProcedureItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedures/{id}/versions/{number}": {
+      "get": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "GetProcedureVersion",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedProcedureDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/procedures/{id}/versions/{number}/preview": {
+      "post": {
+        "tags": [
+          "ProcedureEndpoints"
+        ],
+        "operationId": "PreviewProcedureVersion",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedurePreview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcedureEvaluation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-types": {
       "get": {
         "tags": [
@@ -7973,6 +8981,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageOfRequestLocation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{orgId}/requests/locations/{id}": {
+      "get": {
+        "tags": [
+          "RequestEndpoints"
+        ],
+        "operationId": "GetRequestLocation",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestLocation"
                 }
               }
             }
@@ -10748,6 +11796,118 @@
         }
       }
     },
+    "/api/v1/orgs/{orgId}/locations/{id}/files": {
+      "get": {
+        "tags": [
+          "FileEndpoints"
+        ],
+        "operationId": "ListLocationFiles",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfFileItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FileEndpoints"
+        ],
+        "operationId": "UploadLocationFile",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{orgId}/work-orders/{id}/files": {
       "get": {
         "tags": [
@@ -11755,6 +12915,22 @@
         "enum": [
           "WorkOrder",
           "Asset"
+        ]
+      },
+      "AnswerFault": {
+        "enum": [
+          "Missing",
+          "Repeated",
+          "WrongType",
+          "TooLong",
+          "ForbiddenCharacter",
+          "OutsideLimits",
+          "TooPrecise",
+          "UnknownOption",
+          "TooManyOptions",
+          "WrongContentType",
+          "WrongFileSize",
+          null
         ]
       },
       "AntiforgeryResponse": {
@@ -12973,6 +14149,22 @@
           }
         }
       },
+      "ChoiceOption": {
+        "required": [
+          "id",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
       "ClosureCodeChange": {
         "required": [
           "version",
@@ -13692,11 +14884,67 @@
           }
         }
       },
+      "ExpectedRange": {
+        "required": [
+          "minimum",
+          "maximum"
+        ],
+        "type": "object",
+        "properties": {
+          "minimum": {
+            "type": "number",
+            "format": "double"
+          },
+          "maximum": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "ExportFormat": {
         "enum": [
           "Csv",
           "Xlsx"
         ]
+      },
+      "FieldState": {
+        "required": [
+          "fieldId",
+          "phase",
+          "isVisible",
+          "isRequired",
+          "fault"
+        ],
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "fault": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AnswerFault"
+              }
+            ]
+          },
+          "isOutsideExpected": {
+            "type": "boolean",
+            "default": false
+          }
+        }
       },
       "FileItem": {
         "required": [
@@ -14332,6 +15580,31 @@
           "Withdrawn"
         ]
       },
+      "LabelDestination": {
+        "required": [
+          "kind",
+          "id",
+          "isActive",
+          "facilityId"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LabelKind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "facilityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "LabelItem": {
         "required": [
           "id",
@@ -14360,6 +15633,12 @@
             "format": "date-time"
           }
         }
+      },
+      "LabelKind": {
+        "enum": [
+          "Asset",
+          "Location"
+        ]
       },
       "LabelTarget": {
         "required": [
@@ -14695,6 +15974,34 @@
           },
           "isSample": {
             "type": "boolean"
+          }
+        }
+      },
+      "LocationHistoryItem": {
+        "required": [
+          "id",
+          "action",
+          "actorName",
+          "occurredAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "actorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -16077,6 +17384,62 @@
           }
         }
       },
+      "NewProcedure": {
+        "required": [
+          "code",
+          "title",
+          "description",
+          "sector",
+          "subSector",
+          "assetCategoryId",
+          "workTypeId"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sector": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BusinessSector"
+              }
+            ]
+          },
+          "subSector": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assetCategoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "workTypeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "NewProvider": {
         "required": [
           "kind",
@@ -16452,6 +17815,15 @@
             "type": "boolean"
           }
         }
+      },
+      "NumberComparison": {
+        "enum": [
+          "Equal",
+          "Less",
+          "LessOrEqual",
+          "Greater",
+          "GreaterOrEqual"
+        ]
       },
       "OidcSettings": {
         "required": [
@@ -17033,6 +18405,25 @@
           }
         }
       },
+      "PageOfLocationHistoryItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationHistoryItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PageOfLocationItem": {
         "required": [
           "items",
@@ -17215,6 +18606,44 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PortalRequestItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfProcedureItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PageOfPublishedProcedureItem": {
+        "required": [
+          "items",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishedProcedureItem"
             }
           },
           "total": {
@@ -17980,6 +19409,1860 @@
           }
         }
       },
+      "ProcedureAnswer": {
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ProcedureAnswerTextAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureAnswerNumberAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureAnswerBooleanAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureAnswerChoiceAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureAnswerDateAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureAnswerPlaceAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureAnswerFileAnswer"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "text": "#/components/schemas/ProcedureAnswerTextAnswer",
+            "number": "#/components/schemas/ProcedureAnswerNumberAnswer",
+            "boolean": "#/components/schemas/ProcedureAnswerBooleanAnswer",
+            "choice": "#/components/schemas/ProcedureAnswerChoiceAnswer",
+            "date": "#/components/schemas/ProcedureAnswerDateAnswer",
+            "place": "#/components/schemas/ProcedureAnswerPlaceAnswer",
+            "file": "#/components/schemas/ProcedureAnswerFileAnswer"
+          }
+        }
+      },
+      "ProcedureAnswerBooleanAnswer": {
+        "required": [
+          "value",
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "boolean"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "boolean"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureAnswerChoiceAnswer": {
+        "required": [
+          "optionIds",
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "choice"
+            ],
+            "type": "string"
+          },
+          "optionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureAnswerDateAnswer": {
+        "required": [
+          "value",
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "date"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "string",
+            "format": "date"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureAnswerFileAnswer": {
+        "required": [
+          "fileId",
+          "contentType",
+          "bytes",
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "file"
+            ],
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureAnswerNumberAnswer": {
+        "required": [
+          "value",
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "number"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureAnswerPlaceAnswer": {
+        "required": [
+          "latitude",
+          "longitude",
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "place"
+            ],
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureAnswerTextAnswer": {
+        "required": [
+          "value",
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "text"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureCategory": {
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ProcedureChange": {
+        "required": [
+          "version",
+          "code",
+          "title",
+          "description",
+          "sector",
+          "subSector",
+          "assetCategoryId",
+          "workTypeId"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sector": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BusinessSector"
+              }
+            ]
+          },
+          "subSector": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assetCategoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "workTypeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureCondition": {
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ProcedureConditionAllCondition"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureConditionAnyCondition"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureConditionAnsweredCondition"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureConditionBooleanCondition"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureConditionOptionCondition"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureConditionNumberCondition"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureConditionOutsideExpectedCondition"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "all": "#/components/schemas/ProcedureConditionAllCondition",
+            "any": "#/components/schemas/ProcedureConditionAnyCondition",
+            "answered": "#/components/schemas/ProcedureConditionAnsweredCondition",
+            "boolean": "#/components/schemas/ProcedureConditionBooleanCondition",
+            "option": "#/components/schemas/ProcedureConditionOptionCondition",
+            "number": "#/components/schemas/ProcedureConditionNumberCondition",
+            "outsideExpected": "#/components/schemas/ProcedureConditionOutsideExpectedCondition"
+          }
+        }
+      },
+      "ProcedureConditionAllCondition": {
+        "required": [
+          "conditions"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "all"
+            ],
+            "type": "string"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureCondition"
+            }
+          }
+        }
+      },
+      "ProcedureConditionAnsweredCondition": {
+        "required": [
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "answered"
+            ],
+            "type": "string"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureConditionAnyCondition": {
+        "required": [
+          "conditions"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "any"
+            ],
+            "type": "string"
+          },
+          "conditions": { }
+        }
+      },
+      "ProcedureConditionBooleanCondition": {
+        "required": [
+          "value",
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "boolean"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "boolean"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureConditionNumberCondition": {
+        "required": [
+          "comparison",
+          "value",
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "number"
+            ],
+            "type": "string"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/NumberComparison"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureConditionOptionCondition": {
+        "required": [
+          "optionId",
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "option"
+            ],
+            "type": "string"
+          },
+          "optionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureConditionOutsideExpectedCondition": {
+        "required": [
+          "fieldId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "outsideExpected"
+            ],
+            "type": "string"
+          },
+          "fieldId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureCopy": {
+        "required": [
+          "code",
+          "title",
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ProcedureDefinition": {
+        "required": [
+          "sections"
+        ],
+        "type": "object",
+        "properties": {
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureSection"
+            }
+          }
+        }
+      },
+      "ProcedureDraft": {
+        "required": [
+          "definition",
+          "faults",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/ProcedureDefinition"
+          },
+          "faults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureFault"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ProcedureDraftChange": {
+        "required": [
+          "version",
+          "definition"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/ProcedureDefinition"
+          }
+        }
+      },
+      "ProcedureEvaluation": {
+        "required": [
+          "fields",
+          "unknownFieldIds"
+        ],
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldState"
+            }
+          },
+          "unknownFieldIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "ProcedureFault": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ProcedureFaultKind"
+          },
+          "fieldId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "sectionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureFaultKind": {
+        "enum": [
+          "NoFields",
+          "TooManySections",
+          "TooManyFields",
+          "TooManyOptions",
+          "TooLarge",
+          "NoValue",
+          "NoId",
+          "RepeatedId",
+          "NoText",
+          "TextTooLong",
+          "ForbiddenCharacter",
+          "UnknownPhase",
+          "NoOptions",
+          "WrongPrecision",
+          "WrongLimits",
+          "WrongExpectedRange",
+          "NoContentTypes",
+          "WrongContentTypes",
+          "ContentTypeNotStored",
+          "PictureNotStored",
+          "WrongFileSize",
+          "RequiredInstruction",
+          "ConditionTooDeep",
+          "ConditionTooLarge",
+          "EmptyCondition",
+          "ConditionOnUnknownField",
+          "ConditionOnLaterField",
+          "ConditionOnLaterPhase",
+          "ConditionLoop",
+          "ConditionOnUnknownOption",
+          "ConditionDoesNotFit",
+          "UnknownComparison",
+          "ConditionNeverHolds"
+        ]
+      },
+      "ProcedureField": {
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ProcedureFieldTextField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldNumberField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldCheckboxField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldSingleChoiceField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldMultipleChoiceField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldDateField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldPhotoField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldSignatureField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldYesNoField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldPictureField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldSoundField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldPlaceField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldFileField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldScoreField"
+          },
+          {
+            "$ref": "#/components/schemas/ProcedureFieldBarcodeField"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "text": "#/components/schemas/ProcedureFieldTextField",
+            "number": "#/components/schemas/ProcedureFieldNumberField",
+            "checkbox": "#/components/schemas/ProcedureFieldCheckboxField",
+            "singleChoice": "#/components/schemas/ProcedureFieldSingleChoiceField",
+            "multipleChoice": "#/components/schemas/ProcedureFieldMultipleChoiceField",
+            "date": "#/components/schemas/ProcedureFieldDateField",
+            "photo": "#/components/schemas/ProcedureFieldPhotoField",
+            "signature": "#/components/schemas/ProcedureFieldSignatureField",
+            "yesNo": "#/components/schemas/ProcedureFieldYesNoField",
+            "picture": "#/components/schemas/ProcedureFieldPictureField",
+            "sound": "#/components/schemas/ProcedureFieldSoundField",
+            "place": "#/components/schemas/ProcedureFieldPlaceField",
+            "file": "#/components/schemas/ProcedureFieldFileField",
+            "score": "#/components/schemas/ProcedureFieldScoreField",
+            "barcode": "#/components/schemas/ProcedureFieldBarcodeField"
+          }
+        }
+      },
+      "ProcedureFieldBarcodeField": {
+        "required": [
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "barcode"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldCheckboxField": {
+        "required": [
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "checkbox"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldDateField": {
+        "required": [
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "date"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldFileField": {
+        "required": [
+          "contentTypes",
+          "largestBytes",
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "file"
+            ],
+            "type": "string"
+          },
+          "contentTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "largestBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldMultipleChoiceField": {
+        "required": [
+          "options",
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "multipleChoice"
+            ],
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOption"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldNumberField": {
+        "required": [
+          "unit",
+          "precision",
+          "minimum",
+          "maximum",
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "number"
+            ],
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "precision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minimum": {
+            "type": "number",
+            "format": "double"
+          },
+          "maximum": {
+            "type": "number",
+            "format": "double"
+          },
+          "expected": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExpectedRange"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldPhotoField": {
+        "required": [
+          "contentTypes",
+          "largestBytes",
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "photo"
+            ],
+            "type": "string"
+          },
+          "contentTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "largestBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldPictureField": {
+        "required": [
+          "fileId",
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "picture"
+            ],
+            "type": "string"
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldPlaceField": {
+        "required": [
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "place"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldScoreField": {
+        "required": [
+          "minimum",
+          "maximum",
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "score"
+            ],
+            "type": "string"
+          },
+          "minimum": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maximum": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expected": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ExpectedRange"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldSignatureField": {
+        "required": [
+          "contentTypes",
+          "largestBytes",
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "signature"
+            ],
+            "type": "string"
+          },
+          "contentTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "largestBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldSingleChoiceField": {
+        "required": [
+          "options",
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "singleChoice"
+            ],
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOption"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldSoundField": {
+        "required": [
+          "contentTypes",
+          "largestBytes",
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "sound"
+            ],
+            "type": "string"
+          },
+          "contentTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "largestBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldTextField": {
+        "required": [
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "text"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureFieldYesNoField": {
+        "required": [
+          "id",
+          "phase",
+          "label"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "yesNo"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProcedurePhase"
+          },
+          "label": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "visibleWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          },
+          "requiredWhen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCondition"
+              }
+            ]
+          }
+        }
+      },
+      "ProcedureItem": {
+        "required": [
+          "id",
+          "code",
+          "title",
+          "description",
+          "sector",
+          "subSector",
+          "assetCategory",
+          "workType",
+          "isActive",
+          "publishedNumber",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sector": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BusinessSector"
+              }
+            ]
+          },
+          "subSector": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assetCategory": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcedureCategory"
+              }
+            ]
+          },
+          "workType": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkTypeItem"
+              }
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "publishedNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ProcedurePhase": {
+        "enum": [
+          "Start",
+          "Work",
+          "HandOver"
+        ]
+      },
+      "ProcedurePreview": {
+        "required": [
+          "answers"
+        ],
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureAnswer"
+            }
+          }
+        }
+      },
+      "ProcedureSection": {
+        "required": [
+          "id",
+          "title",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcedureField"
+            }
+          }
+        }
+      },
       "Profile": {
         "required": [
           "displayName",
@@ -18287,6 +21570,60 @@
             "items": {
               "$ref": "#/components/schemas/ProviderDomain"
             }
+          }
+        }
+      },
+      "PublishedProcedureDetail": {
+        "required": [
+          "number",
+          "title",
+          "description",
+          "publishedAt",
+          "definition"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/ProcedureDefinition"
+          }
+        }
+      },
+      "PublishedProcedureItem": {
+        "required": [
+          "number",
+          "title",
+          "description",
+          "publishedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -20636,6 +23973,9 @@
     },
     {
       "name": "TemplateEndpoints"
+    },
+    {
+      "name": "ProcedureEndpoints"
     },
     {
       "name": "WorkTypeEndpoints"

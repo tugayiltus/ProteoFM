@@ -3,12 +3,10 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
-import { Pagination } from '@astryxdesign/core/Pagination';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
-import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState } from 'react';
@@ -17,13 +15,14 @@ import { useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { isAllowedIn } from '../../api/session';
+import { ChangeHistory } from '../../shell/ChangeHistory';
 import { ConfirmButton } from '../../shell/ConfirmButton';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SampleMark } from '../../shell/SampleMark';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { sampleName } from '../../shell/samples';
-import { PAGE_SIZE, useAddressFilter } from '../../shell/useAddressFilter';
+import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { AssetMaintenance } from '../maintenance/AssetMaintenance';
@@ -39,11 +38,8 @@ import {
 import { useWriteValue } from './useWriteValue';
 
 type Value = components['schemas']['AssetAttributeItem'];
-type HistoryItem = components['schemas']['AssetHistoryItem'];
 
 const TABS = ['technical', 'service', 'parts', 'maintenance', 'files', 'history'] as const;
-
-const CELL_WIDTH = 160;
 
 function Values({ values }: { values: Value[] }) {
   const write = useWriteValue();
@@ -165,45 +161,8 @@ function Parts({ asset, canManage }: { asset: AssetDetails; canManage: boolean }
 
 function History({ id }: { id: string }) {
   const { t } = useTranslation();
-  const { dateTime } = useDates();
-  const { page, change } = useAddressFilter();
-  const { data, error } = useAssetHistory(id, page);
-  return (
-    <VStack gap={4}>
-      <ProblemBanner error={error} />
-      {!data && !error && <Spinner label={t('common.loading')} />}
-      {data && (
-        <Table<HistoryItem & Record<string, unknown>>
-          aria-label={t('assets.history')}
-          data={data.items}
-          idKey="id"
-          columns={[
-            {
-              key: 'action',
-              header: t('assets.change'),
-              width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ action }) => <Text>{t(`assets.${assetAction(action)}`)}</Text>,
-            },
-            {
-              key: 'actorName',
-              header: t('members.person'),
-              width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ actorName }) => <Text>{actorName ?? '–'}</Text>,
-            },
-            {
-              key: 'occurredAt',
-              header: t('assets.when'),
-              width: proportional(1, { minWidth: CELL_WIDTH }),
-              renderCell: ({ occurredAt }) => <Text>{dateTime(occurredAt)}</Text>,
-            },
-          ]}
-        />
-      )}
-      {data && data.total > PAGE_SIZE && (
-        <Pagination page={page} onChange={(next) => change('page', String(next))} totalItems={data.total} pageSize={PAGE_SIZE} />
-      )}
-    </VStack>
-  );
+  const { data, error } = useAssetHistory(id, useAddressFilter().page);
+  return <ChangeHistory label={t('assets.history')} data={data} error={error} textOf={(action) => t(`assets.${assetAction(action)}`)} />;
 }
 
 function OneAsset({ asset }: { asset: AssetDetails }) {

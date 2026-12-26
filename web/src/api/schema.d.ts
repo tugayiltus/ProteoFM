@@ -308,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/labels/{code}/target": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ResolveLabelTarget"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/password/forgot": {
         parameters: {
             query?: never;
@@ -1220,6 +1236,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/locations/{id}/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateLocationLabel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/labels/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCurrentLocationLabel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/labels/current/svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetCurrentLocationLabelSvg"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/labels/{id}/revoke": {
         parameters: {
             query?: never;
@@ -1404,6 +1468,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["GetLocationDeactivationImpact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetLocationHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/locations/{id}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListLocationWork"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2404,6 +2500,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/procedures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListProcedures"];
+        put?: never;
+        post: operations["CreateProcedure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetProcedure"];
+        put: operations["UpdateProcedure"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetProcedureDraft"];
+        put: operations["SaveProcedureDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/draft/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewProcedureDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublishProcedure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopyProcedure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ArchiveProcedure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivateProcedure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListProcedureVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/versions/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetProcedureVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/procedures/{id}/versions/{number}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PreviewProcedureVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-types": {
         parameters: {
             query?: never;
@@ -2492,6 +2764,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["ListRequestLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{orgId}/requests/locations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetRequestLocation"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3188,6 +3476,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{orgId}/locations/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListLocationFiles"];
+        put?: never;
+        post: operations["UploadLocationFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{orgId}/work-orders/{id}/files": {
         parameters: {
             query?: never;
@@ -3492,6 +3796,8 @@ export interface components {
         };
         /** @enum {unknown} */
         ActivitySubject: "WorkOrder" | "Asset";
+        /** @enum {unknown} */
+        AnswerFault: "Missing" | "Repeated" | "WrongType" | "TooLong" | "ForbiddenCharacter" | "OutsideLimits" | "TooPrecise" | "UnknownOption" | "TooManyOptions" | "WrongContentType" | "WrongFileSize" | null;
         AntiforgeryResponse: {
             token: string;
         };
@@ -3795,6 +4101,11 @@ export interface components {
             code: null | string;
             recoveryCode: null | string;
         };
+        ChoiceOption: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+        };
         ClosureCodeChange: {
             /** Format: int32 */
             version: number;
@@ -3967,8 +4278,24 @@ export interface components {
             /** Format: int32 */
             leastMinutes: null | number;
         };
+        ExpectedRange: {
+            /** Format: double */
+            minimum: number;
+            /** Format: double */
+            maximum: number;
+        };
         /** @enum {unknown} */
         ExportFormat: "Csv" | "Xlsx";
+        FieldState: {
+            /** Format: uuid */
+            fieldId: string;
+            phase: components["schemas"]["ProcedurePhase"];
+            isVisible: boolean;
+            isRequired: boolean;
+            fault: null | components["schemas"]["AnswerFault"];
+            /** @default false */
+            isOutsideExpected: boolean;
+        };
         FileItem: {
             /** Format: uuid */
             id: string;
@@ -4143,6 +4470,14 @@ export interface components {
         };
         /** @enum {unknown} */
         JoinRequestStatus: "Pending" | "Approved" | "Rejected" | "Withdrawn";
+        LabelDestination: {
+            kind: components["schemas"]["LabelKind"];
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** Format: uuid */
+            facilityId: string;
+        };
         LabelItem: {
             /** Format: uuid */
             id: string;
@@ -4152,6 +4487,8 @@ export interface components {
             /** Format: date-time */
             revokedAt: null | string;
         };
+        /** @enum {unknown} */
+        LabelKind: "Asset" | "Location";
         LabelTarget: {
             /** Format: uuid */
             assetId: string;
@@ -4240,6 +4577,14 @@ export interface components {
             version: number;
             path: components["schemas"]["LocationStep"][];
             isSample: boolean;
+        };
+        LocationHistoryItem: {
+            /** Format: uuid */
+            id: string;
+            action: string;
+            actorName: null | string;
+            /** Format: date-time */
+            occurredAt: string;
         };
         LocationItem: {
             /** Format: uuid */
@@ -4608,6 +4953,17 @@ export interface components {
             targets: components["schemas"]["SlaTarget"][];
             pausingReasons: components["schemas"]["HoldReason"][];
         };
+        NewProcedure: {
+            code: string;
+            title: string;
+            description: null | string;
+            sector: null | components["schemas"]["BusinessSector"];
+            subSector: null | string;
+            /** Format: uuid */
+            assetCategoryId: null | string;
+            /** Format: uuid */
+            workTypeId: null | string;
+        };
         NewProvider: {
             kind: components["schemas"]["AuthProviderKind"];
             name: string;
@@ -4706,6 +5062,8 @@ export interface components {
             status: boolean;
             email: boolean;
         };
+        /** @enum {unknown} */
+        NumberComparison: "Equal" | "Less" | "LessOrEqual" | "Greater" | "GreaterOrEqual";
         OidcSettings: {
             issuer: string;
             clientId: string;
@@ -4853,6 +5211,11 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PageOfLocationHistoryItem: {
+            items: components["schemas"]["LocationHistoryItem"][];
+            /** Format: int32 */
+            total: number;
+        };
         PageOfLocationItem: {
             items: components["schemas"]["LocationItem"][];
             /** Format: int32 */
@@ -4900,6 +5263,16 @@ export interface components {
         };
         PageOfPortalRequestItem: {
             items: components["schemas"]["PortalRequestItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfProcedureItem: {
+            items: components["schemas"]["ProcedureItem"][];
+            /** Format: int32 */
+            total: number;
+        };
+        PageOfPublishedProcedureItem: {
+            items: components["schemas"]["PublishedProcedureItem"][];
             /** Format: int32 */
             total: number;
         };
@@ -5089,6 +5462,418 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
+        ProcedureAnswer: components["schemas"]["ProcedureAnswerTextAnswer"] | components["schemas"]["ProcedureAnswerNumberAnswer"] | components["schemas"]["ProcedureAnswerBooleanAnswer"] | components["schemas"]["ProcedureAnswerChoiceAnswer"] | components["schemas"]["ProcedureAnswerDateAnswer"] | components["schemas"]["ProcedureAnswerPlaceAnswer"] | components["schemas"]["ProcedureAnswerFileAnswer"];
+        ProcedureAnswerBooleanAnswer: {
+            /** @enum {string} */
+            type?: "boolean";
+            value: boolean;
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureAnswerChoiceAnswer: {
+            /** @enum {string} */
+            type?: "choice";
+            optionIds: string[];
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureAnswerDateAnswer: {
+            /** @enum {string} */
+            type?: "date";
+            /** Format: date */
+            value: string;
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureAnswerFileAnswer: {
+            /** @enum {string} */
+            type?: "file";
+            /** Format: uuid */
+            fileId: string;
+            contentType: string;
+            /** Format: int64 */
+            bytes: number;
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureAnswerNumberAnswer: {
+            /** @enum {string} */
+            type?: "number";
+            /** Format: double */
+            value: number;
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureAnswerPlaceAnswer: {
+            /** @enum {string} */
+            type?: "place";
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureAnswerTextAnswer: {
+            /** @enum {string} */
+            type?: "text";
+            value: string;
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureCategory: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+        };
+        ProcedureChange: {
+            /** Format: int32 */
+            version: number;
+            code: string;
+            title: string;
+            description: null | string;
+            sector: null | components["schemas"]["BusinessSector"];
+            subSector: null | string;
+            /** Format: uuid */
+            assetCategoryId: null | string;
+            /** Format: uuid */
+            workTypeId: null | string;
+        };
+        ProcedureCondition: components["schemas"]["ProcedureConditionAllCondition"] | components["schemas"]["ProcedureConditionAnyCondition"] | components["schemas"]["ProcedureConditionAnsweredCondition"] | components["schemas"]["ProcedureConditionBooleanCondition"] | components["schemas"]["ProcedureConditionOptionCondition"] | components["schemas"]["ProcedureConditionNumberCondition"] | components["schemas"]["ProcedureConditionOutsideExpectedCondition"];
+        ProcedureConditionAllCondition: {
+            /** @enum {string} */
+            type?: "all";
+            conditions: components["schemas"]["ProcedureCondition"][];
+        };
+        ProcedureConditionAnsweredCondition: {
+            /** @enum {string} */
+            type?: "answered";
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureConditionAnyCondition: {
+            /** @enum {string} */
+            type?: "any";
+            conditions: unknown;
+        };
+        ProcedureConditionBooleanCondition: {
+            /** @enum {string} */
+            type?: "boolean";
+            value: boolean;
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureConditionNumberCondition: {
+            /** @enum {string} */
+            type?: "number";
+            comparison: components["schemas"]["NumberComparison"];
+            /** Format: double */
+            value: number;
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureConditionOptionCondition: {
+            /** @enum {string} */
+            type?: "option";
+            /** Format: uuid */
+            optionId: string;
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureConditionOutsideExpectedCondition: {
+            /** @enum {string} */
+            type?: "outsideExpected";
+            /** Format: uuid */
+            fieldId: string;
+        };
+        ProcedureCopy: {
+            code: string;
+            title: string;
+            /** Format: int32 */
+            number: null | number;
+        };
+        ProcedureDefinition: {
+            sections: components["schemas"]["ProcedureSection"][];
+        };
+        ProcedureDraft: {
+            definition: components["schemas"]["ProcedureDefinition"];
+            faults: components["schemas"]["ProcedureFault"][];
+            /** Format: int32 */
+            version: number;
+        };
+        ProcedureDraftChange: {
+            /** Format: int32 */
+            version: number;
+            definition: components["schemas"]["ProcedureDefinition"];
+        };
+        ProcedureEvaluation: {
+            fields: components["schemas"]["FieldState"][];
+            unknownFieldIds: string[];
+        };
+        ProcedureFault: {
+            kind: components["schemas"]["ProcedureFaultKind"];
+            /** Format: uuid */
+            fieldId?: null | string;
+            /** Format: uuid */
+            sectionId?: null | string;
+        };
+        /** @enum {unknown} */
+        ProcedureFaultKind: "NoFields" | "TooManySections" | "TooManyFields" | "TooManyOptions" | "TooLarge" | "NoValue" | "NoId" | "RepeatedId" | "NoText" | "TextTooLong" | "ForbiddenCharacter" | "UnknownPhase" | "NoOptions" | "WrongPrecision" | "WrongLimits" | "WrongExpectedRange" | "NoContentTypes" | "WrongContentTypes" | "ContentTypeNotStored" | "PictureNotStored" | "WrongFileSize" | "RequiredInstruction" | "ConditionTooDeep" | "ConditionTooLarge" | "EmptyCondition" | "ConditionOnUnknownField" | "ConditionOnLaterField" | "ConditionOnLaterPhase" | "ConditionLoop" | "ConditionOnUnknownOption" | "ConditionDoesNotFit" | "UnknownComparison" | "ConditionNeverHolds";
+        ProcedureField: components["schemas"]["ProcedureFieldTextField"] | components["schemas"]["ProcedureFieldNumberField"] | components["schemas"]["ProcedureFieldCheckboxField"] | components["schemas"]["ProcedureFieldSingleChoiceField"] | components["schemas"]["ProcedureFieldMultipleChoiceField"] | components["schemas"]["ProcedureFieldDateField"] | components["schemas"]["ProcedureFieldPhotoField"] | components["schemas"]["ProcedureFieldSignatureField"] | components["schemas"]["ProcedureFieldYesNoField"] | components["schemas"]["ProcedureFieldPictureField"] | components["schemas"]["ProcedureFieldSoundField"] | components["schemas"]["ProcedureFieldPlaceField"] | components["schemas"]["ProcedureFieldFileField"] | components["schemas"]["ProcedureFieldScoreField"] | components["schemas"]["ProcedureFieldBarcodeField"];
+        ProcedureFieldBarcodeField: {
+            /** @enum {string} */
+            type?: "barcode";
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldCheckboxField: {
+            /** @enum {string} */
+            type?: "checkbox";
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldDateField: {
+            /** @enum {string} */
+            type?: "date";
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldFileField: {
+            /** @enum {string} */
+            type?: "file";
+            contentTypes: string[];
+            /** Format: int64 */
+            largestBytes: number;
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldMultipleChoiceField: {
+            /** @enum {string} */
+            type?: "multipleChoice";
+            options: components["schemas"]["ChoiceOption"][];
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldNumberField: {
+            /** @enum {string} */
+            type?: "number";
+            unit: string;
+            /** Format: int32 */
+            precision: number;
+            /** Format: double */
+            minimum: number;
+            /** Format: double */
+            maximum: number;
+            expected?: null | components["schemas"]["ExpectedRange"];
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldPhotoField: {
+            /** @enum {string} */
+            type?: "photo";
+            contentTypes: string[];
+            /** Format: int64 */
+            largestBytes: number;
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldPictureField: {
+            /** @enum {string} */
+            type?: "picture";
+            /** Format: uuid */
+            fileId: string;
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldPlaceField: {
+            /** @enum {string} */
+            type?: "place";
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldScoreField: {
+            /** @enum {string} */
+            type?: "score";
+            /** Format: int32 */
+            minimum: number;
+            /** Format: int32 */
+            maximum: number;
+            expected?: null | components["schemas"]["ExpectedRange"];
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldSignatureField: {
+            /** @enum {string} */
+            type?: "signature";
+            contentTypes: string[];
+            /** Format: int64 */
+            largestBytes: number;
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldSingleChoiceField: {
+            /** @enum {string} */
+            type?: "singleChoice";
+            options: components["schemas"]["ChoiceOption"][];
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldSoundField: {
+            /** @enum {string} */
+            type?: "sound";
+            contentTypes: string[];
+            /** Format: int64 */
+            largestBytes: number;
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldTextField: {
+            /** @enum {string} */
+            type?: "text";
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureFieldYesNoField: {
+            /** @enum {string} */
+            type?: "yesNo";
+            /** Format: uuid */
+            id: string;
+            itemCode?: null | string;
+            phase: components["schemas"]["ProcedurePhase"];
+            label: string;
+            instructions?: null | string;
+            isRequired?: boolean;
+            visibleWhen?: null | components["schemas"]["ProcedureCondition"];
+            requiredWhen?: null | components["schemas"]["ProcedureCondition"];
+        };
+        ProcedureItem: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            title: string;
+            description: string;
+            sector: null | components["schemas"]["BusinessSector"];
+            subSector: null | string;
+            assetCategory: null | components["schemas"]["ProcedureCategory"];
+            workType: null | components["schemas"]["WorkTypeItem"];
+            isActive: boolean;
+            /** Format: int32 */
+            publishedNumber: null | number;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        ProcedurePhase: "Start" | "Work" | "HandOver";
+        ProcedurePreview: {
+            answers: components["schemas"]["ProcedureAnswer"][];
+        };
+        ProcedureSection: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            code?: null | string;
+            number?: null | string;
+            fields: components["schemas"]["ProcedureField"][];
+        };
         Profile: {
             displayName: string;
             email: null | string;
@@ -5161,6 +5946,23 @@ export interface components {
             /** Format: date-time */
             lastSuccessAt: null | string;
             domains: components["schemas"]["ProviderDomain"][];
+        };
+        PublishedProcedureDetail: {
+            /** Format: int32 */
+            number: number;
+            title: string;
+            description: string;
+            /** Format: date-time */
+            publishedAt: string;
+            definition: components["schemas"]["ProcedureDefinition"];
+        };
+        PublishedProcedureItem: {
+            /** Format: int32 */
+            number: number;
+            title: string;
+            description: string;
+            /** Format: date-time */
+            publishedAt: string;
         };
         RecoveryCodesResponse: {
             recoveryCodes: string[];
@@ -6245,6 +7047,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabelTarget"];
+                };
+            };
+        };
+    };
+    ResolveLabelTarget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelDestination"];
                 };
             };
         };
@@ -7724,6 +8548,82 @@ export interface operations {
             };
         };
     };
+    CreateLocationLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelItem"];
+                };
+            };
+        };
+    };
+    GetCurrentLocationLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelItem"];
+                };
+            };
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetCurrentLocationLabelSvg: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+        };
+    };
     RevokeLabel: {
         parameters: {
             query?: never;
@@ -8114,6 +9014,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeactivationImpact"];
+                };
+            };
+        };
+    };
+    GetLocationHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfLocationHistoryItem"];
+                };
+            };
+        };
+    };
+    ListLocationWork: {
+        parameters: {
+            query?: {
+                open?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfWorkOrderItem"];
                 };
             };
         };
@@ -9187,6 +10140,7 @@ export interface operations {
                 operatingStatus?: components["schemas"]["OperatingStatus"];
                 criticality?: components["schemas"]["Criticality"];
                 active?: boolean;
+                locationId?: string;
                 page?: number;
                 pageSize?: number;
             };
@@ -10225,6 +11179,377 @@ export interface operations {
             };
         };
     };
+    ListProcedures: {
+        parameters: {
+            query?: {
+                search?: string;
+                sector?: components["schemas"]["BusinessSector"];
+                subSector?: string;
+                assetCategoryId?: string;
+                workTypeId?: string;
+                active?: boolean;
+                published?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfProcedureItem"];
+                };
+            };
+        };
+    };
+    CreateProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProcedure"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureItem"];
+                };
+            };
+        };
+    };
+    GetProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureItem"];
+                };
+            };
+        };
+    };
+    UpdateProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedureChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureItem"];
+                };
+            };
+        };
+    };
+    GetProcedureDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureDraft"];
+                };
+            };
+        };
+    };
+    SaveProcedureDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedureDraftChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureDraft"];
+                };
+            };
+        };
+    };
+    PreviewProcedureDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedurePreview"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureEvaluation"];
+                };
+            };
+        };
+    };
+    PublishProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureItem"];
+                };
+            };
+        };
+    };
+    CopyProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedureCopy"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureItem"];
+                };
+            };
+        };
+    };
+    ArchiveProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureItem"];
+                };
+            };
+        };
+    };
+    ActivateProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureItem"];
+                };
+            };
+        };
+    };
+    ListProcedureVersions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfPublishedProcedureItem"];
+                };
+            };
+        };
+    };
+    GetProcedureVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedProcedureDetail"];
+                };
+            };
+        };
+    };
+    PreviewProcedureVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedurePreview"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureEvaluation"];
+                };
+            };
+        };
+    };
     ListWorkTypes: {
         parameters: {
             query?: {
@@ -10409,6 +11734,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageOfRequestLocation"];
+                };
+            };
+        };
+    };
+    GetRequestLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestLocation"];
                 };
             };
         };
@@ -11750,6 +13098,61 @@ export interface operations {
         };
     };
     UploadAssetFile: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "*/*": components["schemas"]["Stream"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileItem"];
+                };
+            };
+        };
+    };
+    ListLocationFiles: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                orgId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageOfFileItem"];
+                };
+            };
+        };
+    };
+    UploadLocationFile: {
         parameters: {
             query: {
                 name: string;

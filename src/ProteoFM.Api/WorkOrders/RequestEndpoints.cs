@@ -14,6 +14,7 @@ internal static class RequestEndpoints
         var group = organization.MapGroup("/requests");
         group.MapPost("", CreateAsync).WithName("CreateRequest");
         group.MapGet("/locations", ListLocationsAsync).WithName("ListRequestLocations");
+        group.MapGet("/locations/{id:guid}", ReadLocationAsync).WithName("GetRequestLocation");
         group.MapGet("/assets/{id:guid}", ReadAssetAsync).WithName("GetRequestAsset");
         group.MapGet("/mine", ListMineAsync).WithName("ListMyRequests");
         group.MapGet("/mine/{id:guid}", ReadMineAsync).WithName("GetMyRequest");
@@ -36,6 +37,10 @@ internal static class RequestEndpoints
         Guid? facilityId = null, int? page = null, int? pageSize = null) =>
         TypedResults.Ok(await requests.ListLocationsAsync(
             http.GetSession(), search, facilityId, new PageRequest(page, pageSize), cancellationToken));
+
+    private static async Task<Ok<RequestLocation>> ReadLocationAsync(
+        Guid id, HttpContext http, RequestService requests, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await requests.ReadLocationAsync(http.GetSession(), id, cancellationToken));
 
     private static async Task<Ok<RequestAsset>> ReadAssetAsync(
         Guid id, HttpContext http, RequestService requests, CancellationToken cancellationToken) =>

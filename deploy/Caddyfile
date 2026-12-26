@@ -91,15 +91,29 @@ http://{$PROTEOFM_DOMAIN} {
 			method POST
 			path_regexp (?i)^/api/v1/orgs/[^/]+/imports/preview/*$
 		}
-		@other not {
-			method POST
-			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|settings/logo|imports/preview)/*$
+		# The draft of a procedure is one large document. The number is ProcedureLimits.LargestDraftRequest, and a test compares them.
+		@draft {
+			method PUT
+			path_regexp (?i)^/api/v1/orgs/[^/]+/procedures/[^/]+/draft/*$
+		}
+		@other {
+			not {
+				method POST
+				path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|settings/logo|imports/preview)/*$
+			}
+			not {
+				method PUT
+				path_regexp (?i)^/api/v1/orgs/[^/]+/procedures/[^/]+/draft/*$
+			}
 		}
 		request_body @upload {
 			max_size 21MB
 		}
 		request_body @table {
 			max_size 3MiB
+		}
+		request_body @draft {
+			max_size 3200KB
 		}
 		request_body @other {
 			max_size 1MB

@@ -1,3 +1,4 @@
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Link } from '@astryxdesign/core/Link';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
@@ -18,19 +19,22 @@ import { useForm } from '../../shell/useForm';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { assetEntry, placeName, useOrgId, type Entry } from '../assets/assets';
 import { RequestCategoryPicker } from '../workCatalog/CatalogPickers';
-import { requestAddress, REQUESTS_ADDRESS, useRefreshRequests, useRequestAsset, type RequestAsset } from './requests';
+import { requestAddress, REQUESTS_ADDRESS, useRefreshRequests, useRequestAsset, useRequestLocation, type RequestAsset, type RequestLocation } from './requests';
 
 type Place = Entry & { facilityId: string };
 
-function RequestForm({ scanned }: { scanned: RequestAsset | null }) {
+const placeEntry = ({ id, facilityId, path }: RequestLocation): Place => ({ id, facilityId, label: placeName(path) });
+
+/** The form starts with the asset or the place of a scanned label. */
+function RequestForm({ scanned, startPlace }: { scanned: RequestAsset | null; startPlace: RequestLocation | null }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const orgId = useOrgId();
   const refresh = useRefreshRequests();
   const [asset, setAsset] = useState(scanned);
-  const [place, setPlace] = useState<Place | null>(scanned && {
-    id: scanned.locationId ?? scanned.facilityId, facilityId: scanned.facilityId, label: placeName(scanned.path),
-  });
+  const [place, setPlace] = useState<Place | null>(scanned
+    ? { id: scanned.locationId ?? scanned.facilityId, facilityId: scanned.facilityId, label: placeName(scanned.path) }
+    : startPlace && placeEntry(startPlace));
   const [category, setCategory] = useState<Entry | null>(null);
   const form = useForm({
     initial: { place: place?.id ?? '', categoryId: '', title: '', description: '' },
@@ -56,7 +60,7 @@ function RequestForm({ scanned }: { scanned: RequestAsset | null }) {
   const findPlaces = useMemo(() => async (search: string): Promise<Place[]> => {
     const query = { ...(search.trim() && { search: search.trim() }), pageSize: LARGEST_ANSWER };
     const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/requests/locations', { params: { path: { orgId }, query } }));
-    return items.map(({ id, facilityId, path }) => ({ id, facilityId, label: placeName(path) }));
+    return items.map(placeEntry);
   }, [orgId]);
   return (
     <>
@@ -110,17 +114,24 @@ function RequestForm({ scanned }: { scanned: RequestAsset | null }) {
   );
 }
 
-/** A new request. The address of a scanned label fills in the asset and its place. */
+/** A new request. The address of a scanned label fills in the asset and its place, or only a place. */
 export default function NewRequestPage() {
   const { t } = useTranslation();
   const [address] = useSearchParams();
   const assetId = address.get('asset');
-  const { data, error } = useRequestAsset(assetId);
+  const locationId = assetId ? null : address.get('location');
+  const asset = useRequestAsset(assetId);
+  const location = useRequestLocation(locationId);
+  // The form stays open for another place.
+  const isClosed = location.data === null;
+  const error = asset.error ?? location.error;
+  const isReady = (!assetId || asset.data) && (!locationId || location.data !== undefined);
   return (
     <Page title={t('requests.new')} actions={<Link href={REQUESTS_ADDRESS}>{t('requests.all')}</Link>}>
       <ProblemBanner error={error} />
-      {assetId && !data && !error && <Spinner label={t('common.loading')} />}
-      {(!assetId || data) && <RequestForm key={assetId ?? ''} scanned={data ?? null} />}
+      {isClosed && <Banner status="warning" container="card" title={t('locations.notHere')} />}
+      {!isReady && !error && <Spinner label={t('common.loading')} />}
+      {isReady && <RequestForm key={assetId ?? locationId} scanned={asset.data ?? null} startPlace={location.data ?? null} />}
     </Page>
   );
 }

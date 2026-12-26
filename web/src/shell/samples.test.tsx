@@ -78,6 +78,9 @@ function server() {
     api.on({
       [`GET ${ORG}/locations/${place.id}`]: () => details(place),
       [`GET ${ORG}/locations/${place.id}/deactivation-impact`]: () => ({ activeLocations: 0, activeAssets: 0 }),
+      [`GET ${ORG}/locations/${place.id}/work`]: () => list([workItem(WORK), workItem(DRIP)]),
+      [`GET ${ORG}/locations/${place.id}/labels/current`]: () => LABEL,
+      [`GET ${ORG}/locations/${place.id}/labels/current/svg`]: drawing,
     });
   }
   for (const work of [WORK, OWN_JOB, DRIP]) {
@@ -105,6 +108,9 @@ test.each([
   ['locations', '/locations', SITE.name, OTHER_SITE.name],
   ['work orders', '/work-orders', PUMP_CHECK.title, DRIP.title],
   ['activities', '/activity', PUMP_CHECK.title, BOOSTER.name],
+  ['assets at a location', `/locations/${OTHER_SITE.id}?tab=assets`, BOOSTER.name, SCRAPPED.name],
+  ['open work at a location', `/locations/${OTHER_SITE.id}?tab=openWork`, PUMP_CHECK.title, DRIP.title],
+  ['past work at a location', `/locations/${OTHER_SITE.id}?tab=pastWork`, PUMP_CHECK.title, DRIP.title],
 ])('the list of %s names the sample as one, and only the sample', async (_, address, sample, real) => {
   await openApp(address, server());
   expect((await rowOf(sample)).getByText('Sample')).toBeInTheDocument();
@@ -136,9 +142,28 @@ test('a real part of a sample names its asset as a sample, but not itself', asyn
   expect(screen.queryByText('Sample')).toBeNull();
 });
 
-test('the label page of a sample says it', async () => {
-  await openApp(`/assets/${BOOSTER.id}/label`, server());
+test('the locations below a sample carry a mark only when they are samples too', async () => {
+  const site = await openApp(`/locations/${SITE.id}?tab=below`, server());
+  expect((await rowOf(BUILDING.name)).getByText('Sample')).toBeInTheDocument();
+  // The page of the site says it above every section.
+  expect(screen.getAllByText('Sample')).toHaveLength(2);
+  site.unmount();
+
+  await openApp(`/locations/${BUILDING.id}?tab=below`, server());
+  expect((await rowOf(FLOOR.name)).queryByText('Sample')).toBeNull();
+});
+
+test.each([
+  ['asset', `/assets/${BOOSTER.id}/label`], ['site', `/locations/${SITE.id}/label`], ['building', `/locations/${BUILDING.id}/label`],
+])('the label page of a sample says it: %s', async (_, address) => {
+  await openApp(address, server());
   expect(await screen.findByText('Sample')).toBeInTheDocument();
+});
+
+test('the label page of a real location does not call it a sample', async () => {
+  await openApp(`/locations/${OTHER_SITE.id}/label`, server());
+  expect(await screen.findByRole('button', { name: 'Print' })).toBeInTheDocument();
+  expect(screen.queryByText('Sample')).toBeNull();
 });
 
 test('the list and the page of the own jobs mark work and asset', async () => {
@@ -231,6 +256,14 @@ test('the choices for site, place, category and asset name the samples', async (
   await app.user.click(screen.getByRole('combobox', { name: /^Part of/ }));
   expect(await screen.findByRole('option', { name: 'Booster pump (P-1) · Sample', hidden: true })).toBeInTheDocument();
   expect(screen.getByRole('option', { name: 'Pump motor (P-1-M)', hidden: true })).toBeInTheDocument();
+});
+
+test('a procedure can be written for a sample category, and the choice says that it is one', async () => {
+  const { user } = await openApp('/procedures', server().on({ [`GET ${ORG}/procedures`]: () => list([]) }));
+  await user.click(await screen.findByRole('button', { name: 'New procedure' }));
+  await user.click(await screen.findByRole('combobox', { name: /^Category/ }));
+  expect(await screen.findByRole('option', { name: 'Pumps · Sample', hidden: true })).toBeInTheDocument();
+  expect(screen.getByRole('option', { name: 'Fans', hidden: true })).toBeInTheDocument();
 });
 
 test('the places that can hold a location name the samples', async () => {

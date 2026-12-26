@@ -14,6 +14,7 @@ using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
@@ -61,6 +62,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkOrderTemplate> WorkOrderTemplates => Set<WorkOrderTemplate>();
 
+    public DbSet<Procedure> Procedures => Set<Procedure>();
+
+    public DbSet<PublishedProcedure> PublishedProcedures => Set<PublishedProcedure>();
+
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
 
     public DbSet<Recurrence> Recurrences => Set<Recurrence>();
@@ -88,6 +93,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<AssetAttributeValue> AssetAttributeValues => Set<AssetAttributeValue>();
 
     public DbSet<AssetLabel> AssetLabels => Set<AssetLabel>();
+
+    public DbSet<LocationLabel> LocationLabels => Set<LocationLabel>();
 
     public DbSet<StoredFile> Files => Set<StoredFile>();
 
@@ -224,6 +231,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<StoredFile>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FileDeletion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetLabel>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<LocationLabel>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestCategory>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkType>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -234,6 +242,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<MaintenanceMove>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Procedure>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PublishedProcedure>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TimeEntry>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);

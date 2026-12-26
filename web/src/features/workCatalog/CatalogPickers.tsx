@@ -13,7 +13,7 @@ interface Props {
 }
 
 /** The active work types, found by their name in the language of the person. */
-export function WorkTypePicker(props: Props) {
+export function WorkTypePicker({ isRequired = true, ...props }: Props & { isRequired?: boolean }) {
   const { t } = useTranslation();
   const orgId = useOrgId();
   const searchTypes = useTypeSearch();
@@ -22,7 +22,16 @@ export function WorkTypePicker(props: Props) {
     const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/work-types', { params: { path: { orgId }, query } }));
     return items.map((one) => ({ id: one.id, label: typeName(t, one) }));
   }, [orgId, searchTypes, t]);
-  return <RecordPicker {...props} label={t('approvals.workType')} placeholder={t('approvals.findType')} none={t('workTypes.none')} find={find} isRequired />;
+  return (
+    <RecordPicker
+      {...props}
+      label={t('approvals.workType')}
+      placeholder={t('approvals.findType')}
+      none={t('workTypes.none')}
+      find={find}
+      isRequired={isRequired}
+    />
+  );
 }
 
 /** The active categories of requests. */

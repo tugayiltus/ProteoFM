@@ -25,9 +25,17 @@ public sealed record LocationFilter(string? Search, Guid? FacilityId, LocationKi
 /// <param name="ActiveAssets">The assets there and below. They stay in use and keep their place.</param>
 public sealed record DeactivationImpact(int ActiveLocations, int ActiveAssets);
 
+/// <param name="Id">The entry.</param>
+/// <param name="Action">What happened, for example `location.updated`.</param>
+/// <param name="ActorName">Who did it, or null when the person is not a member any more.</param>
+/// <param name="OccurredAt">When it happened.</param>
+public sealed record LocationHistoryItem(Guid Id, string Action, string? ActorName, DateTimeOffset OccurredAt);
+
 /// <summary>Reads the locations of the facilities that the person may see.</summary>
 public sealed class LocationReader(ProteoDbContext context, OrganizationAccess access)
 {
+    internal const string Subject = "location";
+
     public Task<Page<LocationItem>> ListAsync(
         ActiveSession active, LocationFilter filter, PageRequest page, CancellationToken cancellationToken)
     {
@@ -58,6 +66,28 @@ public sealed class LocationReader(ProteoDbContext context, OrganizationAccess a
         access.ExecuteAsync(
             active, Permission.ViewLocations,
             async (scope, token) => await DescribeAsync(await FindAsync(scope, id, token), token), cancellationToken);
+
+    /// <summary>What happened to a location itself, the latest first. The work there has its own list.</summary>
+    public Task<Page<LocationHistoryItem>> ReadHistoryAsync(
+        ActiveSession active, Guid id, PageRequest page, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return access.ExecuteAsync(active, Permission.ViewLocations, async (scope, token) =>
+        {
+            var node = await FindAsync(scope, id, token);
+            var rows = context.AuditEvents.AsNoTracking()
+                .Where(row => row.SubjectType == Subject && row.SubjectId == node.Id);
+            var found = await rows.OrderByDescending(row => row.OccurredAt).ThenByDescending(row => row.Id)
+                .Skip(page.Offset).Take(page.Size)
+                .Select(row => new LocationHistoryItem(
+                    row.Id, row.Action,
+                    context.MemberProfiles.Where(profile => profile.UserId == row.ActorUserId)
+                        .Select(profile => profile.DisplayName).FirstOrDefault(),
+                    row.OccurredAt))
+                .ToListAsync(token);
+            return new Page<LocationHistoryItem>(found, await rows.CountAsync(token));
+        }, cancellationToken);
+    }
 
     public Task<DeactivationImpact> ReadImpactAsync(
         ActiveSession active, Guid id, CancellationToken cancellationToken) =>

@@ -8,6 +8,7 @@ import { openApp } from '../../../test/openApp';
 import { account, memberOfTwo, NORTH, WHOLE_ORGANIZATION } from '../../../test/people';
 import { CLEARED, DATA_REQUESTS, GONE, MINE, OWN_REQUESTS, STAYING, WRONG_NAME } from '../../../test/personalData';
 import { chooseAction, rowOf } from '../../../test/queries';
+import { keptWork } from '../../keptWork';
 import { leaveTo } from '../../leave';
 
 vi.mock('../../leave', () => ({ leaveTo: vi.fn() }));
@@ -31,6 +32,13 @@ const adminServer = (more: Record<string, Handler | object> = {}) => new FakeApi
   ...more,
 });
 const signedInWith = (kind: 'Oidc' | 'Ldap') => memberOfTwo({ provider: { kind, id: PROVIDER, name: 'Campus ID' } });
+
+/** Unsaved work of an open editor. A deliberate exit must not leave it in the tab. */
+const keepSomething = () => {
+  keptWork.keep({ organizationId: NORTH.id, personId: 'somebody', what: 'procedure:one' }, { version: 1 });
+  expect(keptParts()).toHaveLength(1);
+};
+const keptParts = () => Object.keys(window.sessionStorage).filter((key) => key.startsWith('proteofm.work:'));
 
 test('the state, the result and what stays are visible', async () => {
   await openApp(OWN, ownServer());
@@ -100,11 +108,13 @@ test('leaving names what stays, asks for the password and ends the session', asy
   await user.click(screen.getByRole('button', { name: 'Leave North Campus' }));
   expect(screen.getByText(/You lose the access to North Campus at once\./)).toBeInTheDocument();
   expect(server.sent('POST /profile/leave')).toEqual([]);
+  keepSomething();
   await user.type(await screen.findByLabelText(/^Password/), 'old words');
   await user.click(screen.getByRole('button', { name: 'Continue' }));
 
   await waitFor(() => expect(address()).toBe('/sign-in'));
   expect(server.sent('POST /profile/leave')).toEqual([{ ...NOTHING, password: 'old words' }]);
+  expect(keptParts()).toEqual([]);
 });
 
 test('the last administrator is told why leaving is refused', async () => {
@@ -138,6 +148,7 @@ test('a person of a provider confirms there, and a refusal is shown after the re
 
 test('closing asks for the password of the account even after a sign-in at a directory', async () => {
   const server = ownServer({ 'GET /me': signedInWith('Ldap'), 'POST /profile/close': () => undefined });
+  keepSomething();
   const { user, address } = await openApp(OWN, server);
   expect(await screen.findByText(/Sign out and sign in again\./)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Confirm again' })).toBeNull();
@@ -148,6 +159,7 @@ test('closing asks for the password of the account even after a sign-in at a dir
 
   await waitFor(() => expect(address()).toBe('/sign-in'));
   expect(server.sent('POST /profile/close')).toEqual([{ ...NOTHING, password: 'old words' }]);
+  expect(keptParts()).toEqual([]);
 });
 
 test('an approval needs a reason and says what it clears', async () => {

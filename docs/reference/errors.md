@@ -38,7 +38,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `file.scan_uncheckable` | 409 | This file cannot be checked, for example because it has a password, so it stays closed. Remove the password and upload it again. | The scanner cannot see all of the content: it is encrypted or goes beyond a limit. It is not tried again, and the file stays until somebody deletes it. |
 | `file.scan_waiting` | 409 | This file is still being checked. Try again shortly. | Nobody can open a file before the scanner has passed it. |
 | `file.too_large` | 413 | This file is too large. At most 20 MB are possible. | The gateway answers with it too, for every request that is too large. |
-| `file.type` | 400 | This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document. | The type is unknown, or the content does not match it. A logo has to be an image. |
+| `file.type` | 400 | This file cannot be used. Choose a JPEG, PNG or WebP image or a PDF document. | The type is unknown, or the content does not match it. A logo has to be an image. Only work takes a sound: MP3, MP4, Ogg or WAV, recognized by its content. |
 | `idempotency.in_progress` | 409 | The same request is still running. Wait a moment. | Send it again a little later. |
 | `idempotency.key_invalid` | 400 | The request cannot be repeated safely. Load the page again. | The key is empty or too long. |
 | `idempotency.key_required` | 400 | The request cannot be repeated safely. Load the page again. | Opening an organization needs the header `Idempotency-Key`. |
@@ -76,6 +76,7 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `join.invalid` | 400 | This link is not valid any more. Ask for a new one. | The answer is the same for an unknown, used, expired, withdrawn or full code, and for an inactive site. |
 | `join.not_found` | 404 | This does not exist, or you may not see it. | Also the answer for a link or a request outside of the own sites. |
 | `join.pending` | 409 | You have already asked to join. An administrator will decide. | One person has one open request in an organization. |
+| `label.location_inactive` | 409 | This location is inactive. Activate it first. | An inactive location gets no new label. Its present one stays valid and still opens its history. |
 | `label.revoked` | 409 | This label is no longer valid. Ask for a new one. | Only people who see the asset learn it. Others get `not_found`. |
 | `location.code_taken` | 409 | This code is already in use. | A code is unique in its site, the code of a site in the organization. |
 | `location.cycle` | 409 | A location cannot be below itself. | The new parent is the location or something below it. |
@@ -127,6 +128,9 @@ Every refused request gets problem details (`application/problem+json`) with a `
 | `validation.failed` | 400 | Check the marked fields. | `errors` lists the fields. |
 | `version.conflict` | 409 | Someone else has changed this in the meantime. | The request is based on an old `version`. Load it again. |
 | `work_order_template.name_taken` | 409 | This name is already in use. | A name is unique among the templates, also the inactive ones. |
+| `procedure.archived` | 409 | This procedure is archived. Bring it back first. | An archived procedure is changed or published. It can still be read and copied. |
+| `procedure.code_taken` | 409 | This code is already in use. | A code is unique among the procedures, also the archived ones. |
+| `procedure.has_faults` | 409 | This draft cannot be used yet. Correct the marked faults first. | A draft with faults is published or previewed. The draft names each fault in `faults`. |
 | `work_order.photo_required` | 422 | Add a photo of the finished work first. | The category asks for a photo that the assigned person added in the present round. |
 | `work_order.closure_code_required` | 422 | Choose a closure code first. | The category asks for a closure code. |
 | `work_order.time_required` | 422 | Less time is recorded than this category needs. Add the missing time. | The recorded time is below the least time of the category. |
