@@ -61,7 +61,7 @@ public sealed class DispatchService(
                 .ToDictionaryAsync(row => row.Id, token);
             if (found.Count != ids!.Count)
             {
-                throw new RejectedException(RejectionKind.NotFound, "resource.not_found");
+                throw new RejectedException(RejectionKind.NotFound, "not_found");
             }
 
             var proposals = new List<(WorkOrder Work, AssignmentProposal Proposal)>(ids.Count);

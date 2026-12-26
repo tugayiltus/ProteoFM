@@ -131,7 +131,7 @@ public sealed class WorkforceService(
         {
             context.Remove(await context.Absences.SingleOrDefaultAsync(
                 row => row.Id == absenceId && row.MembershipId == membershipId, token)
-                ?? throw new RejectedException(RejectionKind.NotFound, "resource.not_found"));
+                ?? throw new RejectedException(RejectionKind.NotFound, "not_found"));
             events.Audit("workforce.absence_removed", Subject, membershipId, active.UserId);
             return location;
         }, cancellationToken);
@@ -174,7 +174,7 @@ public sealed class WorkforceService(
                     && grant.Role == Role.Technician
                     && (isEverywhere || grant.FacilityId == null || visible.Contains(grant.FacilityId.Value))), token))
             {
-                throw new RejectedException(RejectionKind.NotFound, "resource.not_found");
+                throw new RejectedException(RejectionKind.NotFound, "not_found");
             }
 
             idempotency.Complete(key, await change(token));

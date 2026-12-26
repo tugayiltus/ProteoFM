@@ -71,8 +71,8 @@ candidate the work stays without a person, and the pool shows the reason.
 | M8-E: without a candidate the work stays unassigned with a warning | `AutomaticAssignmentTests.WithoutACandidateTheWorkStaysAndSaysWhy` |
 | M8-E: an assignment by hand does not change silently | `AutomaticAssignmentTests.WhatAPersonDecidedStays` |
 | A08-T: a shift that passes midnight is one shift | `ShiftTimesTests`, `CapacityTests.ANightShiftIsOneShift` |
-| A08-T: a handover to a team that does not fit is refused | `HandoverTests.ATeamThatDoesNotFitIsRefused` |
-| A08-T: the record of the work and its times stay | `HandoverTests.TheRecordAndItsTimesStay` |
+| A08-T: a handover to a team that does not fit is refused | `ShiftHandoverTests.ATeamThatDoesNotFitIsRefused` |
+| A08-T: the record of the work and its times stay | `ShiftHandoverTests.TheRecordAndItsTimesStay` |
 | A32-T: of two moves of the same card the first stays, and the other person sees the present row | `BookingTests.OfTwoMovesTheFirstStays`, the browser test of the page |
 | A32-T: a failed move goes back | the test of the page |
 | E04-T: of three works one conflicts and two are assigned | `DispatchTests.OneConflictDoesNotStopTheOthers` |

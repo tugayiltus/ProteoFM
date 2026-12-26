@@ -182,7 +182,7 @@ public sealed class ShiftService(
             var shift = await context.Shifts.SingleOrDefaultAsync(row => row.Id == id, token);
             if (shift is null || !scope.Includes(shift.FacilityId))
             {
-                throw new RejectedException(RejectionKind.NotFound, "resource.not_found");
+                throw new RejectedException(RejectionKind.NotFound, "not_found");
             }
 
             if (shift.Version != version)

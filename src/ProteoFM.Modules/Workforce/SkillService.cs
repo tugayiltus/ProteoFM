@@ -65,7 +65,7 @@ public sealed class SkillService(
         return WriteAsync(active, change.Name, change.WorkTypeIds, key, collection, async token =>
         {
             var skill = await context.Skills.SingleOrDefaultAsync(row => row.Id == id, token)
-                ?? throw new RejectedException(RejectionKind.NotFound, "resource.not_found");
+                ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             if (skill.Version != change.Version)
             {
                 throw new RejectedException(RejectionKind.Conflict, "version.conflict");

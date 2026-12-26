@@ -305,7 +305,7 @@ public sealed class BookingService(
 
     private async Task<Booking> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await context.Bookings.SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
-        ?? throw new RejectedException(RejectionKind.NotFound, "resource.not_found");
+        ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
 
     /// <summary>The work, when the person sees it and plans the work of its site.</summary>
     private async Task<WorkOrder> FindWorkAsync(
@@ -327,7 +327,7 @@ public sealed class BookingService(
             await idempotency.EnterAsync(key, token);
             var workOrderId = await context.Bookings.Where(row => row.Id == id)
                 .Select(row => (Guid?)row.WorkOrderId).SingleOrDefaultAsync(token)
-                ?? throw new RejectedException(RejectionKind.NotFound, "resource.not_found");
+                ?? throw new RejectedException(RejectionKind.NotFound, "not_found");
             await context.LockWorkOrderAsync(workOrderId, token);
             var work = await FindWorkAsync(active, grants, workOrderId, token);
             // Read after the lock, so that a parallel move is visible here.
