@@ -961,4 +961,51 @@ internal static class RowLevelSecurity
         REVOKE INSERT ON platform.tenants FROM proteofm_api;
         DROP POLICY registered_user ON identity.users;
         """;
+
+    /// <summary>
+    /// A published revision and the first target of a period stay as they are, and a move is only added. The worker
+    /// makes the work of a plan. It also leaves out a team that belongs to another site.
+    /// </summary>
+    public const string MaintenancePlans =
+        """
+        ALTER TABLE org.maintenance_plans ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.maintenance_plans FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.maintenance_plans USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY worker_due ON org.maintenance_plans FOR SELECT TO proteofm_worker
+            USING (platform.current_tenant_id() IS NULL AND next_at IS NOT NULL);
+        GRANT SELECT, INSERT, UPDATE (last_on, next_at, suspended_at, suspended_by, suspension_reason, version)
+            ON org.maintenance_plans TO proteofm_api;
+        GRANT SELECT, UPDATE (last_on, next_at, suspended_at, suspended_by, suspension_reason)
+            ON org.maintenance_plans TO proteofm_worker;
+
+        ALTER TABLE org.maintenance_plan_revisions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.maintenance_plan_revisions FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.maintenance_plan_revisions USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        CREATE POLICY only_drafts_change ON org.maintenance_plan_revisions AS RESTRICTIVE FOR UPDATE
+            USING (published_at IS NULL) WITH CHECK (true);
+        GRANT SELECT, INSERT, UPDATE (title, description, work_type_id, category_id, priority, estimate_minutes,
+            assignee_id, team_id, department_id, unit, every, starts_on, ends_on, local_minute, time_zone, months,
+            skipped_days, warning_days, reason, published_at, published_by)
+            ON org.maintenance_plan_revisions TO proteofm_api;
+        GRANT SELECT ON org.maintenance_plan_revisions TO proteofm_worker;
+
+        ALTER TABLE org.maintenance_occurrences ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.maintenance_occurrences FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.maintenance_occurrences USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT, UPDATE (revision_id, due_at, state, work_order_id)
+            ON org.maintenance_occurrences TO proteofm_api;
+        GRANT SELECT, INSERT, UPDATE (revision_id, state, work_order_id)
+            ON org.maintenance_occurrences TO proteofm_worker;
+
+        ALTER TABLE org.maintenance_moves ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE org.maintenance_moves FORCE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_rows ON org.maintenance_moves USING (tenant_id = platform.current_tenant_id())
+            WITH CHECK (tenant_id = platform.current_tenant_id());
+        GRANT SELECT, INSERT ON org.maintenance_moves TO proteofm_api;
+
+        GRANT SELECT (facility_id) ON org.teams TO proteofm_worker;
+        """;
 }
