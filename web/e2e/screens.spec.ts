@@ -9,6 +9,7 @@ import { BUILDING, FLOOR, ROOM, SITE } from '../test/locations';
 import { ACTIVE_PLAN, DRAFT_PLAN, MOVED_PERIOD, SUSPENDED_PLAN } from '../test/maintenance';
 import { BORA } from '../test/members';
 import { ATTEMPT, REGISTRATION_CODE } from '../test/onboarding';
+import { POS_ITEM, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED } from '../test/requests';
 import { INSPECTION } from '../test/workCatalog';
 import { CAN, DRIP, JOB, PUMP_CHECK } from '../test/workOrders';
@@ -33,6 +34,8 @@ const PRIVATE = [
   `/assets/${BOOSTER.id}?tab=files`, `/assets/${BOOSTER.id}?tab=history`, `/assets/${SCRAPPED.id}`, `/assets/${BOOSTER.id}/edit`,
   `/assets/${BOOSTER.id}/label`, `/assets/${SCRAPPED.id}/label`, '/scan', `/q/${REVOKED_CODE}`,
   '/admin/categories', '/admin/categories?state=inactive&page=2',
+  '/admin/request-catalog', '/admin/request-catalog?search=pos&state=active&page=2', '/admin/request-catalog?tab=categories',
+  ...['', '/draft', '/preview'].map((part) => `/admin/request-catalog/${POS_ITEM.id}${part}`), `/portal/requests/${POS_REQUEST.id}`,
   '/admin/request-categories', '/admin/request-categories?state=inactive&page=2', '/admin/work-types', '/admin/work-types?state=inactive&page=2',
   '/admin/calendars', '/admin/sla', '/admin/escalations', '/admin/closure-codes', '/admin/closure-codes?state=inactive&page=2',
   '/admin/templates', '/admin/templates?state=inactive&page=2',

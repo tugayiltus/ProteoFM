@@ -20,6 +20,7 @@ import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people'
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
+import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { TEMPLATES } from '../test/templates';
@@ -108,7 +109,7 @@ export function server(locale = 'en') {
     [`GET ${requests}/assets/${BOOSTER.id}`]: () => SCANNED,
     [`GET /orgs/${NORTH.id}/approvals`]: () => ({ items: [WAITING], total: 60 }),
   });
-  for (const request of [LEAK, REFUSED]) {
+  for (const request of [LEAK, REFUSED, POS_REQUEST]) {
     api.on({ [`GET ${requests}/mine/${request.id}`]: () => request });
     for (const { id } of request.files) {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
@@ -159,7 +160,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onMaintenance(api);
+  return onMaintenance(onCatalogAdministration(api));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

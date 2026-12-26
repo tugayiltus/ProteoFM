@@ -260,6 +260,29 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | A day that is no period of the plan is not found, also the earliest and the latest day | `MaintenancePlanTests.ADayThatIsNoPeriodIsNotFound` | Written |
 | Pages: accessible, and usable on a screen of 320 px | `maintenance.spec.ts`, `screens.spec.ts` | Written |
 
+## WB1, request catalog
+
+`Written` means that the tests are written and wait for their first green run.
+
+| Requirement | Tests | State |
+| --- | --- | --- |
+| Each service asks for its own fields, and another service replaces them | `RequestCatalogTests.EachServiceAsksForItsOwnFields`, `catalogRequest.test.tsx`, `answers.test.ts`, `catalog.spec.ts` | Written |
+| A second request does not carry the entries of the first one | `catalogRequest.test.tsx` | Written |
+| An old version or one without permission is refused | `RequestCatalogTests.AnOldFormTakesNoRequestButItsRequestsStayAsTheyWere`, `RequestCatalogTests.NobodyAsksWithAFormThatIsNotOpen` | Written |
+| An outdated form is explained, and the entries that still fit are kept | `catalogRequest.test.tsx`, `answers.test.ts` | Written |
+| An open request is read with its old version | `RequestCatalogTests.AnOldFormTakesNoRequestButItsRequestsStayAsTheyWere`, `catalogRequest.test.tsx` | Written |
+| An organization can open only its technical services | `RequestCatalogTests.AnOrganizationCanOfferOnlyItsTechnicalServices` | Written |
+| Without a catalog the simple form stays as it was | `RequestCatalogTests.WithoutACatalogTheSimpleFormWorksAsBefore`, `requests.test.tsx`, `catalogRequest.test.tsx` | Written |
+| After another organization, form, search results and entries are gone | `RequestCatalogTests.ThePersonLeavesTheCatalogOfTheOrganizationBehind`, `catalogRequest.test.tsx` | Written |
+| A request is sent once, however often it is tried | `RequestCatalogTests.ARepeatedRequestIsSentOnce`, `catalogRequest.test.tsx` | Written |
+| Of two saves only the first counts, and the second person loses nothing | `RequestDefinitionTests.OnlyTheFirstOfTwoSavesCounts`, `requestCatalog.test.tsx` | Written |
+| A draft with faults is kept but not published, and the faults stand at their place | `RequestDefinitionTests.ADraftWithFaultsIsKeptButNotPublished`, `requestCatalog.test.tsx` | Written |
+| The preview answers for a role at a site | `RequestDefinitionTests.ThePreviewAnswersForARoleInAFacility`, `requestCatalog.test.tsx` | Written |
+| Access to the support category opens no document of a sensitive one | `RequestAnswerFileTests.TheSupportCategoryDoesNotOpenADocumentOfASensitiveOne`, `CategoryTreeTests.ASensitiveCategoryNamesItsTeamsAndStaysSensitive` | Written |
+| The answers stand on the own request, on the work order and beside the decision | `RequestCatalogTests.TheAnswersReachWhoeverHandlesTheRequest`, `catalogRequest.test.tsx`, `workOrders.test.tsx`, `approvals.test.tsx` | Written |
+| Making a category confidential warns that it stays so and shuts out administrators and planners | `requestCatalog.test.tsx` | Written |
+| Pages: with the keyboard, accessible, and usable on a screen of 320 px | `catalog.spec.ts`, `screens.spec.ts` | Written |
+
 ## Planned cards
 
 | Card | Feature | Acceptance ids | State |
@@ -267,7 +290,7 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 | M1 (F2) | Maintenance plans and calendar | M1-T, M1-E, A19-T, E09-T, U09, U10, U11, U12 | Written |
 | M2 (F2) | Procedures and form studio | M2-T, M2-E, A05-T, A15-T, E06-T, U25, U29 | Planned |
 | D1 (F2) | Work by location and QR code without an asset | D1-T | Planned |
-| WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Planned |
+| WB1 (F2) | Service catalog and changing request form | WB1-T, A35-T | Written |
 | WB2 (F2) | Request approval and conditional routing | WB2-T | Planned |
 | G4 (F2) | Guest requests without an account | G4-T | Planned |
 | M3 (F2) | Inspections and field forms | M3-T, M3-E, A06-T, E07-T, U26, U27, U29, U30 | Planned |
