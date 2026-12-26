@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { CREATE_NEAR, CREATE_READ, DEVICE_PLACE } from '../../../test/fieldRules';
 import { BUILDING, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
@@ -11,6 +12,9 @@ import { chooseEntry, rowOf } from '../../../test/queries';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, DRIP, ECE, MEASURED, PUMP_CHECK, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
+import type { components } from '../../api/schema';
+
+type CreationProof = components['schemas']['CreationProof'];
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/work-orders`;
@@ -585,4 +589,37 @@ test('whoever may not review gets no review button', async () => {
   await openApp(`/work-orders/${PUMP_CHECK.id}`, work({ [`GET ${ONE}`]: () => ({ ...FINISHED, canReview: false }) }));
   await screen.findByText('Pressure is right.');
   expect(screen.queryByRole('button', { name: /^(Close|Return|Reopen) the work$/ })).not.toBeInTheDocument();
+});
+
+test('new work says what the rules of its type ask for, and measures the place only when asked', async () => {
+  const getCurrentPosition = vi.fn((found: PositionCallback) => found({ coords: DEVICE_PLACE, timestamp: Date.now() } as unknown as GeolocationPosition));
+  Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+  const server = work({
+    [`GET ${ORG}/field-rules/creation`]: () => [CREATE_READ, CREATE_NEAR],
+    [CREATE]: ({ proof }: { proof?: CreationProof }) => (proof?.declared?.length
+      ? { id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 1 }
+      : problem(422, 'field_rule.document_required', { errors: { [CREATE_READ.id]: ['field_rule.document_required'] } })),
+  });
+  const app = await openApp('/work-orders/new', server);
+  await chooseSite(app, 'Main site');
+  expect(server.asked(`GET ${ORG}/field-rules/creation`)).toEqual([]);
+  await fillIn(app);
+  // Only the chosen type is asked about.
+  await waitFor(() => expect(server.asked(`GET ${ORG}/field-rules/creation`)).toEqual([`workTypeId=${INSPECTION.id}`]));
+  const read = within(await screen.findByRole('group', { name: 'Document read' }));
+  expect(read.getByText('House rules')).toBeInTheDocument();
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  expect(await read.findByText('Read the document and confirm it first.')).toBeInTheDocument();
+  // Nobody has pressed the button yet, so nothing was measured or sent.
+  expect(getCurrentPosition).not.toHaveBeenCalled();
+  expect(server.sent(CREATE)[0]).not.toHaveProperty('proof');
+  await app.user.click(read.getByRole('checkbox', { name: 'I have read it' }));
+  await app.user.click(screen.getByRole('button', { name: 'Measure my place' }));
+  expect(await screen.findByText(/^Measured, accurate to about 20 m\./)).toBeInTheDocument();
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  await waitFor(() => expect(app.address()).toBe(`/work-orders/${PUMP_CHECK.id}`));
+  expect(server.sent(CREATE)[1]).toMatchObject({
+    proof: { declared: [CREATE_READ.id], position: { latitude: DEVICE_PLACE.latitude, longitude: DEVICE_PLACE.longitude, accuracyMeters: 20 } },
+  });
+  Reflect.deleteProperty(navigator, 'geolocation');
 });

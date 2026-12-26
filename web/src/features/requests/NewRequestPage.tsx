@@ -18,6 +18,8 @@ import { UnsavedChanges } from '../../shell/UnsavedChanges';
 import { useForm } from '../../shell/useForm';
 import { LARGEST_ANSWER, RecordPicker } from '../assets/RecordPicker';
 import { assetEntry, placeName, useOrgId, type Entry } from '../assets/assets';
+import { CreationConditions } from '../fieldRules/CreationConditions';
+import { useCreationConditions } from '../fieldRules/creation';
 import { RequestCategoryPicker } from '../workCatalog/CatalogPickers';
 import { requestAddress, REQUESTS_ADDRESS, useRefreshRequests, useRequestAsset, useRequestLocation, type RequestAsset, type RequestLocation } from './requests';
 
@@ -36,6 +38,7 @@ function RequestForm({ scanned, startPlace }: { scanned: RequestAsset | null; st
     ? { id: scanned.locationId ?? scanned.facilityId, facilityId: scanned.facilityId, label: placeName(scanned.path) }
     : startPlace && placeEntry(startPlace));
   const [category, setCategory] = useState<Entry | null>(null);
+  const creation = useCreationConditions(null);
   const form = useForm({
     initial: { place: place?.id ?? '', categoryId: '', title: '', description: '' },
     required: ['place', 'categoryId', 'title', 'description'],
@@ -51,6 +54,7 @@ function RequestForm({ scanned, startPlace }: { scanned: RequestAsset | null; st
           categoryId: values.categoryId,
           title: values.title.trim(),
           description: values.description.trim(),
+          ...creation.body,
         },
       }));
       await refresh();
@@ -107,6 +111,7 @@ function RequestForm({ scanned, startPlace }: { scanned: RequestAsset | null; st
             <TextArea {...form.field('description')} label={t('requests.description')} />
             <Text type="supporting" color="secondary">{t('requests.photosLater')}</Text>
           </SettingsGroup>
+          <CreationConditions creation={creation} error={form.error} />
           <HStack><Button type="submit" variant="primary" label={t('requests.send')} isLoading={form.isPending} /></HStack>
         </VStack>
       </form>

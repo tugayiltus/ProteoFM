@@ -2561,6 +2561,70 @@
       "denied": "Tarayıcının konumu kullanma izni yok. Tarayıcı ayarlarında izin verin ve yeniden ölçün. Hiçbir şey doğrulanmadı.",
       "timeout": "Cihaz yerini bulmakta çok gecikti. Pencereye yaklaşın veya dışarı çıkın ve yeniden ölçün.",
       "unavailable": "Cihaz yerini bulamadı. Yeniden ölçün."
-    }
+    },
+    "conditionsFor": "Kurallar: {{stage}}",
+    "state": {
+      "open": "Eksik",
+      "met": "Tamam",
+      "uncertain": "Kesin değil",
+      "released": "Muaf tutuldu"
+    },
+    "stillOpen": "Teslim etmeden önce eksik olanlar: {{conditions}}",
+    "solutionLater": "Bunu işi teslim ederken yazarsınız.",
+    "evidenceBelow": "İşin dosyaları bölümüne bir resim veya belge ekleyin.",
+    "confirmPlace": "Konumumu doğrula",
+    "measurePlace": "Konumumu ölç",
+    "measureAgain": "Yeniden ölç",
+    "placeOnce": "Cihaz, düğmeye bastığınızda konumunu bir kez ölçer. Konumunuz takip edilmez.",
+    "placeConfirmed": "Konumunuz doğrulandı.",
+    "placeMeasured": "Ölçüldü, doğruluk yaklaşık {{accuracy}} m. Formu gönderdiğinizde sunucu mesafeyi kontrol eder.",
+    "measuredAt": "Ölçüm {{time}}: {{distance}} m uzakta, doğruluk ±{{accuracy}} m",
+    "placeAccepted": "Bu konumu bir planlamacı kabul etti.",
+    "haveRead": "Okudum",
+    "haveWatched": "İzledim",
+    "openCamera": "Kamerayı aç",
+    "closeCamera": "Kamerayı kapat",
+    "takePicture": "Resmi çek",
+    "cameraPicture": "Kameranın gösterdiği",
+    "sendPictureAgain": "Resmi yeniden gönder",
+    "device": {
+      "camera": {
+        "denied": "Tarayıcının kamerayı kullanma izni yok. Tarayıcı ayarlarından izin verip yeniden deneyin. Hiçbir şey kaydedilmedi.",
+        "missing": "Burada kullanılabilecek bir kamera yok. Hiçbir şey kaydedilmedi."
+      },
+      "microphone": {
+        "denied": "Tarayıcının mikrofonu kullanma izni yok. Tarayıcı ayarlarından izin verip yeniden deneyin. Hiçbir şey kaydedilmedi.",
+        "missing": "Burada kullanılabilecek bir mikrofon yok. Hiçbir şey kaydedilmedi."
+      }
+    },
+    "fromGallery": "Cihazdan resim ekle",
+    "fromGalleryHelp": "İşin dosyalarına eklenir ama kamerayla çekilen resmin yerine geçmez. Bir planlamacı sizi bu kuraldan muaf tutabilir.",
+    "galleryNotProven": "Resim eklendi ama yeni olduğu kanıtlı değil. Bu kural hâlâ yerine getirilmedi.",
+    "sourceNotProven": "Resim, kamerayla çekilmiş olarak gönderildi. Uygulama resmin nereden geldiğini kanıtlayamaz.",
+    "startRecording": "Kaydı başlat",
+    "stopRecording": "Kaydı durdur ve gönder",
+    "recording": "Mikrofon kaydediyor. {{minutes}} dakika sonra durur.",
+    "sendSoundAgain": "Kaydı yeniden gönder",
+    "soundFile": "Ses dosyası ekle",
+    "soundFileHelp": "MP3, M4A, OGG veya WAV",
+    "takeSignature": "İmza al",
+    "signedText": "Bu sorunu ben bildirdim ve biten işi gördüm: {{number}}, {{title}}",
+    "enterMeasurement": "Ölçümü gir",
+    "unitShown": "Ölçü aletindeki birim",
+    "unitShownHelp": "Ölçü aletinin gösterdiği birimi seçin. Değer dönüştürülmez.",
+    "decision": {
+      "accept": "Konumu kabul et",
+      "refuse": "Konumu reddet",
+      "release": "Bu kuraldan muaf tut"
+    },
+    "decisionHelp": {
+      "accept": "Ölçüm kesin olmasa da konum doğrulanmış sayılır.",
+      "refuse": "Teknisyen yeniden ölçmek zorunda.",
+      "release": "Yalnızca bu kural, yalnızca bu iş için geçersiz olur."
+    },
+    "reasonHelp": "İşle birlikte saklanır.",
+    "releasedBecause": "Muafiyet nedeni: {{reason}}",
+    "creationHelp": "Sunucu, işi oluşturmadan önce bunları kontrol eder.",
+    "checkedOnSend": "Formu gönderdiğinizde kontrol edilir."
   }
 }

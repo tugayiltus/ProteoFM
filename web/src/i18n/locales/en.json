@@ -2561,6 +2561,70 @@
       "denied": "The browser may not use the place. Allow it in the settings of the browser and measure again. Nothing is confirmed.",
       "timeout": "The device took too long to find its place. Go near a window or outside and measure again.",
       "unavailable": "The device could not find its place. Measure again."
-    }
+    },
+    "conditionsFor": "Rules: {{stage}}",
+    "state": {
+      "open": "Still open",
+      "met": "Fulfilled",
+      "uncertain": "Not certain",
+      "released": "Released"
+    },
+    "stillOpen": "Still missing before you can hand in: {{conditions}}",
+    "solutionLater": "You write it when you submit the work.",
+    "evidenceBelow": "Add a picture or a document under the files of the work.",
+    "confirmPlace": "Confirm my place",
+    "measurePlace": "Measure my place",
+    "measureAgain": "Measure again",
+    "placeOnce": "The device measures its place once, when you press the button. It is not followed.",
+    "placeConfirmed": "Your place is confirmed.",
+    "placeMeasured": "Measured, accurate to about {{accuracy}} m. The server checks the distance when you send the form.",
+    "measuredAt": "Measured on {{time}}: {{distance}} m away, accurate to ±{{accuracy}} m",
+    "placeAccepted": "A planner has accepted this place.",
+    "haveRead": "I have read it",
+    "haveWatched": "I have watched it",
+    "openCamera": "Open the camera",
+    "closeCamera": "Close the camera",
+    "takePicture": "Take the picture",
+    "cameraPicture": "What the camera shows",
+    "sendPictureAgain": "Send the picture again",
+    "device": {
+      "camera": {
+        "denied": "The browser may not use the camera. Allow it in the settings of the browser and try again. Nothing is recorded.",
+        "missing": "No camera can be used here. Nothing is recorded."
+      },
+      "microphone": {
+        "denied": "The browser may not use the microphone. Allow it in the settings of the browser and try again. Nothing is recorded.",
+        "missing": "No microphone can be used here. Nothing is recorded."
+      }
+    },
+    "fromGallery": "Add a picture from the device",
+    "fromGalleryHelp": "It is added to the files of the work, but it does not replace a picture with the camera. A planner can release you from this rule.",
+    "galleryNotProven": "The picture is added, but nothing proves that it is new. This rule is still open.",
+    "sourceNotProven": "The picture was sent as taken with the camera. The app cannot prove where it comes from.",
+    "startRecording": "Start the recording",
+    "stopRecording": "Stop and send the recording",
+    "recording": "The microphone is recording. It stops after {{minutes}} minutes.",
+    "sendSoundAgain": "Send the recording again",
+    "soundFile": "Add a sound file",
+    "soundFileHelp": "MP3, M4A, OGG or WAV",
+    "takeSignature": "Get the signature",
+    "signedText": "I reported this problem and have seen the finished work: {{number}}, {{title}}",
+    "enterMeasurement": "Enter the measurement",
+    "unitShown": "Unit on the instrument",
+    "unitShownHelp": "Choose the unit that the instrument shows. The value is not converted.",
+    "decision": {
+      "accept": "Accept the place",
+      "refuse": "Refuse the place",
+      "release": "Release from this rule"
+    },
+    "decisionHelp": {
+      "accept": "The place counts as confirmed, although the measurement was not certain.",
+      "refuse": "The technician has to measure again.",
+      "release": "Only this rule stops counting, and only for this work."
+    },
+    "reasonHelp": "It stays with the work.",
+    "releasedBecause": "Released, because: {{reason}}",
+    "creationHelp": "The server checks this before it creates the work.",
+    "checkedOnSend": "It is checked when you send the form."
   }
 }

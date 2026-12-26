@@ -2561,6 +2561,70 @@
       "denied": "Der Browser darf den Standort nicht verwenden. Erlauben Sie es in den Einstellungen des Browsers und messen Sie erneut. Nichts ist bestätigt.",
       "timeout": "Das Gerät hat zu lange gebraucht, um seinen Ort zu finden. Gehen Sie ans Fenster oder nach draußen und messen Sie erneut.",
       "unavailable": "Das Gerät konnte seinen Ort nicht finden. Messen Sie erneut."
-    }
+    },
+    "conditionsFor": "Regeln: {{stage}}",
+    "state": {
+      "open": "Noch offen",
+      "met": "Erfüllt",
+      "uncertain": "Nicht sicher",
+      "released": "Erlassen"
+    },
+    "stillOpen": "Vor der Abgabe fehlt noch: {{conditions}}",
+    "solutionLater": "Sie schreiben sie, wenn Sie die Arbeit abgeben.",
+    "evidenceBelow": "Fügen Sie bei den Dateien der Arbeit ein Bild oder ein Dokument hinzu.",
+    "confirmPlace": "Meinen Standort bestätigen",
+    "measurePlace": "Meinen Standort messen",
+    "measureAgain": "Erneut messen",
+    "placeOnce": "Das Gerät misst seinen Standort einmal, wenn Sie die Schaltfläche drücken. Es wird nicht verfolgt.",
+    "placeConfirmed": "Ihr Standort ist bestätigt.",
+    "placeMeasured": "Gemessen, auf etwa {{accuracy}} m genau. Der Server prüft die Entfernung, wenn Sie das Formular senden.",
+    "measuredAt": "Gemessen am {{time}}: {{distance}} m entfernt, auf ±{{accuracy}} m genau",
+    "placeAccepted": "Eine planende Person hat diesen Standort anerkannt.",
+    "haveRead": "Ich habe es gelesen",
+    "haveWatched": "Ich habe es angesehen",
+    "openCamera": "Kamera öffnen",
+    "closeCamera": "Kamera schließen",
+    "takePicture": "Bild aufnehmen",
+    "cameraPicture": "Was die Kamera zeigt",
+    "sendPictureAgain": "Bild erneut senden",
+    "device": {
+      "camera": {
+        "denied": "Der Browser darf die Kamera nicht verwenden. Erlauben Sie es in den Einstellungen des Browsers und versuchen Sie es erneut. Nichts wurde festgehalten.",
+        "missing": "Hier kann keine Kamera verwendet werden. Nichts wurde festgehalten."
+      },
+      "microphone": {
+        "denied": "Der Browser darf das Mikrofon nicht verwenden. Erlauben Sie es in den Einstellungen des Browsers und versuchen Sie es erneut. Nichts wurde festgehalten.",
+        "missing": "Hier kann kein Mikrofon verwendet werden. Nichts wurde festgehalten."
+      }
+    },
+    "fromGallery": "Bild vom Gerät hinzufügen",
+    "fromGalleryHelp": "Es kommt zu den Dateien der Arbeit, ersetzt aber kein Bild mit der Kamera. Eine planende Person kann Ihnen diese Regel erlassen.",
+    "galleryNotProven": "Das Bild ist hinzugefügt, aber nichts beweist, dass es neu ist. Diese Regel ist weiter offen.",
+    "sourceNotProven": "Das Bild wurde als Aufnahme der Kamera gesendet. Die App kann nicht beweisen, woher es kommt.",
+    "startRecording": "Aufnahme starten",
+    "stopRecording": "Aufnahme beenden und senden",
+    "recording": "Das Mikrofon nimmt auf. Es stoppt nach {{minutes}} Minuten.",
+    "sendSoundAgain": "Aufnahme erneut senden",
+    "soundFile": "Tondatei hinzufügen",
+    "soundFileHelp": "MP3, M4A, OGG oder WAV",
+    "takeSignature": "Unterschrift einholen",
+    "signedText": "Ich habe dieses Problem gemeldet und die fertige Arbeit gesehen: {{number}}, {{title}}",
+    "enterMeasurement": "Messwert eingeben",
+    "unitShown": "Einheit auf dem Messgerät",
+    "unitShownHelp": "Wählen Sie die Einheit, die das Messgerät zeigt. Der Wert wird nicht umgerechnet.",
+    "decision": {
+      "accept": "Standort anerkennen",
+      "refuse": "Standort ablehnen",
+      "release": "Diese Regel erlassen"
+    },
+    "decisionHelp": {
+      "accept": "Der Standort gilt als bestätigt, obwohl die Messung nicht sicher war.",
+      "refuse": "Der Techniker muss erneut messen.",
+      "release": "Nur diese Regel gilt nicht mehr, und nur für diese Arbeit."
+    },
+    "reasonHelp": "Er bleibt bei der Arbeit.",
+    "releasedBecause": "Erlassen, weil: {{reason}}",
+    "creationHelp": "Der Server prüft das, bevor er die Arbeit anlegt.",
+    "checkedOnSend": "Es wird geprüft, wenn Sie das Formular senden."
   }
 }

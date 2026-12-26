@@ -2594,6 +2594,70 @@
       "denied": "El navegador no puede usar la ubicación. Permítalo en los ajustes del navegador y mida de nuevo. Nada está confirmado.",
       "timeout": "El dispositivo tardó demasiado en encontrar su ubicación. Acérquese a una ventana o salga y mida de nuevo.",
       "unavailable": "El dispositivo no pudo encontrar su ubicación. Mida de nuevo."
-    }
+    },
+    "conditionsFor": "Reglas: {{stage}}",
+    "state": {
+      "open": "Pendiente",
+      "met": "Cumplido",
+      "uncertain": "No seguro",
+      "released": "Dispensado"
+    },
+    "stillOpen": "Todavía falta antes de entregar: {{conditions}}",
+    "solutionLater": "Se escribe al entregar el trabajo.",
+    "evidenceBelow": "Añada una imagen o un documento en los archivos del trabajo.",
+    "confirmPlace": "Confirmar mi posición",
+    "measurePlace": "Medir mi posición",
+    "measureAgain": "Medir de nuevo",
+    "placeOnce": "El dispositivo mide su posición una sola vez, al pulsar el botón. No se le sigue.",
+    "placeConfirmed": "Su posición está confirmada.",
+    "placeMeasured": "Medido, con una precisión de unos {{accuracy}} m. El servidor comprueba la distancia al enviar el formulario.",
+    "measuredAt": "Medido el {{time}}: a {{distance}} m, con una precisión de ±{{accuracy}} m",
+    "placeAccepted": "Un planificador ha aceptado esta posición.",
+    "haveRead": "Lo he leído",
+    "haveWatched": "Lo he visto",
+    "openCamera": "Abrir la cámara",
+    "closeCamera": "Cerrar la cámara",
+    "takePicture": "Hacer la foto",
+    "cameraPicture": "Lo que muestra la cámara",
+    "sendPictureAgain": "Enviar la foto de nuevo",
+    "device": {
+      "camera": {
+        "denied": "El navegador no puede usar la cámara. Permítalo en los ajustes del navegador e inténtelo de nuevo. No se ha registrado nada.",
+        "missing": "Aquí no se puede usar ninguna cámara. No se ha registrado nada."
+      },
+      "microphone": {
+        "denied": "El navegador no puede usar el micrófono. Permítalo en los ajustes del navegador e inténtelo de nuevo. No se ha registrado nada.",
+        "missing": "Aquí no se puede usar ningún micrófono. No se ha registrado nada."
+      }
+    },
+    "fromGallery": "Añadir una imagen del dispositivo",
+    "fromGalleryHelp": "Se añade a los archivos del trabajo, pero no sustituye a una foto hecha con la cámara. Un planificador puede dispensarle de esta regla.",
+    "galleryNotProven": "La imagen se ha añadido, pero nada demuestra que sea nueva. Esta regla sigue pendiente.",
+    "sourceNotProven": "La foto se envió como hecha con la cámara. La aplicación no puede demostrar su origen.",
+    "startRecording": "Iniciar la grabación",
+    "stopRecording": "Detener y enviar la grabación",
+    "recording": "El micrófono está grabando. Se detiene después de {{minutes}} minutos.",
+    "sendSoundAgain": "Enviar la grabación de nuevo",
+    "soundFile": "Añadir un archivo de sonido",
+    "soundFileHelp": "MP3, M4A, OGG o WAV",
+    "takeSignature": "Obtener la firma",
+    "signedText": "He comunicado este problema y he visto el trabajo terminado: {{number}}, {{title}}",
+    "enterMeasurement": "Introducir la medición",
+    "unitShown": "Unidad del instrumento",
+    "unitShownHelp": "Elija la unidad que muestra el instrumento. El valor no se convierte.",
+    "decision": {
+      "accept": "Aceptar la posición",
+      "refuse": "Rechazar la posición",
+      "release": "Dispensar de esta regla"
+    },
+    "decisionHelp": {
+      "accept": "La posición cuenta como confirmada, aunque la medición no fuera segura.",
+      "refuse": "El técnico tiene que medir de nuevo.",
+      "release": "Solo esta regla deja de aplicarse, y solo para este trabajo."
+    },
+    "reasonHelp": "Se guarda con el trabajo.",
+    "releasedBecause": "Dispensado, motivo: {{reason}}",
+    "creationHelp": "El servidor lo comprueba antes de crear el trabajo.",
+    "checkedOnSend": "Se comprueba al enviar el formulario."
   }
 }

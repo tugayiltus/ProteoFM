@@ -11,10 +11,13 @@ import { Unconfirmed } from '../../shell/Unconfirmed';
 import { useForm } from '../../shell/useForm';
 import { useKept } from '../../shell/useKept';
 import { useOrgId } from '../assets/assets';
+import { useFieldConditions, type FieldConditionItem } from '../fieldRules/conditions';
+import { useDetailOf } from '../fieldRules/fieldRules';
 import { useActiveClosureCodes } from '../workCatalog/workCatalog';
 import { useSendWork } from '../workOrders/fulfilment';
 import { useRefreshWorkOrders, type WorkOrderDetails } from '../workOrders/workOrders';
 
+const NO_CONDITIONS: readonly FieldConditionItem[] = [];
 const EMPTY = { solution: '', closureCodeId: '' };
 
 /** Delivers finished work to the reviewer, with a summary and what the category asks for. */
@@ -27,6 +30,7 @@ export function SubmitDialog({ workOrder, onClose }: { workOrder: WorkOrderDetai
   const { id, title, evidence } = workOrder;
   // A second try has to be the same request, also when the page behind has been read again.
   const [version] = useState(workOrder.version);
+  const detailOf = useDetailOf();
   const { data: codes, error: codesError } = useActiveClosureCodes();
   // The dialog is closed to add a photo or time that the server asks for. What was written has to be there afterwards.
   const [draft, keepDraft] = useKept<typeof EMPTY>(orgId, 'submit', id);
@@ -43,6 +47,10 @@ export function SubmitDialog({ workOrder, onClose }: { workOrder: WorkOrderDetai
     },
   });
   const code = form.field('closureCodeId');
+  const { data: conditions = NO_CONDITIONS } = useFieldConditions(id);
+  const missing = conditions.filter(({ stage, isMet }) => stage !== 'Start' && !isMet);
+  const note = missing.find(({ kind }) => kind === 'SolutionNote');
+  const others = missing.filter(({ kind }) => kind !== 'SolutionNote').map(({ kind }) => t(`fieldRules.kind.${kind}`));
   return (
     <EditDialog
       title={t('fieldWork.submit')}
@@ -61,9 +69,14 @@ export function SubmitDialog({ workOrder, onClose }: { workOrder: WorkOrderDetai
       <Unconfirmed error={form.error} />
       <ProblemBanner error={codesError} />
       {evidence.requiresPhoto && <Banner status="info" container="card" title={t('fieldWork.photoNeeded')} />}
+      {others.length > 0 && <Banner status="warning" container="card" title={t('fieldRules.stillOpen', { conditions: [...new Set(others)].join(', ') })} />}
       <form id={formId} {...form.formProps}>
         <VStack gap={4}>
-          <TextArea {...form.field('solution')} label={t('fieldWork.solution')} description={t('fieldWork.solutionHelp')} />
+          <TextArea
+            {...form.field('solution')}
+            label={t('fieldWork.solution')}
+            description={[t('fieldWork.solutionHelp'), note && detailOf(note)].filter(Boolean).join(' ')}
+          />
           <Selector
             {...code}
             label={t('closureCodes.code')}

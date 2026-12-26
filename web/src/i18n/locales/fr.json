@@ -2594,6 +2594,70 @@
       "denied": "Le navigateur n’a pas le droit d’utiliser la position. Autorisez-le dans ses réglages et mesurez de nouveau. Rien n’est confirmé.",
       "timeout": "L’appareil a mis trop de temps à trouver sa position. Allez près d’une fenêtre ou dehors et mesurez de nouveau.",
       "unavailable": "L’appareil n’a pas trouvé sa position. Mesurez de nouveau."
-    }
+    },
+    "conditionsFor": "Règles : {{stage}}",
+    "state": {
+      "open": "À faire",
+      "met": "Rempli",
+      "uncertain": "Incertain",
+      "released": "Dispensé"
+    },
+    "stillOpen": "Il manque encore avant la remise : {{conditions}}",
+    "solutionLater": "Vous l’écrivez au moment de remettre le travail.",
+    "evidenceBelow": "Ajoutez une image ou un document dans les fichiers du travail.",
+    "confirmPlace": "Confirmer ma position",
+    "measurePlace": "Mesurer ma position",
+    "measureAgain": "Mesurer à nouveau",
+    "placeOnce": "L’appareil mesure sa position une seule fois, quand vous appuyez sur le bouton. Il n’est pas suivi.",
+    "placeConfirmed": "Votre position est confirmée.",
+    "placeMeasured": "Mesuré, à environ {{accuracy}} m près. Le serveur vérifie la distance à l’envoi du formulaire.",
+    "measuredAt": "Mesuré le {{time}} : à {{distance}} m, précision de ±{{accuracy}} m",
+    "placeAccepted": "Un planificateur a accepté cette position.",
+    "haveRead": "Je l’ai lu",
+    "haveWatched": "Je l’ai regardé",
+    "openCamera": "Ouvrir la caméra",
+    "closeCamera": "Fermer la caméra",
+    "takePicture": "Prendre la photo",
+    "cameraPicture": "Ce que montre la caméra",
+    "sendPictureAgain": "Renvoyer la photo",
+    "device": {
+      "camera": {
+        "denied": "Le navigateur ne peut pas utiliser la caméra. Autorisez-la dans les réglages du navigateur et réessayez. Rien n’est enregistré.",
+        "missing": "Aucune caméra n’est utilisable ici. Rien n’est enregistré."
+      },
+      "microphone": {
+        "denied": "Le navigateur ne peut pas utiliser le microphone. Autorisez-le dans les réglages du navigateur et réessayez. Rien n’est enregistré.",
+        "missing": "Aucun microphone n’est utilisable ici. Rien n’est enregistré."
+      }
+    },
+    "fromGallery": "Ajouter une image de l’appareil",
+    "fromGalleryHelp": "Elle est ajoutée aux fichiers du travail, mais ne remplace pas une photo prise avec la caméra. Un planificateur peut vous dispenser de cette règle.",
+    "galleryNotProven": "L’image est ajoutée, mais rien ne prouve qu’elle est récente. Cette règle reste à remplir.",
+    "sourceNotProven": "La photo a été envoyée comme prise avec la caméra. L’application ne peut pas prouver son origine.",
+    "startRecording": "Démarrer l’enregistrement",
+    "stopRecording": "Arrêter et envoyer l’enregistrement",
+    "recording": "Le microphone enregistre. Il s’arrête après {{minutes}} minutes.",
+    "sendSoundAgain": "Renvoyer l’enregistrement",
+    "soundFile": "Ajouter un fichier audio",
+    "soundFileHelp": "MP3, M4A, OGG ou WAV",
+    "takeSignature": "Recueillir la signature",
+    "signedText": "J’ai signalé ce problème et j’ai vu le travail terminé : {{number}}, {{title}}",
+    "enterMeasurement": "Saisir la mesure",
+    "unitShown": "Unité affichée par l’instrument",
+    "unitShownHelp": "Choisissez l’unité affichée par l’instrument. La valeur n’est pas convertie.",
+    "decision": {
+      "accept": "Accepter la position",
+      "refuse": "Refuser la position",
+      "release": "Dispenser de cette règle"
+    },
+    "decisionHelp": {
+      "accept": "La position est considérée comme confirmée, même si la mesure n’était pas certaine.",
+      "refuse": "Le technicien doit mesurer à nouveau.",
+      "release": "Seule cette règle ne s’applique plus, et seulement pour ce travail."
+    },
+    "reasonHelp": "Il reste avec le travail.",
+    "releasedBecause": "Dispense, motif : {{reason}}",
+    "creationHelp": "Le serveur le vérifie avant de créer le travail.",
+    "checkedOnSend": "C’est vérifié à l’envoi du formulaire."
   }
 }
