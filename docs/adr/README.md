@@ -46,3 +46,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0040](0040-files-of-a-procedure-are-shared-and-kept-by-its-versions.md) | The files of a procedure are shared by its copies and kept by its versions | accepted | 2026-12-26 |
 | [0041](0041-ready-forms-ship-with-the-application.md) | Ready forms ship with the application, and a copy goes its own way | accepted | 2026-12-26 |
 | [0052](0052-bookings-lie-in-shifts-and-the-assistant-follows-fixed-rules.md) | Bookings lie in shifts, and the assistant follows fixed rules | accepted | 2026-12-26 |
+| [0056](0056-a-visit-stands-beside-the-work-and-keeps-one-position-per-action.md) | A visit stands beside the work and keeps one position per action | accepted | 2026-12-27 |
