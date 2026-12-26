@@ -38,6 +38,7 @@ export default function ProceduresPage() {
   const [choice, setChoice] = useState<Choice | null>(null);
   const [done, setDone] = useState<Choice['what'] | null>(null);
   const state = oneOf(PROCEDURE_STATES, address.text('state'));
+  const isFiltered = ['search', 'state', 'sector', 'subSector', 'category', 'workType'].some((name) => address.text(name));
   const choose = (what: Choice['what'], procedure: ProcedureItem) => {
     setDone(null);
     setChoice((last) => ({ what, procedure, visit: (last?.visit ?? 0) + 1 }));
@@ -73,7 +74,7 @@ export default function ProceduresPage() {
           />
         )}
         none={t('procedures.none')}
-        noneActions={<Link href={READY_FORMS_ADDRESS}>{t('procedures.startReady')}</Link>}
+        noneActions={canWrite && !isFiltered && <Link href={READY_FORMS_ADDRESS}>{t('procedures.startReady')}</Link>}
       >
         {(items) => (
           <Table<ProcedureItem & Record<string, unknown>>

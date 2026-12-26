@@ -22,9 +22,22 @@
             "isRequired": true
           },
           {
+            "type": "text",
+            "id": "b83c51d7-f831-4b8f-b9c7-c299a2d745db",
+            "itemCode": "1.2",
+            "phase": "start",
+            "label": "announceReason",
+            "isRequired": true,
+            "visibleWhen": {
+              "type": "boolean",
+              "fieldId": "ad54433f-5dbb-5eee-920e-dccef6100771",
+              "value": false
+            }
+          },
+          {
             "type": "singleChoice",
             "id": "4fd6709c-617b-5056-9e7e-48e13f014fcc",
-            "itemCode": "1.2",
+            "itemCode": "1.3",
             "phase": "start",
             "label": "charging",
             "isRequired": true,
@@ -227,6 +240,7 @@
       "labels": {
         "sectionPrepare": "Preparation",
         "isAnnounced": "Do the people in the area know about the test?",
+        "announceReason": "Why not?",
         "passed": "In order",
         "failed": "Not in order",
         "charging": "Charge indicator is on",
@@ -250,6 +264,7 @@
       "labels": {
         "sectionPrepare": "Hazırlık",
         "isAnnounced": "Bölgedeki kişilerin testten haberi var mı?",
+        "announceReason": "Neden değil?",
         "passed": "Uygun",
         "failed": "Uygun değil",
         "charging": "Şarj göstergesi yanıyor",
@@ -273,6 +288,7 @@
       "labels": {
         "sectionPrepare": "Vorbereitung",
         "isAnnounced": "Wissen die Personen im Bereich vom Test?",
+        "announceReason": "Warum nicht?",
         "passed": "In Ordnung",
         "failed": "Nicht in Ordnung",
         "charging": "Ladeanzeige leuchtet",
@@ -296,6 +312,7 @@
       "labels": {
         "sectionPrepare": "Préparation",
         "isAnnounced": "Les personnes de la zone sont-elles informées de l’essai ?",
+        "announceReason": "Pourquoi pas ?",
         "passed": "Conforme",
         "failed": "Non conforme",
         "charging": "Le témoin de charge est allumé",
@@ -319,6 +336,7 @@
       "labels": {
         "sectionPrepare": "Preparación",
         "isAnnounced": "¿Saben las personas de la zona que se hace la prueba?",
+        "announceReason": "¿Por qué no?",
         "passed": "Correcto",
         "failed": "Incorrecto",
         "charging": "El indicador de carga está encendido",

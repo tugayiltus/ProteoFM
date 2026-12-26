@@ -63,9 +63,19 @@
             "label": "impeller",
             "isRequired": true,
             "visibleWhen": {
-              "type": "boolean",
-              "fieldId": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
-              "value": true
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "1caff8db-594b-503e-b90f-e8224a9cb911",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "273d4602-f9a9-5413-b1de-9805d54f70fb",
+                  "value": true
+                }
+              ]
             },
             "options": [
               {
@@ -86,9 +96,19 @@
             "label": "cable",
             "isRequired": true,
             "visibleWhen": {
-              "type": "boolean",
-              "fieldId": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
-              "value": true
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "1caff8db-594b-503e-b90f-e8224a9cb911",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "273d4602-f9a9-5413-b1de-9805d54f70fb",
+                  "value": true
+                }
+              ]
             },
             "options": [
               {
@@ -109,9 +129,19 @@
             "label": "oilChamber",
             "isRequired": true,
             "visibleWhen": {
-              "type": "boolean",
-              "fieldId": "4dd415b7-fb14-50ab-bf36-2a7f4507ab56",
-              "value": true
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "boolean",
+                  "fieldId": "1caff8db-594b-503e-b90f-e8224a9cb911",
+                  "value": false
+                },
+                {
+                  "type": "boolean",
+                  "fieldId": "273d4602-f9a9-5413-b1de-9805d54f70fb",
+                  "value": true
+                }
+              ]
             },
             "options": [
               {

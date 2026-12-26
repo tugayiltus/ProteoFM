@@ -13,11 +13,15 @@ import { languageOf, readyFormAddress, useSuggestions } from './gallery';
 export function Suggestions({ title }: { title: string }) {
   const { t, i18n } = useTranslation();
   const language = languageOf(null, i18n.language);
-  const { forms, error } = useSuggestions(useDebounced(title), language);
+  const { forms, total, error } = useSuggestions(useDebounced(title), language);
+  const found = [
+    t('procedures.suggestions', { count: total }),
+    ...(total > forms.length ? [t('procedures.suggestionsShown', { number: forms.length })] : []),
+  ].join(' ');
   return (
     <VStack gap={1}>
       <Text type="supporting" color="secondary" role="status">
-        {error ? t('procedures.noSuggestions') : forms.length > 0 && t('procedures.suggestions', { count: forms.length })}
+        {error ? t('procedures.noSuggestions') : forms.length > 0 && found}
       </Text>
       {!error && forms.length > 0 && (
         <List aria-label={t('procedures.readyForms')} density="compact">
