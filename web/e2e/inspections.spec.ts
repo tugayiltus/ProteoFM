@@ -96,6 +96,9 @@ test('after a lost connection the answer is still there and is saved once', asyn
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel' }).focus();
   await page.keyboard.press('Enter');
+  // The closing dialog gives the focus back to the link. The next key must not land there.
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('link', { name: 'All inspections', exact: true })).toBeFocused();
   await expect(page).toHaveURL(PAGE);
 
   await page.unroute(address);
