@@ -1,0 +1,36 @@
+import { VStack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import { useTranslation } from 'react-i18next';
+import { useDates } from '../../shell/useDates';
+import { useOrgId } from '../assets/assets';
+import { FileLink } from '../files/FileLink';
+import { thumbnailAddress } from '../files/files';
+import { isPhoto, type Evidence } from './inspections';
+
+const PREVIEW_SIZE = 96;
+
+/** A file of a question: what it is, who added it and when. The link opens the file itself. */
+export function EvidenceFile({ piece: { file, originalId, createdByName, createdAt }, zone }: { piece: Evidence; zone: string }) {
+  const { t } = useTranslation();
+  const { dateTimeIn } = useDates();
+  const orgId = useOrgId();
+  return (
+    <VStack gap={1}>
+      {file && isPhoto(file) && file.scanState === 'Clean' && (
+        <img
+          src={thumbnailAddress(orgId, file.id)}
+          alt=""
+          width={PREVIEW_SIZE}
+          height={PREVIEW_SIZE}
+          loading="lazy"
+          style={{ objectFit: 'cover' }}
+        />
+      )}
+      {file && <FileLink file={file} />}
+      {originalId && <Text type="supporting" color="secondary">{t('inspections.evidence.withMarks')}</Text>}
+      <Text type="supporting" color="secondary">
+        {t('inspections.evidence.added', { name: createdByName ?? '–', time: dateTimeIn(zone, createdAt) })}
+      </Text>
+    </VStack>
+  );
+}
