@@ -46,7 +46,8 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     public Dictionary<string, string?> OwnerSettings => SettingsFor("proteofm_owner", ownerPassword);
 
-    public Dictionary<string, string?> ApiSettings => ProcessSettingsFor("proteofm_api", apiPassword);
+    public Dictionary<string, string?> ApiSettings =>
+        new(ProcessSettingsFor("proteofm_api", apiPassword).Concat(ImageServer.Unreachable));
 
     public Dictionary<string, string?> WorkerSettings =>
         new(ProcessSettingsFor("proteofm_worker", workerPassword).Concat(FakeScanner.Unreachable));

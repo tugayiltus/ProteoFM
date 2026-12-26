@@ -74,10 +74,12 @@ services:
       Gateway__Network: ${PROTEOFM_EDGE_SUBNET:?}
       # "localhost" is the health check inside the container.
       AllowedHosts: ${PROTEOFM_DOMAIN};localhost
+      Images__Url: http://images:8080
       Federation__TrustedCertificatesPath: ${DIRECTORY_CERTIFICATES:-}
     secrets: [database_api, key_ring, storage]
     volumes: ["keys:/keys", "${STATE}/certificates:/certificates:ro"]
-    networks: [edge, database-api, storage-api]
+    # It does not wait for the image service: without it images are refused, and everything else goes on.
+    networks: [edge, database-api, images, storage-api]
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:

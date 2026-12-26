@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using ProteoFM.Images;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Identity;
@@ -22,7 +23,7 @@ public sealed record FileContent(Stream Content, string ContentType, string Name
 /// <summary>Keeps the photos and documents of assets, the photos of requests, the evidence of work and the logo of the organization.</summary>
 public sealed class FileService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, WorkOrderReader workOrders,
-    IObjectStorage storage, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
+    IObjectStorage storage, ImageServiceClient images, IdempotencyGuard idempotency, EventRecorder events, TimeProvider clock)
 {
     public const string DeletedEvent = "file.deleted";
     internal const string ThumbnailEnding = "-thumbnail";
@@ -309,7 +310,7 @@ public sealed class FileService(
         byte[]? thumbnail = null;
         if (contentType != Pdf)
         {
-            (content, thumbnail) = await Thumbnails.PrepareAsync(content, contentType, cancellationToken);
+            (content, thumbnail) = await images.PrepareAsync(content, contentType, cancellationToken);
         }
         else if (!content.AsSpan().StartsWith(PdfStart))
         {
@@ -342,7 +343,7 @@ public sealed class FileService(
             if (thumbnail is not null)
             {
                 await storage.PutAsync(
-                    ThumbnailKeyOf(file.TenantId, file.Id), thumbnail, Thumbnails.ContentType, cancellationToken);
+                    ThumbnailKeyOf(file.TenantId, file.Id), thumbnail, ImageProtocol.PreviewType, cancellationToken);
             }
 
             return await save(file, cancellationToken);
@@ -378,7 +379,7 @@ public sealed class FileService(
         var key = isThumbnail ? ThumbnailKeyOf(file.TenantId, file.Id) : KeyOf(file.TenantId, file.Id);
         var content = await storage.OpenAsync(key, cancellationToken) ?? throw NotFound();
         return isThumbnail
-            ? new FileContent(content, Thumbnails.ContentType, $"{file.Id}.webp")
+            ? new FileContent(content, ImageProtocol.PreviewType, $"{file.Id}.webp")
             : new FileContent(content, file.ContentType, file.Name);
     }
 
