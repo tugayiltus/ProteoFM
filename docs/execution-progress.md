@@ -669,7 +669,8 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
   event and sent no mail. `ModuleServices.AddOutboxProcessing` has its own list; a new dependency belongs there too.
 - Found by the full check: two tests that wait for a blocked connection read `pg_stat_activity` inside a transaction,
   where the list stays as first read. They now clear the snapshot between two looks.
-- Open: work that waits for its review counts as overdue on the dashboard but not under "My jobs".
+- Closed on the branch `f1/gaps`: work that waits for its review counted as overdue on the dashboard but not under "My
+  jobs". Open work past its target is late everywhere. The rule stands only in `WorkMeasures`.
 
 ## Phase F1, gate
 
@@ -684,7 +685,9 @@ Next: card K3, plan `docs/superpowers/plans/2026-12-25-k3-field-work-closing-and
 - Open, before a pilot:
   - Nothing on GitHub keeps a red run from being merged: `main` has no branch protection.
   - The clean installation twice (`tools/test-clean-install.sh`) ran only by hand, on commit `679c8bf`, before most of F1.
-  - 100 records that fail for ever hold up later ones of the same kind.
+    The branch `f1/gaps` makes it the part `clean-install` of the full check. Its first run on GitHub is open.
+  - 100 records that fail for ever held up later ones of the same kind. The branch `f1/gaps` fixes it for postponed work,
+    escalations, previews and reminders. `RecurrenceSweep` still has the fault.
 - Open, can wait: no report about old rows that do not fit together (C1); no comment that a requester may read (F1-08); the
   copy after a restore is checked through the API and not in a browser; the points left open under K3 and K4 above.
 - Not tried by a person or with a live service: text messages, Active Directory, a live OpenID Connect provider and mail

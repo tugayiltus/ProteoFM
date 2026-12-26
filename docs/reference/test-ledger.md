@@ -33,7 +33,7 @@ that the card covers.
 | Accessible in light and dark, 360 px, 200% text | `screens.spec.ts` | Passed in Chromium and WebKit. No screen reader was used. |
 | Brand name from one manifest | `brand.test.ts` | Passed |
 | Clean installation, restart, outage and recovery, limits | `tools/test-deployment.sh`, `journey.spec.ts`, `restart.spec.ts`, `leave.spec.ts` | Passed on macOS with Colima |
-| F0-T: clean installation twice on empty databases | `tools/test-clean-install.sh` | Passed on macOS, 2026-12-25, commit `679c8bf` |
+| F0-T: clean installation twice on empty databases | `tools/test-clean-install.sh`, on GitHub the part `clean-install` | Passed on macOS, 2026-12-25, commit `679c8bf`. On GitHub not run yet |
 
 ## K1, identity and master data
 
