@@ -11,6 +11,7 @@ export const routePaths = [
   '/register/confirm',
   '/invitations',
   '/invitations/accept',
+  '/invitations/phone',
   '/join',
   '/join/request',
   '/',

@@ -18,6 +18,8 @@ const ADD_LINK = `POST ${LINK_ROOT}`;
 const PREVIEW = 'POST /join/preview';
 const MAIL = 'POST /join/account';
 const ASK = 'POST /join/request';
+const PHONE_CODE = 'POST /join/phone-code';
+const DIGITS = '482913';
 /** Long enough for a request that starts at once to reach the server of the test. */
 const SETTLE_MS = 200;
 const VISITOR = { 'GET /me': problem(401, 'auth.required') };
@@ -25,7 +27,9 @@ const JOIN = `/join#code=${LINK_CODE}`;
 const PROVEN = `/join/request#code=${PROOF_CODE}`;
 const ASKED = 'Your request was sent. You get an email when an administrator approves it.';
 
-const preview = (hasAccount: boolean | null) => ({ [PREVIEW]: () => ({ organization: 'North', facility: 'Main site', hasAccount }) });
+const preview = (hasAccount: boolean | null, offersPhone = false) => ({
+  [PREVIEW]: () => ({ organization: 'North', facility: 'Main site', hasAccount, offersPhone }),
+});
 
 function person(facilityIds: string[] | null) {
   const permissions: Permission[] = ['AssignRoles', 'ViewLocations'];
@@ -121,6 +125,7 @@ test('the administrator sees who asks for what, and the filters go to the server
   await openApp('/admin/join-requests?status=Pending&search=mail', server);
   const gul = await rowOf('gul@mail.test');
   expect(gul.getByText('Gül Kaya')).toBeInTheDocument();
+  expect(gul.getByText('+442079460002')).toBeInTheDocument();
   expect(gul.getByText('Waiting')).toBeInTheDocument();
   expect(await gul.findByText('Technician: Main site')).toBeInTheDocument();
   expect((await rowOf('hakan@mail.test')).queryByRole('button')).toBeNull();
@@ -207,4 +212,50 @@ test('only the administration sees that the links send no emails', async () => {
   const limit = `GET ${LINK_ROOT}/mail-limit`;
   await openApp('/admin/join-requests', administration({ [limit]: () => ({ isReached: true }) }));
   expect(await screen.findByText(/^The links send no emails at the moment/)).toBeInTheDocument();
+});
+
+test('a new person may add a phone number, which its code confirms', async () => {
+  const server = new FakeApi({ ...VISITOR, ...preview(false, true), [PHONE_CODE]: () => undefined, [ASK]: () => undefined });
+  const app = await openApp(PROVEN, server);
+  await app.user.type(await screen.findByRole('textbox', { name: /^Your name/ }), 'Gül Kaya');
+  await app.user.type(screen.getByLabelText(/^Password/), 'a new long password');
+  expect(screen.queryByRole('textbox', { name: /^Code from the text message/ })).toBeNull();
+  await app.user.type(screen.getByRole('textbox', { name: /^Phone number/ }), ' +44 20 7946 0002 ');
+  await app.user.click(screen.getByRole('button', { name: 'Send me a code' }));
+  await screen.findByRole('button', { name: 'Send another code' });
+  expect(server.sent(PHONE_CODE)).toEqual([{ code: PROOF_CODE, phone: '+44 20 7946 0002', language: 'en' }]);
+  await app.user.click(screen.getByRole('button', { name: 'Ask to join' }));
+  expect(screen.getByRole('textbox', { name: /^Code from the text message/ })).toBeInvalid();
+  expect(server.sent(ASK)).toEqual([]);
+  await app.user.type(screen.getByRole('textbox', { name: /^Code from the text message/ }), DIGITS);
+  await app.user.click(screen.getByRole('button', { name: 'Ask to join' }));
+  expect(await screen.findByText(ASKED)).toBeInTheDocument();
+  expect(server.sent(ASK)).toEqual([{
+    code: PROOF_CODE, displayName: 'Gül Kaya', password: 'a new long password', phone: '+44 20 7946 0002', phoneCode: DIGITS,
+  }]);
+});
+
+test('the phone number can stay empty', async () => {
+  const server = new FakeApi({ ...VISITOR, ...preview(true, true), [ASK]: () => undefined });
+  const app = await openApp(PROVEN, server);
+  await screen.findByRole('textbox', { name: /^Phone number/ });
+  await app.user.click(screen.getByRole('button', { name: 'Ask to join' }));
+  expect(await screen.findByText(ASKED)).toBeInTheDocument();
+  expect(server.sent(ASK)).toEqual([{ code: PROOF_CODE, displayName: null, password: null }]);
+});
+
+test('an old code is refused, and another number needs another code', async () => {
+  const server = new FakeApi({
+    ...VISITOR, ...preview(true, true), [PHONE_CODE]: () => problem(409, 'phone.too_soon'), [ASK]: () => problem(400, 'phone.code_invalid'),
+  });
+  const app = await openApp(PROVEN, server);
+  const phone = await screen.findByRole('textbox', { name: /^Phone number/ });
+  await app.user.type(phone, '+442079460002');
+  await app.user.click(screen.getByRole('button', { name: 'Send me a code' }));
+  await expectAlert('A message was sent a moment ago. Wait one minute before you ask for another.');
+  await app.user.type(screen.getByRole('textbox', { name: /^Code from the text message/ }), DIGITS);
+  await app.user.click(screen.getByRole('button', { name: 'Ask to join' }));
+  await expectAlert('This code is not valid any more. Enter the newest one, or ask for another.');
+  await app.user.type(phone, '9');
+  expect(screen.getByRole('textbox', { name: /^Code from the text message/ })).toHaveValue('');
 });

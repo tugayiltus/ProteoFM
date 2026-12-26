@@ -21,7 +21,7 @@ import { useSignedIn } from '../../shell/useSignedIn';
 import { useLocationTree } from '../locations/locations';
 import { RoleLines } from '../members/RoleLines';
 import { InviteDialog } from './InviteDialog';
-import { STATUSES, useInvitations, useRefreshInvitations, type InvitationItem } from './invitations';
+import { receiverOf, STATUSES, useInvitations, useRefreshInvitations, type InvitationItem } from './invitations';
 
 /** The narrowest columns, in pixels. Wider ones keep the same ratio. On a phone the table scrolls inside its own frame. */
 const ADDRESS_WIDTH = 200;
@@ -29,6 +29,7 @@ const ROLES_WIDTH = 200;
 const TIME_WIDTH = 150;
 const ACTIONS_WIDTH = 90;
 
+type Receiver = Pick<InvitationItem, 'email' | 'phone'>;
 type InvitationRow = InvitationItem & Record<string, unknown>;
 
 const isOpen = ({ status }: InvitationItem) => status === 'Pending' || status === 'Expired';
@@ -45,11 +46,11 @@ export default function InvitationsPage() {
   const refresh = useRefreshInvitations();
   const [isInviting, setIsInviting] = useState(false);
   const [revoked, setRevoked] = useState<InvitationItem | null>(null);
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<Receiver | null>(null);
   const request = ({ id, version }: InvitationItem) => ({ params: { path: { orgId, id } }, body: { version } });
   const resend = useMutation({
     mutationFn: (item: InvitationItem) => unwrap(api.POST('/api/v1/orgs/{orgId}/invitations/{id}/resend', request(item))),
-    onSuccess: (_answer, { email }) => setSentTo(email),
+    onSuccess: (_answer, item) => setSentTo(item),
     onSettled: refresh,
   });
   const revoke = useMutation({
@@ -81,7 +82,9 @@ export default function InvitationsPage() {
       )}
     >
       <ProblemBanner error={resend.error ?? revoke.error} />
-      {sentTo !== null && <Done text={t('invitations.sent', { email: sentTo })} />}
+      {sentTo !== null && (
+        <Done text={sentTo.phone ? t('invitations.sentByPhone', { phone: sentTo.phone }) : t('invitations.sent', { email: sentTo.email })} />
+      )}
       <ListFrame
         address={address}
         searchLabel={t('invitations.search')}
@@ -106,11 +109,12 @@ export default function InvitationsPage() {
           columns={[
             {
               key: 'email',
-              header: t('invitations.address'),
+              header: t('invitations.receiver'),
               width: proportional(ADDRESS_WIDTH, { minWidth: ADDRESS_WIDTH }),
               renderCell: (item) => (
                 <VStack gap={0}>
-                  <Text weight="semibold">{item.email}</Text>
+                  <Text weight="semibold">{receiverOf(item)}</Text>
+                  {item.phone && item.email && <Text color="secondary">{item.email}</Text>}
                   <HStack><Badge label={t(`invitations.${item.status}`)} /></HStack>
                 </VStack>
               ),
@@ -139,7 +143,7 @@ export default function InvitationsPage() {
               width: proportional(ACTIONS_WIDTH, { minWidth: ACTIONS_WIDTH }),
               renderCell: (item) => isOpen(item) && (
                 <MoreMenu
-                  label={t('people.actionsFor', { name: item.email })}
+                  label={t('people.actionsFor', { name: receiverOf(item) })}
                   items={[
                     {
                       label: t('invitations.resend'),
@@ -165,9 +169,9 @@ export default function InvitationsPage() {
       {isInviting && (
         <InviteDialog
           locations={locations ?? []}
-          onSent={(email) => {
+          onSent={(receiver) => {
             setIsInviting(false);
-            setSentTo(email);
+            setSentTo(receiver);
           }}
           onClose={() => setIsInviting(false)}
         />
@@ -176,7 +180,9 @@ export default function InvitationsPage() {
         isOpen={revoked !== null}
         onOpenChange={() => setRevoked(null)}
         title={t('invitations.revoke')}
-        description={t('invitations.revokeQuestion', { email: revoked?.email ?? '' })}
+        description={revoked?.phone
+          ? t('invitations.revokeByPhoneQuestion', { phone: revoked.phone })
+          : t('invitations.revokeQuestion', { email: revoked?.email ?? '' })}
         actionLabel={t('invitations.revoke')}
         actionVariant="destructive"
         cancelLabel={t('common.cancel')}
