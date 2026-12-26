@@ -1,5 +1,6 @@
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Heading } from '@astryxdesign/core/Heading';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
@@ -17,7 +18,7 @@ import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { RoleLines } from '../members/RoleLines';
-import { useJoinLinks, useRefreshJoining, type JoinLinkItem } from './joining';
+import { useJoinLinks, useJoinMailLimit, useRefreshJoining, type JoinLinkItem } from './joining';
 
 const ROLE_WIDTH = 220;
 const TIME_WIDTH = 150;
@@ -33,6 +34,7 @@ export function JoinLinks({ siteName }: { siteName: (id: string) => string }) {
   const dates = useDates();
   const [page, setPage] = useState(1);
   const { data, error } = useJoinLinks(page);
+  const limit = useJoinMailLimit();
   const refresh = useRefreshJoining();
   const [revoked, setRevoked] = useState<JoinLinkItem | null>(null);
   const revoke = useMutation({
@@ -47,7 +49,8 @@ export function JoinLinks({ siteName }: { siteName: (id: string) => string }) {
   return (
     <VStack gap={4}>
       <Heading level={2}>{t('join.links')}</Heading>
-      <ProblemBanner error={error ?? revoke.error} />
+      <ProblemBanner error={error ?? limit.error ?? revoke.error} />
+      {limit.data?.isReached && <Banner status="warning" container="card" title={t('join.mailLimit')} />}
       {!data && !error && <Spinner label={t('common.loading')} />}
       {data?.items.length === 0 && <EmptyState title={t('join.noLinks')} />}
       {data && data.items.length > 0 && (

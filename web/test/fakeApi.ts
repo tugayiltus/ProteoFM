@@ -1,3 +1,5 @@
+import { NORTH } from './people';
+
 /** What a request gets back: a body for status 200, or a complete response. Undefined means "no content". */
 export type Reply = object | undefined;
 export type Handler = (body: unknown, path: string) => Reply | Promise<Reply>;
@@ -18,6 +20,10 @@ export class FakeApi {
     this.on({
       'GET /antiforgery': () => ({ token: `token-${++this.tokens}` }),
       'GET /me': () => problem(401, 'auth.required'),
+      // The defaults of an installation: nobody opens an organization, and the tour of an older one is closed.
+      'GET /registration': () => ({ isOpen: false }),
+      [`GET /orgs/${NORTH.id}/settings/setup-tour`]: () => ({ isOpen: false, steps: [] }),
+      [`GET /orgs/${NORTH.id}/join-links/mail-limit`]: () => ({ isReached: false }),
       ...routes,
     });
   }

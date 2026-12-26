@@ -56,6 +56,10 @@ answer never says whether the account, the password or the organization was wron
 
 - **Actor:** every member. **API:** `GET /me`. **Tests:** `shell.test.tsx`.
 - Links to the pages the person may open. The link to the connections appears with `ManageOrgSettings` only.
+- **Next steps:** after an organization was opened, people with `ManageOrgSettings` see locations, people, import and
+  labels, each with a link and whether it is done. The server derives that from the records. All administrators share the
+  list. Hiding it is no loss: `/admin/organization` brings it back. **API:** `GET` and `PUT settings/setup-tour`.
+  **Tests:** `onboarding.test.tsx`, `OnboardingTests`.
 
 ## `/organizations/select` Choose an organization
 
@@ -179,6 +183,9 @@ connection shows.
   manages are offered. The organization administrator is offered only with rights in the whole organization.
 - **Unsaved choice:** Escape does not close the dialog, and leaving the page asks first. When another person changed the
   roles meanwhile, saving is refused and the list can be read again.
+- **Hand over administration:** asks first and gives another active member the role for the whole organization, with an
+  audit entry and a message to that person. It needs `AssignRoles` for the whole organization. The own role stays, so
+  the last administrator can go afterwards. **Tests:** `members.test.tsx`, `HandoverTests`.
 - **Refused:** removing the last organization administrator or the last emergency administrator.
 - **Tests:** `members.test.tsx`, `members.spec.ts`, `screens.spec.ts`.
 
@@ -262,6 +269,7 @@ connection shows.
   own. The short name cannot change. A change by somebody else in the meantime is not overwritten.
 - **Logo:** JPEG, PNG or WebP up to 20 MB. A new one replaces the one before.
 - **First steps:** logo, locations, members, categories and assets, each with a link and whether it is done.
+- **Next steps:** a button brings back the list on the overview after somebody has hidden it.
 - **Tests:** `organization.test.tsx`, `files.spec.ts`, `screens.spec.ts`, and the installation test for the logo.
 
 ## `/admin/categories`
@@ -394,7 +402,27 @@ connection shows.
 - Withdrawing a link asks first. Requests that were already sent stay open.
 - Side effect: a mail to the person after an approval, none after a rejection.
 - **Refused:** a request that somebody else has decided, a changed version, an inactive site.
+- **Emails of the links:** a new organization writes to few addresses in its first days. When the limit is reached, only
+  this page says so. The page of the guest answers as always. **API:** `GET join-links/mail-limit`.
 - **Tests:** `join.test.tsx`, `join.spec.ts`, `screens.spec.ts`, `JoinTests`.
+
+## `/register`, `/register/confirm` and `/organizations/new` Open an organization
+
+- **Who:** everybody, when the operator has set `Onboarding__Enabled`. Otherwise `/register` says that it is closed, and
+  the sign-in page and `/organizations/select` have no link to it.
+- **`/register`** takes an email address. The answer is the same for every address.
+- **`/register/confirm`** is what the mail opens. A new person gives name and password. A person with an account proves
+  the password and the second factor, because a mailbox alone must not open an account.
+- **`/organizations/new`** asks for name, field of work, time zone and first site. Open invitations to the confirmed
+  address stand first. The key of the attempt stands in the address, so loading the page again or trying again after a
+  lost connection shows the same organization. The end shows the short name for signing in.
+- **Two people in one browser:** the active session counts. A registration of somebody else is ended and said so. A
+  person without a session ends the registration with a button.
+- **API:** `GET` and `POST /registration`, `POST /registration/preview`, `POST /registration/confirm`,
+  `GET /onboarding`, `POST /onboarding/organizations`, `POST /onboarding/invitations/{id}/accept`,
+  `POST /onboarding/end`.
+- **Refused:** no confirmed address, a used or expired code, too many organizations of one person.
+- **Tests:** `onboarding.test.tsx`, `onboarding.spec.ts`, `screens.spec.ts`, `OnboardingTests`.
 
 ## `/join` and `/join/request` Ask to join
 

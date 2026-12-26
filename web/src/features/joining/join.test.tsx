@@ -202,3 +202,9 @@ test('a link is withdrawn after a question, and a used up one has no action', as
   await waitFor(() => expect(server.sent(route)).toEqual([{ version: OPEN_LINK.version }]));
   await waitFor(() => expect(server.asked(LINK_LIST)).toHaveLength(2));
 });
+
+test('only the administration sees that the links send no emails', async () => {
+  const limit = `GET ${LINK_ROOT}/mail-limit`;
+  await openApp('/admin/join-requests', administration({ [limit]: () => ({ isReached: true }) }));
+  expect(await screen.findByText(/^The links send no emails at the moment/)).toBeInTheDocument();
+});

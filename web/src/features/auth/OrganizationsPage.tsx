@@ -9,6 +9,7 @@ import { useSession, type Account } from '../../api/session';
 import { Page } from '../../shell/Page';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { useSignedIn } from '../../shell/useSignedIn';
+import { NEW_ORGANIZATION, useRegistrationStatus } from '../onboarding/onboarding';
 import { signInTo } from './accountLink';
 
 type Organization = Account['organizations'][number];
@@ -26,8 +27,12 @@ export default function OrganizationsPage() {
     },
   });
   const target = change.variables;
+  const { data: registration } = useRegistrationStatus();
   return (
-    <Page title={t('organizations.title')}>
+    <Page
+      title={t('organizations.title')}
+      actions={registration?.isOpen && <Button label={t('onboarding.newTitle')} href={NEW_ORGANIZATION} />}
+    >
       <Text type="body">{t('organizations.intro')}</Text>
       {target && needsSignIn(change.error)
         ? (

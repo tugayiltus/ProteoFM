@@ -14,6 +14,7 @@ import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
 import { details, SITE, TREE } from '../test/locations';
 import { MEMBERS } from '../test/members';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
+import { founder, INVITED, TOUR } from '../test/onboarding';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { POLICIES } from '../test/policies';
 import { ACTIVITIES, DASHBOARD, REPORT } from '../test/reports';
@@ -60,9 +61,13 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-requests`]: () => ({ items: REQUESTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-links`]: () => ({ items: LINKS, total: 60 }),
+    'GET /registration': () => ({ isOpen: true }),
+    'POST /registration/preview': { email: 'gul@mail.test', hasAccount: false },
+    'GET /onboarding': () => founder({ invitations: [INVITED] }),
     'POST /join/preview': { organization: NORTH.name, facility: SITE.name, hasAccount: false },
     [`GET /orgs/${NORTH.id}/settings`]: () => SETTINGS,
     [`GET /orgs/${NORTH.id}/settings/setup-steps`]: () => STEPS,
+    [`GET /orgs/${NORTH.id}/settings/setup-tour`]: () => TOUR,
     [`GET /orgs/${NORTH.id}/settings/logo`]: picture,
     [`GET /orgs/${NORTH.id}/files/${PHOTO.id}/thumbnail`]: picture,
     [`GET /orgs/${NORTH.id}/link-requests`]: () => [{
