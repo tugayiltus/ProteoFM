@@ -391,7 +391,7 @@ API: read, add, change. Worker: read.
 
 ## identity.phone_codes
 
-Requests for a code by text message. They also count for the limits, so the first request a day later deletes them.
+Requests for a code by text message. They also count for the limits, so the first request a day later deletes them. An attempt that got no message because of the limit of somebody else is a row without a number.
 
 API: read, add, change, delete. Worker: read, change.
 
@@ -399,9 +399,10 @@ API: read, add, change, delete. Worker: read, change.
 | --- | --- | --- | --- |
 | `id` (key) | uuid | no |  |
 | `tenant_id` | uuid | no |  |
-| `subject_id` | uuid | no | The person, or the row of `identity.join_proofs` of a guest. It is only compared. |
-| `join_link_id` | uuid | yes | The link through which a guest came. Empty for a person in the own profile. |
-| `phone` | character varying(16) | no | The number in the form E.164. |
+| `subject_id` | uuid | no | The person, or a part of the SHA-256 hash of the organization and the address of a guest. It is only compared. |
+| `proof_id` | uuid | yes | The row of `identity.join_proofs` of a guest. The code works with this proof only. Empty for a person in the own profile. |
+| `join_link_id` | uuid | yes | The link through which a guest came. Empty for a person in the own profile, and when no message went out. |
+| `phone` | character varying(16) | yes | The number in the form E.164. Empty when no message went out, and after the number was cleared. |
 | `code_hash` | bytea | yes | The keyed hash of the six digits. Empty until the message is written, and after the use. |
 | `code_key` | bytea | yes | The key of that hash, encrypted with the keys of the installation, which are not in the database. |
 | `tries` | integer | no | Entered codes. After five the code is worthless. |
