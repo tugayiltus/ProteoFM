@@ -423,7 +423,8 @@
     "changed": "Angaben geändert",
     "deactivated": "Deaktiviert",
     "activated": "Aktiviert",
-    "closed": "Dieser Ort ist inaktiv. Sein Verlauf bleibt, aber neue Meldungen oder Arbeitsaufträge sind hier nicht möglich."
+    "closed": "Dieser Ort ist inaktiv. Sein Verlauf bleibt, aber neue Meldungen oder Arbeitsaufträge sind hier nicht möglich.",
+    "notHere": "An diesem Ort kann nichts Neues erfasst werden. Er ist inaktiv, oder Sie dürfen ihn nicht verwenden. Wählen Sie einen anderen Ort."
   },
   "members": {
     "title": "Mitglieder",

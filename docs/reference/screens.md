@@ -198,7 +198,8 @@ connection shows.
   location too, and never a neighbor. The work is only what the person may open.
 - **Who:** `ViewLocations` in the site. The section with assets needs `ViewAssets`. Changing the details and adding or
   deleting files need `ManageLocations`.
-- **Inactive:** the page says so and keeps every section, because the history stays.
+- **New work:** a request with `CreateRequests` and a work order with `ManageWorkOrders`, both with this place filled in.
+- **Inactive:** the page says so and keeps every section, because the history stays. It offers no new request or work order.
 - **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
@@ -528,6 +529,8 @@ connection shows.
 ## `/portal/requests/new` New request
 
 - **Addresses:** `/portal/requests/new?asset=<id>` takes the asset and its place from a label or from the asset page.
+  `/portal/requests/new?location=<id>` takes the place the same way, and the request then has no asset. An inactive place, or
+  one the person may not use, is named as closed, and the form stays open for another place.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
 - **Unsaved:** leaving a filled form asks first.
 - **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`.
@@ -580,6 +583,8 @@ connection shows.
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 
 - **Addresses:** `/work-orders/new?asset=<id>` takes the asset and its site. The page of an active asset has a button for it.
+  `/work-orders/new?location=<id>` takes the place and its site, and the page of an active location has a button for it. An
+  inactive place, or one where the person plans no work, is named as closed, and the form stays open.
 - **Fields:** site, subject, description and type are required. A request that became work also keeps a category.
 - **Place:** a chosen asset gives its own place. Another site clears place, asset and target.
 - **Due date:** entered with the clock of the site. The estimate is 1 to 10,080 minutes, checked by the server.

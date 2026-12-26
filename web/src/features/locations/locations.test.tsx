@@ -309,3 +309,18 @@ test('another section takes unsaved text away only after a question', async () =
   await user.click(within(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).getByRole('button', { name: 'Cancel' }));
   expect(await nameField()).toHaveValue('Laboratory 2');
 });
+
+test('an active location leads to new work and its label, an inactive one only to its label', async () => {
+  const planner = person(null, ['ViewLocations', 'CreateRequests', 'ManageWorkOrders']);
+  const { unmount } = await openApp(at(BUILDING), locations({}, planner));
+  expect(await screen.findByRole('link', { name: 'Report a problem' })).toHaveAttribute('href', `/portal/requests/new?location=${BUILDING.id}`);
+  expect(screen.getByRole('link', { name: 'New work order' })).toHaveAttribute('href', `/work-orders/new?location=${BUILDING.id}`);
+  expect(screen.getByRole('link', { name: 'Label' })).toHaveAttribute('href', `${at(BUILDING)}/label`);
+  unmount();
+
+  await openApp(at(ROOM), locations({}, planner));
+  expect(await screen.findByText(/^This location is inactive/)).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Report a problem' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'New work order' })).toBeNull();
+  expect(screen.getByRole('link', { name: 'Label' })).toBeInTheDocument();
+});

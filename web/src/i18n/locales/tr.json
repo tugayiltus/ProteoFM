@@ -423,7 +423,8 @@
     "changed": "Bilgiler değişti",
     "deactivated": "Pasif yapıldı",
     "activated": "Etkinleştirildi",
-    "closed": "Bu konum pasif. Geçmişi durur, ama burası için yeni talep veya iş emri açılamaz."
+    "closed": "Bu konum pasif. Geçmişi durur, ama burası için yeni talep veya iş emri açılamaz.",
+    "notHere": "Bu yere yeni kayıt açılamaz. Yer pasif, ya da kullanma izniniz yok. Başka bir yer seçin."
   },
   "members": {
     "title": "Üyeler",

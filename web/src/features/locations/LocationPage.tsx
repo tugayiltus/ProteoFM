@@ -21,6 +21,8 @@ import { SettingsGroup } from '../../shell/SettingsGroup';
 import { useAddressFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { oneOf } from '../assets/assets';
+import { newRequestAtAddress } from '../requests/requests';
+import { newWorkOrderAtAddress } from '../workOrders/workOrders';
 import { LocationForm, type LocationValues } from './LocationForm';
 import { AssetsHere, Below, History, LocationFiles, WorkHere } from './LocationSections';
 import {
@@ -208,6 +210,8 @@ function OneLocation({ location }: { location: LocationDetails }) {
       actions={(
         <>
           {mayChange && isActive && <Button label={t('locations.addBelow')} href={newLocationAddress(id)} />}
+          {isActive && isAllowedIn(account, 'CreateRequests', facilityId) && <Button label={t('requests.report')} href={newRequestAtAddress(id)} />}
+          {isActive && isAllowedIn(account, 'ManageWorkOrders', facilityId) && <Button label={t('workOrders.new')} href={newWorkOrderAtAddress(id)} />}
           <Button label={t('labels.label')} href={locationLabelAddress(id)} />
           <ListLink />
         </>

@@ -427,7 +427,8 @@
     "changed": "Datos modificados",
     "deactivated": "Desactivada",
     "activated": "Activada",
-    "closed": "Esta ubicación está inactiva. Su historial se conserva, pero aquí no se pueden crear solicitudes ni órdenes de trabajo nuevas."
+    "closed": "Esta ubicación está inactiva. Su historial se conserva, pero aquí no se pueden crear solicitudes ni órdenes de trabajo nuevas.",
+    "notHere": "No se puede registrar nada nuevo en este lugar. Está inactivo, o usted no puede usarlo. Elija otro lugar."
   },
   "members": {
     "title": "Miembros",

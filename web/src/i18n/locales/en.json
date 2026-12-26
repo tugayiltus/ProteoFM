@@ -423,7 +423,8 @@
     "changed": "Details changed",
     "deactivated": "Deactivated",
     "activated": "Activated",
-    "closed": "This location is inactive. Its history stays, but no new request or work order can be made here."
+    "closed": "This location is inactive. Its history stays, but no new request or work order can be made here.",
+    "notHere": "Nothing new can be recorded at this place. It is inactive, or you may not use it. Choose another place."
   },
   "members": {
     "title": "Members",

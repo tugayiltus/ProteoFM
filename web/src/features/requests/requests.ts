@@ -9,6 +9,7 @@ export type PortalRequest = components['schemas']['PortalRequest'];
 export type PortalRequestItem = components['schemas']['PortalRequestItem'];
 export type PortalStatus = components['schemas']['PortalStatus'];
 export type RequestAsset = components['schemas']['RequestAsset'];
+export type RequestLocation = components['schemas']['RequestLocation'];
 
 export const REQUESTS_ADDRESS = '/portal/requests';
 export const requestAddress = (id: string) => `${REQUESTS_ADDRESS}/${id}`;
@@ -48,6 +49,16 @@ export function useRequestAsset(id: string | null) {
   return useQuery({
     queryKey: [...requestRoot(orgId), 'asset', id],
     queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/requests/assets/{id}', { params: { path: { orgId, id: id ?? '' } } })),
+    enabled: id !== null,
+  });
+}
+
+/** The place of a scanned label. Nothing is found when it takes no new requests. Without an id nothing is read. */
+export function useRequestLocation(id: string | null) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...requestRoot(orgId), 'location', id],
+    queryFn: () => unwrap(api.GET('/api/v1/orgs/{orgId}/requests/locations/{id}', { params: { path: { orgId, id: id ?? '' } } })),
     enabled: id !== null,
   });
 }

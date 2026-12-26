@@ -54,6 +54,8 @@ export const workOrderAction = (action: string) => (isKnownAction(action) ? ACTI
 export const WORK_ORDERS_ADDRESS = '/work-orders';
 export const workOrderAddress = (id: string) => `${WORK_ORDERS_ADDRESS}/${id}`;
 export const editWorkOrderAddress = (id: string) => `${workOrderAddress(id)}/edit`;
+/** New work at a place. */
+export const newWorkOrderAtAddress = (locationId: string) => `${WORK_ORDERS_ADDRESS}/new?location=${locationId}`;
 export const newWorkOrderAddress = (assetId?: string) => `${WORK_ORDERS_ADDRESS}/new${assetId ? `?asset=${assetId}` : ''}`;
 
 interface CountedWork { period: Period; site: string | null; measure?: WorkMeasure; type?: string; team?: string }

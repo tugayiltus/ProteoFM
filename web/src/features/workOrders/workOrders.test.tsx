@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { BUILDING, OTHER_SITE, SITE, TREE } from '../../../test/locations';
+import { BUILDING, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
@@ -170,6 +170,28 @@ test('another site forgets the asset and the team of the site before', async () 
   expect(server.sent(CREATE)[0]).toMatchObject({
     facilityId: OTHER_SITE.id, assetId: null, locationId: null, assignment: { teamId: null },
   });
+});
+
+test.each([
+  ['a building', BUILDING.id, BUILDING.id],
+  ['a site', SITE.id, null],
+])('the address of a place fills the form (%s)', async (_, place, locationId) => {
+  const server = work({ [CREATE]: () => problem(409, 'work_order.number_taken') });
+  const app = await openApp(`/work-orders/new?location=${place}`, server);
+  expect(await screen.findByRole('button', { name: /^Site/ })).toHaveTextContent('Main site');
+  await fillIn(app);
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  await waitFor(() => expect(server.sent(CREATE)).toHaveLength(1));
+  expect(server.sent(CREATE)[0]).toMatchObject({ facilityId: SITE.id, locationId, assetId: null });
+});
+
+test.each([
+  ['an inactive place', ROOM.id, null],
+  ['a place in the site of somebody else', OTHER_SITE.id, [SITE.id]],
+])('%s takes no new work, and the form says so', async (_, place, sites) => {
+  await openApp(`/work-orders/new?location=${place}`, work({ 'GET /me': may(PLANNER, sites) }));
+  expect(await screen.findByText(/^Nothing new can be recorded at this place/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^Site/ })).toHaveTextContent('Choose');
 });
 
 test('only sites where the person plans work are offered', async () => {

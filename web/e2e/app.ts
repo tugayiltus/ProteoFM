@@ -11,7 +11,7 @@ import { importAnswers } from '../test/imports';
 import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
-import { details, LOCATION_HISTORY, SITE, TREE } from '../test/locations';
+import { BUILDING, details, LOCATION_HISTORY, ROOM, SITE, TREE } from '../test/locations';
 import { MEMBERS } from '../test/members';
 import { NOTIFICATIONS, PREFERENCES } from '../test/notifications';
 import { founder, INVITED, TOUR } from '../test/onboarding';
@@ -109,6 +109,10 @@ export function server(locale = 'en') {
   api.on({
     [`GET ${requests}/mine`]: () => ({ items: [LEAK, REFUSED].map(requestItem), total: 60 }),
     [`GET ${requests}/locations`]: () => ({ items: [{ id: SITE.id, facilityId: SITE.id, kind: 'Facility', path: [SITE.name] }], total: 1 }),
+    [`GET ${requests}/locations/${BUILDING.id}`]: () => ({
+      id: BUILDING.id, facilityId: SITE.id, kind: 'Building', path: [SITE.name, BUILDING.name],
+    }),
+    [`GET ${requests}/locations/${ROOM.id}`]: () => problem(404, 'not_found'),
     [`GET ${requests}/assets/${BOOSTER.id}`]: () => SCANNED,
     [`GET /orgs/${NORTH.id}/approvals`]: () => ({ items: [WAITING], total: 60 }),
   });

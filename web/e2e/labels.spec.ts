@@ -3,8 +3,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { BOOSTER } from '../test/assets';
 import { problem } from '../test/fakeApi';
 import { LABEL_CODE } from '../test/labels';
-import { account, WHOLE_ORGANIZATION } from '../test/people';
-import { expectAccessible, open, server } from './app';
+import { BUILDING, SITE } from '../test/locations';
+import { account, NORTH, WHOLE_ORGANIZATION } from '../test/people';
+import { LEAK } from '../test/requests';
+import { WATER } from '../test/workCatalog';
+import { expectAccessible, expectNoSidewaysScroll, open, server } from './app';
 
 // Leads to https://fm.example.test/q/K7M2P9XQ4T.
 const QR_CODE = `data:image/svg+xml;base64,${readFileSync(new URL('label-qr.svg', import.meta.url)).toString('base64')}`;
@@ -110,4 +113,36 @@ test('only the label is printed', async ({ page }) => {
 
   await expect(printed).toBeVisible();
   await expect(page.getByRole('button', { name: 'Print' })).toBeHidden();
+});
+
+test('the label of a building is printed, and its address leads on a phone to a report without an asset', async ({ page }) => {
+  const send = `POST /orgs/${NORTH.id}/requests`;
+  const api = server().on({
+    [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Location', id: BUILDING.id, isActive: true }),
+    [send]: () => Response.json(LEAK, { status: 201 }),
+  });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, `/locations/${BUILDING.id}/label`, api);
+  await expect(page.getByRole('img', { name: `Label of ${BUILDING.name}` })).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByTestId('printed-label')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Print' })).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  await page.goto(`/q/${LABEL_CODE}`);
+  await expect(page).toHaveURL(`/locations/${BUILDING.id}`);
+  await page.getByRole('link', { name: 'Report a problem' }).click();
+  await expect(page.getByRole('button', { name: new RegExp(`${SITE.name} › ${BUILDING.name}`) })).toBeVisible();
+  await page.getByRole('combobox', { name: /^Category/ }).click();
+  await page.getByRole('option', { name: WATER.name }).click();
+  await page.getByRole('textbox', { name: /^Subject/ }).fill(LEAK.title);
+  await page.getByRole('textbox', { name: /^Description/ }).fill(LEAK.description);
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Send the request' }).click();
+
+  await expect(page).toHaveURL(`/portal/requests/${LEAK.id}`);
+  expect(api.sent(send)).toEqual([{
+    facilityId: SITE.id, locationId: BUILDING.id, assetId: null, categoryId: WATER.id, title: LEAK.title, description: LEAK.description,
+  }]);
 });
