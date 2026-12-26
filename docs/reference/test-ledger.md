@@ -231,6 +231,9 @@ Most points were held already. `Reused` names tests of the cards K1 to K4, `New`
 
 The tests are written and have not run yet. The state changes to `Passed` after a green run of `tools/verify.sh`.
 
+Left out for now: maintenance plans (M1), approved instructions and the binding of procedures to a location (after M1 and
+M2), and the last measurements (M6). `screens.md` says so for the page of a location.
+
 | Requirement | Tests | State |
 | --- | --- | --- |
 | D1-T: the code of one area does not show the work of its neighbor in the same building | `LocationLabelTests.TheCodeOfAnAreaDoesNotShowTheWorkOfItsNeighbor`, `locations.test.tsx` | Written |

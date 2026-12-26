@@ -200,6 +200,8 @@ connection shows.
   deleting files need `ManageLocations`.
 - **New work:** a request with `CreateRequests` and a work order with `ManageWorkOrders`, both with this place filled in.
 - **Inactive:** the page says so and keeps every section, because the history stays. It offers no new request or work order.
+- **Not there yet:** maintenance plans (card M1), approved instructions and the binding of procedures to a location (after
+  M1 and M2), and the last measurements (M6). The page shows no empty place for them.
 - **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
   offered.
 - **Change:** name, code, time zone of a site, and the place inside the same site. Only active places that can hold the
