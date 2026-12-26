@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using ProteoFM.Modules.Data;
 using ProteoFM.Modules.Platform;
 
@@ -21,7 +22,7 @@ public sealed record ProvenIdentity(
 /// <summary>Turns a proven identity into a session, or into a request to link it.</summary>
 public sealed class FederatedSignIn(
     ProteoDbContext context, ITenantSession session, SessionService sessions, CredentialCheck check,
-    EventRecorder events, TimeProvider clock)
+    EventRecorder events, IOptions<SessionOptions> limits, TimeProvider clock)
 {
     public const string Failed = "auth.federation_failed";
     public const string Unavailable = "auth.provider_unavailable";
@@ -95,11 +96,10 @@ public sealed class FederatedSignIn(
                     return (null, AccessRevoked);
                 }
 
-                var lifetime = provider.Settings.SessionMinutes is { } minutes
-                    ? TimeSpan.FromMinutes(minutes)
-                    : SessionService.AbsoluteLifetime;
+                var minutes = Math.Min(
+                    provider.Settings.SessionMinutes ?? int.MaxValue, limits.Value.AbsoluteMinutes);
                 var key = sessions.Start(
-                    provider.TenantId, userId.Value, provider.Id, clock.GetUtcNow() + lifetime,
+                    provider.TenantId, userId.Value, provider.Id, clock.GetUtcNow().AddMinutes(minutes),
                     identity.UpstreamSessionId);
                 await context.SaveChangesAsync(token);
                 return (key, null);

@@ -257,6 +257,9 @@ check "the person who added them is told" eventually 3 database \
 echo "# Restart"
 server restart >> "$work/start.log" 2>&1
 check "the session of the API survives" equals 200 "$(status --cookie "$work/south" "$url/api/v1/me")"
+ring="$(compose exec -T api sh -c 'cat /keys/key-*.xml')"
+check "the shared keys are encrypted on the disk" contains "encryptedSecret" "$ring"
+check "no shared key is readable on the disk" lacks "<value>" "$ring"
 check "the session of the browser survives" browser_tests restart chromium webkit
 check "the certificate stays the same" equals "$(cat "$work/authority.crt")" "$(server certificate)"
 check "storage still has the file" equals kept "$(s3 http://storage:8333/proteofm/check.txt)"

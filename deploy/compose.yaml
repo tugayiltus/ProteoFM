@@ -16,6 +16,11 @@ x-database: &database
   Database__Host: database
   Database__Name: proteofm
 
+# The volume holds the keys, encrypted with the certificate. Neither is of use without the other.
+x-keys: &keys
+  DataProtection__KeysPath: /keys
+  DataProtection__CertificateFile: /run/secrets/key_ring
+
 x-storage: &storage
   Storage__ServiceUrl: http://storage:8333
   Storage__Bucket: proteofm
@@ -63,15 +68,14 @@ services:
     image: proteofm/api
     build: { context: .., dockerfile: deploy/app.Dockerfile, target: api }
     environment:
-      <<: [*database, *storage]
+      <<: [*database, *storage, *keys]
       Database__User: proteofm_api
       Database__PasswordFile: /run/secrets/database_api
-      DataProtection__KeysPath: /keys
       Gateway__Network: ${PROTEOFM_EDGE_SUBNET:?}
       # "localhost" is the health check inside the container.
       AllowedHosts: ${PROTEOFM_DOMAIN};localhost
       Federation__TrustedCertificatesPath: ${DIRECTORY_CERTIFICATES:-}
-    secrets: [database_api, storage]
+    secrets: [database_api, key_ring, storage]
     volumes: ["keys:/keys", "${STATE}/certificates:/certificates:ro"]
     networks: [edge, data]
     depends_on:
@@ -87,13 +91,12 @@ services:
     image: proteofm/worker
     build: { context: .., dockerfile: deploy/app.Dockerfile, target: worker }
     environment:
-      <<: [*database, *storage]
+      <<: [*database, *storage, *keys]
       Database__User: proteofm_worker
       Database__PasswordFile: /run/secrets/database_worker
-      DataProtection__KeysPath: /keys
       Worker__HeartbeatPath: /tmp/heartbeat
       Scanner__Host: scanner
-    secrets: [database_worker, storage]
+    secrets: [database_worker, key_ring, storage]
     volumes: ["keys:/keys"]
     # It does not wait for the scanner: without it the files stay closed, and everything else goes on.
     networks: [data, mail, scan]
@@ -254,6 +257,7 @@ secrets:
   database_api: { file: "${STATE}/database_api" }
   database_owner: { file: "${STATE}/database_owner" }
   database_worker: { file: "${STATE}/database_worker" }
+  key_ring: { file: "${STATE}/key_ring" }
   storage: { file: "${STATE}/storage" }
   storage_certificate: { file: "${STATE}/storage_certificate" }
   storage_key: { file: "${STATE}/storage_key" }
