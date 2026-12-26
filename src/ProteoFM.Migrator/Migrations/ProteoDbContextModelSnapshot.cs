@@ -489,6 +489,11 @@ namespace ProteoFM.Migrator.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("approved_by");
 
+                    b.PrimitiveCollection<List<Guid>>("FindingIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("finding_ids");
+
                     b.Property<Guid?>("InspectionId")
                         .HasColumnType("uuid")
                         .HasColumnName("inspection_id");
