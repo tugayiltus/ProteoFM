@@ -16,6 +16,11 @@ internal static class FieldRuleEndpoints
         rules.MapPost("/publish", PublishAsync).WithName("PublishFieldRules");
         rules.MapGet("/versions", ListVersionsAsync).WithName("ListFieldRuleVersions");
         rules.MapGet("/versions/{number:int}", ReadVersionAsync).WithName("ReadFieldRuleVersion");
+        organization.MapGet("/field-rules/creation", ReadCreationAsync).WithName("ReadCreationConditions");
+
+        var conditions = organization.MapGroup("/work-orders/{id:guid}/field-conditions");
+        conditions.MapGet("", ListConditionsAsync).WithName("ListFieldConditions");
+        conditions.MapPost("/{conditionId:guid}/proof", RecordProofAsync).WithName("RecordFieldProof");
     }
 
     private static string RulesOf(HttpContext http, Guid typeId) =>
@@ -48,4 +53,24 @@ internal static class FieldRuleEndpoints
     private static async Task<Ok<FieldRuleVersionDetails>> ReadVersionAsync(
         Guid typeId, int number, HttpContext http, FieldRuleService rules, CancellationToken cancellationToken) =>
         TypedResults.Ok(await rules.ReadVersionAsync(http.GetSession(), typeId, number, cancellationToken));
+
+    private static string ConditionsOf(HttpContext http, Guid id) =>
+        $"/api/v1/orgs/{http.GetSession().TenantId}/work-orders/{id}/field-conditions";
+
+    private static async Task<Ok<IReadOnlyList<CreationCondition>>> ReadCreationAsync(
+        HttpContext http, FieldConditionService conditions, CancellationToken cancellationToken,
+        Guid? workTypeId = null) =>
+        TypedResults.Ok(await conditions.ReadCreationAsync(http.GetSession(), workTypeId, cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<FieldConditionItem>>> ListConditionsAsync(
+        Guid id, HttpContext http, FieldConditionService conditions, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await conditions.ListAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<FieldConditionItem>>> RecordProofAsync(
+        Guid id, Guid conditionId, NewFieldProof proof, HttpContext http, FieldConditionService conditions,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await conditions.RecordAsync(
+            http.GetSession(), id, conditionId, proof,
+            WriteKeys.Read(http.Request, $"RecordFieldProof:{id}:{conditionId}", proof), ConditionsOf(http, id),
+            cancellationToken));
 }

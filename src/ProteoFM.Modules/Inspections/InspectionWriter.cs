@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Platform;
 using ProteoFM.Modules.WorkOrders;
@@ -8,7 +9,8 @@ namespace ProteoFM.Modules.Inspections;
 
 /// <summary>The one way in which the person who fills an inspection changes something in it.</summary>
 public sealed class InspectionWriter(
-    ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, InspectionReader reader)
+    ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, InspectionReader reader,
+    FieldRuleGate fieldRules)
 {
     /// <summary>
     /// Holds the work and the inspection until the change is stored, so that everything the change looks at stays as it is.
@@ -48,6 +50,12 @@ public sealed class InspectionWriter(
             throw InspectionRefusals.Forbidden();
         }
 
-        return await reader.TakesAnswersAsync(row, cancellationToken) ? row : throw InspectionRefusals.WrongStatus();
+        if (!await reader.TakesAnswersAsync(row, cancellationToken))
+        {
+            throw InspectionRefusals.WrongStatus();
+        }
+
+        await fieldRules.RequireStepAsync(row.WorkOrderId, active.UserId, cancellationToken);
+        return row;
     }
 }

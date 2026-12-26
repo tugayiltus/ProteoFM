@@ -35,6 +35,9 @@ public sealed class WorkOrder : ITenantOwned, ISampleMarked
     /// <summary>The published version whose questions the work asks. A newer version does not change it.</summary>
     public Guid? ProcedureVersionId { get; set; }
 
+    /// <summary>The published field rules of its type when it was created. Null when the type had none.</summary>
+    public Guid? FieldRuleVersionId { get; set; }
+
     public required WorkOrderStatus Status { get; set; }
 
     public required Guid FacilityId { get; init; }

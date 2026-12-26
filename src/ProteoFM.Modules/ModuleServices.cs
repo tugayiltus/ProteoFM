@@ -261,6 +261,8 @@ public static class ModuleServices
             .AddScoped<InspectionEvidenceService>()
             .AddScoped<InspectionHandIn>()
             .AddScoped<FieldRuleService>()
+            .AddScoped<FieldRuleGate>()
+            .AddScoped<FieldConditionService>()
             .AddScoped<ProcedureService>()
             .AddSingleton(_ => ProcedureGallery.Load())
             .AddScoped<GalleryService>()

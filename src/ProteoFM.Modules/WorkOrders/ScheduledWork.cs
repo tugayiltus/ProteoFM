@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Sla;
 
@@ -64,6 +65,8 @@ public sealed class ScheduledWork(
             .OrderByDescending(version => version.Number).Select(version => (Guid?)version.Id)
             .FirstOrDefaultAsync(cancellationToken);
 
+        var fieldRuleVersionId = await context.NewestFieldRulesAsync(template.WorkTypeId, cancellationToken);
+
         // Last, because everybody else who needs a number waits from here on.
         var (year, sequence) = await numbers.TakeAsync(template.TenantId, cancellationToken);
         var made = new WorkOrder
@@ -76,6 +79,7 @@ public sealed class ScheduledWork(
             RecursFromId = template.RecursFromId,
             TemplateId = template.TemplateId,
             ProcedureVersionId = procedureVersionId,
+            FieldRuleVersionId = fieldRuleVersionId,
             Status = WorkOrderRules.StatusFor(assigneeId),
             FacilityId = place.FacilityId,
             LocationId = place.LocationId,

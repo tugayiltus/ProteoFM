@@ -43,4 +43,33 @@ public abstract class FieldRuleTestBase(DatabaseFixture database) : InspectionTe
 
     protected static IReadOnlyList<string?> FaultsOf(JsonElement rules) =>
         [.. rules.GetProperty("faults").EnumerateArray().Select(fault => TextOf(fault, "kind"))];
+
+    protected static string ConditionsOf(Guid work) => $"work-orders/{work}/field-conditions";
+
+    /// <summary>Work that is given to the technician and not started.</summary>
+    protected Task<Guid> GivenWorkAsync() => SaveWorkAsync(("assignment", new { assigneeId = Technician.Member }));
+
+    protected async Task<Answer> StartAsync(Guid work, OrganizationClient? person = null) =>
+        await (person ?? Technician.Client).PostAsync(
+            $"work-orders/{work}/start", new { version = await WorkVersionAsync(work) });
+
+    protected async Task<Answer> HandInAsync(Guid work, string solution = "New seal.") =>
+        await Technician.Client.PostAsync(
+            $"work-orders/{work}/submit", new { version = await WorkVersionAsync(work), solution });
+
+    protected static Task<Answer> ProveAsync(OrganizationClient person, Guid work, Guid condition, object? proof = null)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return person.PostAsync($"{ConditionsOf(work)}/{condition}/proof", proof ?? new { });
+    }
+
+    protected async Task<int> WorkVersionAsync(Guid work) =>
+        (int)(await Organization.ExecuteAsync("SELECT version FROM org.work_orders WHERE id = $1", work))!;
+
+    /// <summary>What a refusal says about each missing condition.</summary>
+    protected static string? RefusalFor(Answer refused, Guid condition)
+    {
+        ArgumentNullException.ThrowIfNull(refused);
+        return refused.Body.GetProperty("errors").GetProperty(condition.ToString()).EnumerateArray().Single().GetString();
+    }
 }

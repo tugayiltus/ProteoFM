@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
@@ -27,9 +28,11 @@ public enum PortalStatus
 /// <param name="CategoryId">An active category. It gives the priority.</param>
 /// <param name="Title">What is wrong, in a few words.</param>
 /// <param name="Description">What the planner has to know.</param>
+/// <param name="Proof">What the field rules of service requests ask for before the request exists.</param>
 public sealed record NewRequest(
     [property: JsonRequired] Guid FacilityId, Guid? LocationId, Guid? AssetId,
-    [property: JsonRequired] Guid CategoryId, string Title, string Description);
+    [property: JsonRequired] Guid CategoryId, string Title, string Description,
+    CreationProof? Proof = null);
 
 /// <summary>A place that a person can choose for a request.</summary>
 public sealed record RequestLocation(Guid Id, Guid FacilityId, LocationKind Kind, IReadOnlyList<string> Path);
@@ -68,6 +71,7 @@ public sealed record PortalRequest(
 public sealed class RequestService(
     ProteoDbContext context, OrganizationAccess access, AssetReader assets, LocationReader locations,
     PlaceRules places, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock,
+    FieldRuleGate fieldRules,
     TimeProvider clock)
 {
     public Task<Page<RequestLocation>> ListLocationsAsync(
@@ -152,12 +156,15 @@ public sealed class RequestService(
             var place = await places.FindAsync(request.FacilityId, request.LocationId, request.AssetId, token);
             var type = await context.WorkTypes.Where(row => row.Key == WorkType.ServiceRequest)
                 .Select(row => row.Id).SingleAsync(token);
+            var id = Guid.CreateVersion7();
+            var fieldRuleVersionId = await fieldRules.CreateAsync(
+                new(id, active.TenantId, type, active.UserId, request.Proof), token);
 
             // Last, because everybody else who needs a number waits from here on.
             var (year, sequence) = await numbers.TakeAsync(active.TenantId, token);
             var created = new WorkOrder
             {
-                Id = Guid.CreateVersion7(),
+                Id = id,
                 TenantId = active.TenantId,
                 Year = year,
                 Sequence = sequence,
@@ -168,6 +175,7 @@ public sealed class RequestService(
                 AssetId = request.AssetId,
                 CategoryId = category.Id,
                 WorkTypeId = type,
+                FieldRuleVersionId = fieldRuleVersionId,
                 Priority = category.Priority,
                 Title = request.Title.Trim(),
                 Description = request.Description.Trim(),

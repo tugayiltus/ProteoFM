@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using ProteoFM.IntegrationTests.Support;
 
 namespace ProteoFM.IntegrationTests;
@@ -102,4 +103,48 @@ public sealed class FieldRuleSetTests(DatabaseFixture database) : FieldRuleTestB
         Assert.Equal(
             (HttpStatusCode.BadRequest, "validation.failed"), (await SaveRulesAsync(Reading(First, "Start", "a\0b"))).Refusal);
     }
+
+    [Fact]
+    public async Task WorkKeepsItsVersion()
+    {
+        var free = await GivenWorkAsync();
+        await RuleAsync(Reading(First, "Start"));
+        var bound = await GivenWorkAsync();
+        await RuleAsync(new { id = Second, stage = "Start", kind = "VideoWatched", subject = "Lockout film" });
+        var later = await GivenWorkAsync();
+
+        Assert.Equal(HttpStatusCode.OK, (await StartAsync(free)).Status);
+        Assert.Equal(Unmet("document_required"), (await StartAsync(bound)).Refusal);
+        Assert.Equal(Unmet("video_required"), (await StartAsync(later)).Refusal);
+    }
+
+    [Fact]
+    public async Task WorkGetsTheRulesOfItsNewTypeUntilItStarts()
+    {
+        var work = await GivenWorkAsync();
+        await RuleAsync(Reading(First, "HandIn"));
+        var started = await GivenWorkAsync();
+        Assert.Equal(HttpStatusCode.OK, (await StartAsync(started)).Status);
+        var other = (Guid)(await Organization.ExecuteAsync(
+            "SELECT id FROM org.work_types WHERE tenant_id = $1 AND key = 'preventive'", Organization.Id))!;
+
+        foreach (var id in new[] { work, started })
+        {
+            var changed = await Admin.PutAsync($"work-orders/{id}", new
+            {
+                version = await WorkVersionAsync(id),
+                workTypeId = other,
+                priority = "Medium",
+                title = "Pump leaks",
+                description = "Water below the pump.",
+            });
+            Assert.True(changed.Status == HttpStatusCode.OK, $"change: {changed.Status} {changed.Body}");
+        }
+
+        Assert.Empty(ConditionsIn(await Technician.Client.ReadAsync(ConditionsOf(work))));
+        Assert.Single(ConditionsIn(await Technician.Client.ReadAsync(ConditionsOf(started))));
+    }
+
+    private static IReadOnlyList<JsonElement> ConditionsIn(JsonElement list) =>
+        [.. list.EnumerateArray()];
 }

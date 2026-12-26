@@ -1,0 +1,56 @@
+namespace ProteoFM.Modules.FieldRules;
+
+/// <summary>What is known about one person and one work order when a condition is judged.</summary>
+/// <param name="MemberId">The membership of the person.</param>
+/// <param name="TeamIds">The teams that the person is in.</param>
+/// <param name="DepartmentIds">The departments that the person is in.</param>
+/// <param name="Proofs">What the person recorded in this round of work.</param>
+/// <param name="HasEvidence">The person added a file to the work in this round.</param>
+/// <param name="HasSound">One of these files is a sound recording.</param>
+/// <param name="Solution">The note about what was done.</param>
+public sealed record FieldFacts(
+    Guid? MemberId, IReadOnlyCollection<Guid> TeamIds, IReadOnlyCollection<Guid> DepartmentIds,
+    IReadOnlyCollection<FieldProof> Proofs, bool HasEvidence = false, bool HasSound = false, string? Solution = null)
+{
+    /// <summary>The code of the refusal, or null when the condition is met.</summary>
+    public string? RefusalOf(FieldCondition condition)
+    {
+        ArgumentNullException.ThrowIfNull(condition);
+        return IsMet(condition) ? null : CodeOf(condition.Kind);
+    }
+
+    private static string CodeOf(FieldConditionKind kind) => kind switch
+    {
+        FieldConditionKind.AllowedGroups => "field_rule.wrong_group",
+        FieldConditionKind.AuthorizedPerson => "field_rule.wrong_person",
+        FieldConditionKind.Place => "field_rule.place_required",
+        FieldConditionKind.LivePicture => "field_rule.live_picture_required",
+        FieldConditionKind.Evidence => "field_rule.evidence_required",
+        FieldConditionKind.DocumentRead => "field_rule.document_required",
+        FieldConditionKind.VideoWatched => "field_rule.video_required",
+        FieldConditionKind.SoundRecording => "field_rule.sound_required",
+        FieldConditionKind.ReporterSignature => "field_rule.signature_required",
+        FieldConditionKind.FinalMeasurement => "field_rule.measurement_required",
+        FieldConditionKind.SolutionNote => "field_rule.solution_too_short",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "This kind of condition has no code."),
+    };
+
+    // A kind that nothing here knows is not met. A condition never counts as fulfilled by accident.
+    private bool IsMet(FieldCondition condition) => condition.Kind switch
+    {
+        FieldConditionKind.AllowedGroups => TeamIds.Intersect(condition.TeamIds ?? []).Any()
+            || DepartmentIds.Intersect(condition.DepartmentIds ?? []).Any(),
+        FieldConditionKind.AuthorizedPerson => MemberId is not null && MemberId == condition.MemberId,
+        FieldConditionKind.Evidence => HasEvidence,
+        FieldConditionKind.SoundRecording => HasSound,
+        FieldConditionKind.DocumentRead or FieldConditionKind.VideoWatched => ProofsOf(condition).Any(),
+        FieldConditionKind.ReporterSignature => ProofsOf(condition).Any(proof => proof.FileId is not null),
+        FieldConditionKind.FinalMeasurement => ProofsOf(condition)
+            .Any(proof => proof.Value is not null && proof.Unit == condition.Unit),
+        FieldConditionKind.SolutionNote => Solution?.Trim().Length >= condition.LeastCharacters,
+        _ => false,
+    };
+
+    private IEnumerable<FieldProof> ProofsOf(FieldCondition condition) =>
+        Proofs.Where(proof => proof.ConditionId == condition.Id && proof.Kind == condition.Kind);
+}

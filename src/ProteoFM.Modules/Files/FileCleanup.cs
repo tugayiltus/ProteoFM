@@ -156,6 +156,8 @@ public sealed partial class FileCleanup(
             // The piece of evidence stays and says that it has no file any more.
             await context.InspectionEvidence.Where(row => row.FileId == file.Id && due.Any())
                 .ExecuteUpdateAsync(row => row.SetProperty(piece => piece.FileId, (Guid?)null), token);
+            await context.FieldProofs.Where(row => row.FileId == file.Id && due.Any())
+                .ExecuteUpdateAsync(row => row.SetProperty(proof => proof.FileId, (Guid?)null), token);
             if (await due.ExecuteDeleteAsync(token) == 0)
             {
                 return false;

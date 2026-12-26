@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Assets;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Locations;
@@ -44,7 +45,7 @@ public sealed record WorkOrderState(Guid Id, string Number, WorkOrderStatus Stat
 public sealed class ApprovalService(
     ProteoDbContext context, OrganizationAccess access, AssignmentRules assignments, LocationReader locations,
     IdempotencyGuard idempotency, EventRecorder events, SlaClock slaClock, Notifier notifier,
-    TimeProvider clock)
+    FieldRuleGate fieldRules, TimeProvider clock)
 {
     private const int MostSimilar = 5;
 
@@ -88,6 +89,7 @@ public sealed class ApprovalService(
             await assignments.RequireAsync(assignment, row.FacilityId, token);
             row.Status = WorkOrderRules.StatusFor(assignment.AssigneeId);
             row.Priority = approval.Priority;
+            row.FieldRuleVersionId = await fieldRules.ChangeTypeAsync(row, approval.WorkTypeId, active.UserId, token);
             row.WorkTypeId = approval.WorkTypeId;
             row.AssigneeId = assignment.AssigneeId;
             row.TeamId = assignment.TeamId;

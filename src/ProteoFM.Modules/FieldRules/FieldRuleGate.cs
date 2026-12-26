@@ -1,0 +1,182 @@
+using Microsoft.EntityFrameworkCore;
+using ProteoFM.Modules.Data;
+using ProteoFM.Modules.Files;
+using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.WorkOrders;
+
+namespace ProteoFM.Modules.FieldRules;
+
+/// <summary>What the person who creates work brings along for the conditions of the type.</summary>
+/// <param name="Declared">The conditions whose document was read or whose video was watched.</param>
+public sealed record CreationProof(IReadOnlyList<Guid>? Declared = null);
+
+/// <summary>Work that is about to be created.</summary>
+internal sealed record WorkToCreate(Guid Id, Guid TenantId, Guid WorkTypeId, Guid UserId, CreationProof? Proof);
+
+/// <summary>
+/// The only place that decides whether work may be created, started, passed a step or handed in under the field rules of its
+/// type. Work without rules passes, and so do samples.
+/// </summary>
+public sealed class FieldRuleGate(ProteoDbContext context, TenantContext current, TimeProvider clock)
+{
+    /// <summary>Checks the conditions for new work and records what was declared for them.</summary>
+    /// <returns>The version that the work keeps. Null when its type has no rules.</returns>
+    internal async Task<Guid?> CreateAsync(WorkToCreate work, CancellationToken cancellationToken)
+    {
+        if (current.SampleSetId is not null
+            || await context.NewestFieldRulesAsync(work.WorkTypeId, cancellationToken) is not { } versionId)
+        {
+            return null;
+        }
+
+        var conditions = await ConditionsAsync(versionId, FieldStage.Create, cancellationToken);
+        if (conditions.Count == 0)
+        {
+            return versionId;
+        }
+
+        var now = clock.GetUtcNow();
+        var declared = work.Proof?.Declared ?? [];
+        List<FieldProof> proofs =
+        [
+            .. from condition in conditions
+               where condition.Kind is FieldConditionKind.DocumentRead or FieldConditionKind.VideoWatched
+                   && declared.Contains(condition.Id)
+               select new FieldProof
+               {
+                   Id = Guid.CreateVersion7(),
+                   TenantId = work.TenantId,
+                   WorkOrderId = work.Id,
+                   FieldRuleVersionId = versionId,
+                   ConditionId = condition.Id,
+                   Kind = condition.Kind,
+                   RecordedBy = work.UserId,
+                   RecordedAt = now,
+               },
+        ];
+        ThrowIfAny(conditions, await PersonAsync(work.UserId, cancellationToken) with { Proofs = proofs });
+        context.AddRange(proofs);
+        return versionId;
+    }
+
+    /// <summary>
+    /// The version for work whose type changes. Nobody was asked for a place or a declaration of the new type, so only
+    /// its conditions about the person are checked. Work that was started before keeps its version.
+    /// </summary>
+    internal async Task<Guid?> ChangeTypeAsync(
+        WorkOrder work, Guid workTypeId, Guid userId, CancellationToken cancellationToken)
+    {
+        if (work.WorkTypeId == workTypeId || work.RoundStartedAt is not null || work.SampleSetId is not null)
+        {
+            return work.FieldRuleVersionId;
+        }
+
+        if (await context.NewestFieldRulesAsync(workTypeId, cancellationToken) is not { } versionId)
+        {
+            return null;
+        }
+
+        var conditions = await ConditionsAsync(versionId, FieldStage.Create, cancellationToken);
+        ThrowIfAny(
+            [.. conditions.Where(condition =>
+                condition.Kind is FieldConditionKind.AllowedGroups or FieldConditionKind.AuthorizedPerson)],
+            await PersonAsync(userId, cancellationToken));
+        return versionId;
+    }
+
+    /// <summary>Refuses the start, a step or the hand-in while a condition of this stage is missing.</summary>
+    internal async Task RequireAsync(
+        WorkOrder work, FieldStage stage, Guid userId, string? solution, CancellationToken cancellationToken)
+    {
+        var conditions = (await ConditionsOfAsync(work, cancellationToken))
+            .Where(condition => condition.Stage == stage).ToList();
+        if (conditions.Count > 0)
+        {
+            ThrowIfAny(conditions, await FactsAsync(work, userId, solution, cancellationToken));
+        }
+    }
+
+    /// <summary>Refuses a step of an inspection. One that belongs to no work has no field rules.</summary>
+    internal async Task RequireStepAsync(Guid? workOrderId, Guid userId, CancellationToken cancellationToken)
+    {
+        if (workOrderId is { } id)
+        {
+            var work = await context.WorkOrders.SingleAsync(row => row.Id == id, cancellationToken);
+            await RequireAsync(work, FieldStage.Step, userId, solution: null, cancellationToken);
+        }
+    }
+
+    /// <summary>Everything that the rules ask of this work. Empty for work without rules and for samples.</summary>
+    internal async Task<IReadOnlyList<FieldCondition>> ConditionsOfAsync(
+        WorkOrder work, CancellationToken cancellationToken) =>
+        work.SampleSetId is null && work.FieldRuleVersionId is { } versionId
+            ? await ConditionsAsync(versionId, stage: null, cancellationToken)
+            : [];
+
+    internal async Task<IReadOnlyList<FieldCondition>> ConditionsAsync(
+        Guid versionId, FieldStage? stage, CancellationToken cancellationToken)
+    {
+        var definition = await context.FieldRuleVersions.Where(row => row.Id == versionId)
+            .Select(row => row.Definition).SingleAsync(cancellationToken);
+        return [.. FieldRuleJson.Read(definition).Where(condition => stage is null || condition.Stage == stage)];
+    }
+
+    internal async Task<FieldFacts> FactsAsync(
+        WorkOrder work, Guid userId, string? solution, CancellationToken cancellationToken)
+    {
+        var usable = UsableFilesOf(work, userId);
+        var types = await usable.Select(file => file.ContentType).Distinct().ToListAsync(cancellationToken);
+        var since = StartOf(work);
+        var proofs = await context.FieldProofs.AsNoTracking()
+            .Where(row => row.WorkOrderId == work.Id && row.FieldRuleVersionId == work.FieldRuleVersionId
+                && row.RecordedBy == userId && row.RecordedAt >= since
+                && (row.FileId == null || usable.Any(file => file.Id == row.FileId)))
+            .ToListAsync(cancellationToken);
+        return await PersonAsync(userId, cancellationToken) with
+        {
+            Proofs = proofs,
+            HasEvidence = types.Count > 0,
+            HasSound = types.Exists(FileKinds.IsSound),
+            Solution = solution,
+        };
+    }
+
+    /// <summary>Files that this person added to the work in this round. What the check for harm refused does not count.</summary>
+    internal IQueryable<StoredFile> UsableFilesOf(WorkOrder work, Guid userId)
+    {
+        var since = StartOf(work);
+        return context.Files.Where(file => file.WorkOrderId == work.Id && file.Purpose == FilePurpose.Work
+            && file.CreatedBy == userId && file.CreatedAt >= since
+            && file.ScanState != FileScanState.Refused && file.ScanState != FileScanState.Uncheckable);
+    }
+
+    private static DateTimeOffset StartOf(WorkOrder work) => work.RoundStartedAt ?? work.CreatedAt;
+
+    private async Task<FieldFacts> PersonAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var memberId = await context.Memberships.Where(row => row.UserId == userId && row.IsActive)
+            .Select(row => (Guid?)row.Id).SingleOrDefaultAsync(cancellationToken);
+        var teams = await context.TeamMembers.Where(row => row.MembershipId == memberId)
+            .Join(context.Teams.Where(team => team.IsActive), row => row.TeamId, team => team.Id, (_, team) => team.Id)
+            .ToListAsync(cancellationToken);
+        var departments = await context.DepartmentMembers.Where(row => row.MembershipId == memberId)
+            .Join(
+                context.Departments.Where(department => department.IsActive), row => row.DepartmentId,
+                department => department.Id, (_, department) => department.Id)
+            .ToListAsync(cancellationToken);
+        return new FieldFacts(memberId, teams, departments, []);
+    }
+
+    private static void ThrowIfAny(IReadOnlyList<FieldCondition> conditions, FieldFacts facts)
+    {
+        var missing = conditions.Select(condition => (condition.Id, Code: facts.RefusalOf(condition)))
+            .Where(one => one.Code is not null).ToList();
+        if (missing.Count > 0)
+        {
+            throw new RejectedException(RejectionKind.Mismatch, missing[0].Code!)
+            {
+                Errors = missing.ToDictionary(one => one.Id.ToString(), one => new[] { one.Code! }),
+            };
+        }
+    }
+}
