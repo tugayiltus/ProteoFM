@@ -107,6 +107,11 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | C1-T: the database refuses a relation to another organization or a wrong site | `CrossingRelationTests`, `IsolationCatalogTests` | Written |
 | C1-T: work orders, requests, service levels and escalations of another organization cannot be read, changed or named | `CrossingRequestTests` | Written |
 | C1-T: the migration for integrity can be taken back and run again | `UpgradeTests` | Written |
+| G1-T: one manifest names every address, and routes, screens and all links of client and server agree with it | `routes.test.tsx` | Written |
+| G1-T: old addresses, labels, invitations and bookmarks lead to their page with values, query and the part behind the `#` | `routes.test.tsx`, `tools/test-deployment.sh` | Written |
+| G1-T: a Turkish technical name, a wrong style or a link to an old address fails the check | `tools/naming-scan.test.mjs`, `tools/lint.sh` | Written |
+| G1-T: a text that is fixed in a component fails the check | `lintRules.test.ts`, `tools/lint.sh` | Written |
+| G1-T: older clients of the API keep working | `ContractCompatibilityTests`, `ApiContractTests` | Written |
 
 ## B2, registration and opening an organization
 
@@ -130,7 +135,6 @@ The tests are written and have not run yet. The state changes to `Passed` after 
 | --- | --- | --- | --- |
 | K3 (F1) | Field work, closing and SLA | K3-T, U03, U04 | Planned |
 | K4 (F1) | Dashboard and reports | K4-T | Planned |
-| G1 (F1) | English technical contract and route test | G1-T | Planned |
 | G2 (F1) | Interface languages and images | G2-T | Planned |
 | B1 (F1) | CSV import | B1-T | Planned |
 | WB8 (F1) | Account and personal data requests | WB8-T, A34-T | Planned |

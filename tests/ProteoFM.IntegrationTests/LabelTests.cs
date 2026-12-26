@@ -153,8 +153,8 @@ public sealed class LabelTests(DatabaseFixture database) : IDisposable
         var organization = await TestOrganization.CreateAsync(database);
         using var browser = await api.SignInAsync(organization);
         var client = new OrganizationClient(browser, organization);
-        const string assetCode = "<script>&\"P-1";
-        var asset = await CreateAssetAsync(client, organization.FacilityId, assetCode);
+        const string AssetCode = "<script>&\"P-1";
+        var asset = await CreateAssetAsync(client, organization.FacilityId, AssetCode);
         var code = CodeOf(await client.PostAsync($"assets/{asset}/labels", new { }));
 
         using var answer = await browser.GetAsync($"/api/v1/orgs/{organization.Id}/assets/{asset}/labels/current/svg");
@@ -166,7 +166,7 @@ public sealed class LabelTests(DatabaseFixture database) : IDisposable
         Assert.Equal(["nosniff"], answer.Headers.GetValues("X-Content-Type-Options"));
         Assert.True(answer.Headers.CacheControl?.NoStore);
         Assert.Contains(image.Descendants(), node => node.Name.LocalName == "desc" && node.Value == $"{PublicUrl}q/{code}");
-        Assert.Contains(image.Descendants(), node => node.Name.LocalName == "text" && node.Value == assetCode);
+        Assert.Contains(image.Descendants(), node => node.Name.LocalName == "text" && node.Value == AssetCode);
         Assert.Contains(image.Descendants(), node => node.Name.LocalName == "text" && node.Value == $"{code[..5]} {code[5..]}");
         Assert.DoesNotContain(image.Descendants(), node => node.Name.LocalName is "script" or "foreignObject" or "a" or "image");
         Assert.DoesNotContain(

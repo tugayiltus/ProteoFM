@@ -41,3 +41,8 @@ Implemented in `8c73283`.
 ## Verification
 
 - Integration tests for repeats, parallel repeats and old versions; `docs/reference/errors.md` is compared with the client by a test.
+
+## Amendment 2026-12-26
+
+The naming scan checks the style of JSON fields, API addresses and codes. Old clients stay protected by the comparison
+with `tests/openapi-baseline.json` (ADR-0028).

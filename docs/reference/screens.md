@@ -158,7 +158,7 @@ connection shows.
 - **Narrow screen:** the names stay readable, the kind is reached by scrolling the table.
 - **Tests:** `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
 
-## `/locations/:id` One location, `/locations/new` New location
+## `/locations/:id` One location, with `new` as the id a new location
 
 - **New:** without `parent` a site with a time zone. With `?parent=<id>` a location below it. Only kinds that fit are
   offered.
