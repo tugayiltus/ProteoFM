@@ -96,9 +96,9 @@ public sealed class ProcedureGalleryTests(DatabaseFixture database) : IAsyncLife
         var fields = (await admin.ReadAsync($"{Gallery}/emergency-light-test?language=en")).GetProperty("definition")
             .GetProperty("sections").EnumerateArray()
             .SelectMany(section => section.GetProperty("fields").EnumerateArray())
-            .ToDictionary(field => field.GetProperty("label").GetString()!, field => field.GetProperty("id").GetGuid());
-        var question = fields["Does the light come on when the mains power is off?"];
-        var defect = fields["What is not in order?"];
+            .ToLookup(field => field.GetProperty("label").GetString()!, field => field.GetProperty("id").GetGuid());
+        var question = Assert.Single(fields["Does the light come on when the mains power is off?"]);
+        var defect = Assert.Single(fields["What is not in order?"]);
         var before = await StateAsync();
 
         var right = await PreviewAsync(question, value: true);
