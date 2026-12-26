@@ -164,11 +164,12 @@ public sealed class DowntimeService(
                 CorrectedBy = active.UserId,
                 CorrectedAt = clock.GetUtcNow(),
             });
+            var wasOpen = downtime.EndedAt is null;
             downtime.IsPlanned = request.IsPlanned;
             downtime.StartedAt = DatabaseClock.ToStored(request.StartedAt);
             downtime.Reason = request.Reason.Trim();
             await ApplyAsync(active, downtime, request, grants, token);
-            downtime.EndedBy = downtime.EndedAt is null ? null : downtime.EndedBy;
+            downtime.EndedBy = downtime.EndedAt is null ? null : wasOpen ? active.UserId : downtime.EndedBy;
             downtime.Version++;
             events.Audit("downtime.corrected", Downtime.Subject, id, active.UserId, new { AssetId = asset.Id });
             return downtime;

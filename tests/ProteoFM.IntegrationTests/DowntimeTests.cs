@@ -116,6 +116,55 @@ public sealed class DowntimeTests(DatabaseFixture database) : DowntimeTestBase(d
     }
 
     [Fact]
+    public async Task ACorrectionThatEndsADowntimeNamesWhoEndedIt()
+    {
+        var recorded = await RecordAsync(Stop(Now.AddHours(-5)));
+
+        var ended = await CorrectAsync(Planner, recorded, Stop(Now.AddHours(-5), Now.AddHours(-4)));
+        Assert.Equal(HttpStatusCode.OK, ended.Status);
+        Assert.Equal("corrector", await EndedByAsync(recorded.Id));
+
+        var opened = await CorrectAsync(Planner, ended, Stop(Now.AddHours(-5)));
+        Assert.Equal(HttpStatusCode.OK, opened.Status);
+        Assert.Equal("nobody", await EndedByAsync(recorded.Id));
+        Assert.Equal(JsonValueKind.Null, opened.Body.GetProperty("endedByName").ValueKind);
+
+        // Whoever ended it stays when only the time was wrong.
+        var again = await EndAsync(opened, new { version = opened.Version, endedAt = Now.AddHours(-3) });
+        Assert.Equal(HttpStatusCode.OK, again.Status);
+        await CorrectAsync(Planner, again, Stop(Now.AddHours(-5), Now.AddHours(-2)));
+        Assert.Equal("recorder", await EndedByAsync(recorded.Id));
+
+        async Task<string> EndedByAsync(Guid id) => (string)(await Organization.ExecuteAsync(
+            "SELECT CASE WHEN ended_by IS NULL THEN 'nobody' WHEN ended_by = recorded_by THEN 'recorder' "
+            + "WHEN ended_by = (SELECT corrected_by FROM org.downtime_corrections WHERE downtime_id = $1 LIMIT 1) "
+            + "THEN 'corrector' ELSE 'somebody else' END FROM org.downtimes WHERE id = $1", id))!;
+    }
+
+    [Fact]
+    public async Task ADowntimeDoesNotNameSensitiveWorkToOthers()
+    {
+        var category = await AddCategoryAsync("Private");
+        Assert.Equal(HttpStatusCode.OK, (await MakeSensitiveAsync(category, await CreateTeamAsync(Member))).Status);
+        var work = await AddWorkOnAsync(Pump, Member);
+        var recorded = await RecordAsync(new Dictionary<string, object?>(Stop(Now.AddHours(-2), Now.AddHours(-1)))
+        {
+            ["workOrderId"] = work,
+        });
+        await Organization.ExecuteAsync("UPDATE org.work_orders SET category_id = $2 WHERE id = $1", work, category);
+
+        // A correction by somebody who does not see the link keeps it.
+        var corrected = await CorrectAsync(Planner, recorded, Stop(Now.AddHours(-3), Now.AddHours(-1)));
+        var hidden = await Planner.ReadAsync($"{DowntimesOf(Pump)}/{recorded.Id}");
+        var seen = Assert.Single(ItemsOf(await Technician.ReadAsync(DowntimesOf(Pump))));
+
+        Assert.Equal(HttpStatusCode.OK, corrected.Status);
+        Assert.Equal(JsonValueKind.Null, ValuesOf(corrected.Body).GetProperty("work").ValueKind);
+        Assert.DoesNotContain(work.ToString(), hidden.GetRawText(), StringComparison.Ordinal);
+        Assert.Equal(work, ValuesOf(seen).GetProperty("work").GetProperty("id").GetGuid());
+    }
+
+    [Fact]
     public async Task ATechnicianDoesNotCorrectAndARequesterDoesNotEvenRecord()
     {
         var recorded = await RecordAsync(Stop(Now.AddHours(-5), Now.AddHours(-4)));
