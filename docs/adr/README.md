@@ -45,3 +45,4 @@ Each record keeps its number. A changed decision gets a new record, and the old 
 | [0040](0040-files-of-a-procedure-are-shared-and-kept-by-its-versions.md) | The files of a procedure are shared by its copies and kept by its versions | accepted | 2026-12-26 |
 | [0041](0041-ready-forms-ship-with-the-application.md) | Ready forms ship with the application, and a copy goes its own way | accepted | 2026-12-26 |
 | [0042](0042-inspections-keep-their-answers-as-revisions.md) | Inspections keep every answer as a revision, and the server alone decides what is complete | accepted | 2026-12-26 |
+| [0044](0044-rounds-are-made-from-a-program-and-keep-their-own-history.md) | Rounds are made from a program, and what they produced is their history | accepted | 2026-12-26 |
