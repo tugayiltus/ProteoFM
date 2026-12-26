@@ -463,6 +463,30 @@ test('a changed title counts as an entry', async () => {
   expect(await screen.findByRole('alertdialog', { name: 'Choose another service' })).toBeInTheDocument();
 });
 
+const AT_PLACE = `GET ${ORG}/requests/locations/${BUILDING.id}`;
+const HERE = { id: BUILDING.id, facilityId: SITE.id, kind: 'Building', path: ['Main site', 'Laboratory'] };
+
+test('the address of a location fills the place, and its services are offered at once', async () => {
+  const server = portal({ [AT_PLACE]: () => HERE });
+  const app = await openApp(`${NEW}?location=${BUILDING.id}`, server);
+  await chooseService(app);
+  expect(screen.getByRole('button', { name: new RegExp(PLACE) })).toBeInTheDocument();
+  await app.user.type(await box(/^Description/), 'It stays dark.');
+  await app.user.type(await box(/^Device number/), 'POS-17');
+  await app.user.click(screen.getByRole('radio', { name: NO_POWER.label }));
+  await check(app);
+  await press(app, 'Send the request');
+  await waitFor(() => expect(server.sent(CREATE)).toEqual([POS_BODY]));
+});
+
+test('an address with another location asks before the entries get lost', async () => {
+  const app = await openApp(NEW, portal({ [AT_PLACE]: () => HERE }));
+  await fillPos(app);
+  void app.router.navigate(`${NEW}?location=${BUILDING.id}`);
+  expect(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).toBeInTheDocument();
+  expect(app.address()).toBe(NEW);
+});
+
 test('an address with another asset asks before the entries get lost', async () => {
   const app = await openApp(NEW, portal({ [`GET ${ORG}/requests/assets/${SCANNED.id}`]: () => SCANNED }));
   await fillPos(app);

@@ -30,7 +30,10 @@ internal static class IsolationSeed
             VALUES ($1, gen_random_uuid(), {Site}, 'T', true, now(), 1) RETURNING id),
         location AS (
             INSERT INTO org.locations (tenant_id, id, facility_id, kind, code, name, is_active, created_at, version)
-            VALUES ($1, gen_random_uuid(), {Site}, 'Area', 'L', 'L', true, now(), 1)),
+            VALUES ($1, gen_random_uuid(), {Site}, 'Area', 'L', 'L', true, now(), 1) RETURNING id),
+        location_label AS (
+            INSERT INTO org.location_labels (tenant_id, id, facility_id, location_id, code, created_at)
+            SELECT $1, gen_random_uuid(), {Site}, id, left(md5(random()::text), 10), now() FROM location),
         department_member AS (
             INSERT INTO org.department_members (tenant_id, department_id, membership_id)
             SELECT $1, id, {Member} FROM department)
@@ -88,7 +91,36 @@ internal static class IsolationSeed
             INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
                 is_active, created_at, version)
             SELECT $1, gen_random_uuid(), 'T', 'T', 'D', id, 'Low', true, now(), 1
-            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection'),
+            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id),
+        opened AS (
+            INSERT INTO org.work_order_templates (tenant_id, id, name, title, description, work_type_id, priority,
+                is_active, created_at, version)
+            SELECT $1, gen_random_uuid(), 'O', 'O', 'D', id, 'Low', true, now(), 1
+            FROM org.work_types WHERE tenant_id = $1 AND key = 'inspection' RETURNING id),
+        follow_up AS (
+            INSERT INTO org.work_order_template_follow_ups (tenant_id, template_id, field_id, opens_template_id)
+            SELECT $1, template.id, gen_random_uuid(), opened.id FROM template, opened),
+        procedure AS (
+            INSERT INTO org.procedures (tenant_id, id, code, title, description, draft, is_active, created_at, version)
+            VALUES ($1, gen_random_uuid(), 'P', 'P', 'D', '{"format":1,"sections":[]}', true, now(), 1)
+            RETURNING id),
+        procedure_version AS (
+            INSERT INTO org.procedure_versions (tenant_id, id, procedure_id, number, title, description, definition,
+                published_at)
+            SELECT $1, gen_random_uuid(), id, 1, 'P', 'D', '{"format":1,"sections":[]}', now() FROM procedure
+            RETURNING id),
+        procedure_document AS (
+            INSERT INTO org.files (tenant_id, id, purpose, name, content_type, size, created_by, created_at,
+                action_due_at)
+            VALUES ($1, gen_random_uuid(), 'Procedure', 'F', 'application/pdf', 1, gen_random_uuid(), now(),
+                '2099-01-01Z') RETURNING id),
+        procedure_file AS (
+            INSERT INTO org.procedure_files (tenant_id, procedure_id, file_id)
+            SELECT $1, procedure.id, procedure_document.id FROM procedure, procedure_document),
+        procedure_version_file AS (
+            INSERT INTO org.procedure_version_files (tenant_id, version_id, procedure_id, file_id)
+            SELECT $1, procedure_version.id, procedure.id, procedure_document.id
+            FROM procedure_version, procedure, procedure_document),
         calendar AS (
             INSERT INTO org.work_calendars (tenant_id, id, series_id, number, name, time_zone, hours, holidays,
                 created_at, version)
@@ -218,6 +250,13 @@ internal static class IsolationSeed
                 '2099-01-01'))
         INSERT INTO identity.onboarding_sessions (id, user_id, key_hash, created_at, expires_at)
         SELECT gen_random_uuid(), {Person}, sha256(gen_random_uuid()::text::bytea), now(), '2099-01-01'
+        """,
+        $"""
+        WITH trial AS (
+            INSERT INTO identity.trial_periods (tenant_id, id, started_at, ends_at, started_by)
+            VALUES ($1, gen_random_uuid(), now(), '2099-01-01', {Person}))
+        INSERT INTO identity.sample_sets (tenant_id, id, created_at, created_by)
+        VALUES ($1, gen_random_uuid(), now(), {Person})
         """,
         $"""
         INSERT INTO identity.personal_data_requests (tenant_id, id, user_id, kind, organization_name, confirmation,

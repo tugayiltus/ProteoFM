@@ -14,6 +14,12 @@ export const ROOM: LocationItem = { ...BUILDING, id: id(74), parentId: FLOOR.id,
 export const OTHER_SITE: LocationItem = { ...SITE, id: id(75), facilityId: id(75), code: 'WEST', name: 'West site' };
 export const TREE = [SITE, BUILDING, FLOOR, ROOM, OTHER_SITE];
 
+export const LOCATION_HISTORY: components['schemas']['LocationHistoryItem'][] = [
+  { id: id(81), action: 'location.label_created', actorName: 'Ada Yılmaz', occurredAt: '2026-12-24T09:00:00Z' },
+  { id: id(82), action: 'location.updated', actorName: 'Bora Kaya', occurredAt: '2026-12-23T09:00:00Z' },
+  { id: id(83), action: 'location.created', actorName: null, occurredAt: '2026-12-22T09:00:00Z' },
+];
+
 /** A location as its own page reads it, with the way from the site down. */
 export function details(item: LocationItem): LocationDetails {
   const parent = TREE.find((other) => other.id === item.parentId);

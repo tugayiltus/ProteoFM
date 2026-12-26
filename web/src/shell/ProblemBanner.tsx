@@ -7,15 +7,23 @@ import { ApiError } from '../api/client';
 import { isPassing } from '../api/queries';
 import { problemText } from './problemText';
 
+interface Props {
+  error: unknown;
+  endContent?: ReactNode;
+  /** Sentences for single codes, where the usual one does not fit the place. */
+  texts?: Readonly<Record<string, string>>;
+}
+
 /** Tells at once why something did not work. What could not be read because of a passing failure can be read again. */
-export function ProblemBanner({ error, endContent }: { error: unknown; endContent?: ReactNode }) {
+export function ProblemBanner({ error, endContent, texts }: Props) {
   const { t } = useTranslation();
   const client = useQueryClient();
   if (!error) {
     return null;
   }
 
-  const sentences = [problemText(t, error instanceof ApiError ? error.code : 'unknown')];
+  const code = error instanceof ApiError ? error.code : 'unknown';
+  const sentences = [texts?.[code] ?? problemText(t, code)];
   if (error instanceof ApiError && error.retryAfter !== undefined) {
     sentences.push(t('error.wait', { count: error.retryAfter }));
   }

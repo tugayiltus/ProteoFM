@@ -35,7 +35,7 @@ http://{$PROTEOFM_DOMAIN} {
 	# Astryx writes its theme into <style> elements and cannot give them a nonce. Scripts stay strict.
 	header {
 		Strict-Transport-Security "max-age={$HSTS_MAX_AGE}"
-		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src blob:; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob:; font-src 'self'; connect-src 'self'; worker-src blob:; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(self), geolocation=(), microphone=(), payment=(), usb=()"
@@ -84,22 +84,36 @@ http://{$PROTEOFM_DOMAIN} {
 		# A file has at most 20 MB. The API checks that too, and this is a little more so that the API can answer.
 		@upload {
 			method POST
-			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|settings/logo)/*$
+			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|procedures/[^/]+/files|settings/logo)/*$
 		}
 		# An import has at most 2 MB, and the form around the file needs a little more.
 		@table {
 			method POST
 			path_regexp (?i)^/api/v1/orgs/[^/]+/imports/preview/*$
 		}
-		@other not {
-			method POST
-			path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|settings/logo|imports/preview)/*$
+		# The draft of a procedure is one large document. The number is ProcedureLimits.LargestDraftRequest, and a test compares them.
+		@draft {
+			method PUT
+			path_regexp (?i)^/api/v1/orgs/[^/]+/procedures/[^/]+/draft/*$
+		}
+		@other {
+			not {
+				method POST
+				path_regexp (?i)^/api/v1/orgs/[^/]+/(assets/[^/]+/files|requests/mine/[^/]+/files|work-orders/[^/]+/files|procedures/[^/]+/files|settings/logo|imports/preview)/*$
+			}
+			not {
+				method PUT
+				path_regexp (?i)^/api/v1/orgs/[^/]+/procedures/[^/]+/draft/*$
+			}
 		}
 		request_body @upload {
 			max_size 21MB
 		}
 		request_body @table {
 			max_size 3MiB
+		}
+		request_body @draft {
+			max_size 3200KB
 		}
 		request_body @other {
 			max_size 1MB

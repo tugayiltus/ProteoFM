@@ -28,6 +28,7 @@ import { Comments } from './Comments';
 import { Recurrence } from './Recurrence';
 import { ReviewActions } from './ReviewActions';
 import { WorkPdf } from './WorkPdf';
+import { WorkProcedure } from './WorkProcedure';
 import { WorkProgress } from './WorkProgress';
 import { myJobAddress } from './fulfilment';
 import {
@@ -139,6 +140,7 @@ export function Details({ workOrder }: { workOrder: WorkOrderDetails }) {
       {workOrder.form && (
         <SettingsGroup title={workOrder.form.title}><FormAnswers fields={workOrder.form.fields} /></SettingsGroup>
       )}
+      <WorkProcedure workOrder={workOrder} />
       <WorkProgress workOrder={workOrder} />
       <Comments workOrder={workOrder} />
       {files.length > 0 && <SettingsGroup title={t('requests.photos')}><Photos files={files} /></SettingsGroup>}

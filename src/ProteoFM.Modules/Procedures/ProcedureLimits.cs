@@ -21,15 +21,28 @@ public static class ProcedureLimits
 
     /// <summary>For the title of a section, the label of a field and the label of an option.</summary>
     public const int LongestLabel = 300;
+
+    /// <summary>For the code of a field, and for the code and the number of a section.</summary>
     public const int LongestItemCode = 50;
     public const int LongestInstructions = 4000;
+    public const int LongestNote = 1000;
+    public const int LongestAddress = 2000;
     public const int LongestUnit = 20;
 
     /// <summary>Characters of the whole definition as <see cref="ProcedureJson"/> writes it.</summary>
     public const int LongestDefinition = 1_000_000;
 
+    /// <summary>
+    /// Bytes of the request that saves a draft. A letter has at most three bytes for each character of the stored text. The
+    /// rest is room for the properties without a value, which the storage leaves out. The gateway has the same limit.
+    /// </summary>
+    public const int LargestDraftRequest = (3 * LongestDefinition) + 200_000;
+
     /// <summary>Digits after the point.</summary>
     public const int FinestPrecision = 6;
+
+    /// <summary>Files that one procedure can have, those of its earlier versions included.</summary>
+    public const int MostFiles = 100;
 
     /// <summary>The file storage takes no larger file.</summary>
     public const long LargestFile = FileService.LargestSize;

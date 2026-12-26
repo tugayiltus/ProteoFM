@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { isAllowed } from '../../api/session';
 import { PAGE_SIZE, useAddressFilter, type StateFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 
@@ -60,6 +61,26 @@ export function usePeople(search: string, page: number, worksIn?: string) {
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/members', { params: { path: { orgId }, query }, signal })),
     placeholderData: keepPreviousData,
   });
+}
+
+/** So many members does the server give at most in one answer. */
+const LARGEST_PAGE = 100;
+
+/**
+ * The name of a member, where only the id is known. The server cannot look up a member by the id, so only the first members
+ * are searched. Undefined means that the name is not known here.
+ */
+export function useMemberName(id: string | null): string | undefined {
+  const account = useSignedIn();
+  const orgId = account.organization.id;
+  const { data } = useQuery({
+    queryKey: [...root(orgId), 'names'],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/members', {
+      params: { path: { orgId }, query: { active: true, page: 1, pageSize: LARGEST_PAGE } }, signal,
+    })),
+    enabled: id !== null && isAllowed(account, 'ViewMembers'),
+  });
+  return data?.items.find((member) => member.id === id)?.displayName;
 }
 
 export function useRefreshMembers() {

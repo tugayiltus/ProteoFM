@@ -9,10 +9,12 @@ public sealed partial class ProcedureCheck
 {
     private const string ImagePrefix = "image/";
     private const string SoundPrefix = "audio/";
+    private const string AddressStart = "https://";
 
     private readonly ProcedureField[] fields;
     private readonly Dictionary<Guid, int> positions = [];
     private readonly List<(Guid From, Guid To)> references = [];
+    private readonly Dictionary<Guid, HashSet<Guid>> optionIds = [];
     private readonly List<ProcedureFault> faults = [];
 
     private ProcedureCheck(ProcedureDefinition definition)
@@ -78,7 +80,11 @@ public sealed partial class ProcedureCheck
                 faults.Add(new ProcedureFault(ProcedureFaultKind.NoValue, SectionId: section.Id));
             }
 
-            foreach (var kind in IdFaults(section.Id, known).Concat(TextFaults(section.Title, ProcedureLimits.LongestLabel)))
+            var kinds = IdFaults(section.Id, known)
+                .Concat(TextFaults(section.Title, ProcedureLimits.LongestLabel))
+                .Concat(ContentFaults(section.Code ?? "", ProcedureLimits.LongestItemCode))
+                .Concat(ContentFaults(section.Number ?? "", ProcedureLimits.LongestItemCode));
+            foreach (var kind in kinds)
             {
                 faults.Add(new ProcedureFault(kind, SectionId: section.Id));
             }
@@ -96,10 +102,27 @@ public sealed partial class ProcedureCheck
             Add(field, ContentFaults(field.ItemCode ?? "", ProcedureLimits.LongestItemCode));
             Add(field, ContentFaults(field.Instructions ?? "", ProcedureLimits.LongestInstructions));
             Add(field, !Enum.IsDefined(field.Phase), ProcedureFaultKind.UnknownPhase);
+            CheckContents(field);
             CheckType(field);
             CheckCondition(field, position, field.VisibleWhen);
             CheckCondition(field, position, field.RequiredWhen);
         }
+    }
+
+    /// <summary>What a step can hold besides its question. Whether a person, a file or an asset is there counts for publishing.</summary>
+    private void CheckContents(ProcedureField field)
+    {
+        Add(field, field.ResponsibleId is not null && field.ResponsibleRole is not null, ProcedureFaultKind.TwoResponsible);
+        Add(field, field.ResponsibleRole is { } role && !Enum.IsDefined(role), ProcedureFaultKind.UnknownRole);
+        Add(field, ContentFaults(field.Note ?? "", ProcedureLimits.LongestNote));
+        if (field.WebAddress is { } address)
+        {
+            Add(field, ContentFaults(address, ProcedureLimits.LongestAddress));
+            Add(field, !IsWebAddress(address), ProcedureFaultKind.WrongAddress);
+        }
+
+        Guid?[] ids = [field.ResponsibleId, field.DocumentId, field.VideoId, field.AssetId];
+        Add(field, ids.Contains(Guid.Empty), ProcedureFaultKind.NoId);
     }
 
     private void CheckType(ProcedureField field)
@@ -147,7 +170,13 @@ public sealed partial class ProcedureCheck
         var options = field.Options.Present();
         Add(field, field.Options.HasGap(), ProcedureFaultKind.NoValue);
         Add(field, options.Length == 0, ProcedureFaultKind.NoOptions);
-        Add(field, options.Length > ProcedureLimits.MostOptions, ProcedureFaultKind.TooManyOptions);
+        if (options.Length > ProcedureLimits.MostOptions)
+        {
+            // Such a draft is not stored, so a person gains nothing from the faults of the single options.
+            Add(field, true, ProcedureFaultKind.TooManyOptions);
+            return;
+        }
+
         var known = new HashSet<Guid>();
         foreach (var option in options)
         {
@@ -236,11 +265,23 @@ public sealed partial class ProcedureCheck
         Add(field, !fits, ProcedureFaultKind.ConditionDoesNotFit);
         var optionIsMissing = comparison is OptionCondition chosen
             && fields[target] is ChoiceField choice
-            && choice.Options.Present().All(option => option.Id != chosen.OptionId);
+            && !OptionIdsOf(choice).Contains(chosen.OptionId);
         Add(field, optionIsMissing, ProcedureFaultKind.ConditionOnUnknownOption);
         var neverHolds = NumberScale.Of(fields[target]) is { HasSoundPrecision: true, HasSoundLimits: true } scale
             && !scale.CanHold(comparison);
         Add(field, neverHolds, ProcedureFaultKind.ConditionNeverHolds);
+    }
+
+    /// <summary>Many conditions can ask for the options of one field, so the ids are collected once.</summary>
+    private HashSet<Guid> OptionIdsOf(ChoiceField field)
+    {
+        if (!optionIds.TryGetValue(field.Id, out var ids))
+        {
+            ids = [.. field.Options.Present().Select(option => option.Id)];
+            optionIds.Add(field.Id, ids);
+        }
+
+        return ids;
     }
 
     private void CheckLoops()
@@ -263,6 +304,18 @@ public sealed partial class ProcedureCheck
             yield return ProcedureFaultKind.RepeatedId;
         }
     }
+
+    /// <summary>
+    /// A person follows the address, so it has to be what it looks like: complete, without a name in front of the host, and
+    /// in visible ASCII. Other letters can look like a slash or like another host. A browser writes them in ASCII itself.
+    /// </summary>
+    private static bool IsWebAddress(string address) =>
+        address.StartsWith(AddressStart, StringComparison.OrdinalIgnoreCase)
+        && address.All(letter => letter is > ' ' and <= '~' and not '\\')
+        && !address[AddressStart.Length..].Split('/', '?', '#')[0].Contains('@')
+        && Uri.TryCreate(address, UriKind.Absolute, out var parsed)
+        && parsed.Scheme == Uri.UriSchemeHttps
+        && parsed.Host.Length > 0;
 
     /// <summary>For a text that has to be there.</summary>
     private static IEnumerable<ProcedureFaultKind> TextFaults(string? text, int longest)

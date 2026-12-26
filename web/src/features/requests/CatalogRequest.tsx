@@ -30,7 +30,7 @@ import { RequestPlace } from './RequestPlace';
 import { ServiceChooser } from './ServiceChooser';
 import { readCatalog, readForm, useRefreshCatalog, type CatalogService } from './catalog';
 import { whereOf, type Draft } from './place';
-import { requestAddress, REQUESTS_ADDRESS, SUBJECT, useRefreshRequests } from './requests';
+import { requestAddress, REQUESTS_ADDRESS, SUBJECTS, useRefreshRequests } from './requests';
 
 interface Chosen { service: CatalogService; versionId: string; definition: FormDefinition }
 /** Why the form is not the one from before, with the labels of the fields whose answer did not fit any more. */
@@ -274,7 +274,7 @@ export function CatalogRequest({ draft, isReturn, onWithoutService }: Props) {
   const failed = renew.isError ? renew.variables : null;
   return (
     <VStack gap={6} ref={root}>
-      <UnsavedChanges isUnsaved={hasEntries && !send.isPending} subject={SUBJECT} />
+      <UnsavedChanges isUnsaved={hasEntries && !send.isPending} subjects={SUBJECTS} />
       {notice && (
         <Banner
           role="alert" status="warning" container="card"

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using ProteoFM.Api.Auth;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Sla;
 using ProteoFM.Modules.WorkOrders;
 
@@ -21,6 +22,10 @@ internal static class WorkOrderEndpoints
         group.MapPost("/{id:guid}/cancel", CancelAsync).WithName("CancelWorkOrder");
         group.MapGet("/assignees", ListAssigneesAsync).WithName("ListWorkOrderAssignees");
         group.MapPut("/{id:guid}/assignment", AssignAsync).WithName("AssignWorkOrder");
+        group.MapGet("/{id:guid}/procedure", ReadProcedureAsync).WithName("GetWorkOrderProcedure");
+        group.MapPut("/{id:guid}/procedure", BindProcedureAsync).WithName("BindWorkOrderProcedure");
+        group.MapGet("/{id:guid}/template-difference", CompareTemplateAsync).WithName("CompareWorkOrderTemplate");
+        group.MapPost("/{id:guid}/template", ApplyTemplateAsync).WithName("ApplyWorkOrderTemplate");
         group.MapPost("/{id:guid}/claim", ClaimAsync).WithName("ClaimWorkOrder");
         group.MapPost("/{id:guid}/view", ViewAsync).WithName("ViewWorkOrder");
         group.MapPost("/{id:guid}/start", StartAsync).WithName("StartWorkOrder");
@@ -46,6 +51,28 @@ internal static class WorkOrderEndpoints
     }
 
     private static string Collection(HttpContext http) => $"/api/v1/orgs/{http.GetSession().TenantId}/work-orders";
+
+    private static async Task<Ok<PublishedProcedureDetail>> ReadProcedureAsync(
+        Guid id, HttpContext http, ProcedureBinding binding, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await binding.ReadAsync(http.GetSession(), id, cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> BindProcedureAsync(
+        Guid id, ProcedureBindingChange change, HttpContext http, ProcedureBinding binding,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await binding.ChangeAsync(
+            http.GetSession(), id, change, WriteKeys.Read(http.Request, $"BindWorkOrderProcedure:{id}", change),
+            $"{Collection(http)}/{id}", cancellationToken));
+
+    private static async Task<Ok<TemplateDifference>> CompareTemplateAsync(
+        Guid id, Guid templateId, HttpContext http, TemplateFilling filling, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await filling.CompareAsync(http.GetSession(), id, templateId, cancellationToken));
+
+    private static async Task<Ok<WorkOrderDetails>> ApplyTemplateAsync(
+        Guid id, TemplateApplication application, HttpContext http, TemplateFilling filling,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await filling.ApplyAsync(
+            http.GetSession(), id, application, WriteKeys.Read(http.Request, $"ApplyWorkOrderTemplate:{id}", application),
+            $"{Collection(http)}/{id}", cancellationToken));
 
     private static async Task<Ok<Page<WorkOrderItem>>> ListAsync(
         HttpContext http, WorkOrderReader reader, CancellationToken cancellationToken, string? search = null,

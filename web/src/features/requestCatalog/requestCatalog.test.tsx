@@ -127,6 +127,13 @@ test('removing a field that a condition asks for is questioned first', async () 
   await waitFor(() => expect(screen.queryByRole('button', { name: new RegExp(`^${FAULT_TYPE.label}`) })).toBeNull());
 });
 
+test('a form that refers to a person or a file says that a request cannot do that', async () => {
+  const faults = [{ kind: 'UnknownPerson', fieldId: FAULT_TYPE.id }, { kind: 'FileNotStored', fieldId: FAULT_TEXT.id }];
+  await openApp(DRAFT, catalog({ [`GET ${POS_ROUTE}/draft`]: () => ({ ...POS_DRAFT, faults }) }));
+  const list = within(await screen.findByRole('list', { name: 'Faults' }));
+  expect(list.getAllByText('A form for requests cannot refer to a file, a person or an asset.')).toHaveLength(2);
+});
+
 test('a fault leads to its place and keeps the draft from being published', async () => {
   const faults = [{ kind: 'NoOptions', fieldId: FAULT_TYPE.id }];
   const app = await openApp(DRAFT, catalog({ [`GET ${POS_ROUTE}/draft`]: () => ({ ...POS_DRAFT, faults }) }));

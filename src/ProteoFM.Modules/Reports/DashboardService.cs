@@ -165,7 +165,8 @@ public sealed class DashboardService(
     private async Task<CriticalAssetSummary> ReadCriticalAssetsAsync(
         AccessScope scope, Guid? facilityId, CancellationToken cancellationToken)
     {
-        var critical = assets.Within(scope).Where(row => row.IsActive && row.Criticality == Criticality.Critical
+        var critical = assets.Within(scope).Where(row => row.IsActive && row.SampleSetId == null
+            && row.Criticality == Criticality.Critical
             && (facilityId == null || row.FacilityId == facilityId));
         var stopped = critical.Where(row => row.OperatingStatus == OperatingStatus.Down
             || row.OperatingStatus == OperatingStatus.Faulty || row.OperatingStatus == OperatingStatus.InMaintenance);

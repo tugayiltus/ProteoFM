@@ -16,7 +16,7 @@ public enum ProcedureFaultKind
     /// <summary>A list was never set or has a gap, or a text that has to be there is not even empty.</summary>
     NoValue,
 
-    /// <summary>A section, a field, an option or the file of a picture has an empty id.</summary>
+    /// <summary>A section, a field, an option, or something that a field refers to has an empty id.</summary>
     NoId,
 
     /// <summary>Two sections, two fields or two options of one field have the same id.</summary>
@@ -29,6 +29,13 @@ public enum ProcedureFaultKind
     /// <summary>The text holds U+0000, which PostgreSQL does not store.</summary>
     ForbiddenCharacter,
     UnknownPhase,
+
+    /// <summary>Both a person and a role are responsible.</summary>
+    TwoResponsible,
+    UnknownRole,
+
+    /// <summary>Not a complete address with https, or one with a name or password, a space or an invisible character in it.</summary>
+    WrongAddress,
     NoOptions,
     WrongPrecision,
 
@@ -44,6 +51,21 @@ public enum ProcedureFaultKind
 
     /// <summary>The storage does not take this kind of file, so nobody could answer. Counts for publishing only.</summary>
     ContentTypeNotStored,
+
+    /// <summary>The procedure has no such file, also when another procedure has it. Counts for publishing only.</summary>
+    FileNotStored,
+
+    /// <summary>A picture is no image, a document is no PDF, or a video is none. Counts for publishing only.</summary>
+    WrongFileKind,
+
+    /// <summary>The file was not checked yet, or the check did not pass it. Counts for publishing only.</summary>
+    FileNotClean,
+
+    /// <summary>The responsible person is no active member. Counts for publishing only.</summary>
+    UnknownPerson,
+
+    /// <summary>There is no such asset in use. Counts for publishing only.</summary>
+    UnknownAsset,
     WrongFileSize,
 
     /// <summary>A picture that explains the work takes no answer, so it cannot be required.</summary>

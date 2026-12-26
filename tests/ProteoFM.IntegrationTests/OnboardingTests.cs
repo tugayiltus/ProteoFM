@@ -129,11 +129,13 @@ public sealed class OnboardingTests(DatabaseFixture database) : IDisposable
         var other = await TestOrganization.CreateAsync(database);
         using var founder = await Founder.RegisterAsync(database, api);
 
+        var unusable = await OrganizationClient.AnswerAsync(founder.Browser.GetAsync("/api/v1/onboarding?attempt=a%00b"));
         var opened = await founder.OpenAsync(NewKey(), "Işık Tesis A.Ş.");
         var slug = opened.Body.GetProperty("slug").GetString()!;
         using var signIn = await founder.Browser.SignInAsync(slug, founder.Email, TestOrganization.Password);
         using var elsewhere = await founder.Browser.GetAsync($"/api/v1/orgs/{other.Id}/members");
 
+        Assert.Equal((HttpStatusCode.BadRequest, "validation.failed"), unusable.Refusal);
         Assert.Equal(HttpStatusCode.Created, opened.Status);
         Assert.Matches("^isik-tesis-a-s-[a-z2-9]{8}$", slug);
         Assert.Equal(HttpStatusCode.NoContent, signIn.StatusCode);
@@ -552,6 +554,8 @@ public sealed class OnboardingTests(DatabaseFixture database) : IDisposable
         var before = await client.ReadAsync("settings/setup-tour");
         await organization.AddMemberAsync(member, Role.Planner);
         var after = await client.ReadAsync("settings/setup-tour");
+        await client.PostAsync($"locations/{organization.FacilityId}/labels", new { });
+        var labeled = await client.ReadAsync("settings/setup-tour");
         var closed = await client.PutAsync("settings/setup-tour", new { isOpen = false });
         var opened = await client.PutAsync("settings/setup-tour", new { isOpen = true });
         using var planner = await api.SignInAsync(organization, member);
@@ -559,8 +563,9 @@ public sealed class OnboardingTests(DatabaseFixture database) : IDisposable
 
         Assert.Equal((true, "Locations:False People:False Import:False Labels:False"), Describe(before));
         Assert.Equal((true, "Locations:False People:True Import:False Labels:False"), Describe(after));
+        Assert.Equal((true, "Locations:False People:True Import:False Labels:True"), Describe(labeled));
         Assert.False(closed.Body.GetProperty("isOpen").GetBoolean());
-        Assert.Equal(Describe(after), Describe(opened.Body));
+        Assert.Equal(Describe(labeled), Describe(opened.Body));
         Assert.Equal((HttpStatusCode.Forbidden, "auth.forbidden"), refused.Refusal);
     }
 

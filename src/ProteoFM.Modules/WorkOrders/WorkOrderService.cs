@@ -16,11 +16,13 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <param name="EstimateMinutes">How long it takes, 1 to 10,080 minutes.</param>
 /// <param name="RemindAt">When the assigned person, or else the planner, is reminded.</param>
 /// <param name="Assignment">Who does it. Without a person the work is open.</param>
+/// <param name="TemplateId">The template that filled the form. Its procedure comes along, in the newest version.</param>
+/// <param name="Procedure">A procedure without a template, or another version of the one that the template names.</param>
 public sealed record NewWorkOrder(
     [property: JsonRequired] Guid FacilityId, Guid? LocationId, Guid? AssetId, Guid? CategoryId,
     [property: JsonRequired] Guid WorkTypeId, [property: JsonRequired] WorkPriority Priority, string Title,
     string Description, DateTimeOffset? DueAt, int? EstimateMinutes, DateTimeOffset? RemindAt,
-    Assignment? Assignment);
+    Assignment? Assignment, Guid? TemplateId = null, ProcedureChoice? Procedure = null);
 
 /// <param name="Version">The version the change is based on.</param>
 /// <param name="CategoryId">Work that came from a request keeps a category.</param>
@@ -38,7 +40,8 @@ public sealed record WorkOrderCancellation([property: JsonRequired] int Version,
 public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
-    WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences, TimeProvider clock)
+    WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences,
+    ProcedureVersions versions, TimeProvider clock)
 {
     private const int LongestEstimate = 7 * 24 * 60;
 
@@ -60,6 +63,7 @@ public sealed class WorkOrderService(
             var place = await places.FindAsync(work.FacilityId, work.LocationId, work.AssetId, token);
             await RequireCatalogAsync(active, work.FacilityId, work.CategoryId, work.WorkTypeId, current: null, token);
             await assignments.RequireAsync(assignment, work.FacilityId, work.CategoryId, token);
+            var procedureVersionId = await versions.ForNewWorkAsync(work.TemplateId, work.Procedure, token);
 
             // Last, because everybody else who needs a number waits from here on.
             var (year, sequence) = await numbers.TakeAsync(active.TenantId, token);
@@ -70,6 +74,8 @@ public sealed class WorkOrderService(
                 Year = year,
                 Sequence = sequence,
                 IsRequest = false,
+                TemplateId = work.TemplateId,
+                ProcedureVersionId = procedureVersionId,
                 Status = WorkOrderRules.StatusFor(assignment.AssigneeId),
                 FacilityId = work.FacilityId,
                 LocationId = place,

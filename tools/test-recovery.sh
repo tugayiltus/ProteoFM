@@ -136,6 +136,7 @@ new_asset() { # <facility> <code>
 asset="$(new_asset "$facility" P1)"
 other_asset="$(new_asset "$head_office" P2)"
 label="$(send south --request POST "$south/assets/$asset/labels" | value code)"
+send south --request POST "$south/locations/$facility/labels" > "$work/location-label"
 write_samples
 upload() { # <name> <content type>
   send south --header "Content-Type: $2" --data-binary "@$work/$1" "$south/assets/$asset/files?name=$1" | value id
@@ -524,8 +525,8 @@ print(json.dumps(without_time(json.loads("\n".join(body) or "null")), indent=1, 
 }
 digests() { # What the database holds, without what the restore ends on purpose.
   local table
-  for table in identity.role_assignments identity.memberships org.asset_labels org.assets org.facilities org.locations org.time_entries \
-    org.sla_periods org.sla_policies org.work_calendars org.work_types; do
+  for table in identity.role_assignments identity.memberships org.asset_labels org.location_labels org.assets \
+    org.facilities org.locations org.time_entries org.sla_periods org.sla_policies org.work_calendars org.work_types; do
     database "select '$table', count(*), md5(string_agg(entry::text, '|' order by entry::text)) from $table entry"
   done
   database "select 'work', count(*), md5(string_agg(entry::text, '|' order by id)) from org.work_orders entry where facility_id = '$facility'"

@@ -14,7 +14,9 @@ using ProteoFM.Modules.Notifications;
 using ProteoFM.Modules.Onboarding;
 using ProteoFM.Modules.Organizations;
 using ProteoFM.Modules.Platform;
+using ProteoFM.Modules.Procedures;
 using ProteoFM.Modules.Sla;
+using ProteoFM.Modules.Trials;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Modules.Data;
@@ -68,6 +70,16 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<WorkOrderTemplate> WorkOrderTemplates => Set<WorkOrderTemplate>();
 
+    public DbSet<TemplateFollowUp> TemplateFollowUps => Set<TemplateFollowUp>();
+
+    public DbSet<Procedure> Procedures => Set<Procedure>();
+
+    public DbSet<PublishedProcedure> PublishedProcedures => Set<PublishedProcedure>();
+
+    public DbSet<ProcedureFile> ProcedureFiles => Set<ProcedureFile>();
+
+    public DbSet<PublishedProcedureFile> PublishedProcedureFiles => Set<PublishedProcedureFile>();
+
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
 
     public DbSet<Recurrence> Recurrences => Set<Recurrence>();
@@ -96,6 +108,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     public DbSet<AssetLabel> AssetLabels => Set<AssetLabel>();
 
+    public DbSet<LocationLabel> LocationLabels => Set<LocationLabel>();
+
     public DbSet<StoredFile> Files => Set<StoredFile>();
 
     public DbSet<FileDeletion> FileDeletions => Set<FileDeletion>();
@@ -119,6 +133,10 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
     public DbSet<OnboardingSession> OnboardingSessions => Set<OnboardingSession>();
 
     public DbSet<OnboardingAttempt> OnboardingAttempts => Set<OnboardingAttempt>();
+
+    public DbSet<TrialPeriod> TrialPeriods => Set<TrialPeriod>();
+
+    public DbSet<SampleSet> SampleSets => Set<SampleSet>();
 
     public DbSet<JoinRequest> JoinRequests => Set<JoinRequest>();
 
@@ -165,6 +183,21 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
 
     private Guid? TenantId => tenant.Current?.TenantId;
 
+    /// <summary>Marks new records while samples are added. No other code sets the mark.</summary>
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        if (tenant.SampleSetId is { } samples)
+        {
+            foreach (var entry in ChangeTracker.Entries<ISampleMarked>().Where(row => row.State is EntityState.Added))
+            {
+                entry.Property(nameof(ISampleMarked.SampleSetId)).CurrentValue = samples;
+            }
+        }
+
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -190,6 +223,8 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<JoinProof>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PhoneCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<OnboardingAttempt>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<TrialPeriod>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<SampleSet>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<PersonalDataRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<JoinRequest>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RoleAssignment>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -210,6 +245,7 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<StoredFile>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<FileDeletion>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<AssetLabel>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<LocationLabel>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestCategory>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestCategoryTeam>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<RequestDefinition>().HasQueryFilter(row => row.TenantId == TenantId);
@@ -224,6 +260,11 @@ public sealed class ProteoDbContext(DbContextOptions<ProteoDbContext> options, T
         modelBuilder.Entity<MaintenanceMove>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderCounter>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkOrderTemplate>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<TemplateFollowUp>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<Procedure>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PublishedProcedure>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<ProcedureFile>().HasQueryFilter(row => row.TenantId == TenantId);
+        modelBuilder.Entity<PublishedProcedureFile>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<TimeEntry>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<ClosureCode>().HasQueryFilter(row => row.TenantId == TenantId);
         modelBuilder.Entity<WorkCalendar>().HasQueryFilter(row => row.TenantId == TenantId);

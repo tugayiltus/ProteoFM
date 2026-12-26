@@ -25,6 +25,11 @@ public sealed class NotificationDelivery(
     {
         ArgumentNullException.ThrowIfNull(message);
         var request = JsonSerializer.Deserialize<NotificationRequest>(message.Payload, JsonSerializerOptions.Web)!;
+        if (await IsAboutSampleAsync(request, cancellationToken))
+        {
+            return;
+        }
+
         var told = await context.Notifications.Where(row => row.EventKey == request.EventKey)
             .Select(row => row.UserId).ToListAsync(cancellationToken);
         foreach (var reasons in request.Targets.GroupBy(target => target.UserId, target => target.Kind))
@@ -48,6 +53,15 @@ public sealed class NotificationDelivery(
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    /// <summary>Samples stay silent: no notification, and so no mail or text message (ADR-0039).</summary>
+    private async Task<bool> IsAboutSampleAsync(NotificationRequest request, CancellationToken cancellationToken) =>
+        await context.WorkOrders.AnyAsync(
+            row => row.SampleSetId != null && (row.Id == request.WorkOrderId
+                || context.Files.Any(file => file.Id == request.FileId && file.WorkOrderId == row.Id)), cancellationToken)
+        || (request.FileId is { } fileId && await context.Assets.AnyAsync(
+            row => row.SampleSetId != null
+                && context.Files.Any(file => file.Id == fileId && file.AssetId == row.Id), cancellationToken));
 
     private void Add(OutboxMessage message, NotificationRequest request, Guid user, NotificationKind kind, bool byMail)
     {

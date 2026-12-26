@@ -17,7 +17,7 @@ import { RequestCategoryPicker } from '../workCatalog/CatalogPickers';
 import { RequestPlace } from './RequestPlace';
 import { useCategoriesWithoutService } from './catalog';
 import { whereOf, type Draft } from './place';
-import { requestAddress, SUBJECT, useRefreshRequests } from './requests';
+import { requestAddress, SUBJECTS, useRefreshRequests } from './requests';
 
 const NEEDS_SERVICE = 'request_definition.required';
 
@@ -67,7 +67,7 @@ export function SimpleRequest({ draft, isCatalogOn, onServices }: Props) {
   const isReady = !isCatalogOn || Boolean(offered.data?.length);
   return (
     <>
-      <UnsavedChanges isUnsaved={form.isUnsaved || isCarried} subject={SUBJECT} />
+      <UnsavedChanges isUnsaved={form.isUnsaved || isCarried} subjects={SUBJECTS} />
       <ProblemBanner error={form.error} />
       <form {...form.formProps}>
         <VStack gap={6}>

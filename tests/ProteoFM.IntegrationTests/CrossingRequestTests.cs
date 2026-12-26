@@ -52,6 +52,10 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         var label = await ownerClient.PostAsync($"assets/{asset}/labels", new { });
         Assert.Equal(HttpStatusCode.Created, label.Status);
         var code = label.Body.GetProperty("code").GetString()!;
+        var site = owner.FacilityId;
+        var siteLabel = await ownerClient.PostAsync($"locations/{site}/labels", new { });
+        Assert.Equal(HttpStatusCode.Created, siteLabel.Status);
+        var siteCode = siteLabel.Body.GetProperty("code").GetString()!;
         using var browser = await SignInStrangerAsync(role);
 
         // Once inside the own organization, and once with the address of the other one.
@@ -69,12 +73,22 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
                 await client.GetAsync($"assets/{asset}/labels/current/svg"),
                 await client.PostAsync($"assets/{asset}/labels", new { }),
                 await client.PostAsync($"labels/{label.Id}/revoke", new { }),
+                await client.GetAsync($"locations/{site}/files"),
+                await client.GetAsync($"locations/{site}/work"),
+                await client.GetAsync($"locations/{site}/history"),
+                await client.GetAsync($"assets?locationId={site}"),
+                await client.GetAsync($"locations/{site}/labels/current"),
+                await client.GetAsync($"locations/{site}/labels/current/svg"),
+                await client.PostAsync($"locations/{site}/labels", new { }),
+                await client.PostAsync($"labels/{siteLabel.Id}/revoke", new { }),
             ];
             Assert.All(answers, answer => AssertRefused(role, answer));
         }
 
         Assert.Equal(NotFound, (await ResolveAsync(browser, code)).Refusal);
         Assert.Equal(HttpStatusCode.OK, (await ResolveAsync(ownerBrowser, code)).Status);
+        Assert.Equal(NotFound, (await ResolveTargetAsync(browser, siteCode)).Refusal);
+        Assert.Equal(HttpStatusCode.OK, (await ResolveTargetAsync(ownerBrowser, siteCode)).Status);
         using var content = await ownerBrowser.GetAsync($"/api/v1/orgs/{owner.Id}/files/{file.Id}/content");
         Assert.Equal(HttpStatusCode.OK, content.StatusCode);
     }
@@ -218,10 +232,83 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
     }
 
     [Theory]
+    [InlineData(Role.OrgAdmin)]
+    [InlineData(Role.Planner)]
+    [InlineData(Role.Technician)]
+    [InlineData(Role.Requester)]
+    public async Task ProceduresOfAnotherOrganizationDoNotExist(Role role)
+    {
+        await IsolationSeed.FillAsync(owner);
+        var path = $"procedures/{await FirstAsync(owner, "org.procedures")}";
+        var before = await StateAsync();
+        using var browser = await SignInStrangerAsync(role);
+
+        foreach (var client in new[] { new OrganizationClient(browser, stranger), new OrganizationClient(browser, owner) })
+        {
+            var definition = new { sections = Array.Empty<object>() };
+            var preview = new { answers = Array.Empty<object>() };
+            Answer[] answers =
+            [
+                await client.GetAsync(path),
+                await client.PutAsync(path, new { version = 1, code = "N", title = "N" }),
+                await client.GetAsync($"{path}/draft"),
+                await client.PutAsync($"{path}/draft", new { version = 1, definition }),
+                await client.PostAsync($"{path}/draft/preview", preview),
+                await client.PostAsync($"{path}/publish", new { version = 1 }),
+                await client.PostAsync($"{path}/copy", new { code = "N", title = "N" }),
+                await client.PostAsync($"{path}/copy", new { code = "N", title = "N", number = 1 }),
+                await client.PostAsync($"{path}/archive", new { version = 1 }),
+                await client.PostAsync($"{path}/activate", new { version = 1 }),
+                await client.GetAsync($"{path}/versions"),
+                await client.GetAsync($"{path}/versions/1"),
+                await client.PostAsync($"{path}/versions/1/preview", preview),
+            ];
+            Assert.All(answers, answer => AssertRefused(role, answer));
+        }
+
+        Assert.Equal(before, await StateAsync());
+    }
+
+    [Theory]
+    [InlineData(Role.OrgAdmin)]
+    [InlineData(Role.Planner)]
+    [InlineData(Role.Technician)]
+    [InlineData(Role.Requester)]
+    public async Task TheProcedureOfWorkOfAnotherOrganizationDoesNotExist(Role role)
+    {
+        await IsolationSeed.FillAsync(owner);
+        var template = await FirstAsync(owner, "org.work_order_templates");
+        var work = $"work-orders/{await FirstAsync(owner, "org.work_orders")}";
+        var type = await FirstAsync(owner, "org.work_types");
+        var before = await StateAsync();
+        using var browser = await SignInStrangerAsync(role);
+
+        foreach (var client in new[] { new OrganizationClient(browser, stranger), new OrganizationClient(browser, owner) })
+        {
+            Answer[] answers =
+            [
+                await client.GetAsync($"{work}/procedure"),
+                await client.PutAsync($"{work}/procedure", new { version = 1 }),
+                await client.GetAsync($"{work}/template-difference?templateId={template}"),
+                await client.PostAsync(
+                    $"{work}/template", new { version = 1, templateId = template, templateVersion = 1, isConfirmed = true }),
+                await client.GetAsync($"work-order-templates/{template}"),
+                await client.PutAsync(
+                    $"work-order-templates/{template}",
+                    new { version = 1, name = "N", title = "N", description = "N", workTypeId = type, priority = "Low" }),
+            ];
+            Assert.All(answers, answer => AssertRefused(role, answer));
+        }
+
+        Assert.Equal(before, await StateAsync());
+    }
+
+    [Theory]
     [InlineData("work-orders")]
     [InlineData("approvals")]
     [InlineData("requests/mine")]
     [InlineData("work-order-templates")]
+    [InlineData("procedures")]
     [InlineData("request-categories")]
     [InlineData("closure-codes")]
     [InlineData("sla/calendars")]
@@ -305,6 +392,12 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         AssertWrongTarget("workTypeId", await client.PostAsync(
             "work-order-templates",
             new { name = "N", title = "N", description = "N", workTypeId = type, priority = "Low" }));
+        await AssertNoForeignProcedureAsync(client, own, work);
+        var kind = await FirstAsync(owner, "org.asset_categories");
+        Assert.Equal(["assetCategoryId"], (await client.PostAsync(
+            "procedures", new { code = "N", title = "N", assetCategoryId = kind })).Fields);
+        Assert.Equal(["workTypeId"], (await client.PostAsync(
+            "procedures", new { code = "N", title = "N", workTypeId = type })).Fields);
         AssertWrongTarget("facilityId", await client.PostAsync("sla/policies", Policy(site, calendar)));
         AssertWrongTarget("calendarSeriesId", await client.PostAsync("sla/policies", Policy(null, calendar)));
         AssertWrongTarget("facilityId", await client.PostAsync("escalation-rule-sets", Rules(site)));
@@ -404,6 +497,85 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         }));
     }
 
+    /// <summary>A template and work of the own organization name a department, a procedure or a template of the other one.</summary>
+    private async Task AssertNoForeignProcedureAsync(OrganizationClient client, Answer own, Dictionary<string, object?> work)
+    {
+        var template = await FirstAsync(owner, "org.work_order_templates");
+        var choice = new { procedureId = await FirstAsync(owner, "org.procedures") };
+        var form = new Dictionary<string, object?>
+        {
+            ["name"] = "N",
+            ["title"] = "N",
+            ["description"] = "N",
+            ["workTypeId"] = work["workTypeId"],
+            ["priority"] = "Low",
+        };
+        foreach (var (field, value) in new (string, object)[]
+        {
+            ("departmentId", await FirstAsync(owner, "org.departments")),
+            ("procedureId", choice.procedureId),
+        })
+        {
+            AssertWrongTarget(field, await client.PostAsync(
+                "work-order-templates", new Dictionary<string, object?>(form) { [field] = value }));
+        }
+
+        // The procedure and its field are its own, so only the template behind the link is foreign.
+        var (procedure, question) = await PublishAsync(client);
+        var target = await client.PostAsync("work-order-templates", form);
+        Assert.Equal(HttpStatusCode.Created, target.Status);
+        AssertWrongTarget("followUps", await LinkAsync("Foreign", template));
+        Assert.Equal(HttpStatusCode.Created, (await LinkAsync("Own", target.Id)).Status);
+
+        AssertWrongTarget("templateId", await client.PostAsync(
+            "work-orders", new Dictionary<string, object?>(work) { ["templateId"] = template }));
+        AssertWrongTarget("procedure", await client.PostAsync(
+            "work-orders", new Dictionary<string, object?>(work) { ["procedure"] = choice }));
+        AssertWrongTarget("procedure", await client.PutAsync(
+            $"work-orders/{own.Id}/procedure", new { version = own.Version, procedure = choice }));
+        AssertWrongTarget("templateId", await client.GetAsync(
+            $"work-orders/{own.Id}/template-difference?templateId={template}"));
+        AssertWrongTarget("templateId", await client.PostAsync(
+            $"work-orders/{own.Id}/template",
+            new { version = own.Version, templateId = template, templateVersion = 1, isConfirmed = true }));
+
+        Task<Answer> LinkAsync(string name, Guid templateId) => client.PostAsync(
+            "work-order-templates", new Dictionary<string, object?>(form)
+            {
+                ["name"] = name,
+                ["procedureId"] = procedure,
+                ["followUps"] = new[] { new { fieldId = question, templateId } },
+            });
+    }
+
+    /// <summary>A published procedure of the organization of this person, and its only field.</summary>
+    private static async Task<(Guid Procedure, Guid Field)> PublishAsync(OrganizationClient client)
+    {
+        var field = Guid.NewGuid();
+        var created = await client.PostAsync("procedures", new { code = "OWN-1", title = "Check the pump" });
+        Assert.Equal(HttpStatusCode.Created, created.Status);
+        var saved = await client.PutAsync($"procedures/{created.Id}/draft", new
+        {
+            version = created.Version,
+            definition = new
+            {
+                sections = new[]
+                {
+                    new
+                    {
+                        id = Guid.NewGuid(),
+                        title = "Pump",
+                        fields = new[] { new { type = "yesNo", id = field, phase = "Work", label = "Is it dry?" } },
+                    },
+                },
+            },
+        });
+        Assert.True(saved.Status == HttpStatusCode.OK, $"draft: {saved.Status} {saved.Body}");
+        var published = await client.PostAsync($"procedures/{created.Id}/publish", new { version = saved.Version });
+        Assert.True(published.Status == HttpStatusCode.OK, $"publish: {published.Status} {published.Body}");
+        return (created.Id, field);
+    }
+
     private static void AssertWrongTarget(string field, Answer answer)
     {
         Assert.Equal((HttpStatusCode.UnprocessableEntity, "work_order.wrong_target"), answer.Refusal);
@@ -440,7 +612,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
         (Guid)(await organization.ExecuteAsync(
             $"SELECT id FROM {table} WHERE tenant_id = $1 ORDER BY id LIMIT 1", organization.Id))!;
 
-    /// <summary>All work, service levels and escalations of the owner as one text.</summary>
+    /// <summary>All work, service levels, escalations and procedures of the owner as one text.</summary>
     private async Task<object?> StateAsync() => await owner.ExecuteAsync(
         """
         SELECT string_agg(line, ' ' ORDER BY line) FROM (
@@ -449,7 +621,11 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
             UNION ALL SELECT p::text FROM org.sla_policies p WHERE tenant_id = $1
             UNION ALL SELECT s::text FROM org.sla_periods s WHERE tenant_id = $1
             UNION ALL SELECT r::text FROM org.escalation_rule_sets r WHERE tenant_id = $1
-            UNION ALL SELECT e::text FROM org.escalations e WHERE tenant_id = $1) state
+            UNION ALL SELECT e::text FROM org.escalations e WHERE tenant_id = $1
+            UNION ALL SELECT t::text FROM org.work_order_templates t WHERE tenant_id = $1
+            UNION ALL SELECT l::text FROM org.work_order_template_follow_ups l WHERE tenant_id = $1
+            UNION ALL SELECT d::text FROM org.procedures d WHERE tenant_id = $1
+            UNION ALL SELECT v::text FROM org.procedure_versions v WHERE tenant_id = $1) state
         """,
         owner.Id);
 
@@ -476,4 +652,7 @@ public sealed class CrossingRequestTests(DatabaseFixture database, StorageFixtur
 
     private static Task<Answer> ResolveAsync(BrowserClient browser, string code) =>
         OrganizationClient.AnswerAsync(browser.GetAsync($"/api/v1/labels/{Uri.EscapeDataString(code)}"));
+
+    private static Task<Answer> ResolveTargetAsync(BrowserClient browser, string code) =>
+        OrganizationClient.AnswerAsync(browser.GetAsync($"/api/v1/labels/{Uri.EscapeDataString(code)}/target"));
 }

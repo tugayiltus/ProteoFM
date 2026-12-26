@@ -11,10 +11,11 @@ internal sealed record WorkPlace(Guid FacilityId, Guid? LocationId);
 /// <summary>What a rule or a plan says about the work it makes.</summary>
 /// <param name="TeamId">Left out when the team is not active in the site of the work.</param>
 /// <param name="CreatedBy">Who set the rule or published the plan.</param>
+/// <param name="ProcedureVersionId">Any version of the procedure. The work gets the newest one.</param>
 internal sealed record WorkTemplate(
     Guid TenantId, Guid? AssetId, Guid? CategoryId, Guid WorkTypeId, WorkPriority Priority, string Title,
     string Description, int? EstimateMinutes, DateTimeOffset? DueAt, Guid? AssigneeId, Guid? TeamId, Guid? DepartmentId,
-    Guid? RecursFromId, Guid CreatedBy);
+    Guid? RecursFromId, Guid CreatedBy, Guid? TemplateId = null, Guid? ProcedureVersionId = null);
 
 /// <summary>Makes the work whose time has come, for repeated work and for maintenance.</summary>
 public sealed class ScheduledWork(
@@ -59,6 +60,12 @@ public sealed class ScheduledWork(
             .Where(category => category.Id == template.CategoryId && (category.IsActive || isSensitive))
             .Select(category => (Guid?)category.Id).SingleOrDefaultAsync(cancellationToken);
 
+        // Work that is new asks the newest questions. The worker reads no other column of the versions.
+        var procedureVersionId = await context.PublishedProcedures.Where(version => context.PublishedProcedures
+                .Any(bound => bound.Id == template.ProcedureVersionId && bound.ProcedureId == version.ProcedureId))
+            .OrderByDescending(version => version.Number).Select(version => (Guid?)version.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
         // Last, because everybody else who needs a number waits from here on.
         var (year, sequence) = await numbers.TakeAsync(template.TenantId, cancellationToken);
         var made = new WorkOrder
@@ -69,6 +76,8 @@ public sealed class ScheduledWork(
             Sequence = sequence,
             IsRequest = false,
             RecursFromId = template.RecursFromId,
+            TemplateId = template.TemplateId,
+            ProcedureVersionId = procedureVersionId,
             Status = WorkOrderRules.StatusFor(assigneeId),
             FacilityId = place.FacilityId,
             LocationId = place.LocationId,

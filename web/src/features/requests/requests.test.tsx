@@ -150,6 +150,47 @@ test('a request that the planner cancelled is not shown as withdrawn by the pers
 });
 
 test('a label leads a person without the right to see assets to a new request', async () => {
-  const app = await openApp(`/q/${LABEL_CODE}`, portal({ [`GET /labels/${LABEL_CODE}`]: () => ({ assetId: BOOSTER.id }) }));
+  const app = await openApp(`/q/${LABEL_CODE}`, portal({ [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Asset', id: BOOSTER.id, isActive: true, facilityId: BOOSTER.facilityId }) }));
   await waitFor(() => expect(app.address()).toBe(`${NEW}?asset=${BOOSTER.id}`));
+});
+
+const AT_PLACE = `GET ${ORG}/requests/locations/${BUILDING.id}`;
+
+test('the label of a location leads to a request with its place, and it goes out without an asset', async () => {
+  const server = portal({
+    [`GET /labels/${LABEL_CODE}/target`]: () => ({ kind: 'Location', id: BUILDING.id, isActive: true, facilityId: SITE.id }),
+    [AT_PLACE]: () => ({ id: BUILDING.id, facilityId: SITE.id, kind: 'Building', path: ['Main site', 'Laboratory'] }),
+    [`POST ${ORG}/requests`]: () => Response.json(LEAK, { status: 201 }),
+  });
+  const app = await openApp(`/q/${LABEL_CODE}`, server);
+  await waitFor(() => expect(app.address()).toBe(`${NEW}?location=${BUILDING.id}`));
+  expect(await screen.findByRole('button', { name: /Main site › Laboratory/ })).toBeInTheDocument();
+  await choose(app, /^Category/, 'Water');
+  await describe(app);
+  await send(app);
+  await waitFor(() => expect(server.sent(`POST ${ORG}/requests`)).toHaveLength(1));
+  expect(server.sent(`POST ${ORG}/requests`)[0]).toMatchObject({ facilityId: SITE.id, locationId: BUILDING.id, assetId: null });
+});
+
+test('a place that takes no requests is explained, and another one can be chosen', async () => {
+  const app = await openApp(`${NEW}?location=${BUILDING.id}`, portal({ [AT_PLACE]: () => problem(404, 'not_found') }));
+  expect(await screen.findByText(/^Nothing new can be recorded at this place/)).toBeInTheDocument();
+  await choose(app, /^Place/, 'Main site › Laboratory');
+  expect(screen.queryByText('This item does not exist any more.')).toBeNull();
+});
+
+test('coming back to the window keeps the text in the form for a closed place', async () => {
+  const server = portal({ [AT_PLACE]: () => problem(404, 'not_found') });
+  const app = await openApp(`${NEW}?location=${BUILDING.id}`, server);
+  await app.user.type(await screen.findByRole('textbox', { name: /^Subject/ }), 'Water on the floor');
+  window.dispatchEvent(new Event('visibilitychange'));
+  await waitFor(() => expect(server.asked(AT_PLACE)).toHaveLength(2));
+  expect(await screen.findByRole('textbox', { name: /^Subject/ })).toHaveValue('Water on the floor');
+  expect(screen.getByText(/^Nothing new can be recorded at this place/)).toBeInTheDocument();
+});
+
+test('a place that cannot be read is an error, not a closed place', async () => {
+  await openApp(`${NEW}?location=${BUILDING.id}`, portal({ [AT_PLACE]: () => problem(403, 'auth.forbidden') }));
+  await expectAlert('You are not allowed to do this.');
+  expect(screen.queryByText(/^Nothing new can be recorded/)).toBeNull();
 });

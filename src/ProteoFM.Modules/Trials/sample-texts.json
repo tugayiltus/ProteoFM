@@ -1,0 +1,72 @@
+{
+  "en": {
+    "facility": "Sample site",
+    "building": "Sample building",
+    "room": "Sample plant room",
+    "category": "Sample equipment",
+    "assets": ["Sample: circulation pump", "Sample: ventilation unit", "Sample: entrance door"],
+    "work": [
+      { "title": "Sample: pump makes a grinding noise", "description": "Listen to the pump at full speed and check the bearing." },
+      { "title": "Sample: clean the filter of the pump", "description": "Close both valves first and note how dirty the filter is." },
+      { "title": "Sample: look over the ventilation unit", "description": "Check the belt, the drain and the feet of the unit." },
+      { "title": "Sample: cover of the ventilation unit rattles", "description": "Tighten the screws of the side cover." },
+      { "title": "Sample: grease the hinges of the entrance door", "description": "Afterwards the door has to close by itself without a sound." }
+    ]
+  },
+  "tr": {
+    "facility": "Örnek tesis",
+    "building": "Örnek bina",
+    "room": "Örnek teknik oda",
+    "category": "Örnek ekipman",
+    "assets": ["Örnek: sirkülasyon pompası", "Örnek: havalandırma ünitesi", "Örnek: giriş kapısı"],
+    "work": [
+      { "title": "Örnek: pompadan sürtünme sesi geliyor", "description": "Pompayı tam hızda dinleyin ve yatağı kontrol edin." },
+      { "title": "Örnek: pompanın filtresini temizleyin", "description": "Önce iki vanayı kapatın ve filtrenin ne kadar kirli olduğunu yazın." },
+      { "title": "Örnek: havalandırma ünitesini gözden geçirin", "description": "Kayışı, gideri ve ünitenin ayaklarını kontrol edin." },
+      { "title": "Örnek: havalandırma ünitesinin kapağı titriyor", "description": "Yan kapağın vidalarını sıkın." },
+      { "title": "Örnek: giriş kapısının menteşelerini yağlayın", "description": "Sonunda kapı kendiliğinden ve sessizce kapanmalı." }
+    ]
+  },
+  "de": {
+    "facility": "Beispielstandort",
+    "building": "Beispielgebäude",
+    "room": "Beispiel-Technikraum",
+    "category": "Beispielgeräte",
+    "assets": ["Beispiel: Umwälzpumpe", "Beispiel: Lüftungsgerät", "Beispiel: Eingangstür"],
+    "work": [
+      { "title": "Beispiel: Pumpe macht ein schleifendes Geräusch", "description": "Die Pumpe bei voller Drehzahl anhören und das Lager prüfen." },
+      { "title": "Beispiel: Filter der Pumpe reinigen", "description": "Zuerst beide Ventile schließen und notieren, wie schmutzig der Filter ist." },
+      { "title": "Beispiel: Lüftungsgerät durchsehen", "description": "Riemen, Ablauf und Füße des Geräts prüfen." },
+      { "title": "Beispiel: Abdeckung des Lüftungsgeräts klappert", "description": "Die Schrauben der seitlichen Abdeckung anziehen." },
+      { "title": "Beispiel: Scharniere der Eingangstür schmieren", "description": "Danach muss die Tür von selbst und leise schließen." }
+    ]
+  },
+  "fr": {
+    "facility": "Site d’exemple",
+    "building": "Bâtiment d’exemple",
+    "room": "Local technique d’exemple",
+    "category": "Équipement d’exemple",
+    "assets": ["Exemple : pompe de circulation", "Exemple : unité de ventilation", "Exemple : porte d’entrée"],
+    "work": [
+      { "title": "Exemple : la pompe grince", "description": "Écouter la pompe à pleine vitesse et vérifier le palier." },
+      { "title": "Exemple : nettoyer le filtre de la pompe", "description": "Fermer d’abord les deux vannes et noter l’état du filtre." },
+      { "title": "Exemple : contrôler l’unité de ventilation", "description": "Vérifier la courroie, l’évacuation et les pieds de l’unité." },
+      { "title": "Exemple : le capot de l’unité de ventilation vibre", "description": "Resserrer les vis du capot latéral." },
+      { "title": "Exemple : graisser les charnières de la porte d’entrée", "description": "Ensuite, la porte doit se fermer seule et sans bruit." }
+    ]
+  },
+  "es": {
+    "facility": "Sede de ejemplo",
+    "building": "Edificio de ejemplo",
+    "room": "Sala técnica de ejemplo",
+    "category": "Equipos de ejemplo",
+    "assets": ["Ejemplo: bomba de circulación", "Ejemplo: unidad de ventilación", "Ejemplo: puerta de entrada"],
+    "work": [
+      { "title": "Ejemplo: la bomba hace un ruido de roce", "description": "Escuchar la bomba a plena velocidad y revisar el cojinete." },
+      { "title": "Ejemplo: limpiar el filtro de la bomba", "description": "Cerrar primero las dos válvulas y anotar lo sucio que está el filtro." },
+      { "title": "Ejemplo: revisar la unidad de ventilación", "description": "Comprobar la correa, el desagüe y las patas de la unidad." },
+      { "title": "Ejemplo: vibra la tapa de la unidad de ventilación", "description": "Apretar los tornillos de la tapa lateral." },
+      { "title": "Ejemplo: engrasar las bisagras de la puerta de entrada", "description": "Después, la puerta debe cerrarse sola y sin ruido." }
+    ]
+  }
+}
