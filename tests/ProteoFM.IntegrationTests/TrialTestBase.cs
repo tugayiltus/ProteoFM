@@ -12,13 +12,16 @@ public abstract class TrialTestBase(DatabaseFixture database) : WorkOrderTestBas
     protected const int Days = 30;
     protected const string Contact = "https://example.test/contact";
 
-    protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>
+    /// <summary>What an operator sets to offer trials.</summary>
+    internal static IReadOnlyDictionary<string, string?> TrialSettings { get; } = new Dictionary<string, string?>
     {
         ["Trial:Enabled"] = "true",
         ["Trial:Days"] = $"{Days}",
         ["Trial:KeepDataDays"] = "90",
         ["Trial:ContactUrl"] = Contact,
     };
+
+    protected override IReadOnlyDictionary<string, string?> Settings => TrialSettings;
 
     protected async Task<JsonElement> StartAsync()
     {

@@ -12,6 +12,7 @@ import { isAllowedIn } from '../../api/session';
 import { ProblemBanner } from '../../shell/ProblemBanner';
 import { SettingsGroup } from '../../shell/SettingsGroup';
 import { UnsavedChanges } from '../../shell/UnsavedChanges';
+import { namedOption } from '../../shell/samples';
 import { useForm } from '../../shell/useForm';
 import { useSignedIn } from '../../shell/useSignedIn';
 import type { AttributeItem, CategoryItem } from '../categories/categories';
@@ -28,7 +29,7 @@ import { useWriteValue } from './useWriteValue';
 const PEOPLE = ['responsible', 'maintainer', 'inspector'] as const;
 type Task = (typeof PEOPLE)[number];
 
-export type AssetStart = Omit<AssetDetails, 'version' | 'isActive' | 'operatingStatus' | 'path' | 'categoryName' | 'id'>;
+export type AssetStart = Omit<AssetDetails, 'version' | 'isActive' | 'operatingStatus' | 'path' | 'categoryName' | 'id' | 'isSample'>;
 
 type FixedName = 'name' | 'code' | 'categoryId' | 'facilityId' | 'locationId' | 'parentId' | 'brand' | 'model' | 'serialNumber' | 'criticality'
   | 'installedOn' | 'warrantyStartsOn' | 'warrantyEndsOn' | 'departmentId' | `${Task}Id`;
@@ -55,7 +56,7 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
   const [seen, setSeen] = useState<Pick<AttributeItem, 'id' | 'label' | 'type' | 'unit'>[]>(
     start.attributes.map(({ definitionId, label, type, unit }) => ({ id: definitionId, label, type, unit })),
   );
-  const [parent, setParent] = useState<Entry | null>(start.parent && assetEntry(start.parent));
+  const [parent, setParent] = useState<Entry | null>(start.parent && assetEntry(t, start.parent));
   const [department, setDepartment] = useState<Entry | null>(
     start.departmentId ? { id: start.departmentId, label: start.departmentName ?? '' } : null,
   );
@@ -154,7 +155,7 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
                 {...form.field('facilityId')}
                 label={t('members.site')}
                 placeholder={t('common.choose')}
-                options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+                options={sites.map((item) => namedOption(t, item))}
                 onChange={changeSite}
                 hasSearch
               />
@@ -166,7 +167,7 @@ export function AssetForm({ start, category: firstCategory, tree, editedId, onSa
                   label={t('assets.location')}
                   value={location.value || null}
                   placeholder={t('assets.inSite')}
-                  options={placesIn(tree, site, start.locationId)}
+                  options={placesIn(t, tree, site, start.locationId)}
                   onChange={(value) => form.set('locationId', value ?? '')}
                   hasClear
                   hasSearch

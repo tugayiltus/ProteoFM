@@ -49,7 +49,7 @@ public sealed class NotificationAccess(ProteoDbContext context, WorkOrderAccess 
     /// work type hides the finding of hidden work from its planners, but never from the responsible person.
     /// </summary>
     private async Task<bool> MayHearOfFindingAsync(Guid userId, Guid findingId, CancellationToken cancellationToken) =>
-        await context.Findings.AnyAsync(
+        await context.Findings.WithoutForeignSensitive(context, userId).AnyAsync(
             row => row.Id == findingId && FindingRules.Owed.Contains(row.State)
                 && context.Memberships.Any(member => member.UserId == userId && member.IsActive
                     && context.RoleAssignments.Any(grant => grant.MembershipId == member.Id

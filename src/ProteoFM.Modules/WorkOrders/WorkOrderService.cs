@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ProteoFM.Modules.Data;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.Inspections;
 using ProteoFM.Modules.Notifications;
@@ -19,11 +20,13 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <param name="Assignment">Who does it. Without a person the work is open.</param>
 /// <param name="TemplateId">The template that filled the form. Its procedure comes along, in the newest version.</param>
 /// <param name="Procedure">A procedure without a template, or another version of the one that the template names.</param>
+/// <param name="Proof">What the field rules of the type ask for before the work exists.</param>
 public sealed record NewWorkOrder(
     [property: JsonRequired] Guid FacilityId, Guid? LocationId, Guid? AssetId, Guid? CategoryId,
     [property: JsonRequired] Guid WorkTypeId, [property: JsonRequired] WorkPriority Priority, string Title,
     string Description, DateTimeOffset? DueAt, int? EstimateMinutes, DateTimeOffset? RemindAt,
-    Assignment? Assignment, Guid? TemplateId = null, ProcedureChoice? Procedure = null);
+    Assignment? Assignment, Guid? TemplateId = null, ProcedureChoice? Procedure = null,
+    CreationProof? Proof = null);
 
 /// <param name="Version">The version the change is based on.</param>
 /// <param name="CategoryId">Work that came from a request keeps a category.</param>
@@ -42,9 +45,9 @@ public sealed class WorkOrderService(
     ProteoDbContext context, OrganizationAccess access, WorkOrderReader reader, PlaceRules places,
     AssignmentRules assignments, WorkOrderNumbers numbers, IdempotencyGuard idempotency, EventRecorder events,
     WorkTimer timer, SlaClock slaClock, Notifier notifier, RecurrenceService recurrences,
-    ProcedureVersions versions, InspectionService inspections, TimeProvider clock)
+    ProcedureVersions versions, InspectionService inspections, FieldRuleGate fieldRules, TimeProvider clock)
 {
-    private const int LongestEstimate = 7 * 24 * 60;
+    internal const int LongestEstimate = 7 * 24 * 60;
 
     public Task<WorkOrderDetails> CreateAsync(
         ActiveSession active, NewWorkOrder work, WriteKey? key, string collection, CancellationToken cancellationToken)
@@ -62,22 +65,28 @@ public sealed class WorkOrderService(
             }
 
             var place = await places.FindAsync(work.FacilityId, work.LocationId, work.AssetId, token);
-            await RequireCatalogAsync(work.CategoryId, work.WorkTypeId, current: null, token);
+            await RequireCatalogAsync(active, work.FacilityId, work.CategoryId, work.WorkTypeId, current: null, token);
             await context.RequireWorkTypeAsync(active.UserId, work.WorkTypeId, token);
-            await assignments.RequireAsync(assignment, work.FacilityId, work.WorkTypeId, token);
+            await assignments.RequireAsync(assignment, work.FacilityId, new(work.WorkTypeId, work.CategoryId), token);
             var procedureVersionId = await versions.ForNewWorkAsync(work.TemplateId, work.Procedure, token);
+            var id = Guid.CreateVersion7();
+            var fieldRuleVersionId = await fieldRules.CreateAsync(
+                new(
+                    id, active.TenantId, work.FacilityId, work.AssetId, work.WorkTypeId, active.UserId, work.Proof),
+                token);
 
             // Last, because everybody else who needs a number waits from here on.
             var (year, sequence) = await numbers.TakeAsync(active.TenantId, token);
             var created = new WorkOrder
             {
-                Id = Guid.CreateVersion7(),
+                Id = id,
                 TenantId = active.TenantId,
                 Year = year,
                 Sequence = sequence,
                 IsRequest = false,
                 TemplateId = work.TemplateId,
                 ProcedureVersionId = procedureVersionId,
+                FieldRuleVersionId = fieldRuleVersionId,
                 Status = WorkOrderRules.StatusFor(assignment.AssigneeId),
                 FacilityId = work.FacilityId,
                 LocationId = place,
@@ -119,7 +128,7 @@ public sealed class WorkOrderService(
             }
 
             var place = await places.FindAsync(row, change.LocationId, change.AssetId, token);
-            await RequireCatalogAsync(change.CategoryId, change.WorkTypeId, row, token);
+            await RequireCatalogAsync(active, row.FacilityId, change.CategoryId, change.WorkTypeId, row, token);
             await context.RequireWorkTypeAsync(active.UserId, change.WorkTypeId, token);
             if (change.WorkTypeId != row.WorkTypeId)
             {
@@ -129,6 +138,7 @@ public sealed class WorkOrderService(
             row.LocationId = place;
             row.AssetId = change.AssetId;
             row.CategoryId = change.CategoryId;
+            row.FieldRuleVersionId = await fieldRules.ChangeTypeAsync(row, change.WorkTypeId, active.UserId, token);
             row.WorkTypeId = change.WorkTypeId;
             row.Priority = change.Priority;
             row.Title = change.Title.Trim();
@@ -222,14 +232,52 @@ public sealed class WorkOrderService(
         }, cancellationToken);
     }
 
-    /// <summary>A category and a kind have to be active, unless the record already has them.</summary>
-    private async Task RequireCatalogAsync(
-        Guid? categoryId, Guid typeId, WorkOrder? current, CancellationToken cancellationToken)
+    /// <summary>
+    /// Work gets into a sensitive category only through somebody who handles it, and only with a person and a queue that do.
+    /// It never gets out, because everybody could read it then.
+    /// </summary>
+    private async Task RequireSensitiveAsync(
+        Guid userId, Guid facilityId, Guid? categoryId, WorkOrder? current, CancellationToken cancellationToken)
     {
-        if (categoryId is not null && categoryId != current?.CategoryId && !await context.RequestCategories.AnyAsync(
-            row => row.Id == categoryId && row.IsActive, cancellationToken))
+        if (await context.IsSensitiveAsync(categoryId, cancellationToken))
+        {
+            if (!await context.Memberships.Where(member => member.UserId == userId)
+                .WhoMayHandle(context, categoryId, facilityId).AnyAsync(cancellationToken))
+            {
+                throw WorkOrderRefusals.WrongTarget("categoryId");
+            }
+
+            if (current is not null)
+            {
+                await assignments.RequireAsync(
+                    new Assignment(current.AssigneeId, current.TeamId, current.DepartmentId), facilityId,
+                    new(null, categoryId), cancellationToken);
+            }
+        }
+        else if (await context.IsSensitiveAsync(current?.CategoryId, cancellationToken))
         {
             throw WorkOrderRefusals.WrongTarget("categoryId");
+        }
+    }
+
+    /// <summary>A category and a kind have to be active, unless the record already has them.</summary>
+    private async Task RequireCatalogAsync(
+        ActiveSession active, Guid facilityId, Guid? categoryId, Guid typeId, WorkOrder? current,
+        CancellationToken cancellationToken)
+    {
+        if (categoryId is not null && categoryId != current?.CategoryId)
+        {
+            await context.ShareCategoryAsync(categoryId, cancellationToken);
+            if (!await context.RequestCategories.AnyAsync(
+                row => row.Id == categoryId && row.IsActive, cancellationToken))
+            {
+                throw WorkOrderRefusals.WrongTarget("categoryId");
+            }
+        }
+
+        if (current is null || categoryId != current.CategoryId)
+        {
+            await RequireSensitiveAsync(active.UserId, facilityId, categoryId, current, cancellationToken);
         }
 
         if (typeId != current?.WorkTypeId && !await context.WorkTypes.AnyAsync(

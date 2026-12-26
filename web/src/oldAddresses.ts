@@ -22,6 +22,8 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/portal/talepler', to: '/portal/requests' },
   { from: '/profil/bildirimler', to: '/profile/notifications' },
   { from: '/profil', to: '/profile' },
+  { from: '/denetimler/:id/sonuc', to: '/inspections/:id' },
+  { from: '/denetimler', to: '/inspections' },
   { from: '/raporlar/is-emirleri', to: '/reports/work-orders' },
   { from: '/saha/islerim', to: '/field/my-jobs' },
   { from: '/varliklar/:id/etiket', to: '/assets/:id/label' },
@@ -36,7 +38,7 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/yonetim/kurulus', to: '/admin/organization' },
   { from: '/yonetim/sablonlar', to: '/admin/templates' },
   { from: '/yonetim/sla', to: '/admin/sla' },
-  { from: '/yonetim/yetkiler', to: '/admin/permissions' },
+  { from: '/yonetim/talep-katalogu', to: '/admin/request-catalog' },
   { from: '/davet/kabul', to: '/invitations/accept' },
   { from: '/davet', to: '/invitations' },
   { from: '/giris', to: '/sign-in' },
@@ -45,6 +47,7 @@ export const movedPages: readonly OldAddress<RoutePath>[] = [
   { from: '/tara', to: '/scan' },
   { from: '/bakim/planlar', to: '/maintenance/plans' },
   { from: '/bakim/takvim', to: '/maintenance/calendar' },
+  { from: '/deneme', to: '/trial' },
   // The pages of single records, for bookmarks and links in old mails.
   { from: '/is-emirleri/:id', to: '/work-orders/:id' },
   { from: '/lokasyonlar/:id', to: '/locations/:id' },
@@ -64,9 +67,6 @@ export const movedTrialPages: readonly OldAddress<TrialPath>[] = [
  */
 export const plannedPages: readonly OldAddress[] = [
   { from: '/butceler', to: '/budgets' },
-  { from: '/deneme', to: '/trial' },
-  { from: '/denetimler/:id/sonuc', to: '/inspections/:id/result' },
-  { from: '/denetimler', to: '/inspections' },
   { from: '/depolar', to: '/warehouses' },
   { from: '/entegrasyonlar', to: '/integrations' },
   { from: '/guvenilirlik', to: '/reliability' },
@@ -88,7 +88,7 @@ export const plannedPages: readonly OldAddress[] = [
   { from: '/tedarikciler', to: '/vendors' },
   { from: '/varliklar/:id/durus', to: '/assets/:id/downtime' },
   { from: '/yonetim/akislar', to: '/admin/workflows' },
-  { from: '/yonetim/talep-katalogu', to: '/admin/request-catalog' },
+  { from: '/yonetim/yetkiler', to: '/admin/permissions' },
 ];
 
 /** The address that took the place of an old one. Every other address comes back unchanged. */

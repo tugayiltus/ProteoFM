@@ -75,6 +75,18 @@ export function useAllRequestCategories(isNeeded = true) {
   });
 }
 
+/**
+ * The types whose published field rules do not fit any more. It belongs to the categories, because a change of a category can bring a
+ * contradiction and take it away.
+ */
+export function useFieldRuleConflicts() {
+  const orgId = useSignedIn().organization.id;
+  return useQuery({
+    queryKey: [...categories(orgId), 'field-rule-conflicts'],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/field-rules/conflicts', { params: { path: { orgId } }, signal })),
+  });
+}
+
 /** Turns a search text into the question for work types. The server does not know the translated names, so it gets the keys of those that match. */
 export function useTypeSearch() {
   const { t, i18n } = useTranslation();

@@ -4,7 +4,7 @@ import type { UserEvent } from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
-import { FINDINGS, LEAKING, MECHANIC } from '../../../test/findings';
+import { CLOSED_OFF, FINDINGS, LEAKING, MECHANIC } from '../../../test/findings';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry } from '../../../test/queries';
@@ -28,7 +28,7 @@ const server = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
   'GET /me': TECHNICIAN,
   [`GET ${ONE}`]: () => JOB,
   [`GET ${ONE}/history`]: () => items([{
-    id: MECHANIC.workOrderId, action: 'work_order.dependent_added', actorName: 'Ada Yılmaz', occurredAt: '2026-12-24T10:00:00Z', fromName: null, toName: null,
+    id: JOB.id, action: 'work_order.dependent_added', actorName: 'Ada Yılmaz', occurredAt: '2026-12-24T10:00:00Z', fromName: null, toName: null,
   }]),
   [`GET ${ONE}/time-entries`]: () => items([]),
   [`GET ${ONE}/files`]: () => items([]),
@@ -43,6 +43,7 @@ async function openDialog(user: UserEvent, name: string) {
   return within(await screen.findByRole('dialog', { name }));
 }
 const expectClosed = () => waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+const expectTitleFocused = () => waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
 
 test('a technician opens work for another team with a diagnosis and a reason', async () => {
   const api = server({ [`GET ${ONE}/dependents/teams`]: () => items([{ id: NIGHT.id, name: NIGHT.name }]), [ADD]: () => LINKS });
@@ -82,10 +83,32 @@ test('a planner chooses a person, and work that is not required does not hold th
   })]);
 });
 
+test('when the work takes no more work of others, the focus goes to the title', async () => {
+  let isOpen = true;
+  const api = server({
+    'GET /me': PLANNER, [`GET ${ONE}/dependents`]: () => ({ ...LINKS, canAdd: isOpen, canLink: isOpen }),
+    [`GET ${ORG}/work-orders`]: () => items([JOB, PUMP_CHECK].map(workItem)),
+    [LINK]: () => {
+      isOpen = false;
+      return LINKS;
+    },
+  });
+  const { user } = await openApp(PAGE, api);
+  const dialog = await openDialog(user, 'Link existing work');
+  await chooseEntry(user, dialog.getByRole('combobox', { name: /^Work/ }), `${PUMP_CHECK.number} ${PUMP_CHECK.title}`);
+  await user.type(dialog.getByRole('textbox', { name: /^Diagnosis/ }), 'The shaft is bent.');
+  await user.type(dialog.getByRole('textbox', { name: /^Reason/ }), 'The motor cannot turn.');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectClosed();
+  expect(screen.queryByRole('button', { name: 'Link existing work' })).not.toBeInTheDocument();
+  await expectTitleFocused();
+});
+
 test('the page shows the state, the team, the due time and the reason of the other work, and the work above', async () => {
-  const main = { ...MECHANIC, workOrderId: PUMP_CHECK.id, number: PUMP_CHECK.number, title: PUMP_CHECK.title, teamName: null };
+  const linked = ({ id, number, title }: typeof JOB) => ({ ...MECHANIC, number, details: { ...MECHANIC.details, workOrderId: id, title } });
+  const main = { ...linked(PUMP_CHECK), teamName: null };
   await openApp(PAGE, server({ [`GET ${ONE}/dependents`]: () => ({
-    ...LINKS, canAdd: false, main, dependents: [{ ...MECHANIC, workOrderId: DRIP.id, number: DRIP.number, title: DRIP.title }],
+    ...LINKS, canAdd: false, main, dependents: [linked(DRIP)],
   }) }));
   const [other] = within(await screen.findByRole('list', { name: 'Work of other teams' })).getAllByRole('listitem');
   for (const text of ['Has to be finished first', 'Night shift', 'The shaft is bent.', 'The motor cannot turn.']) {
@@ -95,6 +118,19 @@ test('the page shows the state, the team, the due time and the reason of the oth
   expect(above.getByRole('link')).toHaveAttribute('href', `/work-orders/${PUMP_CHECK.id}`);
   expect(screen.queryByRole('button', { name: 'Open work for another team' })).not.toBeInTheDocument();
   expect(await screen.findByText('Work for another team was added')).toBeInTheDocument();
+});
+
+test('work that the person may not open shows its number, state and team without a link', async () => {
+  await openApp(PAGE, server({ [`GET ${ONE}/dependents`]: () => ({ ...LINKS, main: { ...CLOSED_OFF, number: '2026-00032' }, dependents: [CLOSED_OFF] }) }));
+  const below = await screen.findByRole('list', { name: 'Work of other teams' });
+  const above = screen.getByRole('list', { name: 'Needed by' });
+  for (const [list, number] of [[below, '2026-00031'], [above, '2026-00032']] as const) {
+    for (const text of [number, 'In progress', 'Team: Night shift']) {
+      expect(list).toHaveTextContent(text);
+    }
+    expect(list).not.toHaveTextContent(/Diagnosis|Reason|Responsible|finished first/);
+    expect(within(list).queryByRole('link')).not.toBeInTheDocument();
+  }
 });
 
 test('existing work is linked, and the page says why a circle is refused', async () => {
@@ -125,4 +161,22 @@ test('whoever does the work reports a finding, and the page lists what was found
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await expectClosed();
   expect(api.sent(report)).toEqual([{ workOrderId: JOB.id, title: 'The guard is loose', description: null, severity: 'Medium' }]);
+});
+
+test('when the person has no more part in the work after a report, the focus goes to the title', async () => {
+  let isMine = true;
+  const api = server({
+    [`GET ${ONE}`]: () => ({ ...JOB, canWork: isMine }),
+    [`POST ${FINDINGS}`]: () => {
+      isMine = false;
+      return LEAKING;
+    },
+  });
+  const { user } = await openApp(PAGE, api);
+  const dialog = await openDialog(user, 'Report a finding');
+  await user.type(dialog.getByRole('textbox', { name: /^What is wrong/ }), 'The guard is loose');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await expectClosed();
+  expect(screen.queryByRole('button', { name: 'Report a finding' })).not.toBeInTheDocument();
+  await expectTitleFocused();
 });

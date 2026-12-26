@@ -9,6 +9,7 @@ import { isAllowedIn, isAllowedSomewhere } from '../../api/session';
 import { ListFrame } from '../../shell/ListFrame';
 import { ListSearch } from '../../shell/ListSearch';
 import { Page } from '../../shell/Page';
+import { namedOption } from '../../shell/samples';
 import type { useAddressFilter } from '../../shell/useAddressFilter';
 import { useDates } from '../../shell/useDates';
 import { useDebounced } from '../../shell/useDebounced';
@@ -76,7 +77,7 @@ function DailyFilters({ address, filter }: Props) {
         label={t('members.site')}
         value={filter.site}
         placeholder={t('members.anySite')}
-        options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+        options={sites.map((item) => namedOption(t, item))}
         onChange={(value) => address.change('site', value)}
         hasClear
         hasSearch

@@ -11,6 +11,6 @@ export default function LocationLabelPage() {
   if (!data) {
     return <WaitingForLocation error={error} />;
   }
-  const { name, facilityId, isActive } = data;
-  return <OneLabel key={id} record={{ kind: 'location', id, name, facilityId, address: locationAddress(id), takesNewLabel: isActive }} refresh={refresh} />;
+  const { name, facilityId, isActive, isSample } = data;
+  return <OneLabel key={id} record={{ kind: 'location', id, name, facilityId, isSample, address: locationAddress(id), takesNewLabel: isActive }} refresh={refresh} />;
 }

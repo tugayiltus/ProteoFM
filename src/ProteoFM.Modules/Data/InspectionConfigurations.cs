@@ -33,6 +33,7 @@ internal sealed class InspectionConfiguration : IEntityTypeConfiguration<Inspect
                 + "AND (status = 'Cancelled') = (cancel_reason IS NOT NULL)");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.Id });
+        builder.HasAlternateKey(row => new { row.TenantId, row.FacilityId, row.Id });
         builder.Property(row => row.Score).HasPrecision(5, 2);
         builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Heading).HasColumnType("jsonb").HasConversion(
@@ -94,8 +95,10 @@ internal sealed class InspectionEvidenceConfiguration : IEntityTypeConfiguration
                 "(signed_at IS NULL) = (signer_role IS NULL) AND (signed_at IS NULL) = (declaration IS NULL) "
                 + "AND (signed_at IS NULL) = (signed_answers_version IS NULL)");
             table.HasCheckConstraint("ck_inspection_evidence_removed", "(removed_at IS NULL) = (removed_by IS NULL)");
+            table.HasCheckConstraint("ck_inspection_evidence_marks", "original_id IS NOT NULL OR marks = '[]'::jsonb");
         });
         builder.HasAlternateKey(row => new { row.TenantId, row.InspectionId, row.FieldId, row.Id });
+        builder.Property(row => row.Marks).IsJsonList().HasDefaultValueSql("'[]'::jsonb");
         builder.Property(row => row.Note).HasMaxLength(Lengths.Reason);
         builder.Property(row => row.SignerRole).HasMaxLength(Lengths.Name);
         builder.Property(row => row.Declaration).HasMaxLength(Lengths.Reason);

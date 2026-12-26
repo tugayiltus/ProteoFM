@@ -1,7 +1,9 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
 import { sendOnce } from '../../api/sendOnce';
+import { namedOption } from '../../shell/samples';
 import { PAGE_SIZE } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { pauseWhileChecked } from '../files/files';
@@ -29,6 +31,7 @@ const ACTIONS = {
   'location.deactivated': 'locations.deactivated', 'location.activated': 'locations.activated',
   'location.file_added': 'assets.fileAdded', 'location.file_deleted': 'assets.fileDeleted',
   'location.label_created': 'assets.labelCreated', 'location.label_revoked': 'assets.labelRevoked',
+  'location.center_set': 'locations.centerSet',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 /** The text of an action. One that this client does not know yet reads as a change. */
@@ -128,11 +131,11 @@ export function wayTo(byId: ReadonlyMap<string, LocationItem>, item: LocationIte
 }
 
 /** The places in a site that can be chosen. The present one stays, also when it is inactive. */
-export function placesIn(tree: LocationItem[], site: string, present: string | null) {
+export function placesIn(t: TFunction, tree: LocationItem[], site: string, present: string | null) {
   const byId = new Map(tree.map((item) => [item.id, item]));
   return tree
     .filter((item) => item.facilityId === site && item.kind !== 'Facility' && (item.isActive || item.id === present))
-    .map((item) => ({ value: item.id, label: wayTo(byId, item).slice(1).map(({ name }) => name).join(' / ') }));
+    .map((item) => namedOption(t, { ...item, name: wayTo(byId, item).slice(1).map(({ name }) => name).join(' / ') }));
 }
 
 /** How many locations are below the given one, the inactive ones as well. */

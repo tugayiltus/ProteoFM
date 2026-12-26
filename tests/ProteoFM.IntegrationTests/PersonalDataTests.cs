@@ -386,6 +386,33 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
     }
 
     [Fact]
+    public async Task ClearingDeletesThePhotosOfARequestThatWasNotSent()
+    {
+        const string Add =
+            "INSERT INTO org.files (tenant_id, id, purpose, work_order_id, name, content_type, size, created_by, created_at) "
+            + "SELECT $1, $2, $3, (SELECT id FROM org.work_orders WHERE tenant_id = $1 AND $3 = 'Request' LIMIT 1), 'F', "
+            + "'image/jpeg', 1, id, now() FROM identity.users WHERE email = $4";
+        const string Kept = "SELECT count(*) FROM org.files WHERE id = $1";
+        var person = await OpenAsync(left, email);
+        await CreateWorkAsync(await leftAdmin.MemberAsync(email));
+        var (unsent, sent, elsewhere) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        await left.ExecuteAsync(Add, left.Id, unsent, "Answer", email);
+        await left.ExecuteAsync(Add, left.Id, sent, "Request", email);
+        await right.ExecuteAsync(Add, right.Id, elsewhere, "Answer", email);
+        var request = await AskAsync(person);
+        await SendAsync(person, Leave, Proof);
+
+        Assert.Equal(HttpStatusCode.OK, (await DecideAsync(leftAdmin, request.Id, "approve", 1)).Status);
+
+        Assert.Equal(0L, await left.ExecuteAsync(Kept, unsent));
+        Assert.Equal(1L, await left.ExecuteAsync(Kept, sent));
+        Assert.Equal(1L, await right.ExecuteAsync(Kept, elsewhere));
+        Assert.Equal($"{unsent}", await left.ExecuteAsync(
+            "SELECT string_agg(deduplication_key, ',') FROM platform.outbox WHERE tenant_id = $1 AND type = 'file.deleted'",
+            left.Id));
+    }
+
+    [Fact]
     public async Task AFileOfPeopleThatWaitsForItsConfirmationForgetsThePerson()
     {
         const string Kept =
@@ -406,6 +433,30 @@ public sealed class PersonalDataTests(DatabaseFixture database, MailFixture mail
         Assert.Equal(0L, await left.ExecuteAsync(Kept, left.Id, email));
         Assert.Equal(1L, await left.ExecuteAsync(Kept, left.Id, newcomer));
         Assert.Equal((HttpStatusCode.Conflict, "import.outdated"), (await imports.ApplyAsync(preview)).Refusal);
+    }
+
+    [Fact]
+    public async Task ClearingEmptiesTheMeasuredPlaceAndKeepsItsOutcome()
+    {
+        var person = await OpenAsync(left, email);
+        var work = await CreateWorkAsync(await leftAdmin.MemberAsync(email));
+        await left.ExecuteAsync(
+            "WITH version AS (INSERT INTO org.field_rule_versions (tenant_id, id, work_type_id, number, definition, "
+            + "published_by, published_at) SELECT tenant_id, gen_random_uuid(), work_type_id, 1, '[]', gen_random_uuid(), "
+            + "now() FROM org.work_orders WHERE id = $1 RETURNING tenant_id, id) "
+            + "INSERT INTO org.place_checks (tenant_id, id, work_order_id, field_rule_version_id, condition_id, target_id, "
+            + "checked_by, checked_at, measured_at, accuracy_meters, distance_meters, radius_meters, outcome, keep_until) "
+            + "SELECT version.tenant_id, gen_random_uuid(), $1, version.id, gen_random_uuid(), gen_random_uuid(), users.id, "
+            + "now(), now(), 10, 100, 300, 'Inside', now() + interval '1 year' FROM version, identity.users WHERE users.email = $2",
+            work, email);
+        var request = await AskAsync(person);
+        await leftAdmin.PostAsync($"{Admin}/{request.Id}/approve", new { reason = "Because.", version = 1 });
+
+        await SendAsync(person, Leave, Proof);
+
+        Assert.Equal(1L, await left.ExecuteAsync(
+            "SELECT count(*) FROM org.place_checks WHERE work_order_id = $1 AND outcome = 'Inside' "
+            + "AND measured_at IS NULL AND accuracy_meters IS NULL AND distance_meters IS NULL", work));
     }
 
     [Theory]

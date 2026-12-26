@@ -15,6 +15,7 @@ import { useDates } from '../../shell/useDates';
 import { assetEntry, placeName, useOrgId } from '../assets/assets';
 import { Upload } from '../files/Upload';
 import { fileBody, IMAGE_TYPES, MAX_FILE_SIZE, useFileSize } from '../files/files';
+import { FormAnswers } from '../requestCatalog/FormAnswers';
 import { Photos } from './Photos';
 import { REQUESTS_ADDRESS, STATUS_COLORS, useMyRequest, useRefreshRequests, type PortalRequest } from './requests';
 
@@ -47,9 +48,12 @@ function Details({ request }: { request: PortalRequest }) {
         <MetadataList>
           <MetadataListItem label={t('requests.category')}>{request.categoryName}</MetadataListItem>
           <MetadataListItem label={t('requests.place')}>{placeName(request.place)}</MetadataListItem>
-          {asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(asset).label}</MetadataListItem>}
+          {asset && <MetadataListItem label={t('requests.asset')}>{assetEntry(t, asset).label}</MetadataListItem>}
         </MetadataList>
       </SettingsGroup>
+      {request.form && (
+        <SettingsGroup title={request.form.title}><FormAnswers fields={request.form.fields} /></SettingsGroup>
+      )}
       <SettingsGroup title={t('requests.photos')}>
         {files.length > 0 ? <Photos files={files} /> : <Text color="secondary">{t('requests.noPhotos')}</Text>}
         {canChange && (

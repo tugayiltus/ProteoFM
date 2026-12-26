@@ -7,15 +7,17 @@ import { SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
+import { SENT_FORM } from '../../../test/requestCatalog';
 import { WAITING } from '../../../test/requests';
 import { TEAMS } from '../../../test/teams';
 import { INSPECTION, SERVICE_REQUEST, WATER, WORK_TYPES } from '../../../test/workCatalog';
-import { ECE } from '../../../test/workOrders';
+import { ECE, PUMP_CHECK } from '../../../test/workOrders';
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/approvals`;
 const APPROVE = `POST ${ORG}/work-orders/${WAITING.id}/approve`;
 const REJECT = `POST ${ORG}/work-orders/${WAITING.id}/reject`;
+const GUEST_READS = /Guests do not see this text/;
 const PLANNER = ['ViewLocations', 'ViewTeams', 'ViewWorkOrders', 'ManageWorkOrders', 'CreateRequests'] as const;
 
 const queue = (more: Record<string, Handler | Reply> = {}) => new FakeApi({
@@ -101,6 +103,18 @@ test('a rejection needs a reason', async () => {
   await waitFor(() => expect(server.sent(REJECT)).toEqual([{ version: 1, reason: 'Not ours', internalNote: 'Sent twice' }]));
 });
 
+test('the decision on the request of a guest says that no guest reads its texts', async () => {
+  const guest = { ...WAITING, isGuest: true, requesterName: '' };
+  const app = await openApp('/operations/approvals', queue({ [LIST]: () => ({ items: [guest], total: 1 }) }));
+  expect((await rowOf(WAITING.title)).getByText('A guest without an account')).toBeInTheDocument();
+  const dialog = await decide(app);
+  expect(dialog.getByText('A guest without an account')).toBeInTheDocument();
+  expect(dialog.getByRole('textbox', { name: /^Message/ })).toHaveAccessibleDescription(GUEST_READS);
+  await app.user.click(dialog.getByRole('radio', { name: 'Reject' }));
+  expect(dialog.getByRole('textbox', { name: /^Reason/ })).toHaveAccessibleDescription(GUEST_READS);
+  expect(dialog.queryByText('The person who asked reads this.')).toBeNull();
+});
+
 test('a decision that came too late is told and loads the list again', async () => {
   const server = queue({ [APPROVE]: () => problem(409, 'work_order.wrong_status') });
   const app = await openApp('/operations/approvals', server);
@@ -111,4 +125,40 @@ test('a decision that came too late is told and loads the list again', async () 
   server.on({ [LIST]: () => ({ items: [], total: 0 }) });
   await app.user.click(dialog.getByRole('button', { name: 'Load the current version' }));
   expect(await screen.findByText('No request waits for a decision here.')).toBeInTheDocument();
+});
+
+test('the answers of the form stand beside the decision', async () => {
+  const app = await openApp('/operations/approvals', queue({
+    [LIST]: () => ({ items: [{ ...WAITING, hasForm: true }], total: 1 }),
+    [`GET ${ORG}/work-orders/${WAITING.id}`]: () => ({ ...PUMP_CHECK, id: WAITING.id, form: SENT_FORM }),
+  }));
+  const dialog = await decide(app);
+  expect(await dialog.findByText('POS-17')).toBeInTheDocument();
+  expect(dialog.getByText('Fault type')).toBeInTheDocument();
+});
+
+test('who does not handle a confidential category sees no answer, and not how many there are', async () => {
+  // The list is from before the category became confidential. For this person the request does not exist any more.
+  const app = await openApp('/operations/approvals', queue({
+    [LIST]: () => ({ items: [{ ...WAITING, hasForm: true }], total: 1 }),
+    [`GET ${ORG}/work-orders/${WAITING.id}`]: () => problem(404, 'not_found'),
+  }));
+  const dialog = await decide(app);
+  expect(await dialog.findByText('This item does not exist any more.')).toBeInTheDocument();
+  for (const { section, label } of SENT_FORM.fields) {
+    expect(dialog.queryByText(section)).toBeNull();
+    expect(dialog.queryByText(label)).toBeNull();
+  }
+
+  expect(dialog.queryByText(SENT_FORM.title)).toBeNull();
+  expect(dialog.queryByText(/answer/i)).toBeNull();
+});
+
+test('a refused choice gets the focus at its first option', async () => {
+  const app = await openApp('/operations/approvals', queue({
+    [APPROVE]: () => problem(400, 'validation.failed', { errors: { decision: ['invalid'] } }),
+  }));
+  const dialog = await decide(app);
+  await app.user.click(dialog.getByRole('button', { name: 'Approve' }));
+  await waitFor(() => expect(dialog.getByRole('radio', { name: 'Approve' })).toHaveFocus());
 });

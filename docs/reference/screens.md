@@ -219,7 +219,9 @@ connection shows.
 - **Unsaved text:** leaving the page or the section asks first. A new state keeps the text. When another person changed
   the location meanwhile, saving is refused instead of overwriting.
 - **Without the right to change:** the values stand as text.
-- **Tests:** `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
+- **Center:** with `ManageLocations` a site has a center, typed or taken from the device. The device is asked for its place only
+  at the press of the button. Field rules about the place measure from here.
+- **Tests:** `fieldRules.test.tsx`, `locations.test.tsx`, `locations.spec.ts`, `screens.spec.ts`.
 
 ## `/admin/members` and `/admin/roles`
 
@@ -289,7 +291,8 @@ connection shows.
   `ManageAssets` in the site.
 - **Refused:** an asset with active parts cannot be taken out of use, and the page tells how many there are. The status of
   an asset out of use cannot change.
-- **Tests:** `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
+- **Center:** with `ManageAssets` an asset has a center for field rules, like a site.
+- **Tests:** `fieldRules.test.tsx`, `assets.test.tsx`, `calendar.test.tsx`, `files.test.tsx`, `assets.spec.ts`, `files.spec.ts`,
   `maintenance.spec.ts`, `screens.spec.ts`.
 
 ## `/locations/:id/label` Label of a location
@@ -381,6 +384,45 @@ connection shows.
   list can be read again.
 - **Tests:** `categories.test.tsx`, `categories.spec.ts`, `screens.spec.ts`.
 
+## `/admin/request-catalog` Request catalog
+
+- **Who:** `ManageCategories`. The navigation shows it in the administration.
+- **Services:** filters for search, state and category stand in the address. Each row says whether the service is published,
+  only a draft or archived.
+- **Categories:** the tree with parent, order and picture. A category can be made confidential, with at least one team. The
+  dialog says that this cannot be undone and that administrators and planners are shut out too, and asks once more.
+- **Refused:** a parent below the category itself, more than five levels, and a confidential category without a team.
+- **Tests:** `requestCatalog.test.tsx`, `catalog.spec.ts`, `screens.spec.ts`, `RequestCatalogTests`.
+
+## `/admin/request-routing` Request rules, `/admin/request-routing/preview` Try the rules, `/admin/request-routing/versions/:number` One version
+
+- **Who:** `ManageCategories`. The navigation shows it in the administration.
+- **Rules:** the list shows them in their order, which changes by dragging or with the keyboard. A rule has conditions (site,
+  category, service, asset, department, answers in the form) and a result (person, team or department, estimated time, and up
+  to five approvers in order, each with the minutes for a decision). The rule with the most conditions decides, then the
+  higher place.
+- **Saving and publishing:** saving keeps a draft. Publishing makes a new version that counts for new requests; requests that
+  were sent before keep theirs. The published versions can be read.
+- **Refused:** a fault stands at its rule and its field. Two rules that contradict each other are both named, and each name
+  leads to its rule.
+- **Conflict:** when somebody else has saved, the own rules stay on the page. The dialog shows what is different and asks
+  whose rules count.
+- **Try the rules:** a made-up request with a site, a category and, if wanted, a service, answers, an asset and a department.
+  The page names the rule that decides, why, and who has to agree. It says when no rule fits. It changes nothing.
+- **Tests:** `requestRouting.test.tsx`, `routing.spec.ts`, `screens.spec.ts`, `RequestRoutingTests`.
+
+## `/admin/request-catalog/:id` One service, `/admin/request-catalog/:id/draft` Its draft, `/admin/request-catalog/:id/preview` Preview
+
+- **Service:** category, sites, departments, order and picture count at once. The form is published as a new version, and a
+  published version is only read. Archiving takes the service out of the portal.
+- **Draft:** sections, fields and conditions. The faults of the last save stand at their place and in a list that leads there.
+  A kind of field that a request cannot keep is not offered.
+- **Preview:** the saved draft for a site, a role and a department, as the server answers it. Nothing is stored.
+- **Conflict:** when somebody else has saved, the page shows the differences. The person goes on editing, takes the other
+  draft or overwrites it. Nothing that was typed is lost before that.
+- **Unsaved:** leaving a changed draft asks first.
+- **Tests:** `requestCatalog.test.tsx`, `catalog.spec.ts`, `screens.spec.ts`, `RequestDefinitionTests`.
+
 ## `/admin/request-categories`
 
 - **Who:** the navigation shows it with `ManageCategories`. Everybody who can ask for something reads the list.
@@ -449,7 +491,22 @@ connection shows.
 - **Built in:** fifteen types that every organization has. The interface translates their names, so the search sends the
   keys of the matching ones with the text. They cannot be renamed.
 - **Refused:** a name in use, and deactivating the type that every request starts with.
-- **Tests:** `workCatalog.test.tsx`, `screens.spec.ts`.
+- **Field rules:** the menu of an active type leads to `/admin/work-types/:id/rules`. A banner names each type whose
+  published rules do not fit any more, because a category, a team or a person changed later. The page of the request
+  categories shows the same banner.
+- **Tests:** `workCatalog.test.tsx`, `fieldRules.test.tsx`, `screens.spec.ts`.
+
+## `/admin/work-types/:id/rules` Field rules of a work type
+
+- **Who:** `ManageCategories` for the whole organization.
+- **Use:** what work of the type asks for at each stage: new work, start, each step and hand-in. Each stage offers only the
+  conditions that it can have (ADR-0046).
+- **Draft:** every change is saved at once in the draft. A draft can be incomplete. The faults stand at the condition that
+  they belong to, and publishing stays off until they are gone.
+- **Versions:** work keeps the version that it was created with. Each published version can be read.
+- **Refused:** publishing with a fault, or against a category that takes any photo while the rules want the camera. Somebody
+  else's change of the draft first: the page offers to load it.
+- **Tests:** `fieldRules.test.tsx`, `screens.spec.ts`.
 
 ## `/procedures`
 
@@ -628,6 +685,42 @@ connection shows.
 - **Refused:** no confirmed address, a used or expired code, too many organizations of one person.
 - **Tests:** `onboarding.test.tsx`, `onboarding.spec.ts`, `screens.spec.ts`, `OnboardingTests`.
 
+## `/admin/guest-links` Links for guests
+
+- **Who:** `ManageLocations`. A site administrator sees and creates only links of the own sites.
+  **API:** `GET` and `POST /orgs/{orgId}/guest-links`, `GET .../services`, `POST .../{id}/revoke`, `GET .../locations/tree`.
+- **List:** place, state, services, end of validity, number of requests, 25 rows on each page. The page does not stand in
+  the address.
+- **Create a link:** site and at least one service (required), a place in the site, until it is withdrawn or 1 to 365 days.
+  Only published services that are open to everybody and in no sensitive category are offered. Another site clears place
+  and services.
+- The link and its QR code are shown once, because the server keeps only a hash of the code.
+- Withdrawing asks first. Requests that were already sent go on, and their guests still see the state.
+- **Refused:** a link that somebody else has withdrawn, a changed version, an inactive place.
+- **Tests:** `guestLinks.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestLinkTests`.
+
+## `/guest/requests/new` Request of a guest
+
+- **Who:** everybody who holds the link. No account, and no name, address or phone number is asked for.
+  **API:** `POST /guest/requests/preview`, `POST /guest/requests/photos`, `POST /guest/requests`.
+- **Steps:** choose a service of the link, fill in its form, check, send. Five photos at most beside the form.
+- The language is chosen on the page. What was typed stays.
+- **No answer:** the same request is sent again with the same key and makes one work order only. Until then nothing can be
+  changed, because the first try may have arrived.
+- **A newer form:** answers that still fit stay, the others are named. A service that is gone leads back to the choice.
+- **End:** the address of the state is shown once. Nobody can send it to the guest later.
+- The code stands behind the `#`. **Refused:** a withdrawn, expired or unknown link with one and the same answer; too many
+  requests of one link, organization or network address.
+- **Tests:** `guestRequest.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestRequestTests`, `GuestRequestPhotoTests`.
+
+## `/guest/requests/status` State of a guest request
+
+- **Who:** everybody who holds the address from the end of the request. **API:** `POST /guest/requests/status`.
+- Shows the state, the service, the own words and the time in the zone of the browser. No number, no person, no reason of a
+  refusal: approvers are told that a guest does not read their texts.
+- The key stands behind the `#`. The number of the work order opens nothing.
+- **Refused:** an unknown key. **Tests:** `guestRequest.test.tsx`, `guest.spec.ts`, `screens.spec.ts`, `GuestRequestTests`.
+
 ## `/join` and `/join/request` Ask to join
 
 - **Who:** everybody who holds the link. **API:** `POST /join/preview`, `POST /join/account`, `POST /join/request`.
@@ -655,19 +748,111 @@ connection shows.
   `/portal/requests/new?location=<id>` takes the place the same way, and the request then has no asset. An inactive place, or
   one the person may not use, is named as closed, and the form stays open for another place.
 - **Fields:** place or asset, category, subject and description. All are required. Photos follow on the next page.
+- **Field rules:** the form shows what the type for requests asks for: a confirmation, the place, or who may create the work.
+  The place is measured only when the person presses the button. The server checks everything when the form is sent.
 - **Unsaved:** leaving a filled form asks first.
-- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`.
+- **Tests:** `requests.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `RequestTests`, `FieldRulePlaceTests`.
+- **Catalog:** as soon as a service is open to the person, the page asks for the place, then for a service by category or
+  search, then for its form, and shows a summary before sending. "None of these fits" leads to the simple form.
+- **Form:** hidden fields are not sent. A photo of the form is sent once, and the request once, however often it is tried.
+- **Changed form:** a new version is explained. The entries that still fit are kept, and the lost ones are named.
+- **Unsaved:** leaving a filled form asks first, and so does choosing another service. Another organization starts again.
+- **Tests:** `requests.test.tsx`, `catalogRequest.test.tsx`, `answers.test.ts`, `requests.spec.ts`, `catalog.spec.ts`,
+  `screens.spec.ts`, `RequestTests`, `RequestCatalogTests`.
 
 ## `/operations/approvals` Approvals
 
 - **Who:** the navigation shows it with `ManageWorkOrders`. The list has only requests of the sites of the person.
-- **Filters:** search, site, category and age stand in the address. The oldest request comes first.
+- **Filters:** those that wait for the person, search, site, category, department and age stand in the address. The oldest
+  request comes first. Each row says for whom the request waits, and whether that person is late.
+- **Approval steps:** when a rule names approvers, each of them approves, rejects with a reason or passes the step on with a
+  reason. Anybody else with the right can only pass it on, also for an approver who has left. The new approver comes from the
+  people who may decide on the request. The dialog shows what the earlier approvers said. The last decision comes after all steps.
 - **Decision:** the dialog shows the request, its photos and unfinished work about the same thing. Approving sets priority,
   type, and a person, a team or a department. Rejecting needs a reason, which the person who asked can read.
 - **Person:** the field shows only with `ViewMembers`. Without it, work goes to a team, a department or to nobody yet.
 - **Refused:** a person who is no technician of the site, a team of another site, and a decision that came too late. The
   list then loads again.
-- **Tests:** `approvals.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
+- **Tests:** `approvals.test.tsx`, `approvalSteps.test.tsx`, `requests.spec.ts`, `screens.spec.ts`, `ApprovalTests`.
+
+## `/inspections` Inspections
+
+- Lists the inspections that the person may see, newest first. The filters stand in the address: "Mine", the status
+  (open, late, handed in, cancelled), the site and the page.
+- Each line shows the procedure, the status, the place or asset, the person, the due time and the result.
+- "New inspection" is offered to people who plan work, and to technicians for themselves.
+- **Tests:** `inspections.test.tsx`, `screens.spec.ts`.
+
+## `/inspections/new` New inspection
+
+- Starts an inspection that belongs to no work order: site, place or asset, procedure, person and due time.
+- An inspection for oneself starts at once. Another person starts it on its page.
+- A technician who does not plan work at the site is not asked for a person: they fill it in themselves. They find the
+  published procedures here without the library.
+- The same key goes with a repeated attempt, so a lost answer creates no second inspection.
+
+## `/inspections/:id` One inspection
+
+- Shows status, work order, place, asset, person, due time, and the times of start and end in the time zone of the site.
+- The technician fills it in, on a phone in one column. Each answer is saved by itself with its version, and each question
+  says "Saving", "Saved" or why it was not saved. While something is not saved, a notice stays and leaving the page asks.
+- Unsaved answers wait in the memory of the open page, also when the person signs in again. They are sent again when the
+  network returns. Closing the browser loses them.
+- When two people changed one answer, both answers are shown and the person chooses.
+- A question takes files with a note. A photo can get marks: the marked picture is a second file, and the original stays.
+  The marks stand beside the marked picture in words, so nobody has to see the picture to know them.
+- The position is read only after a press on the button. Without it the question can be answered with a reason.
+- A signature is drawn or typed and has a role and a declaration. The page says when a name was typed, and says that this
+  is not a qualified signature. When an answer changes, the signature is shown as no longer valid.
+- Before handing in, the page lists what is missing, and each entry leads to its question.
+- A finished inspection shows passed or failed, points, failed items and critical failures, and is only for reading.
+- Whoever manages work can cancel an open inspection with a reason.
+- "Download the PDF" gives the inspection as it is now, with its photos and signatures, in the chosen language.
+- An inspection of a round has a link back to the round.
+- A finished inspection shows its findings and its maintenance records, when there are any that the person may see.
+- **Tests:** `answerQueue.test.ts`, `fillInspection.test.tsx`, `evidenceOfInspection.test.tsx`, `handIn.test.tsx`,
+  `printInspection.test.tsx`, `inspections.spec.ts`, `screens.spec.ts`.
+
+## `/inspection-rounds` Inspection rounds
+
+- Lists the rounds that the person may see, newest first, with state, begin, due time, settled checkpoints and result. The
+  filters stand in the address: "With my checkpoints", the state, the site, the program and the page.
+- **Tests:** `rounds.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
+
+## `/inspection-rounds/:id` One round
+
+- Made for a phone first: the next checkpoint stands on top, with its place, asset, procedure and hint. Only that one can
+  begin, because the checkpoints have an order. Whoever is not named there reads whom the round waits for.
+- "Begin the inspection here" makes the inspection of the checkpoint and opens it. After it is handed in, the next one comes.
+- "Go on without an inspection" asks for a kind and a reason. "Not applicable" does not count in the score, "Left out" counts
+  with no points.
+- Below stand all checkpoints with their result, then the state, the times and the score. Without a counted checkpoint the
+  page says that there is no score.
+- A missed round cannot begin any more, and the page says how to start a new one.
+- **Tests:** `rounds.test.tsx`, `inspections.spec.ts`, `problems.test.tsx`, `screens.spec.ts`.
+
+## `/inspection-programs` Inspection programs, `/inspection-programs/:id` One program
+
+- The list shows how often the rounds of a program come, how many checkpoints they have and when the next one comes.
+- The page shows the checkpoints in their order and the terms, with links to the rounds and the weekly history. People who
+  plan work at the site can change it. Whoever may start a round can start one by hand.
+- **Tests:** `programs.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
+
+## `/inspection-programs/new` New program, `/inspection-programs/:id/edit` Change a program
+
+- Site, name, team, checkpoints, dates and the time in which a round has to begin. The site stays after the first save.
+- A checkpoint has a place or an asset, a procedure, a person and a hint. The list is ordered with a handle, by dragging or
+  with the keyboard. What the server refuses at a checkpoint stands at that checkpoint.
+- A round that exists keeps the checkpoints that it was made with.
+- **Tests:** `programs.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
+
+## `/reports/inspections` Weekly inspections
+
+- One line for each week and each site, team or program: planned, done, late, missed, with a failure, and the average score.
+  The bar beside a score is only for the eye, the table says the same in numbers.
+- Counts whole rounds or single inspections. Without a choice it shows this week and the seven before it. All filters stand in
+  the address.
+- **Tests:** `history.test.tsx`, `problems.test.tsx`, `screens.spec.ts`.
 
 ## `/findings` Findings, `/findings/:id` One finding
 
@@ -676,15 +861,18 @@ connection shows.
   verification, findings closed in time, closed findings, forms without a signature, forms without a proof.
 - **Filters:** site and program for every queue. Severity and "only my corrections" for findings, because a form has neither.
 - **One finding:** state, severity, responsible person, due time in the time zone of the site, the work in which it was found
-  and the corrective work.
+  and the corrective work. Work that the person may not open shows only its number, its state and its team. The page links
+  to the inspection when the person may see it.
+- **Sensitive work:** its findings show only to the teams of its category, to the responsible person and to whoever has the
+  corrective work. An administrator outside the teams does not see them either.
 - **Buttons:** each one shows only when the server allows it. Assigning asks for a person, a due time and a severity; the
   severity of a critical question stays. Corrective work is created once, also after a lost answer.
 - **Second person:** whoever had a part in the correction cannot verify it, and the page says so. A decision is chosen by
   hand and always needs a reason.
 - **Corrections:** all of them stay on the page, each with the decisions about it.
-- **Limit:** an inspection has no page of its own yet, so forms stand here without a link.
+- **Forms:** each one has a link to its inspection.
 - **Tests:** `findings.test.tsx`, `findings.spec.ts`, `screens.spec.ts`, `FindingVerificationTests`, `FindingQueueTests`,
-  `FindingProgramTests`.
+  `FindingProgramTests`, `SensitiveFindingTests`.
 
 ## `/work-orders` Work orders, `/work-orders/:id` One work order
 
@@ -715,6 +903,8 @@ connection shows.
 - **Review:** who may review closes finished work, returns it or opens closed work again. Returning and reopening need a
   reason. The page shows recorded time, files, summary, service target and what the category asks for.
 - **Former technician:** the page says so when the person can no longer do work at the site.
+- **Approval steps:** a request with approvers shows each step with its times, its reason and who passed it on. Nobody is
+  offered a start before the last decision. The person who asked only sees that the request waits.
 - **Comments:** whoever sees the work reads and writes them, in every state, also on the page of the technician. A comment can
   mention up to 20 people who see the work. It cannot be changed or removed. When the answer to a comment is missing, the page
   keeps it and sends it again as the same request.
@@ -743,8 +933,13 @@ connection shows.
 - **Maintenance records:** one PDF for each approved closing of maintenance work, the newest first. Earlier ones stay. The
   page calls it an internal record. When a record holds forms or findings that the person may not see, the page gives this
   reason instead of the download. A planner asks again for a record that could not be made.
-- **Tests:** `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
+- **Field rules:** the page shows what each stage still asks for and what was recorded. A planner who does not do the work can
+  accept or refuse an uncertain place and release one condition, each with a reason. Nobody decides about work of their own.
+- **Tests:** `conditions.test.tsx`, `workOrders.test.tsx`, `board.test.tsx`, `week.test.ts`, `weekStrip.test.tsx`, `savedFilters.test.tsx`, `comments.test.tsx`, `dependents.test.tsx`, `compliance.test.tsx`, `workPage.test.tsx`, `repetition.test.tsx`, `workProcedure.test.tsx`,
   `workOrders.spec.ts`, `workPage.spec.ts`, `workProcedure.spec.ts`, `screens.spec.ts`, `WorkOrderTests`, `AssignmentTests`, `BulkTests`.
+
+- Work with a procedure shows its inspections with their result. Its technician starts one while the work is in progress.
+  Whoever manages work is told when the work was handed in without a completed inspection.
 
 ## `/work-orders/new` New work order, `/work-orders/:id/edit` Change
 
@@ -761,6 +956,7 @@ connection shows.
   nobody.
 - **Fixed:** the site of an existing work order. Who does the work is not part of this form.
 - **Conflict:** if somebody else has changed the work, the page offers the current version.
+- **Field rules:** a chosen type shows its conditions for new work, as in the form for a request. Changing work asks for none.
 - **Unsaved:** leaving a filled form asks first.
 - **Tests:** as above.
 
@@ -885,18 +1081,50 @@ connection shows.
 - **Submitting:** needs a summary, and a closure code if the category asks for one. The dialog says which photo counts: one
   that the person added after the start, a return or a reopening. A closed dialog keeps what was written.
 - **Time and files:** time by hand uses the clock of the site. A time at which the clocks change is refused at the field. A photo or a document is added while the work is unfinished.
+- **Field rules:** each condition says whether it is open, fulfilled, not certain or released, and offers its action: measure
+  the place, open the camera, record a sound, confirm reading or watching, get a signature, enter a measurement.
+- **Camera:** a refused or missing camera is named and records nothing. Only then a picture from the gallery can be added. It
+  stays with the work, and the condition stays open. The page says that the source of a picture is not proven.
+- **Place:** measured once, when the button is pressed, and shown with its distance and accuracy. An uncertain place asks for
+  another measurement or for a planner.
+- **Measurement:** the unit is never filled in. The value counts only with the unit of the rule.
 - **Lost connection:** the page says that the change is not confirmed. The next try sends the same key, so the server
   records it once. "Saved" shows only after an answer of the server. Recorded time cannot be deleted, so an entry without an
   answer stays, also in a closed dialog, until it is confirmed or the person decides to enter other time. Loading the page
   again forgets it. Without a connection the pages say so and offer another try.
-- **Tests:** `field.test.tsx`, `field.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
+- **Tests:** `field.test.tsx`, `conditions.test.tsx`, `field.spec.ts`, `fieldRules.spec.ts`, `screens.spec.ts`, `ExecutionTests`, `ClosureTests`.
+
+## `/trial` Free trial
+
+- **Off:** without `Trial__Enabled` the page answers like an address that does not exist. No menu entry and no notice show.
+  Samples that are still there can be removed at this address also after the operator has turned trials off. The page then stays and
+  shows the result.
+- **Who:** every member sees the state and what the end means. The server gives the start, the samples and the contact address only to an
+  administrator of the whole organization, who also has the page in the menu.
+- **State:** not started, running, ended and open, ended and read-only, or continued by the operator. The last day and the
+  exact end are in the time zone of the organization. There is no countdown and no price. An open
+  page reads the state again one time shortly after the end, and when somebody comes back to the window. It asks nothing by the
+  clock before that, because each request keeps an idle session alive.
+- **End:** nothing is deleted. While the trial runs, the server does not say what the operator chose for the time after it, so the
+  page says that the operator decides. The last day of keeping data is shown when the operator set one.
+  Before the start the page says for how many days data is kept after the end, or that there is no limit.
+- **Samples:** the page shows how many records there are and when they were added. The page reads this again before the question
+  opens. The question names how many samples have recorded time, and says that everything changed or entered on a sample is deleted
+  too. Afterwards the page lists what stayed, by kind, and why. When the answer of the removal is lost, the page says so and offers
+  another try. While the trial runs, a new set can be added when all samples are gone.
+- **Mark:** lists, pages and choices of assets, asset categories, locations, work orders, maintenance and activities show the word
+  "Sample" at each sample. Names of sites and assets without that information from the server, for example in reports, have no mark.
+- **Notice:** one line with the exact end and its time zone above every page while the trial runs and after a read-only end. A refused change shows the text of
+  `trial.ended` at its form, which keeps what was typed.
+- **Tests:** `trialPage.test.tsx`, `samples.test.tsx`, `trial.spec.ts`, `screens.spec.ts`, `TrialTests`, `SampleTests`.
 
 ## Not found, not allowed, broken
 
 - **Tests:** `shell.test.tsx`, `screens.spec.ts`. An unknown address, a missing right and an unexpected error each
   have a page with a way back.
 
-## `/trial/form` and `/trial/table`
+## `/trial/evidence`, `/trial/form` and `/trial/table`
 
 Only in development and test builds. They try components before features need them. `tools/build.sh` refuses a
-production build that contains them. **Tests:** `trial.test.tsx`, `flows.spec.ts`.
+production build that contains them. The first one shows `PhotoMarks` and `SignatureField`, which inspections take evidence
+with. **Tests:** `trial.test.tsx`, `flows.spec.ts`, `evidence.spec.ts`.

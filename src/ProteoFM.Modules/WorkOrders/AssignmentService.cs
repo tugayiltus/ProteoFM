@@ -48,7 +48,7 @@ public sealed class AssignmentService(
                 throw new RejectedException(RejectionKind.Forbidden, "auth.forbidden");
             }
 
-            var rows = rules.TechniciansOf(facilityId, workTypeId).Join(
+            var rows = rules.TechniciansOf(facilityId, new(workTypeId, null)).Join(
                 context.MemberProfiles, member => member.UserId, profile => profile.UserId,
                 (member, profile) => new { member.Id, profile.DisplayName });
             if (!string.IsNullOrWhiteSpace(search))
@@ -72,7 +72,7 @@ public sealed class AssignmentService(
         return workOrders.ChangeAsync(active, id, change.Version, WorkOrderAction.Assign, key, location, async (row, token) =>
         {
             await rules.RequireAsync(
-                new Assignment(change.AssigneeId, change.TeamId, change.DepartmentId), row.FacilityId, row.WorkTypeId, token);
+                new Assignment(change.AssigneeId, change.TeamId, change.DepartmentId), row.FacilityId, WorkKind.Of(row), token);
             var move = new AssignmentRecord(null, null);
             if (change.AssigneeId != row.AssigneeId)
             {

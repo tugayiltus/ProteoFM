@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { DayInput } from '../assets/DayInput';
 import { FormTexts } from './FormTexts';
 import { isAnswer, type Answer, type FieldState } from './answers';
-import { isOfType, type Field, type FieldOf } from './definition';
+import { isOfType, labelOf, type Field, type FieldOf } from './definition';
 import { limited, LONGEST } from './textLimits';
 
 /** What stands in the inputs of a place or a file. The form keeps it, because it is more than the answer and a hidden field comes back with it. */
@@ -77,7 +77,6 @@ function FileField({ field, entry, onAnswer, onEntry, common }: Props<FieldOf<'p
   );
 }
 
-const labelOf = ({ itemCode, label }: Field) => (itemCode ? `${itemCode} ${label}` : label);
 
 /** One question of the form. Whether it is shown, required or wrong comes from the server alone. */
 export function AnswerField(props: Props) {

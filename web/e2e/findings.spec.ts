@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CORRECTED, FINDINGS, LEAKING, UNSIGNED } from '../test/findings';
+import { CLOSED_OFF, CORRECTED, FINDINGS, LEAKING, UNSIGNED } from '../test/findings';
 import { NORTH } from '../test/people';
 import { NIGHT } from '../test/teams';
 import { CLEANING } from '../test/workCatalog';
@@ -52,6 +52,7 @@ test('on a phone work for another team is opened', async ({ page }) => {
   const api = server().on({ [add]: () => ({}) });
   await open(page, `/work-orders/${PUMP_CHECK.id}`, api);
   await expect(page.getByRole('list', { name: 'Work of other teams' })).toContainText('The shaft is bent.');
+  await expect(page.getByRole('list', { name: 'Work of other teams' })).toContainText(CLOSED_OFF.number);
   const opener = page.getByRole('button', { name: 'Open work for another team' });
   await press(page, opener);
   const dialog = page.getByRole('dialog', { name: 'Open work for another team' });

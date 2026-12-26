@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProteoFM.Modules.Assets;
+using ProteoFM.Modules.FieldRules;
 using ProteoFM.Modules.Files;
 using ProteoFM.Modules.Findings;
 using ProteoFM.Modules.Identity;
@@ -314,6 +315,7 @@ internal sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredF
         builder.HasIndex(row => new { row.TenantId, row.LocationId, row.CreatedAt });
         builder.HasIndex(row => new { row.TenantId, row.OwnerFacilityId, row.CreatedAt });
         builder.HasIndex(row => row.TenantId).IsUnique().HasFilter("purpose = 'Logo'");
+        builder.HasIndex(row => new { row.TenantId, row.CreatedBy }).HasFilter("purpose = 'Answer'");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Asset>().WithMany().HasForeignKey(row => new { row.TenantId, row.AssetId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id })
@@ -821,6 +823,12 @@ internal sealed class RequestCategoryConfiguration : IEntityTypeConfiguration<Re
         builder.Property(row => row.Priority).HasConversion<string>().HasMaxLength(Lengths.Code);
         builder.Property(row => row.Version).IsConcurrencyToken();
         builder.HasIndex(row => new { row.TenantId, row.Name }).IsUnique();
+        builder.Property(row => row.Description).HasMaxLength(Lengths.Description);
+        builder.Property(row => row.Icon).HasMaxLength(Lengths.Code);
+        builder.HasIndex(row => new { row.TenantId, row.ParentId });
+        builder.HasOne<RequestCategory>().WithMany().HasForeignKey(row => new { row.TenantId, row.ParentId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id })
+            .IsRequired(false).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(row => row.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
 }
@@ -1327,6 +1335,8 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
         builder.HasOne<WorkOrderTemplate>().WithMany().HasForeignKey(row => new { row.TenantId, row.TemplateId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<PublishedProcedure>().WithMany().HasForeignKey(row => new { row.TenantId, row.ProcedureVersionId })
+            .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<FieldRuleVersion>().WithMany().HasForeignKey(row => new { row.TenantId, row.FieldRuleVersionId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<WorkType>().WithMany().HasForeignKey(row => new { row.TenantId, row.WorkTypeId })
             .HasPrincipalKey(row => new { row.TenantId, row.Id }).OnDelete(DeleteBehavior.Restrict);

@@ -62,6 +62,10 @@ public sealed class UpgradeTests(DatabaseFixture database)
         GoForthAndBackAsync("MaintenanceProcedures", "ProcedureOrigins");
 
     [Fact]
+    public Task TheRequestCatalogMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("ProcedureOrigins", "RequestCatalog");
+
+    [Fact]
     public Task TheOperationsMigrationLeavesNothingBehindAndRunsAgain() =>
         GoForthAndBackAsync("Findings", "Operations");
 
@@ -213,6 +217,52 @@ public sealed class UpgradeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public Task TheRoutingMigrationLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("RequestCatalog", "RequestRouting");
+
+    [Fact]
+    public Task TheMigrationOfTheGuestsLeavesNothingBehindAndRunsAgain() =>
+        GoForthAndBackAsync("RequestRouting", "GuestRequests");
+
+    /// <summary>Without a rule and without a step, the planners approve it like before.</summary>
+    [Fact]
+    public async Task AWaitingRequestSurvivesTheRoutingUpgrade()
+    {
+        var (owner, superuser) = await database.CreateDatabaseAsync();
+        await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
+        await context.Database.MigrateAsync("RequestCatalog", Token);
+        await using var connection = await DatabaseFixture.OpenAsync(superuser);
+        await ExecuteAsync(connection,
+            """
+            INSERT INTO platform.tenants (id, slug, name, default_locale, time_zone, created_at, version)
+            VALUES (gen_random_uuid(), 'a', 'A', 'en', 'UTC', now(), 1);
+            INSERT INTO org.facilities (tenant_id, id, code, name, time_zone, created_at, version)
+            SELECT id, gen_random_uuid(), 'F', 'F', 'UTC', now(), 1 FROM platform.tenants;
+            INSERT INTO org.work_types (tenant_id, id, key, is_active, created_at, version)
+            SELECT id, gen_random_uuid(), 'other', true, now(), 1 FROM platform.tenants;
+            INSERT INTO org.request_categories (tenant_id, id, name, priority, is_active, created_at, version)
+            SELECT id, gen_random_uuid(), 'C', 'Low', true, now(), 1 FROM platform.tenants;
+            INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, facility_id, work_type_id,
+                category_id, priority, title, description, created_by, created_at, version)
+            SELECT site.tenant_id, gen_random_uuid(), 2026, 1, true, 'PendingApproval', site.id, type.id, category.id,
+                'Low', 'T', 'D', gen_random_uuid(), now(), 1
+            FROM org.facilities AS site, org.work_types AS type, org.request_categories AS category;
+            """);
+        const string Request = "SELECT to_jsonb(work)::text FROM org.work_orders AS work";
+        var before = await ReadAsync(connection, Request);
+
+        await context.Database.MigrateAsync("RequestRouting", Token);
+
+        Assert.NotNull(before);
+        Assert.Equal(before, await ReadAsync(connection, Request));
+        Assert.Equal(0L, await ReadAsync(
+            connection,
+            "SELECT (SELECT count(*) FROM org.request_routes) + (SELECT count(*) FROM org.request_approval_steps)"));
+        await context.Database.MigrateAsync("RequestCatalog", Token);
+        Assert.Equal(before, await ReadAsync(connection, Request));
+    }
+
+    [Fact]
     public async Task APresentPlanStaysWithoutAProcedureAndTheWayBackKeepsIt()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
@@ -255,7 +305,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
         await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
-        await context.Database.MigrateAsync("ProcedureOrigins", Token);
+        await context.Database.MigrateAsync("GuestRequests", Token);
         await using var connection = await DatabaseFixture.OpenAsync(superuser);
         // Only the files matter here, so the organization that they belong to is left out.
         const string AddFile =
@@ -271,7 +321,10 @@ public sealed class UpgradeTests(DatabaseFixture database)
         var after = await DescribeAsync(connection);
         Assert.Contains("proteofm_worker UPDATE org inspection_evidence file_id", after);
         Assert.DoesNotContain("proteofm_worker UPDATE org inspection_evidence note", after);
-        await context.Database.MigrateAsync("ProcedureOrigins", Token);
+        Assert.Contains("proteofm_api UPDATE org inspections heading", after);
+        Assert.Contains("proteofm_worker UPDATE org inspection_programs next_at", after);
+        Assert.DoesNotContain("proteofm_worker UPDATE org inspection_programs name", after);
+        await context.Database.MigrateAsync("GuestRequests", Token);
         Assert.Equal(before, await DescribeAsync(connection));
         Assert.Equal("Procedure", await ReadAsync(connection, "SELECT string_agg(purpose, ', ') FROM org.files"));
 
@@ -312,10 +365,18 @@ public sealed class UpgradeTests(DatabaseFixture database)
             VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, 'P', '',
                 '{"sections": [{"fields": [{"label": "A", "weight": 1}]}]}', now())
             """;
+        const string AddProgram =
+            """
+            INSERT INTO org.inspection_programs (tenant_id, id, facility_id, name, unit, every, starts_on, local_minute,
+                time_zone, months, skipped_days, window_minutes, is_active, last_on, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'R', 'Day', 1, '2099-01-01', 0, 'UTC', '{}', '{}',
+                60, false, '2098-12-31', gen_random_uuid(), now(), 1)
+            """;
         (string Table, string Add, string Reason)[] cases =
         [
             ("org.files", AddFile, "inspections or their files"),
             ("org.inspections", AddInspection, "inspections or their files"),
+            ("org.inspection_programs", AddProgram, "rounds of inspections"),
             ("org.procedures", AddDraft, "procedures with marks"),
             ("org.procedure_versions", AddVersion, "procedures with marks"),
         ];
@@ -324,7 +385,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
             await ExecuteAsync(connection, add);
 
             var refused = await Assert.ThrowsAsync<PostgresException>(
-                () => context.Database.MigrateAsync("ProcedureOrigins", Token));
+                () => context.Database.MigrateAsync("GuestRequests", Token));
 
             Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
             Assert.Equal(before, await DescribeAsync(connection));
@@ -333,54 +394,54 @@ public sealed class UpgradeTests(DatabaseFixture database)
         }
 
         await ExecuteAsync(connection, AddVersion.Replace(", \"weight\": 1", "", StringComparison.Ordinal));
-        await context.Database.MigrateAsync("ProcedureOrigins", Token);
+        await context.Database.MigrateAsync("GuestRequests", Token);
         Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.procedure_versions"));
     }
 
     [Fact]
-    public async Task TheRoundsOfInspectionsComeAndGo()
+    public async Task PresentWorkStaysWithoutFieldRulesAndTheWayBackStopsWhileSomeArePublished()
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
         await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
         await context.Database.MigrateAsync("Inspections", Token);
         await using var connection = await DatabaseFixture.OpenAsync(superuser);
-        await ExecuteAsync(connection, "SET session_replication_role = replica");
-        await ExecuteAsync(
-            connection,
+        // Only the work itself matters here, so the rows that it refers to are left out.
+        await ExecuteAsync(connection,
             """
-            INSERT INTO org.inspections (tenant_id, id, facility_id, procedure_version_id, assignee_id, status, created_by,
-                created_at, answers_version, version)
-            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'Open',
-                gen_random_uuid(), now(), 0, 1)
+            SET session_replication_role = replica;
+            INSERT INTO org.work_orders (tenant_id, id, year, sequence, is_request, status, postponed_until, facility_id,
+                work_type_id, priority, title, description, created_by, created_at, version)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 2026, 1, false, 'Postponed', '2099-01-01Z', gen_random_uuid(),
+                gen_random_uuid(), 'Low', 'T', 'D', gen_random_uuid(), now(), 1)
             """);
         var before = await DescribeAsync(connection);
+        const string Present = "SELECT to_jsonb(w) - 'field_rule_version_id' FROM org.work_orders w";
+        var work = await ReadAsync(connection, Present);
 
-        await context.Database.MigrateAsync("InspectionRounds", Token);
+        await context.Database.MigrateAsync("FieldRules", Token);
         var after = await DescribeAsync(connection);
-        Assert.Contains("proteofm_api UPDATE org inspections heading", after);
-        Assert.Contains("proteofm_worker UPDATE org inspection_programs next_at", after);
-        Assert.DoesNotContain("proteofm_worker UPDATE org inspection_programs name", after);
         Assert.Equal(1L, await ReadAsync(
-            connection, "SELECT count(*) FROM org.inspections WHERE heading IS NULL AND round_checkpoint_id IS NULL"));
-
-        await context.Database.MigrateAsync("Inspections", Token);
-        Assert.Equal(before, await DescribeAsync(connection));
-        await context.Database.MigrateAsync("InspectionRounds", Token);
-        Assert.Equal(after, await DescribeAsync(connection));
-
-        await ExecuteAsync(
-            connection,
+            connection, "SELECT count(*) FROM org.work_orders WHERE field_rule_version_id IS NULL"));
+        Assert.Contains("proteofm_api UPDATE org work_orders field_rule_version_id", after);
+        Assert.DoesNotContain("proteofm_worker UPDATE org work_orders field_rule_version_id", after);
+        await ExecuteAsync(connection,
             """
-            INSERT INTO org.inspection_programs (tenant_id, id, facility_id, name, unit, every, starts_on, local_minute,
-                time_zone, months, skipped_days, window_minutes, is_active, created_by, created_at, version)
-            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'R', 'Day', 1, '2099-01-01', 0, 'UTC', '{}', '{}',
-                60, false, gen_random_uuid(), now(), 1)
+            INSERT INTO org.field_rule_versions (tenant_id, id, work_type_id, number, definition, published_at, published_by)
+            VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, '[]', now(), gen_random_uuid())
             """);
+
         var refused = await Assert.ThrowsAsync<PostgresException>(
             () => context.Database.MigrateAsync("Inspections", Token));
-        Assert.Contains("rounds of inspections", refused.MessageText, StringComparison.Ordinal);
+
+        Assert.Contains("published field rules", refused.MessageText, StringComparison.Ordinal);
         Assert.Equal(after, await DescribeAsync(connection));
-        Assert.Equal(1L, await ReadAsync(connection, "SELECT count(*) FROM org.inspection_programs"));
+        await ExecuteAsync(connection, "DELETE FROM org.field_rule_versions");
+        await context.Database.MigrateAsync("Inspections", Token);
+        Assert.Equal(before, await DescribeAsync(connection));
+        Assert.Equal(work, await ReadAsync(connection, Present));
+
+        await context.Database.MigrateAsync("FieldRules", Token);
+        Assert.Equal(after, await DescribeAsync(connection));
     }
 
     [Fact]
@@ -388,7 +449,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
     {
         var (owner, superuser) = await database.CreateDatabaseAsync();
         await using var context = new ProteoDbContext(ProteoDbContextFactory.CreateOptions(owner), new TenantContext());
-        await context.Database.MigrateAsync("InspectionRounds", Token);
+        await context.Database.MigrateAsync("Inspections", Token);
         await using var connection = await DatabaseFixture.OpenAsync(superuser);
         // Only the notification matters here, so the work that it names is left out.
         await ExecuteAsync(connection, "SET session_replication_role = replica");
@@ -406,7 +467,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
         Assert.Contains("proteofm_worker UPDATE org findings notices_sent", after);
         Assert.DoesNotContain("proteofm_worker UPDATE org findings state", after);
         Assert.Equal(1L, await ReadAsync(connection, Present));
-        await context.Database.MigrateAsync("InspectionRounds", Token);
+        await context.Database.MigrateAsync("Inspections", Token);
         Assert.Equal(before, await DescribeAsync(connection));
         Assert.Equal(1L, await ReadAsync(connection, Present));
 
@@ -461,7 +522,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
             await ExecuteAsync(connection, add);
 
             var refused = await Assert.ThrowsAsync<PostgresException>(
-                () => context.Database.MigrateAsync("InspectionRounds", Token));
+                () => context.Database.MigrateAsync("Inspections", Token));
 
             Assert.Contains(reason, refused.MessageText, StringComparison.Ordinal);
             Assert.Equal(before, await DescribeAsync(connection));
@@ -469,7 +530,7 @@ public sealed class UpgradeTests(DatabaseFixture database)
             await ExecuteAsync(connection, $"DELETE FROM {table}");
         }
 
-        await context.Database.MigrateAsync("InspectionRounds", Token);
+        await context.Database.MigrateAsync("Inspections", Token);
     }
 
     /// <summary>The policies, triggers, functions, views, rights on columns, constraints and indexes of the database.</summary>

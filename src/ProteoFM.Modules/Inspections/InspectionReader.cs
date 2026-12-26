@@ -73,8 +73,8 @@ public sealed class InspectionReader(
     }
 
     /// <summary>
-    /// All inspections of the facilities that a person plans for, and elsewhere those that they fill. The forms of work follow
-    /// the limit by work type.
+    /// All inspections of the facilities that a person plans for, and elsewhere those that they fill. The form of work follows
+    /// the work itself: it is left out with a type or a sensitive category that is hidden from the person.
     /// </summary>
     internal IQueryable<Inspection> Visible(IReadOnlyCollection<Grant> grants, Guid userId)
     {
@@ -170,7 +170,7 @@ public sealed class InspectionReader(
         }).ToList();
         var assetIds = placed.Select(entry => entry.AssetId).ToList();
         var assets = await context.Assets.Where(asset => assetIds.Contains(asset.Id))
-            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name))
+            .Select(asset => new AssetReference(asset.Id, asset.Code, asset.Name, asset.SampleSetId != null))
             .ToDictionaryAsync(asset => asset.Id, cancellationToken);
         var members = (await people.ReadAsync(
             [.. placed.Select(entry => entry.AssigneeId).OfType<Guid>().Distinct()], cancellationToken))
@@ -273,7 +273,8 @@ public sealed class InspectionReader(
                         ? new InspectionSignature(
                             piece.SignerRole!, piece.Declaration!, piece.SignedAnswersVersion!.Value, signedAt,
                             form.IsSigned(present, row))
-                        : null);
+                        : null,
+                    piece.Marks);
             }),
         ];
     }

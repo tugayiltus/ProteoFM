@@ -129,7 +129,7 @@ public sealed class SlaClock(
         var isThere = target.AssigneeId is { } person ? work.AssigneeId == person : work.TeamId == target.TeamId;
         if (isThere || !WorkOrderRules.Allows(work.Status, WorkOrderAction.Assign)
             || !await rules.AllowsAsync(
-                new Assignment(target.AssigneeId, target.TeamId, null), work.FacilityId, work.WorkTypeId,
+                new Assignment(target.AssigneeId, target.TeamId, null), work.FacilityId, WorkKind.Of(work),
                 cancellationToken))
         {
             return false;

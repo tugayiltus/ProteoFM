@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using ProteoFM.IntegrationTests.Support;
 using ProteoFM.Migrator;
@@ -40,6 +41,33 @@ public sealed class TrialMaintenanceTests(DatabaseFixture database) : Maintenanc
     }
 
     [Fact]
+    public async Task APlanSaysWhetherItsAssetIsASample()
+    {
+        await StartTrialAsync();
+        Assert.Equal(HttpStatusCode.OK, (await Admin.PostAsync("samples", new { })).Status);
+        var plan = await DraftAsync(Daily());
+        Assert.False(await IsForSampleAsync(plan));
+
+        await Organization.ExecuteAsync(
+            """
+            UPDATE org.maintenance_plans SET asset_id =
+                (SELECT id FROM org.assets WHERE tenant_id = $2 AND sample_set_id IS NOT NULL ORDER BY id LIMIT 1)
+            WHERE id = $1
+            """,
+            plan, Organization.Id);
+
+        Assert.True(await IsForSampleAsync(plan));
+    }
+
+    [Fact]
+    public async Task WithoutALimitTheAnswerNamesNoDays()
+    {
+        var administration = (await Admin.ReadAsync("entitlement")).GetProperty("administration");
+
+        Assert.Equal(JsonValueKind.Null, administration.GetProperty("keepDataDays").ValueKind);
+    }
+
+    [Fact]
     public async Task AfterAReadOnlyEndTheWorkerRestsUntilTheOperatorLetsItGoOn()
     {
         var plan = await PlanAsync(Daily());
@@ -71,6 +99,9 @@ public sealed class TrialMaintenanceTests(DatabaseFixture database) : Maintenanc
         Assert.Equal(
             HttpStatusCode.OK, (await Planner.PostAsync($"work-orders/{source}/recurrence/stop", new { version })).Status);
     }
+
+    private async Task<bool> IsForSampleAsync(Guid plan) =>
+        (await Admin.ReadAsync($"maintenance-plans/{plan}")).GetProperty("asset").GetProperty("isSample").GetBoolean();
 
     private async Task StartTrialAsync() =>
         Assert.Equal(HttpStatusCode.OK, (await Admin.PostAsync("trials", new { })).Status);

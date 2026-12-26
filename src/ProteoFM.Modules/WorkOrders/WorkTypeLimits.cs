@@ -9,8 +9,20 @@ namespace ProteoFM.Modules.WorkOrders;
 /// <summary>The one rule about work types and people (ADR-0054). Everything that shows or gives work asks here.</summary>
 internal static class WorkTypeLimits
 {
-    /// <summary>The work of the types that a person may see. The roles are checked elsewhere.</summary>
-    public static IQueryable<WorkOrder> Within(this IQueryable<WorkOrder> rows, ProteoDbContext context, Guid userId)
+    /// <summary>
+    /// The work that no limit hides from a person: neither the types that they may see, nor a sensitive category that they
+    /// do not handle. The roles are checked elsewhere.
+    /// </summary>
+    public static IQueryable<WorkOrder> Within(
+        this IQueryable<WorkOrder> rows, ProteoDbContext context, Guid userId) =>
+        rows.WithinTypes(context, userId).WithoutForeignSensitive(context, userId);
+
+    /// <summary>
+    /// The work of the types that a person may see, also of sensitive categories. Only for places that show no more of such
+    /// work than its number, its state and its team, and for the duties of a person.
+    /// </summary>
+    public static IQueryable<WorkOrder> WithinTypes(
+        this IQueryable<WorkOrder> rows, ProteoDbContext context, Guid userId)
     {
         var limits = context.LimitsOf(userId);
         return rows.Where(row => !limits.Any() || limits.Any(limit => limit.WorkTypeId == row.WorkTypeId));

@@ -1,6 +1,8 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { api, unwrap } from '../../api/client';
 import type { components } from '../../api/schema';
+import { sampleName } from '../../shell/samples';
 import { PAGE_SIZE, type StateFilter } from '../../shell/useAddressFilter';
 import { useSignedIn } from '../../shell/useSignedIn';
 import { pauseWhileChecked } from '../files/files';
@@ -22,6 +24,7 @@ const ACTIONS = {
   'asset.file_added': 'fileAdded', 'asset.file_deleted': 'fileDeleted',
   'asset.label_created': 'labelCreated', 'asset.label_revoked': 'labelRevoked',
   'asset.work_closed': 'workClosed', 'asset.work_reopened': 'workReopened',
+  'asset.center_set': 'centerSet',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 /** The text of an action. One that this client does not know yet reads as a change. */
@@ -38,7 +41,9 @@ export const placeName = (path: readonly string[]) => path.join(' › ');
 /** Another record that an asset names. */
 export interface Entry { id: string; label: string }
 
-export const assetEntry = ({ id, code, name }: { id: string; code: string; name: string }): Entry => ({ id, label: `${name} (${code})` });
+export const assetEntry = (t: TFunction, { id, code, name, isSample }: { id: string; code: string; name: string; isSample?: boolean }): Entry => (
+  { id, label: sampleName(t, { name: `${name} (${code})`, isSample }) }
+);
 
 /** The name of a form field for a value of the category. The server uses the same one. */
 export type AttributeName = `attributes.${string}`;

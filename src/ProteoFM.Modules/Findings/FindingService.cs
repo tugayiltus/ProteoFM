@@ -76,11 +76,6 @@ public sealed class FindingService(
         var dueAt = WholeMicroseconds(assignment.DueAt.ToUniversalTime());
         var errors = new Dictionary<string, string[]>();
         CheckValue(errors, assignment.Severity);
-        if (dueAt <= clock.GetUtcNow())
-        {
-            errors["dueAt"] = ["not_supported"];
-        }
-
         RejectedException.ThrowIfAny(errors);
         return writer.ChangeAsync(active, id, assignment.Version, key, location, async (row, grants, token) =>
         {
@@ -89,6 +84,12 @@ public sealed class FindingService(
             if (row.IsCriticalQuestion && assignment.Severity != FindingSeverity.Critical)
             {
                 throw FindingRefusals.CriticalQuestion();
+            }
+
+            // A late finding keeps its date while only the person or the severity changes.
+            if (row.DueAt != dueAt && dueAt <= clock.GetUtcNow())
+            {
+                throw FieldChecks.NotSupported("dueAt");
             }
 
             if (!await context.Memberships.AnyAsync(

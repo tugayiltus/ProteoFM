@@ -6,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListFrame } from '../../shell/ListFrame';
+import { namedOption } from '../../shell/samples';
 import { useDebounced } from '../../shell/useDebounced';
 import { useLocationTree } from '../locations/locations';
 import { RoleLines } from './RoleLines';
@@ -46,7 +47,7 @@ export function MemberList({ label, renderActions }: { label: string; renderActi
             label={t('members.site')}
             value={filter.site}
             placeholder={t('members.anySite')}
-            options={sites.map(({ id, name }) => ({ value: id, label: name }))}
+            options={sites.map((item) => namedOption(t, item))}
             onChange={(value) => address.change('site', value)}
             hasClear
             hasSearch

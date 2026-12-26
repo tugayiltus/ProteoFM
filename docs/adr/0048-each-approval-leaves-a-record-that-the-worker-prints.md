@@ -105,3 +105,9 @@ a certificate, an approval of an authority or a proof of conformity.
 ### Risks
 - A photo is only named. When its file is deleted later, the record still says that there was one.
 - A file that somebody removes from the store by hand is not made again, because the row says that it is there.
+
+## Amendment 2026-12-26: sensitive categories
+
+A planner opens every record of a site, except one that names a form or a finding of sensitive work of other teams. The
+record names corrective work only by its number
+(`ComplianceDocumentTests.AFindingOfSensitiveWorkKeepsTheDocumentClosedForPlannersToo`).

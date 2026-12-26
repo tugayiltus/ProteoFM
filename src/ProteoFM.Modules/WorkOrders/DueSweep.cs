@@ -18,7 +18,9 @@ public sealed partial class DueSweep(
     {
         return await HandleAsync(FindPostponedAsync, BringBackAsync, cancellationToken)
             + await HandleAsync(FindEscalationsAsync, EscalateAsync, cancellationToken)
-            + await HandleAsync(FindOldImportsAsync, EndImportAsync, cancellationToken);
+            + await HandleAsync(FindLateStepsAsync, EscalateStepAsync, cancellationToken)
+            + await HandleAsync(FindOldImportsAsync, EndImportAsync, cancellationToken)
+            + await HandleAsync(FindOldMeasurementsAsync, EmptyMeasurementAsync, cancellationToken);
     }
 
     private Task<int> HandleAsync(
@@ -47,6 +49,46 @@ public sealed partial class DueSweep(
         return await context.SlaPeriods.IgnoreQueryFilters()
             .Where(row => row.NextEscalationAt <= now && !passed.Contains(row.WorkOrderId))
             .OrderBy(row => row.NextEscalationAt).ThenBy(row => row.Id).Take(DueRecords.BatchSize)
+            .Select(row => new DueRecord(row.TenantId, row.WorkOrderId)).ToListAsync(cancellationToken);
+    }
+
+    /// <summary>Measurements of a place that are kept no longer than the field rule said.</summary>
+    private async Task<List<DueRecord>> FindOldMeasurementsAsync(List<Guid> passed, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        var now = clock.GetUtcNow();
+        return await context.PlaceChecks.IgnoreQueryFilters()
+            .Where(row => row.KeepUntil <= now && row.MeasuredAt != null && !passed.Contains(row.Id))
+            .OrderBy(row => row.KeepUntil).ThenBy(row => row.Id).Take(DueRecords.BatchSize)
+            .Select(row => new DueRecord(row.TenantId, row.Id)).ToListAsync(cancellationToken);
+    }
+
+    private async Task<bool> EmptyMeasurementAsync(DueRecord due, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        return await scope.ServiceProvider.GetRequiredService<ITenantSession>().ExecuteAsync(
+            new TenantScope(due.TenantId, null),
+            async token => await context.PlaceChecks.Where(row => row.Id == due.Id && row.MeasuredAt != null)
+                .ExecuteUpdateAsync(
+                    set => set.SetProperty(row => row.MeasuredAt, (DateTimeOffset?)null)
+                        .SetProperty(row => row.AccuracyMeters, (double?)null)
+                        .SetProperty(row => row.DistanceMeters, (double?)null),
+                    token) > 0,
+            cancellationToken);
+    }
+
+    /// <summary>The id is the one of the request, not of its step.</summary>
+    private async Task<List<DueRecord>> FindLateStepsAsync(List<Guid> passed, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
+        var now = clock.GetUtcNow();
+        return await context.RequestApprovalSteps.IgnoreQueryFilters()
+            .Where(row => row.DueAt <= now && row.DecidedAt == null && row.EscalatedAt == null
+                && !passed.Contains(row.WorkOrderId))
+            .OrderBy(row => row.DueAt).ThenBy(row => row.Id).Take(DueRecords.BatchSize)
             .Select(row => new DueRecord(row.TenantId, row.WorkOrderId)).ToListAsync(cancellationToken);
     }
 
@@ -98,18 +140,27 @@ public sealed partial class DueSweep(
     /// work over changes it.
     /// </summary>
     /// <returns>False when another worker or a person was faster.</returns>
-    private async Task<bool> EscalateAsync(DueRecord due, CancellationToken cancellationToken)
+    private Task<bool> EscalateAsync(DueRecord due, CancellationToken cancellationToken) => EscalateAsync(
+        due, (services, row, token) => services.GetRequiredService<SlaClock>().EscalateAsync(row, token), cancellationToken);
+
+    /// <returns>False when another worker or a person was faster.</returns>
+    private Task<bool> EscalateStepAsync(DueRecord due, CancellationToken cancellationToken) => EscalateAsync(
+        due, (services, row, token) => services.GetRequiredService<ApprovalSteps>().EscalateAsync(row, token),
+        cancellationToken);
+
+    private async Task<bool> EscalateAsync(
+        DueRecord due, Func<IServiceProvider, WorkOrder, CancellationToken, Task<bool>> escalate,
+        CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<ProteoDbContext>();
-        var slaClock = scope.ServiceProvider.GetRequiredService<SlaClock>();
         return await scope.ServiceProvider.GetRequiredService<ITenantSession>().ExecuteAsync(
             new TenantScope(due.TenantId, null),
             async token =>
             {
                 var rows = await context.WorkOrders.FromSql(
                     $"SELECT * FROM org.work_orders WHERE id = {due.Id} FOR UPDATE SKIP LOCKED").ToListAsync(token);
-                if (rows is not [var row] || !await slaClock.EscalateAsync(row, token))
+                if (rows is not [var row] || !await escalate(scope.ServiceProvider, row, token))
                 {
                     return false;
                 }
@@ -142,8 +193,7 @@ public sealed partial class DueSweep(
                     return false;
                 }
 
-                if (!await rules.TechniciansOf(row.FacilityId, row.WorkTypeId)
-                    .AnyAsync(member => member.Id == row.AssigneeId, token))
+                if (!await rules.TechniciansFor(row).AnyAsync(member => member.Id == row.AssigneeId, token))
                 {
                     row.AssigneeId = null;
                 }

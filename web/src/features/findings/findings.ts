@@ -9,6 +9,7 @@ import { useRefreshWorkOrders } from '../workOrders/workOrders';
 type Schemas = components['schemas'];
 
 export type FindingItem = Schemas['FindingItem'];
+export type FindingWork = Schemas['FindingWork'];
 export type FindingDetails = Schemas['FindingDetails'];
 export type FindingHistoryItem = Schemas['FindingHistoryItem'];
 export type FindingSeverity = Schemas['FindingSeverity'];
@@ -79,10 +80,10 @@ export function useFindings({ queue, severity, site, program, mine, page }: Filt
   });
 }
 
-/** The findings of one work order. */
-export function useFindingsOfWork(workOrderId: string, page: number) {
+/** The findings of one work order or of one inspection. */
+export function useFindingsOf(source: { workOrderId: string } | { inspectionId: string }, page: number) {
   const orgId = useOrgId();
-  const query = { workOrderId, page, pageSize: PAGE_SIZE };
+  const query = { ...source, page, pageSize: PAGE_SIZE };
   return useQuery({
     queryKey: [...root(orgId), 'list', query],
     queryFn: ({ signal }) => unwrap(api.GET('/api/v1/orgs/{orgId}/findings', { params: { path: { orgId }, query }, signal })),

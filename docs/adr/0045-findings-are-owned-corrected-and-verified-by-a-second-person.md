@@ -141,3 +141,36 @@ exists, because the version before cannot read them.
 ### Risks
 - A cancelled corrective work stays with its finding. The planner has to open it again or make other work by hand.
 - An inspection beyond the 500 oldest open ones is missing in its queue until older ones are done.
+
+## Amendment 2026-12-26
+
+Work and its dependent work often belong to different teams, and not everybody may open both. Whoever may not open the
+other work reads only its number, its state and its team: no link, no title, no person, no due time and neither the
+diagnosis nor the reason. This holds in both directions, and also for the person who opened the dependent work. The server
+leaves these fields out, so the page has nothing to hide
+(`DependentWorkTests.WorkThatThePersonMayNotOpenShowsOnlyItsNumberStateAndTeam`).
+
+A finding also says whether its reader may see the inspection it comes from. Only then does its page ask for the records of
+that inspection.
+
+A late finding keeps its due time while only the person or the severity changes. Any other due time in the past is refused.
+
+## Amendment 2026-12-26: sensitive categories
+
+A finding made from work of a sensitive category shows only to whoever may see that work, to its responsible person and to
+the assignee of its corrective work. An administrator outside the teams of the category gets "not found". Lists, queues,
+counts, the history, notifications and mail follow the same rule, because they all start from `WithoutForeignSensitive`
+(`SensitiveFindingTests`, `FindingReminderTests.NobodyOutsideTheTeamsHearsOfAFindingOfSensitiveWork`).
+
+A finding names its work and its corrective work like a tie names work: number, state and team, and the title and the
+address only for whoever may open that work.
+
+Corrective work and dependent work keep the category of the work they come from, also when it is out of use or not sensitive
+yet. So they are hidden together with it, also when the category becomes sensitive later. Repeated work goes without a
+category that is out of use, as before. It gets that category back at the moment when it becomes sensitive, together with
+the corrective, dependent and repeated work that was made from it, on every level. `org.work_order_dependencies.is_opened` tells
+work that was made for the main work from work that was only linked: linked work belongs to somebody else and stays visible
+(`SensitiveFindingTests.WorkMadeEarlierIsHiddenWhenTheCategoryBecomesSensitive`).
+
+Whoever is responsible for such a finding without being in one of the teams keeps the finding, but does not get the
+corrective work. It goes to the team of the work it comes from.

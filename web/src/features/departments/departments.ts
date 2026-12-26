@@ -20,8 +20,8 @@ export function useDepartments({ search, state, page }: { search: string; state:
   });
 }
 
-/** Every department, for a filter. Whoever may not see departments asks for none. */
-export function useAllDepartments(isNeeded: boolean) {
+/** Every department, also the inactive ones, for a filter or a choice of several. Whoever may not see departments asks for none. */
+export function useAllDepartments(isNeeded = true) {
   const orgId = useSignedIn().organization.id;
   return useQuery({
     queryKey: [...root(orgId), 'all'],

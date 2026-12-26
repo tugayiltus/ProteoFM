@@ -1,16 +1,21 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { ASSETS, BOOSTER, itemOf } from '../../../test/assets';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { CREATE_NEAR, CREATE_READ, DEVICE_PLACE } from '../../../test/fieldRules';
 import { BUILDING, OTHER_SITE, ROOM, SITE, TREE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
 import { account, NORTH } from '../../../test/people';
 import { chooseEntry, rowOf } from '../../../test/queries';
+import { SENT_FORM } from '../../../test/requestCatalog';
 import { NIGHT, TEAMS } from '../../../test/teams';
 import { INSPECTION, WATER, WORK_TYPES } from '../../../test/workCatalog';
 import { CAN, DRIP, ECE, MEASURED, PUMP_CHECK, sideRoutes, WORK_HISTORY, workItem } from '../../../test/workOrders';
+import type { components } from '../../api/schema';
+
+type CreationProof = components['schemas']['CreationProof'];
 
 const ORG = `/orgs/${NORTH.id}`;
 const LIST = `GET ${ORG}/work-orders`;
@@ -346,6 +351,24 @@ test('the page shows the work and its history', async () => {
   expect(history.getByText('Work order entered')).toBeInTheDocument();
 });
 
+test('work that a guest asked for names a guest in place of a person', async () => {
+  const asked = { ...PUMP_CHECK, isGuest: true, requesterName: null };
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work({
+    [`GET ${ONE}`]: () => asked,
+    [`GET ${ONE}/history`]: () => ({
+      items: [
+        { id: 'approved', action: 'request.approved', actorName: 'Bora Kaya', occurredAt: '2026-12-24T10:00:00Z', fromName: null, toName: null },
+        { id: 'created', action: 'request.created', actorName: null, occurredAt: '2026-12-24T09:00:00Z', fromName: null, toName: null },
+      ],
+      total: 2,
+    }),
+  }));
+  const history = within(await screen.findByRole('table', { name: 'History' }));
+  expect(history.getAllByText('A guest without an account')).toHaveLength(1);
+  // The other place is the one of the requester.
+  expect(screen.getAllByText('A guest without an account')).toHaveLength(2);
+});
+
 test('ended work shows its reason and offers no action', async () => {
   const path = `${ORG}/work-orders/${DRIP.id}`;
   await openApp(`/work-orders/${DRIP.id}`, work({
@@ -585,4 +608,79 @@ test('whoever may not review gets no review button', async () => {
   await openApp(`/work-orders/${PUMP_CHECK.id}`, work({ [`GET ${ONE}`]: () => ({ ...FINISHED, canReview: false }) }));
   await screen.findByText('Pressure is right.');
   expect(screen.queryByRole('button', { name: /^(Close|Return|Reopen) the work$/ })).not.toBeInTheDocument();
+});
+
+test('new work says what the rules of its type ask for, and measures the place only when asked', async () => {
+  const getCurrentPosition = vi.fn((found: PositionCallback) => found({ coords: DEVICE_PLACE, timestamp: Date.now() } as unknown as GeolocationPosition));
+  Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+  const server = work({
+    [`GET ${ORG}/field-rules/creation`]: () => [CREATE_READ, CREATE_NEAR],
+    [CREATE]: ({ proof }: { proof?: CreationProof }) => (proof?.declared?.length
+      ? { id: PUMP_CHECK.id, number: PUMP_CHECK.number, status: 'Open', version: 1 }
+      : problem(422, 'field_rule.document_required', { errors: { [CREATE_READ.id]: ['field_rule.document_required'] } })),
+  });
+  const app = await openApp('/work-orders/new', server);
+  await chooseSite(app, 'Main site');
+  expect(server.asked(`GET ${ORG}/field-rules/creation`)).toEqual([]);
+  await fillIn(app);
+  // Only the chosen type is asked about.
+  await waitFor(() => expect(server.asked(`GET ${ORG}/field-rules/creation`)).toEqual([`workTypeId=${INSPECTION.id}`]));
+  const read = within(await screen.findByRole('group', { name: 'Document read' }));
+  expect(read.getByText('House rules')).toBeInTheDocument();
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  expect(await read.findByText('Read the document and confirm it first.')).toBeInTheDocument();
+  // Nobody has pressed the button yet, so nothing was measured or sent.
+  expect(getCurrentPosition).not.toHaveBeenCalled();
+  expect(server.sent(CREATE)[0]).not.toHaveProperty('proof');
+  await app.user.click(read.getByRole('checkbox', { name: 'I have read it' }));
+  await app.user.click(screen.getByRole('button', { name: 'Measure my place' }));
+  expect(await screen.findByText(/^Measured, accurate to about 20 m\./)).toBeInTheDocument();
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  await waitFor(() => expect(app.address()).toBe(`/work-orders/${PUMP_CHECK.id}`));
+  expect(server.sent(CREATE)[1]).toMatchObject({
+    proof: { declared: [CREATE_READ.id], position: { latitude: DEVICE_PLACE.latitude, longitude: DEVICE_PLACE.longitude, accuracyMeters: 20 } },
+  });
+  Reflect.deleteProperty(navigator, 'geolocation');
+});
+
+test('a second try with a new measurement finds the work of the first one', async () => {
+  const getCurrentPosition = vi.fn((found: PositionCallback) => found({
+    coords: { ...DEVICE_PLACE, accuracy: getCurrentPosition.mock.calls.length * 10 }, timestamp: Date.now(),
+  } as unknown as GeolocationPosition));
+  Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+  let tries = 0;
+  const server = work({
+    [`GET ${ORG}/field-rules/creation`]: () => [CREATE_NEAR],
+    [CREATE]: () => {
+      tries += 1;
+      if (tries === 1) {
+        throw new TypeError('The connection is lost');
+      }
+
+      return problem(409, 'idempotency.replayed');
+    },
+  });
+  const app = await openApp('/work-orders/new', server);
+  await chooseSite(app, 'Main site');
+  await fillIn(app);
+  await app.user.click(await screen.findByRole('button', { name: 'Measure my place' }));
+  await screen.findByText(/accurate to about 10 m\./);
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  await waitFor(() => expect(server.sent(CREATE)).toHaveLength(1));
+  await app.user.click(await screen.findByRole('button', { name: 'Measure again' }));
+  await screen.findByText(/accurate to about 20 m\./);
+  await app.user.click(screen.getByRole('button', { name: 'Create the work order' }));
+  expect(await screen.findByText(/^This work order was already created\./)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Create the work order' })).toBeNull();
+  expect(server.sent(CREATE)).toMatchObject([{ proof: { position: { accuracyMeters: 10 } } }, { proof: { position: { accuracyMeters: 20 } } }]);
+  const keys = server.calls.filter(({ route }) => route === CREATE).map(({ headers }) => headers.get('Idempotency-Key'));
+  expect(keys).toEqual([expect.any(String), keys[0]]);
+  Reflect.deleteProperty(navigator, 'geolocation');
+});
+
+test('a work order shows the answers of the form that the request was sent with', async () => {
+  await openApp(`/work-orders/${PUMP_CHECK.id}`, work({ [`GET ${ONE}`]: () => ({ ...PUMP_CHECK, form: SENT_FORM }) }));
+  expect(await screen.findByText('POS-17')).toBeInTheDocument();
+  expect(screen.getByText('Device number')).toBeInTheDocument();
+  expect(screen.getByText('No power')).toBeInTheDocument();
 });

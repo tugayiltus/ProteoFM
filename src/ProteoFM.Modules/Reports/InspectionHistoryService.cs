@@ -188,7 +188,9 @@ public sealed class InspectionHistoryService(
             IsMissed = false,
         });
 
-    /// <summary>Work decides about the time and the team of its inspections, and samples stay out.</summary>
+    /// <summary>
+    /// Work decides about the time and the team of its inspections. Samples and work that is hidden from the person stay out.
+    /// </summary>
     private IQueryable<Fact> OfWork(Guid userId) =>
         from due in measures.WithDue(WorkMeasures.Worked(context.WorkOrders.Within(context, userId)))
         join inspection in context.Inspections on (Guid?)due.Work.Id equals inspection.WorkOrderId

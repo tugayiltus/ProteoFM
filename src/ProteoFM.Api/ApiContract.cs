@@ -1,7 +1,9 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 using ProteoFM.Modules;
+using ProteoFM.Modules.Identity;
 using ProteoFM.Modules.WorkOrders;
 
 namespace ProteoFM.Api;
@@ -30,6 +32,7 @@ internal static class ApiContract
             document.Info.Title = Brand.Name;
             DeclareOrganization(document);
             TakeEmptyValuesAway(document);
+            NameRoles(document);
             return Task.CompletedTask;
         });
 
@@ -41,6 +44,18 @@ internal static class ApiContract
             {
                 schema.Enum = [.. values.Where(value => value?.GetValueKind() is JsonValueKind.String && !JsonNullSentinel.IsJsonNullSentinel(value))];
             }
+        }
+    }
+
+    /// <summary>
+    /// The generator describes a type as it meets it first. A form names a role that may be missing, so "null" would
+    /// become a role everywhere. The places where a role may be missing say so themselves.
+    /// </summary>
+    private static void NameRoles(OpenApiDocument document)
+    {
+        if (document.Components?.Schemas?.TryGetValue(nameof(Role), out var schema) == true && schema is OpenApiSchema role)
+        {
+            role.Enum = [.. Enum.GetNames<Role>().Select(name => (JsonNode)name)];
         }
     }
 

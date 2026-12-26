@@ -4,6 +4,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { proportional, Table } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
+import { sampleName } from '../../shell/samples';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
 import { Maintainer } from './labels';
@@ -22,7 +23,7 @@ export function PreviewTable({ preview, isOld }: { preview: PlanPreview; isOld: 
     <VStack gap={4}>
       {isOld && <Banner status="warning" title={t('maintenance.previewOld')} />}
       <MetadataList>
-        <MetadataListItem label={t('requests.asset')}>{asset.name}</MetadataListItem>
+        <MetadataListItem label={t('requests.asset')}>{sampleName(t, asset)}</MetadataListItem>
         <MetadataListItem label={t('members.site')}>{facility.name}</MetadataListItem>
         <MetadataListItem label={t('requests.place')}>{placeName(location)}</MetadataListItem>
         <MetadataListItem label={t('field.timeZone')}>{timeZone}</MetadataListItem>

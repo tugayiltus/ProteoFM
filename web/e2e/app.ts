@@ -6,10 +6,13 @@ import { CATEGORIES } from '../test/categories';
 import { LDAP, OIDC } from '../test/connections';
 import { RULE_SETS } from '../test/escalations';
 import { FakeApi, problem } from '../test/fakeApi';
+import { conflictOf, rulesAnswers } from '../test/fieldRules';
 import { FILES, PHOTO, SETTINGS, STEPS } from '../test/files';
 import { onFindings } from '../test/findings';
 import { galleryServer } from '../test/gallery';
+import { GUEST_LINKS, GUEST_PLACE, GUEST_STATUS } from '../test/guests';
 import { importAnswers } from '../test/imports';
+import { answered, evidence, EVIDENCE_IDS, FAILED, INSPECTIONS, inspectionServer, LATE, LEAKING, OPEN, signature, SIGNED } from '../test/inspections';
 import { INVITATIONS, PHONE } from '../test/invitations';
 import { LINKS, REQUESTS } from '../test/joining';
 import { drawing, LABEL, LABEL_CODE, REVOKED_CODE } from '../test/labels';
@@ -21,17 +24,32 @@ import { founder, INVITED, TOUR } from '../test/onboarding';
 import { administrator, NORTH, SOUTH, WHOLE_ORGANIZATION } from '../test/people';
 import { DATA_REQUESTS, OWN_REQUESTS } from '../test/personalData';
 import { POLICIES } from '../test/policies';
-import { procedureServer } from '../test/procedures';
+import { LEAKS, procedureServer } from '../test/procedures';
 import { ACTIVITIES, DASHBOARD, OVERVIEW, REPORT } from '../test/reports';
+import { onCatalogAdministration, POS_REQUEST } from '../test/requestCatalog';
+import { onRouting } from '../test/requestRouting';
 import { LEAK, REFUSED, requestItem, SCANNED, WAITING } from '../test/requests';
+import { inspectionRounds } from '../test/rounds';
 import { DEPARTMENTS, TEAMS } from '../test/teams';
 import { FILTER_CHANGE, TEMPLATES } from '../test/templates';
-import { CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
+import { CLEANING, CLOSURE_CODES, REQUEST_CATEGORIES, WORK_TYPES } from '../test/workCatalog';
 import { BY_HAND, CAN, DRIP, ECE, JOB, MEASURED, PUMP_CHECK, RUNNING, sideRoutes, WORK_HISTORY, workItem } from '../test/workOrders';
 
 const PROVIDERS = `/orgs/${NORTH.id}/auth-providers`;
 
 const LOCATIONS = `/orgs/${NORTH.id}/locations`;
+
+/** One inspection with everything that a question can show, and one that has ended. */
+const FILLED = inspectionServer({ answers: [answered(LEAKING)], pieces: [
+  evidence(0, { note: 'Wet below the seal' }), evidence(1, { fieldId: SIGNED, signature: signature(false) }), evidence(2, { fieldId: SIGNED, signature: signature(true) }),
+  evidence(3, { originalId: evidence(0).id, marks: [
+    { kind: 'Arrow', color: 'Red', x: 0.2, y: 0.2, toX: 0.8, toY: 0.2 }, { kind: 'Text', color: 'White', x: 0.5, y: 0.5, words: 'Leak' },
+  ] }),
+] });
+const FINISHED = inspectionServer({ item: FAILED, answers: [answered(LEAKING)], pieces: [evidence(0)], more: {
+  handedInByName: CAN.name,
+  result: { score: 66.67, points: 20, highestPoints: 30, failedFieldIds: [LEAKS], criticalFieldIds: [LEAKS], isNonconforming: true },
+} });
 
 /** A small drawing that stands for every picture. */
 export const picture = () => new Response(
@@ -62,12 +80,15 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/work-order-templates`]: () => ({ items: TEMPLATES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-order-templates/${FILTER_CHANGE.id}`]: FILTER_CHANGE,
     ...procedureServer().routes,
+    ...inspectionRounds(),
     ...galleryServer().routes,
     [`GET /orgs/${NORTH.id}/sla/calendars`]: () => ({ items: CALENDARS, total: CALENDARS.length }),
     [`GET /orgs/${NORTH.id}/sla/policies`]: () => ({ items: POLICIES, total: POLICIES.length }),
     [`GET /orgs/${NORTH.id}/escalation-rule-sets`]: () => ({ items: RULE_SETS, total: RULE_SETS.length }),
     [`GET /orgs/${NORTH.id}/closure-codes`]: () => ({ items: CLOSURE_CODES, total: 60 }),
     [`GET /orgs/${NORTH.id}/work-types`]: () => ({ items: WORK_TYPES, total: 60 }),
+    ...rulesAnswers(CLEANING.id),
+    [`GET /orgs/${NORTH.id}/field-rules/conflicts`]: () => [conflictOf(CLEANING)],
     ...importAnswers(),
     [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: true }),
     [`GET /orgs/${NORTH.id}/invitations`]: () => ({ items: INVITATIONS, total: 60 }),
@@ -75,6 +96,9 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/personal-data-requests`]: () => ({ items: DATA_REQUESTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-requests`]: () => ({ items: REQUESTS, total: 60 }),
     [`GET /orgs/${NORTH.id}/join-links`]: () => ({ items: LINKS, total: 60 }),
+    [`GET /orgs/${NORTH.id}/guest-links`]: () => ({ items: GUEST_LINKS, total: 60 }),
+    'POST /guest/requests/preview': () => GUEST_PLACE,
+    'POST /guest/requests/status': () => GUEST_STATUS,
     'GET /registration': () => ({ isOpen: true }),
     'POST /registration/preview': { email: 'gul@mail.test', hasAccount: false },
     'GET /onboarding': () => founder({ invitations: [INVITED] }),
@@ -84,6 +108,7 @@ export function server(locale = 'en') {
     [`GET /orgs/${NORTH.id}/settings/setup-tour`]: () => TOUR,
     [`GET /orgs/${NORTH.id}/settings/logo`]: picture,
     [`GET /orgs/${NORTH.id}/files/${PHOTO.id}/thumbnail`]: picture,
+    ...Object.fromEntries([PHOTO.id, ...EVIDENCE_IDS].map((id) => [`GET /orgs/${NORTH.id}/files/${id}/content`, picture])),
     [`GET /orgs/${NORTH.id}/link-requests`]: () => [{
       id: '0199b3a0-0000-7000-8000-0000000000e1', providerId: OIDC.id, providerName: OIDC.name, subjectId: 's-1',
       email: 'c.demir@north.test', displayName: 'Can Demir', expiresAt: '2026-12-31T08:00:00Z',
@@ -125,7 +150,7 @@ export function server(locale = 'en') {
     [`GET ${requests}/assets/${BOOSTER.id}`]: () => SCANNED,
     [`GET /orgs/${NORTH.id}/approvals`]: () => ({ items: [WAITING], total: 60 }),
   });
-  for (const request of [LEAK, REFUSED]) {
+  for (const request of [LEAK, REFUSED, POS_REQUEST]) {
     api.on({ [`GET ${requests}/mine/${request.id}`]: () => request });
     for (const { id } of request.files) {
       api.on({ [`GET /orgs/${NORTH.id}/files/${id}/thumbnail`]: picture });
@@ -155,6 +180,11 @@ export function server(locale = 'en') {
     }
   }
   api.on({
+    ...FILLED.routes,
+    ...FINISHED.routes,
+    [`GET ${INSPECTIONS}`]: (_body, _path, query) => (query?.has('workOrderId') ? { items: [], total: 0 } : { items: [OPEN, LATE, FAILED], total: 60 }),
+  });
+  api.on({
     [`GET /orgs/${NORTH.id}/dashboard`]: () => DASHBOARD,
     [`GET /orgs/${NORTH.id}/dashboard/overview`]: () => OVERVIEW,
     [`GET /orgs/${NORTH.id}/activities`]: () => ({ items: ACTIVITIES, total: 60 }),
@@ -177,7 +207,7 @@ export function server(locale = 'en') {
       [`GET ${assets}/${asset.id}/history`]: () => ({ items: HISTORY, total: 60 }),
     });
   }
-  return onFindings(onMaintenance(api));
+  return onFindings(onRouting(onMaintenance(onCatalogAdministration(api))));
 }
 
 /** Opens a page of the built app. The fake server answers, and a request without an answer fails the test. */

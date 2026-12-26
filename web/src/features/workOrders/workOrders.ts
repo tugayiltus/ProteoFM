@@ -40,6 +40,8 @@ export type Shown = (typeof SHOWN)[number];
 /** The texts of the actions that the history of work and the list of activities name. */
 const ACTIONS = {
   'request.created': 'requested', 'request.approved': 'approved', 'request.rejected': 'rejected', 'request.cancelled': 'withdrawn',
+  'request.photo_added': 'fileAdded',
+  'request.step_approved': 'stepApproved', 'request.step_passed_on': 'stepPassedOn', 'request.step_escalated': 'stepEscalated',
   'work_order.created': 'entered', 'work_order.updated': 'updated', 'work_order.cancelled': 'cancelled',
   'work_order.assigned': 'assigned', 'work_order.claimed': 'claimed',
   'work_order.viewed': 'viewed', 'work_order.started': 'started', 'work_order.held': 'held',
@@ -55,6 +57,9 @@ const ACTIONS = {
   'work_order.procedure_changed': 'procedureChanged', 'work_order.template_applied': 'templateApplied',
   'work_order.dependent_added': 'dependentAdded',
   'work_order.planned': 'planned', 'work_order.rescheduled': 'rescheduled',
+  'work_order.condition_recorded': 'conditionRecorded', 'work_order.condition_released': 'conditionReleased',
+  'work_order.place_checked': 'placeChecked', 'work_order.place_reviewed': 'placeReviewed',
+  'work_order.threshold_exceeded': 'thresholdExceeded', 'work_order.field_rules_changed': 'fieldRulesChanged',
 } as const;
 const isKnownAction = (action: string): action is keyof typeof ACTIONS => action in ACTIONS;
 /** The text of an action. One that this client does not know yet reads as a change. */

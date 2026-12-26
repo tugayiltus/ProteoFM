@@ -12,6 +12,7 @@ import { ContentsEditor } from './ContentsEditor';
 import { FaultNote } from './FaultNote';
 import { FileChoice } from './FileChoice';
 import { FileRules } from './FileRules';
+import { InspectionMarks } from './InspectionMarks';
 import { NumberLimits } from './NumberLimits';
 import { OptionsEditor } from './OptionsEditor';
 import { RemoveButton } from './RemoveButton';
@@ -106,6 +107,7 @@ export function FieldPanel({ field, section, definition, faults, files, visit, o
           onChange={(isRequired) => onChange({ ...field, isRequired })}
         />
       )}
+      <InspectionMarks field={field} onChange={onChange} />
       <ConditionEditor
         label={t('procedures.part.visibleWhen')}
         none={t('procedures.alwaysVisible')}

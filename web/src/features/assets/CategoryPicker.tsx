@@ -1,7 +1,9 @@
 import { Typeahead, type SearchSource } from '@astryxdesign/core/Typeahead';
+import type { TFunction } from 'i18next';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, unwrap } from '../../api/client';
+import { sampleName } from '../../shell/samples';
 import type { Form } from '../../shell/useForm';
 import type { CategoryItem } from '../categories/categories';
 import { useOrgId } from './assets';
@@ -10,7 +12,7 @@ const LARGEST_ANSWER = 20;
 
 interface Entry { id: string; label: string; category: CategoryItem }
 
-const toEntry = (category: CategoryItem): Entry => ({ id: category.id, label: category.name, category });
+const toEntry = (t: TFunction, category: CategoryItem): Entry => ({ id: category.id, label: sampleName(t, category), category });
 
 interface Props {
   value: CategoryItem | null;
@@ -28,16 +30,16 @@ export function CategoryPicker({ value, onChange, isFilter = false, status }: Pr
     const find = async (search: string) => {
       const query = { ...(search.trim() && { search: search.trim() }), ...(!isFilter && { active: true }), pageSize: LARGEST_ANSWER };
       const { items } = await unwrap(api.GET('/api/v1/orgs/{orgId}/asset-categories', { params: { path: { orgId }, query } }));
-      return items.map(toEntry);
+      return items.map((item) => toEntry(t, item));
     };
     return { search: (text) => find(text), bootstrap: () => find('') };
-  }, [orgId, isFilter]);
+  }, [orgId, isFilter, t]);
   return (
     <Typeahead
       label={t('categories.category')}
       placeholder={isFilter ? t('assets.anyCategory') : t('common.choose')}
       searchSource={source}
-      value={value && toEntry(value)}
+      value={value && toEntry(t, value)}
       onChange={(entry) => onChange(entry?.category ?? null)}
       maxMenuItems={LARGEST_ANSWER}
       emptySearchText={t('categories.none')}

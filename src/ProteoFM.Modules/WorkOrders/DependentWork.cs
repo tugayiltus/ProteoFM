@@ -24,11 +24,15 @@ public sealed record DependentWorkLink(
     [property: JsonRequired] int Version, [property: JsonRequired] Guid WorkOrderId, string Diagnosis, string Reason,
     [property: JsonRequired] bool IsRequired);
 
+/// <summary>What everybody who sees one side of a link reads about the other side.</summary>
+/// <param name="Details">Null when the person may not open the other work.</param>
+public sealed record LinkedWork(string Number, WorkOrderStatus Status, string? TeamName, LinkedWorkDetails? Details);
+
 /// <param name="WorkOrderId">The other side of the link.</param>
 /// <param name="AssigneeName">Null when nobody has the work, or the person is not a member any more.</param>
-public sealed record LinkedWork(
-    Guid WorkOrderId, string Number, string Title, WorkOrderStatus Status, string? AssigneeName, string? TeamName,
-    DateTimeOffset? DueAt, bool IsRequired, string Diagnosis, string Reason, DateTimeOffset LinkedAt);
+public sealed record LinkedWorkDetails(
+    Guid WorkOrderId, string Title, string? AssigneeName, DateTimeOffset? DueAt, bool IsRequired, string Diagnosis,
+    string Reason, DateTimeOffset LinkedAt);
 
 /// <param name="Version">The present version of the work itself.</param>
 /// <param name="Main">The work that it was opened for.</param>
@@ -69,7 +73,10 @@ public sealed class DependentWork(
                 throw Forbidden();
             }
 
-            var rows = context.Teams.Where(team => team.FacilityId == main.FacilityId && team.IsActive);
+            var categoryId = await context.SensitiveCategoryOfAsync(main, token);
+            var rows = context.Teams.Where(team => team.FacilityId == main.FacilityId && team.IsActive
+                && (categoryId == null || context.RequestCategoryTeams.Any(
+                    link => link.CategoryId == categoryId && link.TeamId == team.Id)));
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var pattern = SearchPattern.Containing(search);
@@ -126,15 +133,17 @@ public sealed class DependentWork(
                 throw WorkOrderRefusals.WrongTarget("workTypeId");
             }
 
-            await assignments.RequireAsync(assignment, main.FacilityId, request.WorkTypeId, token);
+            await context.ShareCategoryAsync(main.CategoryId, token);
+            await assignments.RequireAsync(
+                assignment, main.FacilityId, new(request.WorkTypeId, main.CategoryId), token);
             var made = await works.MakeAsync(
                 new WorkTemplate(
-                    main.TenantId, main.AssetId, CategoryId: null, request.WorkTypeId, request.Priority, request.Title.Trim(),
+                    main.TenantId, main.AssetId, main.CategoryId, request.WorkTypeId, request.Priority, request.Title.Trim(),
                     request.Diagnosis.Trim(), EstimateMinutes: null, request.DueAt?.ToUniversalTime(), assignment.AssigneeId,
-                    assignment.TeamId, assignment.DepartmentId, RecursFromId: null, active.UserId),
+                    assignment.TeamId, assignment.DepartmentId, RecursFromId: null, active.UserId, KeepsCategory: true),
                 new WorkPlace(main.FacilityId, place), token);
             events.Audit("work_order.created", WorkOrder.Subject, made.Id, active.UserId, assignment);
-            Link(main, made.Id, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
+            Link(main, made.Id, isOpened: true, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
             idempotency.Complete(key, $"{collection}/{made.Id}");
             return made.Id;
         }, cancellationToken);
@@ -173,7 +182,7 @@ public sealed class DependentWork(
                 throw new RejectedException(RejectionKind.Conflict, "work_order.has_main");
             }
 
-            Link(main, other.Id, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
+            Link(main, other.Id, isOpened: false, request.IsRequired, request.Diagnosis, request.Reason, active.UserId);
             idempotency.Complete(key, $"{collection}/{main.Id}");
             return other.Id;
         }, cancellationToken);
@@ -211,7 +220,8 @@ public sealed class DependentWork(
             return (id, await DescribeAsync(main, grants, active.UserId, token));
         }, cancellationToken);
 
-    private void Link(WorkOrder main, Guid dependentId, bool isRequired, string diagnosis, string reason, Guid userId)
+    private void Link(
+        WorkOrder main, Guid dependentId, bool isOpened, bool isRequired, string diagnosis, string reason, Guid userId)
     {
         context.Add(new WorkOrderDependency
         {
@@ -220,6 +230,7 @@ public sealed class DependentWork(
             MainWorkOrderId = main.Id,
             FacilityId = main.FacilityId,
             IsRequired = isRequired,
+            IsOpened = isOpened,
             Diagnosis = diagnosis.Trim(),
             Reason = reason.Trim(),
             CreatedBy = userId,
@@ -259,15 +270,17 @@ public sealed class DependentWork(
             .OrderBy(link => link.CreatedAt).ThenBy(link => link.WorkOrderId).ToListAsync(cancellationToken);
         var otherIds = links.Select(link => OtherOf(link, row.Id)).ToList();
 
-        // A limit by work type also hides the names of the other work.
-        var others = await context.WorkOrders.AsNoTracking().Within(context, userId)
+        // Sensitive work is named without its details. Work of a hidden type is not named at all.
+        var others = await context.WorkOrders.AsNoTracking().WithinTypes(context, userId)
             .Where(work => otherIds.Contains(work.Id)).ToDictionaryAsync(work => work.Id, cancellationToken);
         links.RemoveAll(link => !others.ContainsKey(OtherOf(link, row.Id)));
+        var openable = await reader.Visible(grants, userId).Where(work => otherIds.Contains(work.Id))
+            .Select(work => work.Id).ToListAsync(cancellationToken);
         var teamIds = others.Values.Select(work => work.TeamId).ToList();
         var teams = await context.Teams.Where(team => teamIds.Contains(team.Id))
             .ToDictionaryAsync(team => team.Id, team => team.Name, cancellationToken);
-        var members = (await people.ReadAsync(
-            [.. others.Values.Select(work => work.AssigneeId).OfType<Guid>().Distinct()], cancellationToken))
+        var assignees = others.Values.Where(work => openable.Contains(work.Id)).Select(work => work.AssigneeId);
+        var members = (await people.ReadAsync([.. assignees.OfType<Guid>().Distinct()], cancellationToken))
             .ToDictionary(person => person.Id, person => person.Name);
         var shown = links.ConvertAll(link => (Link: link, Shown: Describe(link, others[OtherOf(link, row.Id)])));
         var isOpen = WorkOrderRules.Allows(row.Status, WorkOrderAction.AddDependent) && row.SampleSetId is null;
@@ -278,10 +291,12 @@ public sealed class DependentWork(
             isOpen && AccessRules.IsAllowed(grants, Permission.ManageWorkOrders, row.FacilityId));
 
         LinkedWork Describe(WorkOrderDependency link, WorkOrder other) => new(
-            other.Id, other.Number, other.Title, other.Status,
-            other.AssigneeId is { } assignee ? members.GetValueOrDefault(assignee) : null,
-            other.TeamId is { } team ? teams[team] : null, other.DueAt, link.IsRequired, link.Diagnosis, link.Reason,
-            link.CreatedAt);
+            other.Number, other.Status, other.TeamId is { } team ? teams[team] : null,
+            openable.Contains(other.Id)
+                ? new LinkedWorkDetails(
+                    other.Id, other.Title, other.AssigneeId is { } assignee ? members.GetValueOrDefault(assignee) : null,
+                    other.DueAt, link.IsRequired, link.Diagnosis, link.Reason, link.CreatedAt)
+                : null);
     }
 
     private static Guid OtherOf(WorkOrderDependency link, Guid id) =>

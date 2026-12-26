@@ -6,6 +6,15 @@ import { clockTime } from './zonedTime';
 
 const DAY_LENGTH = 'YYYY-MM-DD'.length;
 
+/**
+ * Writes a calendar day such as a due date, `YYYY-MM-DD`, in the format of the language. It is the same day in every time zone, so this needs
+ * no session.
+ */
+export function useDay() {
+  const { i18n } = useTranslation();
+  return (isoDay: string) => writeDay(isoDay, DEFAULT_PREFERENCES.dateFormat, i18n.language);
+}
+
 /** Dates and times in the language, the date format and the time zone of the signed-in person. */
 export function useDates() {
   const { i18n } = useTranslation();

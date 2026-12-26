@@ -1,6 +1,7 @@
 import { weekFrom } from '../src/features/maintenance/days';
 import { EMPTY_OVERVIEW } from './overview';
-import { NORTH } from './people';
+import { NORTH, SOUTH } from './people';
+import { NOT_OFFERED } from './trial';
 
 /** What a request gets back: a body for status 200, or a complete response. Undefined means "no content". */
 export type Reply = object | undefined;
@@ -11,6 +12,13 @@ const API = '/api/v1';
 
 export const problem = (status: number, code: string, more: object = {}, headers: Record<string, string> = {}) =>
   Response.json({ status, code, ...more }, { status, headers });
+
+/** What a server answers when nobody wrote a field rule and no place has a center. */
+const WITHOUT_FIELD_RULES: readonly [RegExp, Reply][] = [
+  [/^GET \/orgs\/[^/]+\/field-rules\/(conflicts|creation)$/, []],
+  [/^GET \/orgs\/[^/]+\/work-orders\/[^/]+\/field-conditions$/, []],
+  [/^GET \/orgs\/[^/]+\/(locations|assets)\/[^/]+\/center$/, { latitude: null, longitude: null, version: 0 }],
+];
 
 /** Answers like the server, for unit tests and for browser tests. A call without a handler is an error. */
 export class FakeApi {
@@ -37,6 +45,11 @@ export class FakeApi {
       // An installation sends no text messages until its operator turns them on.
       'GET /profile/phone': () => ({ isAvailable: false, number: null, isConfirmed: false }),
       [`GET /orgs/${NORTH.id}/invitations/options`]: () => ({ byPhone: false }),
+      // An installation offers no trial until its operator turns it on.
+      [`GET /orgs/${NORTH.id}/entitlement`]: NOT_OFFERED,
+      [`GET /orgs/${SOUTH.id}/entitlement`]: NOT_OFFERED,
+      // Without a published service the portal keeps its simple form.
+      [`GET /orgs/${NORTH.id}/request-catalog`]: () => ({ categories: [], services: { items: [], total: 0 } }),
       ...routes,
     });
   }
@@ -65,10 +78,12 @@ export class FakeApi {
     const route = `${request.method} ${path}`;
     const text = await request.text();
     const type = request.headers.get('Content-Type');
-    // A file is sent as it is. Its text and type are enough to recognize it.
-    const body: unknown = text === '' ? undefined : type === 'application/json' ? JSON.parse(text) : { type, text };
+    // A file is sent as it is. Its text and type are enough to recognize it. WebKit does not tell a test the text of a file.
+    const isFile = type !== null && type !== 'application/json';
+    const body: unknown = isFile ? { type, text } : text === '' ? undefined : JSON.parse(text);
     this.calls.push({ route, query: url.search.slice(1), body, headers: request.headers });
-    const handler = this.routes.get(route);
+    const usual = WITHOUT_FIELD_RULES.find(([pattern]) => pattern.test(route))?.[1];
+    const handler = this.routes.get(route) ?? (usual && (() => usual));
     if (!handler) {
       throw new Error(`The test has no answer for ${route}`);
     }

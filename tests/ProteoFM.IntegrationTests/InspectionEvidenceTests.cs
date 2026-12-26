@@ -157,6 +157,7 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
         var original = await AddAsync(id, Photo);
         var edited = await AddAsync(id, Photo, IdOf(original));
         await Organization.PassFilesAsync();
+        var before = EvidenceOf(await ReadInspectionAsync(id))[0].GetProperty("file").GetRawText();
         Guid[] files = [.. new[] { original, edited }.Select(piece => IdOf(piece.GetProperty("file")))];
 
         Assert.Equal(
@@ -168,16 +169,16 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
         Assert.Equal(IdOf(original), edited.GetProperty("originalId").GetGuid());
         var left = EvidenceOf(await ReadInspectionAsync(id));
         Assert.Equal([IdOf(original), IdOf(edited)], left.Select(IdOf));
-        Assert.Equal(original.GetProperty("file").GetRawText(), left[0].GetProperty("file").GetRawText());
+        Assert.Equal(before, left[0].GetProperty("file").GetRawText());
         Assert.Equal([("Photo", true), ("MarkedPhoto", false)], left.Select(ShownAs));
 
         // Both versions have the same readers: the technician and the planners, and nobody else.
         var requester = await SignInAsync("req", Role.Requester);
         foreach (var file in files)
         {
-            Assert.Equal(HttpStatusCode.OK, await OpenAsync(Technician.Client, file));
-            Assert.Equal(HttpStatusCode.OK, await OpenAsync(Admin, file));
-            Assert.Equal(HttpStatusCode.NotFound, await OpenAsync(requester.Client, file));
+            var address = $"files/{file}/content";
+            Assert.Equal(await Technician.Client.ReadBytesAsync(address), await Admin.ReadBytesAsync(address));
+            Assert.Equal(HttpStatusCode.NotFound, (await requester.Client.GetAsync(address)).Status);
         }
     }
 
@@ -206,6 +207,46 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
             var gone = await Technician.Client.DeleteAsync($"{Inspections}/{id}/evidence/{IdOf(piece)}");
             Assert.Equal(HttpStatusCode.OK, gone.Status);
         }
+    }
+
+    /// <summary>What was drawn is readable without the picture. It is named once, for a copy only, and is sound.</summary>
+    [Fact]
+    public async Task TheMarksOfACopyAreKeptAsData()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(FilterField(), MediaField("photo", Photo)));
+        var original = IdOf(await AddAsync(id, Photo));
+        var copy = IdOf(await AddAsync(id, Photo, original));
+        object arrow = new { kind = "Arrow", color = "Red", x = 0.1, y = 0.2, toX = 0.5, toY = 1 };
+        object words = new { kind = "Text", color = "White", x = 0.5, y = 0.5, words = "Leak" };
+        object[] wrong =
+        [
+            new { kind = "Arrow", color = "Red", x = 0.1, y = 0.2 },
+            new { kind = "Line", color = "Red", x = 0.1, y = 0.2, toX = 1.1, toY = 0.2 },
+            new { kind = "Text", color = "Red", x = 0.1, y = 0.2, words = " " },
+            new { kind = "Text", color = "Red", x = 0.1, y = 0.2, words = new string('x', 61) },
+        ];
+
+        foreach (var mark in wrong)
+        {
+            Assert.Equal(["marks"], (await NameAsync(copy, 1, mark)).Fields);
+        }
+
+        Assert.Equal(["marks"], (await NameAsync(original, 1, arrow)).Fields);
+        Assert.Equal(HttpStatusCode.OK, (await NameAsync(copy, 1, arrow, words)).Status);
+        Assert.Equal(["marks"], (await NameAsync(copy, 2, words)).Fields);
+        var noted = await Technician.Client.PutAsync(
+            $"{Inspections}/{id}/evidence/{copy}", new { version = 2, note = "At the valve" });
+
+        Assert.Equal(HttpStatusCode.OK, noted.Status);
+        var pieces = EvidenceOf(noted.Body);
+        Assert.Empty(pieces[0].GetProperty("marks").EnumerateArray());
+        var marks = pieces[1].GetProperty("marks").EnumerateArray().ToList();
+        Assert.Equal(["Arrow", "Text"], marks.Select(mark => TextOf(mark, "kind")));
+        Assert.Equal(0.5, marks[0].GetProperty("toX").GetDouble());
+        Assert.Equal("Leak", TextOf(marks[1], "words"));
+
+        Task<Answer> NameAsync(Guid piece, int version, params object[] marks) => Technician.Client.PutAsync(
+            $"{Inspections}/{id}/evidence/{piece}", new { version, note = (string?)null, marks });
     }
 
     [Fact]
@@ -243,7 +284,4 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
 
     private static (string?, bool) ShownAs(JsonElement piece) =>
         (TextOf(piece, "category"), piece.GetProperty("isShown").GetBoolean());
-
-    private static async Task<HttpStatusCode> OpenAsync(OrganizationClient person, Guid file) =>
-        (await person.GetAsync($"files/{file}/content")).Status;
 }

@@ -6,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { useTranslation } from 'react-i18next';
 import { useDates } from '../../shell/useDates';
 import { placeName } from '../assets/assets';
+import { inspectionAddress } from '../inspections/inspections';
 import { workOrderAddress } from '../workOrders/workOrders';
 import type { InspectionItem } from './findings';
 
@@ -24,9 +25,9 @@ export function FormTable({ label, items }: { label: string; items: InspectionIt
       columns={[
         {
           key: 'procedure', header: t('findings.form'), width: proportional(2, { minWidth: TITLE_WIDTH }),
-          renderCell: ({ procedure, isLate }) => (
+          renderCell: ({ id, procedure, isLate }) => (
             <VStack gap={1}>
-              <Text>{procedure.title}</Text>
+              <Link href={inspectionAddress(id)}>{procedure.title}</Link>
               {isLate && <HStack><Badge variant="error" label={t('findings.overdue')} /></HStack>}
             </VStack>
           ),
