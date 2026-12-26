@@ -1420,6 +1420,24 @@ internal static class RowLevelSecurity
             USING (closed_at IS NULL) WITH CHECK (true);
         GRANT SELECT, INSERT, UPDATE (reports, reported_at, closed_at) ON org.cleaning_follow_ups TO proteofm_api;
 
+        -- The two foreign keys do not name the facility. Nobody may change the relations later, so a new row is all to check.
+        CREATE FUNCTION org.check_cleaning_follow_up() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM org.cleaning_programs p WHERE p.tenant_id = NEW.tenant_id
+                AND p.program_id = NEW.program_id AND p.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The program belongs to another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cleaning_follow_ups_program_facility';
+            END IF;
+            IF EXISTS (SELECT 1 FROM org.work_orders w WHERE w.tenant_id = NEW.tenant_id
+                AND w.id = NEW.work_order_id AND w.facility_id <> NEW.facility_id) THEN
+                RAISE EXCEPTION 'The work belongs to another facility.'
+                    USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'tr_cleaning_follow_ups_work_order_facility';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER check_facility_on_insert BEFORE INSERT ON org.cleaning_follow_ups FOR EACH ROW
+            EXECUTE FUNCTION org.check_cleaning_follow_up();
+
         GRANT SELECT (tenant_id, round_checkpoint_id, status) ON org.inspections TO proteofm_worker;
         """;
 
@@ -1436,6 +1454,8 @@ internal static class RowLevelSecurity
                 RAISE EXCEPTION 'There are programs of cleaning. The version before cannot keep them.';
             END IF;
         END $$;
+        DROP TRIGGER check_facility_on_insert ON org.cleaning_follow_ups;
+        DROP FUNCTION org.check_cleaning_follow_up();
         REVOKE SELECT (tenant_id, round_checkpoint_id, status) ON org.inspections FROM proteofm_worker;
         """;
 }

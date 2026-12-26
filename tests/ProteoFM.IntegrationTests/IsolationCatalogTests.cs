@@ -483,7 +483,11 @@ public sealed class IsolationCatalogTests(DatabaseFixture database) : IAsyncLife
     /// </summary>
     [Theory]
     [InlineData("tenant_id")]
-    [InlineData("facility_id", "fk_work_orders_assets_tenant_id_asset_id")]
+    [InlineData(
+        "facility_id",
+        "fk_cleaning_follow_ups_cleaning_programs_tenant_id_program_id",
+        "fk_cleaning_follow_ups_work_orders_tenant_id_work_order_id",
+        "fk_work_orders_assets_tenant_id_asset_id")]
     public async Task ARelationKeepsTheOrganizationAndTheSite(string column, params string[] guardedByATrigger)
     {
         await using var connection = await DatabaseFixture.OpenAsync(database.OwnerConnection);
