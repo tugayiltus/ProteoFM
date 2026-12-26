@@ -1,4 +1,5 @@
 using System.Net;
+using Npgsql;
 using ProteoFM.IntegrationTests.Support;
 
 namespace ProteoFM.IntegrationTests;
@@ -100,16 +101,41 @@ public sealed class TemplateFollowUpTests(DatabaseFixture database) : ProcedureB
     [Fact]
     public async Task TwoSavesAtTheSameMomentCannotCloseACircleTogether()
     {
-        for (var round = 0; round < 5; round++)
+        var (first, second) = (await SaveAsync("First"), await SaveAsync("Second"));
+        await using var blocker = await DatabaseFixture.OpenAsync(Database.SuperuserConnection);
+        await using var transaction = await blocker.BeginTransactionAsync(Token);
+        await using (var hold = new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", blocker))
         {
-            var (first, second) = (await SaveAsync($"First {round}"), await SaveAsync($"Second {round}"));
+            hold.Parameters.Add(new NpgsqlParameter { Value = $"template-links:{Organization.Id}" });
+            await hold.ExecuteNonQueryAsync(Token);
+        }
 
-            var answers = await Task.WhenAll(
-                LinkAsync(first, $"First {round}", FollowUp(Seal, second)),
-                LinkAsync(second, $"Second {round}", FollowUp(Seal, first)));
+        var saves = new[]
+        {
+            LinkAsync(first, "First", FollowUp(Seal, second)), LinkAsync(second, "Second", FollowUp(Seal, first)),
+        };
+        await WaitForBothAsync(blocker);
+        Assert.All(saves, save => Assert.False(save.IsCompleted));
+        await transaction.CommitAsync(Token);
+        var answers = await Task.WhenAll(saves);
 
-            Assert.Single(answers, answer => answer.Status == HttpStatusCode.OK);
-            Assert.Equal(Circle, Assert.Single(answers, answer => answer.Status != HttpStatusCode.OK).Refusal);
+        Assert.Single(answers, answer => answer.Status == HttpStatusCode.OK);
+        Assert.Equal(Circle, Assert.Single(answers, answer => answer.Status != HttpStatusCode.OK).Refusal);
+        Assert.Equal(1L, await Organization.ExecuteAsync(
+            "SELECT count(*) FROM org.work_order_template_follow_ups WHERE tenant_id = $1", Organization.Id));
+    }
+
+    /// <summary>Returns when two requests wait for the advisory lock of this connection.</summary>
+    private static async Task WaitForBothAsync(NpgsqlConnection blocker)
+    {
+        await using var waiting = new NpgsqlCommand(
+            "SELECT count(*) FROM pg_locks WHERE NOT granted AND locktype = 'advisory' "
+            + "AND pg_backend_pid() = ANY(pg_blocking_pids(pid))", blocker);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        limit.CancelAfter(TimeSpan.FromSeconds(20));
+        while ((long)(await waiting.ExecuteScalarAsync(limit.Token))! < 2)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(20), limit.Token);
         }
     }
 
