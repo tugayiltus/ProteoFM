@@ -20,13 +20,16 @@ if [[ $# == 3 ]]; then secrets="$(absolute "$3")"; fi
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # shellcheck source=tools/recovery-common.sh
 source tools/recovery-common.sh
+# shellcheck source=tools/stop-place.sh
+source tools/stop-place.sh
 
 umask 077
 work="$(mktemp -d "${TMPDIR:-/tmp}/proteofm-restore.XXXXXX")" # Only this user can enter it.
 created=0
 finish() {
   local result=$?
-  trap - EXIT
+  trap - EXIT ERR
+  tell_stop "$result"
   rm -rf "$work"
   if [[ "$result" != 0 && "$created" == 1 ]]; then
     # The installation was empty before, so everything in it comes from this run.

@@ -28,6 +28,8 @@ installation() { # source|copy
 installation source
 # shellcheck source=tools/installation-checks.sh
 source tools/installation-checks.sh
+# shellcheck source=tools/stop-place.sh
+source tools/stop-place.sh
 
 write_settings() { # <project> <http> <https> <mail> <third part of the network>
   mkdir -p "$work"
@@ -51,7 +53,8 @@ remove() {
 }
 finish() {
   local result=$?
-  trap - EXIT
+  trap - EXIT ERR
+  tell_stop "$result"
   touch "$root/stop"
   if [[ -n "$events" ]]; then kill "$events" 2> /dev/null || true; fi
   if [[ -n "$background" ]]; then wait "$background" || true; fi
@@ -83,6 +86,12 @@ at_most() { python3 -c 'import sys; sys.exit(float(sys.argv[2]) > float(sys.argv
   || { echo "        at most $1, got $2" >&2; return 1; }; }
 at_least() { [[ "$2" -ge "$1" ]] || { echo "        at least $1, got $2" >&2; return 1; }; }
 note() { echo "| $1 | $2 |" >> "$report"; }
+one() { # <query>. Prints its value, or ends when there is none.
+  local answer
+  answer="$(database "$1")"
+  if [[ -z "$answer" ]]; then echo "Nothing found: $1" >&2; return 1; fi
+  printf '%s' "$answer"
+}
 
 remove
 trap finish EXIT
@@ -92,10 +101,11 @@ mkdir -p "$root/private"
 installation source
 write_settings "$source_project" 9180 9543 9125 96
 server setup
-if [[ "${SKIP_BUILD:-0}" != 1 ]]; then server build > "$work/build.log" 2>&1 || { tail -30 "$work/build.log" >&2; exit 1; }; fi
+if [[ "${SKIP_BUILD:-0}" != 1 ]]; then server build > "$work/build.log" 2>&1 || { tail -30 "$work/build.log" >&2; echo "The build failed." >&2; exit 1; }; fi
 server restart > "$work/start.log" 2>&1 || {
   tail -30 "$work/start.log" >&2
   compose logs --no-color --tail 25 >&2
+  echo "The source did not start." >&2
   exit 1
 }
 server certificate > "$work/authority.crt"
@@ -103,19 +113,21 @@ server certificate > "$work/authority.crt"
 echo "# Two organizations with work in progress"
 for slug in north south; do
   check "$slug is made" create_tenant "$slug" "$password"
-  database "select id from platform.tenants where slug = '$slug'" > "$root/$slug.id"
-  # People get this role by invitation. The administrator takes it here, to start and deliver work.
-  database "insert into identity.role_assignments (id, tenant_id, membership_id, facility_id, role, created_at)
-    select gen_random_uuid(), tenant_id, membership_id, null, 'Technician', now() from identity.role_assignments
-    where tenant_id = '$(< "$root/$slug.id")' and role = 'OrgAdmin'" > "$work/role"
+  one "select id from platform.tenants where slug = '$slug'" > "$root/$slug.id"
   enter "$slug"
-  database "select id from org.work_types where tenant_id = '$(< "$root/$slug.id")' and key = 'corrective'" > "$root/$slug.type"
+  one "select id from org.work_types where tenant_id = '$(< "$root/$slug.id")' and key = 'corrective'" > "$root/$slug.type"
 done
 me="$(as south "$url/api/v1/me" | python3 -c 'import json,sys; print(json.load(sys.stdin)["user"]["id"])')"
 south="$(organization south)"
-head_office="$(database "select id from org.locations where tenant_id = '$(< "$root/south.id")' and code = 'HQ'")"
+head_office="$(one "select id from org.facilities where tenant_id = '$(< "$root/south.id")' and code = 'HQ'")"
 facility="$(send south --json '{"kind":"Facility","parentId":null,"code":"DOCK","name":"Dock","timeZone":"Europe/Istanbul"}' \
   "$south/locations" | value id)"
+# People get this role by invitation, for one facility. The administrator takes it at the dock, to start and deliver
+# work there.
+member="$(one "select membership_id from identity.role_assignments
+  where tenant_id = '$(< "$root/south.id")' and role = 'OrgAdmin'")"
+database "insert into identity.role_assignments (id, tenant_id, membership_id, facility_id, role, created_at)
+  values (gen_random_uuid(), '$(< "$root/south.id")', '$member', '$facility', 'Technician', now())" > "$work/role"
 category="$(send south --json '{"code":"PUMP","name":"Pumps"}' "$south/asset-categories" | value id)"
 new_asset() { # <facility> <code>
   send south --json "{\"facilityId\":\"$1\",\"code\":\"$2\",\"name\":\"Pump $2\",\"categoryId\":\"$category\",\"criticality\":\"Low\"}" \
@@ -151,11 +163,11 @@ new_work() { # <slug> <facility> <priority> <title> <assignment>
     \"description\":\"Part of the rehearsal\",\"locationId\":null,\"assetId\":null,\"categoryId\":null,\"dueAt\":null,
     \"estimateMinutes\":null,\"remindAt\":null,\"assignment\":$5}" "$(organization "$1")/work-orders"
 }
-started="$(new_work south "$facility" High "Replace the seal of the pump" "{\"assigneeId\":\"$me\",\"teamId\":null,\"departmentId\":null}")"
+started="$(new_work south "$facility" High "Replace the seal of the pump" "{\"assigneeId\":\"$member\",\"teamId\":null,\"departmentId\":null}")"
 running="$(value id <<< "$started")"
 send south --json "{\"version\":$(value version <<< "$started")}" "$south/work-orders/$running/start" > "$work/answer"
 open="$(new_work south "$facility" High "Paint the door of the dock" null | value id)"
-north_facility="$(database "select id from org.locations where tenant_id = '$(< "$root/north.id")' and code = 'HQ'")"
+north_facility="$(one "select id from org.facilities where tenant_id = '$(< "$root/north.id")' and code = 'HQ'")"
 north_work="$(new_work north "$north_facility" Low "Only the north reads this" null | value id)"
 check "the work has an SLA period" equals 1 "$(database "select count(*) from org.sla_periods
   where work_order_id = '$running' and ended_at is null and resolution_due_at is not null")"
@@ -444,9 +456,9 @@ refuses "missing stored files" "objects.enc is missing" "$root/variant" "${secre
 variant && forge "$root/source" foreign_key
 refuses "a key file for another key ring" "is not encrypted for this key ring" "$root/variant" "${secrets[@]}"
 variant && forge "$root/source" linked_key
-refuses "a link among the key files" "has an entry that does not belong there" "$root/variant" "${secrets[@]}"
+refuses "a link among the key files" "have an entry that does not belong there" "$root/variant" "${secrets[@]}"
 variant && forge "$root/source" other_name
-refuses "a foreign name among the key files" "has an entry that does not belong there" "$root/variant" "${secrets[@]}"
+refuses "a foreign name among the key files" "have an entry that does not belong there" "$root/variant" "${secrets[@]}"
 variant && forge "$root/source" from_the_future
 refuses "a newer version" "The backup comes from a newer version" "$root/variant" "${secrets[@]}"
 mkdir "$root/same"
@@ -472,7 +484,7 @@ code=0
 wait "$background" || code=$?
 background=""
 restore_seconds="$(since "$restore_start")"
-if [[ "$code" != 0 ]]; then tail -30 "$root/restore.log" >&2; exit 1; fi
+if [[ "$code" != 0 ]]; then tail -30 "$root/restore.log" >&2; echo "The restore ended with $code." >&2; exit 1; fi
 check "the private copy of the backup is gone" equals "" "$(ls "$root/private")"
 installation copy
 server certificate > "$work/authority.crt"
@@ -512,7 +524,7 @@ print(json.dumps(without_time(json.loads("\n".join(body) or "null")), indent=1, 
 }
 digests() { # What the database holds, without what the restore ends on purpose.
   local table
-  for table in identity.role_assignments identity.memberships org.asset_labels org.assets org.locations org.time_entries \
+  for table in identity.role_assignments identity.memberships org.asset_labels org.assets org.facilities org.locations org.time_entries \
     org.sla_periods org.sla_policies org.work_calendars org.work_types; do
     database "select '$table', count(*), md5(string_agg(entry::text, '|' order by entry::text)) from $table entry"
   done

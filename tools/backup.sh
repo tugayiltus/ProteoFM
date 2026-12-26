@@ -19,6 +19,8 @@ if [[ $# == 3 ]]; then secrets="$(absolute "$3")"; fi
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # shellcheck source=tools/recovery-common.sh
 source tools/recovery-common.sh
+# shellcheck source=tools/stop-place.sh
+source tools/stop-place.sh
 
 [[ -f "$settings" ]] || fail "No installation in $STATE."
 [[ -f "$STATE/key_ring" ]] || fail "$STATE/key_ring is missing. Without it nobody can use this backup."
@@ -45,7 +47,8 @@ start_worker() {
 }
 finish() {
   local result=$?
-  trap - EXIT
+  trap - EXIT ERR
+  tell_stop "$result"
   exec 7>&-
   if [[ -n "$holder" ]]; then wait "$holder" 2> /dev/null || true; fi
   start_worker || { echo "The worker does not run. Start it: tools/server.sh restart" >&2; result=1; }
