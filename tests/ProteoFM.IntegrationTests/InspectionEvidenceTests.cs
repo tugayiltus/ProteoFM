@@ -9,6 +9,8 @@ namespace ProteoFM.IntegrationTests;
 public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFixture storage)
     : InspectionFileTestBase(database, storage), IClassFixture<StorageFixture>
 {
+    private static readonly (HttpStatusCode, string) Replayed = (HttpStatusCode.Conflict, "idempotency.replayed");
+
     [Fact]
     public async Task ARepeatMakesNoSecondPiece()
     {
@@ -16,12 +18,58 @@ public sealed class InspectionEvidenceTests(DatabaseFixture database, StorageFix
         var key = Guid.NewGuid().ToString();
 
         var first = await SendAsync(Technician.Client, id, Photo, TestImages.Photo(), key);
-        await SendAsync(Technician.Client, id, Photo, TestImages.Photo(), key);
+        var repeated = await SendAsync(Technician.Client, id, Photo, TestImages.Photo(), key);
 
         Assert.Equal(HttpStatusCode.OK, first.Status);
+        Assert.Equal(Replayed, repeated.Refusal);
         Assert.Single(EvidenceOf(await ReadInspectionAsync(id)));
         Assert.Equal(1L, await Organization.ExecuteAsync(
             "SELECT count(*) FROM org.files WHERE tenant_id = $1 AND purpose = 'Inspection'", Organization.Id));
+    }
+
+    [Fact]
+    public async Task ARepeatAfterTheHandInHearsThatItIsThere()
+    {
+        var id = await OwnAsync(await PublishedWithAsync(MediaField("photo", Photo)));
+        var key = Guid.NewGuid().ToString();
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(Technician.Client, id, Photo, TestImages.Photo(), key)).Status);
+        await Organization.PassFilesAsync();
+        Assert.Equal(HttpStatusCode.OK, (await StepAsync(Technician.Client, id, "submit")).Status);
+
+        Assert.Equal(Replayed, (await SendAsync(Technician.Client, id, Photo, TestImages.Photo(), key)).Refusal);
+        Assert.Equal(NotOpen, (await SendAsync(Technician.Client, id, Photo, TestImages.Photo())).Refusal);
+    }
+
+    [Theory]
+    [InlineData(200, null, false)]
+    [InlineData(200, "removed_at = now(), removed_by = created_by", true)]
+    [InlineData(200, "signer_role = 'X', declaration = 'X', signed_answers_version = 0, signed_at = now()", true)]
+    [InlineData(1000, "removed_at = now(), removed_by = created_by", false)]
+    public async Task OnlyPresentPiecesFillTheLimit(int present, string? change, bool isTaken)
+    {
+        var id = await OwnAsync(await PublishedWithAsync(
+            FilterField(), MediaField("photo", Photo), MediaField("signature", Signature)));
+        await AnswerAsync(id, YesNo(Seal, true), Seal);
+        await Organization.ExecuteAsync(
+            "INSERT INTO org.inspection_evidence (tenant_id, id, inspection_id, field_id, created_by, created_at, version) "
+            + "SELECT tenant_id, gen_random_uuid(), id, $2, created_by, now(), 1 FROM org.inspections, generate_series(1, $3) "
+            + "WHERE id = $1",
+            id, Signature, present);
+        if (change is not null)
+        {
+            await Organization.ExecuteAsync($"UPDATE org.inspection_evidence SET {change} WHERE inspection_id = $1", id);
+        }
+
+        var sent = await SendAsync(Technician.Client, id, Photo, TestImages.Photo());
+
+        if (isTaken)
+        {
+            Assert.Equal(HttpStatusCode.OK, sent.Status);
+        }
+        else
+        {
+            Assert.Equal((HttpStatusCode.Conflict, "inspection.too_many_files"), sent.Refusal);
+        }
     }
 
     [Fact]

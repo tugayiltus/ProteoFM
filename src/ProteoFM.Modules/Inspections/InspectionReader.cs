@@ -221,6 +221,8 @@ public sealed class InspectionReader(
         var fileIds = shown.Select(piece => piece.Row.FileId).OfType<Guid>().ToList();
         var files = await context.DescribeFiles(context.Files.Where(file => fileIds.Contains(file.Id)))
             .ToDictionaryAsync(file => file.Id, cancellationToken);
+
+        // The worker can delete a refused file after the evidence was read. It then looks like every piece without its file.
         return
         [
             .. shown.Select(present =>
@@ -228,8 +230,8 @@ public sealed class InspectionReader(
                 var piece = present.Row;
                 return new InspectionEvidenceItem(
                     piece.Id, piece.FieldId, piece.Version, piece.OriginalId,
-                    piece.FileId is { } fileId ? files[fileId] : null, piece.Note, names.GetValueOrDefault(piece.CreatedBy),
-                    piece.CreatedAt, piece.RemovedAt,
+                    piece.FileId is { } fileId ? files.GetValueOrDefault(fileId) : null, piece.Note,
+                    names.GetValueOrDefault(piece.CreatedBy), piece.CreatedAt, piece.RemovedAt,
                     piece.SignedAt is { } signedAt
                         ? new InspectionSignature(
                             piece.SignerRole!, piece.Declaration!, piece.SignedAnswersVersion!.Value, signedAt,

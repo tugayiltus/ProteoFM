@@ -16,8 +16,11 @@ public sealed class InspectionEvidenceService(
     ProteoDbContext context, OrganizationAccess access, IdempotencyGuard idempotency, InspectionWriter writer,
     InspectionForms forms, FileService files, EventRecorder events, TimeProvider clock)
 {
-    /// <summary>All pieces of one inspection, also those that were taken away.</summary>
+    /// <summary>The pieces of one inspection, without those that were taken away and signatures that have ended.</summary>
     private const int MostPieces = 200;
+
+    /// <summary>All rows of one inspection, so that nobody fills the store by adding and taking away.</summary>
+    private const int MostRows = 1000;
 
     public async Task<InspectionDetails> AddAsync(
         ActiveSession active, Guid id, NewEvidence evidence, WriteKey? key, string location,
@@ -29,16 +32,18 @@ public sealed class InspectionEvidenceService(
         // Nobody makes the server read and decode a file that it would refuse anyway.
         await access.ExecuteForMemberAsync(active, async (_, token) =>
         {
+            // Whoever repeats an upload hears that it is there, whatever happened to the inspection since.
+            await idempotency.EnterAsync(key, token);
             var grants = await context.HoldGrantsAsync(active, token);
             var row = await writer.HoldAsync(active, grants, id, token);
-            await CheckAsync(row, evidence, FileService.CheckType(evidence.Upload, FilePurpose.Inspection), key, token);
+            await CheckAsync(row, evidence, FileService.CheckType(evidence.Upload, FilePurpose.Inspection), token);
             return true;
         }, cancellationToken);
         return await files.StoreAsync(
             active, new FileService.FileOwner(FilePurpose.Inspection), evidence.Upload,
             (file, stored) => writer.FillAsync(active, id, key, location, async (row, token) =>
             {
-                var form = await CheckAsync(row, evidence, file.ContentType, key, token);
+                var form = await CheckAsync(row, evidence, file.ContentType, token);
                 CheckFile(form, evidence.FieldId, file);
                 var piece = new InspectionEvidence
                 {
@@ -164,7 +169,7 @@ public sealed class InspectionEvidenceService(
     }
 
     private async Task<InspectionForm> CheckAsync(
-        Inspection row, NewEvidence evidence, string contentType, WriteKey? key, CancellationToken cancellationToken)
+        Inspection row, NewEvidence evidence, string contentType, CancellationToken cancellationToken)
     {
         var form = await forms.ReadAsync(row, cancellationToken);
         if (form.Find(evidence.FieldId) is null or PictureField)
@@ -185,10 +190,10 @@ public sealed class InspectionEvidenceService(
             throw FieldChecks.NotSupported("originalId");
         }
 
-        if (form.Evidence.Count >= MostPieces)
+        var present = form.Evidence.Count(piece => piece.Row.RemovedAt is null
+            && (piece.Row.SignedAt is null || piece.Row.Covers(row)));
+        if (present >= MostPieces || form.Evidence.Count >= MostRows)
         {
-            // Whoever repeats the upload of the last piece hears that it is there, and not that there is no room.
-            await idempotency.EnterAsync(key, cancellationToken);
             throw InspectionRefusals.TooManyFiles();
         }
 
