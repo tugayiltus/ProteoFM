@@ -10,8 +10,8 @@ import { ACTIVE_PLAN } from '../../test/maintenance';
 import { openApp } from '../../test/openApp';
 import { administrator, WHOLE_ORGANIZATION } from '../../test/people';
 import { LEAK } from '../../test/requests';
-import { INSPECTION } from '../../test/workCatalog';
 import { MORNING, WAITING_ROUND } from '../../test/rounds';
+import { INSPECTION } from '../../test/workCatalog';
 
 /** Every page of the organization that reads something when it opens. */
 const PAGES = [

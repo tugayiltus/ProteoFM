@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { expectAlert } from '../../../test/alerts';
 import { FakeApi, problem, type Handler, type Reply } from '../../../test/fakeApi';
+import { CREATE_READ } from '../../../test/fieldRules';
 import { chosenFile } from '../../../test/files';
 import { BUILDING, OTHER_SITE, SITE } from '../../../test/locations';
 import { openApp } from '../../../test/openApp';
@@ -14,6 +15,9 @@ import {
 } from '../../../test/requestCatalog';
 import { SCANNED } from '../../../test/requests';
 import { WATER } from '../../../test/workCatalog';
+import type { components } from '../../api/schema';
+
+type CreationProof = components['schemas']['CreationProof'];
 
 const ORG = `/orgs/${NORTH.id}`;
 const NEW = '/portal/requests/new';
